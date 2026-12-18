@@ -10,6 +10,7 @@ import { selfCustomerId } from "../portal/self"
 import { isTech } from "../visible"
 import type { PhotoOutType } from "./schemas"
 import { markBooked, requestPhotosForJobs } from "./request-photos"
+import { customerSees } from "@/lib/photos/customer-sees"
 
 // Who may see, add and delete a photo. One place, read by `photos.*`, the upload-token route and the serving route, so they never disagree:
 //   an admin and a write key: every photo of the organization;
@@ -89,9 +90,8 @@ export async function assertCanAdd(ctx: Ctx, visit: VisitRow): Promise<void> {
   throw new ApiError("forbidden", "Photos are for the person who had the visit")
 }
 
-/** Whether a customer reads this photo: their own upload, or a staff photo marked shown once the visit is Done. */
-export const customerSees = (photo: Pick<PhotoRow, "addedBy" | "shownToCustomer">, visit: Pick<VisitRow, "status">) =>
-  photo.addedBy === "customer" || (photo.shownToCustomer && visit.status === "completed")
+/** Whether a customer reads this photo: their own upload, or a staff photo marked shown once the visit is Done (the rule lives in `src/lib/photos/customer-sees.ts`). */
+export { customerSees }
 
 /** Whether the caller may delete this photo: the person who added it, an admin (or a key with the admin scope), the customer for their own. */
 export function mayRemove(ctx: Ctx, photo: Pick<PhotoRow, "addedBy" | "customerId">): boolean {

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CollectPayment } from "@/components/blocks/CollectPayment"
+import { CollectPayment, REPORT_LABEL } from "@/components/blocks/CollectPayment"
 import { CheckDeliveryButton } from "@/components/blocks/CheckDeliveryButton"
 import { MessageThread } from "@/components/blocks/MessageThread"
 import { RECORD_ROW, RecordFacts, RecordList, RecordPanel, RecordRowEnd, RecordRowText, type RecordFact } from "@/components/blocks/RecordPanel"
@@ -231,7 +231,8 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
             firstName={first}
             onCharge={actions ? () => actions.chargeCard(visit.id) : log("charge")}
             onRecord={actions ? (input) => actions.recordPayment(visit.id, input) : log("record")}
-            onInvoice={actions && visit.jobId ? () => actions.sendBill(visit.jobId!) : log("invoice")}
+            onInvoice={actions && visit.jobId ? (o) => actions.sendBill(visit.jobId!, { report: o?.report }) : log("invoice")}
+            reportLabel={REPORT_LABEL}
             onLater={() => setCollectPlan(null)}
             onClose={() => setCollectPlan(null)}
             onSettled={() => setSettled(true)}

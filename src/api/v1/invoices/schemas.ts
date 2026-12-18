@@ -49,6 +49,10 @@ export const PayViewOut = z.object({
   status: z.enum(["sent", "paid", "overdue", "cancelled"]),
   receiptUrl: z.string().nullable().describe("The card receipt of the payment that settled the invoice, once there is one."),
   receiptId: Id.nullable().describe("The payment that settled the invoice, whose printable receipt page is the one receipt the customer is sent to, once there is one."),
+  report: z
+    .object({ items: z.array(z.object({ label: z.string(), done: z.boolean() })), photos: z.array(z.object({ url: z.string() })) })
+    .optional()
+    .describe("\"What we did\": the done checklist items and the photos the customer may see of the visits the invoice covers, each photo at a link bound to this invoice. Absent when the office left the report out, the invoice was voided, or there is nothing to show."),
 })
 export type PayViewOutType = z.infer<typeof PayViewOut>
 

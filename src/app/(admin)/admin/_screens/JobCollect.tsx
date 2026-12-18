@@ -1,6 +1,6 @@
 "use client"
 
-import { CollectPayment } from "@/components/blocks/CollectPayment"
+import { CollectPayment, REPORT_LABEL } from "@/components/blocks/CollectPayment"
 import { collectAmount } from "./jobs-model"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import type { JobActions } from "./job-actions-types"
@@ -25,7 +25,8 @@ export function JobCollectDialog({ facts, plan, visitId, open, onOpenChange, act
           firstName={first}
           onCharge={visitActions && visitId ? () => visitActions.chargeCard(visitId) : log("charge")}
           onRecord={(input) => (actions ? actions.recordPayment(job.id, { method: input.method, amount: input.amount ?? collectAmount(row), ...(input.reference ? { reference: input.reference } : {}) }) : log("record")())}
-          onInvoice={visitActions ? () => visitActions.sendBill(job.id) : log("invoice")}
+          onInvoice={visitActions ? (o) => visitActions.sendBill(job.id, { report: o?.report }) : log("invoice")}
+          reportLabel={REPORT_LABEL}
           onLater={() => onOpenChange(false)}
           onClose={() => onOpenChange(false)}
         />

@@ -19,6 +19,9 @@ import { useKeyboardFocus } from "./keyboard-focus"
 // offers the other ways; once it has gone through the block says what happened in the words of `words.ts`. Inside a record panel the
 // one button goes to the panel's footer (`RecordFooter slot`), so beat two reads as the panel's body with the footer's primary; in a dialog it stays under the choices. Client component.
 
+/** The office's "Include the visit report" box, word for word from the reviewed prototype (`design/confirm-copy.ts`, Send the invoice). */
+export const REPORT_LABEL = "Include the visit report (the checklist and photos)"
+
 export type Answer = { ok: true } | { ok: false; message: string }
 
 export interface CollectPaymentProps {
@@ -56,6 +59,8 @@ export interface CollectPaymentProps {
   receiptChannel?: "email" | "text"
   /** the words on the one button once it has gone through ("Next: 153 Weld County Rd 5" on the phone); "Close" when left out */
   closeLabel?: string
+  /** the visit-report checkbox under "Send an invoice" when no `confirmFor` gives one (the live panels, which show no confirmation sentence): its label, checked by default; the invoice is sent with `report` as it stands */
+  reportLabel?: string
   /** the amount that was paid ("$95"): the result reads "$95 paid" with the way under it ("Card. Receipt texted to Christopher.") */
   paidAmount?: string
   className?: string
@@ -99,7 +104,7 @@ export interface AskCopy {
   quiet?: string
 }
 
-export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, look = "panel", offline = false, confirmFor, onSettled, onDone, receiptChannel = "email", closeLabel = "Close", paidAmount, className }: CollectPaymentProps) {
+export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, onInvoice, onLater, onClose, buttonLabel, notNow, partial, look = "panel", offline = false, confirmFor, onSettled, onDone, receiptChannel = "email", closeLabel = "Close", paidAmount, reportLabel, className }: CollectPaymentProps) {
   const kbd = useKeyboardFocus()
   const [choice, setChoice] = useState<PayChoice>(plan.initial)
   const [more, setMore] = useState(look === "list")
@@ -126,17 +131,23 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   }
   // The one button: in the footer of the panel it is in, else under the choices.
   const ask = confirmFor?.(picked, reference) ?? null
-  const effectFor = ask && (
-    <span data-slot="collect-effect" className="mt-1 flex flex-col gap-1" onClick={(e) => e.stopPropagation()}>
-      <span>{ask.reportOption ? (report ? ask.reportOption.with : ask.reportOption.without) : ask.message}</span>
-      {ask.reportOption && (
-        <span className="flex min-h-11 items-center gap-3 font-medium">
-          <input id="collect-report" type="checkbox" checked={report} onChange={(e) => setReport(e.target.checked)} aria-labelledby="collect-report-l" className="size-5 shrink-0 cursor-pointer accent-white" />
-          <span id="collect-report-l" className="cursor-pointer" onClick={() => setReport((r) => !r)}>{ask.reportOption.label}</span>
-        </span>
-      )}
+  const boxLabel = ask?.reportOption?.label ?? (!ask && reportLabel && picked.value === "invoice" ? reportLabel : null)
+  const reportBox = boxLabel && (
+    <span className="flex min-h-11 items-center gap-3 font-medium">
+      <input id="collect-report" type="checkbox" checked={report} onChange={(e) => setReport(e.target.checked)} aria-labelledby="collect-report-l" className={cn("size-5 shrink-0 cursor-pointer", look === "list" ? "accent-primary" : "accent-white")} />
+      <span id="collect-report-l" className="cursor-pointer" onClick={() => setReport((r) => !r)}>{boxLabel}</span>
     </span>
   )
+  const effectFor = ask ? (
+    <span data-slot="collect-effect" className="mt-1 flex flex-col gap-1" onClick={(e) => e.stopPropagation()}>
+      <span>{ask.reportOption ? (report ? ask.reportOption.with : ask.reportOption.without) : ask.message}</span>
+      {reportBox}
+    </span>
+  ) : reportBox ? (
+    <span data-slot="collect-effect" className="mt-1 flex flex-col gap-1" onClick={(e) => e.stopPropagation()}>
+      {reportBox}
+    </span>
+  ) : undefined
   const slot = useFooterSlot()
   const place = (button: ReactNode) => (slot ? createPortal(button, slot) : button)
   const press = () => {

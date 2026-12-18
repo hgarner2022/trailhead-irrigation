@@ -1,6 +1,7 @@
 import "server-only"
 import { and, eq } from "drizzle-orm"
 import * as s from "@/db/schema"
+import { reportForPayment } from "@/lib/checklist/server/report"
 import { linesOfVisit } from "@/lib/jobs/lines"
 import { fullName } from "@/lib/admin/format"
 import { PHONE_DISPLAY } from "@/lib/nav"
@@ -18,7 +19,7 @@ export const paymentsReceipt = defineHandler({
   path: "/payments/{id}/receipt",
   scope: "read",
   customerSelf: true,
-  summary: "A printable receipt built from one payment row: who paid, for what, how and when. It is the receipt for a check, Venmo or cash payment, which has no card receipt; a card payment also carries its Stripe receipt link. A customer asks only about their own payment; a refund has no receipt.",
+  summary: "A printable receipt built from one payment row: who paid, for what, how and when, and \"What we did\" (the visit's done checklist items and the photos shown to the customer) unless the invoice it paid was sent without it. It is the receipt for a check, Venmo or cash payment, which has no card receipt; a card payment also carries its Stripe receipt link. A customer asks only about their own payment; a refund has no receipt.",
   input: idInput,
   output: ReceiptOut,
   async run(ctx, input) {
@@ -35,6 +36,8 @@ export const paymentsReceipt = defineHandler({
     const live = all.filter((l) => !l.cancelledAt)
     // A payment for one visit is a receipt for that visit's lines; a payment on the job as a whole covers the job's.
     const lines = pay.visitId ? linesOfVisit(live, pay.visitId) : live
+    // "What we did": the photos at our own serving route, read with the signed-in caller's own photo rights (the customer: `customerSees`, the same rule the report is built on)
+    const report = await reportForPayment(ctx.db, ctx.organizationId, pay.id, (photoId) => `/api/photos/${photoId}`)
     return {
       id: pay.id,
       business: { name: org?.name ?? "Trailhead Lawn & Irrigation LLC", phone: PHONE_DISPLAY },
@@ -47,6 +50,7 @@ export const paymentsReceipt = defineHandler({
       reference: pay.reference,
       paidOn: pay.paidOn,
       receiptUrl: pay.receiptUrl,
+      ...(report ? { report } : {}),
     }
   },
 })

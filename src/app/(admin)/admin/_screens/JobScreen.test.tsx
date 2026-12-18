@@ -123,8 +123,10 @@ describe("the job page", () => {
     await userEvent.click(primary())
     await userEvent.click(ask().getByRole("radio", { name: /^Send an invoice/ }))
     expect(visits.sendBill).not.toHaveBeenCalled()
+    // unticking "Include the visit report" sends the invoice without "What we did"
+    await userEvent.click(ask().getByRole("checkbox", { name: "Include the visit report (the checklist and photos)" }))
     await userEvent.click(ask().getByRole("button", { name: "Send the invoice" }))
-    expect(visits.sendBill).toHaveBeenCalledWith("job-d")
+    expect(visits.sendBill).toHaveBeenCalledWith("job-d", { report: false })
   })
 
   it("a done job with its invoice out says so in Billing, links the invoice's page once, and offers only the money in hand", async () => {
