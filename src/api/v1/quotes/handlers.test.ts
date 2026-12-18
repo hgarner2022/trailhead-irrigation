@@ -69,7 +69,12 @@ describe("requests.create", () => {
   it("keeps what was sent, makes no customer, job or visit, sends nothing to the person, and tells the office with a Home row and an email only", async () => {
     const customers = (await db.select().from(s.customer)).length
     const jobs = (await db.select().from(s.job)).length
+    // a request from the booking form is the booking form's: refused to the anonymous caller while it is off, taken while it is on
+    vi.stubEnv("APP_BOOKING_FORM", "")
+    await expect(callApi(visitor(), requestsCreate, requestInput({ email: "rosa.first@example.com", source: "booking-quote" }))).rejects.toMatchObject({ code: "not_found" })
+    vi.stubEnv("APP_BOOKING_FORM", "on")
     const out = await callApi(visitor(), requestsCreate, requestInput({ email: "rosa.first@example.com", source: "booking-quote" }))
+    vi.stubEnv("APP_BOOKING_FORM", "")
     expect(out).toEqual({ id: expect.any(String), received: true })
     const [row] = await db.select().from(s.request).where(eq(s.request.id, out.id))
     expect(row).toMatchObject({ firstName: "Rosa", lastName: "Delgado", email: "rosa.first@example.com", street: expect.stringContaining("Spruce Ct"), zip: "80027", serviceName: "Christmas lights", words: "The roofline and two front trees.", source: "booking-quote", seenAt: null, archivedAt: null, becameQuoteId: null, customerId: null })

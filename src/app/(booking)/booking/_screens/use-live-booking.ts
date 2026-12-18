@@ -7,7 +7,7 @@ import { givenConsent } from "@/lib/consent/given"
 import type { ServiceEntry } from "@/lib/booking/services"
 import { PHONE_DISPLAY } from "@/lib/nav"
 import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
-import type { BookedPassSummary, BookRequest, BookResult, PassBookRequest } from "./booking-form-types"
+import type { BookedPassSummary, BookRequest, BookResult, PassBookRequest, RequestSend } from "./booking-form-types"
 import type { CardChoice, Extras } from "./booking-form-model"
 import type { TimingPreference } from "@/lib/admin/types"
 import type { DayTimePick } from "@/lib/booking/day-time"
@@ -15,12 +15,13 @@ import type { PassPlan } from "@/lib/booking/pass-visits"
 import { passSummaryOf } from "./booking-pass-model"
 
 // The live form's one extra: Book on the review step hands the answers to the host (`onBook` for one service, `onBookPass` for a Season Pass) and waits for its answer. A refusal stays on the review
-// step as a sentence; no day open and a quote have no write here yet (requests come with Stage 2 step 3), so the customer is pointed to Ryan.
+// step as a sentence. A request is sent the same way: a service we quote ("Send to Ryan" on the contact step) and a Season Pass with no open day go to `onRequest`; one service with no open day
+// goes to `onBook` with no day, which the server makes a request. A host with no `onRequest` points the customer to Ryan.
 
 export const CALL_RYAN = `Call Ryan at ${PHONE_DISPLAY}.`
 
 /** The answers as plain values for the host: the booking the customer chose, not the screen's state. */
-export function bookRequestOf(a: { service: ServiceEntry; fields: CheckoutFields; pick: { day: string; start: string }; channel: ContactChannel; extras: Extras; card: CardChoice; termsAt: string | null }): BookRequest {
+export function bookRequestOf(a: { service: ServiceEntry; fields: CheckoutFields; pick: { day: string; start: string } | null; channel: ContactChannel; extras: Extras; card: CardChoice; termsAt: string | null; when?: string }): BookRequest {
   const { service, fields, pick } = a
   return {
     serviceKey: service.serviceKeys[0] ?? service.key,
@@ -28,8 +29,7 @@ export function bookRequestOf(a: { service: ServiceEntry; fields: CheckoutFields
     street: fields.place?.line1 ?? fields.address,
     zip: fields.place?.zip ?? "",
     city: fields.place?.town ?? "",
-    day: pick.day,
-    start: pick.start,
+    ...(pick ? { day: pick.day, start: pick.start } : {}),
     firstName: fields.firstName,
     lastName: fields.lastName,
     email: fields.email,
@@ -37,9 +37,32 @@ export function bookRequestOf(a: { service: ServiceEntry; fields: CheckoutFields
     channel: a.channel,
     mustBeHome: fields.access === "no",
     controller: a.extras.brand,
-    note: fields.accessNote.trim(),
+    note: pick ? fields.accessNote.trim() : requestWords(fields.accessNote, a.when),
     card: a.card,
     consent: givenConsent("booking", a.termsAt ?? new Date().toISOString(), { pass: false }),
+  }
+}
+
+/** What the customer wrote, for a request: the Details note, and when no day was open, what they said would suit them under the calendar's own question. */
+export function requestWords(note: string, when = ""): string {
+  return [note.trim(), when.trim() ? `When would suit you? ${when.trim()}` : ""].filter(Boolean).join("\n\n")
+}
+
+/** A request as plain values for the host: a service we quote, or a Season Pass with no open day. */
+export function requestSendOf(a: { service: ServiceEntry; fields: CheckoutFields; channel: ContactChannel; when?: string }): RequestSend {
+  const { service, fields } = a
+  return {
+    ...(service.kind !== "pass" ? { serviceKey: service.serviceKeys[0] ?? service.key } : {}),
+    serviceName: service.name,
+    street: fields.place?.line1 ?? fields.address,
+    zip: fields.place?.zip ?? "",
+    city: fields.place?.town ?? "",
+    firstName: fields.firstName,
+    lastName: fields.lastName,
+    email: fields.email,
+    phone: fields.phone,
+    channel: a.channel,
+    words: requestWords(fields.accessNote, a.when),
   }
 }
 
@@ -83,10 +106,26 @@ export function liveSend(a: {
   termsAt: string | null
   /** the photos picked on Details, handed to the host with the booking (it sends them once the booking is made) */
   photos?: readonly PickedPhoto[]
+  /** a service we quote: a request, sent from the contact step */
+  quote?: boolean
+  /** no open day at all: a request, with what the customer said would suit them (`when`) */
+  callback?: boolean
+  when?: string
   onBook: (r: BookRequest, photos?: readonly PickedPhoto[]) => Promise<BookResult>
   onBookPass?: (r: PassBookRequest, photos?: readonly PickedPhoto[]) => Promise<BookResult>
+  onRequest?: (r: RequestSend, photos?: readonly PickedPhoto[]) => Promise<BookResult>
 }): (() => Promise<BookResult>) | null {
-  const { service, fields, pick, plan, onBookPass, photos = [] } = a
+  const { service, fields, pick, plan, onBookPass, onRequest, photos = [] } = a
+  // A request: what we quote and a Season Pass with no day go as a request; one service with no day goes as a booking with no day, which the server makes a request (and refuses while a day is open).
+  if (a.quote || service.kind === "quote" || (a.callback && service.kind === "pass")) {
+    if (!onRequest) return null
+    const request = requestSendOf({ service, fields, channel: a.channel, when: a.callback ? a.when : undefined })
+    return () => onRequest(request, photos)
+  }
+  if (a.callback) {
+    const request = bookRequestOf({ service, fields, pick: null, channel: a.channel, extras: a.extras, card: a.card, termsAt: a.termsAt, when: a.when })
+    return () => a.onBook(request, photos)
+  }
   if (service.kind === "pass") {
     if (!plan || !onBookPass) return null
     const street = fields.place?.line1 ?? fields.address
@@ -103,7 +142,7 @@ export function useLiveBooking(live: boolean) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   /**
-   * Book was pressed: `send` is null when there is nothing the host can book (no day open, a quote); `done` runs once the host says it went through, with its answer (the form keeps only
+   * Book was pressed: `send` is null when there is nothing the host can send (a request with no `onRequest`); `done` runs once the host says it went through, with its answer (the form keeps only
    * as many photos as the host says it kept, so "You added 2 photos." counts only those).
    */
   const press = async (send: (() => Promise<BookResult>) | null, done: (result: Extract<BookResult, { ok: true }>) => void) => {
