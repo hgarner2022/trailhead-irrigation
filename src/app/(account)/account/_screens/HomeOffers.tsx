@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Stack } from "@/components/ui/grid"
 import { OfferCard } from "@/components/blocks/OfferCard"
+import { BOOK_LINKS_OFF, bookLink, offerLink, type BookLinks } from "@/lib/booking-links"
 import { cn } from "@/lib/utils"
 import type { HomeOffer } from "./home-offers-model"
 
@@ -8,7 +9,7 @@ import type { HomeOffer } from "./home-offers-model"
 // a link into the booking with that service already chosen: the customer is signed in, so the form asks only for a day and a time, Hannah, Dec 1 2026) and under them the screen's one filled button, Book a visit. One column on a phone and beside the pass card; two across when the list has the
 // page's width. With an invoice to pay above them, Pay now is the one filled button and Book a visit an outline (`quiet`). Pure composition, server-safe.
 
-export function HomeOffers({ offers, wide, quiet = false }: { offers: readonly HomeOffer[]; wide: boolean; quiet?: boolean }) {
+export function HomeOffers({ offers, wide, quiet = false, book = BOOK_LINKS_OFF }: { offers: readonly HomeOffer[]; wide: boolean; quiet?: boolean; book?: BookLinks }) {
   return (
     <section aria-labelledby="home-offers-heading" data-slot="home-offers">
       <Stack gap="md">
@@ -18,13 +19,13 @@ export function HomeOffers({ offers, wide, quiet = false }: { offers: readonly H
         <ul className={cn("grid gap-3", wide && offers.length > 1 && "md:grid-cols-2", wide && offers.length > 2 && "lg:grid-cols-3")}>
           {offers.map((o, i) => (
             <li key={o.key}>
-              <OfferCard name={o.name} line={o.line} price={o.price} href={`/book?service=${o.key}`} icon={o.icon} index={i} />
+              <OfferCard name={o.name} line={o.line} price={o.price} href={offerLink(book, o.key)} icon={o.icon} index={i} />
             </li>
           ))}
         </ul>
         <div>
           <Button asChild size="touch" variant={quiet ? "outline" : "default"}>
-            <a href="/book">Book a visit</a>
+            <a href={bookLink(book)}>Book a visit</a>
           </Button>
         </div>
       </Stack>

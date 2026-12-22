@@ -4,6 +4,7 @@ import { PassEmptyScreen } from "./_screens/PassEmptyScreen"
 import { ctxFromAccount } from "@/lib/admin/api-ctx"
 import { requireCustomer } from "@/lib/auth/guard"
 import { loadInspectionChoice, loadPassPage } from "@/lib/pass/server/pass-page"
+import { loadAccountBookLinks } from "@/lib/booking/server/book-links"
 import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
 import { loadPassVisits } from "@/lib/catalogue/load"
 import { cancelMyVisit } from "../actions"
@@ -32,6 +33,7 @@ export default async function PassPage() {
       passes={passes}
       today={today}
       cutoffDays={cutoffDays}
+      book={await loadAccountBookLinks(ctx.organizationId)}
       onCancel={cancelPass.bind(null, pass.id)}
       onUpdateCard={startCardUpdate.bind(null, pass.id)}
       onChangePreference={changePreference.bind(null, pass.id)}

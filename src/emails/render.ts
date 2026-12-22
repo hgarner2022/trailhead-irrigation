@@ -53,11 +53,12 @@ function current(data: Record<string, unknown>): Record<string, unknown> {
 
 /**
  * Null for a kind with no template or a row with no stored arguments (an older plain-text row): the sender then uses the row's own subject and body. `templates` is what the office saved in Settings › Messages,
- * `company` the business's details (Settings, Company settings), laid on the data when it renders and never stored on the row, so a change applies to every email sent after it; absent reads the seed.
+ * `company` the business's details (Settings, Company settings), laid on the data when it renders and never stored on the row, so a change applies to every email sent after it; absent reads the seed. `bookPath` is where Book Online goes
+ * (`emailBookPath`, the one booking helper behind APP_BOOKING_LINKS), laid on the same way; absent reads today's link.
  */
-export function renderEmail(kind: string, data: Record<string, unknown> | null, templates?: Overrides, company?: Company): RenderedEmail | null {
+export function renderEmail(kind: string, data: Record<string, unknown> | null, templates?: Overrides, company?: Company, bookPath?: string): RenderedEmail | null {
   const template = (EMAIL_TEMPLATES as Record<string, Template | undefined>)[kind]
-  const withCompany = data && company ? { ...data, company } : data
+  const withCompany = data && (company || bookPath) ? { ...data, ...(company ? { company } : {}), ...(bookPath ? { bookPath } : {}) } : data
   // A text with no email twin (on my way, the office's free text) that went by email while texts were paused carries its own words.
   if (!template && withCompany && typeof withCompany.plainBody === "string") return plainEmail(withCompany as unknown as PlainData)
   return template && withCompany ? template(current(withCompany) as never, { templates }) : null

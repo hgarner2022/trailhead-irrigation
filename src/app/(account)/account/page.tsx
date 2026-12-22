@@ -8,6 +8,7 @@ import { NotACustomer } from "./_screens/NotACustomer"
 import { loadTimeOffers } from "@/lib/portal/server/reschedule"
 import { nextRow, portalTimeline } from "@/lib/portal/timeline"
 import { loadCatalogue } from "@/lib/catalogue/load"
+import { loadAccountBookLinks } from "@/lib/booking/server/book-links"
 import { bookingCatalogue } from "@/lib/booking/services"
 import { passVisitsFrom } from "@/lib/season-pass"
 
@@ -22,5 +23,5 @@ export default async function AccountHomePage() {
   const { customer, jobs, today } = await loadAccount(ctx)
   const next = nextRow(portalTimeline(customer, jobs, today))
   const [offers, passData, rows] = await Promise.all([next?.visit.reschedule === "yes" ? loadTimeOffers(ctx, [next.id]) : {}, customer.hasHeldPass ? loadNewestPass(ctx) : null, next ? null : loadCatalogue(ctx.organizationId)])
-  return <HomeScreen company={await loadCompany()} customer={customer} jobs={jobs} today={today} pass={passData?.pass ?? null} offers={offers} onRescheduleTime={changeMyTime} onHold={holdMyTime} onCancel={cancelMyVisit} {...(rows ? { catalogue: bookingCatalogue(rows), passVisits: passVisitsFrom(rows) } : {})} />
+  return <HomeScreen book={await loadAccountBookLinks(ctx.organizationId, rows)} company={await loadCompany()} customer={customer} jobs={jobs} today={today} pass={passData?.pass ?? null} offers={offers} onRescheduleTime={changeMyTime} onHold={holdMyTime} onCancel={cancelMyVisit} {...(rows ? { catalogue: bookingCatalogue(rows), passVisits: passVisitsFrom(rows) } : {})} />
 }

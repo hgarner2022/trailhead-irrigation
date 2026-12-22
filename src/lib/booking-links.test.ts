@@ -7,7 +7,7 @@ vi.mock("server-only", () => ({}))
 
 import { BLOG_POSTS } from "@/lib/blog"
 import { SERVICE_LIST } from "@/lib/services"
-import { BOOK_ENTRIES, BOOK_LINKS_OFF, bookLink, bookLinkForPath, withZones, type BookLinks } from "./booking-links"
+import { BOOK_ENTRIES, BOOK_LINKS_OFF, bookLink, bookLinkForPath, offerLink, visitBookLink, withZones, type BookLinks } from "./booking-links"
 import { bookLinksOf } from "./site/book-links"
 
 // The default catalogue (Settings' seed): every entry is "Book a day" but water efficiency, installation, larger repair and lights (We quote)
@@ -64,6 +64,25 @@ describe("bookLink with the switch on", () => {
   })
 })
 
+describe("the account's links", () => {
+  it("off: an offer card names its service on today's link, a visit's Book a visit is the plain one", () => {
+    expect(offerLink(BOOK_LINKS_OFF, "repair")).toBe("/book?service=repair")
+    expect(offerLink(BOOK_LINKS_OFF, "season-pass")).toBe("/book?service=season-pass")
+    for (const kind of ["turn-on", "inspection", "blowout", "repair", "install", "consult"]) expect(visitBookLink(BOOK_LINKS_OFF, kind), kind).toBe("/book")
+  })
+  it("on: the service it is about, the list for a kind with no single service, today's link for a service not booked online", () => {
+    expect(offerLink(ON, "repair")).toBe("/booking?service=repair")
+    expect(offerLink(ON, "season-pass")).toBe("/booking?service=season-pass")
+    expect(offerLink(bookLinksOf(SERVICE_LIST, false), "season-pass")).toBe("/book?service=season-pass")
+    expect(visitBookLink(ON, "turn-on")).toBe("/booking?service=spring-turn-on")
+    expect(visitBookLink(ON, "inspection")).toBe("/booking?service=inspection")
+    expect(visitBookLink(ON, "blowout")).toBe("/booking?service=fall-blowout")
+    expect(visitBookLink(ON, "repair")).toBe("/booking?service=repair")
+    expect(visitBookLink(ON, "install")).toBe("/booking")
+    expect(visitBookLink({ on: true, bookable: [] }, "repair")).toBe("/book")
+  })
+})
+
 describe("booking links written inside a blog post", () => {
   it("become the helper's, and every other link stays as written", () => {
     expect(bookLinkForPath(BOOK_LINKS_OFF, "/book")).toBe("/book")
@@ -79,13 +98,15 @@ describe("booking links written inside a blog post", () => {
   })
 })
 
-// The sweep: a marketing file that writes a booking path itself bypasses the switch. Only nav.ts names them (JOBBER_BOOK_PATH, BOOKING_PATH).
+// The sweep: a marketing, account, pay page or email file that writes a booking path itself bypasses the switch. Only nav.ts names them (JOBBER_BOOK_PATH, BOOKING_PATH).
 const ROOT = process.cwd()
 const MARKETING = ["src/app/(site)", "src/components/sections", "src/app/global-not-found.tsx", "src/app/(checkout)/not-found.tsx", "src/lib/blog.ts", "src/lib/city-data.ts", "src/lib/seo.ts"]
-/** A quoted path, or a markdown link outside blog.ts (blog.ts's own are held by the test above). */
-const BOOKING_LITERAL = /["'`]\/book(?:ing)?(?=["'`?#/])/
+const APP = ["src/app/(account)", "src/app/(checkout)", "src/components/blocks", "src/emails", "src/sms", "src/lib/messaging", "src/lib/portal", "src/lib/pass"]
+/** A quoted path, or one written after an origin in a template (`${origin}/book`). blog.ts's own markdown links are held by the test above. An import path does not match. */
+const BOOKING_LITERAL = /(?:["'`]|\$\{[^}]*\})\/book(?:ing)?(?=["'`?#/])/
 const ALLOWED: Record<string, string> = {
   "src/components/sections/StickyBar.tsx": "HIDDEN_ON names /book as a page to hide the bar on, not a link",
+  "src/app/(site)/book/page.tsx": "the Jobber page naming its own address (canonical and breadcrumb schema), not a button",
 }
 function files(path: string): string[] {
   if (statSync(path).isFile()) return [path]
@@ -93,8 +114,8 @@ function files(path: string): string[] {
 }
 
 describe("every booking button goes through bookLink", () => {
-  it("no marketing page or section writes /book or /booking itself", () => {
-    const offenders = MARKETING.map((d) => join(ROOT, d))
+  it("no marketing page or section, account or pay page, shared block, email or text writes /book or /booking itself", () => {
+    const offenders = [...MARKETING, ...APP].map((d) => join(ROOT, d))
       .flatMap(files)
       .filter((f) => /\.(ts|tsx)$/.test(f) && !/\.(test|stories)\.tsx?$/.test(f))
       .filter((f) => !(relative(ROOT, f) in ALLOWED))
@@ -106,6 +127,15 @@ describe("every booking button goes through bookLink", () => {
           .map(([line, i]) => `${relative(ROOT, f)}:${i + 1}  ${line.trim()}`),
       )
     expect(offenders).toEqual([])
+  })
+  it("catches a path written after an origin, the way an email would", () => {
+    expect("button(`${d.origin}/book`, x)").toMatch(BOOKING_LITERAL)
+    expect('<a href="/book?service=repair">').toMatch(BOOKING_LITERAL)
+    expect('import { a } from "@/lib/booking-links"').not.toMatch(BOOKING_LITERAL)
+  })
+  it("the account pages hand the switch to every screen that carries a booking link (a screen left without it would keep today's link)", () => {
+    const pages: [string, string][] = [["page.tsx", "HomeScreen"], ["visits/page.tsx", "VisitsScreen"], ["visits/[visitId]/page.tsx", "VisitScreen"], ["pass/page.tsx", "PassPageScreen"]]
+    for (const [page, screen] of pages) expect(readFileSync(join(ROOT, "src/app/(account)/account", page), "utf8"), page).toMatch(new RegExp(`<${screen}\\b[^>]*?\\bbook=\\{await loadAccountBookLinks\\(`))
   })
   it("the allow list names only files that still hold a path", () => {
     for (const f of Object.keys(ALLOWED)) expect(readFileSync(join(ROOT, f), "utf8"), f).toMatch(BOOKING_LITERAL)

@@ -10,6 +10,7 @@ import { EarlierSeasons } from "./EarlierSeasons"
 import { PassActions } from "@/components/blocks/PassActions"
 import type { AddInspectionDialogProps } from "@/components/blocks/AddInspectionDialog"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
+import { BOOK_LINKS_OFF, bookLink, type BookLinks } from "@/lib/booking-links"
 import { DayAtTime } from "@/components/blocks/DayAtTime"
 import type { SheetResult } from "@/components/blocks/RescheduleSheet"
 import { PassVisitRows } from "./PassVisitRows"
@@ -51,6 +52,8 @@ export interface PassPageScreenProps {
   times?: BookedTimes
   /** the visit kind we are asking a timing for (the "Preference request" went out); absent when nothing is being asked */
   ask?: TimingKind
+  /** where the booking links go (`loadAccountBookLinks`); today's when absent */
+  book?: BookLinks
 }
 
 function UpdateCardButton({ onUpdateCard, variant, className, label = "Update your card" }: { onUpdateCard?: () => void | Promise<void>; variant?: "outline"; className?: string; label?: string }) {
@@ -66,7 +69,7 @@ function Title({ children }: { children: string }) {
   return <h2 className="type-heading text-navy">{children}</h2>
 }
 
-export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCancel, onChangePreference, onAddInspection, inspectionDays, timing, onCancelVisit, onUpdateCard, times, ask }: PassPageScreenProps) {
+export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCancel, onChangePreference, onAddInspection, inspectionDays, timing, onCancelVisit, onUpdateCard, times, ask, book = BOOK_LINKS_OFF }: PassPageScreenProps) {
   const cancelled = pass.status === "cancelled"
   const earlier = earlierSeasons(passes, pass)
   const headline = passHeadline(pass, today)
@@ -90,7 +93,7 @@ export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCan
           {headline.action === "update-card" && <UpdateCardButton onUpdateCard={onUpdateCard} className="mt-4" />}
           {headline.action === "book" && (
             <Button asChild variant="outline" className="mt-4">
-              <a href="/book">Book a visit</a>
+              <a href={bookLink(book)}>Book a visit</a>
             </Button>
           )}
         </section>

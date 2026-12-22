@@ -18,6 +18,8 @@ export interface Base {
   signInUrl: string
   /** the business's details (Settings, Company settings), laid on by `renderEmail` and the text sender at send time, never stored on a row; absent reads the seed */
   company?: Company
+  /** the path of Book Online (`emailBookPath`), laid on by `renderEmail` at send time, never stored on a row; absent reads today's link */
+  bookPath?: string
 }
 
 /** One line of a job as an email shows it: the name, what it came to, and quantity and unit price (whole dollars) for the "2 × $10" under the name. */

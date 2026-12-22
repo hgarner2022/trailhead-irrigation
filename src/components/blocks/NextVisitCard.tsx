@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Stack } from "@/components/ui/grid"
 import { DayAtTime } from "./DayAtTime"
 import { EmptyState } from "./EmptyState"
+import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 import { cn } from "@/lib/utils"
 
 // The first thing on an account's Home: what is coming (docs/plans/2026-11-19-customer-side-polish-research.md, section 1a). The day with its exact time is the one headline
@@ -38,8 +39,8 @@ function Label() {
   return <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Next visit</p>
 }
 
-/** `quiet`: Book a visit as an outline, for a Home whose one filled button is Pay now. */
-export function NextVisitCard({ visit, className, quiet = false }: { visit: NextVisitProps | null; className?: string; quiet?: boolean }) {
+/** `quiet`: Book a visit as an outline, for a Home whose one filled button is Pay now. `bookHref`: where it goes (`bookLink`), today's link when absent. */
+export function NextVisitCard({ visit, className, quiet = false, bookHref = bookLink(BOOK_LINKS_OFF) }: { visit: NextVisitProps | null; className?: string; quiet?: boolean; bookHref?: string }) {
   if (!visit) {
     return (
       <Card data-slot="next-visit" data-state="none" className={className}>
@@ -51,7 +52,7 @@ export function NextVisitCard({ visit, className, quiet = false }: { visit: Next
             className="py-4"
             action={
               <Button asChild variant={quiet ? "outline" : "default"}>
-                <a href="/book">Book a visit</a>
+                <a href={bookHref}>Book a visit</a>
               </Button>
             }
           />

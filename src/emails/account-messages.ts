@@ -3,6 +3,7 @@ import { ACCOUNT_NAME, SEE_JOB, businessOf, dollars, longDay, noteLine, type Com
 /** The company's phone and first name in a sentence (Settings, Company settings); the seed's when the row carries none. */
 const phoneOf = (d: { company?: Company }) => businessOf(d.company).phone
 const nameOf = (d: { company?: Company }) => businessOf(d.company).company.contactName
+import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 import { doneWords, linesOf, sentence } from "./job-table"
 import { button, customerDoc, links, paragraph, small, summary, type Part } from "./layout"
 import { visitReport } from "./visit-report"
@@ -100,7 +101,7 @@ export function cancelledEmail(d: CancelledData): RenderedEmail {
     preheader: "Nothing more will be charged. Book Online whenever you want a visit.",
     title: "Your Season Pass is canceled",
     lead: `Your ${pass} is canceled and your remaining visits are off the schedule. We won't charge you again.`,
-    parts: [paragraph(`If you want a visit later, Book Online or call ${phoneOf(d)}.`), button(`${d.origin}/book`, "Book Online")],
+    parts: [paragraph(`If you want a visit later, Book Online or call ${phoneOf(d)}.`), button(`${d.origin}${d.bookPath ?? bookLink(BOOK_LINKS_OFF)}`, "Book Online")],
     why: `You are getting this because your ${pass} was canceled.`,
   })
   return { subject: `Your ${pass} is canceled`, ...out }

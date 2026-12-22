@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import type { PortalCustomerType, PortalJobType } from "@/api/v1/portal/schemas"
 import { portalTimeline, type TimelineRow } from "@/lib/portal/timeline"
 import { rowDayWithTime, type BookedTimes } from "@/lib/portal/booked-time"
+import { BOOK_LINKS_OFF, bookLink, type BookLinks } from "@/lib/booking-links"
 import { cn } from "@/lib/utils"
 
 // Visits: the one timeline (docs/plans/2026-11-18-customer-portal-v2-design.md, section 3). "Coming up" then "Past", one row per visit with its day, what it is, the Season Pass
@@ -19,13 +20,15 @@ export interface VisitsScreenProps {
   street?: string | null
   /** with slots: the booked start of each visit ("10:30"), shown after its day */
   times?: BookedTimes
+  /** where the booking links go (`loadAccountBookLinks`); today's when absent */
+  book?: BookLinks
 }
 
 export const rowOf = (r: TimelineRow, times?: BookedTimes) => (
   <VisitRow key={r.id} href={r.href} dayWords={r.visit.status === "scheduled" ? (r.visit.window ? `${r.dayWords} at ${r.visit.window}` : rowDayWithTime(r.dayWords, times?.[r.id])) : r.dayWords} note={r.note} service={r.service} label={r.label} street={r.street} who={r.who} money={r.money} tone={r.tone} pill={r.pill} receiptHref={r.receiptId ? `/account/receipts/${r.receiptId}` : null} />
 )
 
-function Section({ id, title, rows, empty, times }: { id: string; title: string; rows: TimelineRow[]; empty: string; times?: BookedTimes }) {
+function Section({ id, title, rows, empty, times, bookHref }: { id: string; title: string; rows: TimelineRow[]; empty: string; times?: BookedTimes; bookHref: string }) {
   return (
     <section aria-labelledby={id} className="space-y-4">
       <h2 id={id} className="type-heading text-navy">
@@ -38,7 +41,7 @@ function Section({ id, title, rows, empty, times }: { id: string; title: string;
           title={empty}
           action={
             <Button asChild variant="outline" className="min-h-11">
-              <a href="/book">Book a visit</a>
+              <a href={bookHref}>Book a visit</a>
             </Button>
           }
         />
@@ -64,7 +67,7 @@ function StreetFilter({ streets, street }: { streets: string[]; street?: string 
   )
 }
 
-export function VisitsScreen({ customer, jobs, today, street, times }: VisitsScreenProps) {
+export function VisitsScreen({ customer, jobs, today, street, times, book = BOOK_LINKS_OFF }: VisitsScreenProps) {
   const all = portalTimeline(customer, jobs, today)
   const keep = (r: TimelineRow) => !street || r.job.address === street
   const upcoming = all.upcoming.filter(keep)
@@ -81,14 +84,14 @@ export function VisitsScreen({ customer, jobs, today, street, times }: VisitsScr
           line="When we book your work, every visit shows up here with its day."
           action={
             <Button asChild>
-              <a href="/book">Book a visit</a>
+              <a href={bookLink(book)}>Book a visit</a>
             </Button>
           }
         />
       ) : (
         <>
-          <Section id="visits-coming" title="Coming up" rows={upcoming} empty="Nothing booked right now." times={times} />
-          {past.length > 0 && <Section id="visits-past" title="Past" rows={past} empty="" />}
+          <Section id="visits-coming" title="Coming up" rows={upcoming} empty="Nothing booked right now." times={times} bookHref={bookLink(book)} />
+          {past.length > 0 && <Section id="visits-past" title="Past" rows={past} empty="" bookHref={bookLink(book)} />}
         </>
       )}
     </main>

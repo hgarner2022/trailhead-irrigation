@@ -10,6 +10,7 @@ import type { Company } from "@/lib/settings/company"
 import { VisitPhotos, type VisitPhotosProps } from "./VisitPhotos"
 import { withBookedTime, type BookedTimes } from "@/lib/portal/booked-time"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
+import { BOOK_LINKS_OFF, visitBookLink, type BookLinks } from "@/lib/booking-links"
 import { startOfPhrase } from "@/lib/portal/time-offers"
 import { CancelControl, RescheduleControl, type VisitActions } from "./VisitControls"
 
@@ -34,9 +35,11 @@ export interface VisitScreenProps extends VisitActions {
   ask?: { kind: TimingKind; value: TimingPreference; onSave?: (kind: TimingKind, preference: TimingPreference) => void | Promise<unknown> }
   /** this visit's photos as this customer may see them (their own, and Ryan's marked ones once it is Done); left out where photos are not offered */
   photos?: { items: PhotoItem[]; configured: boolean; link?: string; onAdd: VisitPhotosProps["onAdd"]; onRemove?: VisitPhotosProps["onRemove"] }
+  /** where the booking links go (`loadAccountBookLinks`); today's when absent */
+  book?: BookLinks
 }
 
-export function VisitScreen({ company, customer, job, visitId, today, days, calendar, photos, times, offers, ask, onReschedule, onRescheduleTime, onHold, onCancel }: VisitScreenProps) {
+export function VisitScreen({ company, customer, job, visitId, today, days, calendar, photos, times, offers, ask, onReschedule, onRescheduleTime, onHold, onCancel, book = BOOK_LINKS_OFF }: VisitScreenProps) {
   const visit = job.visits.find((v) => v.id === visitId)
   if (!visit) return null
   const start = visit.window ? undefined : times?.[visit.id]
@@ -46,5 +49,5 @@ export function VisitScreen({ company, customer, job, visitId, today, days, cale
   const props = { job, visit, today, days, offers, currentStart: start ?? startOfPhrase(visit.window), textHref: model.textHref, onReschedule, onRescheduleTime, onHold, onCancel }
   const gone = visit.status === "cancelled" || visit.status === "skipped"
   const photosSlot = photos ? <VisitPhotos visitId={visitId} photos={photos.items} configured={photos.configured} canAdd={!gone} link={photos.link} onAdd={photos.onAdd} onRemove={photos.onRemove} /> : null
-  return <VisitPage model={model} topSlot={ask ? <PreferenceAsk kind={ask.kind} value={ask.value} onSave={ask.onSave} /> : undefined} rescheduleSlot={<RescheduleControl {...props} />} cancelSlot={<CancelControl {...props} />} calendarSlot={calendar ? <AddToCalendarLinks googleHref={calendar.googleHref} icsHref={calendar.icsHref} /> : null} photosSlot={photosSlot} />
+  return <VisitPage model={model} bookHref={visitBookLink(book, visit.kind)} topSlot={ask ? <PreferenceAsk kind={ask.kind} value={ask.value} onSave={ask.onSave} /> : undefined} rescheduleSlot={<RescheduleControl {...props} />} cancelSlot={<CancelControl {...props} />} calendarSlot={calendar ? <AddToCalendarLinks googleHref={calendar.googleHref} icsHref={calendar.icsHref} /> : null} photosSlot={photosSlot} />
 }

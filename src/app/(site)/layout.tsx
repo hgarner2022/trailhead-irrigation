@@ -4,7 +4,7 @@ import { Header } from "@/components/sections/Header"
 import { Footer } from "@/components/sections/Footer"
 import { StickyBar } from "@/components/sections/StickyBar"
 import { bookLink } from "@/lib/booking-links"
-import { loadBookLinks } from "@/lib/site/book-links"
+import { loadBookLinks, pageBookLinks } from "@/lib/site/book-links"
 import { ConversionTracking } from "@/components/ConversionTracking"
 import { GoogleAnalytics } from "@/components/GoogleAnalytics"
 import { localBusinessJsonLd, organizationJsonLd, siteConfig } from "@/lib/seo"
@@ -72,6 +72,8 @@ export default async function RootLayout({
   const { company, prices, reviewCount } = await loadSiteFacts()
   // Book Online in the header, the phone bar and the footer, through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
   const book = await loadBookLinks()
+  // On a service page the phone bar goes where that page's own button goes; nothing is handed down while the switch is off.
+  const pageHrefs = pageBookLinks(book)
   return (
     <html lang="en" className={fontClassName}>
       <head>
@@ -87,7 +89,7 @@ export default async function RootLayout({
       <body className="font-sans antialiased bg-background text-foreground">
         <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} book={{ online: bookLink(book), turnOn: bookLink(book, "spring-turn-on") }} />
         {children}
-        <StickyBar company={{ phoneTel: company.phoneTel }} bookHref={bookLink(book)} />
+        <StickyBar company={{ phoneTel: company.phoneTel }} bookHref={bookLink(book)} {...(pageHrefs ? { pageHrefs } : {})} />
         <Footer company={company} bookHref={bookLink(book)} />
         <Analytics />
         <ConversionTracking />
