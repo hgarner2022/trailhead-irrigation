@@ -11,6 +11,7 @@ import { loadPortalJobs } from "@/api/v1/portal/load"
 import { today as todayOf } from "@/api/v1/shared"
 import { auth } from "@/auth"
 import { googleCalendarUrl } from "@/emails/calendar"
+import { loadAccountBookLinks } from "@/lib/booking/server/book-links"
 import { readAppUrl } from "@/lib/env"
 import { visitCalendarUrl } from "@/lib/messaging/tokens"
 import { photosList } from "@/api/v1/photos/handlers"
@@ -83,7 +84,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
   const photos = { items: photoItems, configured: photosConfigured(), onAdd: byLink ? addMyPhotoByLink.bind(null, t!) : addMyPhoto, ...(byLink ? { link: t! } : { onRemove: removeMyPhoto }) }
   return (
     <>
-      <VisitScreen company={company} customer={customer} job={job} visitId={visitId} today={today} offers={offers} calendar={calendar} photos={photos} onRescheduleTime={onRescheduleTime} onHold={onHold} onCancel={onCancel} />
+      <VisitScreen book={await loadAccountBookLinks(here.organizationId)} company={company} customer={customer} job={job} visitId={visitId} today={today} offers={offers} calendar={calendar} photos={photos} onRescheduleTime={onRescheduleTime} onHold={onHold} onCancel={onCancel} />
       {byLink && (
         <p className="mx-auto max-w-3xl container-padding-x pb-8 text-base">
           <Link href="/account" className="font-semibold text-primary-deep underline underline-offset-2">

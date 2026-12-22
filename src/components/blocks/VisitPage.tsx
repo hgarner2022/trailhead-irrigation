@@ -5,6 +5,7 @@ import { Tick } from "./Tick"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { ADD_IT_BACK, CANCEL_CHANGED_MIND } from "@/lib/portal/words"
+import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 import type { VisitPageModel } from "@/lib/portal/visit-page"
 import { InvoiceBanner } from "./InvoiceBanner"
 import { StatusPill, type PillStatus } from "./StatusPill"
@@ -25,6 +26,8 @@ export interface VisitPageProps {
   photosSlot?: ReactNode
   /** above everything: the quiet timing banner when this visit has no day and we are asking for a preference (the Preference request's link opens here) */
   topSlot?: ReactNode
+  /** Book a visit on a canceled visit (`visitBookLink`): that visit's own service, or today's link when absent */
+  bookHref?: string
 }
 
 const moneyStatus: Record<VisitPageModel["money"]["tone"], PillStatus> = { paid: "paid", unpaid: "owed", "invoice-sent": "bill-sent", "past-due": "overdue", none: "not-yet" }
@@ -38,7 +41,7 @@ function Fact({ icon: Icon, children }: { icon: typeof Home; children: ReactNode
   )
 }
 
-export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, photosSlot, topSlot }: VisitPageProps) {
+export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, photosSlot, topSlot, bookHref = bookLink(BOOK_LINKS_OFF) }: VisitPageProps) {
   const inside = m.reschedule === "text" && m.cancel === "text"
   // the card holds what is included, the price and the receipts; with none of them it is not drawn at all (an empty white card under the band was "too much going on")
   const hasDetails = Boolean(m.mustBeHome || m.included || m.priceLine || m.receipts.length > 0)
@@ -136,7 +139,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
           </p>
           {/* with an invoice to pay, Pay now is the one filled button */}
           <Button asChild variant={m.invoice ? "outline" : "default"}>
-            <a href="/book">Book a visit</a>
+            <a href={bookHref}>Book a visit</a>
           </Button>
         </section>
       )}

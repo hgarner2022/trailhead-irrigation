@@ -10,6 +10,7 @@ import { normalizePhone } from "@/lib/format/contact"
 import { currentConsent, mayMessage } from "./consent"
 import { PAUSED_NO_EMAIL, textsPaused } from "./paused"
 import { isFirstText, savedTemplates } from "./saved"
+import { emailBookPath } from "@/lib/booking/server/book-links"
 import { loadCompany } from "@/lib/settings/server/company"
 
 export type MessageKind = "purchase-confirmation" | "booking-confirmation" | "date-set" | "date-moved" | "day-before" | "date-confirm" | "on-the-way" | "receipt" | "refund" | "card-failed" | "card-expiring" | "cancelled" | "visit-cancelled" | "visit-cancelled-by-us" | "note" | "invoice" | "invoice-reminder" | "quote" | "quote-reminder" | "quote-approved"
@@ -67,7 +68,7 @@ export async function queueMessage(db: Database, req: MessageRequest): Promise<b
     // A text with no email twin (on my way) goes as a plain email of the text's own words while texts are paused.
     const company = await loadCompany(db, req.organizationId)
     const data = noTwin ? { origin: readAppUrl(), firstName: customer.firstName, plainBody: textBody(req, false, await savedTemplates(db, req.organizationId), company) } : req.data
-    const rendered = renderEmail(req.kind, data, await savedTemplates(db, req.organizationId), company)
+    const rendered = renderEmail(req.kind, data, await savedTemplates(db, req.organizationId), company, emailBookPath())
     if (!rendered) throw new Error(`No email template for ${req.kind}`)
     values = { ...common, data, channel: "email", to: customer.email!, subject: rendered.subject, body: rendered.text }
   } else if (BY_TEXT.has(req.kind) && textsPaused()) {

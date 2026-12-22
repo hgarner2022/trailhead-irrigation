@@ -1,9 +1,10 @@
 import "server-only"
-import { bookingLinksEnabled } from "@/lib/flags"
+import { bookingLinksEnabled, checkoutEnabled } from "@/lib/flags"
 import { readOptionalEnv } from "@/lib/env"
-import { bookableOf, bookingCatalogue } from "@/lib/booking/services"
-import { BOOK_LINKS_OFF, type BookLinks } from "@/lib/booking-links"
-import type { ServiceDef } from "@/lib/services"
+import { bookLinksOf } from "@/lib/booking/bookable-links"
+import { BOOK_LINKS_OFF, bookLink, withZones, type BookEntry, type BookLinks } from "@/lib/booking-links"
+import { CITY_RACHIO } from "@/lib/rachio-data"
+import { MIN_ZONES } from "@/lib/season-pass"
 import { loadSiteFacts } from "./facts"
 
 /**
@@ -18,10 +19,38 @@ export async function loadBookLinks(): Promise<BookLinks> {
   return bookLinksOf(catalogue, Boolean(readOptionalEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY")))
 }
 
-/** The switch on: the bookable entries of these service rows. Pure, for the tests. */
-export function bookLinksOf(rows: readonly ServiceDef[], sellsPass: boolean): BookLinks {
-  const bookable = bookableOf(bookingCatalogue(rows))
-    .filter((e) => e.kind !== "pass" || sellsPass)
-    .map((e) => e.key)
-  return { on: true, bookable }
+/**
+ * The pages whose own button starts from one service, each with that button's entry (book-links.test.ts holds every page's source to it). A page
+ * that is not here has a plain Book Online, several services (/pricing) or a quote button.
+ */
+export const PAGE_BOOK_ENTRIES: Readonly<Record<string, BookEntry>> = {
+  "/spring-turn-on": "spring-turn-on",
+  "/sprinkler-tune-up": "inspection",
+  "/sprinkler-repair": "repair",
+  "/sprinkler-blowout": "winterization",
+  "/first-freeze-dates": "winterization",
+  "/smart-controllers": "rachio-install",
+  "/smart-controllers/water-savings-calculator": "rachio-install",
+  ...Object.fromEntries(CITY_RACHIO.map((c) => [`/smart-controllers/${c.slug}`, "rachio-install" as const])),
+  "/season-pass": "season-pass",
+}
+
+/** The Season Pass card's link before its zones: today the checkout (SEASON_PASS_CHECKOUT) or /contact, the form's Season Pass with the switch on. */
+export const seasonPassLink = (links: BookLinks): string => bookLink(links, "season-pass", { today: checkoutEnabled() ? "/season-pass/checkout" : "/contact" })
+/** The checkout and the booking form open on the zones chosen; /contact does not take them. */
+export const carriesZones = (href: string): boolean => href !== "/contact"
+
+/**
+ * Path to link for the phone bar (`StickyBar`), so below `lg`, where a page's own button is hidden, the bar goes where that button does (the Season
+ * Pass with the card's default zones). Undefined while the switch is off: the bar's link, and the page's HTML, are then exactly today's.
+ */
+export function pageBookLinks(links: BookLinks): Record<string, string> | undefined {
+  if (!links.on) return undefined
+  return Object.fromEntries(
+    Object.entries(PAGE_BOOK_ENTRIES).map(([path, entry]) => {
+      if (entry !== "season-pass") return [path, bookLink(links, entry)]
+      const href = seasonPassLink(links)
+      return [path, carriesZones(href) ? withZones(href, MIN_ZONES) : href]
+    }),
+  )
 }

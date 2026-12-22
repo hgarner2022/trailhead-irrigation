@@ -15,8 +15,9 @@ import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 // The new booking form has its own layout (the (booking) group), where this bar is not rendered at all.
 const HIDDEN_ON = ["/book", "/contact", "/aeration"]
 
-/** The phone comes from the company's details (Settings), handed in by the layout (`loadSiteFacts`); Book Online is the one booking helper's plain link (src/lib/booking-links.ts), /book while APP_BOOKING_LINKS is off. */
-export function StickyBar({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { company: Pick<Company, "phoneTel">; bookHref?: string }) {
+/** The phone comes from the company's details (Settings), handed in by the layout (`loadSiteFacts`); Book Online is the one booking helper's plain link (src/lib/booking-links.ts), /book while APP_BOOKING_LINKS is off.
+ * `pageHrefs` (only with the switch on) is the link of each page whose own button starts from one service: that button is hidden on a phone, so the bar goes where it goes. */
+export function StickyBar({ company, bookHref = bookLink(BOOK_LINKS_OFF), pageHrefs }: { company: Pick<Company, "phoneTel">; bookHref?: string; pageHrefs?: Readonly<Record<string, string>> }) {
   const pathname = usePathname()
   if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null
 
@@ -36,7 +37,7 @@ export function StickyBar({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { co
             <Phone className="h-4 w-4" aria-hidden="true" />
             Call
           </a>
-          <Link href={bookHref} className={cn(buttonVariants({ size: "lg" }), "flex-[1.4]")}>
+          <Link href={pageHrefs?.[pathname] ?? bookHref} className={cn(buttonVariants({ size: "lg" }), "flex-[1.4]")}>
             Book Online
           </Link>
         </div>

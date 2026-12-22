@@ -1,5 +1,6 @@
 import "server-only"
 import type { Metadata } from "next"
+import { loadAccountBookLinks } from "@/lib/booking/server/book-links"
 import { customerCtx, loadAccount } from "../account-data"
 import { NotACustomer } from "../_screens/NotACustomer"
 import { VisitsScreen } from "../_screens/VisitsScreen"
@@ -13,5 +14,5 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
   const ctx = await customerCtx()
   if (!ctx) return <NotACustomer />
   const { customer, jobs, today } = await loadAccount(ctx)
-  return <VisitsScreen customer={customer} jobs={jobs} today={today} street={street ?? null} />
+  return <VisitsScreen customer={customer} jobs={jobs} today={today} street={street ?? null} book={await loadAccountBookLinks(ctx.organizationId)} />
 }

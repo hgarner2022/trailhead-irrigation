@@ -10,13 +10,14 @@
 import type { PortalJobType } from "@/api/v1/portal/schemas"
 import type { Pass } from "@/lib/admin/types"
 import { includedList, type ServiceEntry } from "@/lib/booking/services"
+import type { BookingKey } from "@/lib/nav"
 import { inBookableWindow } from "@/lib/services-window"
 import { portalTimeline } from "@/lib/portal/timeline"
 import { priceRule } from "@/components/blocks/service-card-model"
 import { iconFor, type ServiceIconName } from "@/components/blocks/ServiceIcon"
 
 export interface HomeOffer {
-  key: string
+  key: BookingKey
   /** "Spring turn-on" */
   name: string
   /** the first sentence of what the visit includes: "A visit to find the fault and fix what can be fixed on the spot." */
@@ -46,7 +47,7 @@ export interface HomeOffersInput {
 export const MAX_OFFERS = 3
 
 /** The services Home may offer, in the order it offers them: the season's visit first, then repair. Each with the page that explains it and the visit kind it is. */
-const OFFERED: readonly { key: string; href: string; kind?: "turn-on" | "blowout"; months?: readonly number[] }[] = [
+const OFFERED: readonly { key: BookingKey; href: string; kind?: "turn-on" | "blowout"; months?: readonly number[] }[] = [
   { key: "spring-turn-on", href: "/spring-turn-on", kind: "turn-on", months: [3, 4, 5] },
   { key: "fall-blowout", href: "/sprinkler-blowout", kind: "blowout", months: [9, 10, 11] },
   { key: "repair", href: "/sprinkler-repair" },
@@ -88,7 +89,7 @@ export function homeOffers({ today, catalogue, jobs, pass }: HomeOffersInput): H
     if (!entry || entry.online !== "bookable") continue
     if (o.kind && (holds || doneThisYear(jobs, o.kind, today))) continue
     if (!inSeason(entry, o.months, today)) continue
-    offers.push({ key: entry.key, name: entry.name, line: firstLine(entry.included), price: priceRule(entry), href: o.href, icon: iconFor(entry.key) })
+    offers.push({ key: o.key, name: entry.name, line: firstLine(entry.included), price: priceRule(entry), href: o.href, icon: iconFor(entry.key) })
   }
   return { offers: offers.slice(0, MAX_OFFERS), sellPass: !holds && !canceledPassThisSeason(jobs, today) }
 }

@@ -15,6 +15,7 @@ import type { Company } from "@/lib/settings/company"
 import { withBookedTime, type BookedTimes } from "@/lib/portal/booked-time"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { CATALOGUE, type ServiceEntry } from "@/lib/booking/services"
+import { BOOK_LINKS_OFF, bookLink, offerLink, type BookLinks } from "@/lib/booking-links"
 import { startOfPhrase } from "@/lib/portal/time-offers"
 import { openInvoices } from "./account-model"
 import { HomeOffers } from "./HomeOffers"
@@ -52,9 +53,11 @@ export interface HomeScreenProps extends VisitActions {
   catalogue?: readonly ServiceEntry[]
   /** the Season Pass's visits priced from the same rows (`passVisitsFrom`), for the sell card; the defaults when absent */
   passVisits?: readonly SeasonPassVisit[]
+  /** where the booking links go (`loadAccountBookLinks`); today's when absent */
+  book?: BookLinks
 }
 
-export function HomeScreen({ company, customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE, passVisits }: HomeScreenProps) {
+export function HomeScreen({ company, customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE, passVisits, book = BOOK_LINKS_OFF }: HomeScreenProps) {
   const invoices = openInvoices(jobs)
   // An invoice to pay makes Pay now the screen's one filled button: Book a visit and the visit's buttons are outlines (docs/DESIGN.md, the one primary).
   const owing = invoices.length > 0
@@ -92,9 +95,10 @@ export function HomeScreen({ company, customer, jobs, today, pass, days = {}, ti
             <GridCol span={{ base: "full", lg: pass ? 7 : "full" }}>
               <Stack gap="lg">
                 {offer?.offers.length ? (
-                  <HomeOffers offers={offer.offers} wide={!pass} quiet={owing} />
+                  <HomeOffers offers={offer.offers} wide={!pass} quiet={owing} book={book} />
                 ) : (
                   <NextVisitCard
+                    bookHref={bookLink(book)}
                     quiet={owing}
                     visit={
                       next && model
@@ -121,7 +125,7 @@ export function HomeScreen({ company, customer, jobs, today, pass, days = {}, ti
                   {pass.status === "cancelled" && (
                     <p data-slot="pass-canceled" className="text-base text-foreground">
                       {`Your ${pass.season} Season Pass is canceled. We won't charge you again. `}
-                      <a href="/book" className="font-semibold text-primary-deep underline underline-offset-2">
+                      <a href={bookLink(book)} className="font-semibold text-primary-deep underline underline-offset-2">
                         Book a visit
                       </a>
                     </p>
@@ -131,7 +135,7 @@ export function HomeScreen({ company, customer, jobs, today, pass, days = {}, ti
             )}
           </Grid>
         </Stack>
-        {offer?.sellPass && <PassSellCard href="/book?service=season-pass" buttonVariant="outline" visits={passVisits} />}
+        {offer?.sellPass && <PassSellCard href={offerLink(book, "season-pass")} buttonVariant="outline" visits={passVisits} />}
         {latest.length > 0 && (
           <section aria-labelledby="home-visits-heading" data-slot="home-visits" className="hidden lg:block">
             <Stack gap="md">
