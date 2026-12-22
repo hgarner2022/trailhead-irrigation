@@ -8,7 +8,8 @@ vi.mock("server-only", () => ({}))
 import { BOOK_LINKS_OFF } from "@/lib/booking-links"
 import { CITY_RACHIO } from "@/lib/rachio-data"
 import { SERVICE_LIST } from "@/lib/services"
-import { PAGE_BOOK_ENTRIES, bookLinksOf, pageBookLinks } from "./book-links"
+import { bookLinksOf } from "@/lib/booking/bookable-links"
+import { PAGE_BOOK_ENTRIES, pageBookLinks } from "./book-links"
 
 afterEach(() => vi.unstubAllEnvs())
 

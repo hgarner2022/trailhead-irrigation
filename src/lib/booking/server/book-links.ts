@@ -1,10 +1,10 @@
 import "server-only"
 import { BOOK_LINKS_OFF, bookLink, type BookLinks } from "@/lib/booking-links"
+import { bookLinksOf } from "@/lib/booking/bookable-links"
 import { loadCatalogue } from "@/lib/catalogue/load"
 import { readOptionalEnv } from "@/lib/env"
 import { bookingLinksEnabled } from "@/lib/flags"
 import type { ServiceDef } from "@/lib/services"
-import { bookLinksOf } from "@/lib/site/book-links"
 
 // The booking links of the app's own surfaces (the customer account, the emails), through the same switch and the same helper as the website
 // (`bookLink`, src/lib/booking-links.ts). Read on every request and every send, so the switch applies to them at once.

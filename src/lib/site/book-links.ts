@@ -1,11 +1,10 @@
 import "server-only"
 import { bookingLinksEnabled, checkoutEnabled } from "@/lib/flags"
 import { readOptionalEnv } from "@/lib/env"
-import { bookableOf, bookingCatalogue } from "@/lib/booking/services"
+import { bookLinksOf } from "@/lib/booking/bookable-links"
 import { BOOK_LINKS_OFF, bookLink, withZones, type BookEntry, type BookLinks } from "@/lib/booking-links"
 import { CITY_RACHIO } from "@/lib/rachio-data"
 import { MIN_ZONES } from "@/lib/season-pass"
-import type { ServiceDef } from "@/lib/services"
 import { loadSiteFacts } from "./facts"
 
 /**
@@ -18,14 +17,6 @@ export async function loadBookLinks(): Promise<BookLinks> {
   if (!bookingLinksEnabled()) return BOOK_LINKS_OFF
   const { catalogue } = await loadSiteFacts()
   return bookLinksOf(catalogue, Boolean(readOptionalEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY")))
-}
-
-/** The switch on: the bookable entries of these service rows. Pure, for the tests. */
-export function bookLinksOf(rows: readonly ServiceDef[], sellsPass: boolean): BookLinks {
-  const bookable = bookableOf(bookingCatalogue(rows))
-    .filter((e) => e.kind !== "pass" || sellsPass)
-    .map((e) => e.key)
-  return { on: true, bookable }
 }
 
 /**

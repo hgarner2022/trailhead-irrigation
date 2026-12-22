@@ -8,7 +8,7 @@ vi.mock("server-only", () => ({}))
 import { BLOG_POSTS } from "@/lib/blog"
 import { SERVICE_LIST } from "@/lib/services"
 import { BOOK_ENTRIES, BOOK_LINKS_OFF, bookLink, bookLinkForPath, offerLink, visitBookLink, withZones, type BookLinks } from "./booking-links"
-import { bookLinksOf } from "./site/book-links"
+import { bookLinksOf } from "./booking/bookable-links"
 
 // The default catalogue (Settings' seed): every entry is "Book a day" but water efficiency, installation, larger repair and lights (We quote)
 // and aeration (Off).
