@@ -17,7 +17,7 @@ import { recordEvent, recordEventSafe, whoOf } from "@/lib/events/record"
 import { LINE_NAMES } from "@/lib/jobs/lines"
 import { insertLines } from "@/lib/jobs/write-lines"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
-import { queueMessage } from "@/lib/messaging/queue"
+import { messageChannel, queueMessage } from "@/lib/messaging/queue"
 import { outOfAreaMessage, serviceability } from "@/lib/places"
 import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { TERMS_VERSION } from "@/lib/season-pass"
@@ -32,7 +32,7 @@ import { today } from "../shared"
 import { createRequest } from "../requests/create"
 import { servicePriceFor } from "../visits/office"
 import { emitEvent } from "../webhooks/deliver"
-import { assertBookerRoom, MATCHED_BY_EMAIL, readBookingCard, resolveBooker, writeBooker } from "./booker"
+import { assertBookerRoom, claimOwnHolds, MATCHED_BY_EMAIL, readBookingCard, resolveBooker, writeBooker } from "./booker"
 import { bookingCardSavedInput, bookingCardSavedOutput, bookingCardSessionInput, bookingCardSessionOutput, bookingCreateInput, bookingCreateOutput, type BookedOutput, type BookingCreateInput, type BookingCreateOutput } from "./schemas"
 
 export { MAX_BOOKINGS_PER_ADDRESS_PER_HOUR, MAX_BOOKINGS_PER_EMAIL_PER_HOUR } from "./booker"
@@ -85,6 +85,7 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
 
   // The day and time must be one of the open starts by the one offer rule; this caller's own hold on it does not count against it.
   const holder = holderOf(ctx)
+  await claimOwnHolds(ctx, input.clientKey)
   const { open } = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, zones: input.zones, today: day, holder, now: ctx.now, seasonWindow: true }, 120)
   const offered = open.find((o) => o.day === input.day)?.slots.filter((x) => x.start === input.start) ?? []
   if (offered.length === 0) throw new ApiError("unprocessable", GONE)
@@ -96,6 +97,12 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
 
   // The card is read before any row is made, so a card step that did not finish leaves nothing behind. It is kept only for a customer who is new or whose email is the one on file.
   const card = await readBookingCard(input.card, input.clientKey)
+
+  const keepsOwnCard = stranger && Boolean(who0.customer && (customerHasCard(who0.customer) || who0.customer.stripeCustomerId))
+  const keeps = card && trusted && !keepsOwnCard ? card : null
+  // Stripe and the site address first, before any row is made: a failure in either leaves nothing of the booking, so the customer's next press can take the same time.
+  const origin = readAppUrl()
+  if (keeps) await getStripe().customers.update(keeps.customerId, { invoice_settings: { default_payment_method: keeps.paymentMethodId } })
 
   const price = servicePriceFor(service, input.zones ?? null)
   const yard = { ...(input.zones !== undefined ? { zones: input.zones } : {}), ...(input.mustBeHome !== undefined ? { mustBeHome: input.mustBeHome } : {}), ...(input.controller ? { controller: cleanText(input.controller) } : {}) }
@@ -144,26 +151,24 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
 
   // The card: saved on the customer, never charged now.
   let saved: BookedOutput["card"] = null
-  const keepsOwnCard = stranger && (customerHasCard(cust) || Boolean(cust.stripeCustomerId))
-  if (card && trusted && !keepsOwnCard) {
-    await ctx.db.update(s.customer).set({ stripeCustomerId: card.customerId, ...cardColumns(card), updatedAt: ctx.now }).where(eq(s.customer.id, cust.id))
-    await getStripe().customers.update(card.customerId, { invoice_settings: { default_payment_method: card.paymentMethodId } })
-    await named("card.saved", { brand: card.brand, last4: card.last4 }, "customer")
-    saved = { brand: card.brand, last4: card.last4 }
+  if (keeps) {
+    await ctx.db.update(s.customer).set({ stripeCustomerId: keeps.customerId, ...cardColumns(keeps), updatedAt: ctx.now }).where(eq(s.customer.id, cust.id))
+    await named("card.saved", { brand: keeps.brand, last4: keeps.last4 }, "customer")
+    saved = { brand: keeps.brand, last4: keeps.last4 }
   } else if (card) await named("note", { text: keepsOwnCard && trusted ? "A card was given and not kept: the customer already has a card on file." : "A card was given and not kept: the email differs from the one on file.", system: true })
 
   // What the booking tells the customer: the booking confirmation by email and the date text, as they chose to be reached; both through the message queue (consent, practice mode and a paused number apply there).
-  const origin = readAppUrl()
   const wantsEmail = input.reach !== "text"
   const wantsText = input.reach !== "email" && Boolean(cust.phone)
   const facts = await loadVisitFacts(ctx.db, visit!.id, origin)
   if (facts) {
     const [fresh] = await ctx.db.select().from(s.customer).where(eq(s.customer.id, cust.id))
     if (wantsEmail && fresh?.email) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "booking-confirmation", key: visit!.id, data: { ...baseData(origin, fresh), serviceName: facts.name.toLowerCase(), visit: facts } })
-    if (wantsText) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "date-set", key: `${visit!.id}-${input.day}`, data: { ...baseData(origin, fresh!), visit: facts } })
+    // The date text goes by email when texts cannot reach them (paused, STOP); beside the confirmation that would be a second email saying the same day.
+    if (wantsText && !(wantsEmail && fresh && (await messageChannel(ctx.db, fresh, "date-set")) === "email")) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "date-set", key: `${visit!.id}-${input.day}`, data: { ...baseData(origin, fresh!), visit: facts } })
   }
   // What the booking tells the office: one Home row and one email to the owner and admins, the way a new Season Pass does.
-  await alertBooked(ctx, { visitId: visit!.id, jobId: job!.id, firstName: cust.firstName, lastName: cust.lastName, service: line.name, town, day: input.day, start: input.start, emailDiffers, matchedByEmail })
+  await alertBooked(ctx, { visitId: visit!.id, jobId: job!.id, firstName: cust.firstName, lastName: cust.lastName, service: line.name, town, day: input.day, start: input.start, emailDiffers, matchedByEmail, given: input.contact })
 
   return {
     id: job!.id,

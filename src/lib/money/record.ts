@@ -1,4 +1,5 @@
 import "server-only"
+import { createHash } from "node:crypto"
 import { and, desc, eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
@@ -33,8 +34,15 @@ export interface PaymentRowInput {
   failureMessage?: string | null
   /** the visit's attempt number; the next one when left out */
   attempt?: number
+  /**
+   * What makes this payment the same payment when it is sent twice at the same moment (two presses of Refund or Record): the row's id is made from it, so the second insert finds the first and writes nothing.
+   */
+  once?: string
   now?: Date
 }
+
+/** A row id made from a key, in the shape every id has. */
+const idFrom = (key: string) => createHash("sha256").update(key).digest("hex").replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*$/, "$1-$2-$3-$4-$5")
 
 /**
  * The one writer of a payment row (task 4.1): the office's check, Venmo and cash, a refund, the saved card's charge and
@@ -43,6 +51,19 @@ export interface PaymentRowInput {
  * intent already has one.
  */
 export async function recordPaymentRow(db: Database, input: PaymentRowInput): Promise<PaymentRow | undefined> {
+  if (!input.once || input.attempt !== undefined) return insertPaymentRow(db, input)
+  const id = idFrom(`${input.organizationId}:${input.once}`)
+  // Another payment of the visit may take the attempt number in between; that is a different payment, so this one takes the next number. Only its own id already there means it was written.
+  for (let i = 0; i < 5; i++) {
+    const row = await insertPaymentRow(db, input, id)
+    if (row) return row
+    const [written] = await db.select({ id: s.charge.id }).from(s.charge).where(eq(s.charge.id, id))
+    if (written) return undefined
+  }
+  return undefined
+}
+
+async function insertPaymentRow(db: Database, input: PaymentRowInput, id?: string): Promise<PaymentRow | undefined> {
   let attempt = input.attempt
   if (attempt === undefined) {
     if (input.visitId) {
@@ -53,6 +74,7 @@ export async function recordPaymentRow(db: Database, input: PaymentRowInput): Pr
   const [row] = await db
     .insert(s.charge)
     .values({
+      ...(id ? { id } : {}),
       organizationId: input.organizationId,
       jobId: input.jobId,
       visitId: input.visitId ?? null,

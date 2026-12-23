@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, gt, ilike, sql } from "drizzle-orm"
+import { and, eq, gt, ilike, like, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Ctx } from "../../core/context"
 import { ApiError } from "../../core/errors"
@@ -8,6 +8,7 @@ import { emailDomainReachable } from "@/lib/pass/server/create"
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { enqueueGeocode } from "@/lib/geocode"
 import { outOfAreaMessage, serviceability } from "@/lib/places"
+import { holderOf } from "@/lib/scheduling/server/holds"
 import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { getStripe } from "@/lib/stripe/client"
 import { paymentMethodFromSession, type SavedCard } from "@/lib/stripe/checkout"
@@ -26,6 +27,15 @@ type PropertyRow = typeof s.property.$inferSelect
 
 /** The system note, and the Home row's words, for an anonymous booking whose email is on file and whose address is not. */
 export const MATCHED_BY_EMAIL = "Email matches a customer on file; the address is new."
+
+/**
+ * The times this booking holds are its own whatever address it is sent from. A hold is kept under the visitor's network address, and a phone that leaves the wifi between the day step and Book has a new one:
+ * without this the booking was refused by its own hold. The booking's key, which only its own browser has, is what makes the hold its own; only the anonymous visitor's holds are taken over.
+ */
+export async function claimOwnHolds(ctx: Ctx, clientKey: string): Promise<void> {
+  if (ctx.principal.kind !== "public") return
+  await ctx.db.update(s.slotHold).set({ holder: holderOf(ctx) }).where(and(eq(s.slotHold.organizationId, ctx.organizationId), eq(s.slotHold.bookingKey, clientKey), like(s.slotHold.holder, "ip:%")))
+}
 
 /** The property already held for this street in this town: the normalized street and the town the ZIP names. Nothing but the address decides it (Hannah, Nov 23 2026). */
 export async function propertyOnFile(ctx: Pick<Ctx, "db" | "organizationId">, line1: string, town: PropertyRow["town"]): Promise<PropertyRow | undefined> {

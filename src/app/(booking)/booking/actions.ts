@@ -21,8 +21,8 @@ const closed = () => !bookingFormEnabled()
 
 const ctx = async () => ctxForCheckout(undefined, { clientIp: clientIpFrom(await headers()) })
 
-/** The open days and exact times for one service at this address. */
-export async function loadOffers(q: { serviceKey: string; zones?: number; town: string; from?: string; until?: string }): Promise<DayTimeOffer[]> {
+/** The open days and exact times for one service at this address; null when they could not be read (the form asks again). */
+export async function loadOffers(q: { serviceKey: string; zones?: number; town: string; from?: string; until?: string }): Promise<DayTimeOffer[] | null> {
   if (closed()) return []
   return bookingOffers(await ctx(), q)
 }
@@ -64,7 +64,7 @@ export async function createRequest(request: RequestSend, clientKey: string, wit
 type PassKind = "turn-on" | "inspection" | "blowout"
 
 /** The open days and exact times for one visit of a Season Pass bought today. */
-export async function loadPassOffers(q: { kind: PassKind; zones: number; town: string }): Promise<DayTimeOffer[]> {
+export async function loadPassOffers(q: { kind: PassKind; zones: number; town: string }): Promise<DayTimeOffer[] | null> {
   if (closed()) return []
   return passOffers(await ctx(), q)
 }

@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Stack } from "@/components/ui/grid"
 import { PASS_BENEFITS } from "@/lib/season-pass-benefits"
+import { LINE_NAMES } from "@/lib/jobs/lines"
+import { priceRuleWords } from "@/lib/services"
 import { MIN_ZONES, SEASON_PASS_VISITS, passVisits, seasonPassFrom, type SeasonPassVisit } from "@/lib/season-pass"
 import { cn } from "@/lib/utils"
 
@@ -23,8 +25,6 @@ export interface PassSellCardProps {
 }
 
 export function PassSellCard({ href = "/season-pass", buttonVariant = "default", visits = SEASON_PASS_VISITS, className }: PassSellCardProps) {
-  // the two visits every pass has, each with its own price per extra zone (Settings › Services)
-  const perExtraZone = passVisits(false, visits).reduce((sum, v) => sum + v.extraZonePrice, 0)
   const from = seasonPassFrom(visits)
   return (
     <Card data-slot="pass-sell" className={cn("overflow-hidden", className)}>
@@ -37,7 +37,13 @@ export function PassSellCard({ href = "/season-pass", buttonVariant = "default",
                 {line}
               </p>
             ))}
-            <p className="text-base text-muted-foreground">{`From $${from} for ${MIN_ZONES} zones, $${perExtraZone} more for each extra zone.`}</p>
+            <p className="text-base text-muted-foreground">{`From $${from} for up to ${MIN_ZONES} zones.`}</p>
+            {/* Each visit's own rule (Settings › Services). The two visits include different zone counts, so no one "per extra zone" figure is true for the pass. */}
+            {passVisits(false, visits).map((v) => (
+              <p key={v.key} className="text-base text-muted-foreground">
+                {`${LINE_NAMES[v.key]}: ${priceRuleWords({ price: v.base, includedZones: v.includedZones, extraZonePrice: v.extraZonePrice })}`}
+              </p>
+            ))}
           </Stack>
           <div>
             <Button asChild variant={buttonVariant}>

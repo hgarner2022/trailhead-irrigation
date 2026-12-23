@@ -48,11 +48,12 @@ export async function applyCardUpdate(db: Database, stripe: Stripe, sessionId: s
   const [owner] = await db.select({ method: s.customer.stripePaymentMethodId }).from(s.customer).where(and(eq(s.customer.id, pass.customerId), eq(s.customer.organizationId, org)))
   const current = owner?.method ?? null
   if (current === card.paymentMethodId) return "already-applied"
+  // Stripe first: a failure there leaves the old card stored, so the next delivery of the event does the whole update, the failed visits' retries included.
+  await stripe.customers.update(card.customerId, { invoice_settings: { default_payment_method: card.paymentMethodId } })
   const columns = cardColumns(card)
   await db.update(s.customer).set({ stripeCustomerId: card.customerId, ...columns, updatedAt: now }).where(and(eq(s.customer.id, pass.customerId), eq(s.customer.organizationId, org)))
   // Written after the "already stored" check above, so a second delivery for the same session adds none.
   await recordEventSafe(db, { organizationId: org, about: "customer", aboutId: pass.customerId, customerId: pass.customerId, kind: "card.saved", detail: { brand: card.brand, last4: card.last4 }, who: "system", at: now })
-  await stripe.customers.update(card.customerId, { invoice_settings: { default_payment_method: card.paymentMethodId } })
   if (current) await stripe.paymentMethods.detach(current).catch(() => undefined)
   // Any job of the customer: a one-off's failed charge is retried with the new card as a pass's is.
   const jobIds = (await db.select({ id: s.job.id }).from(s.job).where(and(eq(s.job.organizationId, org), eq(s.job.customerId, pass.customerId)))).map((j) => j.id)

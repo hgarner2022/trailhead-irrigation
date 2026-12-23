@@ -66,8 +66,11 @@ export function zipOf(place: { zip: string; town: string }, area: ServiceArea = 
   return town.ok ? firstZipOf(area, town.town) : ""
 }
 
-/** The open days for a service at an address, from the one offer rule (`schedule.slots`), one list: each day with every start a person has open, soonest day first. */
-export async function bookingOffers(ctx: Ctx, q: { serviceKey: string; zones?: number; town: string; from?: string; until?: string }): Promise<DayTimeOffer[]> {
+/** A failure that says nothing about the days (too many calls in a minute, the database not answering): the form asks again. A refusal of the question itself means there are none. */
+const unread = (error: unknown): null | [] => (error instanceof ApiError && ["unprocessable", "invalid", "not_found", "forbidden"].includes(error.code) ? [] : null)
+
+/** The open days for a service at an address, from the one offer rule (`schedule.slots`), one list: each day with every start a person has open, soonest day first. Null when they could not be read, which is never "no day is open". */
+export async function bookingOffers(ctx: Ctx, q: { serviceKey: string; zones?: number; town: string; from?: string; until?: string }): Promise<DayTimeOffer[] | null> {
   const first = q.from ?? undefined
   const days = first && q.until ? Math.min(60, Math.max(1, Math.round((Date.parse(q.until) - Date.parse(first)) / 86_400_000) + 1)) : 28
   try {
@@ -84,8 +87,8 @@ export async function bookingOffers(ctx: Ctx, q: { serviceKey: string; zones?: n
       ...([...starts.values()].some(Boolean) ? { best: true } : {}),
       times: [...starts.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([start, recommended]) => (recommended ? { start, best: true } : { start })),
     }))
-  } catch {
-    return []
+  } catch (error) {
+    return unread(error)
   }
 }
 
@@ -206,13 +209,13 @@ export async function makeRequest(ctx: Ctx, r: RequestSend, clientKey: string, w
 
 type PassKind = "turn-on" | "inspection" | "blowout"
 
-/** The open days and exact times for one visit of a Season Pass bought today (`bookings.passDays`), in the calendar's shape; none for a visit that takes a preference, or on any trouble. */
-export async function passOffers(ctx: Ctx, q: { kind: PassKind; zones: number; town: string }): Promise<DayTimeOffer[]> {
+/** The open days and exact times for one visit of a Season Pass bought today (`bookings.passDays`), in the calendar's shape; none for a visit that takes a preference, null when they could not be read. */
+export async function passOffers(ctx: Ctx, q: { kind: PassKind; zones: number; town: string }): Promise<DayTimeOffer[] | null> {
   try {
     const out = await callApi(ctx, bookingsPassDays, { kind: q.kind, zones: q.zones, town: q.town as never })
     return out.data.map((d) => ({ day: d.day, ...(d.slots.some((x) => x.recommended) ? { best: true } : {}), times: d.slots.map((x) => (x.recommended ? { start: x.start, best: true } : { start: x.start })) }))
-  } catch {
-    return []
+  } catch (error) {
+    return unread(error)
   }
 }
 
