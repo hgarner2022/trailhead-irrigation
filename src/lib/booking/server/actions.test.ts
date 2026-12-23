@@ -11,7 +11,7 @@ import type { BookRequest, PassBookRequest } from "@/app/(booking)/booking/_scre
 import { givenConsent } from "@/lib/consent/given"
 import { completeSession, stubStripe } from "@/lib/stripe/test-stripe"
 import { readPhotoGrant } from "@/lib/messaging/tokens"
-import { addBookingPhoto, beginBookingCard, bookingCardSaved, bookingInputOf, bookingOffers, GENERIC, holdBookingSlot, holdPassSlots, makeBooking, makePassBooking, passInputOf, passOffers, problemWords, zipOf } from "./actions"
+import { addBookingPhoto, beginBookingCard, bookingCardSaved, bookingInputOf, bookingOffers as readOffers, GENERIC, holdBookingSlot, holdPassSlots, makeBooking, makePassBooking, passInputOf, passOffers as readPassOffers, problemWords, zipOf } from "./actions"
 
 // the photo store is mocked: nothing reaches the real one
 const { blobFiles } = vi.hoisted(() => ({ blobFiles: new Map<string, { size: number; contentType: string }>() }))
@@ -46,7 +46,26 @@ const request = (over: Partial<BookRequest> = {}): BookRequest => ({
   channel: "both", mustBeHome: false, controller: "", note: "", card: "skipped", consent: givenConsent("booking", "2027-04-20T15:00:00Z", { pass: false }), ...over,
 })
 
+/** The open days as they were read; a read that failed (null) fails the test. */
+const read = <T,>(days: T[] | null): T[] => {
+  if (days === null) throw new Error("the open days could not be read")
+  return days
+}
+const bookingOffers = async (...q: Parameters<typeof readOffers>) => read(await readOffers(...q))
+const passOffers = async (...q: Parameters<typeof readPassOffers>) => read(await readPassOffers(...q))
+
 describe("the booking page's server logic", () => {
+  it("days that could not be read are null, never an empty calendar: the minute's brake, and a database that does not answer", async () => {
+    const busy = ctx("198.51.100.99")
+    const ask = { serviceKey: "repair", town: "Erie", from: "2027-04-22", until: "2027-05-05" }
+    let last: Awaited<ReturnType<typeof readOffers>> = []
+    for (let i = 0; i < 25; i++) last = await readOffers(busy, ask)
+    expect(last).toBeNull()
+    expect(await readPassOffers(busy, { kind: "turn-on", zones: 8, town: "Erie" })).toBeNull()
+    const broken = { ...ctx("198.51.100.98"), db: { select: () => { throw new Error("connection lost") } } } as never
+    expect(await readOffers(broken, ask)).toBeNull()
+  })
+
   it("offers each open day once, with every start a person has, soonest day first", async () => {
     const offers = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-22", until: "2027-05-05" })
     expect(offers.length).toBeGreaterThan(3)
