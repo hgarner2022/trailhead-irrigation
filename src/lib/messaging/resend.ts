@@ -25,14 +25,14 @@ export const FROM = "Trailhead <contact@trailheadirrigation.com>"
 export const sendEmailLogged: LoggedEmailSender = async (message) => {
   // Practice mode (docs/PRACTICE_MODE.md): throws before anything reaches Resend unless `to` is on the allow list.
   guardRecipient("email", message.to)
-  let apiKey: string
+  let RESEND_API_KEY: string
   try {
-    apiKey = readEnv(["RESEND_API_KEY"]).RESEND_API_KEY
+    RESEND_API_KEY = readEnv(["RESEND_API_KEY"]).RESEND_API_KEY
   } catch (error) {
     throw new SendRefusedError(error instanceof Error ? error.message : String(error))
   }
   const { idempotencyKey, ...email } = message
-  const { data, error } = await new Resend(apiKey).emails.send({ from: FROM, ...email }, idempotencyKey ? { idempotencyKey } : undefined)
+  const { data, error } = await new Resend(RESEND_API_KEY).emails.send({ from: FROM, ...email }, idempotencyKey ? { idempotencyKey } : undefined)
   if (error) {
     // A 4xx is Resend saying no, except a 409: that key was used already, so the message may well have gone.
     const refused = error.statusCode !== null && error.statusCode >= 400 && error.statusCode < 500 && error.statusCode !== 409
