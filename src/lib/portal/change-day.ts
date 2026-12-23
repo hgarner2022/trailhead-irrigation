@@ -11,7 +11,7 @@ import type { ChangeOnlineSettings } from "@/lib/admin/types"
 
 const ZONE = "America/Denver"
 
-/** "yes": the customer may do it online; "text": too close (or a kind whose days are set with Ryan), text or call Ryan; "no": nothing to do online. */
+/** "yes": the customer may do it online; "text": too close (or a service whose days are set with Ryan), text or call Ryan; "no": nothing to do online. */
 export type ChangeState = "yes" | "text" | "no"
 
 export interface CutoffFacts {
@@ -20,8 +20,8 @@ export interface CutoffFacts {
 
 export interface ChangeFacts extends CutoffFacts {
   status: string
-  /** the visit's kind has a season window in the settings (turn-on, inspection, blowout), so the customer may be offered other days */
-  hasWindow: boolean
+  /** the offer rule has days for the visit's service that a customer may pick from online (`picksOnline`, src/lib/portal/pick-online.ts): never a quoted or inactive one */
+  picksOnline: boolean
   /** the job is sold and not canceled (a pass: open) */
   jobOpen: boolean
 }
@@ -111,8 +111,5 @@ export function changeFor(f: ChangeFacts, now: Date, days: number = DEFAULT_CUTO
   }
   // A visit with no day is scheduled by us ("about two weeks before"), never picked by the customer: only a scheduled visit can be moved online.
   if (f.status === "unscheduled") return { reschedule: "no", cancel: "yes" }
-  return { reschedule: f.hasWindow ? "yes" : "text", cancel: "yes" }
+  return { reschedule: f.picksOnline ? "yes" : "text", cancel: "yes" }
 }
-
-/** Whether a customer may pick another day online for a kind of visit: only the kinds with a season window in the settings (turn-on, inspection, blowout) have self-serve days until the slots step. The one derivation the account and the admin both read. */
-export const hasSelfServeDays = (kind: string, windows: ReadonlyArray<{ kind: string }>): boolean => windows.some((w) => w.kind === kind)

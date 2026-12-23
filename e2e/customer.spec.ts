@@ -1,5 +1,5 @@
 import { CUSTOMERS, INVOICE, OWNER, VISIT_IDS, dayFromToday } from "./harness/data"
-import { expect, payLink, payStripeSession, postStripe, quoteLink, settled, signIn, sql, stripeCalls, test } from "./fixtures"
+import { expect, payLink, payStripeSession, postStripe, quoteLink, settled, signIn, sql, stripeCalls, test, visitLink } from "./fixtures"
 
 // 1. A customer signs in by emailed link and reads their account.
 test("a customer asks for a sign-in link, signs in, reads Home and Visits and opens a visit", async ({ page }) => {
@@ -69,6 +69,24 @@ test("a customer picks another day and an exact time, and sees it on Home and th
   await office.goto(`/admin/schedule?view=list&visit=${VISIT_IDS.danaComing}`)
   await expect(office.getByText(phrase).first()).toBeVisible()
   await office.context().close()
+})
+
+test("a customer moves a repair to another day and an exact time from the link in a text, with no sign-in", async ({ page }) => {
+  await page.goto(visitLink(VISIT_IDS.mayaComing, CUSTOMERS.maya.id))
+  await expect(page.getByRole("heading", { level: 1, name: "Repair" })).toBeVisible()
+  await expect(page.getByText("To pick another day, text")).toHaveCount(0)
+  await page.getByRole("button", { name: "Pick another day and time" }).click()
+  const dialog = page.getByRole("dialog", { name: "Pick another day and time" })
+  await dialog.getByRole("grid").getByRole("button", { disabled: false }).nth(1).click()
+  await dialog.locator("label").filter({ hasText: /^\d{1,2}:\d{2} (am|pm)/ }).nth(1).click()
+  const move = dialog.getByRole("button", { name: /^Move it to .* at / })
+  const phrase = (await move.innerText()).match(/\d{1,2}:\d{2} (am|pm)/)![0]
+  await move.click()
+  await expect(page.getByRole("dialog", { name: /^Moved to .* at / })).toBeVisible()
+  const [after] = await sql<{ start_time: string; start_chosen_by: string; status: string }>("select start_time::text, start_chosen_by, status::text from visit where id = $1", [VISIT_IDS.mayaComing])
+  expect(after).toMatchObject({ start_chosen_by: "customer", status: "scheduled" })
+  await page.reload()
+  await expect(page.getByRole("main")).toContainText(`at ${phrase}`)
 })
 
 test("a customer cancels a visit and the office sees the change on Home", async ({ page, browser }) => {

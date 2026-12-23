@@ -257,6 +257,8 @@ export interface JobLine {
   cancelledAt?: string
   /** the visit the line is invoiced after; absent for a line on the job as a whole */
   visitId?: string
+  /** the catalogue row the line was sold from (`ServiceItem.id`); absent when none was */
+  serviceId?: string
 }
 
 /** The sold work a visit belongs to: a Season Pass (kind pass) or booked work. A visit is the stop; a job is what was sold. */

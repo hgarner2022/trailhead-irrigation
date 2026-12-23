@@ -11,7 +11,8 @@ import { loadTaxRule } from "@/lib/money/tax-rule"
 import { jobMoney, jobOwed } from "@/lib/money/words"
 import { portalVisitMoney } from "./visit-money"
 import { passStatus } from "@/lib/pass/facts"
-import { changeFor, cutoffDaysOf, cutoffWords, hasSelfServeDays, mountainDayOf } from "@/lib/portal/change-day"
+import { changeFor, cutoffDaysOf, cutoffWords, mountainDayOf } from "@/lib/portal/change-day"
+import { picksOnline } from "@/lib/portal/pick-online"
 import { timeChosen, windowTold } from "@/lib/portal/window-told"
 import { customerFacingFirstName, timePhrase } from "@/lib/portal/words"
 import type { Ctx } from "../../core/context"
@@ -43,7 +44,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
   if (!jobs.length) return []
   const ids = jobs.map((j) => j.id)
   // a tech reads only their own visits of a job and the lines and payments that belong to them (`visible.ts`); anyone else, everything
-  const [visits, allLines, allPayments, invoiceRows, properties, people, rule, [orgRow]] = await Promise.all([
+  const [visits, allLines, allPayments, invoiceRows, properties, people, rule, [orgRow], services] = await Promise.all([
     db.select().from(s.visit).where(and(inArray(s.visit.jobId, ids), eq(s.visit.organizationId, org), inScope(ctx, s.visit.id, "visit"))).orderBy(asc(s.visit.scheduledOn), asc(s.visit.createdAt), asc(s.visit.id)),
     db.select().from(s.lineItem).where(and(inArray(s.lineItem.jobId, ids), eq(s.lineItem.organizationId, org))).orderBy(asc(s.lineItem.createdAt), asc(s.lineItem.id)),
     db.select().from(s.charge).where(and(inArray(s.charge.jobId, ids), eq(s.charge.organizationId, org))).orderBy(asc(s.charge.createdAt), asc(s.charge.id)),
@@ -52,6 +53,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
     db.select({ id: s.person.id, name: s.person.name }).from(s.person).where(eq(s.person.organizationId, org)),
     loadTaxRule(db, org),
     db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, org)),
+    db.select({ id: s.service.id, key: s.service.key, kind: s.service.kind, active: s.service.active, bookable: s.service.bookable, quoteOnly: s.service.quoteOnly }).from(s.service).where(eq(s.service.organizationId, org)).orderBy(asc(s.service.key)),
   ])
   // how many days before a visit the customer may no longer change it online (Settings › Services, "Changes online")
   const closedDays = cutoffDaysOf(orgRow?.settings)
@@ -136,7 +138,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
         mustBeHome: properties.find((p) => p.id === v.propertyId)?.mustBeHome ?? false,
         notDoneReason: v.status === "unscheduled" ? v.notDoneReason : null,
         preference: v.status === "unscheduled" && j.season !== null && (v.kind === "turn-on" || v.kind === "blowout") ? (v.preference ?? "recommended") : null,
-        ...changeFor({ status: v.status, scheduledOn: v.scheduledOn, hasWindow: hasSelfServeDays(v.kind, orgRow?.settings.windows ?? []), jobOpen }, now, closedDays),
+        ...changeFor({ status: v.status, scheduledOn: v.scheduledOn, picksOnline: picksOnline({ kind: v.kind, isPass: j.season !== null, serviceIds: [v.serviceId, ...linesOfVisit(lines, v.id).filter((l) => !l.cancelledAt).map((l) => l.serviceId)] }, services), jobOpen }, now, closedDays),
         cancelsBy: v.status === "scheduled" && v.scheduledOn ? cutoffWords({ scheduledOn: v.scheduledOn }, closedDays) : null,
       })),
       payments: payments

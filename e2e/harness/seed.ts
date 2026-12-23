@@ -17,7 +17,7 @@ interface VisitSeed {
   time: string
   status: "scheduled" | "completed"
   done?: boolean
-  /** a repair unless said: only a spring turn-on, inspection or blowout lets the customer pick another day online */
+  /** a repair unless said */
   kind?: "repair" | "turn-on"
 }
 

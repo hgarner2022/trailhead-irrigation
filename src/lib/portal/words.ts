@@ -57,6 +57,8 @@ export { CALL_LINE } from "@/lib/nav"
 /** What a handler answers a customer who tries to change a visit inside the 24 hours; the screen says the same in `TEXT_RYAN_WHY`. The company's name and phone (Settings, Company settings); the constant is the seed's. */
 export const cutoffRefusal = (c: Company = DEFAULT_COMPANY_DETAILS) => `This visit is within 24 hours, so it can't be changed online. ${callLine(c)}`
 export const CUTOFF_REFUSAL = cutoffRefusal()
+/** What a handler answers a customer who tries to pick a day for a visit whose days are set with the office: the sentence the screen shows in place of Reschedule. */
+export const dayByTextRefusal = (c: Company = DEFAULT_COMPANY_DETAILS) => `To pick another day, text ${c.contactName}.`
 /** What a handler answers a customer who tries to cancel a visit that is done or otherwise past canceling. */
 export const cancelRefused = (c: Company = DEFAULT_COMPANY_DETAILS) => `This visit can't be canceled online. ${callLine(c)}`
 export const CANCEL_REFUSED = cancelRefused()
