@@ -44,7 +44,7 @@ import { ApiError, notImplemented } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { addDays, Day, Id, idInput, OK, okOutput, PassStatus, Preference, Town, today } from "../shared"
-import { finishPurchase } from "./finish"
+import { finishPurchase, tellTomorrow } from "./finish"
 import { chosenDay, PassDetail, PassOut, passActivateInput, passConsentInput, passCreateInput } from "./schemas"
 import { loadPass, passDetail, passesQuery, passOut, passScope, recordChange, withPassFacts } from "./queries"
 
@@ -251,6 +251,7 @@ export const passesActivate = defineHandler({
     // The boxes in the request win; without them (the webhook activated first) the snapshot from when the card form opened stands in.
     const consent = input.consent ?? (await consentSnapshot(ctx.db, row.pass.id))
     await finishPurchase(ctx, row.pass, row.town, consent)
+    await tellTomorrow(ctx, row.pass.id)
     return passDetail(ctx, await loadPass(ctx, input.id))
   },
 })
