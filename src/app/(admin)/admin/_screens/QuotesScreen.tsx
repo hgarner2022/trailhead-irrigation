@@ -55,7 +55,7 @@ export function QuotesScreen({ quotes, ids, now, initialTab, newQuote }: QuotesS
           customerId={newQuote.customerId}
           onOpenChange={(open) => !open && !made.current && router.replace("/admin/quotes")}
           onCreate={async ({ choice, service, pick }) => {
-            const out = await createQuote(quoteInputOf(choice, service, pick))
+            const out = await createQuote(quoteInputOf(choice, service, pick, newQuote.data.clients))
             if (!out.ok) return { ok: false as const, message: out.message }
             const who = quoteFor(choice, newQuote.data)
             made.current = true

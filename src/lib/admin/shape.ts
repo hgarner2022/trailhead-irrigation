@@ -56,7 +56,7 @@ export interface MirrorJob { id: string; clientId: string | null; jobberUrl: str
 export interface MirrorQuote { id: string; clientName: string | null; town: Town | null; total: number | null; sentAt: Date | null; status: Quote["status"] | null; jobberUrl: string | null }
 export interface MirrorInvoice { id: string; clientName: string | null; total: number | null; issuedAt: Date | null; dueAt: Date | null; status: Invoice["status"] | null; jobberUrl: string | null }
 /** A `job` row as live.ts reads it. `kind` is the derived kind (`loadJobKinds`); the stage, price and notes are worked out here from the lines, the visits and the events. */
-export interface JobRow { id: string; customerId: string; kind: SoldJob["kind"]; legacyPassId?: string | null; renewsJobId?: string | null; source: SoldJob["source"]; passNumber?: string | null; soldOn: string | null; quoteSentOn: string | null; quoteAcceptedOn: string | null; cancelledAt: Date | null; createdAt?: Date }
+export interface JobRow { id: string; customerId: string; propertyId?: string; kind: SoldJob["kind"]; legacyPassId?: string | null; renewsJobId?: string | null; source: SoldJob["source"]; passNumber?: string | null; soldOn: string | null; quoteSentOn: string | null; quoteAcceptedOn: string | null; cancelledAt: Date | null; createdAt?: Date }
 export interface LineRow { id: string; jobId: string; visitId: string | null; name: string; description: string | null; quantity: number; unitPrice: number; taxable: boolean; cancelledAt: Date | null; serviceId?: string | null }
 /** A payment row (`charge`) as live.ts reads it: refunds are negative; `attempt` numbers a visit's tries. */
 export interface PaymentRow { id: string; jobId: string | null; visitId: string | null; amount: number; method: string; status: string; paidOn: string | null; refundsPaymentId: string | null; reference?: string | null; attempt: number; createdAt: Date }
@@ -366,7 +366,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
     const total = jobTotal(lines, rule)
     const note = newestNote(i.events, "job", j.id)
     return {
-      id: j.id, customerId: j.customerId, kind: j.kind, status, source: j.source, ...(bill ? { invoice: bill } : {}), ...(stories ? { timeline: stories.ofJob(j.id) } : {}),
+      id: j.id, customerId: j.customerId, ...(j.propertyId ? { propertyId: j.propertyId } : {}), kind: j.kind, status, source: j.source, ...(bill ? { invoice: bill } : {}), ...(stories ? { timeline: stories.ofJob(j.id) } : {}),
       ...(i.lineRows ? { lines: lines.map((l) => ({ id: l.id, name: l.name, quantity: l.quantity, unitPrice: l.unitPrice, taxable: l.taxable, ...(l.description ? { description: l.description } : {}), ...(l.cancelledAt ? { cancelledAt: iso(l.cancelledAt) } : {}), ...(l.visitId ? { visitId: l.visitId } : {}), ...(l.serviceId ? { serviceId: l.serviceId } : {}) })), total, payments, money } : {}),
       ...(total > 0 ? { price: total } : {}), ...(note ? { notes: note } : {}), ...(j.soldOn ? { soldOn: j.soldOn } : {}),
       ...(j.quoteSentOn ? { quoteSentOn: j.quoteSentOn } : {}), ...(j.quoteAcceptedOn ? { quoteAcceptedOn: j.quoteAcceptedOn } : {}),

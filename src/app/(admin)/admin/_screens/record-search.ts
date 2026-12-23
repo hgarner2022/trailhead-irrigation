@@ -1,5 +1,6 @@
 import { customerUrl, jobUrl, visitUrl } from "@/lib/admin/links"
 import type { SearchHit } from "@/lib/admin/search-hit"
+import { matchedProperty, placeOf } from "@/lib/admin/properties"
 import type { AdminData } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
 import { CUSTOMER_STATUS_WORDS } from "@/lib/customers/status"
@@ -34,13 +35,16 @@ function capped(hits: SearchHit[], kind: SearchHit["kind"], noun: string, href: 
 export function searchRecords(data: AdminData, today: string, query: string): SearchHit[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (words.join("").length < MIN_LENGTH) return []
+  const clients = new Map(data.clients.map((c) => [c.id, c]))
   const customers = customerRows(data, today)
-    .filter((r) => matches(words, [r.name, r.address ?? "", r.town, r.phone ?? "", r.email ?? "", r.passNumber ?? ""].join(" ")))
+    .filter((r) => matches(words, [r.name, r.places, r.phone ?? "", r.email ?? "", r.passNumber ?? ""].join(" ")))
     .slice(0, CUSTOMERS)
     .map((r): SearchHit => {
       const contact = [r.phone ? formatPhone(r.phone) : "", r.email ?? ""].filter(Boolean).join(" · ")
+      const client = clients.get(r.id)
+      const at = placeOf(client, matchedProperty(client, query)?.id)
       // the prototype's hit: "480 Briggs St, Erie · Active", "· Do not service" when marked; an archived customer is still found and says so
-      const detail = [[r.address, r.town].filter(Boolean).join(", "), CUSTOMER_STATUS_WORDS[r.status], ...(r.dns ? ["Do not service"] : [])].filter(Boolean).join(" · ")
+      const detail = [[at.address, at.town].filter(Boolean).join(", "), CUSTOMER_STATUS_WORDS[r.status], ...(r.dns ? ["Do not service"] : [])].filter(Boolean).join(" · ")
       return { kind: "customer", id: r.id, title: r.name, detail, href: customerUrl(r.id), ...(contact ? { contact } : {}) }
     })
   const allJobs = jobRows(data, today)

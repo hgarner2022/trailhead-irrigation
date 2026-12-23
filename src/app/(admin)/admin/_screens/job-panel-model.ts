@@ -41,6 +41,14 @@ export interface JobFacts {
   held: number
 }
 
+/**
+ * The data as it reads once this visit is complete. Mark complete asks "How is this paid?" at once, and the refreshed data may arrive after the question
+ * does: without this the question is answered from before the visit was done ("Other visits of this job are ahead"). The same data when it has arrived already.
+ */
+export function withVisitDone(data: AdminData, visitId: string, day: string): AdminData {
+  return { ...data, visits: data.visits.map((v) => (v.id === visitId && v.status !== "completed" ? { ...v, status: "completed" as const, completedOn: day } : v)) }
+}
+
 /** Everything the panel shows about one job; undefined when the job is not in `data`. */
 export function jobFacts(data: AdminData, jobId: string, today: string): JobFacts | undefined {
   const job = data.jobs?.find((j) => j.id === jobId)
@@ -50,7 +58,8 @@ export function jobFacts(data: AdminData, jobId: string, today: string): JobFact
   const client = data.clients.find((c) => c.id === job.customerId)
   const pass = job.passId ? data.passes.find((p) => p.id === job.passId) : undefined
   const visits = data.visits.filter((v) => v.jobId === job.id || job.visitIds.includes(v.id)).sort((a, b) => (dayOfVisit(a) ?? "0").localeCompare(dayOfVisit(b) ?? "0"))
-  const yard = visits.find((v) => v.property)?.property ?? (client ? (propertiesOf(client, data.passes)[0] as Yard | undefined) : undefined)
+  const mine = client ? propertiesOf(client, data.passes) : []
+  const yard = visits.find((v) => v.property)?.property ?? (client ? ((mine.find((p) => p.id === job.propertyId) ?? mine[0]) as Yard | undefined) : undefined)
   const payments = [...(job.payments ?? visits.flatMap((v) => v.payments ?? []))].reverse()
   const failed = visits.some((v) => v.chargeFailed) || Boolean(pass?.cardFailedAt)
   const cancelled = row.stage === "cancelled"

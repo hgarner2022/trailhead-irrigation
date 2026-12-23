@@ -21,10 +21,9 @@ import { ChangeServiceDialog } from "./ChangeServiceDialog"
 import { MISSING_ID, QuoteEditor } from "./QuoteEditor"
 import { ApproveByHandDialog, ArchiveQuoteDialog, LineDialog, QuoteReminderDialog, ReviseDialog, SendQuoteDialog } from "./QuoteDialogs"
 import { JobMadeCard, QuoteCard, QuoteLines, Revisions, VisitCard, historyLines, quoteBand } from "./QuoteParts"
-import { canArchive, canChangeService, canSend, quoteTotal, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type ApprovedJob, type Channel, type DepositHow, type DepositInput, type QuoteRecord } from "./quote-model"
+import { canArchive, canChangeService, canSend, quotePageHeading, quoteTotal, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type ApprovedJob, type Channel, type DepositHow, type DepositInput, type QuoteRecord } from "./quote-model"
 import { useQuoteWorld, type QuoteStore } from "./quote-store"
 import { Notice } from "@/components/blocks/Notice"
-import { quoteHeading } from "@/lib/admin/record-title"
 import { listCrumb } from "@/components/blocks/admin-nav"
 
 // A quote as a page of its own (Hannah, Nov 22 2026: "A quote probably should be [its own thing] until it's approved"), built like the invoice page: the quote number as the title with its
@@ -195,7 +194,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
     <>
       <RecordPage
         crumb={listCrumb("quotes")}
-        {...quoteHeading({ number: q.id, service: q.service, customer: q.customer, detail: q.requestId ? "From a request" : q.visit ? "From a design visit" : q.replaces ? `Revision of ${q.replaces}` : "Made by the office" })}
+        {...quotePageHeading(q)}
         badges={<StatusPill status={pill.status} label={pill.label} size="lg" />}
         notice={notice ? <Notice tone="page" role="status">{notice}</Notice> : undefined}
         band={<SummaryBand items={quoteBand(q)} />}

@@ -38,6 +38,14 @@ describe("searchRecords", () => {
     expect(searchRecords(jobsData, JOBS_TODAY, digits).some((h) => h.kind === "customer" && h.id === withStreet.id)).toBe(true)
   })
 
+  it("finds a customer by the street of any of their properties, and says which one matched", () => {
+    const c = jobsData.clients.find((x) => x.address)!
+    const data = { ...jobsData, clients: jobsData.clients.map((x) => (x.id === c.id ? { ...x, properties: [{ id: "pr-1", mustBeHome: false, address: c.address!, town: c.town }, { id: "pr-2", mustBeHome: false, address: "675 Moffat St", town: "Lafayette" as const }] } : x)) }
+    const hit = (q: string) => searchRecords(data, JOBS_TODAY, q).find((h) => h.kind === "customer" && h.id === c.id)
+    expect(hit("moffat")?.detail).toMatch(/^675 Moffat St, Lafayette · /)
+    expect(hit(c.firstName.toLowerCase())?.detail.startsWith(`${c.address}, ${c.town}`)).toBe(true)
+  })
+
   it("finds a pass by its number and opens its page", () => {
     const pass = jobsData.jobs!.find((j) => j.passNumber)!
     const hits = searchRecords(jobsData, JOBS_TODAY, pass.passNumber!.toLowerCase())

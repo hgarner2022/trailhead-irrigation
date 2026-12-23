@@ -72,7 +72,7 @@ test("a tech sees only their own conversations and visits, with the same visit b
   await page.goto(`/admin/jobs/${mine!.id}`)
   await settled(page)
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-  await expect(page.getByText("for Grace Lindqvist")).toBeVisible()
+  await expect(page.getByText(/^for Grace Lindqvist · Sold/)).toBeVisible()
   await expect(page.getByRole("button", { name: "Mark complete" })).toBeVisible()
   await page.screenshot({ path: "test-results/tech-job-1280.png" })
   await page.setViewportSize({ width: 375, height: 812 })

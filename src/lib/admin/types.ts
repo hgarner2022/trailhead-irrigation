@@ -267,6 +267,8 @@ export interface SoldJob {
   /** the job's story (its events: the sale, the visits, the pass, the notes), newest first; absent in the fixtures */
   timeline?: TimelineLine[]
   customerId: string
+  /** the property the job is at, on the job's own row: a job has one before it has a visit; absent in the fixtures */
+  propertyId?: string
   /** derived (`jobKindOf`): a Season Pass is the job with a season, other work takes its first line's service kind */
   kind: "pass" | "repair" | "install" | "other"
   /** the job's stage, read from its facts (`stageOf`): never typed */

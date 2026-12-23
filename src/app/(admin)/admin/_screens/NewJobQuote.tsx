@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useToast } from "@/components/blocks/Toast"
 import type { AdminData } from "@/lib/admin/types"
 import type { CustomerChoice } from "./CustomerPicker"
-import { fullName, newCustomerFrom } from "./CustomerPicker"
+import { fullName, newCustomerFrom, propertyIdFor } from "./CustomerPicker"
 import { NewQuoteSheet } from "./design/quotes/NewQuoteSheet"
 import { pickOf, serviceKeyOf, type ServicePick } from "./design/requests/request-catalogue"
 import type { ChosenService } from "./design/requests/RequestDialogs"
@@ -16,9 +16,9 @@ import type { NewQuoteInput, VisitActions } from "./visit-actions-types"
 // typed in, then `quotes.create`, as the Quotes list's New quote does) and Ryan lands on the quote's page. Nothing is sent.
 
 /** What `createQuote` is asked for a customer and a service chosen in a New quote sheet. */
-export function quoteInputOf(choice: CustomerChoice, service: Pick<ChosenService, "name">, pick: ServicePick): NewQuoteInput {
+export function quoteInputOf(choice: CustomerChoice, service: Pick<ChosenService, "name">, pick: ServicePick, clients: AdminData["clients"]): NewQuoteInput {
   const key = serviceKeyOf(pick)
-  return { ...(choice.isNew ? { newCustomer: newCustomerFrom(choice.person) } : { customerId: choice.chosen }), serviceName: service.name, ...(key ? { serviceKey: key } : {}) }
+  return { ...(choice.isNew ? { newCustomer: newCustomerFrom(choice.person) } : { customerId: choice.chosen, ...propertyIdFor(choice, clients) }), serviceName: service.name, ...(key ? { serviceKey: key } : {}) }
 }
 
 /** "Rosa Delgado": who the toast names once the quote is made. */
@@ -48,7 +48,7 @@ export function NewJobQuote({ data, from, createQuote, onClose }: NewJobQuotePro
       initial={{ customer: from.customer, pick: pickOf(from.serviceName) }}
       onOpenChange={(open) => !open && !made.current && onClose()}
       onCreate={async ({ choice, service, pick }) => {
-        const out = await createQuote(quoteInputOf(choice, service, pick))
+        const out = await createQuote(quoteInputOf(choice, service, pick, data.clients))
         if (!out.ok) return { ok: false as const, message: out.message }
         made.current = true
         router.push(`/admin/quotes/${encodeURIComponent(out.data.id)}?new=1`)

@@ -10,10 +10,10 @@ import type { Ctx } from "@/api/core/context"
 import { view } from "@/api/v1/portal/me"
 import { loadPortalJobs } from "@/api/v1/portal/load"
 import { today as todayOf } from "@/api/v1/shared"
-import { googleCalendarUrl } from "@/emails/calendar"
+import { calendarLinks } from "@/emails/calendar"
 import { loadAccountBookLinks } from "@/lib/booking/server/book-links"
 import { readAppUrl } from "@/lib/env"
-import { visitCalendarUrl } from "@/lib/messaging/tokens"
+import { loadVisitFacts } from "@/lib/messaging/data"
 import { photosList } from "@/api/v1/photos/handlers"
 import { photosConfigured } from "@/lib/photos/store"
 import { addMyPhoto, addMyPhotoByLink, cancelMyVisit, cancelMyVisitByLink, changeMyTime, changeMyTimeByLink, holdMyTime, removeMyPhoto } from "../../actions"
@@ -67,11 +67,9 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
   if (!job || !visit) notFound()
   const offers = visit.reschedule === "yes" ? ((await loadTimeOffers(here, [visitId]))[visitId] ?? []) : undefined
   const company = await loadCompany()
-  // A booked visit adds to a calendar as an all-day event: its day is a promise, its window is a message.
-  const calendar =
-    visit.status === "scheduled" && visit.scheduledOn
-      ? { googleHref: googleCalendarUrl({ id: visit.id, name: visit.name.toLowerCase(), day: visit.scheduledOn, startTime: null, location: `${job.address}, ${job.town}`, icsUrl: "" }, company), icsHref: visitCalendarUrl(origin, visit.id) }
-      : undefined
+  // The calendar event says what the page and the messages say (`loadVisitFacts`): the exact time and the service's minutes once a time was chosen or told, the whole day until then.
+  const facts = visit.status === "scheduled" && visit.scheduledOn ? await loadVisitFacts(here.db, visit.id, origin) : null
+  const calendar = facts ? calendarLinks(facts, company) : undefined
   const onRescheduleTime = byLink ? changeMyTimeByLink.bind(null, t!) : changeMyTime
   // a link may call only the handlers marked for it, and holding a time is not one: a link's pick still checks the time is open
   const onHold = byLink ? undefined : holdMyTime

@@ -122,6 +122,8 @@ describe("footerPlan: the next step is the primary", () => {
     expect(footerPlan(facts("job-a"), false)).toEqual({ primary: null })
     const gone = { ...facts("job-a"), visits: [], canRecord: false }
     expect(footerPlan(gone, true)).toEqual({ primary: "new-visit" })
+    // made from an approved quote: priced and unpaid, with no visit yet. Its next step is the visit, not the money.
+    expect(footerPlan({ ...gone, canRecord: true }, true)).toEqual({ primary: "new-visit" })
   })
 
   it("the next visit is the earliest with a day, else one with none", () => {

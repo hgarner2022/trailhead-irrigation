@@ -6,6 +6,7 @@
  */
 import { TIME_ZONE } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
+import { placeOf } from "@/lib/admin/properties"
 import { ACTIVE_WORD, MONEY_WORDS, REASON_WORDS, WORK_WORDS, type MoneyState, type WorkState, visitJob } from "@/lib/admin/jobs"
 import { KIND_LABEL, OFFICE_KINDS } from "@/lib/admin/visit-defaults"
 import type { AdminData, Visit } from "@/lib/admin/types"
@@ -86,7 +87,7 @@ export function rowsOf(data: AdminData, visits: Visit[], today: string): VisitRo
     return {
       id: v.id,
       name: v.clientName,
-      search: [v.clientName, client?.address ?? "", client?.phone ?? "", digits(client?.phone)].join(" "),
+      search: [v.clientName, placeOf(client, v.propertyId).address ?? "", client?.phone ?? "", digits(client?.phone)].join(" "),
       town: v.town,
       kind: v.kind,
       kindLabel: kindLabel(v),

@@ -44,13 +44,13 @@ export function RecordPage({ title, subtitle, tab, badges, crumb, notice, band, 
   const [element, setElement] = useState<HTMLElement | null>(null)
   // inside the admin shell on a phone the shell's own 16px gutter is the page's: a second one would set the record 32px in, off the edge every list and screen shares
   const inPhoneShell = useAdminBar()?.mode === "inline"
-  // the browser tab names this record while its page is open, and goes back to what it said when the page is left
+  // the browser tab names this record while its page is open, and goes back to what it said when the page is left, unless the next page has named it already
   useEffect(() => {
     if (!tab) return
     const before = document.title
     document.title = tab
     return () => {
-      document.title = before
+      if (document.title === tab) document.title = before
     }
   }, [tab])
   return (

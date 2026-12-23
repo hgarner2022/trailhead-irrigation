@@ -16,10 +16,9 @@ import { SummaryBand, type SummaryItem } from "@/components/blocks/SummaryBand"
 import { ToastProvider } from "@/components/blocks/Toast"
 import { listCrumb } from "@/components/blocks/admin-nav"
 import { jobUrl } from "@/lib/admin/links"
-import { invoiceHeading } from "@/lib/admin/record-title"
 import { CancelInvoiceConfirm, CollectInvoice, ReminderConfirm, ResendConfirm } from "./InvoiceDialogs"
 import type { InvoiceActions } from "./invoice-actions-types"
-import { INVOICE_PILL, type InvoicePageData } from "./invoices-model"
+import { INVOICE_PILL, invoicePageHeading, type InvoicePageData } from "./invoices-model"
 
 // The invoice as a page of its own, on real data, in the shape of the prototype's (`design/InvoicePanel.tsx`; Hannah, Nov 19 2026): the number as the
 // title with its status pill, the actions at the top right (Send a payment reminder, primary while it is out; Collect payment; More: Open pay page and
@@ -71,7 +70,7 @@ export function InvoiceScreen({ invoice: d, actions, initialDialog = null }: Inv
     <>
       <RecordPage
         crumb={listCrumb("invoices")}
-        {...invoiceHeading({ number: d.number, service: d.jobName, customer: d.customer.name, detail: `Sent ${d.sent}` })}
+        {...invoicePageHeading(d)}
         badges={<StatusPill status={pill.pill} label={pill.label} size="lg" />}
         band={<SummaryBand items={band} />}
         asideLabel="About this invoice"

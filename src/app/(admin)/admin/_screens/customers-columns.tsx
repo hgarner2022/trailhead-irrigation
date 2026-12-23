@@ -39,7 +39,7 @@ export function customerColumns({ onNewJob, showUnpaid = true }: CustomerColumnO
     ),
   }
   return [
-    { id: "name", accessorFn: (r) => `${r.name} ${r.property}`, header: "Customer", cell: ({ row }) => (row.original.dns ? <span className="inline-flex items-center gap-2">{row.original.name}<DoNotServiceTag size="sm" reason={row.original.dns.reason} /></span> : row.original.name), meta: { href: (r) => customerUrl((r as CustomerRow).id), csv: (r) => (r as CustomerRow).name } },
+    { id: "name", accessorFn: (r) => `${r.name} ${r.places}`, header: "Customer", cell: ({ row }) => (row.original.dns ? <span className="inline-flex items-center gap-2">{row.original.name}<DoNotServiceTag size="sm" reason={row.original.dns.reason} /></span> : row.original.name), meta: { href: (r) => customerUrl((r as CustomerRow).id), csv: (r) => (r as CustomerRow).name } },
     {
       id: "status",
       accessorFn: (r) => r.status,
@@ -47,7 +47,8 @@ export function customerColumns({ onNewJob, showUnpaid = true }: CustomerColumnO
       cell: ({ row }) => <StatusPill status={STATUS_PILL[row.original.status].status} label={STATUS_PILL[row.original.status].label} />,
       meta: { csv: (r) => CUSTOMER_STATUS_WORDS[(r as CustomerRow).status] },
     },
-    { id: "property", accessorKey: "property", header: "Property" },
+    // while the list is searched by street, the property the search named (a customer may have several)
+    { id: "property", accessorKey: "property", header: "Property", cell: ({ row, table }) => row.original.propertyFor(String(table.getColumn("name")?.getFilterValue() ?? "")) },
     { id: "next", accessorFn: (r) => r.nextKey, header: "Next visit", sortUndefined: "last", cell: ({ row }) => row.original.next, meta: { csv: (r) => (r as CustomerRow).next } },
     ...(showUnpaid ? [unpaid] : []),
     {
