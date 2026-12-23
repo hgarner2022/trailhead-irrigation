@@ -11,7 +11,7 @@ import { breadcrumbJsonLd, faqJsonLd, siteConfig, reviewsJsonLd } from "@/lib/se
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
 import { seasonPassTable } from "@/lib/season-pass"
-import { type Prices } from "@/lib/catalogue/prices"
+import { zoneRuleWords, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
 import { carriesZones, loadBookLinks, seasonPassLink } from "@/lib/site/book-links"
 
@@ -37,7 +37,7 @@ const VISIT_DETAILS = [
 const faqs = (p: Prices): FaqItem[] => [
   {
     question: "How much is the Trailhead Season Pass?",
-    answer: `From $${p.seasonPassFrom} per season for up to 6 zones: the spring turn-on is $${p.turnOn.price} and the fall blowout is $${p.blowout.price}, each billed after the visit. A mid-season inspection in July can be added for $${p.inspectionFrom}. Each zone beyond the included count adds $${p.turnOn.extraZonePrice} per visit.`,
+    answer: `From $${p.seasonPassFrom} per season for up to 6 zones: the spring turn-on is ${zoneRuleWords(p.turnOn)}, and the fall blowout is ${zoneRuleWords(p.blowout)}, each billed after the visit. A mid-season inspection in July can be added for $${p.inspectionFrom}.`,
   },
   {
     question: "What are the benefits of the Season Pass?",
@@ -62,7 +62,7 @@ const faqs = (p: Prices): FaqItem[] => [
   {
     question: "What is the mid-season inspection, and do I need it?",
     answer:
-      "In July we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. The July inspection is an add-on. Add it at checkout, or later by replying to any of our emails. You pay after the visit, like the others.",
+      "In July we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. The July inspection is an add-on. Add it at checkout. You pay after the visit, like the others.",
     relatedLink: { href: "/sprinkler-tune-up", label: "What the inspection and tune-up covers" },
   },
   {
@@ -104,7 +104,7 @@ export default async function SeasonPassPage() {
             "@type": "UnitPriceSpecification",
             price: p.seasonPassFrom,
             priceCurrency: "USD",
-            description: `Up to 6 zones; $${p.turnOn.extraZonePrice} per additional zone per visit`,
+            description: `Spring turn-on ${zoneRuleWords(p.turnOn)}; fall blowout ${zoneRuleWords(p.blowout)}`,
           },
           url: `${siteConfig.url}/season-pass`,
           availability: "https://schema.org/InStock",

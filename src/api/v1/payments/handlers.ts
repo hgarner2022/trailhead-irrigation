@@ -99,7 +99,7 @@ export const paymentsRefund = defineHandler({
     }
     const row = await recordPaymentRow(ctx.db, {
       organizationId: ctx.organizationId, jobId: payment.jobId, visitId: payment.visitId, customerId: payment.customerId,
-      amount: -amount, method: payment.method, reference, status: "succeeded", refundsPaymentId: payment.id, now: ctx.now,
+      amount: -amount, method: payment.method, reference, status: "succeeded", refundsPaymentId: payment.id, once: `refund:${payment.id}:${earlier.length}:${amount}`, now: ctx.now,
     })
     if (!row) throw new ApiError("conflict", "That refund was already recorded")
     const [owner] = payment.visitId ? await ctx.db.select({ kind: s.visit.kind }).from(s.visit).where(and(eq(s.visit.id, payment.visitId), eq(s.visit.organizationId, ctx.organizationId))) : []

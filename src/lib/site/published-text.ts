@@ -30,7 +30,9 @@ Repairs found during a seasonal service are priced before any work starts.
 | Zones | Spring Turn-On | Fall Blowout | Season Pass total | With the July inspection add-on |
 |---|---|---|---|---|
 | Up to 6 |
+| 7 |
 | 8 |
+| 9 |
 | 10 |
 | 12 |
 | Each additional zone |

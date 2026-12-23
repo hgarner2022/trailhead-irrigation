@@ -141,8 +141,8 @@ export function priceOnSale(zones: number, inspection: boolean, today: string, v
 }
 
 /** Rows for the static price table (also what AI answers can quote): the pass, and the pass with the July inspection. */
-export function seasonPassTable(visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS) {
-  return [6, 8, 10, 12, 14, 16].map((zones) => ({
+export function seasonPassTable(visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS, zoneCounts: readonly number[] = [6, 8, 10, 12, 14, 16]) {
+  return zoneCounts.map((zones) => ({
     zones,
     turnOn: visitPrice(visitOf(visits, "turn-on"), zones),
     blowout: visitPrice(visitOf(visits, "blowout"), zones),

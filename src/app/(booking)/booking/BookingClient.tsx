@@ -25,6 +25,9 @@ import { useKnownFromServer } from "./use-known-from-server"
 /** What the calendar shows while a service's open days are still on their way: one day with one time, so the form does not read it as "no day is open". */
 const LOADING: DayTimeOffer[] = [{ day: "9999-12-31", times: [{ start: "12:00" }] }]
 
+/** Seconds before the open days are asked for again when they could not be read: a little over a minute in all, the length of the brake on one address. */
+const ASK_AGAIN = [3, 10, 20, 30]
+
 const newKey = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`)
 
 export interface BookingClientProps {
@@ -87,12 +90,18 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       if (!asked.current.has(id)) {
         asked.current.add(id)
         // a pass visit's days are the server's own: it decides the window from the season dates Settings holds
-        void (ask.pass ? loadPassOffers({ kind: ask.pass, zones: ask.zones, town }) : loadOffers({ serviceKey: ask.serviceKey, zones: ask.zones, town, from, until }))
-          .catch(() => [] as DayTimeOffer[])
-          .then((list) => {
-            stale.current.delete(id)
-            setOffers((o) => ({ ...o, [id]: list }))
-          })
+        const load = () => (ask.pass ? loadPassOffers({ kind: ask.pass, zones: ask.zones, town }) : loadOffers({ serviceKey: ask.serviceKey, zones: ask.zones, town, from, until })).catch(() => null)
+        // Days that could not be read are asked for again, never shown as "no day is open": that would turn a booking into a request.
+        const read = async (tries = 0): Promise<void> => {
+          const list = await load()
+          if (list === null && tries < ASK_AGAIN.length) {
+            setTimeout(() => void read(tries + 1), ASK_AGAIN[tries]! * 1000)
+            return
+          }
+          stale.current.delete(id)
+          setOffers((o) => ({ ...o, [id]: list ?? [] }))
+        }
+        void read()
       }
       return offers[id] ?? LOADING
     },

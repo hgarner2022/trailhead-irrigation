@@ -21,6 +21,14 @@ export type ChargeResult =
 /** `visit-<id>-<attempt>`: the same try always sends the same key, so a crash and a retry never charge twice. */
 export const chargeIdempotencyKey = (visitId: string, attempt: number) => `visit-${visitId}-${attempt}`
 
+/** The answer of a charge Stripe already made, read by its payment intent (the webhook put it on an attempt whose function died): nothing is charged. */
+export async function readCharge(stripe: Stripe, paymentIntentId: string): Promise<ChargeResult> {
+  const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ["latest_charge"] })
+  if (intent.status !== "succeeded") return { ok: false, paymentIntentId: intent.id, message: intent.last_payment_error?.message ?? "The payment failed" }
+  const latest = intent.latest_charge
+  return { ok: true, paymentIntentId: intent.id, receiptUrl: typeof latest === "object" && latest ? (latest.receipt_url ?? null) : null }
+}
+
 /**
  * One off-session charge of the saved card. A decline comes back as `{ ok: false }`; anything else (network, a bad key)
  * throws so the queue retries with the same idempotency key.

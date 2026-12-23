@@ -154,7 +154,7 @@ describe("chargeVisit", () => {
 
   it("sends the same idempotency key when a crash left the attempt pending", async () => {
     const p = await activePass()
-    await db.insert(s.charge).values({ organizationId: (await db.select().from(s.visit).where(eq(s.visit.id, p.turnOn)))[0]!.organizationId, jobId: p.passId, visitId: p.turnOn, attempt: 1, amount: 145, status: "pending" })
+    await db.insert(s.charge).values({ organizationId: (await db.select().from(s.visit).where(eq(s.visit.id, p.turnOn)))[0]!.organizationId, jobId: p.passId, visitId: p.turnOn, attempt: 1, amount: 145, status: "pending", createdAt: new Date(NOW.getTime() - 5 * 60_000) })
     const { stripe, calls } = stubStripe()
     await chargeVisit(db, stripe, p.turnOn, opts)
     expect(calls.paymentIntentsCreate.mock.calls[0]![1].idempotencyKey).toBe(`visit-${p.turnOn}-1`)
