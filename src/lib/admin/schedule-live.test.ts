@@ -77,8 +77,15 @@ describe("busy blocks as time off", () => {
     const rows = timeOffOf([{ personId: "p1", title: "Dentist", startAt: "2026-11-13T16:00:00Z", endAt: "2026-11-13T18:30:00Z" }])
     expect(rows).toEqual([{ id: "off-0-2026-11-13", personId: "p1", day: "2026-11-13", start: 9 * 60, end: 11 * 60 + 30 }])
     const span = timeOffOf([{ personId: "p1", title: "Away", startAt: "2026-11-16T16:00:00Z", endAt: "2026-11-18T16:00:00Z" }])
-    // the first and last days of a span have only one end inside them, so the calendar draws them as the whole day
-    expect(span.map((r) => [r.day, r.start, r.end])).toEqual([["2026-11-16", null, null], ["2026-11-17", null, null], ["2026-11-18", null, null]])
+    // the first day runs from 9 am to midnight and the last from midnight to 9 am: the hours the offer rule blocks
+    expect(span.map((r) => [r.day, r.start, r.end])).toEqual([["2026-11-16", 540, 1440], ["2026-11-17", null, null], ["2026-11-18", 0, 540]])
+  })
+  it("a day from midnight to midnight is that one day, all day, and a long list of blocks is drawn to its end", () => {
+    const day = (i: number) => new Date(Date.parse("2027-05-03T06:00:00Z") + i * 86_400_000).toISOString()
+    const rows = timeOffOf(Array.from({ length: 80 }, (_, i) => ({ personId: "p1", title: "Blocked", startAt: day(i), endAt: day(i + 1) })))
+    expect(rows).toHaveLength(80)
+    expect(rows[0]).toMatchObject({ day: "2027-05-03", start: null, end: null })
+    expect(rows.every((r) => r.start === null && r.end === null)).toBe(true)
   })
 })
 

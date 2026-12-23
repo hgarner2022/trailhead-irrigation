@@ -1,4 +1,5 @@
 import "server-only"
+import { noticeFrom } from "@/api/v1/schedule/offers"
 import { and, eq, gte, inArray, isNotNull, isNull } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
@@ -259,7 +260,7 @@ export const bookingsPassDays = defineHandler({
     if (!visit) return { season: plan.season, data: [] }
     const tomorrow = addDays(day, 1)
     const first = visit.opens > tomorrow ? visit.opens : tomorrow
-    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, zones: input.zones, season: plan.season, today: day, holder: holderOf(ctx), now: ctx.now }, 120)
+    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, zones: input.zones, season: plan.season, today: day, noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now }, 120)
     const inRange = open.filter((o) => o.day >= first && o.day <= visit.closes)
     const pick = lowestScore(inRange.flatMap((o) => o.slots.map((slot) => ({ day: o.day, slot }))))
     const data = customerOffers(inRange.map((o) => ({ day: o.day, slots: o.slots.map((x) => ({ start: x.start, end: x.end, recommended: pick?.day === o.day && pick.slot.start === x.start && pick.slot.personId === x.personId })) })))

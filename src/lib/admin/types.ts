@@ -429,6 +429,10 @@ export interface Person {
   startAddress?: string
   /** read only: the start address has been looked up to a point the scheduler uses */
   startPointFound?: boolean
+  /** read only: they have a Jobber calendar link saved, so its busy time blocks theirs; the link itself is a secret and never comes back from the server */
+  hasCalendarFeed?: boolean
+  /** a Jobber calendar link just typed in Settings, People and not saved yet; "" takes the saved one away. Never set by the server. */
+  calendarFeedUrl?: string
 }
 
 /** The towns a person works on one day: one town or two or three that sit together. */
@@ -554,6 +558,12 @@ export interface OrganizationSettings {
   serviceArea?: ServiceAreaSettings
   /** how many Google reviews the business has (the review schema's `reviewCount`); absent in a row that never saved it, which reads the seed (`reviewCountOf`). On no screen yet. */
   reviewCount?: number
+  /** the days the whole company is closed: whole dates and days that come back every year ("12-25"); nothing is offered on them (`closedDatesOf`). On no screen yet. */
+  closedDates?: { dates: string[]; yearly: string[] }
+  /** how many days ahead the first day a customer may book is, 1 being tomorrow; the office is never held to it (`bookingNoticeOf`). On no screen yet. */
+  bookingNotice?: { days: number }
+  /** how old a person's Jobber calendar may be before an offer reads it again, and how long it may fail before Home says so (`jobberCalendarOf`). On no screen yet. */
+  jobberCalendar?: { refreshMinutes: number; alertHours: number }
 }
 
 /** The service area: the ZIP codes Trailhead serves ("80516"), each with the town it is in. The ZIP decides whether a yard is served (Hannah, Nov 22 2026). */

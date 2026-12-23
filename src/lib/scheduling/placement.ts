@@ -114,8 +114,10 @@ export function placementProblems(p: PlacementInput): PlacementResult {
   const name = (v: BookedVisit) => v.label || "a visit"
 
   if (p.start !== null && p.now && p.day === p.now.day && minutesOf(p.start) < Math.ceil(p.now.minutes / 30) * 30) soft.push({ rule: "time-passed", words: "That time has passed." })
-  // An "Any time" visit has no hours to overlap: only a whole day off breaks it.
-  if (p.start === null && (p.blocked ?? []).some((b) => b.off && b.personId === p.person.id && b.day === p.day && !b.start && !b.end)) soft.push({ rule: "time-off", words: `${who} is off that day.` })
+  // An "Any time" visit has no hours to overlap: only a whole day off, or a whole day busy on the Jobber calendar, breaks it.
+  const wholeDay = p.start === null ? (p.blocked ?? []).filter((b) => b.personId === p.person.id && b.day === p.day && !b.start && !b.end) : []
+  if (wholeDay.some((b) => b.off)) soft.push({ rule: "time-off", words: `${who} is off that day.` })
+  else if (wholeDay.length) soft.push({ rule: "overlap", words: `${who} is busy that day.` })
   if (p.start !== null) {
     const hs = minutesOf(p.person.hoursStart ?? DEFAULT_HOURS.start)
     const he = minutesOf(p.person.hoursEnd ?? DEFAULT_HOURS.end)

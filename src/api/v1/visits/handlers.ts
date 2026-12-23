@@ -27,7 +27,7 @@ import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { SEASON_KINDS, type SeasonKind } from "@/lib/settings/season-windows"
 import { bookVisitTime, SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
 import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
-import { AnyOfferOut, readsWhy } from "../schedule/offers"
+import { AnyOfferOut, noticeFrom, readsWhy } from "../schedule/offers"
 import { customerOffers } from "@/lib/scheduling/customer-view"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, whoOf } from "@/lib/events/record"
@@ -284,7 +284,7 @@ async function loadPickable(ctx: Ctx, id: string) {
 async function pickableOffers(ctx: Ctx, p: Awaited<ReturnType<typeof loadPickable>>, opts: { count: number; page?: number; holder?: boolean }) {
   const { row, visit, season } = p
   const ask = async (extra: { count: number; within?: { from: string; to: string }; excludeDays?: string[] }) =>
-    ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), page: opts.page, ...(opts.holder ? { holder: holderOf(ctx), now: ctx.now } : {}), ...extra, excludeDays: [...(visit.scheduledOn ? [visit.scheduledOn] : []), ...(extra.excludeDays ?? [])] })))
+    ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), noticeFrom: noticeFrom(ctx), page: opts.page, ...(opts.holder ? { holder: holderOf(ctx), now: ctx.now } : {}), ...extra, excludeDays: [...(visit.scheduledOn ? [visit.scheduledOn] : []), ...(extra.excludeDays ?? [])] })))
   const within = opts.page ? null : await preferenceSpan(ctx, visit, season)
   if (!within) return ask({ count: opts.count })
   const inside = await ask({ count: opts.count, within })

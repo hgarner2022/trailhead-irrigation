@@ -239,6 +239,26 @@ describe("settings", () => {
     expect(bad).toMatchObject({ ok: false, message: "Third Tech's day ends after it starts." })
     expect((await actions.saveSettings({ ...now, people: now.people.map((p) => (p.id === third.id ? { ...p, hoursStart: undefined, hoursEnd: undefined } : p)) })).ok).toBe(true)
   })
+  it("saves a typed Jobber calendar link, queues its first read, and never sends it back or logs it; taking it away clears it", async () => {
+    const now = await settingsOf()
+    const third = now.people.find((p) => p.name === "Third Tech")!
+    const withLink = (calendarFeedUrl: string) => ({ ...now, people: now.people.map((p) => (p.id === third.id ? { ...p, calendarFeedUrl } : p)) })
+    const stored = async () => (await db.select({ url: s.person.calendarFeedUrl }).from(s.person).where(eq(s.person.id, third.id)))[0]!.url
+    expect((await actions.saveSettings(withLink("http://getjobber.example/secret-9.ics"))).ok).toBe(true)
+    expect(await stored()).toBe("http://getjobber.example/secret-9.ics")
+    expect((await db.select().from(s.queueItem).where(eq(s.queueItem.kind, "jobber-feed-sync"))).some((q) => q.key.startsWith(`${third.id}:saved-`))).toBe(true)
+    const read = await settingsOf()
+    expect(read.people.find((p) => p.id === third.id)).toMatchObject({ hasCalendarFeed: true })
+    expect(JSON.stringify(read)).not.toContain("secret-9")
+    // a save that does not touch the link leaves it alone
+    expect((await actions.saveSettings(read)).ok).toBe(true)
+    expect(await stored()).not.toBeNull()
+    expect((await actions.saveSettings(withLink(""))).ok).toBe(true)
+    expect(await stored()).toBeNull()
+    const log = await db.select().from(s.settingsChange).where(eq(s.settingsChange.field, "Third Tech calendar sync"))
+    expect(log.map((c) => `${c.fromValue} > ${c.toValue}`).sort()).toEqual(["None > On file", "On file > Removed"])
+    expect(JSON.stringify(await db.select().from(s.settingsChange))).not.toContain("secret-9")
+  })
   it("takes a removed person out of service and leaves them out of the data, and keeps the last admin", async () => {
     const now = await settingsOf()
     const gone = now.people.find((p) => p.name === "Third Tech")!

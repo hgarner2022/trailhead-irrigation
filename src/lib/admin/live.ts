@@ -19,11 +19,14 @@ import { scheduleTimeOffList } from "@/api/v1/schedule/time-off"
 import { servicesList } from "@/api/v1/services/handlers"
 import { dayOf } from "./calendar"
 import { TIME_ZONE } from "./format"
+import { addDays } from "./calendar"
 import { peopleList, type PersonOut } from "@/api/v1/people/handlers"
 import { visitsList } from "@/api/v1/visits/handlers"
 import { today as todayOf } from "@/api/v1/shared"
 import * as s from "@/db/schema"
 import { loadBlocks } from "@/lib/jobber-feed"
+import { closedDaysBetween, closedDatesOf } from "@/lib/settings/scheduling"
+import { blocksOfTimeOff } from "@/lib/scheduling/time-off"
 import { loadJobKinds } from "@/lib/jobs/kind-load"
 import { ctxFromSession } from "./api-ctx"
 import { canSeeContact, canSeeYard } from "@/api/v1/shared"
@@ -41,6 +44,7 @@ const personFromApi = (p: PersonOut): Person => ({
   ...(p.seasonStart ? { seasonStart: p.seasonStart } : {}), ...(p.seasonEnd ? { seasonEnd: p.seasonEnd } : {}),
   ...(p.hoursStart ? { hoursStart: p.hoursStart } : {}), ...(p.hoursEnd ? { hoursEnd: p.hoursEnd } : {}),
   ...(p.startAddress ? { startAddress: p.startAddress, startPointFound: p.startPointFound === true } : {}),
+  ...(p.hasCalendarFeed ? { hasCalendarFeed: true } : {}),
 })
 const MAX_PAGES = 100
 /** How many of the organization's newest events the panels' stories are built from (decision 8 of the step 5 plan). */
@@ -136,6 +140,9 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
   const propertyRows = allPropertyRows.filter((p) => sees(scope, "property", p.id))
   const billRows = allBillRows.filter((b) => sees(scope, "job", b.jobId))
   const photos = await loadAdminPhotos(ctx)
+  // the company's closed days are drawn as everyone's time off, a year ahead
+  const closed = closedDaysBetween(closedDatesOf(settings), addDays(todayOf(ctx), -7), addDays(todayOf(ctx), 400))
+  const busy = [...blocks, ...blocksOfTimeOff(people.data.flatMap((p) => closed.map((day) => ({ personId: p.id, fromDay: day, toDay: day, startTime: null, endTime: null }))))]
   const kinds = await loadJobKinds(db, org, jobRows)
   // which visits have had their window told (the day-before text for their present day), so Move knows a time is booked
   const told = await windowTold(db, org, visits.map((v) => ({ id: v.id, scheduledOn: v.scheduledOn })))
@@ -178,7 +185,7 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
     photosConfigured: photosConfigured(),
     techView: !contact,
     // a colleague's busy time is part of their schedule: a tech reads only their own
-    blocks: scope ? blocks.filter((b) => scope.personIds.has(b.personId)) : blocks,
+    blocks: scope ? busy.filter((b) => scope.personIds.has(b.personId)) : busy,
     services: serviceRows.data.map(serviceItem),
     timeOff: timeOffRows.data.map(({ id, personId, fromDay, startTime, endTime, note }) => ({ id, personId, day: fromDay, startTime, endTime, note })),
   })

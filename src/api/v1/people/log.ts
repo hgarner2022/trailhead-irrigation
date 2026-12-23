@@ -25,6 +25,8 @@ export function personLeaves(before: PersonRow, after: PersonRow): Leaf[] {
   if (Boolean(before.truck) !== Boolean(after.truck)) add("takes visits", before.truck ? "Yes" : "No", after.truck ? "Yes" : "No")
   else add("schedule label", text(before.truck), text(after.truck))
   add("Jobber user", text(before.jobberUserId), text(after.jobberUserId))
+  // The link is a secret: the log says only that there is one, that it was taken away, or that another took its place.
+  if (before.calendarFeedUrl !== after.calendarFeedUrl) leaves.push({ field: `${who} calendar sync`, from: before.calendarFeedUrl ? "On file" : "None", to: !after.calendarFeedUrl ? "Removed" : before.calendarFeedUrl ? "Replaced" : "On file" })
   add("working days", before.workingDays.map((d) => DAYS[d]).join(", "), after.workingDays.map((d) => DAYS[d]).join(", "))
   add("hours", hoursWords(before), hoursWords(after))
   for (const kind of Object.keys(KINDS) as (keyof typeof KINDS)[]) add(`most ${KINDS[kind]} per day`, String(before.capacityByKind[kind]), String(after.capacityByKind[kind]))

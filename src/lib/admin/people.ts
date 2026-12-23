@@ -48,7 +48,16 @@ export function initialsOf(name: string): string {
 }
 
 /** The longest a person's text field may be, the API's own caps; the reducers refuse a longer value and `settingsProblems` checks once more before Save. */
-export const TEXT_MAX = { name: 80, email: 254, phone: 40, truck: 40, jobberUserId: 80, startAddress: 200 } as const
+export const TEXT_MAX = { name: 80, email: 254, phone: 40, truck: 40, jobberUserId: 80, startAddress: 200, calendarFeedUrl: 500 } as const
+
+/** A calendar link as Jobber hands it out ("http://getjobber.com/..."), or the `webcal:` and `https:` forms of one: what People and the API accept. */
+export function isCalendarLink(value: string): boolean {
+  try {
+    return ["http:", "https:", "webcal:"].includes(new URL(value).protocol)
+  } catch {
+    return false
+  }
+}
 
 /** The one rule behind "Keep at least one admin.": an admin in the list other than `exceptId`; with no id, any admin at all (a legacy owner counts). */
 export const hasAnotherAdmin = (people: readonly { id: string; role: string }[], exceptId?: string): boolean => people.some((p) => p.id !== exceptId && isAdminRole(p.role))

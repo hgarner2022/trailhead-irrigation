@@ -3,16 +3,16 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { GET } from "./route"
 
-const { customerMessages, drain, upkeepAfterDrain } = vi.hoisted(() => ({ customerMessages: vi.fn(), drain: vi.fn(), upkeepAfterDrain: vi.fn() }))
+const { customerMessages, drain, queueFeedReads, upkeepAfterDrain } = vi.hoisted(() => ({ customerMessages: vi.fn(), drain: vi.fn(), queueFeedReads: vi.fn(), upkeepAfterDrain: vi.fn() }))
 vi.mock("@/db", () => ({ db: () => ({}) }))
 vi.mock("@/lib/queue", () => ({ drain }))
 vi.mock("@/lib/queue/handlers", () => ({ handlers: {} }))
 vi.mock("@/lib/scheduling/server/daily", () => ({ customerMessages }))
-vi.mock("../scheduled-steps", async (original) => ({ ...(await original<typeof import("../scheduled-steps")>()), upkeepAfterDrain }))
+vi.mock("../scheduled-steps", async (original) => ({ ...(await original<typeof import("../scheduled-steps")>()), queueFeedReads, upkeepAfterDrain }))
 
 afterEach(() => {
   vi.unstubAllEnvs()
-  for (const m of [customerMessages, drain, upkeepAfterDrain]) m.mockReset()
+  for (const m of [customerMessages, drain, queueFeedReads, upkeepAfterDrain]) m.mockReset()
 })
 const call = (auth?: string) => GET(new Request("https://x.test/api/cron/customer-hour", { headers: auth ? { authorization: auth } : {} }))
 
@@ -26,16 +26,28 @@ describe("GET /api/cron/customer-hour", () => {
     expect(drain).not.toHaveBeenCalled()
   })
 
-  it("queues the timed customer messages, drains, then runs the upkeep steps", async () => {
+  it("queues the timed customer messages, drains, reads the Jobber calendars, then runs the upkeep steps", async () => {
     vi.stubEnv("CRON_SECRET", "s3cret")
     const order: string[] = []
     customerMessages.mockImplementation(async () => { order.push("messages"); return { dayBefore: 2, dateConfirm: 1 } })
     drain.mockImplementation(async () => { order.push("drain"); return { processed: 3 } })
+    queueFeedReads.mockImplementation(async () => { order.push("feeds"); return 2 })
     upkeepAfterDrain.mockImplementation(async () => { order.push("upkeep"); return { geocoding: 0, deliveryChecked: 4 } })
     const response = await call("Bearer s3cret")
     expect(response.status).toBe(200)
-    expect(order).toEqual(["messages", "drain", "upkeep"])
-    expect(await response.json()).toEqual({ dayBefore: 2, dateConfirm: 1, geocoding: 0, deliveryChecked: 4, processed: 3 })
+    expect(order).toEqual(["messages", "drain", "feeds", "drain", "upkeep"])
+    expect(await response.json()).toEqual({ dayBefore: 2, dateConfirm: 1, feedPeople: 0, geocoding: 0, deliveryChecked: 4, processed: 3 })
+  })
+  it("a failed calendar read never stops the upkeep or the answer", async () => {
+    vi.stubEnv("CRON_SECRET", "s3cret")
+    customerMessages.mockResolvedValue({ dayBefore: 0, dateConfirm: 0 })
+    drain.mockResolvedValue({ processed: 0 })
+    queueFeedReads.mockRejectedValue(new Error("no"))
+    upkeepAfterDrain.mockResolvedValue({})
+    vi.spyOn(console, "error").mockImplementation(() => undefined)
+    expect((await call("Bearer s3cret")).status).toBe(200)
+    expect(upkeepAfterDrain).toHaveBeenCalled()
+    vi.restoreAllMocks()
   })
 })
 
