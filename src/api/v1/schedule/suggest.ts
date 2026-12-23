@@ -77,7 +77,7 @@ export const scheduleSuggest = defineHandler({
       const offered = await Promise.all(
         group.map(async (row) => {
           const ask = async (within: { from: string; to: string } | null) =>
-            ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: row.kind, town: row.town, visitId: row.id, season: row.season ?? 0, today: today(ctx), count: MAX_OFFERED, excludeDays: row.day ? [row.day] : [], holder: holderOf(ctx), now: ctx.now, within: within ?? undefined, alsoBooked })))
+            ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: row.kind, town: row.town, visitId: row.id, season: row.season ?? 0, today: today(ctx), noticeFrom: null, count: MAX_OFFERED, excludeDays: row.day ? [row.day] : [], holder: holderOf(ctx), now: ctx.now, within: within ?? undefined, alsoBooked })))
           const within = withinOf(row)
           const inside = within ? await ask(within) : null
           // a Preference with no open time (or one that has passed) falls back to the season's open days, each marked as outside it

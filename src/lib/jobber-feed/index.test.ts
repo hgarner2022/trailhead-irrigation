@@ -13,6 +13,9 @@ import { handlers } from "@/lib/queue/handlers"
 import { loadBlocks, syncPersonFeed, toBlocks } from "./index"
 import { parseIcs } from "./ical"
 
+// Every name resolves to a public address: tests never ask the real DNS.
+vi.mock("node:dns/promises", async (original) => ({ ...(await original<typeof import("node:dns/promises")>()), lookup: async () => [{ address: "93.184.215.14", family: 4 }] }))
+
 const ics = readFileSync(new URL("./fixtures/truck-1.ics", import.meta.url), "utf8")
 const feedResponse = (body: string, status = 200) => vi.fn(async () => new Response(body, { status })) as unknown as typeof fetch
 const RYAN = "person_truck-1"
@@ -29,12 +32,12 @@ beforeAll(async () => {
 afterAll(() => db.close())
 
 describe("toBlocks", () => {
-  it("makes an all-day event a full working-day block for each day it covers, under the person's id", () => {
+  it("makes an all-day event a midnight to midnight block for each day it covers, under the person's id", () => {
     const blocks = toBlocks(RYAN, parseIcs(ics))
     const training = blocks.filter((b) => b.id.includes("visit-1004"))
     expect(training.map((b) => [b.startAt.toISOString(), b.endAt.toISOString()])).toEqual([
-      ["2027-05-10T15:00:00.000Z", "2027-05-10T23:00:00.000Z"],
-      ["2027-05-11T15:00:00.000Z", "2027-05-11T23:00:00.000Z"],
+      ["2027-05-10T06:00:00.000Z", "2027-05-11T06:00:00.000Z"],
+      ["2027-05-11T06:00:00.000Z", "2027-05-12T06:00:00.000Z"],
     ])
     expect(blocks).toHaveLength(5)
     expect(blocks.every((b) => b.personId === RYAN && b.id.startsWith(`feed:${RYAN}:`))).toBe(true)

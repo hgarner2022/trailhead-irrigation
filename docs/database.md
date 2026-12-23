@@ -30,7 +30,7 @@ Edit `src/db/schema.ts`, run `npm run db:generate`, review and commit the new SQ
 
 ## Jobber read-only (Phase 6)
 
-Two ways in, neither writes to Jobber. Each person's `calendar_feed_url` (their Jobber calendar subscription) is read every five minutes by `/api/cron/feed` (guarded by `CRON_SECRET`, scheduled in `vercel.json`) into busy blocks in `jobber_visit` (`is_block`, id `feed:<personId>:<uid>`), which `schedule.slots` subtracts from capacity. The rest of the mirror is filled by the scheduled Claude routine through `mirror.upsert`; see `docs/jobber-routine.md`. Geocoding is one Nominatim lookup per property, cached on the row (`GEOCODE_CONTACT`).
+Two ways in, neither writes to Jobber. Each person's `calendar_feed_url` (their Jobber calendar subscription) is read by both daily crons (`docs/CRONS.md`), when it is saved in Settings, and before an offer when the last good read is older than `settings.jobberCalendar.refreshMinutes` (30 until saved), into busy blocks in `jobber_visit` (`is_block`, id `feed:<personId>:<uid>`, one row per occurrence of an item that repeats), which the offer rule offers nothing in. The rest of the mirror is filled by the scheduled Claude routine through `mirror.upsert`; see `docs/jobber-routine.md`. Geocoding is one Nominatim lookup per property, cached on the row (`GEOCODE_CONTACT`).
 
 ## Stripe (Phase 7)
 
