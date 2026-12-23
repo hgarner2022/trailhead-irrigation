@@ -4,6 +4,7 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { zonedToUtc } from "@/lib/admin/calendar"
 import { feedWindow, parseIcs, type FeedEvent } from "./ical"
+import { safeFetch, type Lookup } from "./safe-fetch"
 
 export const FEED_ZONE = "America/Denver"
 /** Every mirror row this module writes has an id starting with this and the person's id. */
@@ -45,22 +46,16 @@ export function toBlocks(personId: string, events: FeedEvent[]): FeedBlock[] {
 }
 
 /**
- * Fetch an iCal feed, always over https (`webcal://` and the `http://` link Jobber hands out are the same address). The link is private: no error from here ever carries it,
- * because a queue item's error is shown on Home. Injectable so tests never touch the network.
+ * Fetch an iCal feed through `safeFetch` (public hosts over https only, redirects checked, size capped). The link is private: no error from here ever carries it, because a queue
+ * item's error is shown on Home. `fetch` and `lookup` are injectable so tests never touch the network.
  */
-export async function fetchFeed(url: string, fetchImpl: typeof fetch = fetch, timeoutMs = 15_000): Promise<string> {
-  let status: number
-  let text: string
-  try {
-    const res = await fetchImpl(url.replace(/^(webcal|http):/i, "https:"), { headers: { accept: "text/calendar" }, signal: AbortSignal.timeout(timeoutMs), cache: "no-store" })
-    status = res.status
-    text = res.ok ? await res.text() : ""
-  } catch {
+export async function fetchFeed(url: string, deps: { fetch?: typeof fetch; lookup?: Lookup; timeoutMs?: number } = {}): Promise<string> {
+  const { status, body } = await safeFetch(url, { ...deps, timeoutMs: deps.timeoutMs ?? 15_000 }).catch(() => {
     throw new Error("calendar feed did not answer")
-  }
+  })
   if (status < 200 || status > 299) throw new Error(`calendar feed answered ${status}`)
-  if (!/BEGIN:VCALENDAR/i.test(text)) throw new Error("calendar feed is not an iCalendar document")
-  return text
+  if (body === null || !/^\s*BEGIN:VCALENDAR/i.test(body)) throw new Error("calendar feed is not an iCalendar document")
+  return body
 }
 
 // When each person's feed was last read: one `sync_run` row a person (kind "feed"), written over and over. `started_at` is the last try, `finished_at` the last time it worked.
@@ -80,7 +75,7 @@ export async function syncPersonFeed(db: Database, person: FeedPerson, deps: { f
   const run = { id: runId(person.id), organizationId: person.organizationId, kind: FEED_RUN, startedAt: started }
   let blocks: FeedBlock[]
   try {
-    blocks = toBlocks(person.id, parseIcs(await fetchFeed(person.calendarFeedUrl, deps.fetch, deps.timeoutMs), FEED_ZONE, feedWindow(started)))
+    blocks = toBlocks(person.id, parseIcs(await fetchFeed(person.calendarFeedUrl, { fetch: deps.fetch, timeoutMs: deps.timeoutMs }), FEED_ZONE, feedWindow(started)))
   } catch (error) {
     const failed = { status: "failed" as const, error: error instanceof Error ? error.message : "calendar feed did not answer" }
     await db.insert(s.syncRun).values({ ...run, ...failed }).onConflictDoUpdate({ target: s.syncRun.id, set: { startedAt: started, ...failed } })

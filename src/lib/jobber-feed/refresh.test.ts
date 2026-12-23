@@ -8,6 +8,9 @@ import { drain, enqueue } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
 import { feedDown, forgetFeed, refreshStaleFeeds, syncPersonFeed } from "./index"
 
+// Every name resolves to a public address: tests never ask the real DNS.
+vi.mock("node:dns/promises", async (original) => ({ ...(await original<typeof import("node:dns/promises")>()), lookup: async () => [{ address: "93.184.215.14", family: 4 }] }))
+
 // When a person's Jobber calendar is read again, and what happens when it cannot be.
 const RYAN = "person_truck-1"
 const LINK = "https://calendar.example.com/private-abc123.ics"

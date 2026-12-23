@@ -13,6 +13,9 @@ import { scheduleCheck } from "./find"
 import { bookingsCreate } from "../bookings/handlers"
 import { scheduleHold, scheduleOfferDays, scheduleSlots } from "./handlers"
 
+// Every name resolves to a public address: tests never ask the real DNS.
+vi.mock("node:dns/promises", async (original) => ({ ...(await original<typeof import("node:dns/promises")>()), lookup: async () => [{ address: "93.184.215.14", family: 4 }] }))
+
 /**
  * The business while Jobber is still its calendar (Dec 2026): Ryan is blocked all day on weekdays by items that repeat, a second person has a real visit on one day and works the
  * rest, the company is closed on two days, and a booking needs some days' notice. Nothing may be offered inside any of it.

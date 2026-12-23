@@ -13,6 +13,9 @@ import { handlers } from "@/lib/queue/handlers"
 import { loadBlocks, syncPersonFeed, toBlocks } from "./index"
 import { parseIcs } from "./ical"
 
+// Every name resolves to a public address: tests never ask the real DNS.
+vi.mock("node:dns/promises", async (original) => ({ ...(await original<typeof import("node:dns/promises")>()), lookup: async () => [{ address: "93.184.215.14", family: 4 }] }))
+
 const ics = readFileSync(new URL("./fixtures/truck-1.ics", import.meta.url), "utf8")
 const feedResponse = (body: string, status = 200) => vi.fn(async () => new Response(body, { status })) as unknown as typeof fetch
 const RYAN = "person_truck-1"
