@@ -41,7 +41,7 @@ describe("the first text to a number", () => {
     expect(first.row!.body).toMatch(/Reply STOP to opt out\.$/)
     expect(await isFirstText(db, ORG, PHONE)).toBe(false)
     const second = await text("day-before", "t-second")
-    expect(second.row!.body).toMatch(/^Trailhead: Ryan is coming tomorrow at 8:00 am for your .+\. Need to change it\? Text Ryan at \(970\) 692-7270\. See your visit: https:\/\/site\.test\/account\/visits\/[^ ]+\?t=\d+\.[A-Za-z0-9_-]+$/)
+    expect(second.row!.body).toMatch(/^Trailhead: Ryan is coming tomorrow at 8:00 am for your .+\. Need to change it\? Text Ryan at \(970\) 692-7270\. See your visit: https:\/\/site\.test\/l\/[a-z0-9]{8}$/)
     expect(second.row!.body).not.toContain("STOP")
   })
   it("is not spoiled by a text that never reached the phone", async () => {
@@ -60,7 +60,7 @@ describe("the on-the-way text", () => {
   it("names the person and the address and links to the account", async () => {
     const { row } = await text("on-the-way", "otw-1")
     expect(row).toMatchObject({ channel: "sms", kind: "on-the-way" })
-    expect(row!.body).toMatch(/^Trailhead: Ryan is on the way to .+ for your .+\. See your visit: https:\/\/site\.test\/account\/visits\/[^ ]+\?t=\d+\.[A-Za-z0-9_-]+$/)
+    expect(row!.body).toMatch(/^Trailhead: Ryan is on the way to .+ for your .+\. See your visit: https:\/\/site\.test\/l\/[a-z0-9]{8}$/)
   })
   it("is a text or nothing: a customer with no mobile gets no email", async () => {
     const { added } = await text("on-the-way", "otw-2", EMAIL_ONLY)

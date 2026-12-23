@@ -39,3 +39,11 @@ export function publicApiEnabled(): boolean {
 export function bookingLinksEnabled(): boolean {
   return process.env.APP_BOOKING_LINKS === "on" && bookingFormEnabled()
 }
+
+/**
+ * APP_JEV=on lets Jev, the scheduling helper, choose the Recommended time among the times our own rules already found open (docs/JEV.md). Off by default, and then nothing
+ * asks Jev and no model is called. It also needs ANTHROPIC_API_KEY (`jevAvailable`, src/lib/jev/door.ts). Read per request.
+ */
+export function jevEnabled(): boolean {
+  return process.env.APP_JEV === "on"
+}

@@ -31,6 +31,8 @@ export interface FindATimeProps {
   sort: OpeningSort
   onSort: (sort: OpeningSort) => void
   selectedId?: string | null
+  /** the row that carries Recommended when it is not the lowest score (Jev's choice, docs/JEV.md); the order of the rows does not change */
+  recommended?: string
   onPick: (row: Opening) => void
   /** the drive times are the straight-line estimate */
   estimated?: boolean
@@ -95,11 +97,11 @@ function Row({ row, picked, recommended, forced, index, focusable, onPick, onKey
   )
 }
 
-export function FindATime({ state, openings = [], forced = [], sort, onSort, selectedId, onPick, estimated, forcedTicked = false, onForcedTicked, noneBefore, onFind, bare = false, oneDay = false, onAnotherDay, className }: FindATimeProps) {
+export function FindATime({ state, openings = [], forced = [], sort, onSort, selectedId, recommended, onPick, estimated, forcedTicked = false, onForcedTicked, noneBefore, onFind, bare = false, oneDay = false, onAnotherDay, className }: FindATimeProps) {
   const [showAll, setShowAll] = useState(false)
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const ranked = sortOpenings(openings, sort)
-  const star = recommendedId(openings)
+  const star = openings.some((r) => r.id === recommended && !r.conflict) ? recommended : recommendedId(openings)
   const visible = [...ranked, ...(showAll || oneDay ? forced : [])]
   const chosen = visible.find((r) => r.id === selectedId) ?? null
   const move = (event: KeyboardEvent<HTMLButtonElement>, from: number) => {

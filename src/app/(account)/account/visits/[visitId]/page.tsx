@@ -10,7 +10,6 @@ import type { Ctx } from "@/api/core/context"
 import { view } from "@/api/v1/portal/me"
 import { loadPortalJobs } from "@/api/v1/portal/load"
 import { today as todayOf } from "@/api/v1/shared"
-import { auth } from "@/auth"
 import { googleCalendarUrl } from "@/emails/calendar"
 import { loadAccountBookLinks } from "@/lib/booking/server/book-links"
 import { readAppUrl } from "@/lib/env"
@@ -18,7 +17,7 @@ import { visitCalendarUrl } from "@/lib/messaging/tokens"
 import { photosList } from "@/api/v1/photos/handlers"
 import { photosConfigured } from "@/lib/photos/store"
 import { addMyPhoto, addMyPhotoByLink, cancelMyVisit, cancelMyVisitByLink, changeMyTime, changeMyTimeByLink, holdMyTime, removeMyPhoto } from "../../actions"
-import { customerCtx, loadAccount, visitLinkCtx } from "../../account-data"
+import { customerCtx, loadAccount, visitDoor } from "../../account-data"
 import { NotACustomer } from "../../_screens/NotACustomer"
 import { VisitScreen } from "../../_screens/VisitScreen"
 
@@ -28,21 +27,20 @@ export const dynamic = "force-dynamic"
 
 /**
  * One visit: its day, what it is, what it costs or what was paid, and what the customer may do about it. Another customer's visit is not found (it is not
- * in this customer's jobs). A text's link (`?t=`, `visitLinkUrl`) opens this page with no session, as the visit's own customer held to this one visit: the
- * token is checked here against the visit's customer and expiry, and the sheets get the token bound into their server actions. A wrong or expired link goes to sign-in.
+ * in this customer's jobs). A text's link (`?t=`, `visitLinkUrl`) opens this page with no session, or on a phone signed in as somebody else, as the visit's own customer held to this one visit (`visitDoor`): the
+ * token is checked here against the visit's customer and expiry, and the sheets get the token bound into their server actions. A wrong or expired link goes to sign-in, or to the signed-in person's own account.
  */
 export default async function VisitPage({ params, searchParams }: { params: Promise<{ visitId: string }>; searchParams: Promise<{ t?: string }> }) {
   const { visitId } = await params
   const { t } = await searchParams
-  const signedIn = Boolean((await auth())?.principal)
-  const byLink = Boolean(t) && !signedIn
+  const { signedIn, link } = await visitDoor(visitId, t)
+  const byLink = link !== null
   const origin = readAppUrl()
 
   let ctx: Ctx | null
-  if (byLink) {
-    ctx = await visitLinkCtx(visitId, t)
-    if (!ctx) redirect("/account/sign-in")
-  } else {
+  if (link) ctx = link
+  else if (t && !signedIn) redirect("/account/sign-in")
+  else {
     ctx = await customerCtx()
     if (!ctx) return <NotACustomer />
   }
@@ -80,7 +78,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
   const onCancel = byLink ? cancelMyVisitByLink.bind(null, t!) : cancelMyVisit
   // This customer's photos of the visit (their own, and Ryan's marked ones once it is Done), through the same rules as everything else; a link-held
   // customer adds through the link and has no Remove (the link opens this one visit only).
-  // A picture's address carries the link's token for a customer with no session (the serving route reads it from the query and checks it against this visit).
+  // A picture's address carries the link's token for a customer who came in by the link (the serving route reads it from the query and checks it against this visit).
   const withToken = (url: string) => (byLink ? `${url}?t=${encodeURIComponent(t!)}` : url)
   const photoItems = await callApi(here, photosList, { id: visitId }).then((r) => r.data.map((p) => ({ ...p, url: withToken(p.url) })), () => [])
   const photos = { items: photoItems, configured: photosConfigured(), onAdd: byLink ? addMyPhotoByLink.bind(null, t!) : addMyPhoto, ...(byLink ? { link: t! } : { onRemove: removeMyPhoto }) }

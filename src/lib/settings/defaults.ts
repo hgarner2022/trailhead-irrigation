@@ -1,4 +1,4 @@
-import type { AreaGroup, BillingSettings, BookingLimitsSettings, CompanySettings, ServiceAreaSettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
+import type { AreaGroup, BillingSettings, BookingLimitsSettings, CompanySettings, JevSettings, ServiceAreaSettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
 
 /**
  * What the scheduler runs on until Ryan saves Settings once. Every value here comes from the wiring plan's Answers and
@@ -100,6 +100,9 @@ export const DEFAULT_SERVICE_AREA: ServiceAreaSettings = {
 
 /** SEED: the Google review count the review schema states (`aggregateRating.reviewCount`) until the office saves one; re-verify it against the Google Business Profile when it changes. */
 export const DEFAULT_REVIEW_COUNT = 39
+
+/** SEED: what Jev may spend in a month until the office saves another (read through `jevSettingsOf`). */
+export const DEFAULT_JEV: JevSettings = { monthlyUsd: 5 }
 
 /** The settings an organization starts with for `season`. People and areas are rows, so they are not here. */
 export const defaultSettings = (season: number): Omit<OrganizationSettings, "people" | "areas"> => ({

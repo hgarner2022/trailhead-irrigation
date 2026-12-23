@@ -67,7 +67,7 @@ describe("invoices.send", () => {
     const out = await callApi(as(writeKey), invoicesSend, { jobId: v.jobId })
     const msg = (await messagesOf("invoice")).find((m) => m.key === `invoice-${out.id}`)!
     expect(msg).toMatchObject({ channel: "sms", to: "+17205550177" })
-    expect(msg.body).toBe(`Trailhead: your invoice for the repair is $145, due May 21. Pay here: ${out.payUrl}`)
+    expect(msg.body).toMatch(/^Trailhead: your invoice for the repair is \$145, due May 21\. Pay here: https:\/\/site\.test\/l\/[a-z0-9]{8}$/)
     const first = (await messagesOf("date-set")).find((m) => m.to === "+17205550177")!
     expect(first.body).toMatch(/Reply STOP to opt out\.$/)
     await db.update(s.customer).set({ phone: null }).where(eq(s.customer.id, "c100"))

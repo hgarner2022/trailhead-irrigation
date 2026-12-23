@@ -20,9 +20,13 @@ const OPAQUE = /\b(?=[A-Za-z0-9_]*\d)(?=[A-Za-z0-9_]*[A-Za-z])[A-Za-z0-9_]{24,}\
 // A query string or fragment inside any text: "/pay/inv_1?token=abc.def" -> "/pay/inv_1".
 const QUERY_IN_TEXT = /([A-Za-z0-9_\-./~%:]+)\?[^\s"'<>)]*/g
 
+// The code of a text's short link, which opens a signed page: "/l/k3m9x2ab" -> "/l/[redacted]".
+const SHORT_LINK = /\/l\/[a-z0-9]{8}(?![A-Za-z0-9])/g
+
 export function scrubString(text: string): string {
   return text
     .replace(QUERY_IN_TEXT, "$1")
+    .replace(SHORT_LINK, `/l/${REDACTED}`)
     .replace(SECRET, REDACTED)
     .replace(EMAIL, REDACTED)
     .replace(ADDRESS, REDACTED)

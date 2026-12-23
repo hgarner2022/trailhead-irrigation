@@ -147,6 +147,15 @@ describe("settings", () => {
     for (const bad of [-1, 1.5, "40"]) await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "reviewCount", value: bad })).rejects.toMatchObject({ code: "invalid" })
     await fresh.close()
   })
+  it("reads what Jev may spend, saves another with one line in the log, and refuses one outside 0 to 100", async () => {
+    const fresh = await apiDb()
+    const at = (p: typeof adminKey) => ctxFor(fresh, p)
+    expect((await callApi(at(readKey), settingsGet, {})).jev).toEqual({ monthlyUsd: 5 })
+    expect((await callApi(at(adminKey), settingsUpdate, { section: "jev", value: { monthlyUsd: 7.5 } })).jev).toEqual({ monthlyUsd: 7.5 })
+    expect((await callApi(at(readKey), settingsChangesList, {})).data[0]).toMatchObject({ field: "jev.monthlyUsd", from: "$5", to: "$7.50" })
+    for (const bad of [-1, 101, "5"]) await expect(callApi(at(adminKey), settingsUpdate, { section: "jev", value: { monthlyUsd: bad } })).rejects.toMatchObject({ code: "invalid" })
+    await fresh.close()
+  })
   it("lists the ten messages the office edits before anyone saves one, then logs a changed message by name and refuses words that break a rule", async () => {
     const fresh = await apiDb()
     const before = (await callApi(ctxFor(fresh, readKey), settingsGet, {})).messages

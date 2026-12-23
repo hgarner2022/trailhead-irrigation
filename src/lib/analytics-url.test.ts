@@ -8,6 +8,11 @@ describe("stripSecretParams", () => {
     expect(stripSecretParams("https://www.trailheadirrigation.com/season-pass/checkout?renew=p1&token=zzz")).toBe("https://www.trailheadirrigation.com/season-pass/checkout?renew=p1")
   })
 
+  it("takes the code out of a text's short link", () => {
+    expect(stripSecretParams("https://www.trailheadirrigation.com/l/k3m9x2ab?utm_source=text")).toBe("https://www.trailheadirrigation.com/l?utm_source=text")
+    expect(stripSecretParams("not a url/l/k3m9x2ab")).toBe("not a url/l")
+  })
+
   it("leaves an address with no token alone", () => {
     expect(stripSecretParams("https://www.trailheadirrigation.com/pricing?utm_source=google")).toBe("https://www.trailheadirrigation.com/pricing?utm_source=google")
     expect(stripSecretParams("https://www.trailheadirrigation.com/")).toBe("https://www.trailheadirrigation.com/")

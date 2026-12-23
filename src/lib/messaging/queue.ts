@@ -10,6 +10,7 @@ import { normalizePhone } from "@/lib/format/contact"
 import { currentConsent, mayMessage } from "./consent"
 import { PAUSED_NO_EMAIL, textsPaused } from "./paused"
 import { isFirstText, savedTemplates } from "./saved"
+import { shortenLinks } from "./short-link"
 import { emailBookPath } from "@/lib/booking/server/book-links"
 import { loadCompany } from "@/lib/settings/server/company"
 
@@ -62,7 +63,9 @@ export async function queueMessage(db: Database, req: MessageRequest): Promise<b
   let values: typeof s.messageLog.$inferInsert | null = null
   if (channel === "sms") {
     const optOut = await isFirstText(db, req.organizationId, customer.phone!)
-    values = { ...common, channel: "sms", to: customer.phone!, subject: null, body: SMS_TEMPLATES[req.kind as SmsKind](req.data as never, { optOut, templates: await savedTemplates(db, req.organizationId), company: await loadCompany(db, req.organizationId) }) }
+    const words = textBody(req, optOut, await savedTemplates(db, req.organizationId), await loadCompany(db, req.organizationId))
+    // The text carries short links; `data` keeps the long ones, which the same message by email uses (`emailInstead`).
+    values = { ...common, channel: "sms", to: customer.phone!, subject: null, body: await shortenLinks(db, req.organizationId, typeof req.data.origin === "string" ? req.data.origin : readAppUrl(), words) }
   } else if (channel === "email") {
     const noTwin = TEXT_ONLY_KINDS.includes(req.kind)
     // A text with no email twin (on my way) goes as a plain email of the text's own words while texts are paused.
@@ -151,7 +154,8 @@ export async function queueNote(db: Database, req: { organizationId: string; cus
   }
   if (!customer.phone) return { ok: false, reason: "no-phone" }
   if (!mayMessage(consent, "note", "sms", true)) return { ok: false, reason: "stopped" }
-  const body = `Trailhead: ${req.text.trim()}${(await isFirstText(db, req.organizationId, customer.phone)) ? ` ${OPT_OUT}` : ""}`
+  const text = await shortenLinks(db, req.organizationId, readAppUrl(), req.text.trim())
+  const body = `Trailhead: ${text}${(await isFirstText(db, req.organizationId, customer.phone)) ? ` ${OPT_OUT}` : ""}`
   const [added] = await db
     .insert(s.messageLog)
     .values({ organizationId: req.organizationId, customerId: customer.id, visitId: req.visitId ?? null, channel: "sms", kind: "note", key: req.key, to: customer.phone, subject: null, body, data: null, status: "queued", sentBy: req.sentBy ?? null })
