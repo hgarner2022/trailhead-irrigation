@@ -76,6 +76,8 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await pay.getByRole("textbox", { name: "Check number" }).fill("2210")
   await pay.getByRole("button", { name: "Record $145 paid" }).click()
   await expect(pay.getByText("Paid, check").first()).toBeVisible()
+  // the browser tab still names the record after the actions
+  await expect(page).toHaveTitle(/^Repair for .+ · Trailhead admin$/)
   await page.reload()
   await settled(page)
   await expect(page.getByRole("region", { name: "Billing" })).toContainText("Paid in full")

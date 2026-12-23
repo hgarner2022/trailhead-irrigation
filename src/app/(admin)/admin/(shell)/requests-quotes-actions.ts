@@ -41,10 +41,10 @@ export interface NewQuoteCustomer {
 }
 
 /** New quote: one Draft quote for a customer (one on file, or the one typed, who is added first) and a service (a catalogue key with its plain name, or a name typed by hand). Nothing is sent. */
-export const createQuote = async (o: { customerId?: string; newCustomer?: NewQuoteCustomer; serviceKey?: string; serviceName: string }): Promise<ActionOutcome<{ id: string; number: string; customerId: string }>> =>
+export const createQuote = async (o: { customerId?: string; propertyId?: string; newCustomer?: NewQuoteCustomer; serviceKey?: string; serviceName: string }): Promise<ActionOutcome<{ id: string; number: string; customerId: string }>> =>
   act(async (ctx) => {
     const customerId = o.customerId ?? (o.newCustomer ? (await callApi(ctx, customersCreate, { ...o.newCustomer, leadSource: "office" })).id : "")
-    const q = await callApi(ctx, quotesCreate, { customerId, serviceName: o.serviceName, ...(o.serviceKey ? { serviceKey: o.serviceKey } : {}) })
+    const q = await callApi(ctx, quotesCreate, { customerId, ...(o.customerId && o.propertyId ? { propertyId: o.propertyId } : {}), serviceName: o.serviceName, ...(o.serviceKey ? { serviceKey: o.serviceKey } : {}) })
     return { id: q.id, number: q.number, customerId: q.customerId }
   })
 

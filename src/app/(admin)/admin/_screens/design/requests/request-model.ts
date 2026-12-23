@@ -1,3 +1,4 @@
+import { requestHeading, type RecordHeading } from "@/lib/admin/record-title"
 import { normalizeStreet } from "@/lib/booking/known-address"
 import type { PillStatus } from "@/components/blocks/StatusPill"
 import { relativeTime } from "@/components/blocks/needs-attention-time"
@@ -285,3 +286,7 @@ export const REQUEST_FIXTURES: RequestData[] = [
     archived: { reason: "Not a fit", at: "2026-11-07T14:00:00Z" },
   },
 ]
+
+/** The request page's title, the line under it and the browser tab: the one heading the page and its metadata both read. */
+export const requestPageHeading = (r: RequestData): RecordHeading =>
+  requestHeading({ name: fullName(r), askedFor: serviceWords(r) === "Not said" ? undefined : serviceWords(r), detail: `Came in ${cameInOn(r.receivedAt)}` })

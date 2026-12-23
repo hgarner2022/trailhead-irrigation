@@ -1,3 +1,4 @@
+import { quoteHeading, type RecordHeading } from "@/lib/admin/record-title"
 import type { PillStatus } from "@/components/blocks/StatusPill"
 import { relativeTime } from "@/components/blocks/needs-attention-time"
 import { depositOf, type DepositInput } from "./quote-deposit"
@@ -215,3 +216,7 @@ export function jobFromQuote(q: QuoteRecord, o: { by: "customer" | "Ryan"; at: s
   }
 }
 
+
+/** The quote page's title, the line under it and the browser tab: the one heading the page and its metadata both read. */
+export const quotePageHeading = (q: QuoteRecord): RecordHeading =>
+  quoteHeading({ number: q.id, service: q.service, customer: q.customer, detail: q.requestId ? "From a request" : q.visit ? "From a design visit" : q.replaces ? `Revision of ${q.replaces}` : "Made by the office" })
