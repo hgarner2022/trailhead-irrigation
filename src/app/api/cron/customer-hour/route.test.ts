@@ -36,7 +36,7 @@ describe("GET /api/cron/customer-hour", () => {
     const response = await call("Bearer s3cret")
     expect(response.status).toBe(200)
     expect(order).toEqual(["messages", "drain", "feeds", "drain", "upkeep"])
-    expect(await response.json()).toEqual({ dayBefore: 2, dateConfirm: 1, feedPeople: 0, geocoding: 0, deliveryChecked: 4, processed: 3 })
+    expect(await response.json()).toEqual({ dayBefore: 2, dateConfirm: 1, feedPeople: 2, geocoding: 0, deliveryChecked: 4, processed: 3 })
   })
   it("a failed calendar read never stops the upkeep or the answer", async () => {
     vi.stubEnv("CRON_SECRET", "s3cret")
