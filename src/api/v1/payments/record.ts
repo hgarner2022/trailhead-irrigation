@@ -79,6 +79,8 @@ export async function recordOfficePayment(ctx: Ctx, input: OfficePayment) {
     if (visit.jobId !== job.id) throw new ApiError("invalid", "That visit is not on this job", [{ path: "visitId", message: "Choose a visit of the job" }])
   }
   if (input.paidOn && input.paidOn > paidDay(ctx.now)) throw new ApiError("unprocessable", "Paid on can't be in the future.", [{ path: "paidOn", message: "Choose today or an earlier day" }])
+  // The payments seen before the balance is checked: a second press that saw the same ones is the same payment, and is written once.
+  const seen = await ctx.db.select({ id: s.charge.id }).from(s.charge).where(and(eq(s.charge.jobId, job.id), eq(s.charge.organizationId, ctx.organizationId)))
   if (!visit) {
     // A payment on the job as a whole follows the same rule as one on a visit: nothing on a canceled job, and never more than the job still has unpaid.
     if (job.cancelledAt) throw new ApiError("unprocessable", "This job is canceled.")
@@ -101,7 +103,7 @@ export async function recordOfficePayment(ctx: Ctx, input: OfficePayment) {
   if (visit && unpriced) await setVisitLinePrice(ctx.db, visit, input.amount, ctx.now)
   const row = await recordPaymentRow(ctx.db, {
     organizationId: ctx.organizationId, jobId: job.id, visitId: visit?.id ?? null, customerId: job.customerId,
-    amount: input.amount, method: input.method, reference: input.reference, paidOn: input.paidOn, status: "succeeded", now: ctx.now,
+    amount: input.amount, method: input.method, reference: input.reference, paidOn: input.paidOn, status: "succeeded", once: `office:${job.id}:${seen.length}`, now: ctx.now,
   })
   if (!row) throw new ApiError("conflict", "That payment was already recorded")
   await settleOpenBill(ctx, job.id, row, job.customerId)

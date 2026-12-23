@@ -49,6 +49,11 @@ export async function organizationOfEvent(db: Database, event: Stripe.Event): Pr
     if (event.type.startsWith("payment_intent.") && obj.id) {
       const [c] = await db.select({ org: s.charge.organizationId }).from(s.charge).where(eq(s.charge.stripePaymentIntentId, obj.id))
       if (c) return c.org
+      // A visit's charge carries the visit: a one-off's names no pass, and one whose function died has no payment intent on its row yet.
+      if (obj.metadata?.visitId) {
+        const [v] = await db.select({ org: s.visit.organizationId }).from(s.visit).where(eq(s.visit.id, obj.metadata.visitId))
+        if (v) return v.org
+      }
     }
     return null
   }
@@ -98,6 +103,12 @@ export async function handleStripeEvent(db: Database, stripe: Stripe, organizati
       const [charge] = await db.select().from(s.charge).where(and(eq(s.charge.stripePaymentIntentId, intent.id), eq(s.charge.organizationId, organizationId)))
       // An invoice paid with the card on file whose page never wrote the payment (it died after Stripe said yes): written here the one way the page writes it.
       if (!charge && event.type === "payment_intent.succeeded") await applyInvoiceCardIntent(db, stripe, organizationId, intent, origin, now)
+      // A visit's charge whose function has not written Stripe's answer (it died, or is writing it now): the payment intent goes on the pending attempt, and the resume the charge queued finishes it from there.
+      if (!charge && intent.metadata?.visitId && intent.metadata.attempt)
+        await db
+          .update(s.charge)
+          .set({ stripePaymentIntentId: intent.id, updatedAt: now })
+          .where(and(eq(s.charge.organizationId, organizationId), eq(s.charge.visitId, intent.metadata.visitId), eq(s.charge.attempt, Number(intent.metadata.attempt)), eq(s.charge.status, "pending"), isNull(s.charge.stripePaymentIntentId)))
       if (!charge) return
       if (event.type === "payment_intent.succeeded" && charge.status !== "succeeded") {
         // A row written before payments carried their job (a pending attempt from the old charge) is completed from its visit; paid_on is the day the money arrived.
