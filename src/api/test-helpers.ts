@@ -1,4 +1,5 @@
 // Test helper (no server-only: tests import it): a seeded in-memory organization and the principals the handler tests call as.
+import { DEFAULT_TIMING } from "@/lib/settings/season-windows"
 import { vi } from "vitest"
 import { readFileSync } from "node:fs"
 import { and, asc, eq, isNotNull, or, sql } from "drizzle-orm"
@@ -144,7 +145,7 @@ export async function passFixture(
   const now = over.now ?? new Date("2027-04-20T15:00:00Z")
   const record = await makePassRows(db, {
     organizationId: customer!.organizationId, customerId: customer!.id, propertyId: property!.id, season: over.season ?? 2027, onSale: passVisits(over.inspection ?? false),
-    zones: over.zones ?? property!.zones ?? 6, inspection: over.inspection ?? false, status: over.status === "pending" ? "pending" : "active", source: "checkout", now,
+    zones: over.zones ?? property!.zones ?? 6, inspection: over.inspection ?? false, status: over.status === "pending" ? "pending" : "active", source: "checkout", timing: DEFAULT_TIMING, now,
   })
   if (over.status === "cancelled") await db.update(s.job).set({ cancelledAt: now }).where(eq(s.job.id, record.jobId))
   return record

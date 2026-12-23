@@ -1,6 +1,7 @@
 // The customer's wording for the portal, pure: one place for what a visit and a payment are called on the account screens
 // (docs/plans/2026-11-18-customer-portal-design.md section 4; Hannah's words: Invoice, Unpaid, Past due, Canceled, never request or approve).
 // The money words themselves come from `src/lib/money/words.ts`; this file only adds the customer's reading of them.
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { longDay, monthDay, monthName, monthShort, shortDay, weekdayName } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
 import { DEFAULT_COMPANY_DETAILS, callLine, type Company } from "@/lib/settings/company"
@@ -139,7 +140,7 @@ export interface DayLineFacts extends VisitDayFacts {
  * with their day; a visit with no day says it is coming. `channel` is how the day messages reach the customer (`channelOf`), so "We'll text you the time" names it; undefined is not known
  * ("send"), and null is a customer with neither a mobile nor an email, who can never be told the time, so the line says to call.
  */
-export function dayParts(v: DayLineFacts, today: string, channel?: ContactChannel | null): { heading: string; detail: string | null; sentence: string } {
+export function dayParts(v: DayLineFacts, today: string, channel?: ContactChannel | null, timing?: SeasonTiming): { heading: string; detail: string | null; sentence: string } {
   if (v.status === "completed") {
     const heading = `Done ${visitDayWords(v, today) ?? ""}`.trim()
     return { heading, detail: null, sentence: `${heading}.` }
@@ -150,7 +151,7 @@ export function dayParts(v: DayLineFacts, today: string, channel?: ContactChanne
   }
   const day = visitDayWords(v, today)
   if (!day) {
-    const waiting = waitingDay(v.kind ?? "", v.preference, channel)
+    const waiting = waitingDay(v.kind ?? "", v.preference, channel, timing)
     return { heading: waiting.heading, detail: waiting.detail, sentence: `${waiting.heading}. ${waiting.detail}` }
   }
   if (v.windowTold && !v.window) {
@@ -168,7 +169,7 @@ export function dayParts(v: DayLineFacts, today: string, channel?: ContactChanne
 }
 
 /** The one sentence under a visit's title on its page. */
-export const dayLine = (v: DayLineFacts, today: string, channel?: ContactChannel | null): string => dayParts(v, today, channel).sentence
+export const dayLine = (v: DayLineFacts, today: string, channel?: ContactChannel | null, timing?: SeasonTiming): string => dayParts(v, today, channel, timing).sentence
 
 export interface CancelFacts {
   /** the visit is on a Season Pass */

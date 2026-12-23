@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { callApi } from "@/api/core/call"
 import { passesGet } from "@/api/v1/passes/handlers"
@@ -23,7 +24,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ pass
   const job = await resolvePassJobAnywhere(database, passId)
   if (!job) return new Response("Not found", { status: 404 })
   const detail = await callApi(await ctxForJob(job.organizationId), passesGet, { id: job.id })
-  const image = await renderPassImage(passImageModel(passFromApi(detail)))
+  const image = await renderPassImage(passImageModel(passFromApi(detail, await loadSeasonTiming(job.organizationId, { database: () => database }))))
   image.headers.set("cache-control", "private, max-age=600")
   return image
 }

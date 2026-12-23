@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import type { Metadata } from "next"
 import { loadAccountBookLinks } from "@/lib/booking/server/book-links"
@@ -14,5 +15,6 @@ export default async function VisitsPage({ searchParams }: { searchParams: Promi
   const ctx = await customerCtx()
   if (!ctx) return <NotACustomer />
   const { customer, jobs, today } = await loadAccount(ctx)
-  return <VisitsScreen customer={customer} jobs={jobs} today={today} street={street ?? null} book={await loadAccountBookLinks(ctx.organizationId)} />
+  const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+  return <VisitsScreen timing={timing} customer={customer} jobs={jobs} today={today} street={street ?? null} book={await loadAccountBookLinks(ctx.organizationId)} />
 }

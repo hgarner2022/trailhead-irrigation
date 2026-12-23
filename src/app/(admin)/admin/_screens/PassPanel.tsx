@@ -68,6 +68,7 @@ export function ChangePassDialog({ pass, actions, run, open, onOpenChange }: { p
     <ConfirmDialog slot="change-pass" size="md" title="Change the pass" message="Add the July inspection, change a timing preference, or cancel a visit." actions="none" open={open} onOpenChange={onOpenChange}>
       <PassActions
         pass={pass}
+        timing={pass.timing}
         voice="admin"
         onAddInspection={(id) => (actions ? run(() => actions.addInspection(id)) : console.info("add inspection", [id]))}
         onChangePreference={(kind, preference) => (actions ? run(() => actions.changePreference(pass.id, kind, preference)) : console.info("change preference", [pass.number, kind, preference]))}

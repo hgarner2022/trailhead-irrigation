@@ -1,5 +1,5 @@
 import "server-only"
-import { sql } from "drizzle-orm"
+import { and, eq, gte, inArray, lt, or, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 
@@ -8,6 +8,20 @@ export type QueueRow = typeof s.queueItem.$inferSelect
 export type QueueHandler = (db: Database, item: QueueRow) => Promise<void>
 
 export const MAX_ATTEMPTS = 5
+
+/** A claimed item whose run never reported back (the function was killed) is due again after this many minutes, longer than any function may run. */
+export const CLAIM_MINUTES = 15
+/** What an item that was killed says: Home's own words for a task with no error (`src/lib/admin/shape.ts`). */
+const NO_ERROR = "no error recorded"
+
+/**
+ * Items left `claimed` by a run that was killed: due again, or `failed` (which Home shows, with Retry) after the last attempt. A charge is never run again by the clock: it fails at once and waits for a person.
+ */
+async function releaseKilled(db: Database, kinds: QueueKind[], now: Date): Promise<void> {
+  const stale = and(eq(s.queueItem.status, "claimed"), lt(s.queueItem.claimedAt, new Date(now.getTime() - CLAIM_MINUTES * 60_000)), inArray(s.queueItem.kind, kinds))
+  await db.update(s.queueItem).set({ status: "failed", lastError: NO_ERROR, updatedAt: now }).where(and(stale, or(gte(s.queueItem.attempts, MAX_ATTEMPTS), eq(s.queueItem.kind, "pass-charge"))))
+  await db.update(s.queueItem).set({ status: "pending", lastError: NO_ERROR, runAfter: now, updatedAt: now }).where(stale)
+}
 
 /** Add an item; a second item with the same kind and key is ignored, so a repeated trigger queues one job. */
 export async function enqueue(db: Database, organizationId: string, kind: QueueKind, key: string, payload: Record<string, unknown> = {}, runAfter = new Date()) {
@@ -32,6 +46,7 @@ export async function claimNext(db: Database, kinds: QueueKind[], now = new Date
 /** Run every due item of `handlers`' kinds; a throw retries with a growing delay until MAX_ATTEMPTS, then the item is `failed` with its error. */
 export async function drain(db: Database, handlers: Partial<Record<QueueKind, QueueHandler>>, now = () => new Date(), limit = 50) {
   const kinds = Object.keys(handlers) as QueueKind[]
+  await releaseKilled(db, kinds, now())
   let done = 0
   let failed = 0
   for (let i = 0; i < limit; i++) {

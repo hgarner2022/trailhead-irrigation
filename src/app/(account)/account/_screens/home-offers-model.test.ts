@@ -1,3 +1,4 @@
+import { DEFAULT_TIMING } from "@/lib/settings/season-windows"
 import { describe, expect, it } from "vitest"
 import { bookingCatalogue, CATALOGUE } from "@/lib/booking/services"
 import { SERVICE_LIST } from "@/lib/services"
@@ -66,5 +67,13 @@ describe("the card's words come from the catalogue", () => {
   it("firstLine keeps a sentence with no colon whole", () => {
     expect(firstLine("One. Two.")).toBe("One.")
     expect(firstLine(undefined)).toBe("")
+  })
+  it("offers a service open all year by the window Settings holds, not by months in code", () => {
+    const timing = { ...DEFAULT_TIMING, windows: { ...DEFAULT_TIMING.windows, "turn-on": { opens: "02-20", closes: "03-31" }, blowout: { opens: "08-10", closes: "09-20" } } }
+    const at = (today: string) => homeOffers({ today, timing, catalogue: CATALOGUE, jobs: [] }).offers.map((o) => o.key)
+    expect(at("2027-01-15")).toEqual(["spring-turn-on", "repair"])
+    expect(at("2027-04-14")).toEqual(["repair"])
+    expect(at("2027-08-02")).toEqual(["fall-blowout", "repair"])
+    expect(at("2027-10-14")).toEqual(["repair"])
   })
 })

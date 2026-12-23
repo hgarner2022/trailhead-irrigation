@@ -18,7 +18,7 @@ import { allocateJobPayments, jobMoney as moneyOfJob, jobOwed } from "@/lib/mone
 import { NOT_CLOSED_LOOKBACK_DAYS, visitJob, visitPaid, visitPaidTotal } from "./jobs"
 import { timeBooked, waitingVisitIds } from "./move-rules"
 import { newestNote, storiesOf, type StoryEvent } from "./story"
-import { timingMonthName, type SeasonKind } from "@/lib/settings/season-windows"
+import { seasonMonthEnd, seasonTiming, timingMonthName, type SeasonKind, type SeasonTiming } from "@/lib/settings/season-windows"
 import { groupUndelivered, NUMBER_CODES, type UndeliveredAttention } from "./undelivered"
 import type {
   AdminInvoice, AdminPayment, SoldJob, AdminData, Attention, BusyBlock, Client, Consent, Invoice, Message, MessageKind, MonthTotal, Pass, PassVisit, Quote, SettingsChange,
@@ -177,11 +177,13 @@ const consentOf = (c: ConsentRow): Consent => ({
 })
 
 /** The month a pass visit's window names, as in `PassVisit.window`. */
-const windowWord = (kind: string) => timingMonthName(kind as SeasonKind)
+const windowWord = (kind: string, timing: SeasonTiming) => timingMonthName(kind as SeasonKind, timing)
 
 export function shapeAdminData(i: ShapeInput): AdminData {
   // The one sales tax rule every total in this shaping carries (Settings › Billing); off while nothing is collected.
   const rule = taxRuleOf(i.settings.billing)
+  // The season dates and timing numbers Settings holds: every month word on the admin's screens is read from them.
+  const timing = seasonTiming({ services: i.services, windows: i.settings.windows, seasonPass: i.settings.seasonPass })
   const customerOfJobber = new Map([...i.jobberClientOf].map(([customerId, jobberId]) => [jobberId, customerId]))
   const clientId = (jobberId: string | null) => (jobberId ? (customerOfJobber.get(jobberId) ?? jobberId) : "")
   const mirrorClient = new Map(i.mirror.clients.map((c) => [c.id, c]))
@@ -231,7 +233,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
     const bill = jobId ? billOf.get(jobId) : undefined
     return bill && (bill.visitIds.length === 0 || bill.visitIds.includes(visitId)) ? bill : undefined
   }
-  const stories = storiesOf(i.events, i.messages, { tech: i.techView })
+  const stories = storiesOf(i.events, i.messages, { tech: i.techView, timing })
   const told = new Set(i.windowToldIds)
   const waiting = waitingVisitIds(i.events)
   // the day a canceled visit had: a cancel clears the visit's day, so the `visit.cancelled` event's `day` is where it is read (events list newest first)
@@ -317,7 +319,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
       .filter((v) => order.includes(v.kind))
       .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind))
       .map((v) => ({
-        kind: v.kind as PassVisit["kind"], window: v.window ?? windowWord(v.kind), amount: v.amount, id: v.id,
+        kind: v.kind as PassVisit["kind"], window: windowWord(v.kind, timing), amount: v.amount, id: v.id,
         ...(v.scheduledOn ? { scheduledAt: instantOf(v.scheduledOn, v.startTime), scheduledOn: v.scheduledOn } : {}),
         ...(v.startTime ? { startTime: v.startTime } : {}), ...(v.startedAt ? { startedAt: v.startedAt } : {}), ...(v.durationMinutes ? { windowMinutes: v.durationMinutes } : {}),
         ...(failed.has(v.id) ? { chargeFailed: true } : {}),
@@ -330,6 +332,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
     const consent = newestConsent.get(p.customerId)
     const jobberId = i.jobberClientOf.get(p.customerId)
     return {
+      timing,
       id: p.id, number: p.number, season: p.season, clientId: p.customerId, firstName: p.firstName, ...present("lastName", lastNameOf(p.customerId)), town: p.town, zones: p.zones, ...present("createdAt", p.createdAt),
       turnOnPreference: p.turnOnPreference, blowoutPreference: p.blowoutPreference, status: p.status === "cancelled" ? "cancelled" : p.status === "lapsed" ? "lapsed" : p.status === "pending" ? "pending" : "active",
       visits: passVisits, stripeUrl: "", jobberUrl: (jobberId && mirrorClient.get(jobberId)?.jobberUrl) || "",
@@ -524,8 +527,8 @@ export function attention(i: ShapeInput, passes: Pass[], visitRows: Attention[] 
     out.push(row)
   }
   for (const p of passes) {
-    if (p.status === "active" && p.cardExpires && p.cardExpires < `${p.season}-10` && !p.cardFailedAt)
-      out.push({ kind: "card-expiring", key: p.id, passId: p.id, message: `The card on ${p.number} expires before the October blowout`, since: iso(i.now) })
+    if (p.status === "active" && p.cardExpires && p.cardExpires < seasonMonthEnd("blowout", p.season, p.timing).slice(0, 7) && !p.cardFailedAt)
+      out.push({ kind: "card-expiring", key: p.id, passId: p.id, message: `The card on ${p.number} expires before the ${timingMonthName("blowout", p.timing)} blowout`, since: iso(i.now) })
   }
   const ap = new Map(i.passes.map((p) => [p.id, p]))
   for (const p of passes) {

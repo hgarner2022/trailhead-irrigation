@@ -1,5 +1,4 @@
-/** The season a day belongs to: the calendar year through October, the next year from November (wiring plan, decision 15). `today` is YYYY-MM-DD, Mountain time. */
-export function currentSeason(today: string): number {
-  const year = Number(today.slice(0, 4))
-  return Number(today.slice(5, 7)) >= 11 ? year + 1 : year
-}
+import { passSeasonOn } from "@/lib/season-pass"
+
+/** The season a day belongs to: the calendar year, the next year from the day Settings says (`nextSeasonFrom`, November 1 in the seed; wiring plan, decision 15). `today` is YYYY-MM-DD, Mountain time. */
+export const currentSeason = passSeasonOn

@@ -75,13 +75,13 @@ export function ZonesStep({ state, set, summary }: StepProps & { summary?: React
       {summary ?? (
         <>
       <p data-slot="checkout-price" className="mt-10 type-figure text-navy">
-        {formatMoney(priceOnSale(state.zones, state.inspection, state.today, state.passVisits))}
+        {formatMoney(priceOnSale(state.zones, state.inspection, state.today, state.passVisits, state.timing))}
       </p>
       <p className="mt-2 text-base text-muted-foreground">per season, paid after each visit</p>
       <p className="mt-1 text-sm text-muted-foreground tabular-nums">
-        {visitsOnSale(state.inspection, state.today, state.passVisits).map((visit) => `${VISIT_SHORT[visit.key]} ${formatMoney(visitPrice(visit, state.zones))}`).join(" · ")}
+        {visitsOnSale(state.inspection, state.today, state.passVisits, state.timing).map((visit) => `${VISIT_SHORT[visit.key]} ${formatMoney(visitPrice(visit, state.zones))}`).join(" · ")}
       </p>
-      {!visitsOnSale(state.inspection, state.today, state.passVisits).some((v) => v.key === "turn-on") && (
+      {!visitsOnSale(state.inspection, state.today, state.passVisits, state.timing).some((v) => v.key === "turn-on") && (
         <p data-slot="checkout-season-note" className="mt-3 text-sm text-muted-foreground">{TURN_ON_PASSED}</p>
       )}
         </>

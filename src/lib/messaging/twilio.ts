@@ -2,6 +2,7 @@ import "server-only"
 import { createHmac, timingSafeEqual } from "node:crypto"
 import { guardRecipient } from "@/lib/contact-nobody"
 import { readAppUrl, readOptionalEnv } from "@/lib/env"
+import { SendRefusedError } from "./refused"
 
 export interface OutgoingText {
   to: string
@@ -43,7 +44,7 @@ export const sendTextNow: TextSender = async ({ to, body }) => {
   // Practice mode (docs/PRACTICE_MODE.md): throws before anything reaches Twilio unless `to` is on the allow list.
   guardRecipient("text", to)
   const env = readTwilioEnv()
-  if (!env) throw new Error("Twilio is not configured")
+  if (!env) throw new SendRefusedError("Twilio is not configured")
   const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.accountSid}/Messages.json`, {
     method: "POST",
     headers: { authorization: `Basic ${Buffer.from(`${env.accountSid}:${env.authToken}`).toString("base64")}`, "content-type": "application/x-www-form-urlencoded" },
@@ -51,8 +52,35 @@ export const sendTextNow: TextSender = async ({ to, body }) => {
   })
   const json = (await response.json().catch(() => ({}))) as { sid?: string; message?: string; code?: number }
   if (isTwilioRejection(response.status, json)) throw new TwilioRejectedError(`${response.status}${json.code ? ` ${json.code}` : ""}`)
+  // A 4xx is Twilio saying no: nothing was sent. Anything else (a 5xx, an answer with no sid) may have gone, and the retry looks before it sends.
+  if (response.status >= 400 && response.status < 500) throw new SendRefusedError(`Twilio failed: ${json.message ?? response.status}`)
   if (!response.ok || !json.sid) throw new Error(`Twilio failed: ${json.message ?? response.status}`)
   return { id: json.sid }
+}
+
+/** Twilio's messages for one number since a moment, that carry the same words: what a retry asks before it sends, because Twilio documents no idempotency key for a text. */
+export type TextFinder = (text: OutgoingText & { since: Date }) => Promise<{ id: string }[]>
+
+const letters = (body: string) => body.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
+/** The same text: letters and digits only (Twilio may swap punctuation), and a trial account's opening words before ours do not count. */
+export const sameWords = (sent: string, ours: string) => letters(sent).endsWith(letters(ours))
+
+/** Our clock, the database's and Twilio's differ by seconds; a text made this long before the row still counts as its own. */
+const CLOCK_SLACK_MS = 60_000
+
+/** Reads the newest texts to a number (a GET on the message list, same basic auth as the send) and keeps ours with the same words since `since`, newest first. Throws when Twilio cannot say. */
+export const findSentTexts: TextFinder = async ({ to, body, since }) => {
+  guardRecipient("text", to)
+  const env = readTwilioEnv()
+  if (!env) throw new SendRefusedError("Twilio is not configured")
+  const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.accountSid}/Messages.json?${new URLSearchParams({ To: to, PageSize: "100" })}`, {
+    headers: { authorization: `Basic ${Buffer.from(`${env.accountSid}:${env.authToken}`).toString("base64")}` },
+  })
+  const json = (await response.json().catch(() => ({}))) as { messages?: { sid: string; body?: string; date_created?: string; direction?: string }[]; message?: string }
+  if (!response.ok || !json.messages) throw new Error(`Twilio failed: ${json.message ?? response.status}`)
+  return json.messages
+    .filter((m) => m.direction !== "inbound" && sameWords(m.body ?? "", body) && Date.parse(m.date_created ?? "") >= since.getTime() - CLOCK_SLACK_MS)
+    .map((m) => ({ id: m.sid }))
 }
 
 export type TextStatusFetcher = (sid: string) => Promise<{ status: string; errorCode: string | null }>

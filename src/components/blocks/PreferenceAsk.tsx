@@ -1,5 +1,6 @@
 "use client"
 
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -16,6 +17,8 @@ import { PreferencePicker } from "./PreferencePicker"
 // customer's preference for that kind; the prototype only swaps the words. Client because of the chosen state.
 
 export interface TimingDialogProps {
+  /** the season dates Settings holds, for the month beside each choice; absent (stories) reads the seed */
+  timing?: SeasonTiming
   kind: TimingKind
   value: TimingPreference
   onSave?: (kind: TimingKind, preference: TimingPreference) => void | Promise<unknown>
@@ -27,7 +30,7 @@ export interface TimingDialogProps {
   asking?: boolean
 }
 
-export function TimingDialog({ kind, value, onSave, label = "Change", asButton = false, asking = false }: TimingDialogProps) {
+export function TimingDialog({ timing, kind, value, onSave, label = "Change", asButton = false, asking = false }: TimingDialogProps) {
   const [chosen, setChosen] = useState<TimingPreference>(value)
   const [saved, setSaved] = useState(false)
   const save = () => {
@@ -45,7 +48,7 @@ export function TimingDialog({ kind, value, onSave, label = "Change", asButton =
         {saved ? (
           <>
             <DialogHeader>
-              <DialogTitle className="type-heading text-navy">{`Saved: ${timingLine(kind, chosen)}.`}</DialogTitle>
+              <DialogTitle className="type-heading text-navy">{`Saved: ${timingLine(kind, chosen, timing)}.`}</DialogTitle>
               <DialogDescription className="text-base">{TIMING_NEXT}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -60,7 +63,7 @@ export function TimingDialog({ kind, value, onSave, label = "Change", asButton =
               <DialogTitle className="type-heading text-navy">{timingQuestion(kind)}</DialogTitle>
               <DialogDescription className="text-base">{asking ? `${TIMING_NEXT} ${TIMING_UNANSWERED}` : TIMING_NEXT}</DialogDescription>
             </DialogHeader>
-            <PreferencePicker kind={kind} value={chosen} onChange={setChosen} />
+            <PreferencePicker timing={timing} kind={kind} value={chosen} onChange={setChosen} />
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>
@@ -75,6 +78,8 @@ export function TimingDialog({ kind, value, onSave, label = "Change", asButton =
 }
 
 export interface PreferenceAskProps {
+  /** the season dates Settings holds, for the month beside each choice; absent (stories) reads the seed */
+  timing?: SeasonTiming
   kind: TimingKind
   /** the choice on file (our recommended until the customer says otherwise) */
   value: TimingPreference
@@ -82,7 +87,7 @@ export interface PreferenceAskProps {
   className?: string
 }
 
-export function PreferenceAsk({ kind, value, onSave, className }: PreferenceAskProps) {
+export function PreferenceAsk({ timing, kind, value, onSave, className }: PreferenceAskProps) {
   return (
     <section data-slot="preference-ask" data-kind={kind} aria-label="Timing for your next visit" className={`rounded-lg border border-primary-dark/30 bg-primary/5 p-4 ${className ?? ""}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
@@ -90,7 +95,7 @@ export function PreferenceAsk({ kind, value, onSave, className }: PreferenceAskP
           <p className="text-base font-semibold text-foreground">{timingQuestion(kind)}</p>
           <p className="text-base text-foreground">{`${TIMING_NEXT} ${TIMING_UNANSWERED}`}</p>
         </div>
-        <TimingDialog kind={kind} value={value} onSave={onSave} label="Pick when" asButton asking />
+        <TimingDialog timing={timing} kind={kind} value={value} onSave={onSave} label="Pick when" asButton asking />
       </div>
     </section>
   )

@@ -1,5 +1,6 @@
 "use client"
 
+import { timingMonthName, type SeasonTiming } from "@/lib/settings/season-windows"
 import { cn } from "@/lib/utils"
 import { optionClass } from "@/components/blocks/option-styles"
 import { formatMoney } from "@/lib/admin/metrics"
@@ -11,9 +12,9 @@ import { Helper, type StepProps } from "./checkout-steps"
 // count already given (Hannah, 2026-11-12). Off is preselected, so Enter
 // moves on; the pressed button holds the answer.
 
-const CHOICES = [
+const choices = (timing?: SeasonTiming) => [
   { value: false, name: "No, just the two", detail: "Spring turn-on and fall blowout" },
-  { value: true, name: "Yes, add July", detail: "Mid-season inspection" },
+  { value: true, name: `Yes, add ${timingMonthName("inspection", timing)}`, detail: "Mid-season inspection" },
 ] as const
 
 export function InspectionStep({ state, set }: StepProps) {
@@ -21,7 +22,7 @@ export function InspectionStep({ state, set }: StepProps) {
   return (
     <>
       <div role="group" aria-label="Mid-season inspection" className="grid gap-3 sm:grid-cols-2">
-        {CHOICES.map((choice) => {
+        {choices(state.timing).map((choice) => {
           const pressed = state.inspection === choice.value
           return (
             <button
@@ -41,7 +42,7 @@ export function InspectionStep({ state, set }: StepProps) {
           )
         })}
       </div>
-      <Helper>In July we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. You pay after the visit, like the others.</Helper>
+      <Helper>In {timingMonthName("inspection", state.timing)} we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. You pay after the visit, like the others.</Helper>
     </>
   )
 }

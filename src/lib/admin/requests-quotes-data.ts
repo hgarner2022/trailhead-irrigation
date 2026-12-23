@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { and, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm"
 import { callApi } from "@/api/core/call"
@@ -56,7 +57,7 @@ export async function loadRequestPage(ctx: Ctx, id: string): Promise<RequestPage
     // the photos the request carries; the page still draws when they cannot be read
     callApi(ctx, requestsPhotos, { id }).catch(() => ({ data: [] })),
   ])
-  return { request: requestDataOf(r, { events: events.data, quoteNumber: quote?.number, photos: photos.data }), known: knownCustomersOf(data.clients), timeline: timelineOf(events.data, []), quoteId: r.becameQuoteId, jobChoices: jobChoicesOf(services.data), initialPick: requestPickOf(r) }
+  return { request: requestDataOf(r, { events: events.data, quoteNumber: quote?.number, photos: photos.data }), known: knownCustomersOf(data.clients), timeline: timelineOf(events.data, [], await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })), quoteId: r.becameQuoteId, jobChoices: jobChoicesOf(services.data), initialPick: requestPickOf(r) }
 }
 
 /** What the Quotes list and its reminder dialog read: every quote, and the day each was last reminded. */
@@ -125,7 +126,7 @@ export async function loadQuotePage(ctx: Ctx, id: string): Promise<QuotePageData
     quote: record,
     others,
     job: made ? approvedJobOf(record, { id: made.id, total: made.total, status: made.status }) : undefined,
-    timeline: timelineOf(events.data, []),
+    timeline: timelineOf(events.data, [], await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })),
     meta: Object.fromEntries(q.lines.map((l, i) => [`l${i}`, { taxable: l.taxable, serviceKey: l.serviceKey ?? null }])),
   }
 }

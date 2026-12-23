@@ -2,6 +2,7 @@
 // job in time order, split Upcoming and Past, each row with its job's name, its person's first name (only once the window was told), its day, its pill and
 // its money word. Nothing here is stored: it reads the customer-safe `PortalJob`s and `PortalCustomer` the API sends. A customer has visits, a Season
 // Pass and invoices; "job", "line", "stage" and "request" never appear. The words come only from `./words`.
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { PortalCustomerType, PortalJobType, PortalVisitType } from "@/api/v1/portal/schemas"
 import { monthDay } from "@/emails/format"
 import { channelOf } from "./channel-words"
@@ -53,10 +54,10 @@ const GONE = ["cancelled", "skipped"]
 const isUpcoming = (job: PortalJobType, v: PortalVisitType, today: string) =>
   !job.canceled && (job.open || v.status === "scheduled") && (v.status === "unscheduled" || (v.status === "scheduled" && (v.scheduledOn ?? "") >= today))
 
-function rowOf(job: PortalJobType, v: PortalVisitType, customer: TimelineCustomer, today: string, upcoming: boolean): TimelineRow {
+function rowOf(job: PortalJobType, v: PortalVisitType, customer: TimelineCustomer, today: string, upcoming: boolean, timing?: SeasonTiming): TimelineRow {
   const gone = GONE.includes(v.status)
   const day = gone ? v.canceledOn : visitDay(v)
-  const waiting = !gone && !day ? waitingDay(v.kind, v.preference, channelOf(customer)) : null
+  const waiting = !gone && !day ? waitingDay(v.kind, v.preference, channelOf(customer), timing) : null
   const money = v.money.tone !== "none" ? (v.money.tone === "paid" && v.price > 0 ? `${usd(v.price)} · ${v.money.label}` : v.money.label) : upcoming ? upcomingMoney(v.price, Boolean(customer.card?.last4)) : ""
   return {
     id: v.id,
@@ -79,13 +80,13 @@ function rowOf(job: PortalJobType, v: PortalVisitType, customer: TimelineCustome
 }
 
 /** Upcoming: booked days from today on (soonest first), then visits still waiting for a day. Past: everything else, newest first; a canceled visit sits by the day it was canceled. */
-export function portalTimeline(customer: TimelineCustomer, jobs: readonly PortalJobType[], today: string): PortalTimeline {
+export function portalTimeline(customer: TimelineCustomer, jobs: readonly PortalJobType[], today: string, timing?: SeasonTiming): PortalTimeline {
   const upcoming: TimelineRow[] = []
   const past: TimelineRow[] = []
   for (const job of jobs) {
     for (const v of job.visits) {
-      if (isUpcoming(job, v, today)) upcoming.push(rowOf(job, v, customer, today, true))
-      else past.push(rowOf(job, v, customer, today, false))
+      if (isUpcoming(job, v, today)) upcoming.push(rowOf(job, v, customer, today, true, timing))
+      else past.push(rowOf(job, v, customer, today, false, timing))
     }
   }
   // on one day a canceled row sits after the done and booked ones

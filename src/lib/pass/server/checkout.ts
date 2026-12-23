@@ -1,3 +1,5 @@
+import { timingMonthName, type SeasonKind, type SeasonTiming } from "@/lib/settings/season-windows"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { callLine, DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 import { loadCompany } from "@/lib/settings/server/company"
@@ -147,8 +149,9 @@ export async function beginCheckoutWith(deps: CheckoutDeps, f: CheckoutSubmissio
 }
 
 /** The pass the Done step shows, from what `passes.activate` returned. Links to Stripe and Jobber are for the admin and stay empty. */
-export function passForDone(d: z.infer<typeof PassDetail>, firstName: string): Pass {
+export function passForDone(d: z.infer<typeof PassDetail>, firstName: string, timing?: SeasonTiming): Pass {
   return {
+    ...(timing ? { timing } : {}),
     id: d.id,
     number: d.number,
     season: d.season,
@@ -161,7 +164,7 @@ export function passForDone(d: z.infer<typeof PassDetail>, firstName: string): P
     status: "active",
     visits: d.visits.filter((v) => v.kind === "turn-on" || v.kind === "inspection" || v.kind === "blowout").map((v) => ({
       kind: v.kind as "turn-on" | "inspection" | "blowout",
-      window: v.window as "May" | "July" | "October",
+      window: timingMonthName(v.kind as SeasonKind, timing),
       amount: v.amount,
       id: v.id,
       ...(v.scheduledOn ? { scheduledAt: instantOf(v.scheduledOn, v.startTime), scheduledOn: v.scheduledOn } : {}),
@@ -186,7 +189,7 @@ export async function finishCheckoutWith(deps: CheckoutDeps, passId: string, ses
     if (!consent.termsAccepted) return { ok: false, problem: "invalid", message: TERMS_MESSAGE }
     const ctx = await deps.ctx(passId)
     const detail = await callApi(ctx, passesActivate, { id: passId, setupSessionId: sessionId, consent: consentForApi() })
-    return { ok: true, pass: passForDone(detail, firstName) }
+    return { ok: true, pass: passForDone(detail, firstName, await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })) }
   } catch (error) {
     logCheckoutFailure("finishCheckout", "card", passId, error)
     if (await sessionExpired(deps, sessionId)) return { ok: false, problem: "expired", message: MESSAGE.expired }
@@ -226,7 +229,9 @@ export async function recordConsentWith(deps: CheckoutDeps, passId: string, cons
 export async function offerDaysWith(deps: CheckoutDeps, q: OfferQuery): Promise<Partial<Record<DayKind, OfferedDay[]>>> {
   const ctx = await deps.ctx()
   const offers: Partial<Record<DayKind, OfferedDay[]>> = {}
-  for (const v of visitsOnSale(q.inspection, q.today)) {
+  // the visits on sale are the saved dates' answer, the same rule `passes.create` sells by
+  const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+  for (const v of visitsOnSale(q.inspection, q.today, undefined, timing)) {
     try {
       const { days, offers: full } = await callApi(ctx, scheduleOfferDays, { town: q.town as Town, kind: v.key, season: q.season, zones: q.zones })
       // Every start still open that day, so the customer taps their own time (`times`, "HH:MM", soonest first), and the one the engine suggests (`recommended`).

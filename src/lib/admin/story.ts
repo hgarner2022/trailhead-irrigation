@@ -1,5 +1,6 @@
 // The story of a customer, a job and a visit as the panels read it: the organization's events (loaded once by live.ts) grouped by
 // the record they belong to, with the messages merged in for a customer and a visit. Pure: `shape.ts` calls it, the tests call it.
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { TECH_HIDDEN_MESSAGE_KINDS, timelineOf, type TimelineEvent, type TimelineLine, type TimelineMessage } from "@/lib/events/timeline"
 
 /** An event with the three records it belongs to (the fields of `EventOut` the grouping needs). */
@@ -55,7 +56,7 @@ const withoutEmail = (e: StoryEvent): StoryEvent => (e.who.includes("@") && !e.w
  * The three lookups, or undefined when no events were loaded (the fixtures), so a screen without them shows no block. For a tech
  * (`tech: true`, no write scope) the messages about money (receipt, invoice, invoice reminder, card trouble) are left out and no actor is an email.
  */
-export function storiesOf(events: readonly StoryEvent[] | undefined, allMessages: readonly StoryMessage[], options: { tech?: boolean } = {}): Stories | undefined {
+export function storiesOf(events: readonly StoryEvent[] | undefined, allMessages: readonly StoryMessage[], options: { tech?: boolean; timing?: SeasonTiming } = {}): Stories | undefined {
   if (!events) return undefined
   const tech = options.tech === true
   const messages = tech ? allMessages.filter((m) => !TECH_HIDDEN_MESSAGE_KINDS.has(m.kind)) : allMessages
@@ -67,8 +68,8 @@ export function storiesOf(events: readonly StoryEvent[] | undefined, allMessages
   const messagesOfVisit = group(messages, (m) => m.visitId)
   const keep = (lines: TimelineLine[]) => lines.slice(0, STORY_LINES)
   return {
-    ofCustomer: (id) => keep(timelineOf(byCustomer.get(id) ?? [], messagesOfCustomer.get(id) ?? [])),
-    ofJob: (id) => keep(timelineOf(byJob.get(id) ?? [], [])),
-    ofVisit: (id) => keep(timelineOf(byVisit.get(id) ?? [], messagesOfVisit.get(id) ?? [])),
+    ofCustomer: (id) => keep(timelineOf(byCustomer.get(id) ?? [], messagesOfCustomer.get(id) ?? [], options.timing)),
+    ofJob: (id) => keep(timelineOf(byJob.get(id) ?? [], [], options.timing)),
+    ofVisit: (id) => keep(timelineOf(byVisit.get(id) ?? [], messagesOfVisit.get(id) ?? [], options.timing)),
   }
 }

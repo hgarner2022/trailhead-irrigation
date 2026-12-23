@@ -1,3 +1,4 @@
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import "server-only"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
@@ -49,7 +50,7 @@ interface NextVisit {
 export const longDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })
 
 /** "Your fall blowout is Tuesday, October 6." or, with no day yet, "Your fall blowout is planned for early October."; empty when no visit is left, so a receipt says nothing about a next one. */
-export function nextVisitLine(visits: NextVisit[]): string {
+export function nextVisitLine(visits: NextVisit[], timing?: SeasonTiming): string {
   const order = ["turn-on", "inspection", "blowout"]
   const next = visits
     .filter((v) => order.includes(v.kind) && !["completed", "cancelled", "skipped"].includes(v.status))
@@ -57,6 +58,6 @@ export function nextVisitLine(visits: NextVisit[]): string {
   if (!next) return ""
   const name = kindName(next.kind)
   if (next.scheduledOn) return `Your ${name} is ${longDay(next.scheduledOn)}.`
-  if (next.preference && (next.kind === "turn-on" || next.kind === "blowout")) return `Your ${name} is planned for ${preferencePhrase(next.kind, next.preference)}. ${SCHEDULE_NOTE}`
+  if (next.preference && (next.kind === "turn-on" || next.kind === "blowout")) return `Your ${name} is planned for ${preferencePhrase(next.kind, next.preference, timing)}. ${SCHEDULE_NOTE}`
   return `Your ${name} is not scheduled yet. ${SCHEDULE_NOTE}`
 }

@@ -17,11 +17,12 @@ import { visitsCreate } from "../visits/office"
 import { visitsGet } from "../visits/handlers"
 import { visitsMarkClosed } from "../visits/money"
 import { requestsArchive, requestsCreate, requestsCreateJob, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "../requests/handlers"
-import { MAX_REQUESTS_PER_ADDRESS_PER_HOUR, MAX_REQUESTS_PER_EMAIL_PER_HOUR } from "../requests/create"
+import { DEFAULT_BOOKING_LIMITS } from "@/lib/settings/defaults"
 import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines, quotesView } from "./handlers"
 import { getLiveAdminData } from "@/lib/admin/live"
 import { QUOTE_ACTIONS, canQuote, quoteStateOf, type QuoteAction } from "@/lib/quotes/rules"
 
+const { requestsPerEmailPerHour: MAX_REQUESTS_PER_EMAIL_PER_HOUR, requestsPerAddressPerHour: MAX_REQUESTS_PER_ADDRESS_PER_HOUR } = DEFAULT_BOOKING_LIMITS
 const { reachable } = vi.hoisted(() => ({ reachable: vi.fn() }))
 vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<typeof import("@/lib/pass/server/create")>()), emailDomainReachable: reachable }))
 

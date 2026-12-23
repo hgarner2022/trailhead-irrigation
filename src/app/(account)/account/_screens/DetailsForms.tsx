@@ -1,5 +1,6 @@
 "use client"
 
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { useCompany } from "@/components/blocks/company-context"
 import { saveFailedLine } from "@/lib/settings/company"
 import { useState, useTransition } from "react"
@@ -79,7 +80,7 @@ export function ContactForm({ customer, onSave }: { customer: Pick<PortalCustome
 export type TimingPreferences = Record<TimingKind, TimingPreference>
 
 /** Preferences: the customer's timing for the spring turn-on and the fall blowout, each Early season, Our recommended (the default) or Late season, kept for every season. */
-export function PreferencesForm({ value, onSave }: { value: TimingPreferences; onSave?: (preferences: TimingPreferences) => Promise<SaveResult> | SaveResult }) {
+export function PreferencesForm({ timing, value, onSave }: { timing?: SeasonTiming; value: TimingPreferences; onSave?: (preferences: TimingPreferences) => Promise<SaveResult> | SaveResult }) {
   const [chosen, setChosen] = useState<TimingPreferences>(value)
   const { pending, note, save } = useSave(() => onSave?.(chosen))
   return (
@@ -92,7 +93,7 @@ export function PreferencesForm({ value, onSave }: { value: TimingPreferences; o
       }}
     >
       {TIMING_KINDS.map((kind) => (
-        <PreferencePicker key={kind} kind={kind} legend value={chosen[kind]} onChange={(p) => setChosen((c) => ({ ...c, [kind]: p }))} />
+        <PreferencePicker timing={timing} key={kind} kind={kind} legend value={chosen[kind]} onChange={(p) => setChosen((c) => ({ ...c, [kind]: p }))} />
       ))}
       <Footer pending={pending} note={note} label="Save preferences" />
     </form>

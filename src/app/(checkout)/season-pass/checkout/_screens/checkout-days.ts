@@ -47,7 +47,7 @@ const same = (a: DayOffer, b: DayOffer) => a.day === b.day && a.personId === b.p
  * two-week line. Every other visit takes only a timing preference (Early season, Our recommended, Late season) and is given its day and time about two weeks before.
  */
 export function exactKindsOf(inspection: boolean, today: string, timing?: SeasonTiming): DayKind[] {
-  return visitsOnSale(inspection, today).map((v) => v.key as DayKind).filter((k) => nextVisitPlan(k, today, timing).mode === "exact")
+  return visitsOnSale(inspection, today, undefined, timing).map((v) => v.key as DayKind).filter((k) => nextVisitPlan(k, today, timing).mode === "exact")
 }
 
 /**

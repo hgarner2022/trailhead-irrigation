@@ -6,15 +6,12 @@ import { ApiError } from "../../core/errors"
 import { normalizeStreet } from "@/lib/booking/known-address"
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { emailDomainReachable } from "@/lib/pass/server/create"
+import { loadBookingLimits } from "@/lib/settings/server/booking-limits"
 import { whoOf } from "@/lib/events/record"
 import { assertPublicRequestRoom } from "../../core/public-caps"
 import { emitEvent } from "../webhooks/deliver"
 import { alertRequest } from "./alert"
 import type { RequestCreateInput } from "./schemas"
-
-/** The limits on top of the public caller's per-address (20 a minute) and per-email (10 a minute) brakes in `callApi`, counted in the database: requests one email has sent, and requests one street address has sent, in the last hour. The same numbers as bookings. */
-export const MAX_REQUESTS_PER_EMAIL_PER_HOUR = 3
-export const MAX_REQUESTS_PER_ADDRESS_PER_HOUR = 3
 
 const addressOf = (r: { street: string | null; zip: string | null }) => (r.street?.trim() ? `${normalizeStreet(r.street)}|${r.zip ?? ""}` : null)
 
@@ -44,13 +41,14 @@ export async function createRequest(ctx: Ctx, input: RequestCreateInput) {
   const zip = input.zip ?? null
   if (visitor) {
     await assertPublicRequestRoom(ctx)
+    const limits = await loadBookingLimits(ctx.db, org)
     const recent = await ctx.db
       .select({ email: s.request.email, street: s.request.street, zip: s.request.zip })
       .from(s.request)
       .where(and(eq(s.request.organizationId, org), gt(s.request.receivedAt, new Date(ctx.now.getTime() - 3_600_000))))
-    if (email && recent.filter((r) => r.email === email).length >= MAX_REQUESTS_PER_EMAIL_PER_HOUR) throw new ApiError("rate_limited", "Too many requests from this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
+    if (email && recent.filter((r) => r.email === email).length >= limits.requestsPerEmailPerHour) throw new ApiError("rate_limited", "Too many requests from this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
     const here = addressOf({ street, zip })
-    if (here && recent.filter((r) => addressOf(r) === here).length >= MAX_REQUESTS_PER_ADDRESS_PER_HOUR) throw new ApiError("rate_limited", "Too many requests for this address in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
+    if (here && recent.filter((r) => addressOf(r) === here).length >= limits.requestsPerAddressPerHour) throw new ApiError("rate_limited", "Too many requests for this address in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
   }
 
   const [row] = await ctx.db

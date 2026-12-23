@@ -1,3 +1,4 @@
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { AddToCalendarLinks } from "@/components/blocks/AddToCalendarLinks"
 import { PreferenceAsk } from "@/components/blocks/PreferenceAsk"
 import { VisitPage } from "@/components/blocks/VisitPage"
@@ -22,6 +23,8 @@ export interface VisitScreenProps extends VisitActions {
   job: PortalJobType
   visitId: string
   today: string
+  /** the season dates and timing numbers Settings holds (`loadSeasonTiming`), for the months in words; the seed's when absent */
+  timing?: SeasonTiming
   /** the business's details (Settings, Company settings) for the Text Ryan link; the seed's when absent */
   company?: Company
   /** the days `visits.areaDays` offers, up to five */
@@ -39,15 +42,15 @@ export interface VisitScreenProps extends VisitActions {
   book?: BookLinks
 }
 
-export function VisitScreen({ company, customer, job, visitId, today, days, calendar, photos, times, offers, ask, onReschedule, onRescheduleTime, onHold, onCancel, book = BOOK_LINKS_OFF }: VisitScreenProps) {
+export function VisitScreen({ company, timing, customer, job, visitId, today, days, calendar, photos, times, offers, ask, onReschedule, onRescheduleTime, onHold, onCancel, book = BOOK_LINKS_OFF }: VisitScreenProps) {
   const visit = job.visits.find((v) => v.id === visitId)
   if (!visit) return null
   const start = visit.window ? undefined : times?.[visit.id]
-  const page = withBookedTime(visitPageOf(job, visit, customer, today, company), start, { scheduled: visit.status === "scheduled", who: visit.personFirstName, told: visit.windowTold })
+  const page = withBookedTime(visitPageOf(job, visit, customer, today, company, timing), start, { scheduled: visit.status === "scheduled", who: visit.personFirstName, told: visit.windowTold })
   // while we ask for this visit's timing, the banner above says when it is scheduled; the line under the band would say it a second time (as Home does, Nov 30 2026)
   const model = ask ? { ...page, dayDetail: null } : page
   const props = { job, visit, today, days, offers, currentStart: start ?? startOfPhrase(visit.window), textHref: model.textHref, onReschedule, onRescheduleTime, onHold, onCancel }
   const gone = visit.status === "cancelled" || visit.status === "skipped"
   const photosSlot = photos ? <VisitPhotos visitId={visitId} photos={photos.items} configured={photos.configured} canAdd={!gone} link={photos.link} onAdd={photos.onAdd} onRemove={photos.onRemove} /> : null
-  return <VisitPage model={model} bookHref={visitBookLink(book, visit.kind)} topSlot={ask ? <PreferenceAsk kind={ask.kind} value={ask.value} onSave={ask.onSave} /> : undefined} rescheduleSlot={<RescheduleControl {...props} />} cancelSlot={<CancelControl {...props} />} calendarSlot={calendar ? <AddToCalendarLinks googleHref={calendar.googleHref} icsHref={calendar.icsHref} /> : null} photosSlot={photosSlot} />
+  return <VisitPage model={model} bookHref={visitBookLink(book, visit.kind)} topSlot={ask ? <PreferenceAsk timing={timing} kind={ask.kind} value={ask.value} onSave={ask.onSave} /> : undefined} rescheduleSlot={<RescheduleControl {...props} />} cancelSlot={<CancelControl {...props} />} calendarSlot={calendar ? <AddToCalendarLinks googleHref={calendar.googleHref} icsHref={calendar.icsHref} /> : null} photosSlot={photosSlot} />
 }

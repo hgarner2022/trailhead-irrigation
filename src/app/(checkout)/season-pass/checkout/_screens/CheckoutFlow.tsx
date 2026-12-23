@@ -1,5 +1,6 @@
 "use client"
 
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
@@ -52,6 +53,8 @@ export interface CheckoutFlowProps {
   today?: string
   /** the pass's visits priced from the service rows (`loadPassVisits`); the defaults when left out */
   passVisits?: readonly SeasonPassVisit[]
+  /** the season dates and timing numbers Settings holds (`loadSeasonTiming`); the seed when left out */
+  timing?: SeasonTiming
   /** finds the days to offer for each visit; the fixture days until the server is wired */
   onOffer?: (query: OfferQuery) => Promise<Offers>
   /** called once, when the card step is passed; Done is terminal, so the card step is never passed twice */
@@ -80,9 +83,9 @@ function StepBody({ duration, enabled, children }: { duration: number; enabled: 
   return <div ref={ref}>{children}</div>
 }
 
-export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, onOffer, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish, onHold }: CheckoutFlowProps) {
+export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, timing, onOffer, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish, onHold }: CheckoutFlowProps) {
   const area = useServiceArea()
-  const [state, dispatch] = useCheckoutState({ serviceArea: area, ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
+  const [state, dispatch] = useCheckoutState({ serviceArea: area, ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...(timing ? { timing } : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
   // The step on which Continue (or Enter) was pressed too early, so it shows every field's problem; `n` counts the presses so each one moves focus again.
   const [attempt, setAttempt] = useState<{ step: number; n: number } | null>(null)
   const section = useRef<HTMLElement>(null)
@@ -192,7 +195,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
       break
     default: {
       const pass = state.pass ?? toPass(state, season)
-      body = <DoneStep pass={pass} email={state.email} phone={state.phone} chosen={state.days} preferred={visitsOnSale(state.inspection, state.today).map((v) => v.key as DayKind).filter((k) => !exactKindsOf(state.inspection, state.today).includes(k))} onSaveImage={() => (onSaveImage ?? savePassImage)(pass)} onDone={onDone} />
+      body = <DoneStep pass={pass} email={state.email} phone={state.phone} chosen={state.days} preferred={visitsOnSale(state.inspection, state.today, state.passVisits, state.timing).map((v) => v.key as DayKind).filter((k) => !exactKindsOf(state.inspection, state.today, state.timing).includes(k))} onSaveImage={() => (onSaveImage ?? savePassImage)(pass)} onDone={onDone} />
     }
   }
 

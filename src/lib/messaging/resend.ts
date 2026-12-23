@@ -2,6 +2,7 @@ import "server-only"
 import { Resend } from "resend"
 import { guardRecipient } from "@/lib/contact-nobody"
 import { readEnv } from "@/lib/env"
+import { SendRefusedError } from "./refused"
 
 export interface OutgoingEmail {
   to: string
@@ -10,6 +11,8 @@ export interface OutgoingEmail {
   html?: string
   /** extra mail headers: a marketing email carries `List-Unsubscribe` and `List-Unsubscribe-Post` (RFC 8058) */
   headers?: Record<string, string>
+  /** Resend keeps a key for 24 hours: the same message sent again with it is not sent twice (https://resend.com/docs/dashboard/emails/idempotency-keys) */
+  idempotencyKey?: string
 }
 
 export type EmailSender = (message: OutgoingEmail) => Promise<void>
@@ -22,9 +25,19 @@ export const FROM = "Trailhead <contact@trailheadirrigation.com>"
 export const sendEmailLogged: LoggedEmailSender = async (message) => {
   // Practice mode (docs/PRACTICE_MODE.md): throws before anything reaches Resend unless `to` is on the allow list.
   guardRecipient("email", message.to)
-  const { RESEND_API_KEY } = readEnv(["RESEND_API_KEY"])
-  const { data, error } = await new Resend(RESEND_API_KEY).emails.send({ from: FROM, ...message })
-  if (error) throw new Error(`Resend failed: ${error.message}`)
+  let RESEND_API_KEY: string
+  try {
+    RESEND_API_KEY = readEnv(["RESEND_API_KEY"]).RESEND_API_KEY
+  } catch (error) {
+    throw new SendRefusedError(error instanceof Error ? error.message : String(error))
+  }
+  const { idempotencyKey, ...email } = message
+  const { data, error } = await new Resend(RESEND_API_KEY).emails.send({ from: FROM, ...email }, idempotencyKey ? { idempotencyKey } : undefined)
+  if (error) {
+    // A 4xx is Resend saying no, except a 409: that key was used already, so the message may well have gone.
+    const refused = error.statusCode !== null && error.statusCode >= 400 && error.statusCode < 500 && error.statusCode !== 409
+    throw new (refused ? SendRefusedError : Error)(`Resend failed: ${error.message}`)
+  }
   return { id: data?.id ?? null }
 }
 

@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { and, asc, eq, gte, inArray } from "drizzle-orm"
 import { z } from "zod"
@@ -42,7 +43,7 @@ export const reportsSeasonPass = defineHandler({
   async run(ctx) {
     const org = ctx.organizationId
     const day = today(ctx)
-    const season = currentSeason(day)
+    const season = currentSeason(day, await loadSeasonTiming(org, { database: () => ctx.db }))
     const jobs = await ctx.db
       .select({
         id: s.job.id, customerId: s.job.customerId, season: s.job.season, passNumber: s.job.passNumber, renewsJobId: s.job.renewsJobId, soldOn: s.job.soldOn, cancelledAt: s.job.cancelledAt,

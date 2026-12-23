@@ -120,9 +120,11 @@ describe("bookings.createPass: a Season Pass bought in the booking form", () => 
     // the story
     expect((await eventsOf(db, { jobId: out.jobId })).map((e) => e.kind)).toEqual(expect.arrayContaining(["job.sold", "visit.scheduled", "consent", "note"]))
     expect((await eventsOf(db, { kind: "card.saved", customerId: customer!.id })).length).toBe(1)
-    // what the existing pass sale queues: the purchase confirmation, the onboarding task (the Home row) and the office's email; plus the date text for the visit with a day
+    // what the existing pass sale queues: the purchase confirmation, the onboarding task (the Home row) and the office's email; plus the date text for the visit with a day,
+    // and its day-before text, because it is booked for tomorrow after today's customer-hour run
+    expect(turnOn!.day).toBe("2027-04-21")
     const messages = await db.select().from(s.messageLog).where(eq(s.messageLog.customerId, customer!.id))
-    expect(messages.map((m) => `${m.kind}:${m.channel}`).sort()).toEqual(["date-set:sms", "purchase-confirmation:email"])
+    expect(messages.map((m) => `${m.kind}:${m.channel}`).sort()).toEqual(["date-set:sms", "day-before:sms", "purchase-confirmation:email"])
     expect(await db.select().from(s.queueItem).where(and(eq(s.queueItem.kind, "pass-onboard"), eq(s.queueItem.key, out.jobId)))).toHaveLength(1)
     // no time range reaches the customer
     for (const m of messages) expect(m.body ?? "").not.toMatch(/between \d|\d (am|pm) (to|and) \d/i)

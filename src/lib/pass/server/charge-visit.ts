@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { receiptLink } from "@/lib/portal/receipt-path"
 import { and, desc, eq } from "drizzle-orm"
@@ -126,7 +127,7 @@ export async function chargeVisit(db: Database, stripe: Stripe, visitId: string,
       const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))
       await queueMessage(db, {
         organizationId: visit.organizationId, customerId: customer.id, visitId: visit.id, kind: "receipt", key: `visit-${visit.id}`,
-        data: { ...baseData(opts.origin, customer), amount: price, serviceName: kindName(visit.kind), address: await jobAddress(db, visit.jobId), paidOn: paidDay(now), ...(await visitWhoDay(db, visit.id)), ...(await receiptLines(db, visit.organizationId, visit.jobId, visit.id)), ...(paid ? { number: receiptNumber(paid.id) } : {}), card: cardWords(customer), nextLine: nextVisitLine(visits.filter((v) => v.id !== visit.id)), receiptUrl: paid ? receiptLink(opts.origin, paid.id) : null },
+        data: { ...baseData(opts.origin, customer), amount: price, serviceName: kindName(visit.kind), address: await jobAddress(db, visit.jobId), paidOn: paidDay(now), ...(await visitWhoDay(db, visit.id)), ...(await receiptLines(db, visit.organizationId, visit.jobId, visit.id)), ...(paid ? { number: receiptNumber(paid.id) } : {}), card: cardWords(customer), nextLine: nextVisitLine(visits.filter((v) => v.id !== visit.id), await loadSeasonTiming(visit.organizationId, { database: () => db })), receiptUrl: paid ? receiptLink(opts.origin, paid.id) : null },
       })
     }
     await emitEvent(db, visit.organizationId, "charge.succeeded", { visitId: visit.id, passId: pass.id, amount: price, attempt })

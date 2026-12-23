@@ -10,8 +10,6 @@ import type { ServiceArea } from "@/lib/settings/service-area"
 
 /** An unpaid checkout lives 60 minutes (the Stripe session itself expires at 30). */
 export const PENDING_PASS_MINUTES = 60
-/** Three new pending passes per email per hour; going back and forth in one checkout reuses the same pass and counts once. */
-export const MAX_PENDING_PER_HOUR = 3
 
 export interface CheckoutAnswers {
   property: { address: string; town: string; state?: string; zip?: string }

@@ -22,6 +22,14 @@ A cron is fixed in UTC and cannot follow the clock change. `15:00 UTC` is **9 am
 - Hobby: 100 cron jobs per project, minimum interval **once per day** (a more frequent expression fails the deploy), precision **per hour (plus or minus 59 minutes)**: a cron at `0 15` runs any time from 15:00 to 15:59 UTC. So the day-before text goes between 9 and 10 am in summer and 8 and 9 am in winter.
 - Pro: 100 cron jobs, once a minute, per-minute precision.
 
+## A visit booked for tomorrow after the customer hour
+
+The run reads tomorrow's visits once a day, so a customer who books (or moves a visit) for tomorrow after 15:00 UTC would never get the day-before message. `dayBeforeIfRunPassed` (`src/lib/messaging/day-before.ts`) queues it at that moment, under the run's own key, from the booking form, its Season Pass path and the customer's Reschedule. A visit the office makes or moves for tomorrow does not queue one.
+
+## A sender that dies
+
+A queue item claimed for more than 15 minutes (`CLAIM_MINUTES`) is given back by the next drain. A message whose sending cannot be confirmed ends as failed and shows on Home as a failed task.
+
 ## Once only
 
 Every customer message has its own key per visit and day (`<visit id>-<day>` for the day-before, `date-confirm:<visit id>`), so however many times either run goes, in whatever order, or by hand, a visit is queued once. `src/lib/scheduling/server/daily.test.ts` ("the two scheduled runs") holds this.
