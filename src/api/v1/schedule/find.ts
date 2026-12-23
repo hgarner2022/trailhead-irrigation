@@ -99,7 +99,7 @@ export const scheduleFindTime = defineHandler({
     const service = await serviceForOffer(ctx.db, ctx.organizationId, { kind: "", serviceKey: input.serviceKey, zones: input.zones ?? place.zones })
     if (!service) throw notFound("Service")
     const first = input.day ?? today(ctx)
-    const inputs = await loadOfferInputs(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: place.town, point: place.point, zones: input.zones ?? place.zones, visitId: input.visitId, today: addDays(first, -1), holder: holderOf(ctx), now: ctx.now })
+    const inputs = await loadOfferInputs(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: place.town, point: place.point, zones: input.zones ?? place.zones, visitId: input.visitId, today: addDays(first, -1), noticeFrom: null, holder: holderOf(ctx), now: ctx.now })
     const wanted = input.personId ? (await personByAnyId(ctx, input.personId))?.id : undefined
     if (input.personId && !wanted) throw notFound("Person")
     // a tech is shown only their own schedule's times
@@ -165,7 +165,7 @@ export async function checkPlacement(ctx: Ctx, input: CheckInput) {
     const service = await serviceForOffer(ctx.db, ctx.organizationId, { kind, serviceKey: input.serviceKey, zones: place.zones })
     const person = await personByAnyId(ctx, input.personId)
     if (!person) throw notFound("Person")
-    const inputs = await loadOfferInputs(ctx.db, { organizationId: ctx.organizationId, kind, serviceKey: input.serviceKey, town: place.town, point: place.point, zones: place.zones, visitId: input.visitId, today: addDays(input.day, -1), now: ctx.now })
+    const inputs = await loadOfferInputs(ctx.db, { organizationId: ctx.organizationId, kind, serviceKey: input.serviceKey, town: place.town, point: place.point, zones: place.zones, visitId: input.visitId, today: addDays(input.day, -1), noticeFrom: null, now: ctx.now })
     const minutes = input.durationMinutes ?? visit?.minutes ?? service?.slotMinutes ?? defaultMinutes(kind)
     const onSchedule = person.truck !== null
     // the visit's customer can change a booked time they chose online; a move that touches a day inside their 24 hours says so

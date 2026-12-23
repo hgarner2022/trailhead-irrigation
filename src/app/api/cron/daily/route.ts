@@ -4,16 +4,15 @@ import { readAppUrl } from "@/lib/env"
 import { queueCardExpiryMessages } from "@/lib/pass/server/card-expiry"
 import { createCardUpdateSession } from "@/lib/stripe/card-update"
 import { getStripe } from "@/lib/stripe/client"
-import { peopleWithFeed } from "@/lib/jobber-feed"
 import { expirePendingPasses } from "@/lib/pass/server/create"
-import { drain, enqueue } from "@/lib/queue"
+import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
 import { reportError, reportStep, reporting } from "@/lib/sentry/report"
 import { daily } from "@/lib/scheduling/server/daily"
 import * as s from "@/db/schema"
 import { mountainDay } from "@/api/v1/shared"
 import { carryPassesOn } from "@/lib/pass/server/carry-on"
-import { cronAuthorised, upkeepAfterDrain } from "../scheduled-steps"
+import { cronAuthorised, queueFeedReads, upkeepAfterDrain } from "../scheduled-steps"
 
 export const dynamic = "force-dynamic"
 
@@ -27,11 +26,7 @@ export const dynamic = "force-dynamic"
 async function run(request: Request) {
   if (!cronAuthorised(request)) return Response.json({ error: "unauthorized" }, { status: 401 })
   const database = db()
-  const slot = Math.floor(Date.now() / 300_000)
-  const people = await reportStep("cron-daily", "read-feeds", () => peopleWithFeed(database))
-  await reportStep("cron-daily", "queue-feed-sync", async () => {
-    for (const p of people) await enqueue(database, p.organizationId, "jobber-feed-sync", `${p.id}:${slot}`, { personId: p.id })
-  })
+  const feedPeople = await reportStep("cron-daily", "read-feeds", () => queueFeedReads(database))
   const feed = await reportStep("cron-daily", "drain-feed", () => drain(database, handlers))
   const schedule = await reportStep("cron-daily", "daily-scheduling", () => daily(database, new Date(), "office"))
   // A purge error must never stop the queue work after it (a constant line only: no customer data in the log).
@@ -55,7 +50,7 @@ async function run(request: Request) {
   const cardExpiring = await reportStep("cron-daily", "card-expiry-messages", () => queueCardExpiryMessages(database, async ({ passId, stripeCustomerId }) => (await createCardUpdateSession(getStripe(), { passId, customerId: stripeCustomerId, origin })).url, origin))
   const drained = await reportStep("cron-daily", "drain-queue", () => drain(database, handlers))
   const upkeep = await upkeepAfterDrain(database, "cron-daily")
-  return Response.json({ feedPeople: people.length, feed, ...schedule, expired, carriedOn, cardExpiring, ...upkeep, ...drained })
+  return Response.json({ feedPeople, feed, ...schedule, expired, carriedOn, cardExpiring, ...upkeep, ...drained })
 }
 
 /** A failed step raises an error event naming the step (read-feeds, daily-scheduling, drain-queue, ...), then the request fails as before. */

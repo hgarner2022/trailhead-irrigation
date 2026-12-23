@@ -73,6 +73,44 @@ export function CommitInput({ value, label, onCommit, type = "text", min, max, c
 }
 
 /**
+ * An input for a value that is never shown again (a private link): what is typed is masked, a saved one shows as dots with Remove beside it, and it commits like `CommitInput`,
+ * except that the field empties afterwards because there is nothing to show.
+ */
+export function SecretInput({ saved, label, onCommit, id, "aria-describedby": described }: { saved: boolean; label: string; onCommit: (raw: string) => void; id?: string; "aria-describedby"?: string }) {
+  const [draft, setDraft] = useState("")
+  const commit = () => {
+    if (draft.trim()) onCommit(draft)
+    setDraft("")
+  }
+  return (
+    <div className="flex w-full items-center gap-2">
+      <div className="min-w-0 flex-1">
+        <Input
+          id={id}
+          aria-label={label}
+          aria-describedby={described}
+          type="password"
+          autoComplete="new-password"
+          spellCheck={false}
+          placeholder={saved ? "••••••••••••" : undefined}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit()
+          }}
+        />
+      </div>
+      {saved && (
+        <Button type="button" variant="ghost" size="adaptive-sm" aria-label={`Remove ${label}`} onClick={() => onCommit("")}>
+          Remove
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/**
  * A textarea that commits like `CommitInput`, on leaving it. Unlike it, a blank text is a real edit (it clears the
  * field), so the reducer decides what a blank means; a text the reducer refuses comes back the same way, because
  * the draft is set back to `value` after every commit.

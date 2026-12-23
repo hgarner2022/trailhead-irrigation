@@ -35,15 +35,18 @@ export function timeOffOf(blocks: readonly BusyBlock[]): TimeOff[] {
   const rows: TimeOff[] = []
   blocks.forEach((b, i) => {
     const first = dayOf(b.startAt, TIME_ZONE)
-    const last = dayOf(b.endAt, TIME_ZONE)
-    for (let day = first; day <= last && rows.length < 400; day = addDays(day, 1)) {
+    // a block that ends at midnight ends with the day before: it touches nothing of the day it ends on
+    const last = dayOf(new Date(Date.parse(b.endAt) - 1).toISOString(), TIME_ZONE)
+    for (let day = first, n = 0; day <= last && n < 400; day = addDays(day, 1), n++) {
       const s = day === first ? clockToMinutes(clock.format(new Date(b.startAt))) : null
       const e = day === last ? clockToMinutes(clock.format(new Date(b.endAt))) : null
-      // a span with only one end known runs to the edge of the day it is on, so it is the whole day
-      rows.push({ id: `off-${i}-${day}`, personId: b.personId, day, start: s === 0 ? null : s, end: e === 0 ? null : e })
+      // a day covered from midnight to midnight is the whole day; one with a single end runs to the edge of the day it is on
+      const [from, to] = [s ?? 0, e || 24 * 60]
+      const whole = from === 0 && to === 24 * 60
+      rows.push({ id: `off-${i}-${day}`, personId: b.personId, day, start: whole ? null : from, end: whole ? null : to })
     }
   })
-  return rows.map((r) => (r.start === null || r.end === null ? { ...r, start: null, end: null } : r))
+  return rows
 }
 
 /** A person's time off (`time_off`, one row a day) as the band the calendar draws: the whole day when both times are null, else the hours. */
