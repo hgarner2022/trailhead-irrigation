@@ -89,8 +89,8 @@ export interface DatedWindow {
  * The window read year-agnostic: only its month-days count, and a window that closes in a later year than it opens (it wraps New Year, like the
  * span above) keeps that distance. Returns the same span in the season that holds `day`, else the next one to open after it. A window saved as
  * 2026-10-01 to 2026-11-15 therefore reads 2027-10-01 to 2027-11-15 for a day in 2027, so next season's pass visits are placed and the daily run
- * keeps running. Until step 7b replaces `settings.windows` with each service's own span, every reader of `opensOn` and `closesOn` goes through
- * this. Dates stay "YYYY-MM-DD".
+ * keeps running. Nothing decides by a saved window's year: the dates come from `seasonTiming`, and where whole days are
+ * wanted (`organization.get`) this gives them. Dates stay "YYYY-MM-DD".
  */
 export function windowAt(w: DatedWindow, day: string): DatedWindow {
   const opens = w.opensOn.slice(0, 10)
@@ -104,6 +104,3 @@ export function windowAt(w: DatedWindow, day: string): DatedWindow {
   }
   return { opensOn: dated(year + 1, opens.slice(5)), closesOn: dated(year + 1 + span, closes.slice(5)) }
 }
-
-/** `windows` with every one read at `day` (see `windowAt`), keeping its other fields. */
-export const windowsAt = <W extends DatedWindow>(windows: readonly W[], day: string): W[] => windows.map((w) => ({ ...w, ...windowAt(w, day) }))
