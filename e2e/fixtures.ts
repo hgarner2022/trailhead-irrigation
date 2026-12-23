@@ -127,6 +127,13 @@ export function payLink(invoiceId: string): string {
   return `/pay/${invoiceId}?token=${token}`
 }
 
+/** The link in a text about a visit: that visit's page with no session (`visitLinkUrl`, here with the fake pepper). */
+export function visitLink(visitId: string, customerId: string): string {
+  const exp = Math.floor(Date.now() / 1000) + 86_400
+  const sig = createHmac("sha256", FAKE.apiKeyPepper).update(`visit-link:${visitId}:${customerId}:${exp}`).digest("base64url").slice(0, 32)
+  return `/account/visits/${visitId}?t=${exp}.${sig}`
+}
+
 /** The link in a quote's text or email: the quote page for one quote, by its number, with the token signed over the quote's id (`quoteUrl`, here with the fake pepper). */
 export function quoteLink(quoteId: string, number: string): string {
   const token = createHmac("sha256", FAKE.apiKeyPepper).update(`quote-view:${quoteId}`).digest("base64url").slice(0, 32)

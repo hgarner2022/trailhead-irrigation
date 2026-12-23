@@ -11,7 +11,9 @@ import { jobTotal } from "@/lib/jobs/lines"
 import { NO_TAX, type TaxRule } from "@/lib/jobs/tax"
 import { dayOf } from "@/lib/admin/calendar"
 import { visitDayOf } from "@/lib/admin/visit-day"
-import { cutoffDaysOf, cutoffShortWords, hasSelfServeDays, withinCutoff } from "@/lib/portal/change-day"
+import { cutoffDaysOf, cutoffShortWords, withinCutoff } from "@/lib/portal/change-day"
+import { picksOnline } from "@/lib/portal/pick-online"
+import { SERVICE_LIST } from "@/lib/services"
 import { jobMoney, visitJob, type Job } from "@/lib/admin/jobs"
 import { KIND_LABEL, type OfficeKind } from "@/lib/admin/visit-defaults"
 import { billState, type BillState } from "./bill-model"
@@ -134,7 +136,7 @@ export function visitFacts(data: AdminData, visitId: string, today: string): Vis
     bill: billState(job, siblings, Boolean(pass?.cardLast4) && states.money !== "failed"),
     // what was sent about this visit, plus the invoice texts of its job (an invoice is queued on the job, not a visit); the customer panel keeps the customer-wide list
     messages: data.messages.filter((m) => m.visitId === visit.id || (Boolean(m.jobId) && m.jobId === visit.jobId && (m.kind === "invoice" || m.kind === "invoice-reminder"))),
-    customerChange: customerChangeLine(visit, states.work === "scheduled", day, hasSelfServeDays(visit.kind, data.settings?.windows ?? []), cutoffDaysOf(data.settings)),
+    customerChange: customerChangeLine(visit, states.work === "scheduled", day, picksOnline({ kind: visit.kind, isPass: visit.isPass, serviceIds: ownLines(data, visit).filter((l) => !l.cancelledAt).map((l) => l.serviceId) }, data.services ?? SERVICE_LIST), cutoffDaysOf(data.settings)),
     ...(data.settings?.changeOnline ? { cutoffDays: cutoffDaysOf(data.settings) } : {}),
   }
 }

@@ -4,7 +4,7 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { AccountNav } from "@/components/blocks/AccountNav"
 import { fixtureCalendarDays } from "@/lib/booking/day-time"
 import type { Pass } from "@/lib/admin/types"
-import { andrea, canceledRepairJob, invoicedJob, oneOffJob, partPaidJob, passJob, passJobInsideCutoff, passJobWindowTold, pastDueJob, repairJob, TODAY, passOf } from "./account-fixtures"
+import { andrea, bookedRepairJob, canceledRepairJob, invoicedJob, oneOffJob, partPaidJob, passJob, passJobInsideCutoff, passJobWindowTold, pastDueJob, repairJob, TODAY, passOf } from "./account-fixtures"
 import { HomeScreen } from "./HomeScreen"
 import { VisitScreen } from "./VisitScreen"
 import { VisitsScreen } from "./VisitsScreen"
@@ -15,7 +15,7 @@ import { VisitsScreen } from "./VisitsScreen"
 // "Invoice", never a list screen. Fixtures only; the times map stands in for the API's `startTime`.
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
-const times = { v1: "10:30", v6: "13:00" }
+const times = { v1: "10:30", v6: "13:00", v11: "10:30" }
 const open = fixtureCalendarDays(60, "2027-04-15", "2027-05-14")
 const offers = { v1: open, v6: open }
 const actions = { onReschedule: fn(async () => ({ ok: true as const })), onRescheduleTime: fn(async () => ({ ok: true as const })), onHold: fn(), onCancel: fn(async () => ({ ok: true as const })) }
@@ -68,6 +68,11 @@ const openSheet = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
 /** Reschedule: the booking flow's calendar, the soonest day chosen, her own day marked Your day, a button that names the day and time. */
 export const VisitRescheduleOpenPhone: Story = { ...phone, ...visit(passJob, "v1"), play: openSheet }
 export const VisitRescheduleOpenLaptop: Story = { ...laptop, ...visit(passJob, "v1"), play: openSheet }
+/** A repair is moved the same way: every service booked online has Reschedule, not only the three with a season. */
+export const VisitRepairPhone: Story = { ...phone, ...visit(bookedRepairJob, "v11") }
+export const VisitRepairLaptop: Story = { ...laptop, ...visit(bookedRepairJob, "v11") }
+export const VisitRepairReschedulePhone: Story = { ...phone, ...visit(bookedRepairJob, "v11"), play: openSheet }
+export const VisitRepairRescheduleLaptop: Story = { ...laptop, ...visit(bookedRepairJob, "v11"), play: openSheet }
 const takenActions = { ...actions, onRescheduleTime: fn(async () => ({ ok: false as const, message: "That day is not one of the days on offer; pick another." })) }
 const pickAndSubmit = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   await openSheet({ canvasElement })

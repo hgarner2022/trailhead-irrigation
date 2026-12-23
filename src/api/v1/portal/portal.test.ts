@@ -11,6 +11,7 @@ import { customersCreate } from "../customers/handlers"
 import { invoicesGet, invoicesList, invoicesSend } from "../invoices/handlers"
 import { paymentsRecord } from "../payments/handlers"
 import { cutoffAt } from "@/lib/portal/change-day"
+import { timePhrase } from "@/lib/portal/words"
 import { visitsAreaDays, visitsMove, visitsPick } from "../visits/handlers"
 import { visitsCreate } from "../visits/office"
 import { jobsGet, jobsList } from "./jobs"
@@ -249,10 +250,39 @@ describe("visits.areaDays and visits.pick for a one-off job and the 24-hour cut-
     expect(late).toMatchObject({ reschedule: "text", cancel: "text" })
   })
 
-  it("keeps a repair, which has no season window, out of online day changes but lets the customer cancel it", async () => {
-    const v = await callApi(office(), visitsCreate, { customerId: dana, kind: "repair", scheduledOn: nextDay(), price: 145 })
-    expect((await callApi(me(dana), jobsGet, { id: v.jobId })).visits[0]!).toMatchObject({ reschedule: "text", cancel: "yes" })
-    await expect(callApi(me(dana), visitsPick, { id: v.id, day: "2027-06-21" })).rejects.toMatchObject({ code: "unprocessable" })
+  // every service booked online, not only the three with a season (the owner's repair, booked online and 8 days out, had no Reschedule)
+  it.each(["repair", "rachio-install-8", "turn-on-8"])("lets the customer move a booked %s to a day and an exact time the offer rule has", async (serviceKey) => {
+    const at = "2027-04-20T15:00:00Z"
+    const v = await callApi(office(at), visitsCreate, { customerId: dana, serviceKey, scheduledOn: "2027-05-12", startTime: "10:00", price: 145, confirm: true })
+    const read = async () => (await callApi(me(dana, at), jobsGet, { id: v.jobId })).visits[0]!
+    expect(await read()).toMatchObject({ reschedule: "yes", cancel: "yes", window: "10:00 am" })
+    const { offers } = await callApi(me(dana, at), visitsAreaDays, { id: v.id, count: 5 })
+    const offer = offers.at(-1)!
+    const { start } = offer.slots[1]!
+    await expect(callApi(me(dana, at), visitsPick, { id: v.id, day: offer.day, start })).resolves.toMatchObject({ status: "scheduled", scheduledOn: offer.day, startTime: start })
+    expect(await read()).toMatchObject({ scheduledOn: offer.day, window: timePhrase(start) })
+    expect((await db.select().from(s.visit).where(eq(s.visit.id, v.id)))[0]).toMatchObject({ startChosenBy: "customer" })
+  })
+
+  it("keeps a quoted, an inactive and a not-booked-online service with the office: the button and the API say the same, cancel stays, and the office may still ask for days", async () => {
+    const at = "2027-04-20T15:00:00Z"
+    const expectByText = async (v: { id: string; jobId: string }) => {
+      expect((await callApi(me(dana, at), jobsGet, { id: v.jobId })).visits[0]!).toMatchObject({ reschedule: "text", cancel: "yes" })
+      const refusal = { code: "unprocessable", message: "To pick another day, text Ryan." }
+      await expect(callApi(me(dana, at), visitsAreaDays, { id: v.id })).rejects.toMatchObject(refusal)
+      await expect(callApi(me(dana, at), visitsPick, { id: v.id, day: "2027-05-14", start: "10:00" })).rejects.toMatchObject(refusal)
+      await expect(callApi(office(at), visitsAreaDays, { id: v.id })).resolves.toHaveProperty("days")
+    }
+    // the larger repair shares its kind with the repair a customer books: the line's own service decides
+    for (const serviceKey of ["install", "repair-large", "consult"]) await expectByText(await callApi(office(at), visitsCreate, { customerId: dana, serviceKey, scheduledOn: "2027-05-12", price: 145, confirm: true }))
+    const repair = await callApi(office(at), visitsCreate, { customerId: dana, serviceKey: "repair", scheduledOn: "2027-05-12", price: 145, confirm: true })
+    await db.update(s.service).set({ active: false }).where(eq(s.service.key, "repair"))
+    try {
+      await expectByText(repair)
+    } finally {
+      await db.update(s.service).set({ active: true }).where(eq(s.service.key, "repair"))
+    }
+    expect((await callApi(me(dana, at), jobsGet, { id: repair.jobId })).visits[0]!).toMatchObject({ reschedule: "yes" })
   })
 })
 

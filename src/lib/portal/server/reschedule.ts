@@ -9,6 +9,7 @@ import { visitsAreaDays, visitsPick } from "@/api/v1/visits/handlers"
 import type { Town } from "@/lib/admin/types"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { DAY_FAILED } from "@/lib/portal/words"
+import { loadVisitService } from "@/lib/portal/server/visit-service"
 import { timeOffersOf } from "@/lib/portal/time-offers"
 
 // What the account's Reschedule does, with the caller's context given, so it is tested without Next: the open days with their exact times (`visits.areaDays`), the hold on the time
@@ -47,12 +48,14 @@ export async function pickTime(ctx: Ctx, visitId: string, pick: { day: string; s
 export async function holdTime(ctx: Ctx, visitId: string, pick: { day: string; start: string }): Promise<boolean> {
   try {
     const [v] = await ctx.db
-      .select({ kind: s.visit.kind, town: s.property.town, zones: s.property.zones })
+      .select({ id: s.visit.id, organizationId: s.visit.organizationId, kind: s.visit.kind, serviceId: s.visit.serviceId, town: s.property.town, zones: s.property.zones, season: s.job.season })
       .from(s.visit)
       .innerJoin(s.property, eq(s.property.id, s.visit.propertyId))
+      .innerJoin(s.job, eq(s.job.id, s.visit.jobId))
       .where(and(eq(s.visit.id, visitId), eq(s.visit.organizationId, ctx.organizationId)))
     if (!v) return false
-    await callApi(ctx, scheduleHold, { bookingKey: `reschedule-${visitId}`.slice(0, 64).padEnd(8, "0"), slots: [{ kind: v.kind, town: v.town as Town, ...(v.zones ? { zones: v.zones } : {}), day: pick.day, start: pick.start }] })
+    const { serviceKey } = await loadVisitService(ctx.db, v, v.season !== null)
+    await callApi(ctx, scheduleHold, { bookingKey: `reschedule-${visitId}`.slice(0, 64).padEnd(8, "0"), slots: [{ kind: v.kind, ...(serviceKey ? { service: serviceKey } : {}), town: v.town as Town, ...(v.zones ? { zones: v.zones } : {}), day: pick.day, start: pick.start }] })
     return true
   } catch {
     return false

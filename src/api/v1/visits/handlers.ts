@@ -3,6 +3,9 @@ import { randomUUID } from "node:crypto"
 import { and, desc, eq, gte, lte, ne, notInArray } from "drizzle-orm"
 import { passStatus } from "@/lib/pass/facts"
 import { isCustomerCaller, assertBeforeCutoff } from "../portal/cutoff"
+import { loadCompany } from "@/lib/settings/server/company"
+import { loadVisitService } from "@/lib/portal/server/visit-service"
+import { dayByTextRefusal } from "@/lib/portal/words"
 import { alertCustomerChange } from "@/lib/portal/alerts"
 import { resolvePassJob } from "@/lib/pass/server/resolve"
 import { z } from "zod"
@@ -261,8 +264,9 @@ export const visitsLinkRequest = defineHandler({
 const PICKABLE = ["unscheduled", "scheduled"] as const
 
 /**
- * The visit and its open job, for the two calls a customer makes about their own day. Any visit of a kind with a season window (turn-on,
- * inspection, blowout) may be moved, on a pass or on a one-off job; the job must be sold and open (a pass: `passStatus` active). A customer's
+ * The visit and its open job, for the two calls a customer makes about their own day. Any visit whose service is booked online may be moved, on a
+ * pass or on a one-off job (`picksOnline`, what the account's button reads; a quoted or inactive service is set with the office, whose own calls are
+ * not held to it); the job must be sold and open (a pass: `passStatus` active). A customer's
  * booked day may change until the closed days before its day (`withinCutoff`, the one rule; 24 hours by default); office staff are not held to that.
  */
 async function loadPickable(ctx: Ctx, id: string) {
@@ -274,7 +278,9 @@ async function loadPickable(ctx: Ctx, id: string) {
   if (row.isPassVisit ? passStatus(job, today(ctx)) !== "active" : !job.soldOn || job.cancelledAt) throw new ApiError("unprocessable", row.isPassVisit ? "This pass is not open" : "This job is not open")
   if (!(PICKABLE as readonly string[]).includes(visit.status)) throw new ApiError("unprocessable", `A ${visit.status} visit has no day to pick`)
   await assertBeforeCutoff(ctx, visit)
-  return { row, visit, season: job.season ?? 0 }
+  const { online, serviceKey } = await loadVisitService(ctx.db, visit, row.isPassVisit)
+  if (!online && isCustomerCaller(ctx)) throw new ApiError("unprocessable", dayByTextRefusal(await loadCompany(ctx.db, ctx.organizationId)))
+  return { row, visit, season: job.season ?? 0, serviceKey }
 }
 
 /**
@@ -284,9 +290,9 @@ async function loadPickable(ctx: Ctx, id: string) {
  * the Preference's own when it has one. A later `page` is the plain rule.
  */
 async function pickableOffers(ctx: Ctx, p: Awaited<ReturnType<typeof loadPickable>>, opts: { count: number; page?: number; holder?: boolean }) {
-  const { row, visit, season } = p
+  const { row, visit, season, serviceKey } = p
   const ask = async (extra: { count: number; within?: { from: string; to: string }; excludeDays?: string[] }) =>
-    ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), noticeFrom: noticeFrom(ctx), page: opts.page, ...(opts.holder ? { holder: holderOf(ctx), now: ctx.now } : {}), ...extra, excludeDays: [...(visit.scheduledOn ? [visit.scheduledOn] : []), ...(extra.excludeDays ?? [])] })))
+    ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, serviceKey, town: row.town, visitId: visit.id, season, today: today(ctx), noticeFrom: noticeFrom(ctx), page: opts.page, ...(opts.holder ? { holder: holderOf(ctx), now: ctx.now } : {}), ...extra, excludeDays: [...(visit.scheduledOn ? [visit.scheduledOn] : []), ...(extra.excludeDays ?? [])] })))
   const within = opts.page ? null : await preferenceSpan(ctx, visit, season)
   if (!within) return ask({ count: opts.count })
   const inside = await ask({ count: opts.count, within })
@@ -313,12 +319,12 @@ export const visitsAreaDays = defineHandler({
   scope: "read",
   customerSelf: true,
   visitLink: true,
-  summary: "The days a visit with a season window (a turn-on, inspection or blowout, on a pass or a one-off job) could take, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length in someone's hours, soonest days first with nearness to work already on the road ordering them. Up to `count` (default three, at most five; the portal's Reschedule asks for five), never the visit's present day. A Season Pass visit with a Preference is offered the open days inside that Preference's dates first, other days only filling the list. `days` is the dates in order; `offers` adds each day's label, whether it is the one to preselect, and the open start times with the person each belongs to. A customer asks only about their own visit, and only until 24 hours before its day.",
+  summary: "The days a visit could take, whatever its service (on a pass or a one-off job), from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length in someone's hours, soonest days first with nearness to work already on the road ordering them. Up to `count` (default three, at most five; the portal's Reschedule asks for five), never the visit's present day. A Season Pass visit with a Preference is offered the open days inside that Preference's dates first, other days only filling the list. `days` is the dates in order; `offers` adds each day's label, whether it is the one to preselect, and the open start times with the person each belongs to. A customer asks only about their own visit, only until 24 hours before its day, and only for a service booked online (a quoted or inactive one is set with the office).",
   input: z.object({ id: Id, count: z.coerce.number().int().min(1).max(MAX_OFFERED).optional().describe("How many days to offer; three when left out."), page: z.coerce.number().int().min(0).max(10).optional().describe("0 is the soonest five days; 1 the next five, ranked the same way.") }),
   output: z.object({ days: z.array(Day), offers: z.array(AnyOfferOut).describe("The office reads the full offer; a customer or a one-visit link reads each day's open times with one marked `recommended` and nothing about why.") }),
   async run(ctx, input) {
-    const { row, visit, season } = await loadPickable(ctx, input.id)
-    const offers = await pickableOffers(ctx, { row, visit, season }, { count: input.count ?? 3, page: input.page })
+    const picked = await loadPickable(ctx, input.id)
+    const offers = await pickableOffers(ctx, picked, { count: input.count ?? 3, page: input.page })
     return { days: offers.map((o) => o.day), offers: readsWhy(ctx) ? offers : customerOffers(offers) }
   },
 })
@@ -331,13 +337,14 @@ export const visitsPick = defineHandler({
   scope: "write",
   customerSelf: true,
   visitLink: true,
-  summary: "A customer picks one of the offered days, and one of that day's open start times, for their visit (a pass visit or a one-off job's turn-on or blowout), to set it or to change it. The visit lands on that day and time with the person whose slot it is, the time is saved as chosen (nothing automatic moves it) and the customer is texted the date and time (emailed when there is no mobile number). A day or time that is not on offer, or was taken a moment ago, is refused. A `start` left out books the day only, as before; the caller's own hold on the slot (schedule.hold) is used up.",
+  summary: "A customer picks one of the offered days, and one of that day's open start times, for their visit (a pass visit or a one-off job of any service booked online), to set it or to change it. The visit lands on that day and time with the person whose slot it is, the time is saved as chosen (nothing automatic moves it) and the customer is texted the date and time (emailed when there is no mobile number). A day or time that is not on offer, or was taken a moment ago, is refused. A `start` left out books the day only, as before; the caller's own hold on the slot (schedule.hold) is used up.",
   input: z.object({ id: Id, day: Day, start: z.string().regex(/^\d{2}:\d{2}$/).optional().describe("HH:MM, Mountain: one of the open start times offered for that day.") }),
   output: VisitOut,
   async run(ctx, input) {
-    const { row, visit, season } = await loadPickable(ctx, input.id)
+    const picked = await loadPickable(ctx, input.id)
+    const { visit } = picked
     // a tech picks only among their own open starts, so the visit stays theirs; the caller's own holds are not busy to them
-    const offers = await pickableOffers(ctx, { row, visit, season }, { count: MAX_OFFERED, holder: true })
+    const offers = await pickableOffers(ctx, picked, { count: MAX_OFFERED, holder: true })
     // With a start the slot is that start's (the person whose slot it is); without one the person whose slot adds the least drive that day, and no time is written (a day is the promise).
     const offer = offers.find((o) => o.day === input.day)
     const best = input.start ? offer?.slots.find((x) => x.start === input.start) : offer?.slots[0]

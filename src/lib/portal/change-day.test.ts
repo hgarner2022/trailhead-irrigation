@@ -44,7 +44,7 @@ describe("cutoffWords", () => {
   })
 })
 
-const base = { status: "scheduled", scheduledOn: "2027-05-05", hasWindow: true, jobOpen: true }
+const base = { status: "scheduled", scheduledOn: "2027-05-05", picksOnline: true, jobOpen: true }
 const now = (iso: string) => new Date(iso)
 
 describe("changeFor", () => {
@@ -61,10 +61,10 @@ describe("changeFor", () => {
   })
   it("never lets a visit with no day yet be picked by the customer (we schedule it), and still lets them cancel", () => {
     expect(changeFor({ ...base, status: "unscheduled", scheduledOn: null }, now("2027-05-04T15:00:00Z"))).toEqual({ reschedule: "no", cancel: "yes" })
-    expect(changeFor({ ...base, status: "unscheduled", scheduledOn: null, hasWindow: false }, now("2027-05-04T15:00:00Z"))).toEqual({ reschedule: "no", cancel: "yes" })
+    expect(changeFor({ ...base, status: "unscheduled", scheduledOn: null, picksOnline: false }, now("2027-05-04T15:00:00Z"))).toEqual({ reschedule: "no", cancel: "yes" })
   })
-  it("sends a kind with no season window (an install, quoted work) to Text Ryan for the day and still lets the customer cancel", () => {
-    expect(changeFor({ ...base, hasWindow: false }, now("2027-04-01T12:00:00Z"))).toEqual({ reschedule: "text", cancel: "yes" })
+  it("sends a service with no days to pick online (an install, quoted work) to Text Ryan for the day and still lets the customer cancel", () => {
+    expect(changeFor({ ...base, picksOnline: false }, now("2027-04-01T12:00:00Z"))).toEqual({ reschedule: "text", cancel: "yes" })
   })
   it("offers nothing for a done, canceled or skipped visit or a job that is not open", () => {
     for (const status of ["completed", "cancelled", "skipped"]) expect(changeFor({ ...base, status }, now("2027-04-01T12:00:00Z"))).toEqual({ reschedule: "no", cancel: "no" })
@@ -91,7 +91,7 @@ describe("closed days before the visit", () => {
     expect(lastChangeDayOf("2027-04-27", 2)).toBe("2027-04-24")
     expect(withinCutoffOn("2027-04-27", "2027-04-25", 2)).toBe(true)
     expect(withinCutoffOn("2027-04-27", "2027-04-24", 2)).toBe(false)
-    const facts = { status: "scheduled", scheduledOn: "2027-04-27", hasWindow: true, jobOpen: true }
+    const facts = { status: "scheduled", scheduledOn: "2027-04-27", picksOnline: true, jobOpen: true }
     expect(changeFor(facts, at("2027-04-25T15:00:00Z"))).toEqual({ reschedule: "yes", cancel: "yes" })
     expect(changeFor(facts, at("2027-04-25T15:00:00Z"), 2)).toEqual({ reschedule: "text", cancel: "text" })
   })

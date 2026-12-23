@@ -103,6 +103,14 @@ export const pastDueJob: PortalJobType = {
   invoices: [{ ...invoicedJob.invoices[0]!, id: "inv_2", sentOn: "2027-03-18", dueOn: "2027-04-01", status: "overdue", payUrl: "/pay/inv_2?token=def" }],
 }
 
+/** A one-off repair booked online for Wednesday, April 28 at 10:30 am: any service booked online may be moved online. */
+export const bookedRepairJob: PortalJobType = {
+  ...repairJob, id: "job_repair_booked", soldOn: "2027-04-12", stage: "open", money: { paid: 0, owed: priceOf("repair"), words: `$${priceOf("repair")} unpaid` },
+  lines: [line("l11", "Repair", priceOf("repair"), "v11")],
+  visits: [{ ...passJob.visits[0]!, id: "v11", jobId: "job_repair_booked", kind: "repair", name: "Repair", month: null, price: priceOf("repair") }],
+  payments: [], invoices: [],
+}
+
 /** A one-off repair that Andrea canceled: nothing was charged. */
 export const canceledRepairJob: PortalJobType = {
   ...repairJob, id: "job_canceled", name: "Repair", soldOn: "2027-03-30", canceled: true, open: false, stage: "cancelled", total: 0, money: { paid: 0, owed: 0, words: "" },

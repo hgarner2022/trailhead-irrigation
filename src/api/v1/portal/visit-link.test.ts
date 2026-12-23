@@ -73,6 +73,17 @@ describe("what a visit link may call", () => {
     await expect(callApi(asLink(dana, v.id), visitsCancelSelf, { id: v.id })).resolves.toMatchObject({ id: v.id, status: "cancelled" })
   })
 
+  it("moves a repair to another day and exact time, reading days and starts and nothing about why", async () => {
+    const v = await callApi(office(), visitsCreate, { customerId: dana, serviceKey: "repair", scheduledOn: "2027-06-09", startTime: "10:00", price: 145, confirm: true })
+    const { offers } = await callApi(asLink(dana, v.id), visitsAreaDays, { id: v.id, count: 5 })
+    for (const o of offers) {
+      expect(Object.keys(o).sort()).toEqual(["day", "slots"])
+      for (const x of o.slots) expect(Object.keys(x).sort()).toEqual(["end", "recommended", "start"])
+    }
+    const offer = offers.at(-1)!
+    await expect(callApi(asLink(dana, v.id), visitsPick, { id: v.id, day: offer.day, start: offer.slots[0]!.start })).resolves.toMatchObject({ scheduledOn: offer.day, startTime: offer.slots[0]!.start })
+  })
+
   it("refuses another visit, even the same customer's, and another customer's visit", async () => {
     const mine = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-10", price: 145, confirm: true })
     const sameCustomer = await callApi(office(), visitsCreate, { customerId: dana, kind: "turn-on", scheduledOn: "2027-06-11", price: 145, confirm: true })
