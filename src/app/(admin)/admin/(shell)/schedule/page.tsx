@@ -9,6 +9,7 @@ import { ScheduleScreen, type ScheduleView } from "@/app/(admin)/admin/_screens/
 import { MONEY_OPTIONS, WORK_OPTIONS, filterFrom } from "@/app/(admin)/admin/_screens/visits-model"
 import { getAdminData } from "@/lib/admin/data"
 import { requireAdmin } from "@/lib/auth/guard"
+import { jevAvailable } from "@/lib/jev/door"
 import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
 
@@ -58,6 +59,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
       visitActions={visitActions}
       jobActions={jobActions}
       timeOffActions={timeOffActions}
+      {...(jevAvailable() ? { jev: true as const } : {})}
     />
   )
 }

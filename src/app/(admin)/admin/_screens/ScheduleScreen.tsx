@@ -12,6 +12,7 @@ import { initialRecord } from "@/lib/admin/record-url"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
 import type { AdminData } from "@/lib/admin/types"
+import { askJevDays, JEV_VISITS, withJevDays, type AskJevDays, type JevDay } from "@/lib/admin/jev"
 import type { OffersByVisit } from "@/lib/admin/schedule-offers"
 import type { JobActions } from "./job-actions-types"
 import type { TimeOffActions } from "./action-types"
@@ -62,6 +63,8 @@ export interface ScheduleScreenProps {
   jobActions?: JobActions
   /** a person's time off, set from their name or their band: add and remove, server actions in the app. Without them (the catalog) a name is plain text */
   timeOffActions?: TimeOffActions
+  /** Jev is on (docs/JEV.md): it may choose which of the engine's days an Unscheduled row recommends. A function is the catalog's pretend Jev */
+  jev?: true | AskJevDays
 }
 
 /** The Schedule with the visit panel: a record in the address opens over the calendar. */
@@ -81,7 +84,7 @@ export function ScheduleScreen(props: ScheduleScreenProps) {
   )
 }
 
-function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, ownPersonId, visitActions, timeOffActions }: ScheduleScreenProps) {
+function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, ownPersonId, visitActions, timeOffActions, jev }: ScheduleScreenProps) {
   const router = useRouter()
   const openVisit = useOpenVisit()
   const world = useMemo(() => scheduleWorldOf(data, today), [data, today])
@@ -105,6 +108,10 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
   const [offers, setOffers] = useState<OffersByVisit>({})
   const asked = useRef<{ world: unknown; ids: Set<string> }>({ world, ids: new Set() })
   const suggest = visitActions?.suggest
+  // Jev is asked after the engine's lines are drawn, once for the same visits with the same offers (the page's data is read again after every action, and most of those change neither).
+  const [jevDays, setJevDays] = useState<JevDay[]>([])
+  const jevAsked = useRef(new Map<string, Promise<JevDay[]>>())
+  const askDays = jev === true ? askJevDays : jev
   const askOffers = useCallback(
     (ids: string[]) => {
       if (!suggest) return
@@ -113,11 +120,22 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       if (!fresh.length) return
       for (const id of fresh) asked.current.ids.add(id)
       void suggest(fresh).then((out) => {
-        if (out.ok) setOffers((o) => ({ ...o, ...out.data }))
+        if (!out.ok) return
+        setOffers((o) => ({ ...o, ...out.data }))
+        if (!askDays) return
+        // only visits with no day (the dialog also asks for one being moved) and a choice to make
+        const waiting = fresh.filter((id) => (out.data[id]?.length ?? 0) > 1 && dataRef.current.visits.some((v) => v.id === id && !v.startAt)).slice(0, JEV_VISITS)
+        if (!waiting.length) return
+        const key = JSON.stringify(waiting.map((id) => [id, out.data[id]]))
+        const answer = jevAsked.current.get(key) ?? askDays(waiting)
+        jevAsked.current.set(key, answer)
+        void answer.then((picks) => setJevDays((d) => [...d.filter((x) => !waiting.includes(x.visitId)), ...picks]))
       })
     },
-    [suggest, world],
+    [suggest, world, askDays],
   )
+
+  const marked = useMemo(() => (jevDays.length ? withJevDays(offers, jevDays) : offers), [offers, jevDays])
 
   const p = useScheduleProto({
     world,
@@ -134,7 +152,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       readOnly,
       dropOpensDialog: true,
       onMarkDone: (id) => openVisit?.(id),
-      offers: suggest ? offers : undefined,
+      offers: suggest ? marked : undefined,
       askOffers: suggest ? askOffers : undefined,
       // What a drop breaks is the SERVER's answer (`schedule.check`), asked before the move is made, so "Move anyway?" and the move's own outcome never disagree
       check: visitActions?.checkMove

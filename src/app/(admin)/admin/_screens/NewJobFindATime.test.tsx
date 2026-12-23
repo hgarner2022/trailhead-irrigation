@@ -123,4 +123,39 @@ describe("Find a time in New job", () => {
     await choose("repair")
     expect(await screen.findByText("No time open.")).toBeInTheDocument()
   })
+
+  describe("with Jev (docs/JEV.md)", () => {
+    const pick = { id: "a", day: "2026-11-17", start: "09:00", end: "10:00", personId: "p-ryan", personName: "Ryan Garner", added: 14 }
+    const on = { find: vi.fn(async () => ({ ok: true as const, data: { ...FOUND, jev: true as const } })) }
+    const starred = () => document.querySelector("[data-slot=opening][data-recommended]")
+
+    it("moves only the Recommended mark: the picked row and what Add job sends stay as they were", async () => {
+      const jev = vi.fn(async () => pick)
+      const actions = open({ ...on, jev })
+      await choose("repair")
+      await waitFor(() => expect(starred()).toHaveTextContent("Ryan Garner"))
+      expect(document.querySelectorAll("[data-slot=opening][data-recommended]")).toHaveLength(1)
+      expect(document.querySelector("[data-slot=opening][aria-checked=true]")).toHaveTextContent("Tech Two")
+      await userEvent.click(screen.getByRole("button", { name: "Add job" }))
+      await waitFor(() => expect(actions.createVisit).toHaveBeenCalledTimes(1))
+      expect(sent(actions as never)).toMatchObject({ scheduledOn: "2026-11-18", startTime: "13:00", personId: "p-two" })
+    })
+    it("leaves the engine's mark when Jev has no answer", async () => {
+      const jev = vi.fn(async () => null)
+      open({ ...on, jev })
+      await choose("repair")
+      await waitFor(() => expect(jev).toHaveBeenCalled())
+      expect(starred()).toHaveTextContent("Tech Two")
+    })
+    it("is never asked when the server does not say it is on", async () => {
+      const jev = vi.fn(async () => pick)
+      const fetched = vi.spyOn(globalThis, "fetch")
+      open({ jev })
+      await choose("repair")
+      await screen.findByText("+14 min driving")
+      expect(jev).not.toHaveBeenCalled()
+      expect(fetched).not.toHaveBeenCalled()
+      fetched.mockRestore()
+    })
+  })
 })

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import type { ComponentProps } from "react"
-import { expect, screen, within } from "storybook/test"
+import { expect, screen, waitFor, within } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { NewJob, type NewJobInitial } from "./NewJob"
 import { EMPTY_PERSON, type CustomerChoice } from "./CustomerPicker"
@@ -184,6 +184,23 @@ export const FindATimeRepair: Story = {
   },
 }
 export const FindATimeRepairPhone: Story = { args: { customerId: "c-dana", initial: { choice: "repair" }, actions: findActions }, globals: phone }
+
+// Jev on (docs/JEV.md): a pretend Jev answers after the rows are drawn and chooses the second one.
+const jevActions = {
+  times: { ...findActions!.times!, find: async () => ({ ok: true as const, data: { ...foundRows, jev: true as const } }), jev: async () => ({ ...foundRows.openings[1]!, added: 12 }) },
+} as unknown as ComponentProps<typeof NewJob>["actions"]
+
+/** Jev's choice carries Recommended. The row that was picked when the list came stays picked, so what Add job would book never changes by itself. */
+export const FindATimeJev: Story = {
+  args: { customerId: "c-dana", initial: { choice: "repair" }, actions: jevActions },
+  globals: wide,
+  play: async () => {
+    await waitFor(() => expect(document.querySelector("[data-slot=opening][data-recommended]")).toHaveTextContent("Tech Two"))
+    await expect(document.querySelectorAll("[data-slot=opening][data-recommended]")).toHaveLength(1)
+    await expect(document.querySelector("[data-slot=opening][aria-checked=true]")).toHaveTextContent("Next to another Erie visit.")
+  },
+}
+export const FindATimeJevPhone: Story = { ...FindATimeJev, globals: phone }
 
 // The live admin's New quote: the host's actions can make a quote (`actions.createQuote`, here answering a made-up quote), so the sheet offers New quote itself and, pressed, opens the reviewed New quote
 // sheet with the customer and the service it had (a customer typed in is carried in memory, never in the address). Christmas lights has no catalogue price, so New quote is the only button.

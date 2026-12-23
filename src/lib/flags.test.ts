@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { bookingEnabled, bookingFormEnabled, bookingLinksEnabled, checkoutEnabled } from "./flags"
+import { bookingEnabled, bookingFormEnabled, bookingLinksEnabled, checkoutEnabled, jevEnabled } from "./flags"
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -61,5 +61,16 @@ describe("bookingLinksEnabled", () => {
     expect(bookingLinksEnabled()).toBe(true)
     vi.stubEnv("APP_BOOKING_FORM", "")
     expect(bookingLinksEnabled()).toBe(false)
+  })
+})
+
+describe("jevEnabled", () => {
+  it("is on only for \"on\"", () => {
+    for (const v of ["", "true", "1", "off"]) {
+      vi.stubEnv("APP_JEV", v)
+      expect(jevEnabled(), v).toBe(false)
+    }
+    vi.stubEnv("APP_JEV", "on")
+    expect(jevEnabled()).toBe(true)
   })
 })
