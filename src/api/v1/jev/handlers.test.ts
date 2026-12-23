@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { settingsUpdate } from "@/api/v1/settings/handlers"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { and, eq, inArray, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
@@ -59,6 +60,7 @@ beforeEach(async () => {
   vi.stubEnv("APP_JEV", "on")
   vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-pretend")
   vi.stubEnv("JEV_MONTHLY_USD", "")
+  vi.stubEnv("JEV_MODEL", "")
   report.mockClear()
   play()
   await waitingAgain()
@@ -198,6 +200,36 @@ describe("the limits", () => {
     expect(model.calls).toEqual([])
     const alerts = await db.select().from(s.adminAlert).where(eq(s.adminAlert.kind, "provider-limit"))
     expect(alerts.map((a) => [a.key, a.message])).toEqual([["jev-2027-04", "Jev is resting."]])
+  })
+  it("the cap is the saved setting, read on every call, and the environment's is a ceiling over it", async () => {
+    const save = (monthlyUsd: number) => callApi(ctx(), settingsUpdate, { section: "jev", value: { monthlyUsd } })
+    const asked = async () => {
+      play(say({ time: null, reason: "" }))
+      await callApi(ctx(), jevPickTime, repair())
+      return model.calls.length
+    }
+    await save(0)
+    expect(await asked()).toBe(0)
+    await save(20)
+    expect(await asked()).toBe(1)
+    expect((await usage())!.stopAt).toBe(200_000)
+    vi.stubEnv("JEV_MONTHLY_USD", "7")
+    expect(await asked()).toBe(1)
+    expect((await usage())!.stopAt).toBe(70_000)
+    vi.stubEnv("JEV_MONTHLY_USD", "50")
+    expect(await asked()).toBe(1)
+    expect((await usage())!.stopAt).toBe(200_000)
+    vi.stubEnv("JEV_MONTHLY_USD", "seven")
+    expect(await asked()).toBe(1)
+    expect((await usage())!.stopAt).toBe(50_000)
+    await save(5)
+  })
+  it("another model by its name, and one with no price here counts at the dearest", async () => {
+    vi.stubEnv("JEV_MODEL", "claude-next")
+    play(say({ time: null, reason: "" }))
+    await callApi(ctx(), jevPickTime, repair())
+    expect(model.calls[0]).toMatchObject({ model: "claude-next" })
+    expect((await usage())!.used).toBe(200)
   })
   it("calls made at the same moment cannot pass the cap together", async () => {
     vi.stubEnv("JEV_MONTHLY_USD", "0.15")

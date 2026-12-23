@@ -170,6 +170,15 @@ describe("the story of a customer, a job and a visit", () => {
   })
 })
 
+describe("a row about a provider's monthly limit", () => {
+  it("keeps its own kind and key, never a failed task's Retry", async () => {
+    await db.insert(s.adminAlert).values({ organizationId: ORG, kind: "provider-limit", key: "jev-2027-05", message: "Jev is resting." })
+    const row = (await getLiveAdminData(ctxFor(db, owner))).attention.find((a) => a.message === "Jev is resting.")
+    expect(row).toMatchObject({ kind: "provider-limit", key: "jev-2027-05" })
+    await db.delete(s.adminAlert).where(eq(s.adminAlert.kind, "provider-limit"))
+  })
+})
+
 describe("a charge with no card to charge", () => {
   it("shows a No card row with the visit and the pass while the visit is unpaid, and drops it once the money is recorded", async () => {
     await db.insert(s.adminAlert).values({ organizationId: ORG, kind: "no-card", key: "p6-turn-on", jobId: "job_p6", message: "No card to charge for Dana's spring turn-on" })

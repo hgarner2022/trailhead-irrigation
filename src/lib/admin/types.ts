@@ -528,6 +528,11 @@ export interface BillingSettings {
   salesTaxPercent: number
 }
 
+/** Jev's own settings (docs/JEV.md): dollars a month, 0 to 100; 0 stops it. */
+export interface JevSettings {
+  monthlyUsd: number
+}
+
 /** Everything the Settings page edits; the scheduler reads it on its next run. */
 export interface OrganizationSettings {
   /** everyone who works here, owners first; the ones with a truck are the schedule's rows */
@@ -554,6 +559,8 @@ export interface OrganizationSettings {
   serviceArea?: ServiceAreaSettings
   /** how many Google reviews the business has (the review schema's `reviewCount`); absent in a row that never saved it, which reads the seed (`reviewCountOf`). On no screen yet. */
   reviewCount?: number
+  /** what Jev, the scheduling helper, may spend in a month; absent in a row that never saved it, which reads the seed (`jevSettingsOf`). On no screen yet. */
+  jev?: JevSettings
 }
 
 /** The service area: the ZIP codes Trailhead serves ("80516"), each with the town it is in. The ZIP decides whether a yard is served (Hannah, Nov 22 2026). */

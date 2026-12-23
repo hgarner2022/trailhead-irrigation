@@ -9,7 +9,11 @@ Design: `docs/plans/2026-11-25-scheduler-design.md` section 4, as corrected by t
 |---|---|
 | `APP_JEV` | `on` turns Jev on. Anything else is off: nothing asks Jev and no model is called |
 | `ANTHROPIC_API_KEY` | The key. Without it Jev is off, whatever the switch says. Server only |
-| `JEV_MONTHLY_USD` | The most a month may cost. 5 when empty, 0 stops Jev, never more than 100 |
+| `JEV_MODEL` | Another model than `claude-opus-5-6`, by its exact name. Read in one place (`jevModel`, `src/lib/jev/limits.ts`) |
+| `JEV_MONTHLY_USD` | A hard ceiling in dollars over the setting below; empty is no ceiling of its own |
+
+What a month may cost is a setting: `settings.jev.monthlyUsd` (`settings.update`, section `jev`, admin only, change-logged), 5 dollars until saved, 0 to 100, 0 stops Jev. It is read through `jevSettingsOf`
+(`src/lib/settings/jev.ts`) before every call, so a change counts at once. It is on no Settings screen yet: its label is the owner's to give.
 
 ## Where it shows
 
@@ -35,8 +39,8 @@ Never sent: a name (customer or staff), a street, a phone, an email, a card, a g
 
 ## What it may cost
 
-One run: 8 turns, 60,000 tokens read, 30 seconds, 4,000 tokens written a call, no retries (`src/lib/jev/limits.ts`). One month: `JEV_MONTHLY_USD`. Before each call its worst possible cost is set aside in
+One run: 8 turns, 60,000 tokens read, 30 seconds, 4,000 tokens written a call, no retries (`src/lib/jev/limits.ts`). One month: the setting above. Before each call its worst possible cost is set aside in
 `provider_usage` (product `jev`, hundredths of a cent) in one atomic step, and after it the row is corrected to what the call did cost; a call that failed stays counted at its worst. A refused call puts one row on Home,
-"Jev is resting.", once a month. The model is `claude-opus-5-6`; a model or price change is a change in `limits.ts`.
+"Jev is resting.", once a month, with Dismiss and nothing else. Prices live in `limits.ts`; a model with no price there is counted at the dearest listed price, so a dearer one needs its row first.
 
 Practice mode (`CONTACT_NOBODY`) does not stop Jev, as it does not stop Mapbox: it reaches no customer.

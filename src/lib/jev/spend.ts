@@ -3,12 +3,12 @@ import { and, eq, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { monthKey, raiseRow } from "@/lib/scheduling/server/provider-usage"
+import { JEV_PRODUCT } from "@/lib/admin/jev-row"
 import { monthlyCap } from "./limits"
 
 // Jev's money counter: one `provider_usage` row a month, product "jev", in hundredths of a cent. The Mapbox counter (`reserve` in provider-usage.ts) fixes its stop when the row is made; Jev's cap is
-// an env value the owner may change mid-month, so the current cap is compared on every call.
+// a setting the owner may change mid-month, so the saved cap is read and compared on every call.
 
-export const JEV_PRODUCT = "jev"
 /** The scheduler design's own words for Jev at its limit (docs/plans/2026-11-25-scheduler-design.md, 4.4). */
 export const JEV_LIMIT_ROW = "Jev is resting."
 
@@ -17,8 +17,10 @@ const thisMonth = (organizationId: string, month: string) => and(eq(s.providerUs
 /** Sets `units` aside BEFORE a call, in one atomic statement, so parallel calls cannot pass the cap together. False refuses the call, and so does a counter that cannot be read. */
 export async function reserveSpend(db: Database, organizationId: string, units: number, now: Date): Promise<boolean> {
   const month = monthKey(now)
-  const cap = monthlyCap()
   try {
+    const [org] = await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, organizationId))
+    if (!org) return false
+    const cap = monthlyCap(org.settings)
     if (units <= cap) {
       const got = await db
         .insert(s.providerUsage)

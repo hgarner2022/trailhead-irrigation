@@ -156,3 +156,27 @@ export const WithNumberNotRegistered: Story = {
     await expect(within(canvasElement).getAllByRole("listitem")).toHaveLength(2)
   },
 }
+
+/** Jev reached what it may spend this month (docs/JEV.md): the row says so and can be dismissed; there is nothing to open. */
+const JEV_RESTING: Attention = { kind: "provider-limit", key: "jev-2026-11", message: "Jev is resting.", since: "2026-11-12T18:00:00Z" }
+
+export const WithJevResting: Story = {
+  args: { items: [JEV_RESTING, ...items] },
+  render: (args) => narrow(<NeedsAttention {...args} />),
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getByText("Jev is resting.").closest("li")!
+    await expect(within(row).getAllByRole("button")).toHaveLength(1)
+    await expect(within(row).getByRole("button", { name: "Dismiss: Jev is resting." })).toBeInTheDocument()
+    await expect(within(row).queryByText(/Drive times/)).toBeNull()
+  },
+}
+
+export const WithJevRestingOnAPhone: Story = {
+  args: { items: [JEV_RESTING, ...items] },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  render: (args) => (
+    <div className="w-[360px] max-w-full">
+      <NeedsAttention {...args} />
+    </div>
+  ),
+}
