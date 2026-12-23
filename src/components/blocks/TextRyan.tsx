@@ -9,10 +9,11 @@ import { cn } from "@/lib/utils"
 
 // The way to a person when a visit is inside 24 hours, or when none of the offered days fits (docs/plans/2026-11-18-customer-portal-v2-design.md, section 4): Text Ryan
 // opens the customer's own messages with the visit named in it (no ids; the text lands in the two-way thread by phone number), Call Ryan dials, and one line says why
-// a change this close goes through him. Both are 44px targets (size="touch"). The phone and the first name are the company's (Settings, Company settings, `useCompany`).
+// a change this close goes through him. Both are 44px targets (size="touch"). Text Ryan goes to the
+// number Trailhead texts from (`Company.textPhone`), Call Ryan to the company's phone; both and the first name come from `useCompany`.
 
 export interface TextRyanProps {
-  /** the `sms:` link with the prefilled body; or give `message` and the link is built here with the company's phone */
+  /** the `sms:` link with the prefilled body; or give `message` and the link is built here with the number customers text */
   textHref?: string
   /** the words after "Hi Ryan, " in the text the button opens ("my invoice link did not open."), for a screen that has no company in hand */
   message?: string

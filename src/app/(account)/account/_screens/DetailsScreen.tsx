@@ -62,7 +62,7 @@ export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, tim
               <a href={company.phoneSms} className="-my-3 inline-block min-w-11 py-3 text-center font-semibold text-primary-deep underline underline-offset-2">
                 text us
               </a>
-              {` at ${company.phoneDisplay}.`}
+              {` at ${company.textDisplay}.`}
             </p>
           </div>
         </CardContent>

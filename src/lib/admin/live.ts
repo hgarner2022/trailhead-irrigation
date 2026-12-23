@@ -10,6 +10,7 @@ import { loadEvents } from "@/api/v1/events/queries"
 import { loadAdminPhotos } from "@/api/v1/photos/access"
 import { photosConfigured } from "@/lib/photos/store"
 import { textsPaused } from "@/lib/messaging/paused"
+import { textingPhone } from "@/lib/settings/server/texting-phone"
 import { numberBlocked } from "./undelivered"
 import { windowTold } from "@/lib/portal/window-told"
 import { messagesList } from "@/api/v1/messages/handlers"
@@ -191,7 +192,8 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
   })
   // a tech's own customers are the ones inside their scope (the visits they have had and what they made); main's rule, read from the one scope
   const own = scope ? scope.customerIds : null
-  return { ...shaped, ...(own ? { ownCustomerIds: [...own] } : {}), ...(textsPaused() ? { textsPaused: true } : {}), ...(numberBlocked(messages) ? { numberBlocked: true } : {}) }
+  const textPhone = textingPhone()
+  return { ...shaped, ...(textPhone ? { textPhone } : {}), ...(own ? { ownCustomerIds: [...own] } : {}), ...(textsPaused() ? { textsPaused: true } : {}), ...(numberBlocked(messages) ? { numberBlocked: true } : {}) }
 }
 
 /** The live branch of `getAdminData`: the signed-in person's own context. */

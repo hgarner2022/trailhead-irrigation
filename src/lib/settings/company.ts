@@ -16,7 +16,11 @@ export interface Company extends CompanySettings {
   phoneDisplay: string
   /** "tel:9706927270" */
   phoneTel: string
-  /** "sms:9706927270": opens the customer's messages to the company */
+  /** the number customers text, E.164: the one Trailhead's texts are sent from (`textingPhone`, src/lib/settings/server/texting-phone.ts), else the company's phone */
+  textPhone: string
+  /** `textPhone` as it prints */
+  textDisplay: string
+  /** "sms:9706927270": opens the customer's messages to `textPhone` */
   phoneSms: string
   /** "137 Morgan Circle North, Erie, CO 80516" */
   addressLine: string
@@ -44,15 +48,15 @@ export function cleanCompanyField(field: CompanyField, raw: string): string {
   return value
 }
 
-/** The saved details over the seed: a field missing or failing its rule reads the seed's. */
-export function companyOf(saved?: Partial<CompanySettings> | null): Company {
+/** The saved details over the seed: a field missing or failing its rule reads the seed's. `textPhone` is the number customers text, handed in by a server reader; the company's phone when there is none. */
+export function companyOf(saved?: Partial<CompanySettings> | null, textPhone?: string | null): Company {
   const pick = (field: CompanyField) => {
     const v = saved?.[field]
     return typeof v === "string" && !companyProblem(field, v) ? cleanCompanyField(field, v) : DEFAULT_COMPANY[field]
   }
   const c: CompanySettings = { name: pick("name"), phone: pick("phone"), email: pick("email"), street: pick("street"), city: pick("city"), state: pick("state"), zip: pick("zip"), contactName: pick("contactName") }
-  const digits = tenDigits(c.phone)
-  return { ...c, phoneDisplay: formatPhone(c.phone), phoneTel: `tel:${digits}`, phoneSms: `sms:${digits}`, addressLine: `${c.street}, ${c.city}, ${c.state} ${c.zip}` }
+  const texting = normalizePhone(textPhone) ?? c.phone
+  return { ...c, phoneDisplay: formatPhone(c.phone), phoneTel: `tel:${tenDigits(c.phone)}`, textPhone: texting, textDisplay: formatPhone(texting), phoneSms: `sms:${tenDigits(texting)}`, addressLine: `${c.street}, ${c.city}, ${c.state} ${c.zip}` }
 }
 
 /** The company at the seed's values: what a story, a test and a page with no database read. */
@@ -78,10 +82,10 @@ export const companyValueWords = (field: CompanyField, value: string) => (field 
 
 // ---- the sentences that carry the details, worded exactly as they were typed before ------------------------------------------------
 
-/** "Text or call Ryan at (970) 692-7270." */
+/** "Text or call Ryan at (970) 692-7270.": one number for both, so the company's phone (the sending number takes no calls). */
 export const callLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `Text or call ${c.contactName} at ${c.phoneDisplay}.`
-/** "Need to change it? Text Ryan at (970) 692-7270.": the day-before text and email, past the online cut-off. */
-export const textLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `Need to change it? Text ${c.contactName} at ${c.phoneDisplay}.`
+/** "Need to change it? Text Ryan at (970) 692-7270.": the day-before text and email, past the online cut-off, with the number customers text. */
+export const textLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `Need to change it? Text ${c.contactName} at ${c.textDisplay}.`
 /** "Call Ryan at (970) 692-7270." */
 export const callAtLine = (c: Company = DEFAULT_COMPANY_DETAILS) => `Call ${c.contactName} at ${c.phoneDisplay}.`
 /** "Text Ryan", the button that opens the customer's messages. */
