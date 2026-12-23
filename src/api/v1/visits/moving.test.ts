@@ -94,7 +94,7 @@ describe("Notify the customer", () => {
     expect(preview).toMatchObject({ channel: "sms", editable: true, reason: null })
     expect(preview.text).not.toMatch(/^Trailhead:/)
     expect(preview.text).toContain("Tue, May 18")
-    expect(preview.text).toMatch(/https:\/\/site\.test\/account\/visits\/p3-blowout\?t=/)
+    expect(preview.text).toMatch(/https:\/\/site\.test\/l\/[a-z0-9]{8}/)
     const mails = await messages()
     expect(await messages()).toBe(mails)
     // the person sends the words they saw (the dialog sends them as shown, link included)

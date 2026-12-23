@@ -21,6 +21,7 @@ describe("scrubString", () => {
   it("cuts a query string out of a url inside text", () => {
     expect(scrubString("GET /pay/inv_1?token=1700.abc failed")).toBe("GET /pay/inv_1 failed")
     expect(scrubString("https://site.test/account/visits/v1?t=abc.def")).toBe("https://site.test/account/visits/v1")
+    expect(scrubString("GET /l/k3m9xzab failed")).toBe("GET /l/[redacted] failed")
   })
   it("keeps what is needed to debug: ids, uuids, a plain error, a status", () => {
     const text = "job_abc12 not found, request 3f2b1c4e-9a7d-4e21-8b55-0c1d2e3f4a5b, status 500, at 2026-12-07T09:00:00Z"
