@@ -3,6 +3,8 @@ import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { JobActions } from "./job-actions-types"
+import type { AdminData } from "@/lib/admin/types"
+import { VisitPanel } from "./VisitPanel"
 import { JobScreen } from "./JobScreen"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 import { ANA_PROPERTY, jobPageData, withLateVisit, withReturnVisit } from "./job-page-fixture"
@@ -148,6 +150,43 @@ describe("the job page", () => {
     await userEvent.type(ask().getByLabelText(/Check number/), "1042")
     await userEvent.click(ask().getByRole("button", { name: "Record $145 paid" }))
     expect(actions.recordPayment).toHaveBeenCalledWith("job-d", { method: "check", amount: 145, reference: "1042" })
+  })
+
+  // The action's fresh data arrives after the question does: `data` never changes here, as on the live page in that moment.
+  const markComplete = async (within_ = header()) => {
+    if (within_.queryByRole("button", { name: "Mark complete" })) await userEvent.click(within_.getByRole("button", { name: "Mark complete" }))
+    else {
+      await userEvent.click(within_.getByRole("button", { name: "More" }))
+      await userEvent.click(await screen.findByRole("menuitem", { name: "Mark complete" }))
+    }
+    await userEvent.click(ask().getByRole("button", { name: /^Mark complete/ }))
+    await waitFor(() => expect(ask().getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument())
+  }
+  const marking = () => ({ ...visitActions(), markDone: vi.fn().mockResolvedValue(ok) }) as unknown as VisitActions
+
+  it("right after Mark complete the visit counts as complete: Send an invoice is offered with no reload", async () => {
+    view("job-a", { actions: jobActions(), visitActions: marking() })
+    await markComplete()
+    expect(ask().getByRole("radio", { name: /^Send an invoice/ })).toBeEnabled()
+    expect(ask().queryByText(/Other visits of this job are ahead/)).toBeNull()
+  })
+
+  it("the visit panel gives the same answer: complete at once, Send an invoice offered, and the server's own data wins when it comes", async () => {
+    const visitId = jobsData.visits.find((v) => v.jobId === "job-a")!.id
+    const panel = (data: AdminData) => <VisitPanel data={data} today={JOBS_TODAY} visitId={visitId} open onOpenChange={() => undefined} onOpenVisit={() => undefined} actions={marking()} />
+    const { rerender } = render(<UndoToastProvider>{panel(jobsData)}</UndoToastProvider>)
+    await markComplete(within(screen.getByRole("dialog")))
+    expect(ask().getByRole("radio", { name: /^Send an invoice/ })).toBeEnabled()
+    expect(ask().getByText("Complete")).toBeInTheDocument()
+    // undone before it was seen: the fresh data says scheduled, and so does the panel
+    rerender(<UndoToastProvider>{panel({ ...jobsData })}</UndoToastProvider>)
+    expect(ask().queryByText("Complete")).toBeNull()
+  })
+
+  it("right after Mark complete on a job with a return visit still ahead, the invoice waits for the last visit", async () => {
+    view("job-a", { data: withReturnVisit(jobsData, "job-a"), actions: jobActions(), visitActions: marking() })
+    await markComplete(within(document.querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')!))
+    expect(ask().getByText(/Other visits of this job are ahead/)).toBeInTheDocument()
   })
 
   it("Send an invoice sits inside How is this paid? and goes only on its own button", async () => {

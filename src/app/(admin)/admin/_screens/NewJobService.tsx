@@ -13,7 +13,7 @@ import type { AdminData, ServiceItem, Town } from "@/lib/admin/types"
 import type { BestTimes } from "@/components/blocks/best-times"
 import { routePeople } from "@/lib/admin/people"
 import { priceRuleWords, serviceCost } from "@/lib/services"
-import { FIELD, LABEL, choiceReady, newCustomerFrom, type CustomerChoice } from "./CustomerPicker"
+import { FIELD, LABEL, choiceReady, newCustomerFrom, propertyIdFor, propertyOfChoice, type CustomerChoice } from "./CustomerPicker"
 import type { NewVisitInput, VisitActions } from "./visit-actions-types"
 import { FORM_STATUS, useRunner } from "./use-runner"
 import { JobTimes, useJobTimes } from "./NewJobTimes"
@@ -81,7 +81,8 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
   // A service with bands or a per-zone rule asks for the zones: they pick the band and the prefilled price follows them; the zones go no further than this box.
   const banded = asksZones(group)
   // the phone starts the zones from the customer's property when it has a count (the office's box starts from the service's default, as it always did)
-  const propertyZones = field && !choice.isNew ? data.clients.find((c) => c.id === choice.chosen)?.properties?.[0]?.zones : undefined
+  const property = propertyOfChoice(choice, data.clients)
+  const propertyZones = field ? property?.zones : undefined
   const shownZones = zones ?? String(propertyZones ?? defaultZones(group))
   const zoneCount = zoneCountOf(shownZones, group)
   const ruled = banded ? serviceCost(service, zoneCount) : service.price
@@ -98,7 +99,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
   const [otherDays, setOtherDays] = useState(false)
   const client = choice.isNew ? undefined : data.clients.find((c) => c.id === choice.chosen)
   const t = useJobTimes({
-    actions, bestTimes, ready: ready && !quoteFirst, propertyId: client?.properties?.[0]?.id, town: choice.isNew ? choice.person.town : client?.town,
+    actions, bestTimes, ready: ready && !quoteFirst, propertyId: property?.id, town: choice.isNew ? choice.person.town : (property?.town ?? client?.town),
     serviceKey: service.key, kind: service.kind, slotMinutes: service.slotMinutes, zones: banded ? zoneCount : undefined, minutes, shownMinutes, day, time, personId, firstPersonId: people[0]?.id,
     set: (p) => (setDay(p.day), setTime(p.time), p.personId !== undefined && setPersonId(p.personId)),
   })
@@ -108,7 +109,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
     const accessLine = choice.isNew && choice.person.access.trim() ? `Access: ${choice.person.access.trim()}` : ""
     const text = [notes.trim(), accessLine].filter(Boolean).join("\n")
     const input: NewVisitInput = {
-      ...(choice.isNew ? { newCustomer: newCustomerFrom(choice.person) } : { customerId: choice.chosen }),
+      ...(choice.isNew ? { newCustomer: newCustomerFrom(choice.person) } : { customerId: choice.chosen, ...propertyIdFor(choice, data.clients) }),
       serviceKey: service.key,
       ...(day ? { scheduledOn: day } : {}),
       ...(day && time ? { startTime: time } : {}),

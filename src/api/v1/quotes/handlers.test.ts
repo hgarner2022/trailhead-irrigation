@@ -20,6 +20,9 @@ import { requestsArchive, requestsCreate, requestsCreateJob, requestsGet, reques
 import { DEFAULT_BOOKING_LIMITS } from "@/lib/settings/defaults"
 import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesUpdateLines, quotesView } from "./handlers"
 import { getLiveAdminData } from "@/lib/admin/live"
+import { propertyOfJob } from "@/app/(admin)/admin/_screens/job-page-model"
+import { jobFacts } from "@/app/(admin)/admin/_screens/job-panel-model"
+import { jobRows } from "@/app/(admin)/admin/_screens/jobs-model"
 import { QUOTE_ACTIONS, canQuote, quoteStateOf, type QuoteAction } from "@/lib/quotes/rules"
 
 const { requestsPerEmailPerHour: MAX_REQUESTS_PER_EMAIL_PER_HOUR, requestsPerAddressPerHour: MAX_REQUESTS_PER_ADDRESS_PER_HOUR } = DEFAULT_BOOKING_LIMITS
@@ -750,6 +753,30 @@ describe("a tech", () => {
     await expect(callApi(ctxFor(db, tech, NOW), eventsList, { jobId: approved.jobId! })).resolves.toBeDefined()
     // markApproved and a job made from an old waiting job are the office's
     await expect(callApi(ctxFor(db, tech, NOW), quotesMarkApproved, { id: q.id })).rejects.toMatchObject({ code: "forbidden" })
+  })
+})
+
+describe("a quote for a customer's second property", () => {
+  it("from the request to the job with no visit yet: the job is at the quote's property, on its row and on the Jobs list and page", async () => {
+    const mine = await callApi(staff(), customersCreate, { firstName: "Nora", lastName: "Pell", email: "nora.two@example.com", property: { address: "480 First Home St", town: "Erie" } })
+    const request = await newRequest({ email: "nora.two@example.com", street: "675 Second Home St", town: "Lafayette", zip: "80026" })
+    const made = await callApi(staff(), requestsSendQuote, { id: request })
+    const quote = (await db.select().from(s.quote).where(eq(s.quote.requestId, request)))[0]!
+    expect(quote.customerId).toBe(mine.id)
+    expect(made).toBeDefined()
+    await callApi(staff(), quotesUpdateLines, { id: quote.id, lines: [{ name: "Installation", quantity: 1, unitPrice: 4000, taxable: false }] })
+    await callApi(staff(), quotesSend, { id: quote.id })
+    await callApi(asLink(quote.id), quotesApprove, { id: quote.id })
+    const [job] = await db.select().from(s.job).where(eq(s.job.quoteId, quote.id))
+    expect(job!.propertyId).toBe(quote.propertyId)
+    const data = await getLiveAdminData(staff())
+    const place = () => jobRows(data, NOW).find((r) => r.id === job!.id)!.property
+    expect(data.visits.some((v) => v.jobId === job!.id)).toBe(false)
+    expect(place()).toBe("675 Second Home St, Lafayette")
+    expect(propertyOfJob(jobFacts(data, job!.id, NOW)!).id).toBe(quote.propertyId)
+    // the visit added later is there too
+    const visit = await callApi(staff(), visitsCreate, { jobId: job!.id, kind: "install" })
+    expect((await db.select().from(s.visit).where(eq(s.visit.id, visit.id)))[0]!.propertyId).toBe(quote.propertyId)
   })
 })
 

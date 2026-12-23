@@ -46,6 +46,49 @@ function openWithQuotes() {
 }
 const actionNames = () => Array.from(document.querySelectorAll("[data-slot=new-job-actions] button")).map((b) => b.textContent)
 
+describe("a customer with two properties", () => {
+  const twoHomes: AdminData = {
+    ...data,
+    clients: data.clients.map((c) => (c.id === "c100" ? { ...c, app: true, properties: [{ id: "pr-1", mustBeHome: false, address: c.address!, town: c.town, zones: 6 }, { id: "pr-2", mustBeHome: false, address: "675 Moffat St", town: "Lafayette", zones: 11 }] } : c)),
+  }
+  const find = async (query: string) => {
+    const actions = {
+      createVisit: vi.fn(async () => ({ ok: true as const, data: { id: "v1", jobId: "j1" } })),
+      sellPass: vi.fn(async () => ({ ok: true as const, data: { id: "p1", number: "TP-1", firstName: "Andrea" } })),
+    }
+    render(<NewJob data={twoHomes} today={TODAY} open onOpenChange={() => undefined} actions={actions as unknown as VisitActions} />)
+    await userEvent.type(screen.getByLabelText("Find a customer"), query)
+    return actions
+  }
+
+  it("is found by the second street, reads at it, and the job goes there", async () => {
+    const actions = await find("Moffat")
+    await userEvent.click(screen.getByRole("button", { name: /675 Moffat St · Lafayette/ }))
+    expect(document.querySelector("[data-slot=customer-picker]")).toHaveTextContent("675 Moffat St, Lafayette")
+    await choose("repair")
+    await userEvent.click(screen.getByRole("button", { name: "Add job" }))
+    await waitFor(() => expect(actions.createVisit).toHaveBeenCalledWith(expect.objectContaining({ customerId: "c100", propertyId: "pr-2" })))
+  })
+
+  it("a Season Pass takes the zones of the property the search named and is sold there", async () => {
+    const actions = await find("Moffat")
+    await userEvent.click(screen.getByRole("button", { name: /675 Moffat St/ }))
+    await choose("season-pass")
+    expect(screen.getByLabelText("Zones")).toHaveValue("11")
+    await userEvent.click(screen.getByLabelText(/Terms read and accepted/))
+    await userEvent.click(screen.getByRole("button", { name: "Sell pass" }))
+    await waitFor(() => expect(actions.sellPass).toHaveBeenCalledWith(expect.objectContaining({ customerId: "c100", propertyId: "pr-2", zones: 11 })))
+  })
+
+  it("found by name it is the first property, as the block shows", async () => {
+    const actions = await find("Andrea")
+    await userEvent.click(screen.getAllByRole("button", { name: new RegExp(data.clients.find((c) => c.id === "c100")!.address!) })[0]!)
+    await choose("repair")
+    await userEvent.click(screen.getByRole("button", { name: "Add job" }))
+    await waitFor(() => expect(actions.createVisit).toHaveBeenCalledWith(expect.objectContaining({ propertyId: "pr-1" })))
+  })
+})
+
 describe("New job and quotes", () => {
   it("leads with Add job for a priced service and offers New quote beside it, which hands the customer and the service to the New quote sheet and makes no job", async () => {
     const { actions, onCreated, onNewQuote } = openWithQuotes()

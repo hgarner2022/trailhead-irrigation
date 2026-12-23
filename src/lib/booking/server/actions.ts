@@ -15,7 +15,7 @@ import { photosConfigured } from "@/lib/photos/store"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { callAtLine, type Company } from "@/lib/settings/company"
 import { loadCompany } from "@/lib/settings/server/company"
-import { googleCalendarUrl } from "@/emails/calendar"
+import { calendarLinks } from "@/emails/calendar"
 import { readAppUrl } from "@/lib/env"
 import { brandWords, loadVisitFacts } from "@/lib/messaging/data"
 import { SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
@@ -51,7 +51,7 @@ async function bookedVisit(ctx: Ctx, visitId: string, kind: string): Promise<Boo
   try {
     const facts = await loadVisitFacts(ctx.db, visitId, readAppUrl())
     if (!facts) return null
-    return { kind, who: facts.who ?? null, calendar: { googleHref: googleCalendarUrl(facts, await loadCompany(ctx.db, ctx.organizationId)), icsHref: facts.icsUrl } }
+    return { kind, who: facts.who ?? null, calendar: calendarLinks(facts, await loadCompany(ctx.db, ctx.organizationId)) }
   } catch {
     return null
   }

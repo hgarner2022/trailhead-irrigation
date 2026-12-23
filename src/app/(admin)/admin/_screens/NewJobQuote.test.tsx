@@ -95,8 +95,8 @@ describe("New job's New quote in the live admin", () => {
 describe("quoteInputOf and quoteFor", () => {
   it("a customer on file is sent by id, one typed in as a new customer; the toast names them", () => {
     const pick = { key: "lights", other: "" }
-    expect(quoteInputOf({ chosen: "c100", isNew: false, person: EMPTY_PERSON, query: "", email: "" }, { name: "Christmas lights" }, pick)).toMatchObject({ customerId: "c100", serviceName: "Christmas lights" })
-    expect(quoteInputOf(typed, { name: "Christmas lights" }, pick)).toMatchObject({ newCustomer: { firstName: "Rosa", lastName: "Delgado" }, serviceName: "Christmas lights" })
+    expect(quoteInputOf({ chosen: "c100", isNew: false, person: EMPTY_PERSON, query: "", email: "" }, { name: "Christmas lights" }, pick, data.clients)).toMatchObject({ customerId: "c100", serviceName: "Christmas lights" })
+    expect(quoteInputOf(typed, { name: "Christmas lights" }, pick, data.clients)).toMatchObject({ newCustomer: { firstName: "Rosa", lastName: "Delgado" }, serviceName: "Christmas lights" })
     expect(quoteFor(typed, data)).toBe("Rosa Delgado")
   })
 })

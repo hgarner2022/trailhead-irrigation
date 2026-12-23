@@ -9,7 +9,7 @@ import { DayField } from "@/components/blocks/DayField"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { MAX_ZONES, MIN_ZONES, SEASON_PASS_VISITS, passVisitsFrom, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 import type { AdminData } from "@/lib/admin/types"
-import { FIELD, LABEL, choiceReady, newCustomerFrom, type CustomerChoice } from "./CustomerPicker"
+import { FIELD, LABEL, choiceReady, newCustomerFrom, propertyIdFor, propertyOfChoice, type CustomerChoice } from "./CustomerPicker"
 import type { NewPassInput, VisitActions } from "./visit-actions-types"
 import { FORM_STATUS, useRunner } from "./use-runner"
 
@@ -59,7 +59,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
   const todayDay = dayOf(today, TIME_ZONE)
   // The zones start at what the chosen customer's property says it has; whatever the office picks wins over that.
   const [picked, setZones] = useState<number | undefined>(initial.zones)
-  const propertyZones = choice.isNew ? undefined : data.clients.find((c) => c.id === choice.chosen)?.properties?.find((p) => p.zones)?.zones
+  const propertyZones = propertyOfChoice(choice, data.clients)?.zones
   const zones = picked ?? (propertyZones ? Math.min(MAX_ZONES, Math.max(MIN_ZONES, propertyZones)) : 8)
   const [inspection, setInspection] = useState(initial.inspection ?? false)
   const [days, setDays] = useState<NewPassInput["days"]>(initial.days ?? {})
@@ -80,7 +80,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
     const accessNote = choice.isNew && choice.person.access.trim() ? choice.person.access.trim() : ""
     const chosen = data.clients.find((c) => c.id === choice.chosen)
     const input: NewPassInput = {
-      ...(choice.isNew ? { newCustomer: { ...newCustomerFrom(choice.person), ...(accessNote ? { accessNote } : {}) } } : { customerId: choice.chosen, ...(chosen?.email ? {} : { email: choice.email.trim() }) }),
+      ...(choice.isNew ? { newCustomer: { ...newCustomerFrom(choice.person), ...(accessNote ? { accessNote } : {}) } } : { customerId: choice.chosen, ...propertyIdFor(choice, data.clients), ...(chosen?.email ? {} : { email: choice.email.trim() }) }),
       zones,
       inspection,
       days: Object.fromEntries(Object.entries(days).filter(([, day]) => day)),

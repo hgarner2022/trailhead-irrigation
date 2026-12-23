@@ -8,8 +8,9 @@ import { SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/seas
 import type { JobPreference } from "@/components/blocks/scheduler-panels-types"
 import { KIND_LABEL } from "@/lib/admin/visit-defaults"
 import { routePeople } from "@/lib/admin/people"
+import { placeOf } from "@/lib/admin/properties"
 import { cutoffDaysOf } from "@/lib/portal/change-day"
-import type { AdminData, BusyBlock, TimeOffItem, Visit } from "@/lib/admin/types"
+import type { AdminData, BusyBlock, Client, TimeOffItem, Visit } from "@/lib/admin/types"
 import { defaultMinutes } from "@/lib/scheduling/types"
 import { trayItems } from "@/app/(admin)/admin/_screens/schedule-model"
 import type { Meta, ProtoJob, ProtoWorld } from "@/app/(admin)/admin/_screens/design/schedule-prototype-model"
@@ -58,6 +59,10 @@ export function timeOffRowsOf(items: readonly TimeOffItem[]): TimeOff[] {
   })
 }
 
+/** The street of the property the visit is at; a visit that names none reads the customer's first known one. */
+const streetAt = (c: Client | undefined, propertyId: string | undefined): string | undefined =>
+  propertyId ? placeOf(c, propertyId).address : (c?.properties?.find((p) => p.address)?.address ?? c?.address)
+
 /** The calendar the live Schedule opens over. `today` is an ISO instant. */
 export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "passes" | "blocks" | "settings" | "timeOff" | "services">, today: string): ProtoWorld {
   const people = routePeople(data.settings.people)
@@ -65,14 +70,13 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
   const clientOf = (id: string) => data.clients.find((c) => c.id === id)
   const meta: Record<string, Meta> = {}
   /** The street of the visit's customer: from their property (a tech has it for their own visits) or their address; else the customer's name, never the town twice */
-  const titleOf = (v: Pick<Visit, "clientId" | "clientName">): string => {
-    const c = clientOf(v.clientId)
-    return streetOf(c?.properties?.find((p) => p.address)?.address ?? c?.address) || v.clientName
+  const titleOf = (v: Pick<Visit, "clientId" | "clientName" | "propertyId">): string => {
+    return streetOf(streetAt(clientOf(v.clientId), v.propertyId)) || v.clientName
   }
-  const metaOf = (v: Pick<Visit, "clientId" | "clientName" | "town" | "lat" | "lng">): Meta => {
+  const metaOf = (v: Pick<Visit, "clientId" | "clientName" | "town" | "lat" | "lng" | "propertyId">): Meta => {
     const c = clientOf(v.clientId)
     const [lng, lat] = TOWN_CENTRES[v.town]
-    const address = (c?.properties?.find((p) => p.address)?.address ?? c?.address)?.split(",")[0]?.trim()
+    const address = streetAt(c, v.propertyId)?.split(",")[0]?.trim()
     return { customer: v.clientName, phone: c?.phone, email: c?.email, ...(address ? { address } : {}), lat: v.lat ?? lat, lng: v.lng ?? lng }
   }
   const visits: GridBlock[] = []

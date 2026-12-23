@@ -35,6 +35,9 @@ export function googleCalendarUrl(v: CalendarVisit, company?: Company): string {
   return `https://calendar.google.com/calendar/render?${q.toString()}`
 }
 
+/** The two "Add to calendar" links of a visit read by `loadVisitFacts`, one rule for every screen: an exact time once it was chosen or told, the whole day until then. The .ics route reads the same facts. */
+export const calendarLinks = (v: CalendarVisit, company?: Company) => ({ googleHref: googleCalendarUrl(v, company), icsHref: v.icsUrl })
+
 const escapeIcs = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n")
 
 /** The UTC instant of a Mountain wall-clock time, so the file needs no VTIMEZONE block. */
