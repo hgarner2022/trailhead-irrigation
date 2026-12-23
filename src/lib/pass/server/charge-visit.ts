@@ -8,7 +8,7 @@ import { visitName } from "@/lib/events/names"
 import { recordEventSafe } from "@/lib/events/record"
 import type { Database } from "@/db/types"
 import { stripeMoneyBlockedNow } from "@/lib/stripe/client"
-import { chargeOffSession } from "@/lib/stripe/charge"
+import { chargeOffSession, readCharge } from "@/lib/stripe/charge"
 import { createCardUpdateSession } from "@/lib/stripe/card-update"
 import { baseData, cardWords, jobAddress, receiptLines, receiptNumber, visitWhoDay } from "@/lib/messaging/data"
 import { openInvoiceOf } from "@/api/v1/invoices/queries"
@@ -18,7 +18,7 @@ import { enqueue } from "@/lib/queue"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
 import { dollars, kindName, nextVisitLine } from "./messages"
 
-export type ChargeVisitOutcome = "charged" | "already-charged" | "failed" | "waiting-for-card" | "cancelled-pass" | "no-card" | "nothing-owed" | "invoice-open" | "blocked"
+export type ChargeVisitOutcome = "charged" | "already-charged" | "failed" | "waiting-for-card" | "cancelled-pass" | "no-card" | "nothing-owed" | "invoice-open" | "part-paid" | "blocked"
 
 /** A failed first attempt is tried once more this many days later, then it stops (a new card retries again on its own). */
 export const RETRY_AFTER_DAYS = 3
@@ -32,8 +32,13 @@ export interface ChargeVisitOptions {
   afterCardUpdate?: boolean
   /** true for the day-3 retry a failed first attempt queued: it may charge a visit whose last attempt failed, up to `MAX_CHARGE_ATTEMPTS` */
   retry?: boolean
+  /** true for the resume every charge queues before it calls Stripe: it finishes an attempt left pending and does nothing else, so a declined or finished attempt is never charged by it */
+  resume?: boolean
   now?: Date
 }
+
+/** Stripe keeps an idempotency key for at least a day; past this age an attempt with no payment intent on it is never sent again on its own, since the same key could charge a second time. */
+const RESEND_WITHIN_MS = 23 * 3_600_000
 
 /**
  * Charges the customer's saved card for one completed visit of any job (a Season Pass or a one-off). Only ever called by a press:
@@ -54,6 +59,9 @@ export async function chargeVisit(db: Database, stripe: Stripe, visitId: string,
   if (isPaid(own, price)) return "already-charged"
   const balance = await visitBalance(db, visit.organizationId, visit)
   if (balance.price > 0 && balance.owed === 0) return "already-charged"
+  const [last] = await db.select().from(s.charge).where(eq(s.charge.visitId, visit.id)).orderBy(desc(s.charge.attempt)).limit(1)
+  // Part of it was paid another way since the card was declined (only a retry gets here; the button refuses it): the card is never charged the whole price on top of that. A charge Stripe already made is still finished.
+  if (balance.paid > 0 && !(last?.status === "pending" && last.stripePaymentIntentId)) return "part-paid"
   // An invoice is out for the job: the customer pays it there, so the card is not also charged (cancel the invoice first).
   if (await openInvoiceOf(db, visit.organizationId, visit.jobId)) return "invoice-open"
   // A visit whose lines are all canceled (or priced at nothing) owes nothing: no Stripe call, no payment row, no email.
@@ -81,20 +89,24 @@ export async function chargeVisit(db: Database, stripe: Stripe, visitId: string,
   // Practice mode with a live Stripe key: nothing is charged and no payment row is written (docs/PRACTICE_MODE.md).
   if (stripeMoneyBlockedNow()) return "blocked"
 
-  const [last] = await db.select().from(s.charge).where(eq(s.charge.visitId, visit.id)).orderBy(desc(s.charge.attempt)).limit(1)
   if (last?.status === "succeeded") return "already-charged"
+  if (opts.resume && last?.status !== "pending") return "waiting-for-card"
   if (last?.status === "failed" && !opts.afterCardUpdate && !opts.retry) return "waiting-for-card"
   if (opts.retry && !opts.afterCardUpdate && last && last.attempt >= MAX_CHARGE_ATTEMPTS) return "waiting-for-card"
+  if (last?.status === "pending" && !last.stripePaymentIntentId && now.getTime() - last.createdAt.getTime() > RESEND_WITHIN_MS) throw new Error(`The charge of visit ${visit.id} has been pending for a day; look it up in Stripe`)
   const attempt = !last ? 1 : last.status === "pending" ? last.attempt : last.attempt + 1
   if (!last || last.status !== "pending") {
     await recordPaymentRow(db, { organizationId: visit.organizationId, jobId: visit.jobId, customerId: customer.id, visitId: visit.id, attempt, amount: price, method: "card_on_file", status: "pending", now })
   }
 
-  // A charge that throws (Stripe down, a timeout) leaves its pending row; the queue resumes it with the same idempotency key in five minutes, so the visit is never stuck "charging".
-  const resume = () => enqueue(db, visit.organizationId, "pass-charge", `${visit.id}:resume-${attempt}`, { visitId: visit.id, retry: true }, new Date(now.getTime() + 5 * 60_000))
+  // A charge that throws (Stripe down, a timeout), or whose function dies before the answer is written, leaves its pending row; the queue resumes it with the same idempotency key five minutes on, so the
+  // visit is never stuck "charging". Queued before Stripe is called, because a function that dies queues nothing; the resume finds a finished attempt and does nothing.
+  await enqueue(db, visit.organizationId, "pass-charge", `${visit.id}:resume-${attempt}`, { visitId: visit.id, retry: true, resume: true }, new Date(now.getTime() + 5 * 60_000))
   const result =
     customer.stripePaymentMethodId && customer.stripeCustomerId
-      ? await chargeOffSession(stripe, {
+      ? last?.status === "pending" && last.stripePaymentIntentId
+        ? await readCharge(stripe, last.stripePaymentIntentId)
+        : await chargeOffSession(stripe, {
           customerId: customer.stripeCustomerId,
           paymentMethodId: customer.stripePaymentMethodId,
           amount: price,
@@ -102,9 +114,6 @@ export async function chargeVisit(db: Database, stripe: Stripe, visitId: string,
           passId: pass.id,
           attempt,
           description: isPass ? `Season Pass ${passNumber}: ${kindName(visit.kind)}` : visitName(visit.kind),
-        }).catch(async (error: unknown) => {
-          await resume()
-          throw error
         })
       : ({ ok: false, paymentIntentId: null, message: "No card is saved for this customer" } as const)
 

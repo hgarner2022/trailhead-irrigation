@@ -4,7 +4,7 @@
 // src/app/pricing.md/route.ts and src/app/llms.txt/route.ts serve the result (`pricingMdText`, `llmsText`). Pure.
 import { seasonPassTable } from "@/lib/season-pass"
 import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
-import { aboutLength, dollars, type Prices } from "./prices"
+import { aboutLength, dollars, zoneRuleWords, type Prices } from "./prices"
 import { LLMS_TEMPLATE, PRICING_MD_TEMPLATE } from "@/lib/site/published-text"
 
 /** One line a file must hold, found by its opening text. */
@@ -17,8 +17,7 @@ const SITE = "https://www.trailheadirrigation.com"
 
 /** The price and contact lines of /pricing.md. */
 export function pricingMdLines(p: Prices, c: Company = DEFAULT_COMPANY_DETAILS): ManagedLine[] {
-  const table = seasonPassTable(p.passVisits)
-  const row = (zones: number) => table.find((r) => r.zones === zones)!
+  const row = (zones: number) => seasonPassTable(p.passVisits, [zones])[0]!
   const tableLine = (label: string, zones: number) => {
     const r = row(zones)
     return { prefix: `| ${label} |`, line: `| ${label} | ${dollars(r.turnOn)} | ${dollars(r.blowout)} | **${dollars(r.total)}** | ${dollars(r.totalWithInspection)} |` }
@@ -45,7 +44,10 @@ export function pricingMdLines(p: Prices, c: Company = DEFAULT_COMPANY_DETAILS):
       line: `| Winterization (Sprinkler Blowout) | **${dollars(b.price)}** (up to ${b.includedZones} zones) | ${extra(b.extraZonePrice)} per additional zone | Compressed-air blowout of all zones |`,
     },
     tableLine("Up to 6", 6),
+    // 7 and 9 too: the two visits include different zone counts, so the steps between are not one figure
+    tableLine("7", 7),
     tableLine("8", 8),
+    tableLine("9", 9),
     tableLine("10", 10),
     tableLine("12", 12),
     {
@@ -96,7 +98,7 @@ export function llmsLines(p: Prices, c: Company = DEFAULT_COMPANY_DETAILS): Mana
     },
     {
       prefix: "- Season Pass: Two seasonal",
-      line: `- Season Pass: Two seasonal sprinkler visits on one schedule: spring turn-on and system check (April-May, ${dollars(t.price)} up to ${t.includedZones} zones) and fall blowout (October, ${dollars(b.price)} up to ${b.includedZones} zones). Total from ${dollars(p.seasonPassFrom)} for up to 6 zones; each additional zone is +${dollars(t.extraZonePrice)} per visit (+${dollars(t.extraZonePrice + b.extraZonePrice)} on the pass). A mid-season inspection and tune-up (July, ${dollars(i.price)} up to ${i.includedZones} zones) is an optional add-on, which makes it ${dollars(withInspection)} for up to 6 zones. Visits are billed at standard per-zone rates after each visit, nothing up front; pass customers pick their spring and fall days when they reserve. Details: ${SITE}/season-pass`,
+      line: `- Season Pass: Two seasonal sprinkler visits on one schedule: spring turn-on and system check (April-May, ${zoneRuleWords(t)}) and fall blowout (October, ${zoneRuleWords(b)}). Total from ${dollars(p.seasonPassFrom)} for up to 6 zones. A mid-season inspection and tune-up (July, ${zoneRuleWords(i)}) is an optional add-on, which makes it ${dollars(withInspection)} for up to 6 zones. Visits are billed at standard per-zone rates after each visit, nothing up front; pass customers pick their spring and fall days when they reserve. Details: ${SITE}/season-pass`,
     },
     {
       prefix: "- Sprinkler Repair:",

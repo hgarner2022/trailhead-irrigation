@@ -12,6 +12,7 @@ import { loadTaxRule } from "@/lib/money/tax-rule"
 import { jobOwed, paidTotal } from "@/lib/money/words"
 import { toCents } from "./client"
 import { ensureStripeCustomer } from "./customer"
+import { applyInvoicePayment } from "./invoice-payment"
 
 export type StartBillPayment = { ok: true; url: string } | { ok: false; message: string }
 
@@ -56,6 +57,16 @@ export async function startBillPayment(db: Database, stripe: Stripe, input: { in
   if (!payable.ok) return payable
   const org = invoice.organizationId
   try {
+    // One card form per invoice, as a quote's deposit has: the form it already opened is read first, so a second tab or a press after coming back never opens a second form to pay on.
+    if (invoice.stripeCheckoutSessionId) {
+      const prior = await stripe.checkout.sessions.retrieve(invoice.stripeCheckoutSessionId)
+      // Paid a moment ago and the webhook has not landed: written now, the one way the webhook writes it, and said.
+      if (prior.payment_status === "paid") {
+        await applyInvoicePayment(db, stripe, org, prior, input.origin, now)
+        return { ok: false, message: "This invoice is already paid." }
+      }
+      if (prior.status === "open" && prior.url) return { ok: true, url: prior.url }
+    }
     const customer = await ensureStripeCustomer(db, stripe, invoice.customerId, now, org)
     const metadata = { purpose: "invoice", invoiceId: invoice.id }
     const session = await stripe.checkout.sessions.create(
