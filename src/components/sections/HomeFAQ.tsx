@@ -38,7 +38,7 @@ export const homeFaqs = (p: Prices = DEFAULT_PRICES, company: Company = DEFAULT_
   },
   {
     question: "What does the Season Pass include?",
-    answer: `Your spring turn-on and fall blowout on a schedule we keep for you, from ${dollars(p.seasonPassFrom)} for up to 6 zones, with a July inspection as an add-on if you want it. You pick your days when you reserve, and a card on file is charged after each visit.`,
+    answer: `Your spring turn-on and fall blowout on a schedule we keep for you, from ${dollars(p.seasonPassFrom)} for up to 6 zones, with ${p.season.anInspection} inspection as an add-on if you want it. You pick your days when you reserve, and a card on file is charged after each visit.`,
     relatedLink: { href: "/season-pass", label: "Season Pass prices by zone count" },
   },
   {

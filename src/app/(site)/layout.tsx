@@ -9,6 +9,7 @@ import { ConversionTracking } from "@/components/ConversionTracking"
 import { GoogleAnalytics } from "@/components/GoogleAnalytics"
 import { localBusinessJsonLd, organizationJsonLd, siteConfig } from "@/lib/seo"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { seasonProp } from "@/lib/site/season-phase"
 import { Analytics } from "@vercel/analytics/react"
 import { fontClassName } from "@/lib/fonts"
 
@@ -69,7 +70,7 @@ export default async function RootLayout({
   children: React.ReactNode
 }>) {
   // The company's details and the prices (Settings), read once when the page is built or revalidated; see src/lib/site/facts.ts.
-  const { company, prices, reviewCount } = await loadSiteFacts()
+  const { company, prices, reviewCount, season } = await loadSiteFacts()
   // Book Online in the header, the phone bar and the footer, through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
   const book = await loadBookLinks()
   // On a service page the phone bar goes where that page's own button goes; nothing is handed down while the switch is off.
@@ -87,7 +88,7 @@ export default async function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
-        <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} book={{ online: bookLink(book), turnOn: bookLink(book, "spring-turn-on") }} />
+        <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} book={{ online: bookLink(book), turnOn: bookLink(book, "spring-turn-on") }} {...seasonProp(season)} />
         {children}
         <StickyBar company={{ phoneTel: company.phoneTel }} bookHref={bookLink(book)} {...(pageHrefs ? { pageHrefs } : {})} />
         <Footer company={company} bookHref={bookLink(book)} />

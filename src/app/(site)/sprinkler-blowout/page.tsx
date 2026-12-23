@@ -14,6 +14,8 @@ import { pickReviews } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { blowoutPhase } from "@/lib/site/season-phase"
+import { sentenceStart, type SeasonWords } from "@/lib/site/season-words"
 import { bookLink } from "@/lib/booking-links"
 import { loadBookLinks } from "@/lib/site/book-links"
 
@@ -21,41 +23,31 @@ import { loadBookLinks } from "@/lib/site/book-links"
 export const revalidate = 86400
 
 /**
- * Which part of the blowout season it is. The page used to say "Book your
- * blowout for October" and "booked solid by mid-October" all year, which told
- * a November visitor they had missed it while Search Console showed them still
- * searching. Copy now follows the month.
+ * The copy follows the part of the blowout season it is (`blowoutPhase`, src/lib/site/season-phase.ts, by the dates Settings holds). The page used to say "Book your
+ * blowout for October" and "booked solid by mid-October" all year, which told a November visitor they had missed it while Search Console showed them still searching.
  */
-function blowoutPhase(date: Date): "early" | "peak" | "late" | "off" {
-  const m = date.getMonth() // 0 = January
-  if (m === 7 || m === 8) return "early" // Aug, Sep
-  if (m === 9) return "peak" // Oct
-  if (m === 10) return "late" // Nov; December is off season, nothing is booked
-  return "off"
-}
-
-const SEASON_COPY = {
+const seasonCopy = (w: SeasonWords) => ({
   early: {
-    title: "Book your blowout for October",
-    now: "Blowouts start in late September and we are usually booked solid by mid-October, so booking now gives you the widest choice of days.",
+    title: `Book your blowout for ${w.blowout}`,
+    now: `Blowouts start in ${w.blowoutFrom} and we are usually booked solid by ${w.blowoutBest}, so booking now gives you the widest choice of days.`,
     banner: "Every zone blown clear with compressed air before the first hard freeze.",
   },
   peak: {
-    title: "October is blowout season. Book your day online.",
+    title: `${w.blowout} is blowout season. Book your day online.`,
     now: "The first hard freeze near Erie usually lands in the second half of October, so this is the month to get your system cleared.",
     banner: "Every zone blown clear with compressed air before the first hard freeze.",
   },
   late: {
     title: "There's still time for your fall blowout",
-    now: "We keep doing blowouts all through November. Book the next open day and we will take care of it.",
-    banner: "There's still time for a blowout. We keep going through November.",
+    now: `We keep doing blowouts all through ${w.blowoutLast}. Book the next open day and we will take care of it.`,
+    banner: `There's still time for a blowout. We keep going through ${w.blowoutLast}.`,
   },
   off: {
-    title: "Blowouts start in late September",
-    now: "Book ahead and we put you on the calendar before the October rush. You're charged after the visit is done.",
-    banner: "Compressed-air winterization every fall, late September through October.",
+    title: `Blowouts start in ${w.blowoutFrom}`,
+    now: `Book ahead and we put you on the calendar before the ${w.blowout} rush. You're charged after the visit is done.`,
+    banner: `Compressed-air winterization every fall, ${w.blowoutFrom} through ${w.blowoutTo}.`,
   },
-} as const
+})
 
 export const metadata: Metadata = {
   title: "Sprinkler Blowout & Winterization in Erie, CO",
@@ -102,7 +94,7 @@ const blowoutFaqs = (p: Prices) => [
   {
     question: "When should I winterize my sprinklers in Northern Colorado?",
     answer:
-      "Late September through October. The first hard freeze, meaning below 28 degrees for several hours, can arrive any time from mid-October on. At the NOAA stations nearest Erie, the first hard freeze has come as early as October 10 and as late as mid-November, and it usually lands in the second half of October. Some years it holds off until November, so booking early is the easy choice. See our first freeze dates by year.",
+      `${sentenceStart(p.season.blowoutFrom)} through ${p.season.blowoutTo}. The first hard freeze, meaning below 28 degrees for several hours, can arrive any time from mid-October on. At the NOAA stations nearest Erie, the first hard freeze has come as early as October 10 and as late as mid-November, and it usually lands in the second half of October. Some years it holds off until November, so booking early is the easy choice. See our first freeze dates by year.`,
   },
   {
     question: "What happens if I skip winterization?",
@@ -117,12 +109,12 @@ const blowoutFaqs = (p: Prices) => [
   {
     question: "It already froze and I haven't had my blowout. Can you still come?",
     answer:
-      "Yes. Most systems come through the first freeze fine, and clearing it now protects it for the rest of the winter. We keep doing blowouts through November.",
+      `Yes. Most systems come through the first freeze fine, and clearing it now protects it for the rest of the winter. We keep doing blowouts through ${p.season.blowoutLast}.`,
   },
   {
     question: "How late can I book?",
     answer:
-      "Through the end of November. September and October are the busy months, so book early then. After that, take the next open day and we will come out.",
+      `Through the end of ${p.season.blowoutLast}. ${p.season.blowoutMonths.join(" and ")} ${p.season.blowoutMonths.length > 1 ? "are the busy months" : "is the busy month"}, so book early then. After that, take the next open day and we will come out.`,
   },
   {
     question: "Which cities do you serve for winterization?",
@@ -131,11 +123,11 @@ const blowoutFaqs = (p: Prices) => [
   },
 ]
 
-const DEFINITIONS = [
+const definitions = (p: Prices) => [
   {
     term: "What is a sprinkler blowout?",
     definition:
-      "A sprinkler blowout is a winterization service that uses a high-volume air compressor to push water out of an irrigation system before winter. In Northern Colorado, blowouts run from late September through October and protect pipes, valves, and backflow assemblies from freeze-thaw damage.",
+      `A sprinkler blowout is a winterization service that uses a high-volume air compressor to push water out of an irrigation system before winter. In Northern Colorado, blowouts run from ${p.season.blowoutFrom} through ${p.season.blowoutTo} and protect pipes, valves, and backflow assemblies from freeze-thaw damage.`,
   },
   {
     term: "What is a hard freeze?",
@@ -161,9 +153,9 @@ const BLOWOUT_REVIEWS = pickReviews("Daniel Cooperider", "Jen Wilbers", "Paul Gr
 export default async function SprinklerBlowoutPage() {
   // The card's Book Online opens the blowout through the one booking helper (src/lib/booking-links.ts): /book?service=winterization while APP_BOOKING_LINKS is off.
   const book = await loadBookLinks()
-  const p = (await loadSiteFacts()).prices
+  const { prices: p, season: timing } = await loadSiteFacts()
   const BLOWOUT_FAQS = blowoutFaqs(p)
-  const season = SEASON_COPY[blowoutPhase(new Date())]
+  const season = seasonCopy(p.season)[blowoutPhase(new Date(), timing)]
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(BLOWOUT_FAQS)) }} />
@@ -196,8 +188,7 @@ export default async function SprinklerBlowoutPage() {
                 all winter and comes up clean in spring.
               </p>
               <p className="text-muted-foreground">
-                The best time in Northern Colorado is late September through October, and we keep going through
-                November.
+                {`The best time in Northern Colorado is ${p.season.blowoutFrom} through ${p.season.blowoutTo}, and we keep going through ${p.season.blowoutLast}.`}
               </p>
             </div>
 
@@ -231,7 +222,7 @@ export default async function SprinklerBlowoutPage() {
       <section aria-labelledby="blowout-terms" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="Winterization terms, explained" titleId="blowout-terms" align="left" />
-          <DefinitionList items={DEFINITIONS} variant="card" itemBg="cream" columns={2} />
+          <DefinitionList items={definitions(p)} variant="card" itemBg="cream" columns={2} />
         </div>
       </section>
 

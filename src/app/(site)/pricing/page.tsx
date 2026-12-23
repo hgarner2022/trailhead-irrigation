@@ -36,7 +36,7 @@ const pricingFaqs = (p: Prices) => [
   {
     question: "How much does sprinkler winterization cost in Northern Colorado?",
     answer:
-      `Winterization (sprinkler blowout) costs ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone. We recommend scheduling between late September and October, before the first hard freeze.`,
+      `Winterization (sprinkler blowout) costs ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone. We recommend scheduling between ${p.season.blowoutFrom} and ${p.season.blowoutTo}, before the first hard freeze.`,
     relatedLink: {
       href: "/blog/when-to-winterize-sprinklers-colorado",
       label: "Read the full winterization timing guide",

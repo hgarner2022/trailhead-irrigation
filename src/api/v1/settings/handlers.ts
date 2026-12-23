@@ -344,7 +344,7 @@ export const settingsUpdate = defineHandler({
     await ctx.db.update(s.organization).set({ settings }).where(eq(s.organization.id, org.id))
     await logSettingsChanges(ctx, leaves)
     if (input.section === "bookingLimits") forgetBrakeLimits() // the in-memory brakes keep them for a minute
-    if (input.section === "company" || input.section === "reviewCount") revalidateSiteFacts() // the website shows the company's details (src/lib/site/facts.ts)
+    if (["company", "reviewCount", "seasonPass", "windows"].includes(input.section)) revalidateSiteFacts() // the website shows the company's details (src/lib/site/facts.ts)
     return settingsOut({ ...org, settings }, true)
   },
 })
