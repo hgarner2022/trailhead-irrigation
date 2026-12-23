@@ -394,7 +394,7 @@ describe("quotes.send", () => {
       const q = await sent(900)
       const msg = (await messagesOf("quote")).find((m) => m.key === `quote-${q.id}`)!
       expect(msg).toMatchObject({ channel: "sms", to: "+17205550177" })
-      expect(msg.body).toMatch(/^Trailhead: your quote for Christmas lights at .+ is \$900\. Approve or decline here: https:\/\/site\.test\/quote\//)
+      expect(msg.body).toMatch(/^Trailhead: your quote for Christmas lights at .+ is \$900\. Approve or decline here: https:\/\/site\.test\/l\/[a-z0-9]{8}/)
       expect(q.sentVia).toBe("text")
     } finally {
       await db.update(s.customer).set({ phone: null }).where(eq(s.customer.id, "c100"))

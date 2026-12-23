@@ -371,7 +371,7 @@ test("the Schedule opens its views, moves on a drag without texting, notifies fr
   await page.getByRole("button", { name: "Notify the customer" }).click()
   const notify = page.getByRole("dialog", { name: /^Notify / })
   await expect(notify).toBeVisible()
-  await expect(notify.getByRole("textbox")).toHaveValue(/\/account\/visits\//)
+  await expect(notify.getByRole("textbox")).toHaveValue(/\/l\/[a-z0-9]{8}$/)
   await notify.getByRole("button", { name: "Send" }).click()
   await expect.poll(async () => (await state()).messages).toBe(1)
 
@@ -508,7 +508,8 @@ test("New job books a job from a Find a time row", async ({ page }) => {
 })
 
 // 14. The office cancels a visit with "Cancel and text the customer": one "visit canceled by us" text is queued and, in practice mode, kept as not sent.
-test("Cancel and text the customer queues one canceled-by-us text and cancels the visit", async ({ page }) => {
+test("Cancel and text the customer queues one canceled-by-us text, cancels the visit, and the text's short link opens it whoever is signed in", async ({ page, browser }) => {
+  test.setTimeout(120_000)
   await page.goto(`/admin?visit=${VISIT_IDS.nedComing}`)
   await settled(page)
   const panel = page.getByRole("dialog", { name: "Ned Quill" })
@@ -533,6 +534,37 @@ test("Cancel and text the customer queues one canceled-by-us text and cancels th
   await page.reload()
   await settled(page)
   await expect(page.getByRole("dialog", { name: "Ned Quill" })).toContainText("customer told by text")
+
+  // the text's link is a short one and opens that visit, canceled as it is: with no session, on a phone signed in as somebody else, and in the visit's own account
+  expect(rows[0]!.body).not.toContain("?t=")
+  const short = rows[0]!.body.match(/https?:\/\/\S+\/l\/[a-z0-9]{8}/)?.[0]
+  expect(short).toBeTruthy()
+  const phone = await (await browser.newContext()).newPage()
+  const hop = await phone.request.get(short!, { maxRedirects: 0 })
+  expect(hop.status()).toBe(307)
+  expect(hop.headers()["location"]).toContain(`/account/visits/${VISIT_IDS.nedComing}?t=`)
+  expect(hop.headers()["cache-control"]).toContain("no-store")
+  expect(hop.headers()["x-robots-tag"]).toContain("noindex")
+  expect(hop.headers()["referrer-policy"]).toBe("no-referrer")
+  const opened = async () => {
+    await phone.goto(short!)
+    await expect(phone).toHaveURL(new RegExp(`/account/visits/${VISIT_IDS.nedComing}\\?t=`))
+    await expect(phone.getByRole("main")).toContainText("61 Larkspur Way")
+    await expect(phone.getByRole("main")).toContainText("Canceled")
+  }
+  await opened()
+  await signIn(phone, CUSTOMERS.maya.email)
+  await opened()
+  await expect(phone.getByRole("link", { name: "See your Trailhead account" })).toBeVisible()
+  await phone.context().clearCookies()
+  await signIn(phone, CUSTOMERS.ned.email)
+  await opened()
+  await expect(phone.getByRole("link", { name: "See your Trailhead account" })).toHaveCount(0)
+  // a code nobody was given is the account's not-found page
+  const wrong = await phone.goto(short!.replace(/.{8}$/, "zzzzzzzz"))
+  expect(wrong?.status()).toBe(404)
+  await expect(phone.getByRole("heading", { level: 1, name: "We can't open that" })).toBeVisible()
+  await phone.context().close()
 })
 
 // 15. Reports: the home leads with revenue by month and lists the five reports; Aged receivables shows an invoice that is past due; Products

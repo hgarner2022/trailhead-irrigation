@@ -65,6 +65,15 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      // A text's short link stands in for signing in: never indexed, never stored by a cache, never sent on as a Referer.
+      {
+        source: "/l/:code",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
       // Make robots.txt and llms.txt highly cacheable
       {
         source: "/robots.txt",
