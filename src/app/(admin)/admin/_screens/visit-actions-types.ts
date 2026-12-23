@@ -7,6 +7,8 @@ import type { AddNote, ChecklistActions, Outcome, PhotoActions } from "./action-
 /** A New quote sheet's quote: a customer on file or one typed in, and the service (a catalogue key with its plain name, or a name typed by hand). */
 export interface NewQuoteInput {
   customerId?: string
+  /** which of the customer's properties; left out for a customer with one */
+  propertyId?: string
   newCustomer?: { firstName: string; lastName: string; email?: string; phone?: string; property: { address: string; town: "Erie" | "Longmont" | "Louisville" | "Lafayette" | "Firestone" | "Broomfield" } }
   serviceKey?: string
   serviceName: string
@@ -49,6 +51,8 @@ export interface RecordPaidInput {
 
 export interface NewVisitInput {
   customerId?: string
+  /** which of the customer's properties; left out for a customer with one */
+  propertyId?: string
   newCustomer?: { firstName: string; lastName: string; email?: string; phone?: string; property: { address: string; town: string } }
   /** left out when `serviceKey` is given */
   kind?: "turn-on" | "inspection" | "blowout" | "repair" | "install" | "other"
@@ -67,6 +71,8 @@ export interface NewVisitInput {
 /** What New pass sends: the customer as New visit gives it, the zones and the add-on, a day per visit, how the money comes. */
 export interface NewPassInput {
   customerId?: string
+  /** which of the customer's properties; left out for a customer with one */
+  propertyId?: string
   /** for an existing customer with no email on file */
   email?: string
   newCustomer?: { firstName: string; lastName: string; email?: string; phone?: string; property: { address: string; town: string }; accessNote?: string }

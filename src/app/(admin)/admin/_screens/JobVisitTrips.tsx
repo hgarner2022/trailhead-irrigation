@@ -61,8 +61,8 @@ export interface JobVisitTripsProps {
   visitActions?: VisitActions
   /** How is this paid?: the page's own dialog, as the header's Collect opens it */
   onCollect: () => void
-  /** Mark complete went through: the page opens How is this paid? */
-  onMarkedDone: () => void
+  /** Mark complete went through for this visit: the page opens How is this paid? */
+  onMarkedDone: (visitId: string) => void
 }
 
 function TripBody({ data, today, visit, readOnly, tech, visitActions, onCollect, onMarkedDone }: { data: AdminData; today: string; visit: Visit } & Pick<JobVisitTripsProps, "readOnly" | "tech" | "visitActions" | "onCollect" | "onMarkedDone">) {
@@ -100,7 +100,7 @@ function TripBody({ data, today, visit, readOnly, tech, visitActions, onCollect,
             collecting={false}
             settled={false}
             onCollect={onCollect}
-            onMarkedDone={onMarkedDone}
+            onMarkedDone={() => onMarkedDone(visit.id)}
             onLeaveCollect={() => undefined}
             destructiveInMenu
           />

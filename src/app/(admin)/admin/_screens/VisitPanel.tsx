@@ -12,6 +12,7 @@ import { money, shortDate, TIME_ZONE } from "@/lib/admin/format"
 import { visitJob } from "@/lib/admin/jobs"
 import { customerUrl, jobUrl } from "@/lib/admin/links"
 import { routePeople } from "@/lib/admin/people"
+import { placeOf } from "@/lib/admin/properties"
 import type { AdminData } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
 import { type CollectPlan } from "@/lib/money/collect"
@@ -23,6 +24,7 @@ import { VisitChecklist } from "./VisitChecklist"
 import { RecordLink } from "./RecordHost"
 import { BillBlock } from "./VisitBill"
 import { VisitFooter } from "./VisitFooter"
+import { useVisitDone } from "./use-visit-done"
 import { Included, JobLines } from "./VisitLines"
 import type { VisitActions } from "./visit-actions-types"
 import { visitBar, withoutTextsForOthers } from "./visit-bar-model"
@@ -75,7 +77,7 @@ function AtTheProperty({ facts, readOnly }: { facts: VisitFacts; readOnly: boole
   // Only the fixtures (a client with no property rows) fall back to the pass; live data never does.
   const yard = visit.property ?? (client?.properties ? undefined : yardFromPass(facts.pass))
   const lines = yard ? propertyLines(yard, { canSeeContact: true }) : []
-  const street = client?.address ? `${client.address}, ${visit.town}` : visit.town
+  const street = [placeOf(client, visit.propertyId).address, visit.town].filter(Boolean).join(", ")
   return (
     <section aria-labelledby="visit-property" data-slot="visit-property">
       <SectionHeading id="visit-property">At the property</SectionHeading>
@@ -136,10 +138,11 @@ export interface VisitPanelProps {
   back?: { label: string; onClick: () => void }
 }
 
-export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVisit, readOnly = false, canCollect = false, actions, back }: VisitPanelProps) {
+export function VisitPanel({ data: given, today, visitId, open, onOpenChange, onOpenVisit, readOnly = false, canCollect = false, actions, back }: VisitPanelProps) {
   // Beat two ("How is this paid?") keeps the plan it opened with, as state: once the money has arrived the page refreshes and the visit has
   // no plan any more, but the body stays to say what happened until it is closed, and closing it is what keeps it shut. After Mark complete the
-  // plan arrives with the refresh, so `wantCollect` waits for it once.
+  // visit reads as complete at once (`useVisitDone`), and `wantCollect` takes the plan that gives it, once.
+  const [data, visitDone] = useVisitDone(given, today)
   const [collectPlan, setCollectPlan] = useState<CollectPlan | null>(null)
   const [settled, setSettled] = useState(false)
   const [wantCollect, setWantCollect] = useState(false)
@@ -210,7 +213,7 @@ export function VisitPanel({ data, today, visitId, open, onOpenChange, onOpenVis
             collecting={Boolean(collectPlan)}
             settled={settled}
             onCollect={startCollect}
-            onMarkedDone={() => setWantCollect(true)}
+            onMarkedDone={() => (visitDone(visit.id), setWantCollect(true))}
             onLeaveCollect={() => setCollectPlan(null)}
           />
         ) : undefined

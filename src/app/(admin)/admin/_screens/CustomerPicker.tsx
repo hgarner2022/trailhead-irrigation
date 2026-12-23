@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { emailProblem, emailSuggestion } from "@/lib/email-check"
 import { formatPhone } from "@/lib/format/contact"
-import { TOWN_NAMES, type AdminData, type Client, type Town } from "@/lib/admin/types"
+import { matchedProperty, placeOf, streetsOf } from "@/lib/admin/properties"
+import { TOWN_NAMES, type AdminData, type Client, type Property, type Town } from "@/lib/admin/types"
 import { SelectField } from "@/components/blocks/SelectField"
 import { DoNotServiceLine } from "@/components/blocks/DoNotServiceTag"
 
@@ -35,6 +36,8 @@ export const EMPTY_PERSON: Person = { firstName: "", lastName: "", address: "", 
 /** What the block holds: the customer picked, or the new one being typed, and the email typed for a customer who has none. */
 export interface CustomerChoice {
   chosen?: string
+  /** the property the search named ("Moffat"), when it is not the customer's first */
+  propertyId?: string
   isNew: boolean
   person: Person
   query: string
@@ -44,14 +47,26 @@ export interface CustomerChoice {
 
 export const emptyChoice = (customerId?: string): CustomerChoice => ({ chosen: customerId, isNew: false, person: EMPTY_PERSON, query: "", email: "" })
 
-/** The customers a name, a street or a phone matches, the first few. Only the app's own customers can have a visit or a pass added. */
+/** The property the job is for: the one the search named, else the customer's first (what the block shows). Undefined for a new customer. */
+export function propertyOfChoice(choice: CustomerChoice, clients: Client[]): Property | undefined {
+  const mine = choice.isNew ? undefined : clients.find((c) => c.id === choice.chosen)?.properties
+  return mine?.find((p) => p.id === choice.propertyId) ?? mine?.[0]
+}
+
+/** The `propertyId` the API takes, sent only for a customer with more than one: the work goes to the property the block shows. */
+export function propertyIdFor(choice: CustomerChoice, clients: Client[]): { propertyId?: string } {
+  const many = !choice.isNew && (clients.find((c) => c.id === choice.chosen)?.properties?.length ?? 0) > 1
+  return many ? { propertyId: propertyOfChoice(choice, clients)!.id } : {}
+}
+
+/** The customers a name, the street of any of their properties or a phone matches, the first few. Only the app's own customers can have a visit or a pass added. */
 export function findCustomers(clients: Client[], query: string, limit = 6): Client[] {
   const q = query.trim().toLowerCase()
   if (q.length < 2) return []
   const d = digits(q)
   return clients
     .filter((c) => c.app)
-    .filter((c) => `${c.firstName} ${c.lastName ?? ""} ${c.address ?? ""}`.toLowerCase().includes(q) || (d.length >= 3 && digits(c.phone).includes(d)))
+    .filter((c) => [...streetsOf(c), ""].some((street) => `${c.firstName} ${c.lastName ?? ""} ${street}`.toLowerCase().includes(q)) || (d.length >= 3 && digits(c.phone).includes(d)))
     .slice(0, limit)
 }
 
@@ -113,6 +128,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
   const { chosen, isNew, person, query } = value
   const matches = useMemo(() => findCustomers(data.clients, query), [data.clients, query])
   const client = data.clients.find((c) => c.id === chosen)
+  const at = placeOf(client, value.propertyId)
   const setPerson = (next: Partial<Person>) => onChange({ ...value, person: { ...person, ...next } })
   return (
     <fieldset data-slot="customer-picker">
@@ -122,10 +138,10 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
           <p className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 type-admin-body">
             <span>
               <span className="block font-medium">{fullName(client)}</span>
-              <span className="block text-muted-foreground">{[client.address, client.town].filter(Boolean).join(", ")}</span>
+              <span className="block text-muted-foreground">{[at.address, at.town].filter(Boolean).join(", ")}</span>
             </span>
             {!customerId && (
-              <Button size="touch" type="button" variant="ghost" onClick={() => onChange({ ...value, chosen: undefined })}>
+              <Button size="touch" type="button" variant="ghost" onClick={() => onChange({ ...value, chosen: undefined, propertyId: undefined })}>
                 Change
               </Button>
             )}
@@ -164,14 +180,18 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
         <>
           <Input aria-label="Find a customer" placeholder="Name, street or phone" value={query} onChange={(e) => onChange({ ...value, query: e.target.value })} className="min-h-11" />
           <ul className="mt-1 divide-y divide-border">
-            {matches.map((c) => (
-              <li key={c.id}>
-                <button type="button" className="flex min-h-11 w-full flex-col items-start justify-center py-1 text-left type-admin-body" onClick={() => onChange({ ...value, chosen: c.id })}>
-                  <span className="font-medium">{fullName(c)}</span>
-                  <span className="text-muted-foreground">{[c.address, c.town, c.phone ? formatPhone(c.phone) : ""].filter(Boolean).join(" · ")}</span>
-                </button>
-              </li>
-            ))}
+            {matches.map((c) => {
+              const propertyId = matchedProperty(c, query)?.id
+              const place = placeOf(c, propertyId)
+              return (
+                <li key={c.id}>
+                  <button type="button" className="flex min-h-11 w-full flex-col items-start justify-center py-1 text-left type-admin-body" onClick={() => onChange({ ...value, chosen: c.id, propertyId })}>
+                    <span className="font-medium">{fullName(c)}</span>
+                    <span className="text-muted-foreground">{[place.address, place.town, c.phone ? formatPhone(c.phone) : ""].filter(Boolean).join(" · ")}</span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
           {query.trim().length >= 2 && matches.length === 0 && <p className="mt-1 type-admin-body text-muted-foreground">No one found. Add them as a new customer.</p>}
         </>

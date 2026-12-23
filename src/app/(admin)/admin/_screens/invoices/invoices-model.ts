@@ -1,3 +1,4 @@
+import { invoiceHeading, type RecordHeading } from "@/lib/admin/record-title"
 import type { z } from "zod"
 import type { LineItem, LineTotal } from "@/components/blocks/LineItemList"
 import type { PaymentRowData } from "@/components/blocks/billing-model"
@@ -166,3 +167,7 @@ export function paidLabel(p: PagePayment | undefined): string {
   const how = p.method === "check" || p.method === "venmo" || p.method === "cash" ? p.method : "card"
   return `${shortDate(p.paidOn ?? p.createdAt)}, ${how}`
 }
+
+/** The invoice page's title, the line under it and the browser tab: the one heading the page and its metadata both read. */
+export const invoicePageHeading = (d: Pick<InvoicePageData, "number" | "jobName" | "customer" | "sent">): RecordHeading =>
+  invoiceHeading({ number: d.number, service: d.jobName, customer: d.customer.name, detail: `Sent ${d.sent}` })

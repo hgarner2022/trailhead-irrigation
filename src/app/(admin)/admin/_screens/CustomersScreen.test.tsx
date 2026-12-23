@@ -33,6 +33,16 @@ describe("CustomersScreen table", () => {
     expect(headers().filter(Boolean)).toEqual(["Customer", "Status", "Property", "Next visit", "Unpaid", "Season Pass", "Actions"])
   })
 
+  it("finds a customer by the street of a second property, and shows that property while it is searched", async () => {
+    const twoHomes: AdminData = { ...data, clients: data.clients.map((c) => (c.id === andrea.id ? { ...c, properties: [{ id: "pr-1", mustBeHome: false, address: andrea.address!, town: andrea.town }, { id: "pr-2", mustBeHome: false, address: "675 Moffat St", town: "Lafayette" }] } : c)) }
+    render(<CustomersScreen data={twoHomes} today={TODAY} />)
+    const row = () => within(rowOf(`${andrea.firstName} ${andrea.lastName}`))
+    expect(row().getByText(`${andrea.address}, ${andrea.town}`)).toBeInTheDocument()
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search by name or street" }), "moffat")
+    expect(row().getByText("675 Moffat St, Lafayette")).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: `${amy.firstName} ${amy.lastName}` })).toBeNull()
+  })
+
   it("has one filter, Status, and says the count and the passes in the header", () => {
     render(<CustomersScreen data={data} today={TODAY} />)
     expect(screen.getAllByRole("button", { name: "Status" }).length).toBeGreaterThan(0)

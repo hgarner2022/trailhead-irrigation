@@ -11,16 +11,15 @@ import { StatusPill } from "@/components/blocks/StatusPill"
 import { SummaryBand } from "@/components/blocks/SummaryBand"
 import { listCrumb } from "@/components/blocks/admin-nav"
 import { dayOf } from "@/lib/admin/calendar"
-import { TIME_ZONE, money, shortDate } from "@/lib/admin/format"
+import { TIME_ZONE, money } from "@/lib/admin/format"
 import { routePeople } from "@/lib/admin/people"
-import { jobHeading } from "@/lib/admin/record-title"
 import { withoutTextsForOthers, visitBar } from "./visit-bar-model"
 import type { AdminData } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
 import type { JobActions } from "./job-actions-types"
 import { footerPlan, jobBar } from "./job-footer-model"
-import { jobCollect, jobFacts, type JobFacts } from "./job-panel-model"
-import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, openTripOf, pageService, showVisitsCard } from "./job-page-model"
+import { jobCollect, jobFacts, withVisitDone, type JobFacts } from "./job-panel-model"
+import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, openTripOf, pageHeading, showVisitsCard } from "./job-page-model"
 import { Notice } from "@/components/blocks/Notice"
 import { JobFooter, useJobActs } from "./JobFooter"
 import { CancelJobDialog, NewVisitDialog } from "./JobDialogs"
@@ -35,6 +34,7 @@ import { CancelDialog, ChangePassDialog, PassSeasonView } from "./PassPanel"
 import { RecordHost } from "./RecordHost"
 import { useRunner } from "./use-runner"
 import { VisitFooter } from "./VisitFooter"
+import { useVisitDone } from "./use-visit-done"
 import { visitFooter } from "./visit-collect-model"
 import { dayOfVisit, visitFacts } from "./visit-panel-model"
 import type { VisitActions } from "./visit-actions-types"
@@ -66,7 +66,7 @@ export interface JobScreenProps {
   visitActions?: VisitActions
 }
 
-function JobPageBody({ facts, data, today, readOnly = false, tech = false, actions, visitActions, openTrip, onOpenTrip, scrollToTrip }: Omit<JobScreenProps, "defaultVisitId" | "jobId"> & { facts: JobFacts; openTrip: string | null; onOpenTrip: (id: string | null) => void; scrollToTrip: boolean }) {
+function JobPageBody({ facts, data, today, readOnly = false, tech = false, actions, visitActions, openTrip, onOpenTrip, scrollToTrip, onVisitDone }: Omit<JobScreenProps, "defaultVisitId" | "jobId"> & { onVisitDone: (visitId: string) => void; facts: JobFacts; openTrip: string | null; onOpenTrip: (id: string | null) => void; scrollToTrip: boolean }) {
   const { pending, error, done, run } = useRunner()
   const [adding, setAdding] = useState(false)
   const [cancelling, setCancelling] = useState(false)
@@ -75,7 +75,6 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
   const [addingLine, setAddingLine] = useState(false)
   const [refunding, setRefunding] = useState<string | null>(null)
   const [reminding, setReminding] = useState(false)
-  const [wantCollect, setWantCollect] = useState(false)
   // How is this paid? keeps what it opened with, so after the money arrives it stays to say what happened until it is closed
   const [collect, setCollect] = useState<{ facts: JobFacts; plan: ReturnType<typeof jobCollect> } | null>(null)
   const canAct = !readOnly
@@ -86,10 +85,11 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
   const passOpen = Boolean(canAct && facts.pass?.status === "active")
   const bar = jobBar(facts, plan, canAct, facts.pass, passOpen)
   const focus = focusVisitOf(facts.visits)
-  // Mark complete asks what is paid next: the refreshed facts say once there is something to collect
-  if (wantCollect && (facts.bill.canSend || facts.canRecord)) {
-    setCollect({ facts, plan: jobCollect(facts, data) })
-    setWantCollect(false)
+  // Mark complete asks what is paid next, with the visit just marked read as complete whether or not the refreshed data is here yet
+  const askPaid = (visitId: string) => {
+    onVisitDone(visitId)
+    const now = jobFacts(withVisitDone(data, visitId, dayOf(today, TIME_ZONE)), facts.job.id, today)
+    if (now && (now.bill.canSend || now.canRecord)) setCollect({ facts: now, plan: jobCollect(now, data) })
   }
   const jobActs = useJobActs({
     facts: facts,
@@ -137,7 +137,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
           collecting={false}
           settled={false}
           onCollect={openCollect}
-          onMarkedDone={() => setWantCollect(true)}
+          onMarkedDone={() => askPaid(focus.id)}
           onLeaveCollect={() => undefined}
           destructiveInMenu
           extraMore={extras}
@@ -148,8 +148,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
     actionsNode = <JobFooter facts={facts} bar={bar} nextVisitId={plan.nextVisitId} pass={pass} pending={pending} destructiveInMenu onCollect={openCollect} onAddVisit={() => setAdding(true)} onAddLine={() => setAddingLine(true)} onChangePass={() => setChangingPass(true)} onSendCardUpdateLink={jobActs["card-link"].onClick!} onResendConfirmation={jobActs.resend.onClick!} onCancelPass={() => setCancelling(true)} onCancelJob={() => setCancellingJob(true)} />
   }
 
-  const service = pageService(facts)
-  const heading = jobHeading({ service, customer: row.name, detail: row.soldOn ? `Sold ${shortDate(row.soldOn)}` : undefined })
+  const heading = pageHeading(facts)
   const card = facts.client?.card ?? (pass?.cardLast4 ? { last4: pass.cardLast4 } : undefined)
   const billing = billingOf(facts, card ? { brand: "brand" in card ? (card.brand ?? undefined) : undefined, last4: card.last4 ?? undefined } : undefined, canAct && Boolean(visitActions), canAct && Boolean(visitActions?.remindBill))
   const canceled = row.stage === "cancelled"
@@ -185,7 +184,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
       >
         {inPlace && (
           <SectionCard title="Visits" id="visits-h" flush>
-            <JobVisitTrips data={data} today={today} visits={facts.visits} pass={pass} money={row.money} openId={openTrip} onOpenChange={onOpenTrip} scrollToOpen={scrollToTrip} readOnly={readOnly} tech={tech} visitActions={visitActions} onCollect={openCollect} onMarkedDone={() => setWantCollect(true)} />
+            <JobVisitTrips data={data} today={today} visits={facts.visits} pass={pass} money={row.money} openId={openTrip} onOpenChange={onOpenTrip} scrollToOpen={scrollToTrip} readOnly={readOnly} tech={tech} visitActions={visitActions} onCollect={openCollect} onMarkedDone={askPaid} />
           </SectionCard>
         )}
         {pass && (
@@ -238,7 +237,9 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
   )
 }
 
-export function JobScreen({ defaultVisitId, visitActions, ...rest }: JobScreenProps) {
+export function JobScreen({ defaultVisitId, visitActions, data: given, ...props }: JobScreenProps) {
+  const [data, onVisitDone] = useVisitDone(given, props.today)
+  const rest = { ...props, data }
   const facts = jobFacts(rest.data, rest.jobId, rest.today)
   const inPlace = Boolean(facts && showVisitsCard(facts))
   const ownVisit = (id: string | undefined) => Boolean(id && facts?.visits.some((v) => v.id === id))
@@ -252,7 +253,7 @@ export function JobScreen({ defaultVisitId, visitActions, ...rest }: JobScreenPr
   return (
     <RecordHost data={rest.data} today={rest.today} readOnly={rest.readOnly} visitActions={visitActions} jobActions={rest.actions} initial={initial} onOpenVisit={onOpenVisit}>
       <div data-slot="job-screen">
-        <JobPageBody {...rest} facts={facts} visitActions={visitActions} openTrip={openTrip} onOpenTrip={(id) => (setOpenTrip(id), setScrollToTrip(false))} scrollToTrip={scrollToTrip} />
+        <JobPageBody {...rest} facts={facts} visitActions={visitActions} openTrip={openTrip} onOpenTrip={(id) => (setOpenTrip(id), setScrollToTrip(false))} scrollToTrip={scrollToTrip} onVisitDone={onVisitDone} />
       </div>
     </RecordHost>
   )

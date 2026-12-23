@@ -8,6 +8,7 @@ import { jobUnpaid } from "@/lib/money/unpaid"
  */
 import { money, shortDate, TIME_ZONE } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
+import { placeLine } from "@/lib/admin/properties"
 import { visitJob } from "@/lib/admin/jobs"
 import type { AdminData, AdminInvoice, Client, ServiceItem, SoldJob, SoldJobMoney, Visit } from "@/lib/admin/types"
 import { jobMoney as moneyOfJob, METHOD_WORDS, refundWord } from "@/lib/money/words"
@@ -188,7 +189,6 @@ function stateOf(m: SoldJobMoney, invoice: AdminInvoice | undefined, visitMoneys
   return "not-yet"
 }
 
-const clientAddress = (c: Client | undefined) => (c?.address ? `${c.address}, ${c.town}` : (c?.town ?? ""))
 const digits = (s: string | undefined) => (s ?? "").replace(/\D/g, "")
 
 /** One row per job the app owns. A pass nobody paid for (Pending) is an unfinished checkout, not a job. */
@@ -220,7 +220,8 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
       const lead = ahead.length ? ahead.reduce((a, b) => ((dayOfVisit(b) ?? "9999") < (dayOfVisit(a) ?? "9999") ? b : a)) : live[live.length - 1]
       const work: JobWork = stage === "open" ? (days.length === 0 ? "unscheduled" : days[0]! < day ? "late" : days[0] === day ? (states.some((s) => s.active) ? "active" : "today") : "scheduled") : stage
       const season = pass?.season ?? (job.soldOn ? Number(job.soldOn.slice(0, 4)) : Number(day.slice(0, 4)))
-      const street = clientAddress(client)
+      // the job's own property (a job has one before it has a visit), else its visits', else the customer's first
+      const street = placeLine(client, job.propertyId ?? visits.find((v) => v.propertyId)?.propertyId)
       return {
         id: job.id,
         name: client ? [client.firstName, client.lastName].filter(Boolean).join(" ") : (visits[0]?.clientName ?? "Customer"),

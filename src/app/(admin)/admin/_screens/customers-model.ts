@@ -9,6 +9,7 @@ import { TIME_ZONE, fullName, shortDay } from "@/lib/admin/format"
 import { dayOf } from "@/lib/admin/calendar"
 import type { CustomerStatus } from "@/lib/customers/status"
 import { formatPhone } from "@/lib/format/contact"
+import { matchedProperty, placeLine } from "@/lib/admin/properties"
 import { customerFactsOf } from "./customer-status-facts"
 import { jobRows, type JobRow } from "./jobs-model"
 
@@ -24,6 +25,10 @@ export interface CustomerRow {
   phone?: string
   /** "480 Briggs St, Erie": the Property column (the town alone when the street is not sent) */
   property: string
+  /** every property's street and town, for search: a customer is found by any of them */
+  places: string
+  /** the Property column while the list is searched: the property the search named, else the first */
+  propertyFor: (query: string) => string
   /** Active, New, Past customer or Archived: `customerStatusOf`, the rule the customer's page reads (`customerFactsOf`) */
   status: CustomerStatus
   /** the Do not service mark, with its optional reason: the red tag beside the name */
@@ -61,7 +66,9 @@ export function customerRow(client: Client, passes: Pass[], visits: Visit[], tod
     town: client.town,
     ...(client.email ? { email: client.email } : {}),
     ...(client.phone ? { phone: client.phone } : {}),
-    property: [client.address, client.town].filter(Boolean).join(", "),
+    property: placeLine(client),
+    places: [placeLine(client), ...(client.properties ?? []).slice(1).map((p) => placeLine(client, p.id))].join(" "),
+    propertyFor: (query) => placeLine(client, matchedProperty(client, query)?.id),
     status: facts.status,
     ...(client.doNotService ? { dns: client.doNotService } : {}),
     ...(any ? { passNumber: any.number } : {}),

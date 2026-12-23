@@ -10,7 +10,7 @@ import type { RecordFact } from "@/components/blocks/RecordPanel"
 import type { AdminData, AdminPayment, JobLine, Visit, Yard } from "@/lib/admin/types"
 import { TIME_ZONE, money, moneySigned, shortDate, shortDay } from "@/lib/admin/format"
 import { clockWords, visitJob } from "@/lib/admin/jobs"
-import { passService } from "@/lib/admin/record-title"
+import { jobHeading, passService, type RecordHeading } from "@/lib/admin/record-title"
 import { bandItems } from "./design/JobPageParts"
 import type { PastVisit } from "./design/job-fixtures"
 import { propertyFacts } from "./customer-page-model"
@@ -41,6 +41,11 @@ export function focusVisitOf(visits: readonly Visit[]): Visit | undefined {
 /** The page's title: its service ("Spring turn-on"), a Season Pass as "Season Pass 2027". */
 export function pageService(facts: JobFacts): string {
   return facts.pass ? passService(facts.pass.number) : facts.row.title
+}
+
+/** The page's title, the line under it and the browser tab, the one heading the page and its metadata both read. */
+export function pageHeading(facts: JobFacts): RecordHeading {
+  return jobHeading({ service: pageService(facts), customer: facts.row.name, detail: facts.row.soldOn ? `Sold ${shortDate(facts.row.soldOn)}` : undefined })
 }
 
 /** `activeSince` is "Active since 9:12 am" while the visit that leads is Active: it sits in the When cell under the time, as the prototype's page has it. */
@@ -140,9 +145,9 @@ export function openTripOf(visits: readonly Visit[], wanted?: string): string | 
 }
 
 /** The yard the page is at and the property row it is, from the job's visits (the lead visit first): `id` is what `properties.update` takes. */
-export function propertyOfJob(facts: Pick<JobFacts, "visits" | "yard" | "client">, focus?: Visit): { id?: string; yard?: Yard } {
+export function propertyOfJob(facts: Pick<JobFacts, "visits" | "yard" | "client"> & Partial<Pick<JobFacts, "job">>, focus?: Visit): { id?: string; yard?: Yard } {
   const carrier = focus?.propertyId ? focus : facts.visits.find((v) => v.propertyId)
-  const id = carrier?.propertyId ?? (facts.client?.properties?.length === 1 ? facts.client.properties[0]!.id : undefined)
+  const id = carrier?.propertyId ?? facts.job?.propertyId ?? (facts.client?.properties?.length === 1 ? facts.client.properties[0]!.id : undefined)
   const yard = carrier?.property ?? facts.yard
   return { ...(id ? { id } : {}), ...(yard ? { yard } : {}) }
 }

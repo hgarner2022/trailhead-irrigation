@@ -1,7 +1,7 @@
 import { CalendarPlus } from "lucide-react"
 
 // "Add to calendar" for any booked visit (docs/plans/2026-11-18-customer-portal-v2-design.md, section 2, row 16): Google's add-event link and the app's signed .ics file for Apple and
-// Outlook, the same two links the date emails carry. A visit with no told window is an all-day event, since a day is a promise and a window is a message. Pure props, server-safe.
+// Outlook, the same two links the date emails carry. A visit whose time was chosen or told is an event at that time for the service's minutes; one with a day alone is an all-day event. Pure props, server-safe.
 
 export interface AddToCalendarLinksProps {
   googleHref: string
