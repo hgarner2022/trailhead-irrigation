@@ -41,12 +41,12 @@ export const geocode: QueueHandler = async (db, item) => {
   else if (propertyId) await geocodeProperty(db, propertyId, deps)
 }
 
-/** `pass-charge`: payload `{ visitId, afterCardUpdate?, retry? }`; the retries of a failed charge (after a card update, and the one three days on). A charge is never queued by Done: it starts only from a button. */
+/** `pass-charge`: payload `{ visitId, afterCardUpdate?, retry?, resume? }`; the retries of a failed charge (after a card update, and the one three days on) and the finish of one left pending. A charge is never queued by Done: it starts only from a button. */
 export const passCharge: QueueHandler = async (db, item) => {
-  const { visitId, afterCardUpdate, retry } = item.payload as { visitId: string; afterCardUpdate?: boolean; retry?: boolean }
+  const { visitId, afterCardUpdate, retry, resume } = item.payload as { visitId: string; afterCardUpdate?: boolean; retry?: boolean; resume?: boolean }
   // A charge queued by the old Done (payload `{ visitId }` alone) is never run: only a person's press starts a first attempt.
   if (!afterCardUpdate && !retry) return
-  await chargeVisit(db, getStripe(), visitId, { origin: readAppUrl(), afterCardUpdate, retry })
+  await chargeVisit(db, getStripe(), visitId, { origin: readAppUrl(), afterCardUpdate, retry, resume })
 }
 
 /** `pass-onboard`: key is the pass's job id (an old pass id still resolves), payload `{ passId }`; raises the Home alert for a new pass (no Jobber call; see `onboardPass`). */

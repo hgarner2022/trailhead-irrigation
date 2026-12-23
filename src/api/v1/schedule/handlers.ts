@@ -143,8 +143,9 @@ export const scheduleSlots = defineHandler({
     // A service carries the span of the year its visits may fall in (Settings > Services); a stretch with no day in it has nothing to offer.
     if (!Array.from({ length: input.days }, (_, i) => addDays(first, i)).some((d) => inBookableWindow(service, d)))
       throw new ApiError("unprocessable", `${service.name} days are ${windowWords(service)}; none of ${first} to ${last} fall in it`)
-    // The one offer rule: each open day in the range, per person who has a gap of the service's length, with that person's open starts.
-    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: input.town, zones: input.zones, today: [today(ctx), addDays(first, -1)].sort().at(-1)!, noticeFrom: noticeFrom(ctx) }, 120)
+    // The one offer rule: each open day in the range, per person who has a gap of the service's length, with that person's open starts. Asked exactly as `bookings.create` asks it (counted from
+    // today, the caller's own holds free, the season's window), so a day offered here is a day a booking takes.
+    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: input.town, zones: input.zones, today: today(ctx), noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now, seasonWindow: true }, 120)
     const names = new Map((await routePeople(ctx)).map((p) => [p.id, p.name]))
     // a tech reads only their own open starts (who else is free is their schedule)
     const inRange = open.filter((o) => o.day >= first && o.day <= last).map((o) => ({ ...o, slots: o.slots.filter((x) => canSeePerson(ctx, x.personId)) })).filter((o) => o.slots.length > 0)

@@ -10,7 +10,8 @@ import { getLiveAdminData } from "@/lib/admin/live"
 import { scheduleWorldOf } from "@/lib/admin/schedule-live"
 import { settingsUpdate } from "../settings/handlers"
 import { scheduleCheck } from "./find"
-import { scheduleOfferDays, scheduleSlots } from "./handlers"
+import { bookingsCreate } from "../bookings/handlers"
+import { scheduleHold, scheduleOfferDays, scheduleSlots } from "./handlers"
 
 /**
  * The business while Jobber is still its calendar (Dec 2026): Ryan is blocked all day on weekdays by items that repeat, a second person has a real visit on one day and works the
@@ -23,6 +24,8 @@ const CAL = (events: string) => `BEGIN:VCALENDAR\n${events}\nEND:VCALENDAR`
 const RYAN_CAL = CAL(["BEGIN:VEVENT", "UID:block", "DTSTART;VALUE=DATE:20260907", "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", "SUMMARY:Day job", "END:VEVENT", "BEGIN:VEVENT", "UID:block", "RECURRENCE-ID;VALUE=DATE:20270513", "DTSTART;VALUE=DATE:20270513", "STATUS:CANCELLED", "END:VEVENT"].join("\n"))
 const TECH_CAL = CAL(["BEGIN:VEVENT", "UID:visit-77", "DTSTART;TZID=America/Denver:20270505T090000", "DTEND;TZID=America/Denver:20270505T130000", "SUMMARY:Repair", "END:VEVENT"].join("\n"))
 const visitor: PublicPrincipal = { kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"] }
+
+vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<typeof import("@/lib/pass/server/create")>()), emailDomainReachable: async () => true }))
 
 let db: TestDb
 const office = () => ctxFor(db, readKey, NOW)
@@ -119,5 +122,35 @@ describe("the notice a customer's booking needs", () => {
   })
   it("refuses a notice of no days", async () => {
     await expect(save("bookingNotice", { days: 0 })).rejects.toThrow()
+  })
+})
+
+describe("the days asked for and the days a booking takes are the same", () => {
+  const book = (day: string, start: string) =>
+    callApi(stranger(), bookingsCreate, { clientKey: `agree-${day}-${start}`, service: "repair", property: { address: "12 Agree Ln", zip: "80516", city: "Erie" }, day, start, contact: { firstName: "Dana", lastName: "Tester", email: "agree@example.com", phone: "(303) 555-0109" }, consent: { termsAccepted: true, marketingEmail: true } } as never)
+  beforeAll(() => {
+    vi.stubEnv("APP_BOOKING_FORM", "on")
+    vi.stubEnv("APP_URL", "https://site.test")
+  })
+  afterAll(() => vi.unstubAllEnvs())
+
+  it("the caller's own hold reads as free to them and busy to anyone else", async () => {
+    // Ryan is blocked, so the second person is the only one free: a held start has nobody else to answer for it
+    const first = (await slots(stranger())).find((d) => d.day === "2027-05-19")!
+    const start = first.starts[0]!
+    await callApi(stranger(), scheduleHold, { bookingKey: "agree-hold-0001", slots: [{ kind: "repair", service: "repair", town: "Erie", day: first.day, start }] } as never)
+    const mine = (await slots(stranger())).find((d) => d.day === first.day)
+    const theirs = (await slots()).find((d) => d.day === first.day)
+    expect(mine!.starts).toContain(start)
+    expect(theirs?.starts ?? []).not.toContain(start)
+  })
+
+  it("a service with no dates is offered no further ahead than a booking may go, however late the asked range starts", async () => {
+    const far = await slots(stranger(), { from: "2027-06-24", days: 30 })
+    // today is May 3: the rule looks 56 days on, to June 28
+    expect(far.every((d) => d.day <= "2027-06-28")).toBe(true)
+    const last = far.at(-1)!
+    expect(await book(last.day, last.starts[0]!)).toMatchObject({ day: last.day })
+    await expect(book("2027-07-07", "10:00")).rejects.toMatchObject({ code: "unprocessable" })
   })
 })

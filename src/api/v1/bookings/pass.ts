@@ -16,7 +16,7 @@ import { recordEvent, recordEventSafe, whoOf } from "@/lib/events/record"
 import { cleanText } from "@/lib/format/contact"
 import { linesOfVisit, visitPrice } from "@/lib/jobs/lines"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
-import { queueMessage } from "@/lib/messaging/queue"
+import { messageChannel, queueMessage } from "@/lib/messaging/queue"
 import { loadTaxRule } from "@/lib/money/tax-rule"
 import { markPassActive, recordCheckoutSale } from "@/lib/pass/server/activate"
 import { assertChosenDaysOpen, holdChosenDays } from "@/lib/pass/server/chosen-days"
@@ -31,7 +31,7 @@ import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { getStripe } from "@/lib/stripe/client"
 import { finishPurchase } from "../passes/finish"
 import { addDays, Day, Id, Preference, Town, today } from "../shared"
-import { assertBookerRoom, MATCHED_BY_EMAIL, readBookingCard, resolveBooker, writeBooker, type MadeRows } from "./booker"
+import { assertBookerRoom, claimOwnHolds, MATCHED_BY_EMAIL, readBookingCard, resolveBooker, writeBooker, type MadeRows } from "./booker"
 import { BookingCard, BookingContact, BookingProperty } from "./schemas"
 
 // A Season Pass bought in the booking form (Hannah, Dec 1 2026: one pass path). The booking form's own rules decide who it is for and how often it may be asked (booker.ts, shared with
@@ -144,6 +144,7 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
     if (held) throw refused("This customer already holds a Season Pass for this season", "already-held")
   }
 
+  await claimOwnHolds(ctx, input.clientKey)
   const card = await readBookingCard(input.card, input.clientKey)
   // The anonymous caller's own card is kept for a new customer, and for one on file who has none; a card already on file stays the card.
   const keepsOwnCard = stranger && Boolean(booker.customer && (customerHasCard(booker.customer) || booker.customer.stripeCustomerId))
@@ -196,7 +197,9 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
   if (input.reach !== "email" && cust.phone) {
     const origin = readAppUrl()
     const [fresh] = await ctx.db.select().from(s.customer).where(eq(s.customer.id, cust.id))
-    for (const v of visits.filter((x) => x.scheduledOn && x.startTime)) {
+    // By email the date text would only repeat the purchase confirmation, so it goes only when it can go as a text.
+    const byText = fresh && (await messageChannel(ctx.db, fresh, "date-set")) === "sms"
+    for (const v of byText ? visits.filter((x) => x.scheduledOn && x.startTime) : []) {
       const facts = await loadVisitFacts(ctx.db, v.id, origin)
       if (facts && fresh) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: v.id, kind: "date-set", key: `${v.id}-${v.scheduledOn}`, data: { ...baseData(origin, fresh), visit: facts } })
     }
