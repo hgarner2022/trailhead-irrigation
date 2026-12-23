@@ -92,7 +92,7 @@ describe("schedule.slots on a service's dates", () => {
       await dates(null, null)
     }
   })
-  it("wraps New Year when the end is before the start, and offers every day with no dates", async () => {
+  it("wraps New Year when the end is before the start, and with no dates of its own keeps to the season's window, as a booking does", async () => {
     await dates("11-01", "06-15")
     try {
       expect((await days("2027-05-05", 3)).length).toBeGreaterThan(0)
@@ -100,7 +100,9 @@ describe("schedule.slots on a service's dates", () => {
     } finally {
       await dates(null, null)
     }
-    expect((await days("2027-07-05", 3)).length).toBeGreaterThan(0)
+    // `bookings.create` refuses a July blowout (the season's window), so it is not offered either; October is
+    expect(await days("2027-07-05", 3)).toEqual([])
+    expect((await days("2027-10-05", 3)).length).toBeGreaterThan(0)
   })
 })
 

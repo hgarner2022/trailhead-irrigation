@@ -9,7 +9,7 @@
 import type { CapacityKind, OrganizationSettings, Person, PersonRole, Weekday } from "@/lib/admin/types"
 import { WEEKDAYS } from "@/lib/admin/calendar"
 import { emailProblem } from "@/lib/email-check"
-import { HHMM, ROLE_WORDS, TEXT_MAX, hasAnotherAdmin, hoursInOrder, hoursOf, hoursWords, initialsOf } from "@/lib/admin/people"
+import { HHMM, ROLE_WORDS, TEXT_MAX, hasAnotherAdmin, hoursInOrder, hoursOf, hoursWords, initialsOf, isCalendarLink } from "@/lib/admin/people"
 import { KIND_PLURALS, MAX_CAPACITY, daysWords, isRealDate, record, type Actor, type SettingsState } from "./settings-model"
 
 const replacePerson = (s: OrganizationSettings, person: Person) => ({ ...s, people: s.people.map((p) => (p.id === person.id ? person : p)) })
@@ -56,6 +56,24 @@ export function setStartAddress(state: SettingsState, personId: string, raw: str
   if (value) next.startAddress = value
   else delete next.startAddress
   return record(state, actor, `${person.name} start point`, person.startAddress || "None", value || "None", replacePerson(state.settings, next))
+}
+
+/**
+ * Their Jobber calendar link (Settings, People, "Calendar sync"): pasted once, sent at Save and never shown again; a blank takes it away. The log says that it is there, gone or
+ * replaced, never what it is. Anything that is not a link is refused as the API would refuse it.
+ */
+export function setCalendarLink(state: SettingsState, personId: string, raw: string, actor: Actor): SettingsState {
+  const person = personOf(state, personId)
+  if (!person) return state
+  const value = raw.trim()
+  if (value.length > TEXT_MAX.calendarFeedUrl || (value && !isCalendarLink(value))) return state
+  const { calendarFeedUrl: _typed, ...rest } = person
+  void _typed
+  const next: Person = value || person.hasCalendarFeed ? { ...rest, calendarFeedUrl: value } : rest
+  const words = (p: Person) => (p.calendarFeedUrl === undefined ? (p.hasCalendarFeed ? "On file" : "None") : !p.calendarFeedUrl ? "Removed" : p.hasCalendarFeed ? "Replaced" : "On file")
+  // a second paste before Save changes no words, but it is the one Save must send
+  if (words(person) === words(next)) return { ...state, settings: replacePerson(state.settings, next) }
+  return record(state, actor, `${person.name} calendar sync`, words(person), words(next), replacePerson(state.settings, next))
 }
 
 /** The last admin stays an admin: a change that would leave none is refused. */

@@ -1,6 +1,6 @@
 import { z } from "zod"
 import type { Ctx } from "../../core/context"
-import { Day, Id } from "../shared"
+import { Day, Id, mountainDay } from "../shared"
 
 /** One open start time on an offered day, with the person it belongs to. The office reads all of it; a customer reads `CustomerOfferOut` instead. */
 export const OfferSlotOut = z.object({
@@ -41,3 +41,6 @@ export const AnyOfferOut = z.union([OfferOut, CustomerOfferOut])
 
 /** Whether the caller may read why a time is offered: the office and keys do; a customer, a one-visit link and the anonymous checkout never do. */
 export const readsWhy = (ctx: Pick<Ctx, "principal">): boolean => ctx.principal.kind === "api-key" || (ctx.principal.kind === "person" && ctx.principal.type === "admin")
+
+/** The day the notice a customer's booking needs is counted from: today for a customer, a one-visit link and the anonymous booking form or checkout; null for the office and keys, who are never held to it. */
+export const noticeFrom = (ctx: Pick<Ctx, "principal" | "now">): string | null => (readsWhy(ctx) ? null : mountainDay(ctx.now))

@@ -1,4 +1,5 @@
 import "server-only"
+import { noticeFrom } from "@/api/v1/schedule/offers"
 import { and, eq } from "drizzle-orm"
 import { ApiError } from "@/api/core/errors"
 import { resolvePersonId } from "@/api/v1/people/handlers"
@@ -54,7 +55,7 @@ async function openFor(db: Database, organizationId: string, caller: ChosenDayCa
   // a named person is checked as before; with none named, the slot open at that day and start names its own person
   const named = chosen.personId ? await knownPersonId(db, organizationId, chosen.personId) : undefined
   if (chosen.personId && !named) return null
-  const { open } = await loadOpenDays(db, { organizationId, kind, town: town as Town, ...(visitId ? { visitId } : {}), season, today, ...(caller ? { holder: holderOf(caller), now: caller.now } : {}) })
+  const { open } = await loadOpenDays(db, { organizationId, kind, town: town as Town, ...(visitId ? { visitId } : {}), season, today, noticeFrom: caller ? noticeFrom(caller) : null, ...(caller ? { holder: holderOf(caller), now: caller.now } : {}) })
   const slot = open.find((o) => o.day === chosen.day)?.slots.find((x) => x.start === chosen.start && (named === undefined || x.personId === named))
   return slot ? slot.personId : false
 }

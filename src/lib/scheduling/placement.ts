@@ -56,7 +56,7 @@ export interface PlacementInput {
   booked: BookedVisit[]
   blocked?: BlockedSpan[]
   exceptVisitId?: string
-  /** the visit's own status when it exists: a done, canceled or skipped visit cannot be placed */
+  /** the visit's own status when it exists: a done, canceled or skipped visit cannot be placed; a Late one (`not-closed`: its day passed, nobody marked it complete) can */
   visitStatus?: string
   /** the visit's customer can change it online (a booked time they chose): warn when the day is inside their 24 hours */
   customerWindow?: boolean
@@ -102,7 +102,7 @@ export function placementProblems(p: PlacementInput): PlacementResult {
   const hard: Conflict[] = []
   const soft: Conflict[] = []
 
-  if (p.visitStatus === "completed" || p.visitStatus === "not-closed") hard.push({ rule: "visit-closed", words: "This visit is done." })
+  if (p.visitStatus === "completed") hard.push({ rule: "visit-closed", words: "This visit is done." })
   else if (p.visitStatus === "cancelled") hard.push({ rule: "visit-closed", words: "This visit is canceled." })
   else if (p.visitStatus === "skipped") hard.push({ rule: "visit-closed", words: "This visit is skipped." })
   if (p.person.active === false || p.person.onSchedule === false) hard.push({ rule: "person-off-schedule", words: `${p.person.name} is not on the schedule.` })
@@ -114,8 +114,10 @@ export function placementProblems(p: PlacementInput): PlacementResult {
   const name = (v: BookedVisit) => v.label || "a visit"
 
   if (p.start !== null && p.now && p.day === p.now.day && minutesOf(p.start) < Math.ceil(p.now.minutes / 30) * 30) soft.push({ rule: "time-passed", words: "That time has passed." })
-  // An "Any time" visit has no hours to overlap: only a whole day off breaks it.
-  if (p.start === null && (p.blocked ?? []).some((b) => b.off && b.personId === p.person.id && b.day === p.day && !b.start && !b.end)) soft.push({ rule: "time-off", words: `${who} is off that day.` })
+  // An "Any time" visit has no hours to overlap: only a whole day off, or a whole day busy on the Jobber calendar, breaks it.
+  const wholeDay = p.start === null ? (p.blocked ?? []).filter((b) => b.personId === p.person.id && b.day === p.day && !b.start && !b.end) : []
+  if (wholeDay.some((b) => b.off)) soft.push({ rule: "time-off", words: `${who} is off that day.` })
+  else if (wholeDay.length) soft.push({ rule: "overlap", words: `${who} is busy that day.` })
   if (p.start !== null) {
     const hs = minutesOf(p.person.hoursStart ?? DEFAULT_HOURS.start)
     const he = minutesOf(p.person.hoursEnd ?? DEFAULT_HOURS.end)

@@ -78,6 +78,8 @@ export interface BlockedSpan {
 export interface OfferInputs {
   /** Mountain "YYYY-MM-DD"; tomorrow is the first day offered */
   today: string
+  /** the first day a customer may be offered (the notice a booking needs, `settings.bookingNotice`), when that is later than tomorrow; left out for the office, which is never held to it */
+  firstDay?: string
   service: { minutes: number; kind: string; bookableFrom?: string | null; bookableTo?: string | null }
   property: OfferLocus
   people: OfferPerson[]
@@ -289,7 +291,8 @@ const tierOf = (same: number, near: number | null): Tier => (same > 0 ? 0 : near
 export function openDaysFor(input: OfferInputs, need: number): Open[] {
   const drive = input.drive ?? driveMinutes
   const dated = Boolean(input.service.bookableFrom || input.service.bookableTo)
-  const first = addDays(input.today, 1)
+  const tomorrow = addDays(input.today, 1)
+  const first = input.firstDay && input.firstDay > tomorrow ? input.firstDay : tomorrow
   const horizon = dated ? DATED_HORIZON_DAYS : HORIZON_DAYS
   const open: Open[] = []
   // A service with dates is offered through its next run of dates and no further (LAST is `bookable_to`).

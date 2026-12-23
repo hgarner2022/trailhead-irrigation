@@ -5,7 +5,7 @@ import { SERVICE_LIST } from "@/lib/services"
 import {
   setServiceField, createKey, revokeKey, secretFor, SAMPLE_KEYS, clip, daysWords, type SettingsState,
 } from "./settings-model"
-import { addPerson, removePerson, setCapacity, setHours, setPersonName, setTakesVisits, setPersonRole, setPersonText, setSeason, setStartAddress, peopleProblems, toggleWorkingDay } from "./settings-people"
+import { addPerson, removePerson, setCalendarLink, setCapacity, setHours, setPersonName, setTakesVisits, setPersonRole, setPersonText, setSeason, setStartAddress, peopleProblems, toggleWorkingDay } from "./settings-people"
 
 const data = snapshot as AdminData
 const state: SettingsState = { settings: data.settings, changes: [], keys: SAMPLE_KEYS, services: SERVICE_LIST as ServiceItem[] }
@@ -40,6 +40,25 @@ describe("people", () => {
     const cleared = setStartAddress(next, "person_truck-2", "", actor)
     expect(cleared.settings.people.find((p) => p.id === "person_truck-2")!.startAddress).toBeUndefined()
     expect(last(cleared)).toMatchObject({ from: "12 Main St, Longmont, CO 80501", to: "None" })
+  })
+  it("takes a Jobber calendar link, replaces it, takes it away, and never writes it in the log", () => {
+    const link = "http://getjobber.com/calendars/secret-1.ics"
+    const personIn = (st: SettingsState) => st.settings.people.find((p) => p.id === "person_truck-2")!
+    const typed = setCalendarLink(state, "person_truck-2", ` ${link} `, actor)
+    expect(personIn(typed).calendarFeedUrl).toBe(link)
+    expect(last(typed)).toMatchObject({ field: "Tech Two calendar sync", from: "None", to: "On file" })
+    // pasting again before Save sends the newer one, with no second line
+    const again = setCalendarLink(typed, "person_truck-2", "webcal://getjobber.com/secret-2.ics", actor)
+    expect(personIn(again).calendarFeedUrl).toContain("secret-2")
+    expect(again.changes).toHaveLength(1)
+    expect(personIn(setCalendarLink(typed, "person_truck-2", "", actor)).calendarFeedUrl).toBeUndefined()
+    const saved: SettingsState = { ...state, settings: { ...state.settings, people: state.settings.people.map((p) => ({ ...p, hasCalendarFeed: true })) } }
+    expect(last(setCalendarLink(saved, "person_truck-2", link, actor))).toMatchObject({ from: "On file", to: "Replaced" })
+    const gone = setCalendarLink(saved, "person_truck-2", "", actor)
+    expect(personIn(gone).calendarFeedUrl).toBe("")
+    expect(last(gone)).toMatchObject({ from: "On file", to: "Removed" })
+    expect(JSON.stringify([typed.changes, again.changes])).not.toContain("secret")
+    for (const bad of ["not a link", "javascript:alert(1)", `https://x.test/${"a".repeat(500)}`]) expect(setCalendarLink(state, "person_truck-2", bad, actor)).toBe(state)
   })
   it("renames a person and logs it", () => {
     const next = setPersonName(state, "person_truck-2", "Blowout truck", actor)

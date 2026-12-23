@@ -3,7 +3,9 @@ import { and, asc, eq, gt, gte, lte, ne, notInArray } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { routePeople } from "@/api/v1/people/handlers"
-import { loadBlocks } from "@/lib/jobber-feed"
+import { loadBlocks, refreshStaleFeeds } from "@/lib/jobber-feed"
+import { closedDaysBetween, firstBookableDay } from "@/lib/settings/scheduling"
+import { loadSchedulingRules } from "@/lib/settings/server/scheduling"
 import { spansOfTimeOff } from "../time-off"
 import { loadTimeOff, spanOf } from "./time-off"
 import type { Town } from "@/lib/admin/types"
@@ -35,6 +37,11 @@ export interface OfferRequest {
    */
   seasonWindow?: boolean
   today: string
+  /**
+   * Today's Mountain day when a customer asks (a customer, a one-visit link, the public booking form or checkout): their first day is the saved notice after it. Null for the office,
+   * which is never held to the notice. Every caller says which, so no new customer path can forget it (`noticeFrom` in src/api/v1/schedule/offers.ts).
+   */
+  noticeFrom: string | null
   /** days never offered (the visit's present day) */
   excludeDays?: string[]
   count?: number
@@ -68,7 +75,7 @@ function mountainParts(iso: string): { day: string; minute: number } {
   return { day: `${p.year}-${p.month}-${p.day}`, minute: Number(p.hour) * 60 + Number(p.minute) }
 }
 
-/** A Jobber calendar block as the busy spans of each Mountain day it touches. */
+/** A Jobber calendar block as the busy spans of each Mountain day it touches; a day covered from midnight to midnight is a whole day, with no start and no end. */
 export function spansOfBlock(b: { personId: string; startAt: string; endAt: string }): BlockedSpan[] {
   const a = mountainParts(b.startAt)
   const z = mountainParts(b.endAt)
@@ -76,7 +83,8 @@ export function spansOfBlock(b: { personId: string; startAt: string; endAt: stri
   for (let day = a.day; day <= z.day; day = addDays(day, 1)) {
     const from = day === a.day ? a.minute : 0
     const to = day === z.day ? z.minute : 24 * 60
-    if (to > from) out.push({ personId: b.personId, day, start: clock(from), end: clock(to) })
+    if (from === 0 && to === 24 * 60) out.push({ personId: b.personId, day })
+    else if (to > from) out.push({ personId: b.personId, day, start: clock(from), end: clock(to) })
   }
   return out
 }
@@ -119,7 +127,10 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
   const first = addDays(today, 1)
   const last = addDays(first, 400)
 
+  const rules = await loadSchedulingRules(db, org)
   const people = await routePeople({ db, organizationId: org })
+  // Jobber is still where the days are kept: a calendar read too long ago is read again first, and on any trouble the last good copy stands.
+  await refreshStaleFeeds(db, people, { refreshMinutes: rules.jobber.refreshMinutes, now: req.now })
   const rows = await db
     .select({ id: s.visit.id, personId: s.visit.personId, day: s.visit.scheduledOn, start: s.visit.startTime, chosenBy: s.visit.startChosenBy, minutes: s.visit.durationMinutes, kind: s.visit.kind, town: s.property.town, address: s.property.address, lat: s.property.lat, lng: s.property.lng, season: s.job.season })
     .from(s.visit)
@@ -141,14 +152,15 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
   const blocks = await loadBlocks(db, org, new Date(`${addDays(first, -1)}T00:00:00Z`), new Date(`${addDays(last, 2)}T00:00:00Z`))
   // A person's time off is busy time like a Jobber calendar block: nothing is offered in it (docs/plans/2026-11-25-scheduler-design.md, 6.1)
   const timeOff = await loadTimeOff(db, org, first, last)
+  // A day the company is closed is a whole day off for everyone: nothing is offered on it, and the office is warned as it is for time off.
+  const closed = closedDaysBetween(rules.closed, first, last).flatMap((day) => people.map((p) => ({ personId: p.id, day, off: true })))
 
   // A Season Pass visit lands inside its season's window (the rule `visits.move` holds it to). A service with no dates of its own reads the window
   // from the one season reader (the saved windows, else the seed), so a fall blowout is never offered in January.
   let bookableFrom = service?.bookableFrom ?? null
   let bookableTo = service?.bookableTo ?? null
   if ((req.season || req.seasonWindow) && (!bookableFrom || !bookableTo) && (SEASON_KINDS as readonly string[]).includes(req.kind)) {
-    const [organization] = await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, org))
-    const window = seasonTiming({ windows: organization?.settings.windows }).windows[req.kind as SeasonKind]
+    const window = seasonTiming({ windows: rules.settings?.windows }).windows[req.kind as SeasonKind]
     bookableFrom = window.opens
     bookableTo = window.closes
   }
@@ -170,6 +182,7 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
 
   return {
     today,
+    ...(req.noticeFrom ? { firstDay: firstBookableDay(rules.notice, req.noticeFrom) } : {}),
     service: { minutes, kind: req.kind, bookableFrom, bookableTo },
     property: place,
     drive: times?.drive,
@@ -177,7 +190,7 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
     estimated: times ? !times.roadTimes : true,
     people: offerPeople,
     booked,
-    blocked: [...blocks.flatMap(spansOfBlock), ...spansOfTimeOff(timeOff.map(spanOf))],
+    blocked: [...blocks.flatMap(spansOfBlock), ...spansOfTimeOff(timeOff.map(spanOf)), ...closed],
     count: req.count,
     page: req.page,
     excludeDays: req.excludeDays,
