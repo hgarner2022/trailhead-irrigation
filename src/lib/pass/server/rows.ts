@@ -12,7 +12,7 @@ import { createPassJob } from "./job"
 import { passRecordOf, type PassRecord } from "./record"
 
 /** The month a pass visit's window names ("May"), read from the season dates, never typed. */
-export const windowLabel = (kind: SeasonKind, timing?: SeasonTiming) => timingMonthName(kind, timing)
+export const windowLabel = (kind: SeasonKind, timing: SeasonTiming) => timingMonthName(kind, timing)
 
 export interface PassRowsInput {
   organizationId: string
@@ -31,6 +31,8 @@ export interface PassRowsInput {
   source?: "checkout" | "office" | "renewal" | "site"
   /** the July inspection's own timing, when it was asked (the booking form asks it for an inspection that is months away) */
   inspectionPreference?: "earlier" | "recommended" | "later"
+  /** the season dates Settings holds (`loadSeasonTiming`): each visit's month word is read from them */
+  timing: SeasonTiming
   /** the job this pass renews (a renewal only) */
   renewsJobId?: string
   now: Date
@@ -68,7 +70,7 @@ export async function makePassRows(db: Database, input: PassRowsInput): Promise<
       if (attempt === 2) throw error
     }
   }
-  await insertPassVisits(db, { ...record!, turnOnPreference: input.turnOnPreference, blowoutPreference: input.blowoutPreference, inspectionPreference: input.inspectionPreference }, input.onSale, now)
+  await insertPassVisits(db, { ...record!, turnOnPreference: input.turnOnPreference, blowoutPreference: input.blowoutPreference, inspectionPreference: input.inspectionPreference }, input.onSale, input.timing, now)
   return record!
 }
 
@@ -76,7 +78,7 @@ export async function makePassRows(db: Database, input: PassRowsInput): Promise<
  * One unscheduled visit per visit on sale, priced by the pass's zones, and the job's line for each, named for the visit and
  * priced from the service of the pass's zone band; a visit's preference is the pass's for its kind.
  */
-export async function insertPassVisits(db: Database, pass: PassVisitsFor, onSale: readonly SeasonPassVisit[], now?: Date): Promise<void> {
+export async function insertPassVisits(db: Database, pass: PassVisitsFor, onSale: readonly SeasonPassVisit[], timing: SeasonTiming, now?: Date): Promise<void> {
   if (onSale.length === 0) return
   const made = await db
     .insert(s.visit)
@@ -87,7 +89,7 @@ export async function insertPassVisits(db: Database, pass: PassVisitsFor, onSale
         customerId: pass.customerId,
         propertyId: pass.propertyId,
         kind: v.key,
-        window: windowLabel(v.key),
+        window: windowLabel(v.key, timing),
         status: "unscheduled" as const,
         preference: v.key === "turn-on" ? pass.turnOnPreference : v.key === "blowout" ? pass.blowoutPreference : pass.inspectionPreference,
         // needsCustomerHome is a note for Ryan; no visit waits for the customer to pick.

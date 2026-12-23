@@ -1,12 +1,13 @@
 import type { z } from "zod";
 import type { PassDetail } from "@/api/v1/passes/schemas";
-import { timingMonthName, type SeasonKind } from "@/lib/settings/season-windows";
+import { timingMonthName, type SeasonKind, type SeasonTiming } from "@/lib/settings/season-windows";
 import { instantOf } from "@/lib/admin/shape";
 import type { Pass, PassVisit } from "@/lib/admin/types";
 
 const ORDER = ["turn-on", "inspection", "blowout"];
 /** The month a visit's window names, read from the season dates (`seasonTiming`), never typed. */
-const windowWord = (kind: string) => timingMonthName(kind as SeasonKind);
+const windowWord = (kind: string, timing: SeasonTiming) =>
+  timingMonthName(kind as SeasonKind, timing);
 
 type OwnLine = {
   visitId: string | null;
@@ -24,7 +25,10 @@ const ownLines = (v: { id: string; lineItems?: OwnLine[] }) =>
  * The `Pass` the customer page takes, from one `passes.get` answer. A cancelled or skipped visit is left out, as in the admin's
  * shaping; a pending pass (checkout not finished) is not a pass the customer holds and is left to the caller to drop.
  */
-export function passFromApi(d: z.infer<typeof PassDetail>): Pass {
+export function passFromApi(
+  d: z.infer<typeof PassDetail>,
+  timing: SeasonTiming,
+): Pass {
   const visits: PassVisit[] = d.visits
     .filter(
       (v) =>
@@ -40,7 +44,7 @@ export function passFromApi(d: z.infer<typeof PassDetail>): Pass {
       const description = own[0]?.description;
       return {
         kind: v.kind as PassVisit["kind"],
-        window: v.window ?? windowWord(v.kind),
+        window: windowWord(v.kind, timing),
         amount: own.length
           ? own.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
           : v.amount,
@@ -65,6 +69,7 @@ export function passFromApi(d: z.infer<typeof PassDetail>): Pass {
       };
     });
   return {
+    timing,
     id: d.id,
     number: d.number,
     season: d.season,

@@ -5,7 +5,8 @@ import type { AdminAlertData, BookingConfirmationData, NotClosedCrewData, Render
 
 export function bookingConfirmationEmail(d: BookingConfirmationData): RenderedEmail {
   const v = d.visit
-  const { ask, action } = visitAsk(d)
+  // With no account link the reader is not the customer on file (src/lib/messaging/booker.ts): the change goes through Ryan.
+  const { ask, action } = visitAsk(d, { late: !d.accountUrl })
   const out = customerDoc(d, {
     // CP 3 (inventory section 3): "We remind you the day before" is true by either channel; the text promise was not.
     preheader: v.startTime ? "Add it to your calendar below." : "We remind you the day before. Add it to your calendar below.",

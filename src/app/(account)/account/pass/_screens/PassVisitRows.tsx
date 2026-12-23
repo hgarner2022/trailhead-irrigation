@@ -58,7 +58,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
                     {preference && canChange(visit) && (
                       <>
                         {" "}
-                        <TimingDialog kind={visit.kind} value={preference} onSave={onChangePreference} />
+                        <TimingDialog timing={pass.timing} kind={visit.kind} value={preference} onSave={onChangePreference} />
                       </>
                     )}
                   </span>

@@ -10,7 +10,7 @@ import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { dayLaterLine } from "@/lib/portal/channel-words"
 import { timingLine } from "@/lib/portal/preference-words"
 import { longDay } from "@/lib/portal/words"
-import type { SeasonTiming } from "@/lib/settings/season-windows"
+import { timingMonthName, type SeasonTiming } from "@/lib/settings/season-windows"
 import { DayCalendar } from "./DayCalendar"
 import { TimingChoice } from "./TimingChoice"
 
@@ -95,7 +95,7 @@ export function AddInspectionDialog({ pass, voice, today, timing, days, onAdd }:
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">Add the mid-season inspection?</DialogTitle>
-              <DialogDescription className="text-base">In July we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. You pay after the visit, at the per-zone rate.</DialogDescription>
+              <DialogDescription className="text-base">In {timingMonthName("inspection", timing)} we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. You pay after the visit, at the per-zone rate.</DialogDescription>
             </DialogHeader>
             {plan?.mode === "exact" && offers.length > 0 && (
               <div data-slot="inspection-day">

@@ -44,7 +44,8 @@ export type EmailKind = keyof typeof EMAIL_TEMPLATES
 function current(data: Record<string, unknown>): Record<string, unknown> {
   if (typeof data.origin !== "string") return data
   const out: Record<string, unknown> = { ...data }
-  if (!out.accountUrl) out.accountUrl = `${data.origin}/account`
+  // An empty one is meant: the reader is not the customer on file, so nothing links to the account (src/lib/messaging/booker.ts).
+  if (out.accountUrl === undefined) out.accountUrl = `${data.origin}/account`
   // A receipt queued before the service and the address were carried: the visit's name stands in, and the rows that need the rest are left out.
   if (!out.serviceName && typeof out.visitName === "string" && out.amount !== undefined && out.card !== undefined) out.serviceName = out.visitName
   if (out.amount !== undefined && out.card !== undefined && !out.serviceName) out.serviceName = "visit"

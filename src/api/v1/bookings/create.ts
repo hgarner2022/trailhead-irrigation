@@ -17,6 +17,8 @@ import { recordEvent, recordEventSafe, whoOf } from "@/lib/events/record"
 import { LINE_NAMES } from "@/lib/jobs/lines"
 import { insertLines } from "@/lib/jobs/write-lines"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
+import { queueBookerConfirmation } from "@/lib/messaging/booker"
+import { dayBeforeIfRunPassed } from "@/lib/messaging/day-before"
 import { messageChannel, queueMessage } from "@/lib/messaging/queue"
 import { outOfAreaMessage, serviceability } from "@/lib/places"
 import { loadServiceArea } from "@/lib/settings/server/service-area"
@@ -35,7 +37,6 @@ import { emitEvent } from "../webhooks/deliver"
 import { assertBookerRoom, claimOwnHolds, MATCHED_BY_EMAIL, readBookingCard, resolveBooker, writeBooker } from "./booker"
 import { bookingCardSavedInput, bookingCardSavedOutput, bookingCardSessionInput, bookingCardSessionOutput, bookingCreateInput, bookingCreateOutput, type BookedOutput, type BookingCreateInput, type BookingCreateOutput } from "./schemas"
 
-export { MAX_BOOKINGS_PER_ADDRESS_PER_HOUR, MAX_BOOKINGS_PER_EMAIL_PER_HOUR } from "./booker"
 
 type ServiceRow = typeof s.service.$inferSelect
 
@@ -166,6 +167,12 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
     if (wantsEmail && fresh?.email) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "booking-confirmation", key: visit!.id, data: { ...baseData(origin, fresh), serviceName: facts.name.toLowerCase(), visit: facts } })
     // The date text goes by email when texts cannot reach them (paused, STOP); beside the confirmation that would be a second email saying the same day.
     if (wantsText && !(wantsEmail && fresh && (await messageChannel(ctx.db, fresh, "date-set")) === "email")) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "date-set", key: `${visit!.id}-${input.day}`, data: { ...baseData(origin, fresh!), visit: facts } })
+    // A different email at an address on file: the person who booked is told too (the owner, Dec 23 2026), with nothing of the customer on file in it.
+    if (emailDiffers && fresh) {
+      const texted = wantsText && (await messageChannel(ctx.db, fresh, "date-set")) === "sms" ? fresh.phone : null
+      await queueBookerConfirmation(ctx.db, { organizationId: org, visitId: visit!.id, origin, facts, address: line1, town, contact: who0.contact, reach: input.reach, alreadyTexted: texted })
+    }
+    await dayBeforeIfRunPassed(ctx.db, visit!.id, ctx.now)
   }
   // What the booking tells the office: one Home row and one email to the owner and admins, the way a new Season Pass does.
   await alertBooked(ctx, { visitId: visit!.id, jobId: job!.id, firstName: cust.firstName, lastName: cust.lastName, service: line.name, town, day: input.day, start: input.start, emailDiffers, matchedByEmail, given: input.contact })

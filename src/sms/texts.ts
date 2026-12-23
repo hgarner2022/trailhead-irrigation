@@ -38,6 +38,8 @@ export const lastChangeDay = (day: string, days?: number) => shortDay(mountainDa
 const visitLinkTail = (key: EditableMessage["key"], v: VisitData["visit"], accountUrl: string, asked = false, company?: Company) => {
   const url = v.visitUrl
   const line = textLine(businessOf(company).company)
+  // No account and no visit link: the person who booked at an address on file under another email (src/lib/messaging/booker.ts).
+  if (!url && !accountUrl) return line
   if (key === "day-before") return url ? `${line} See your visit: ${url}` : `${line} Your ${ACCOUNT_NAME}: ${accountUrl}`
   if (!url) return `Your ${ACCOUNT_NAME}: ${accountUrl}`
   if (key === "on-the-way") return `See your visit: ${url}`

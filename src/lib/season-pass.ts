@@ -111,11 +111,8 @@ export function seasonPassPrice(zones: number, inspection = false, visits: reado
   return passVisits(inspection, visits).reduce((sum, v) => sum + visitPrice(v, zones), 0)
 }
 
-/** From this day (MM-DD) a pass is sold for next season. */
-export const PASS_SEASON_ROLLS = "11-01"
-
-/** The season a pass bought today is for: this year, next year from November 1. `today` is YYYY-MM-DD in Mountain time. */
-export const passSeasonOn = (today: string): number => +today.slice(0, 4) + (today.slice(5, 10) >= PASS_SEASON_ROLLS ? 1 : 0)
+/** The season a pass bought today is for: this year, next year from the day Settings says (`nextSeasonFrom`, November 1 in the seed). `today` is YYYY-MM-DD in Mountain time. */
+export const passSeasonOn = (today: string, timing: SeasonTiming = DEFAULT_TIMING): number => +today.slice(0, 4) + (today.slice(5, 10) >= timing.nextSeasonFrom ? 1 : 0)
 
 /**
  * **Which visits a pass bought today has**: the one rule the Season Pass checkout and the booking form's pass path both read (journeys audit finding 5). All of them from November to May, the blowout
@@ -124,7 +121,7 @@ export const passSeasonOn = (today: string): number => +today.slice(0, 4) + (tod
 export function passKindsOn(today: string, inspection: boolean, timing: SeasonTiming = DEFAULT_TIMING): PassVisitKey[] {
   const monthDay = today.slice(5, 10)
   const keys: PassVisitKey[] = inspection ? ["turn-on", "inspection", "blowout"] : ["turn-on", "blowout"]
-  return monthDay >= PASS_SEASON_ROLLS ? keys : keys.filter((k) => monthDay <= timing.windows[k].closes)
+  return monthDay >= timing.nextSeasonFrom ? keys : keys.filter((k) => monthDay <= timing.windows[k].closes)
 }
 
 /** Said under the price once the turn-on has passed for this season, in the checkout and the booking form alike. */

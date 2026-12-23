@@ -5,6 +5,7 @@ import { placePoint } from "@/lib/places/google-server"
 import { cancelPassTask } from "@/lib/pass/server/cancel"
 import { onboardPass } from "@/lib/pass/server/onboard"
 import { chargeVisit } from "@/lib/pass/server/charge-visit"
+import { sendBookerMessage, type BookerPayload } from "@/lib/messaging/booker"
 import { sendMessageRow, sendStaffMessage, MAX_ATTEMPTS } from "@/lib/messaging/send"
 import { getStripe } from "@/lib/stripe/client"
 import { handleStripeEvent } from "@/lib/stripe/webhook"
@@ -60,11 +61,14 @@ export const stripeWebhook: QueueHandler = async (db, item) => {
 
 /**
  * `message`: payload `{ messageId }` sends that queued `message_log` row through Resend or Twilio (see `sendMessageRow`);
- * payload `{ staff: true, kind, to, data }` sends a note to the office (see `queueStaffMessage`).
+ * payload `{ staff: true, kind, to, data }` sends a note to the office (see `queueStaffMessage`); payload `{ booker: true, ... }` sends
+ * the person who booked at an address on file under another email their confirmation (see `queueBookerConfirmation`).
  */
 export const message: QueueHandler = async (db, item) => {
   const payload = item.payload as { messageId?: string; staff?: boolean; kind?: string; to?: string; data?: Record<string, unknown>; channel?: "sms"; body?: string }
-  if (payload.staff) return sendStaffMessage({ kind: payload.kind ?? "", to: payload.to!, data: payload.data ?? {}, channel: payload.channel, body: payload.body })
+  const once = { key: item.id, ...(item.attempts > 1 ? { since: item.createdAt } : {}) }
+  if ((item.payload as Partial<BookerPayload>).booker) return sendBookerMessage(db, item.organizationId, item.payload as unknown as BookerPayload, undefined, once)
+  if (payload.staff) return sendStaffMessage({ kind: payload.kind ?? "", to: payload.to!, data: payload.data ?? {}, channel: payload.channel, body: payload.body }, undefined, once)
   await sendMessageRow(db, payload.messageId!, { final: item.attempts >= MAX_ATTEMPTS })
 }
 

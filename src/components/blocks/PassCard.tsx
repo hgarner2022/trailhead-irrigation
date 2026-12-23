@@ -47,7 +47,7 @@ function describeVisit(visit: PassVisit, pass: Pass): string | null {
   if (visit.completedAt) return `${name} done on ${writtenDate(visit.completedAt)}`
   if (visit.scheduledAt) return `${name} on ${writtenDate(visit.scheduledAt)}`
   const preference = preferenceOf(pass, visit.kind)
-  return preference && visit.kind !== "inspection" ? `${name} preference ${lower(preferenceLabel(visit.kind, preference))}` : null
+  return preference && visit.kind !== "inspection" ? `${name} preference ${lower(preferenceLabel(visit.kind, preference, pass.timing))}` : null
 }
 
 function describe(pass: Pass): string {
@@ -78,7 +78,7 @@ function VisitCell({ visit, pass }: { visit: PassVisit; pass: Pass }) {
         {dated ? (
           <span className="truncate">{shortDate(dated)}</span>
         ) : preference && kind ? (
-          <span className="truncate">{preferenceLabel(kind, preference)}</span>
+          <span className="truncate">{preferenceLabel(kind, preference, pass.timing)}</span>
         ) : (
           <span className="truncate">{visit.window}</span>
         )}

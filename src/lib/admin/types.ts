@@ -354,6 +354,8 @@ export interface PassVisit {
 }
 
 export interface Pass {
+  /** the season dates and timing numbers Settings holds, handed with the pass so the month words of a preference follow them ("Early May"); absent (stories) reads the seed */
+  timing?: import("@/lib/settings/season-windows").SeasonTiming
   id: string
   number: string
   season: number
@@ -554,6 +556,20 @@ export interface OrganizationSettings {
   serviceArea?: ServiceAreaSettings
   /** how many Google reviews the business has (the review schema's `reviewCount`); absent in a row that never saved it, which reads the seed (`reviewCountOf`). On no screen yet. */
   reviewCount?: number
+  /** how many bookings and requests the website takes in an hour and a day (`bookingLimitsOf`); absent in a row that never saved it, which reads the seed. On no screen yet. */
+  bookingLimits?: BookingLimitsSettings
+}
+
+/** The most the website takes from callers with no sign-in, counted in the database. "Site" is everyone together. */
+export interface BookingLimitsSettings {
+  siteBookingsPerHour: number
+  siteBookingsPerDay: number
+  bookingsPerEmailPerHour: number
+  bookingsPerAddressPerHour: number
+  siteRequestsPerHour: number
+  siteRequestsPerDay: number
+  requestsPerEmailPerHour: number
+  requestsPerAddressPerHour: number
 }
 
 /** The service area: the ZIP codes Trailhead serves ("80516"), each with the town it is in. The ZIP decides whether a yard is served (Hannah, Nov 22 2026). */
@@ -586,6 +602,11 @@ export interface SeasonPassSettings {
   exactWithinDays: number
   recommendedFrom: string
   recommendedTo: string
+  /** the fall blowout's "Our recommended" span, MM-DD; absent reads the seed. On no screen yet. */
+  blowoutRecommendedFrom?: string
+  blowoutRecommendedTo?: string
+  /** from this day, MM-DD, a pass is sold for next season; absent reads the seed. On no screen yet. */
+  nextSeasonFrom?: string
 }
 
 /** One edit to the settings: who, when, which field, and the value before and after, as words. */

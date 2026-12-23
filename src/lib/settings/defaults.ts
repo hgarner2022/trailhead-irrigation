@@ -1,4 +1,4 @@
-import type { AreaGroup, BillingSettings, CompanySettings, ServiceAreaSettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
+import type { AreaGroup, BillingSettings, BookingLimitsSettings, CompanySettings, ServiceAreaSettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
 
 /**
  * What the scheduler runs on until Ryan saves Settings once. Every value here comes from the wiring plan's Answers and
@@ -37,10 +37,13 @@ export const DEFAULT_SEASON_PASS: SeasonPassSettings = { exactWithinDays: 14, re
 
 /**
  * SEED: the fall blowout's "Our recommended" is October 8 to October 20 (Hannah, Dec 16 2026: mid October, so the recommended days end before the usual first hard freeze, which the
- * first-freeze page puts at about October 19 to 28). The days before it are "Early season" (Early October) and the days after it to the window's close "Late season". Not yet a field in
- * Settings; read through `seasonTiming`, never directly. A blowout window that does not hold these days on both sides is split in thirds instead.
+ * first-freeze page puts at about October 19 to 28). The days before it are "Early season" (Early October) and the days after it to the window's close "Late season". Saved as
+ * `settings.seasonPass.blowoutRecommendedFrom` and `To` (on no screen yet); read through `seasonTiming`, never directly. A blowout window that does not hold these days on both sides is split in thirds instead.
  */
 export const DEFAULT_BLOWOUT_RECOMMENDED = { from: "10-08", to: "10-20" } as const
+
+/** SEED: from November 1 a Season Pass is sold for next season (wiring plan, decision 15). Saved as `settings.seasonPass.nextSeasonFrom` (on no screen yet); read through `seasonTiming`, never directly. */
+export const DEFAULT_NEXT_SEASON_FROM = "11-01"
 
 /** Erie anchors a day and the second town rotates (Answers 1). */
 export const DEFAULT_AREAS: Pick<AreaGroup, "name" | "towns">[] = [
@@ -52,6 +55,12 @@ export const DEFAULT_AREAS: Pick<AreaGroup, "name" | "towns">[] = [
 
 /** Invoices due in two weeks and no sales tax, until the office saves Settings › Billing (Ryan has not yet said whether he collects Colorado sales tax). */
 export const DEFAULT_BILLING: BillingSettings = { dueDays: 14, collectsSalesTax: false, salesTaxPercent: 0 }
+
+/** SEED: how many bookings and requests the website takes, until the saved settings say otherwise (`settings.bookingLimits`). Read through `loadBookingLimits`, never directly. */
+export const DEFAULT_BOOKING_LIMITS: BookingLimitsSettings = {
+  siteBookingsPerHour: 10, siteBookingsPerDay: 40, bookingsPerEmailPerHour: 3, bookingsPerAddressPerHour: 3,
+  siteRequestsPerHour: 20, siteRequestsPerDay: 100, requestsPerEmailPerHour: 3, requestsPerAddressPerHour: 3,
+}
 
 /**
  * SEED: the business's own details (Settings, Company settings) until the office saves them: the name the messages carry, the phone, the email and the address, and the first name in "Text Ryan".

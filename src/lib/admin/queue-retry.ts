@@ -14,6 +14,9 @@ export async function retryQueueTasks(db: Database, organizationId: string, ids:
     .update(s.queueItem)
     .set({ status: "pending", attempts: 0, runAfter: new Date(), lastError: null, claimedAt: null })
     .where(and(eq(s.queueItem.organizationId, organizationId), inArray(s.queueItem.id, ids), or(eq(s.queueItem.status, "pending"), eq(s.queueItem.status, "failed"))))
-    .returning({ id: s.queueItem.id })
+    .returning({ id: s.queueItem.id, kind: s.queueItem.kind, payload: s.queueItem.payload })
+  // A message that gave up is waiting again too, or its task would find nothing to send. What is known of its earlier tries stays on it (`sent_at`).
+  const messages = moved.flatMap((q) => (q.kind === "message" && typeof (q.payload as { messageId?: unknown }).messageId === "string" ? [(q.payload as { messageId: string }).messageId] : []))
+  if (messages.length) await db.update(s.messageLog).set({ status: "queued" }).where(and(eq(s.messageLog.organizationId, organizationId), eq(s.messageLog.status, "failed"), inArray(s.messageLog.id, messages)))
   return moved.length
 }

@@ -7,7 +7,6 @@ import type { TimingPreference } from "@/lib/admin/types"
 import { ryanSetsDayLine } from "@/lib/portal/channel-words"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { visitsOnSale } from "@/lib/season-pass"
-import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { DAY_HEADINGS, exactKindsOf, withChoice, type DayKind, type Offers } from "./checkout-days"
 import type { StepProps } from "./checkout-steps"
 
@@ -18,8 +17,9 @@ import type { StepProps } from "./checkout-steps"
 
 const PREFERENCE_FIELD = { "turn-on": "turnOnPreference", blowout: "blowoutPreference", inspection: "inspectionPreference" } as const
 
-export function DaysStep({ state, offers: loaded, set, attempted = false, timing }: StepProps & { offers: Offers | null; attempted?: boolean; timing?: SeasonTiming }) {
-  const kinds = visitsOnSale(state.inspection, state.today).map((v) => v.key as DayKind)
+export function DaysStep({ state, offers: loaded, set, attempted = false }: StepProps & { offers: Offers | null; attempted?: boolean }) {
+  const { timing } = state
+  const kinds = visitsOnSale(state.inspection, state.today, state.passVisits, timing).map((v) => v.key as DayKind)
   const exact = exactKindsOf(state.inspection, state.today, timing)
   if (loaded === null)
     return (

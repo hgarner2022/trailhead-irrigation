@@ -1,3 +1,4 @@
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { InvoiceBanner } from "@/components/blocks/InvoiceBanner"
 import { NextVisitCard } from "@/components/blocks/NextVisitCard"
 import { PassCard } from "@/components/blocks/PassCard"
@@ -36,6 +37,8 @@ export interface HomeScreenProps extends VisitActions {
   jobs: PortalJobType[]
   /** ISO day */
   today: string
+  /** the season dates and timing numbers Settings holds (`loadSeasonTiming`), for the months in words; the seed's when absent */
+  timing?: SeasonTiming
   /** the business's details (Settings, Company settings) for the Text Ryan link; the seed's when absent */
   company?: Company
   /** the newest pass the customer holds, with the card and season line; absent for a customer who never held one */
@@ -57,21 +60,21 @@ export interface HomeScreenProps extends VisitActions {
   book?: BookLinks
 }
 
-export function HomeScreen({ company, customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE, passVisits, book = BOOK_LINKS_OFF }: HomeScreenProps) {
+export function HomeScreen({ company, timing, customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE, passVisits, book = BOOK_LINKS_OFF }: HomeScreenProps) {
   const invoices = openInvoices(jobs)
   // An invoice to pay makes Pay now the screen's one filled button: Book a visit and the visit's buttons are outlines (docs/DESIGN.md, the one primary).
   const owing = invoices.length > 0
-  const timeline = portalTimeline(customer, jobs, today)
+  const timeline = portalTimeline(customer, jobs, today, timing)
   const next = nextRow(timeline)
   // a visit whose API row already carries its exact time (`window`) needs no override; `times` is the prototype's stand-in for one that does not
   const start = next && !next.visit.window ? times?.[next.id] : undefined
   // nothing coming up: what Ryan offers now, and the pass sell card for someone holding none
-  const offer = next ? null : homeOffers({ today, catalogue, jobs, pass })
+  const offer = next ? null : homeOffers({ today, timing, catalogue, jobs, pass })
   // While we are asking for a timing, the question card above says it; the visit card then names the visit and nothing else (no default timing as a headline, no repeated sentence).
   const asking = Boolean(ask) && next?.visit.kind === ask
   // wide screens only: the next few visits after the one above, then the latest past ones (the Visits tab holds them all)
   const latest = [...timeline.upcoming.slice(next ? 1 : 0), ...timeline.past].slice(0, 3)
-  const model = next ? withBookedTime(visitPageOf(next.job, next.visit, customer, today, company), start, { scheduled: next.visit.status === "scheduled", who: next.visit.personFirstName, told: next.visit.windowTold }) : null
+  const model = next ? withBookedTime(visitPageOf(next.job, next.visit, customer, today, company, timing), start, { scheduled: next.visit.status === "scheduled", who: next.visit.personFirstName, told: next.visit.windowTold }) : null
   return (
     <main data-slot="account-home" className="mx-auto max-w-5xl container-padding-x py-8 sm:py-12">
       <h1 className="sr-only">Your Trailhead account</h1>
@@ -88,7 +91,7 @@ export function HomeScreen({ company, customer, jobs, today, pass, days = {}, ti
                   </Stack>
                 </section>
               )}
-              {ask && <PreferenceAsk kind={ask} value={(pass && preferenceOf(pass, ask)) || "recommended"} onSave={onSavePreference} />}
+              {ask && <PreferenceAsk timing={timing} kind={ask} value={(pass && preferenceOf(pass, ask)) || "recommended"} onSave={onSavePreference} />}
             </Stack>
           )}
           <Grid cols={{ base: 1, lg: 12 }} gap="lg">

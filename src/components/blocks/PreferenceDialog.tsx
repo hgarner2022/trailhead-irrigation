@@ -1,5 +1,6 @@
 "use client"
 
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -18,6 +19,8 @@ import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 // swaps the words. Client because of the chosen state.
 
 export interface PreferenceDialogProps {
+  /** the season dates Settings holds, for the month beside each choice; absent (stories) reads the seed */
+  timing?: SeasonTiming
   kind: "turn-on" | "blowout"
   value: TimingPreference
   onSave?: (kind: "turn-on" | "blowout", preference: TimingPreference) => void
@@ -30,7 +33,7 @@ export interface PreferenceDialogProps {
 const NAMES = { "turn-on": "spring turn-on", blowout: "fall blowout" } as const
 const QUESTIONS = { "turn-on": "When should we turn your system on?", blowout: "When should we blow out your system?" } as const
 
-export function PreferenceDialog({ kind, value, onSave, label = "Change", asButton = false }: PreferenceDialogProps) {
+export function PreferenceDialog({ timing, kind, value, onSave, label = "Change", asButton = false }: PreferenceDialogProps) {
   const [chosen, setChosen] = useState<TimingPreference>(value)
   const [saved, setSaved] = useState(false)
   const save = () => {
@@ -51,7 +54,7 @@ export function PreferenceDialog({ kind, value, onSave, label = "Change", asButt
         {saved ? (
           <>
             <DialogHeader>
-              <DialogTitle className="type-heading text-navy">{`Got it. You asked for ${preferencePhrase(kind, chosen)} for your ${NAMES[kind]}.`}</DialogTitle>
+              <DialogTitle className="type-heading text-navy">{`Got it. You asked for ${preferencePhrase(kind, chosen, timing)} for your ${NAMES[kind]}.`}</DialogTitle>
               <DialogDescription className="text-base">{SCHEDULE_NOTE}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -66,7 +69,7 @@ export function PreferenceDialog({ kind, value, onSave, label = "Change", asButt
               <DialogTitle className="type-heading text-navy">{QUESTIONS[kind]}</DialogTitle>
               <DialogDescription className="text-base">You can change this until we set the day.</DialogDescription>
             </DialogHeader>
-            <TimingChoice kind={kind} label={QUESTIONS[kind]} value={chosen} onChange={setChosen} />
+            <TimingChoice timing={timing} kind={kind} label={QUESTIONS[kind]} value={chosen} onChange={setChosen} />
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline">Keep it</Button>

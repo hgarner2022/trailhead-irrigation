@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { and, eq, isNotNull, isNull } from "drizzle-orm"
 import * as s from "@/db/schema"
@@ -39,9 +40,10 @@ export const passesSell = defineHandler({
     if (!input.customerId === !input.newCustomer) throw new ApiError("invalid", "Choose an existing customer or add a new one", [{ path: "customerId", message: "Give a customer or a newCustomer, not both" }])
     const org = ctx.organizationId
     const day = today(ctx)
-    const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
+    const timing = await loadSeasonTiming(org, { database: () => ctx.db })
+    const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }), timing)
     if (onSale.length === 0) throw new ApiError("unprocessable", "No visits are on sale this season any more")
-    const season = currentSeason(day)
+    const season = currentSeason(day, timing)
 
     let customer: typeof s.customer.$inferSelect
     let property: typeof s.property.$inferSelect
@@ -76,7 +78,7 @@ export const passesSell = defineHandler({
     if (held) throw new ApiError("unprocessable", `${customer.firstName} already holds the ${season} Season Pass, ${held.number}`)
 
     // Sold today: the job's `sold_on` is set with the rows, and the access note the office typed is already on the new property.
-    const pass = await makePassRows(ctx.db, { organizationId: org, customerId: customer.id, propertyId: property.id, season, onSale, zones: input.zones, inspection: input.inspection, status: "active", source: "office", now: ctx.now })
+    const pass = await makePassRows(ctx.db, { organizationId: org, customerId: customer.id, propertyId: property.id, season, onSale, zones: input.zones, inspection: input.inspection, status: "active", source: "office", timing, now: ctx.now })
     // a tech sees the pass they have just sold, with its customer and property (the `job.sold` event below says so from the next call on)
     admitCreated(ctx, { jobId: pass.jobId, customerId: customer.id, propertyId: property.id })
     const heldDays = await holdOfficeDays(ctx.db, pass.jobId, input.days, property.town, season, day)

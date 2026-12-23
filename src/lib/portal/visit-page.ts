@@ -1,6 +1,7 @@
 // What one visit's page shows, pure (docs/plans/2026-11-18-customer-portal-v2-design.md section 4): the day sentence, where, what is included, what it costs
 // or what was paid with its receipts, the invoice waiting, and the buttons the 24-hour rule allows. Every line reads the customer-safe `PortalJob`
 // the API sends; the words come from `./words`.
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { PortalCustomerType, PortalJobType, PortalVisitType } from "@/api/v1/portal/schemas"
 import type { Company } from "@/lib/settings/company"
 import { dayParts, paymentLine, textRyanBody, textRyanHref, upcomingMoney, usd, visitPill, type MoneyTone, type VisitPill } from "./words"
@@ -56,7 +57,7 @@ export interface VisitPageModel {
 
 const cardWords = (card: PortalCustomerType["card"]) => (card?.last4 ? `${card.brand ? `${card.brand[0]!.toUpperCase()}${card.brand.slice(1)}` : "Card"} ending ${card.last4}` : null)
 
-export function visitPageOf(job: PortalJobType, visit: PortalVisitType, customer: PortalCustomerType, today: string, company?: Company): VisitPageModel {
+export function visitPageOf(job: PortalJobType, visit: PortalVisitType, customer: PortalCustomerType, today: string, company?: Company, timing?: SeasonTiming): VisitPageModel {
   const own = job.lines.filter((l) => l.visitId === visit.id && !l.cancelledAt)
   const descriptions = own.map((l) => l.description).filter((d): d is string => Boolean(d))
   const upcoming = visit.status === "scheduled" || visit.status === "unscheduled"
@@ -64,7 +65,7 @@ export function visitPageOf(job: PortalJobType, visit: PortalVisitType, customer
   const card = cardWords(customer.card)
   const priceLine = upcoming && visit.price > 0 ? (card ? `${usd(visit.price)}, charged to the ${card} after the visit` : upcomingMoney(visit.price, false)) : ""
   const body = textRyanBody({ name: [customer.firstName, customer.lastName].filter(Boolean).join(" "), address: job.address, service: visit.name, day: visit.scheduledOn }, company)
-  const day = dayParts(visit, today, channelOf(customer))
+  const day = dayParts(visit, today, channelOf(customer), timing)
   const owes = visit.status === "completed" || visit.money.tone === "invoice-sent" || visit.money.tone === "past-due"
   return {
     service: visit.name,

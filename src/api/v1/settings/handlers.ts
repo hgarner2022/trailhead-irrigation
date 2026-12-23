@@ -8,11 +8,13 @@ import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../
 import { messagesWith, templateProblem } from "@/emails/editable"
 import { DEFAULT_BILLING } from "@/lib/settings/defaults"
 import { monthDayWords } from "@/lib/services-window"
+import type { SeasonPassSettings } from "@/lib/admin/types"
 import { seasonPassOf, seasonPassProblem } from "@/lib/settings/season-windows"
 import { closedDaysWords, cutoffDaysOf, cutoffDaysProblem } from "@/lib/portal/change-day"
 import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, companyValueWords, type CompanyField } from "@/lib/settings/company"
 import { serviceAreaOf, serviceAreaProblem, serviceAreaSettingsOf, zipListWords, zipsOfTown } from "@/lib/settings/service-area"
 import { reviewCountOf } from "@/lib/settings/reviews"
+import { BOOKING_LIMIT_KEYS, MAX_BOOKING_LIMIT, bookingLimitsOf } from "@/lib/settings/booking-limits"
 import { TOWN_NAMES } from "@/lib/admin/types"
 import { Day, Id, Iso, Town } from "../shared"
 import { logSettingsChanges, type Leaf } from "./log"
@@ -33,6 +35,9 @@ const SeasonPass = z
     exactWithinDays: z.number().int().min(1).max(60).describe("A visit whose window is open now or opens within this many days takes an exact day; any other takes a timing preference."),
     recommendedFrom: MonthDay.describe("The turn-on's Our recommended starts this month and day (MM-DD), every year."),
     recommendedTo: MonthDay.describe("The turn-on's Our recommended ends this month and day (MM-DD)."),
+    blowoutRecommendedFrom: MonthDay.optional().describe("The fall blowout's Our recommended starts this month and day (MM-DD). Left out, the saved one stays."),
+    blowoutRecommendedTo: MonthDay.optional().describe("The fall blowout's Our recommended ends this month and day (MM-DD). Left out, the saved one stays."),
+    nextSeasonFrom: MonthDay.optional().describe("From this month and day (MM-DD) a Season Pass is sold for next season. Left out, the saved one stays."),
   })
   .superRefine((v, ctx) => {
     const problem = seasonPassProblem(v)
@@ -86,6 +91,19 @@ const ServiceArea = z
 const serviceAreaOut = (settings: typeof s.organization.$inferSelect.settings) => serviceAreaSettingsOf(serviceAreaOf(settings.serviceArea))
 const ReviewCount = z.number().int().min(0).max(100_000).describe("How many Google reviews the business has: the review schema's reviewCount.")
 
+const perWindow = (what: string) => z.number().int().min(1).max(MAX_BOOKING_LIMIT).describe(what)
+/** How many bookings and requests the website takes from callers with no sign-in. On no screen yet. */
+const BookingLimits = z.object({
+  siteBookingsPerHour: perWindow("The most bookings the website makes in an hour, everyone together."),
+  siteBookingsPerDay: perWindow("The most bookings the website makes in 24 hours, everyone together."),
+  bookingsPerEmailPerHour: perWindow("The most bookings one email makes in an hour."),
+  bookingsPerAddressPerHour: perWindow("The most bookings one property gets in an hour."),
+  siteRequestsPerHour: perWindow("The most requests the website takes in an hour, everyone together."),
+  siteRequestsPerDay: perWindow("The most requests the website takes in 24 hours, everyone together."),
+  requestsPerEmailPerHour: perWindow("The most requests one email sends in an hour."),
+  requestsPerAddressPerHour: perWindow("The most requests one street address sends in an hour."),
+})
+
 /** What each section accepts; `settings.update` validates `value` against the section's schema. */
 export const SECTIONS = {
   windows: z.array(Window).min(1).max(3),
@@ -106,6 +124,7 @@ export const SECTIONS = {
   company: Company,
   serviceArea: ServiceArea,
   reviewCount: ReviewCount,
+  bookingLimits: BookingLimits,
 } as const
 export type Section = keyof typeof SECTIONS
 
@@ -122,6 +141,7 @@ export const SettingsOut = z.object({
   company: CompanyShape,
   serviceArea: ServiceAreaShape,
   reviewCount: ReviewCount,
+  bookingLimits: BookingLimits,
   termsVersion: z.string(),
   confirmed: z.boolean().describe("False while these are the plan's defaults: nobody has saved the settings once."),
 })
@@ -139,7 +159,7 @@ async function isConfirmed(ctx: { db: import("@/db/types").Database; organizatio
 /** An organization that has never saved Settings › Billing has no `billing` in its row: it reads the defaults (due in 14 days, no sales tax). */
 export const billingOf = (settings: typeof s.organization.$inferSelect.settings) => settings.billing ?? DEFAULT_BILLING
 /** The settings as the API reads them: billing and messages fall back to what ships (every message the office may edit, with what it saved on top). */
-const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), serviceArea: serviceAreaOut(org.settings), reviewCount: reviewCountOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
+const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), serviceArea: serviceAreaOut(org.settings), reviewCount: reviewCountOf(org.settings), bookingLimits: bookingLimitsOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
 
 const clip = (text: string) => (text.length > 400 ? `${text.slice(0, 397)}...` : text)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -191,6 +211,8 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
     if (a.exactWithinDays !== b.exactWithinDays) leaves.push({ field: "seasonPass.exactWithinDays", from: `${a.exactWithinDays} days`, to: `${b.exactWithinDays} days` })
     if (a.recommendedFrom !== b.recommendedFrom) leaves.push({ field: "seasonPass.recommendedFrom", from: monthDayWords(a.recommendedFrom), to: monthDayWords(b.recommendedFrom) })
     if (a.recommendedTo !== b.recommendedTo) leaves.push({ field: "seasonPass.recommendedTo", from: monthDayWords(a.recommendedTo), to: monthDayWords(b.recommendedTo) })
+    for (const key of ["blowoutRecommendedFrom", "blowoutRecommendedTo", "nextSeasonFrom"] as const)
+      if (a[key] !== b[key]) leaves.push({ field: `seasonPass.${key}`, from: monthDayWords(a[key]!), to: monthDayWords(b[key]!) })
     return leaves
   }
   if (section === "changeOnline") {
@@ -211,6 +233,11 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
       return was === now ? [] : [{ field: `serviceArea.${town}`, from: was, to: now }]
     })
   }
+  if (section === "bookingLimits") {
+    const a = before as z.infer<typeof BookingLimits>
+    const b = after as z.infer<typeof BookingLimits>
+    return BOOKING_LIMIT_KEYS.filter((k) => a[k] !== b[k]).map((k) => ({ field: `bookingLimits.${k}`, from: String(a[k]), to: String(b[k]) }))
+  }
   if (section === "reviewCount") return [{ field: "reviewCount", from: String(before), to: String(after) }]
   const words = (value: unknown) => (Array.isArray(value) ? (value as string[]).join(", ") : `${value} percent`)
   return [{ field: section, from: clip(words(before)), to: clip(words(after)) }]
@@ -219,7 +246,7 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
 export const settingsGet = defineHandler({
   name: "settings.get",
   tech: "open", method: "GET", path: "/settings", scope: "read",
-  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea) and the Google review count (reviewCount). People and areas have their own resources.",
+  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount) and how many bookings and requests the website takes (bookingLimits). People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
     return settingsOut(await load(ctx), await isConfirmed(ctx))
@@ -237,10 +264,16 @@ export const settingsUpdate = defineHandler({
     if (!parsed.success)
       throw new ApiError("invalid", `The value does not fit ${input.section}`, parsed.error.issues.map((i) => ({ path: ["value", ...i.path].join("."), message: i.message })))
     const org = await load(ctx)
-    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
-    const leaves = changedLeaves(input.section, before, parsed.data)
+    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "bookingLimits" ? bookingLimitsOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
+    // Settings › Services saves three of the Season Pass fields; the ones it does not show keep their saved values.
+    const value = input.section === "seasonPass" ? { ...(before as SeasonPassSettings), ...(parsed.data as z.infer<typeof SeasonPass>) } : parsed.data
+    if (input.section === "seasonPass") {
+      const problem = seasonPassProblem(value as SeasonPassSettings)
+      if (problem) throw new ApiError("invalid", `The value does not fit ${input.section}`, [{ path: "value", message: problem }])
+    }
+    const leaves = changedLeaves(input.section, before, value)
     if (leaves.length === 0) return settingsOut(org, await isConfirmed(ctx))
-    const settings = { ...org.settings, [input.section]: parsed.data }
+    const settings = { ...org.settings, [input.section]: value }
     await ctx.db.update(s.organization).set({ settings }).where(eq(s.organization.id, org.id))
     await logSettingsChanges(ctx, leaves)
     if (input.section === "company" || input.section === "reviewCount") revalidateSiteFacts() // the website shows the company's details (src/lib/site/facts.ts)

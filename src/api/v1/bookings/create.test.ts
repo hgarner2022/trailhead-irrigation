@@ -14,8 +14,8 @@ import { bookingsCardSession, bookingsCreate } from "./handlers"
 import type { BookedOutput } from "./schemas"
 import { nextRun } from "@/lib/booking/pass-visits"
 import { DEFAULT_TIMING } from "@/lib/settings/season-windows"
-import { MAX_BOOKINGS_PER_EMAIL_PER_HOUR } from "./create"
-import { MAX_PUBLIC_REQUESTS_PER_DAY, MAX_PUBLIC_REQUESTS_PER_HOUR, MAX_SITE_BOOKINGS_PER_DAY, MAX_SITE_BOOKINGS_PER_HOUR } from "../../core/public-caps"
+import { DEFAULT_BOOKING_LIMITS } from "@/lib/settings/defaults"
+const { bookingsPerEmailPerHour: MAX_BOOKINGS_PER_EMAIL_PER_HOUR, siteRequestsPerDay: MAX_PUBLIC_REQUESTS_PER_DAY, siteRequestsPerHour: MAX_PUBLIC_REQUESTS_PER_HOUR, siteBookingsPerDay: MAX_SITE_BOOKINGS_PER_DAY, siteBookingsPerHour: MAX_SITE_BOOKINGS_PER_HOUR } = DEFAULT_BOOKING_LIMITS
 
 const { getStripe, reachable } = vi.hoisted(() => ({ getStripe: vi.fn(), reachable: vi.fn() }))
 vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof import("@/lib/stripe/client")>()), getStripe }))

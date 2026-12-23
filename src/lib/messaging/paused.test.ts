@@ -153,7 +153,7 @@ describe("a text already queued when texts are paused", () => {
     const [r] = await db.insert(s.messageLog).values({ organizationId: ORG, customerId: WITH_EMAIL, kind: "date-set", key: key(), channel: "sms", to: "+13035550142", body: "Trailhead: hi", data: visitData(), status: "queued" }).returning()
     vi.stubEnv("TEXTS_PAUSED", "on")
     const sms = vi.fn(async () => ({ id: "SM1" }))
-    const out = await sendMessageRow(db, r!.id, { deps: { email: vi.fn(async () => ({ id: "re_1" })), sms, smsConfigured: () => true } })
+    const out = await sendMessageRow(db, r!.id, { deps: { email: vi.fn(async () => ({ id: "re_1" })), sms, findTexts: vi.fn(async () => []), smsConfigured: () => true } })
     expect(out).toBe("skipped")
     expect(sms).not.toHaveBeenCalled()
     const [after] = await db.select().from(s.messageLog).where(eq(s.messageLog.id, r!.id))

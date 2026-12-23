@@ -1,3 +1,4 @@
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import type { PortalCustomerType } from "@/api/v1/portal/schemas"
@@ -13,6 +14,8 @@ import { DetailsMarketing } from "./DetailsMarketing"
 
 export interface DetailsScreenProps {
   customer: PortalCustomerType
+  /** the season dates and timing numbers Settings holds (`loadSeasonTiming`), for the months in words; the seed's when absent */
+  timing?: SeasonTiming
   /** the business's details (Settings, Company settings) for "text us at"; the seed's when absent */
   company?: Company
   onSaveContact?: (fields: { firstName: string; lastName: string; phone: string }) => Promise<SaveResult> | SaveResult
@@ -39,7 +42,7 @@ function Title({ id, children }: { id: string; children: string }) {
 
 const RECOMMENDED: TimingPreferences = { "turn-on": "recommended", blowout: "recommended" }
 
-export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, preferences = RECOMMENDED, onSavePreferences, onSaveContact, onSaveYard, onEmailOffers, onUpdateCard }: DetailsScreenProps) {
+export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, timing, preferences = RECOMMENDED, onSavePreferences, onSaveContact, onSaveYard, onEmailOffers, onUpdateCard }: DetailsScreenProps) {
   const card = customer.card
   return (
     <main data-slot="account-details" className="mx-auto max-w-3xl space-y-6 container-padding-x py-8">
@@ -72,7 +75,7 @@ export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, pre
             <p className="text-base text-muted-foreground">{`${SCHEDULE_NOTE_EACH} ${TIMING_KEPT}`}</p>
           </CardHeader>
           <CardContent>
-            <PreferencesForm value={preferences} onSave={onSavePreferences} />
+            <PreferencesForm timing={timing} value={preferences} onSave={onSavePreferences} />
           </CardContent>
         </Card>
       )}

@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { loadCompany } from "@/lib/settings/server/company"
 import type { Metadata } from "next"
@@ -46,6 +47,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
     if (!ctx) return <NotACustomer />
   }
   const here: Ctx = ctx
+  const timing = await loadSeasonTiming(here.organizationId, { database: () => here.db })
 
   let customer, jobs, today: string
   if (byLink) {
@@ -84,7 +86,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
   const photos = { items: photoItems, configured: photosConfigured(), onAdd: byLink ? addMyPhotoByLink.bind(null, t!) : addMyPhoto, ...(byLink ? { link: t! } : { onRemove: removeMyPhoto }) }
   return (
     <>
-      <VisitScreen book={await loadAccountBookLinks(here.organizationId)} company={company} customer={customer} job={job} visitId={visitId} today={today} offers={offers} calendar={calendar} photos={photos} onRescheduleTime={onRescheduleTime} onHold={onHold} onCancel={onCancel} />
+      <VisitScreen timing={timing} book={await loadAccountBookLinks(here.organizationId)} company={company} customer={customer} job={job} visitId={visitId} today={today} offers={offers} calendar={calendar} photos={photos} onRescheduleTime={onRescheduleTime} onHold={onHold} onCancel={onCancel} />
       {byLink && (
         <p className="mx-auto max-w-3xl container-padding-x pb-8 text-base">
           <Link href="/account" className="font-semibold text-primary-deep underline underline-offset-2">

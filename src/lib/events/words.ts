@@ -1,6 +1,7 @@
 // The words of an event: one sentence per kind, in the words of docs/UX_WRITING.md (marked complete, moved, set; never "closed",
 // "failed" or "declined"). Pure, so the API, the admin's shaping and the stories all read the same sentence. The date in front
 // of the line ("Nov 17") is the screen's, not this file's.
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { monthDay, monthShort, preferencePhrase } from "@/lib/admin/format"
 import { NOT_DONE_LABEL, type NotDoneReason } from "@/lib/admin/visit-defaults"
 import { METHOD_WORDS } from "@/lib/money/words"
@@ -143,7 +144,7 @@ function lineWords(d: Record<string, unknown>, did: string): string {
 }
 
 /** The sentence for an event, without the actor. */
-function whatOf(e: EventForWords, whoName?: string | null): string {
+function whatOf(e: EventForWords, whoName?: string | null, timing?: SeasonTiming): string {
   const d = e.detail ?? {}
   const name = visitWords(d)
   switch (e.kind) {
@@ -216,7 +217,7 @@ function whatOf(e: EventForWords, whoName?: string | null): string {
       const to = str(d.to)
       const label = kind === "turn-on" || kind === "blowout" ? (kind === "turn-on" ? "Spring turn-on" : "Fall blowout") : "The visit"
       if (kind !== "turn-on" && kind !== "blowout") return `${label} timing changed`
-      const phrase = (p: unknown) => (p === "earlier" || p === "recommended" || p === "later" ? preferencePhrase(kind, p) : undefined)
+      const phrase = (p: unknown) => (p === "earlier" || p === "recommended" || p === "later" ? preferencePhrase(kind, p, timing) : undefined)
       const from = phrase(d.from)
       return to && phrase(to) ? `${label} timing changed${from ? ` from ${from}` : ""} to ${phrase(to)}` : `${label} timing changed`
     }
@@ -293,10 +294,10 @@ export function whoWords(who: string, whoName?: string | null): string {
   return local ? cap(local) : "Someone"
 }
 
-/** The words of an event: who did it, what happened, and both together. Any kind it does not know reads "Something changed". */
-export function eventWords(event: EventForWords, whoName?: string | null): EventWords {
+/** The words of an event: who did it, what happened, and both together; `timing` is the saved season dates, for the months of a changed preference. Any kind it does not know reads "Something changed". */
+export function eventWords(event: EventForWords, whoName?: string | null, timing?: SeasonTiming): EventWords {
   const actor = whoWords(event.who, whoName)
-  const what = whatOf(event, whoName)
+  const what = whatOf(event, whoName, timing)
   return { actor, what, text: `${actor}: ${what}` }
 }
 

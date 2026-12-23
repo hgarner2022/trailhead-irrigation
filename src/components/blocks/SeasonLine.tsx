@@ -32,7 +32,7 @@ export interface SeasonLineProps {
   /** customer mode: the pass's three visits; two in the same month share that column */
   visits?: PassVisit[]
   /** customer mode: the pass's timing preferences, shown under the turn-on and blowout dots until each has a day */
-  preferences?: Pick<Pass, "turnOnPreference" | "blowoutPreference">
+  preferences?: Pick<Pass, "turnOnPreference" | "blowoutPreference" | "timing">
   /** one line under the track, read into the description as well */
   caption?: string
   className?: string
@@ -56,7 +56,7 @@ function describeVisit(v: PassVisit, preferences: Preferences): string {
   if (v.completedAt) return `${v.kind} done on ${writtenDate(v.completedAt)}`
   if (v.scheduledAt) return `${v.kind} scheduled for ${writtenDate(v.scheduledAt)}`
   const preference = waitingPreference(v, preferences)
-  if (preference && v.kind !== "inspection") return `${v.kind} preference ${lower(preferenceLabel(v.kind, preference))}`
+  if (preference && v.kind !== "inspection") return `${v.kind} preference ${lower(preferenceLabel(v.kind, preference, preferences?.timing))}`
   return `${v.kind} in ${v.window}`
 }
 

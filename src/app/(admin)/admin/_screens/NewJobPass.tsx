@@ -1,5 +1,6 @@
 "use client"
 
+import { seasonTiming, type SeasonTiming } from "@/lib/settings/season-windows"
 import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { useState } from "react"
@@ -31,8 +32,8 @@ export function cardOnFileLine(card: { brand?: string; last4: string }): string 
 }
 
 /** "Spring turn-on $145 · Fall blowout $95 · invoiced after each visit", with the July inspection between them when it is ticked. */
-export function priceLine(zones: number, inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS): string {
-  return [...visitsOnSale(inspection, today, visits).map((v) => `${NAMES[v.key]} $${visitPrice(v, zones)}`), "invoiced after each visit"].join(" · ")
+export function priceLine(zones: number, inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS, timing?: SeasonTiming): string {
+  return [...visitsOnSale(inspection, today, visits, timing).map((v) => `${NAMES[v.key]} $${visitPrice(v, zones)}`), "invoiced after each visit"].join(" · ")
 }
 
 export interface NewPassInitial {
@@ -70,7 +71,9 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
   const { pending, error, run } = useRunner()
   // Priced from the service rows Settings edits, the ones passes.sell writes the lines from.
   const rates = passVisitsFrom((data.services ?? []).filter((s) => s.active !== false))
-  const onSale = visitsOnSale(inspection, todayDay, rates)
+  // Which visits are still on sale is the same dates' answer `passes.sell` gives.
+  const timing = seasonTiming({ services: data.services, windows: data.settings.windows, seasonPass: data.settings.seasonPass })
+  const onSale = visitsOnSale(inspection, todayDay, rates, timing)
   const ready = choiceReady(choice, data.clients, true) && terms
 
   const submit = () => {
@@ -112,7 +115,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
           </label>
         </div>
         <p data-slot="pass-prices" className="mt-2 text-sm text-muted-foreground">
-          {priceLine(zones, inspection, todayDay, rates)}
+          {priceLine(zones, inspection, todayDay, rates, timing)}
         </p>
       </fieldset>
 

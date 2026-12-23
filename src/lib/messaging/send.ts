@@ -1,5 +1,5 @@
 import "server-only"
-import { eq } from "drizzle-orm"
+import { and, eq, inArray, isNull, notInArray } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { renderEmail } from "@/emails/render"
@@ -15,23 +15,26 @@ import { sendEmailLogged, type LoggedEmailSender } from "./resend"
 import { unsubscribePostUrl, unsubscribeUrl } from "./tokens"
 import { recordTwilioHealth } from "./health"
 import { reportForMessage } from "@/lib/checklist/server/report-message"
-import { readTwilioEnv, sendTextNow, TwilioRejectedError, type TextSender } from "./twilio"
+import { SendRefusedError } from "./refused"
+import { findSentTexts, readTwilioEnv, sendTextNow, TwilioRejectedError, type TextFinder, type TextSender } from "./twilio"
 
 export type MessageRow = typeof s.messageLog.$inferSelect
 
 export interface SendDeps {
   email: LoggedEmailSender
   sms: TextSender
+  /** the texts Twilio already has with these words: asked before a text whose first try has no known end is sent again */
+  findTexts: TextFinder
   /** whether a text can go at all; false until Twilio's registration is done */
   smsConfigured: () => boolean
 }
 
-export const defaultDeps: SendDeps = { email: sendEmailLogged, sms: sendTextNow, smsConfigured: () => readTwilioEnv() !== null }
+export const defaultDeps: SendDeps = { email: sendEmailLogged, sms: sendTextNow, findTexts: findSentTexts, smsConfigured: () => readTwilioEnv() !== null }
 
 export type SendOutcome = "sent" | "skipped" | "gone"
 
 const skip = (db: Database, row: MessageRow, reason: string) =>
-  db.update(s.messageLog).set({ status: "skipped", error: reason, updatedAt: new Date() }).where(eq(s.messageLog.id, row.id))
+  db.update(s.messageLog).set({ status: "skipped", error: reason, sentAt: null, updatedAt: new Date() }).where(eq(s.messageLog.id, row.id))
 
 /**
  * What a marketing email adds when it goes out: the signed Unsubscribe link for the footer (built here from the customer's id, so a row queued without one still gets it) and the two headers
@@ -47,9 +50,27 @@ export function marketingExtras(kind: string, data: Record<string, unknown> | nu
   }
 }
 
+/**
+ * Whether the customer already has this visit's day in an email, so a day text that cannot go adds none: the booking confirmation of the same visit on the same day, or the Season Pass confirmation that names it.
+ * One that failed or was skipped told nobody anything.
+ */
+async function dayAlreadyEmailed(db: Database, row: MessageRow): Promise<boolean> {
+  const day = (row.data as { visit?: { day?: string } } | null)?.visit?.day
+  if (row.kind !== "date-set" || !row.visitId || !day) return false
+  const sent = await db
+    .select({ data: s.messageLog.data })
+    .from(s.messageLog)
+    .where(and(eq(s.messageLog.organizationId, row.organizationId), eq(s.messageLog.customerId, row.customerId), eq(s.messageLog.channel, "email"), inArray(s.messageLog.kind, ["booking-confirmation", "purchase-confirmation"]), inArray(s.messageLog.status, ["queued", "sent", "delivered"])))
+  return sent.some(({ data }) => {
+    const d = data as { visit?: { id?: string; day?: string }; visits?: { visit?: { id?: string; day?: string } | null }[] } | null
+    return [d?.visit, ...(d?.visits ?? []).map((v) => v.visit)].some((v) => v?.id === row.visitId && v?.day === day)
+  })
+}
+
 /** A text that cannot go becomes the same message by email, once: key `<key>~email`, so a replay adds nothing. */
 async function emailInstead(db: Database, row: MessageRow, customer: typeof s.customer.$inferSelect): Promise<void> {
   if (!customer.email || row.kind === "note" || TEXT_ONLY_KINDS.includes(row.kind)) return
+  if (await dayAlreadyEmailed(db, row)) return
   const rendered = renderEmail(row.kind, row.data, await savedTemplates(db, row.organizationId), await loadCompany(db, row.organizationId), emailBookPath())
   const added = await db
     .insert(s.messageLog)
@@ -59,8 +80,49 @@ async function emailInstead(db: Database, row: MessageRow, customer: typeof s.cu
   if (added[0]) await enqueue(db, row.organizationId, "message", added[0].id, { messageId: added[0].id })
 }
 
+/** Resend forgets an idempotency key after 24 hours. */
+const EMAIL_KEY_HOURS = 24
+/** Resend's key for a message: the same on every try of the same row. */
+const sendKey = (id: string) => `message-${id}`
+
+/**
+ * Takes the row for one send, before anything leaves: `sent_at` is set while the row is still `queued`, which reads "handed to the provider at, no answer kept yet". A row somebody else took in the meantime answers false.
+ * An email keeps the time of its first try, because Resend's key counts from there.
+ */
+async function takeForSending(db: Database, row: MessageRow, now: Date): Promise<boolean> {
+  const taken = await db
+    .update(s.messageLog)
+    .set({ sentAt: row.channel === "email" ? (row.sentAt ?? now) : now, updatedAt: now })
+    .where(and(eq(s.messageLog.id, row.id), eq(s.messageLog.status, "queued"), row.sentAt ? eq(s.messageLog.sentAt, row.sentAt) : isNull(s.messageLog.sentAt)))
+    .returning({ id: s.messageLog.id })
+  return taken.length > 0
+}
+
+/** The provider has the message: written down, and again when the database blinks. When it still fails the row stays taken, so the retry looks before it sends. */
+async function markSent(db: Database, row: MessageRow, providerId: string | null, now: Date): Promise<void> {
+  for (let tries = 3; ; tries--) {
+    try {
+      await db.update(s.messageLog).set({ status: "sent", providerId, error: null, sentAt: now, updatedAt: now }).where(eq(s.messageLog.id, row.id))
+      return
+    } catch (error) {
+      if (tries <= 1) throw error
+      await new Promise((done) => setTimeout(done, 200))
+    }
+  }
+}
+
+/** The Twilio id of this row's own text when an earlier try did reach Twilio, else null. A text another row already holds is not this one's. */
+async function alreadyAtTwilio(db: Database, row: MessageRow, deps: SendDeps): Promise<string | null> {
+  const found = (await deps.findTexts({ to: row.to, body: row.body, since: row.createdAt })).map((t) => t.id)
+  if (!found.length) return null
+  const others = await db.select({ id: s.messageLog.providerId }).from(s.messageLog).where(and(inArray(s.messageLog.providerId, found), notInArray(s.messageLog.id, [row.id])))
+  return found.find((id) => !others.some((o) => o.id === id)) ?? null
+}
+
 /**
  * Sends one `message_log` row: through Resend for email or Twilio for sms, checked once more against the customer's consent.
+ * Goes once: the row is taken before the send (`takeForSending`), an email carries its own idempotency key, and a text whose earlier try has no known end is looked up at Twilio first; what cannot be
+ * confirmed is not sent again but fails, and Home shows the task.
  * Stores the provider id on success. A provider error is stored on the row and thrown so the queue retries; `final` marks
  * the row `failed` on the last attempt. A text with no Twilio sender is `skipped` with reason `no-sms-sender`, and one Twilio rejects (401, 403, error 20003) with `sms-sender-rejected`; both go by email, and the last attempt's state is kept as the `twilio` health.
  */
@@ -73,6 +135,21 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
   if ((RETIRED_KINDS as readonly string[]).includes(row.kind)) { await skip(db, row, "retired"); return "skipped" }
   const [customer] = await db.select().from(s.customer).where(eq(s.customer.id, row.customerId))
   if (!customer) { await skip(db, row, "no-customer"); return "skipped" }
+
+  const fail = async (error: unknown, neverLeft = false): Promise<never> => {
+    const message = error instanceof Error ? error.message : String(error)
+    await db.update(s.messageLog).set({ status: opts.final ? "failed" : "queued", error: message.slice(0, 500), ...(neverLeft ? { sentAt: null } : {}), updatedAt: now }).where(eq(s.messageLog.id, row.id))
+    throw error
+  }
+
+  // An earlier try of this text has no known end: Twilio says whether it has it, before anything else is decided (a skip would send the same words by email).
+  if (row.channel === "sms" && row.sentAt && deps.smsConfigured()) {
+    const earlier = await alreadyAtTwilio(db, row, deps).catch((error: unknown) => (isContactBlocked(error) ? null : fail(error)))
+    if (earlier) {
+      await markSent(db, row, earlier, now)
+      return "sent"
+    }
+  }
 
   const consent = await currentConsent(db, customer.id)
   if (!mayMessage(consent, row.kind, row.channel, Boolean(customer.phone))) {
@@ -93,20 +170,21 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
     return "skipped"
   }
 
+  let providerId: string | null
   try {
-    let providerId: string | null
-    if (row.channel === "sms") providerId = (await deps.sms({ to: row.to, body: row.body })).id
-    else {
+    if (row.channel === "sms") {
+      if (!(await takeForSending(db, row, now))) return "gone"
+      providerId = (await deps.sms({ to: row.to, body: row.body })).id
+    } else {
+      if (row.sentAt && now.getTime() - row.sentAt.getTime() >= EMAIL_KEY_HOURS * 3_600_000) throw new Error(row.error ?? "no error recorded")
       const extras = marketingExtras(row.kind, row.data, customer.id)
       // "What we did" on the receipt and invoice emails, read now (`reportForMessage`); a row whose data already carries one keeps it, and a report that cannot be read never holds the email up
       const report = extras.data && !extras.data.report ? await reportForMessage(db, row).catch(() => null) : null
       if (report) extras.data = { ...extras.data, report }
       const rendered = renderEmail(row.kind, extras.data, await savedTemplates(db, row.organizationId), await loadCompany(db, row.organizationId), emailBookPath())
-      providerId = (await deps.email({ to: row.to, subject: rendered?.subject ?? row.subject ?? "A message from Trailhead", text: rendered?.text ?? row.body, html: rendered?.html, ...(extras.headers ? { headers: extras.headers } : {}) })).id
+      if (!(await takeForSending(db, row, now))) return "gone"
+      providerId = (await deps.email({ to: row.to, subject: rendered?.subject ?? row.subject ?? "A message from Trailhead", text: rendered?.text ?? row.body, html: rendered?.html, idempotencyKey: sendKey(row.id), ...(extras.headers ? { headers: extras.headers } : {}) })).id
     }
-    if (row.channel === "sms") await recordTwilioHealth(db, row.organizationId, "ok", now)
-    await db.update(s.messageLog).set({ status: "sent", providerId, error: null, sentAt: now, updatedAt: now }).where(eq(s.messageLog.id, row.id))
-    return "sent"
   } catch (error) {
     // Practice mode (docs/PRACTICE_MODE.md): the guard in the sender stopped it before the provider. Kept as not sent, with the reason, and no email takes its place.
     if (isContactBlocked(error)) {
@@ -121,22 +199,31 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
       await emailInstead(db, row, customer)
       return "skipped"
     }
-    const message = error instanceof Error ? error.message : String(error)
-    await db.update(s.messageLog).set({ status: opts.final ? "failed" : "queued", error: message.slice(0, 500), updatedAt: now }).where(eq(s.messageLog.id, row.id))
-    throw error
+    // Refused by the provider: this try sent nothing. For a text the earlier tries were just looked up; an email's earlier try stays in doubt (a rate limit says nothing about it).
+    return fail(error, error instanceof SendRefusedError && (row.channel === "sms" || !row.sentAt))
   }
+  await markSent(db, row, providerId, now)
+  // A note about the account's health; the text has gone whatever happens to it.
+  if (row.channel === "sms") await recordTwilioHealth(db, row.organizationId, "ok", now).catch((error: unknown) => console.error(`Twilio health was not recorded: ${error instanceof Error ? error.message : String(error)}`))
+  return "sent"
 }
 
-/** Sends a staff note (see `queueStaffMessage`): rendered from its kind and data, straight through the email sender. */
-export async function sendStaffMessage(payload: { kind: string; to: string; data: Record<string, unknown>; channel?: "sms"; body?: string }, deps: SendDeps = defaultDeps): Promise<void> {
+/**
+ * Sends a staff note (see `queueStaffMessage`): rendered from its kind and data, straight through the email sender. It has no row of its own, so `item` says which queue item it is: `key` is the email's idempotency key, and
+ * `since` (given from the second try on) makes a text look at Twilio before it goes again.
+ */
+export async function sendStaffMessage(payload: { kind: string; to: string; data: Record<string, unknown>; channel?: "sms"; body?: string }, deps: SendDeps = defaultDeps, item?: { key: string; since?: Date }): Promise<void> {
   // A text to the office (`queueStaffText`): straight through the text sender, skipped quietly while none is set up (the Home row and the email remain).
   if (payload.channel === "sms") {
-    if (deps.smsConfigured()) await deps.sms({ to: payload.to, body: payload.body ?? "" }).catch((error: unknown) => { if (!isContactBlocked(error)) throw error })
+    if (!deps.smsConfigured()) return
+    const text = { to: payload.to, body: payload.body ?? "" }
+    const send = async () => { if (!item?.since || !(await deps.findTexts({ ...text, since: item.since })).length) await deps.sms(text) }
+    await send().catch((error: unknown) => { if (!isContactBlocked(error)) throw error })
     return
   }
   const rendered = renderEmail(payload.kind, payload.data)
   if (!rendered) throw new Error(`No email template for ${payload.kind}`)
-  await deps.email({ to: payload.to, subject: rendered.subject, text: rendered.text, html: rendered.html }).catch((error: unknown) => { if (!isContactBlocked(error)) throw error })
+  await deps.email({ to: payload.to, subject: rendered.subject, text: rendered.text, html: rendered.html, ...(item ? { idempotencyKey: sendKey(item.key) } : {}) }).catch((error: unknown) => { if (!isContactBlocked(error)) throw error })
 }
 
 export { MAX_ATTEMPTS }

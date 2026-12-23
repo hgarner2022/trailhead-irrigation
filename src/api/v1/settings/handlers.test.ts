@@ -73,9 +73,11 @@ describe("settings", () => {
   })
   it("reads the Season Pass timing defaults before anyone saves them, keeps what is saved, logs one row per changed leaf and refuses a bad value", async () => {
     const fresh = await apiDb()
-    expect((await callApi(ctxFor(fresh, readKey), settingsGet, {})).seasonPass).toEqual({ exactWithinDays: 14, recommendedFrom: "05-01", recommendedTo: "05-15" })
+    // the three no screen shows yet
+    const hidden = { blowoutRecommendedFrom: "10-08", blowoutRecommendedTo: "10-20", nextSeasonFrom: "11-01" }
+    expect((await callApi(ctxFor(fresh, readKey), settingsGet, {})).seasonPass).toEqual({ exactWithinDays: 14, recommendedFrom: "05-01", recommendedTo: "05-15", ...hidden })
     const out = await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "seasonPass", value: { exactWithinDays: 21, recommendedFrom: "05-01", recommendedTo: "05-20" } })
-    expect(out.seasonPass).toEqual({ exactWithinDays: 21, recommendedFrom: "05-01", recommendedTo: "05-20" })
+    expect(out.seasonPass).toEqual({ exactWithinDays: 21, recommendedFrom: "05-01", recommendedTo: "05-20", ...hidden })
     expect((await callApi(ctxFor(fresh, readKey), settingsGet, {})).seasonPass.exactWithinDays).toBe(21)
     const log = (await callApi(ctxFor(fresh, readKey), settingsChangesList, {})).data
     expect(log.map((c) => c.field).sort()).toEqual(["seasonPass.exactWithinDays", "seasonPass.recommendedTo"])

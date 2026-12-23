@@ -26,7 +26,7 @@ export function passImageModel(pass: Pass): PassImageModel {
     const dated = visit.completedAt ?? visit.scheduledAt
     const preference = dated ? null : preferenceOf(pass, visit.kind)
     const kind = visit.kind === "inspection" ? null : visit.kind
-    const value = dated ? shortDate(dated) : preference && kind ? preferenceLabel(kind, preference) : visit.window
+    const value = dated ? shortDate(dated) : preference && kind ? preferenceLabel(kind, preference, pass.timing) : visit.window
     return { label: NAMES[visit.kind], value, lit: visit.kind === "blowout" && !visit.completedAt, preferred: visit.kind === "blowout" && preference !== null }
   })
   return { firstName: pass.firstName, season: pass.season, town: pass.town, zones: pass.zones, number: pass.number, cancelled: pass.status === "cancelled", cells }
