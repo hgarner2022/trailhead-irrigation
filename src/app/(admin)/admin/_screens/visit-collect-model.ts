@@ -45,7 +45,9 @@ export function visitFooter(facts: VisitFacts, access: "all" | "collect" | "none
   const refund = access === "all" ? refundable(payments) : undefined
   const owes = states.money === "owed" || states.money === "failed" || states.money === "bill-sent"
   const base: VisitFooterPlan = { ...none, canUndo: jobPayments.length === 0, ...(refund ? { refund: { paymentId: refund.payment.id, left: refund.left, method: refund.payment.method } } : {}) }
-  if (!owes) return base
+  // Refunded in full: nothing is asked for, but the money can still be taken again, from More and never as the lead (the prototype's Refunded job page)
+  const again = states.money === "refunded"
+  if (!owes && !again) return base
   const card = client?.card ?? (pass?.cardLast4 ? { last4: pass.cardLast4 } : undefined)
   const unpaid = unpaidOf(facts)
   const plan = collectPlan({
@@ -62,5 +64,5 @@ export function visitFooter(facts: VisitFacts, access: "all" | "collect" | "none
     charging: payments.some((p) => p.status === "pending"),
     dueDays,
   })
-  return { ...base, primary: "collect", unpaid, plan }
+  return { ...base, primary: again ? null : "collect", unpaid, plan }
 }

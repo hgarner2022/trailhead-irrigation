@@ -443,7 +443,7 @@ describe("Needs attention", () => {
   })
 
   it("takes a job that is complete and unpaid to its done visit, where the panel records the payment", async () => {
-    await expect(actions.attentionAction({ kind: "owed", key: "job-1", jobId: "job-1", visitId: "v9", message: "Andrea's repair is done, $145 unpaid", since: "2027-01-01T00:00:00Z" })).rejects.toThrow("redirect:/admin/schedule?visit=v9")
+    await expect(actions.attentionAction({ kind: "owed", key: "job-1", jobId: "job-1", visitId: "v9", message: "Andrea's repair is complete, $145 unpaid", since: "2027-01-01T00:00:00Z" })).rejects.toThrow("redirect:/admin/schedule?visit=v9")
   })
 
   it("Remind on an overdue invoice calls invoices.remind; two presses in a day still send one message; a tech cannot press it for a job that is not theirs", async () => {
@@ -452,7 +452,7 @@ describe("Needs attention", () => {
     const made = await callApi(ctx, visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-28", price: 145 })
     await db.update(s.visit).set({ status: "completed", completedOn: "2027-04-19" }).where(eq(s.visit.id, made.id))
     const bill = await callApi(ctx, invoicesSend, { jobId: made.jobId })
-    const row = { kind: "overdue" as const, key: `invoice-${bill.id}@${bill.dueOn}`, invoiceId: bill.id, jobId: made.jobId, customerId: "c100", message: "Dana's bill of $145 was due May 4", since: "2027-05-04T18:00:00Z" }
+    const row = { kind: "overdue" as const, key: `invoice-${bill.id}@${bill.dueOn}`, invoiceId: bill.id, jobId: made.jobId, customerId: "c100", message: "Dana's invoice of $145 was due May 4", since: "2027-05-04T18:00:00Z" }
     vi.mocked(callApi).mockClear()
 
     expect(await actions.attentionAction(row)).toEqual({ ok: true, data: undefined, message: "Reminder sent." })

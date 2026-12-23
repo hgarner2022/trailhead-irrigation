@@ -154,14 +154,14 @@ describe("payments.record", () => {
 })
 
 describe("payments.refund", () => {
-  it("refunds a cash payment as a record only: a negative row naming the payment, and the job owes again", async () => {
+  it("refunds a cash payment as a record only: a negative row naming the payment, and the job reads Refunded", async () => {
     const v = await repair()
     const paid = await callApi(as(writeKey), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 145, method: "cash" })
     const refund = await callApi(as(), paymentsRefund, { paymentId: paid.id, reason: "wrong job" })
     expect(refund).toMatchObject({ amount: -145, method: "cash", status: "succeeded", refundsPaymentId: paid.id, jobId: v.jobId, visitId: v.id, customerId: "c100", reference: "wrong job" })
     expect(stripe.calls.refundsCreate).not.toHaveBeenCalled()
     const job = (await callApi(as(readKey), customersGet, { id: "c100" })).jobs.find((j) => j.id === v.jobId)!
-    expect(job.money).toMatchObject({ paid: 0, owed: 145, words: "$145 unpaid" })
+    expect(job.money).toMatchObject({ paid: 0, words: "Refunded" })
     expect((await callApi(as(readKey), visitsGet, { id: v.id })).chargedAt).toBeNull()
     await expect(callApi(as(), paymentsRefund, { paymentId: paid.id })).rejects.toMatchObject({ code: "conflict" })
     await expect(callApi(as(), paymentsRefund, { paymentId: refund.id })).rejects.toMatchObject({ code: "unprocessable" })

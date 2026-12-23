@@ -30,7 +30,7 @@ export interface VisitPageProps {
   bookHref?: string
 }
 
-const moneyStatus: Record<VisitPageModel["money"]["tone"], PillStatus> = { paid: "paid", unpaid: "owed", "invoice-sent": "bill-sent", "past-due": "overdue", none: "not-yet" }
+const moneyStatus: Record<VisitPageModel["money"]["tone"], PillStatus> = { paid: "paid", refunded: "refunded", unpaid: "owed", "invoice-sent": "bill-sent", "past-due": "overdue", none: "not-yet" }
 
 function Fact({ icon: Icon, children }: { icon: typeof Home; children: ReactNode }) {
   return (

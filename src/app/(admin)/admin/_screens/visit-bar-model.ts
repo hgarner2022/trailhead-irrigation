@@ -37,7 +37,7 @@ export function visitBar(facts: Pick<VisitFacts, "visit" | "states">, plan: Visi
   if (states.work === "needs-a-day" || states.work === "not-done") return manager ? { primary: "place", secondary: ["edit"], more: ["text"], destructive: "cancel" } : EMPTY
   if (states.work !== "done") return EMPTY
   const hasJob = Boolean(visit.jobId)
-  const more: BarId[] = [...(manager ? (["text"] as BarId[]) : []), ...(plan.canUndo ? (["undo-done"] as BarId[]) : []), ...(plan.refund ? (["refund"] as BarId[]) : [])]
+  const more: BarId[] = [...(plan.plan && plan.primary !== "collect" ? (["collect"] as BarId[]) : []), ...(manager ? (["text"] as BarId[]) : []), ...(plan.canUndo ? (["undo-done"] as BarId[]) : []), ...(plan.refund ? (["refund"] as BarId[]) : [])]
   if (plan.primary === "collect") return { primary: "collect", secondary: manager && hasJob ? ["open-job"] : [], more }
   return { primary: manager && hasJob ? "open-job" : undefined, secondary: [], more }
 }

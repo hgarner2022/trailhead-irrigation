@@ -73,6 +73,9 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
   }
   const title = `${moving ? "Pick another day" : "Pick a day"}${timed ? " and time" : ""}`
 
+  // true only on the visit's own day, and only while its start is among that day's open times
+  const ownTimeOffered = Boolean(timed && currentStart && currentDay && chosen === currentDay && calendar.find((o) => o.day === currentDay)?.times.some((x) => x.start === currentStart))
+
   const submit = async () => {
     if (timed ? !(slot.day && slot.start) : !chosen) return
     setError(null)
@@ -137,7 +140,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
                     timed={timed}
                     markBest={timed}
                     current={currentDay ?? null}
-                    timesHint={timed && currentStart ? `Your own time, ${clock12(currentStart)}, is offered again.` : undefined}
+                    timesHint={ownTimeOffered && currentStart ? `Your own time, ${clock12(currentStart)}, is offered again.` : undefined}
                   />
                   <p className="text-base text-muted-foreground">
                     {"None of these? "}

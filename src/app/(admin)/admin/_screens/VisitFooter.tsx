@@ -184,7 +184,7 @@ export function VisitFooter({ facts, people, plan, bar, contactHidden, today, vi
       {refund && (
         <ConfirmDialog
           title={`Refund ${money(refund.left)}?`}
-          message={`Takes back the ${money(refund.left)} recorded by ${refund.method}. It is a refund row on the job and nothing is deleted. The visit reads unpaid again.`}
+          message={`Takes back the ${money(refund.left)} recorded by ${refund.method}. It is a refund row on the job and nothing is deleted.`}
           destructive
           confirmLabel={`Refund ${money(refund.left)}`}
           {...shown("refund")}

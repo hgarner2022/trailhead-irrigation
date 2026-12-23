@@ -128,8 +128,8 @@ describe("unpaidOf: nothing is unpaid until work is complete", () => {
   it("a part payment is taken off", () => {
     expect(unpaidOf([job("a", "done", 95)], [visit("a", "completed", 145)] as never)).toBe(95)
   })
-  it("a refund puts the money back to owed, as the words say", () => {
-    expect(unpaidOf([job("a", "done", 145)], [visit("a", "completed", 145, [{ id: "p", amount: 145, method: "check", status: "succeeded" }, { id: "r", amount: -145, method: "check", status: "succeeded" }])] as never)).toBe(145)
+  it("a refund in full owes nothing, as the word Refunded says", () => {
+    expect(unpaidOf([job("a", "done", 145)], [visit("a", "completed", 145, [{ id: "p", amount: 145, method: "check", status: "succeeded" }, { id: "r", amount: -145, method: "check", status: "succeeded" }])] as never)).toBe(0)
   })
   it("a Season Pass with one visit complete and unpaid owes that visit only", () => {
     const pass = job("p", "open", 280)

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { OFFICE_STARTS, fixtureCalendarDays, type DayTimePick } from "@/lib/booking/day-time"
 import { DayCalendar } from "./DayCalendar"
 
@@ -28,6 +28,47 @@ describe("DayCalendar, Recommended", () => {
     expect(screen.getByText("Recommended").closest("label")!.textContent).not.toBe(first)
     rerender(<DayCalendar offers={offers} value={{ day: "2027-04-19", start: null }} onChange={() => {}} legend="Pick your day" />)
     expect(screen.queryByText("Recommended")).toBeNull()
+  })
+})
+
+describe("DayCalendar, the times come into view", () => {
+  const original = Element.prototype.scrollIntoView
+  afterEach(() => {
+    Element.prototype.scrollIntoView = original
+    vi.unstubAllGlobals()
+  })
+  const spy = (reduce: boolean) => {
+    const seen: { on: Element; how: unknown }[] = []
+    Element.prototype.scrollIntoView = function (how) { seen.push({ on: this, how }) }
+    vi.stubGlobal("matchMedia", () => ({ matches: reduce }))
+    return seen
+  }
+  it("moves nothing on first render, then scrolls the pressed day's heading and times in, the preselected day too, and leaves focus on the day", async () => {
+    const seen = spy(false)
+    render(<Harness />)
+    await new Promise(requestAnimationFrame)
+    expect(seen).toHaveLength(0)
+    const other = screen.getByRole("button", { name: "Monday, April 19" })
+    await userEvent.click(other)
+    await vi.waitFor(() => expect(seen).toHaveLength(1))
+    expect(seen[0]!.on).toContainElement(screen.getByRole("group", { name: "Monday, April 19" }))
+    expect(seen[0]!.how).toEqual({ block: "nearest", behavior: "smooth" })
+    expect(other).toHaveFocus()
+    await userEvent.click(other)
+    await vi.waitFor(() => expect(seen).toHaveLength(2))
+    await userEvent.click(screen.getAllByRole("radio")[0]!)
+    expect(seen).toHaveLength(2)
+  })
+  it("is instant under reduced motion, and a day-only calendar never scrolls", async () => {
+    const seen = spy(true)
+    const { unmount } = render(<Harness />)
+    await userEvent.click(screen.getByRole("button", { name: "Monday, April 19" }))
+    await vi.waitFor(() => expect(seen.map((x) => x.how)).toEqual([{ block: "nearest", behavior: "auto" }]))
+    unmount()
+    render(<DayCalendar offers={offers} value={{ day: null, start: null }} onChange={() => {}} legend="Pick your day" timed={false} />)
+    await userEvent.click(screen.getByRole("button", { name: "Monday, April 19" }))
+    await new Promise(requestAnimationFrame)
+    expect(seen).toHaveLength(1)
   })
 })
 

@@ -96,19 +96,20 @@ export function visitPill(v: PillFacts): VisitPill {
 
 export interface MoneyFacts {
   owed: number
-  /** the stored words: "Paid", "$115 unpaid", "2 of 3 paid, $115 unpaid", "Invoice sent" or "" */
+  /** the stored words: "Paid", "Refunded", "$115 unpaid", "2 of 3 paid, $115 unpaid", "Invoice sent" or "" */
   words: string
   invoice?: { dueOn: string; status: "sent" | "overdue" } | null
 }
 
-export type MoneyTone = "paid" | "unpaid" | "invoice-sent" | "past-due" | "none"
+export type MoneyTone = "paid" | "refunded" | "unpaid" | "invoice-sent" | "past-due" | "none"
 
-/** The money word on a job row or the Money block: Paid, "$145 unpaid", "Invoice sent, due Dec 1" or "Past due since Dec 1". */
+/** The money word on a job row or the Money block: Paid, Refunded, "$145 unpaid", "Invoice sent, due Dec 1" or "Past due since Dec 1". */
 export function moneyWord(m: MoneyFacts): { tone: MoneyTone; label: string } {
   if (m.invoice && m.owed > 0) {
     return m.invoice.status === "overdue" ? { tone: "past-due", label: `Past due since ${dueDay(m.invoice.dueOn)}` } : { tone: "invoice-sent", label: `Invoice sent, due ${dueDay(m.invoice.dueOn)}` }
   }
   if (m.words === "Paid") return { tone: "paid", label: "Paid" }
+  if (m.words === "Refunded") return { tone: "refunded", label: "Refunded" }
   if (!m.words) return { tone: "none", label: "" }
   return { tone: "unpaid", label: m.words === "Invoice sent" ? "Unpaid" : m.words }
 }

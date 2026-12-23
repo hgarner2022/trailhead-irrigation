@@ -5,6 +5,15 @@ const visit = (id: string, over: Partial<{ status: string; completedOn: string |
 const pay = (id: string, visitId: string | null, amount: number, over: Record<string, unknown> = {}) => ({ id, visitId, amount, method: "card_on_file", status: "succeeded", ...over })
 
 describe("portalVisitMoney", () => {
+  it("says Refunded once the money all came back, paid on the visit or through an invoice on the job, and the invoice's words while one is open", () => {
+    const onVisit = [pay("p1", "a", 145), pay("r1", "a", -145, { refundsPaymentId: "p1" })]
+    expect(portalVisitMoney([visit("a")], onVisit, undefined, []).get("a")).toMatchObject({ tone: "refunded", label: "Refunded" })
+    const onJob = [pay("p1", null, 145), pay("r1", null, -145, { refundsPaymentId: "p1" })]
+    expect(portalVisitMoney([visit("a")], onJob, undefined, ["a"]).get("a")).toMatchObject({ tone: "refunded", label: "Refunded" })
+    expect(portalVisitMoney([visit("a")], onJob, { dueOn: "2027-12-01", status: "sent", visitIds: ["a"] }, []).get("a")).toMatchObject({ tone: "invoice-sent" })
+    // a part refund is unchanged: what is left is unpaid
+    expect(portalVisitMoney([visit("a")], [pay("p1", "a", 145), pay("r1", "a", -45, { refundsPaymentId: "p1" })], undefined, []).get("a")).toMatchObject({ tone: "unpaid", label: "$45 unpaid" })
+  })
   it("is Paid, with the payment that paid it, once the visit's own rows cover its price", () => {
     const out = portalVisitMoney([visit("a")], [pay("p1", "a", 145)], undefined, [])
     expect(out.get("a")).toEqual({ tone: "paid", label: "Paid", paymentIds: ["p1"] })

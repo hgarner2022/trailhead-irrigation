@@ -291,6 +291,10 @@ describe("todayMoney", () => {
       priceOf,
       NOW,
     )
+    // refunded in full owes nothing; a part refund owes what went back
+    const back = (amount: number) => todayMoney([done({ id: "r", price: 145, payments: [pay("r", 145), pay("r", -amount)] })], priceOf, NOW).owed
+    expect(back(145)).toBe(0)
+    expect(back(45)).toBe(45)
     expect(money.owed).toBe(100 + 60 + 60)
     expect(money.done).toBe(145 + 100 + 100 + 60)
   })

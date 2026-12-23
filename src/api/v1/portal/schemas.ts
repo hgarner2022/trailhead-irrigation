@@ -20,7 +20,7 @@ export const PortalVisit = z.object({
   month: z.string().nullable().describe('The month the visit lands in: "May".'),
   personFirstName: z.string().nullable().describe("The first name of whoever has the visit."),
   price: z.number().int().describe("Whole dollars with sales tax: what the visit's live lines come to; 0 when it is unpriced or canceled."),
-  money: z.object({ tone: z.enum(["paid", "unpaid", "invoice-sent", "past-due", "none"]), label: z.string(), paymentIds: z.array(Id) }).describe("The customer's word for the visit's money (Paid, $115 unpaid, Invoice sent, due Dec 1, Past due since Dec 1, or empty) and the payments that paid it."),
+  money: z.object({ tone: z.enum(["paid", "refunded", "unpaid", "invoice-sent", "past-due", "none"]), label: z.string(), paymentIds: z.array(Id) }).describe("The customer's word for the visit's money (Paid, Refunded, $115 unpaid, Invoice sent, due Dec 1, Past due since Dec 1, or empty) and the payments that paid it."),
   mustBeHome: z.boolean().describe("The property says someone must be home."),
   notDoneReason: z.string().nullable().describe("Why the last try did not happen, until the visit has a day again."),
   preference: z.enum(["earlier", "recommended", "later"]).nullable().describe("When in its window a Season Pass turn-on or blowout with no day yet is wanted; null for every other visit. A visit with no day is scheduled by us, never picked by the customer."),
