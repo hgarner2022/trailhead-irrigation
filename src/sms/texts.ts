@@ -1,8 +1,8 @@
 // The texts, one per kind that goes by text: date-set, date-moved, the two-week check, the day-before reminder, on the way,
 // and the invoice with its reminder (docs/plans/2026-11-18-messages-design.md section 4). Each opens "Trailhead:", says the
 // fact first, carries one link, and ends "Reply STOP to opt out." on a customer's first text only (`optOut`; the queue
-// decides by whether the number has had a text before). Plain ASCII, so a part holds 160 characters; the full link makes
-// some texts two parts, which costs less than a short link domain. The middle of the day-of texts and of the invoice
+// decides by whether the number has had a text before). Plain ASCII, so a part holds 160 characters. The words are
+// built here with the full signed link; the queue swaps it for a short one (`shortenLinks`, `/l/<code>`). The middle of the day-of texts and of the invoice
 // reminder is what the office may edit (`bodyOf` in src/emails/editable.ts); everything else here is locked.
 import { visitCancelledMoney } from "@/emails/account-messages"
 import { cutoffAt, mountainDayOf } from "@/lib/portal/change-day"

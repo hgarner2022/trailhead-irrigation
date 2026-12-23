@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { makeCtx } from "@/api/core/context"
 import { verifyVisitLink } from "@/lib/messaging/tokens"
+import { auth } from "@/auth"
 import { requireCustomer } from "@/lib/auth/guard"
 import { ctxFromAccount } from "@/lib/admin/api-ctx"
 import { loadPassPage, type PassPageData } from "@/lib/pass/server/pass-page"
@@ -53,4 +54,19 @@ export async function visitLinkCtx(visitId: string, token: string | null | undef
     .where(eq(s.visit.id, visitId))
   if (!row || !verifyVisitLink(visitId, row.customerId, token)) return null
   return makeCtx(database, { kind: "person", id: `visit-link:${visitId}`, email: row.email ?? "", organizationId: row.organizationId, type: "customer", customerId: row.customerId, onlyVisitId: visitId })
+}
+
+/**
+ * How a visit's page opens: by the text's link (`link` is the visit's customer held to that one visit) or as the signed-in person (`link` is null). A link that checks out always opens
+ * its visit, whoever is signed in on that phone; only when the signed-in account is the visit's own customer does the session win, because it shows the same visit with the whole account
+ * around it. A wrong or expired link counts for nothing.
+ */
+export async function visitDoor(visitId: string, token: string | null | undefined): Promise<{ signedIn: boolean; link: Ctx | null }> {
+  const signedIn = Boolean((await auth())?.principal)
+  const link = await visitLinkCtx(visitId, token)
+  if (!link || !signedIn) return { signedIn, link }
+  // a session that no longer opens an account (a person out of service, say) holds nothing
+  const own = await ctxFromAccount().then((c) => c.principal, () => null)
+  const holds = own?.kind === "person" && own.type === "customer" && link.principal.kind === "person" && own.customerId === link.principal.customerId
+  return { signedIn, link: holds ? null : link }
 }

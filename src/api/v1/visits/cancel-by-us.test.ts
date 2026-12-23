@@ -46,7 +46,7 @@ describe("visits.cancel, telling the customer", () => {
     const rows = await told(v.id)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ channel: "sms", status: "queued", to: "+13035550111" })
-    expect(rows[0]!.body).toMatch(/^Trailhead: your repair at .+ on Mon, May 10 is canceled\. Nothing was charged\. Rain on Tuesday\. Text or call Ryan at \(970\) 692-7270\. See your visit: https:\/\/site\.test\/account\/visits\/.+\?t=/)
+    expect(rows[0]!.body).toMatch(/^Trailhead: your repair at .+ on Mon, May 10 is canceled\. Nothing was charged\. Rain on Tuesday\. Text or call Ryan at \(970\) 692-7270\. See your visit: https:\/\/site\.test\/l\/[a-z0-9]{8}/)
     const story = (await eventsOf(db, { kind: "visit.cancelled", visitId: v.id }))[0]!
     expect(story.detail).toMatchObject({ told: "sms", note: "Rain on Tuesday" })
     expect(wordsOfEvent(story)).toMatch(/canceled, customer told by text$/)

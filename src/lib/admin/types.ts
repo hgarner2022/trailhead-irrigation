@@ -534,6 +534,11 @@ export interface BillingSettings {
   salesTaxPercent: number
 }
 
+/** Jev's own settings (docs/JEV.md): dollars a month, 0 to 100; 0 stops it. */
+export interface JevSettings {
+  monthlyUsd: number
+}
+
 /** Everything the Settings page edits; the scheduler reads it on its next run. */
 export interface OrganizationSettings {
   /** everyone who works here, owners first; the ones with a truck are the schedule's rows */
@@ -560,6 +565,8 @@ export interface OrganizationSettings {
   serviceArea?: ServiceAreaSettings
   /** how many Google reviews the business has (the review schema's `reviewCount`); absent in a row that never saved it, which reads the seed (`reviewCountOf`). On no screen yet. */
   reviewCount?: number
+  /** what Jev, the scheduling helper, may spend in a month; absent in a row that never saved it, which reads the seed (`jevSettingsOf`). On no screen yet. */
+  jev?: JevSettings
   /** the days the whole company is closed: whole dates and days that come back every year ("12-25"); nothing is offered on them (`closedDatesOf`). On no screen yet. */
   closedDates?: { dates: string[]; yearly: string[] }
   /** how many days ahead the first day a customer may book is, 1 being tomorrow; the office is never held to it (`bookingNoticeOf`). On no screen yet. */

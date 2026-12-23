@@ -281,6 +281,13 @@
       "when": 1797611786174,
       "tag": "0039_service_price_unit",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798054600867,
+      "tag": "0040_short_link",
+      "breakpoints": true
     }
   ]
 }

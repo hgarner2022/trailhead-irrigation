@@ -9,6 +9,7 @@ import { currentConsent, mayMessage } from "@/lib/messaging/consent"
 import { textsPaused } from "@/lib/messaging/paused"
 import { NOTE_MAX, messageChannel, queueNote } from "@/lib/messaging/queue"
 import { isFirstText, savedTemplates } from "@/lib/messaging/saved"
+import { shortenLinks } from "@/lib/messaging/short-link"
 import { queueDateMessage } from "@/lib/scheduling/server/notify"
 import { renderEmail } from "@/emails/render"
 import { dateMovedText } from "@/sms/texts"
@@ -56,7 +57,7 @@ export const visitsNotifyPreview = defineHandler({
   method: "GET",
   path: "/visits/{id}/notify-preview",
   scope: "write",
-  summary: "The message Notify the customer would send for a moved visit, already written: the date-moved words (the office's saved wording when it has one) with the visit's new day, the exact time when one was chosen and the signed one-visit link, and how it would go (a text, or an email when there is no mobile). Only reads: nothing is queued.",
+  summary: "The message Notify the customer would send for a moved visit, already written: the date-moved words (the office's saved wording when it has one) with the visit's new day, the exact time when one was chosen and the signed one-visit link, and how it would go (a text, or an email when there is no mobile). Nothing is queued or sent.",
   input: idInput,
   output: PreviewOut,
   async run(ctx, input) {
@@ -72,7 +73,8 @@ export const visitsNotifyPreview = defineHandler({
       const rendered = renderEmail("date-moved", data, templates)
       return { channel, text: rendered?.text ?? "", subject: rendered?.subject ?? null, editable: false, optOut: false, reason: null }
     }
-    const body = dateMovedText(data as never, { optOut: false, templates })
+    // the short link the text will carry, so what the person reads (and may edit) is what goes
+    const body = await shortenLinks(ctx.db, ctx.organizationId, origin, dateMovedText(data as never, { optOut: false, templates }))
     return { channel, text: body.startsWith(OPENER) ? body.slice(OPENER.length) : body, subject: null, editable: true, optOut: await isFirstText(ctx.db, ctx.organizationId, customer.phone!), reason: null }
   },
 })

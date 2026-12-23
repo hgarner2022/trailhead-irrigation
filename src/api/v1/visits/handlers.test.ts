@@ -180,7 +180,7 @@ describe("visits.move texts, Ryan's line and Waiting on customer (step 4)", () =
     await place("p9-turn-on", "2027-05-24")
     await tell({ id: "p9-turn-on", personId: "person_truck-1", scheduledOn: "2027-05-25", note: "  Rain on Tuesday  " })
     const text = (await textsOf("p9-turn-on")).at(-1)
-    expect(text!.body).toMatch(/^Trailhead: your spring turn-on moved to Tue, May 25\. Another day\? Rain on Tuesday\. Doesn't work\? Pick another day: https:\/\/site\.test\/account\/visits\/p9-turn-on\?t=/)
+    expect(text!.body).toMatch(/^Trailhead: your spring turn-on moved to Tue, May 25\. Another day\? Rain on Tuesday\. Doesn't work\? Pick another day: https:\/\/site\.test\/l\/[a-z0-9]{8}/)
     expect(text!.body).not.toContain("Reply YES")
     const [ev] = await eventsOf(db, { kind: "visit.moved", aboutId: "p9-turn-on" })
     expect(ev!.detail).toMatchObject({ texted: true, note: "Rain on Tuesday", day: "2027-05-25" })
@@ -217,7 +217,7 @@ describe("visits.move texts, Ryan's line and Waiting on customer (step 4)", () =
     await place("p3-blowout", "2027-10-19")
     await tell({ id: "p3-blowout", personId: "person_truck-1", scheduledOn: "2027-10-20", note: "Away on the 19th" })
     const text = (await textsOf("p3-blowout")).at(-1)
-    expect(text!.body).toMatch(/^Trailhead: your fall blowout moved to Wed, Oct 20\. Away on the 19th\. Reply YES or pick another day: https:\/\/site\.test\/account\/visits\/p3-blowout\?t=/)
+    expect(text!.body).toMatch(/^Trailhead: your fall blowout moved to Wed, Oct 20\. Away on the 19th\. Reply YES or pick another day: https:\/\/site\.test\/l\/[a-z0-9]{8}/)
     // `eventsOf` lists oldest first; the rule reads newest first, as the API lists them
     const waiting = async () => waitingVisitIds((await eventsOf(db, { visitId: "p3-blowout" })).reverse())
     expect((await waiting()).has("p3-blowout")).toBe(true)

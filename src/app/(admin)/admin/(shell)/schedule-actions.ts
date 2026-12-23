@@ -8,6 +8,7 @@ import { foundOf, type FindQuery, type FoundTimes, type PlaceProblems } from "@/
 import type { OfferedDay } from "@/lib/admin/schedule-offers"
 import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { requireAdmin } from "@/lib/auth/guard"
+import { jevAvailable } from "@/lib/jev/door"
 import { failure, type ActionOutcome } from "./act"
 
 // The live Schedule's one read that is not part of the page's data (docs/DESIGN.md, "The live Schedule"): the days the offer rule gives each visit, asked for after the page has drawn so the Schedule
@@ -21,7 +22,8 @@ const place = (q: FindQuery) => ({ ...(q.propertyId ? { propertyId: q.propertyId
 export const findTimes = async (q: FindQuery): Promise<ActionOutcome<FoundTimes>> => {
   await requireAdmin("tech")
   try {
-    return { ok: true, data: foundOf(await callApi(await ctxFromSession(), scheduleFindTime, { ...place(q), includeForced: "true", sort: "recommended", limit: 6 } as never)) }
+    const found = foundOf(await callApi(await ctxFromSession(), scheduleFindTime, { ...place(q), includeForced: "true", sort: "recommended", limit: 6 } as never))
+    return { ok: true, data: jevAvailable() ? { ...found, jev: true } : found }
   } catch (error) {
     return failure(error)
   }

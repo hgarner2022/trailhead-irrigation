@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { and, asc, eq, inArray, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
+import { model, play, say, useTool } from "@/lib/jev/pretend-model"
 import { stubStripe } from "@/lib/stripe/test-stripe"
 
 // Nothing here reaches the real photo store or Stripe.
@@ -16,6 +17,7 @@ vi.mock("@vercel/blob", () => ({
   del: async (key: string) => { blob.files.delete(key) },
   get: async () => null,
 }))
+vi.mock("@anthropic-ai/sdk", async () => (await import("@/lib/jev/pretend-model")).pretendSdk)
 const { getStripe } = vi.hoisted(() => ({ getStripe: vi.fn() }))
 vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof import("@/lib/stripe/client")>()), getStripe }))
 
@@ -39,6 +41,7 @@ import { photosAdd, photosList, photosRemove, photosUpdate } from "./photos/hand
 import { jobsGet } from "./portal/jobs"
 import { paymentsReceipt } from "./portal/receipt"
 import { propertiesUpdate } from "./properties/handlers"
+import { jevPickDays, jevPickTime } from "./jev/handlers"
 import { scheduleDay, scheduleOfferDays, scheduleSlots, scheduleWeek } from "./schedule/handlers"
 import { settingsChangesList, settingsGet, settingsUpdate } from "./settings/handlers"
 import { visitsConfirm, visitsGet, visitsList, visitsMove, visitsStretch } from "./visits/handlers"
@@ -743,5 +746,24 @@ describe("everyone else is unchanged", () => {
     expect((await call(adminKey, peopleList, {})).data.length).toBeGreaterThan(2)
     expect((await call(key("collect"), visitsMarkClosed, { id: f.visit })).status).toBe("completed")
     await db.update(s.visit).set({ status: "scheduled", completedOn: null }).where(eq(s.visit.id, f.visit))
+  })
+})
+
+describe("Jev, which is on no list of calls (docs/JEV.md)", () => {
+  beforeEach(() => {
+    vi.stubEnv("APP_JEV", "on")
+    vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-pretend")
+    play()
+  })
+  it("answers not found for a colleague's visit or property, before any model is asked", async () => {
+    await expect(call(tech, jevPickDays, { visitIds: [mine.id, f.visit] })).rejects.toMatchObject(notFound)
+    await expect(call(tech, jevPickTime, { serviceKey, propertyId: f.property })).rejects.toMatchObject(notFound)
+    expect(model.calls).toEqual([])
+  })
+  it("chooses only among the tech's own times", async () => {
+    play(useTool("find_times", { sort: "soonest" }), say({ time: "T1", reason: "" }))
+    const { pick } = await call(tech, jevPickTime, { serviceKey, town: "Erie" })
+    expect(pick?.personId ?? ME).toBe(ME)
+    expect(new Set([...JSON.stringify(model.calls[1]).matchAll(/person\\+":\\+"(P\d)/g)].map((m) => m[1])).size).toBeLessThanOrEqual(1)
   })
 })

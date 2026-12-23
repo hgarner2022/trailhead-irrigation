@@ -109,8 +109,17 @@ export function readPhotoGrant(grant: string | null | undefined, now = new Date(
   return given.length === want.length && timingSafeEqual(given, want) ? { kind, id } : null
 }
 
-/** The link in a text about a visit: that visit's page, already signed in as its customer. */
-export const visitLinkUrl = (origin: string, visitId: string, customerId: string, now = new Date()) => `${origin}/account/visits/${visitId}?t=${signVisitLink(visitId, customerId, now)}`
+/** When a visit link's token stops working, read off the token itself (not verified here); null for something that is not one. */
+export function visitLinkExpiry(token: string): Date | null {
+  const exp = Number(token.split(".")[0])
+  return Number.isInteger(exp) && exp > 0 ? new Date(exp * 1000) : null
+}
+
+/**
+ * The link in a message about a visit: that visit's page, already signed in as its customer. Signed from the start of the (UTC) day, so every link made for a visit on one day is the
+ * same address and its short link is reused (`shortLinkFor`); it opens the page for `VISIT_LINK_DAYS` days counted from that midnight.
+ */
+export const visitLinkUrl = (origin: string, visitId: string, customerId: string, now = new Date()) => `${origin}/account/visits/${visitId}?t=${signVisitLink(visitId, customerId, new Date(Math.floor(now.getTime() / 86_400_000) * 86_400_000))}`
 
 /**
  * The link in a marketing email's footer: `/unsubscribe?token=<customer id>.<signature>`. The token carries the customer id (so no id sits in the address Google Analytics sees: `stripSecretParams`

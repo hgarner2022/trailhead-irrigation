@@ -1,5 +1,6 @@
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { OfferedDay } from "@/lib/admin/schedule-offers"
+import type { AskJevTime } from "@/lib/admin/jev"
 import type { FindQuery, FoundTimes, PlaceProblems } from "@/lib/admin/find-times"
 import type { AddNote, ChecklistActions, Outcome, PhotoActions } from "./action-types"
 
@@ -157,6 +158,8 @@ export interface VisitActions {
     find: (q: FindQuery) => Promise<Outcome<FoundTimes>>
     day: (q: FindQuery & { day: string }) => Promise<Outcome<FoundTimes>>
     check: (q: FindQuery & { day: string; personId: string; start?: string }) => Promise<Outcome<PlaceProblems>>
+    /** the catalog's pretend Jev; the app asks `/api/admin/jev` itself, and only when `find` says Jev is on */
+    jev?: AskJevTime
   }
   createVisit: (input: NewVisitInput) => Promise<Outcome<{ id: string; jobId: string }>>
   /** New job's "New quote": one Draft quote (`customers.create` first for a customer typed in, then `quotes.create`); nothing is sent. Without it New job offers no New quote */

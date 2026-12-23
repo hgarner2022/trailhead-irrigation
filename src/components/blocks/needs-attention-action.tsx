@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
 import type { Attention } from "@/lib/admin/types"
 import { NUMBER_ROW_KEY } from "@/lib/admin/undelivered"
+import { isJevRow } from "@/lib/admin/jev-row"
 import { useUndoToast } from "./UndoToast"
 
 // The two buttons on a Needs action row: the kind's one action, and Dismiss (docs/UX_PATTERNS.md: Home is an
@@ -99,7 +100,7 @@ export function AttentionAction({ item, onAction, onDismiss }: AttentionActionPr
     <div className="flex shrink-0 flex-col items-end gap-1">
       {gone && <span data-dismissed hidden />}
       <div className="flex items-center gap-1">
-        {item.kind !== "text-reply" && <Button size="touch-sm" variant="outline" data-slot="attention-action" className="shrink-0" aria-label={`${label}: ${item.message}`} disabled={pending} onClick={run}>
+        {item.kind !== "text-reply" && !isJevRow(item) && <Button size="touch-sm" variant="outline" data-slot="attention-action" className="shrink-0" aria-label={`${label}: ${item.message}`} disabled={pending} onClick={run}>
           {label}
         </Button>}
         <Button size="touch-sm" variant="ghost" data-slot="attention-dismiss" className="shrink-0 text-muted-foreground" aria-label={`Dismiss: ${item.message}`} onClick={() => void dismiss()}>

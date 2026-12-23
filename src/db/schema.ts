@@ -662,6 +662,24 @@ export const checklistItem = pgTable(
 )
 
 /**
+ * The short link in a customer's text: `/l/<id>` sends the browser on to `target`, one of our own signed pages (a visit, an invoice's pay page, a quote). The code is a
+ * bearer link, as the token inside the target is. `target` is always a path on this site ("/account/visits/v1?t=..."), never a whole address, so a code can never send anyone elsewhere.
+ */
+export const shortLink = pgTable(
+  "short_link",
+  {
+    /** the code: 8 characters from `CODE_ALPHABET` (src/lib/messaging/short-link.ts) */
+    id: text("id").primaryKey(),
+    organizationId: orgId(),
+    target: text("target").notNull(),
+    createdAt: createdAt(),
+    /** when the token in the target ends; null for one that does not (a pay or quote link) */
+    expiresAt: ts("expires_at"),
+  },
+  (t) => [index("short_link_org_target_idx").on(t.organizationId, t.target)],
+)
+
+/**
  * A person's time off (docs/plans/2026-11-25-scheduler-design.md, 6.1): whole days when `start_time` and `end_time` are null, a span of hours on each
  * day from `from_day` to `to_day` when both are set. Nothing is offered or booked into it. A soft delete (`removed_at`): the row stays.
  */
