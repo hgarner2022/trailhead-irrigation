@@ -7,8 +7,7 @@ import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { addDays, Day, Id, Town, today, VisitKind } from "../shared"
 import { assertHoldOpen } from "@/lib/booking/server/flag"
-import { holderOf, holdSlots } from "@/lib/scheduling/server/holds"
-import { bookingLimitRange } from "@/lib/settings/booking-limits"
+import { holderOf, holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
 import { firstBookableDay } from "@/lib/settings/scheduling"
 import { loadSchedulingRules } from "@/lib/settings/server/scheduling"
@@ -205,7 +204,7 @@ export const scheduleHold = defineHandler({
   scope: "read",
   checkout: true,
   customerSelf: true,
-  summary: "Hold the start times a customer tapped for the few minutes it takes to finish booking (`expiresAt` says until when), so nobody else is offered them (a Season Pass holds both visits' times in one call: every slot or none). Each slot must be open by the one offer rule. A second call with the same bookingKey renews the slots it names (up to a longest time from the first call) and lets go of the ones it leaves out; a hold that has run out is simply gone. A caller holds only a few slots at once; past that the call answers rate_limited. Booking the slot (visits.pick, bookings.create) uses the hold up.",
+  summary: `Hold the start times a customer tapped for ${HOLD_MINUTES} minutes while they finish booking, so nobody else is offered them (a Season Pass holds both visits' times in one call: every slot or none). Each slot must be open by the one offer rule. A second call with the same bookingKey renews the slots it names (never past 30 minutes in all) and lets go of the ones it leaves out; a hold that has run out is simply gone. A caller holds at most ${MAX_HELD_SLOTS} slots at once; past that the call answers rate_limited. Booking the slot (visits.pick, bookings.create) uses the hold up.`,
   input: z.object({
     bookingKey: z.string().min(8).max(64).describe("The booking's own name, made by the caller and kept for the whole booking; a repeat call with it renews."),
     purpose: z.enum(["booking", "season-pass"]).default("booking").describe("What the hold is for. `booking` (the default) is the booking form's and is open to the anonymous caller only while that form is on; `season-pass` is the Season Pass checkout's (turn-on, inspection and blowout only) and is open to it only while the checkout is on."),
@@ -218,7 +217,7 @@ export const scheduleHold = defineHandler({
       day: Day,
       start: z.string().regex(/^\d{2}:\d{2}$/),
       personId: Id.optional().describe("The person the offered slot belongs to; any open person at that start when left out."),
-    })).min(1).max(bookingLimitRange("heldTimesPerCaller")[1]),
+    })).min(1).max(MAX_HELD_SLOTS),
   }),
   output: z.object({ expiresAt: z.string().describe("When the soonest hold runs out."), holds: z.array(z.object({ day: Day, start: z.string(), personId: Id.optional(), personName: z.string().optional(), expiresAt: z.string() })) }),
   async run(ctx, input) {

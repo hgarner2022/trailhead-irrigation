@@ -10,7 +10,6 @@ import { textsPaused } from "@/lib/messaging/paused"
 import { NOTE_MAX, messageChannel, queueNote } from "@/lib/messaging/queue"
 import { isFirstText, savedTemplates } from "@/lib/messaging/saved"
 import { shortenLinks } from "@/lib/messaging/short-link"
-import { dayBeforeIfRunPassed } from "@/lib/messaging/day-before"
 import { queueDateMessage } from "@/lib/scheduling/server/notify"
 import { renderEmail } from "@/emails/render"
 import { dateMovedText } from "@/sms/texts"
@@ -110,8 +109,6 @@ export const visitsNotifyMove = defineHandler({
       if (!queued) throw new ApiError("unprocessable", "This customer could not be told")
     }
     await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "visit", aboutId: visit.id, customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "visit.notified", detail: { name: visitName(visit.kind), day, channel, ...(visit.startTime ? { startTime: visit.startTime } : {}) }, who: whoOf(ctx), at: ctx.now })
-    // Told that it is tomorrow, after today's day-before run has gone: that message goes now, once.
-    await dayBeforeIfRunPassed(ctx.db, visit.id, ctx.now)
     return { channel }
   },
 })

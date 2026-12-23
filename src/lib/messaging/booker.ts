@@ -4,7 +4,7 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { renderEmail } from "@/emails/render"
 import type { BookingConfirmationData, VisitFacts } from "@/emails/types"
-import { recordEventSafe } from "@/lib/events/record"
+import { isContactBlocked } from "@/lib/contact-nobody"
 import { enqueue } from "@/lib/queue"
 import { loadCompany } from "@/lib/settings/server/company"
 import { SMS_TEMPLATES } from "@/sms/texts"
@@ -12,13 +12,12 @@ import { currentConsent } from "./consent"
 import { phoneForms } from "./conversations"
 import { textsPaused } from "./paused"
 import { isFirstText, savedTemplates } from "./saved"
-import { defaultDeps, sendStaffMessage, wentOut, type SendDeps } from "./send"
+import { defaultDeps, sendStaffMessage, type SendDeps } from "./send"
 import { TwilioRejectedError } from "./twilio"
 
 /**
  * The confirmation for the person who booked, when the address is on file under a different email (the owner, Dec 23 2026). They are not the customer the visit belongs to, so nothing is written on that
- * customer's record: like a note to the office it is a `message` queue item with no `message_log` row. What became of it is a `message.sent` event on the JOB and the visit (staff only, `customer_id` empty, so it is
- * in no customer's story), with the booker's first name and the address it went to in `detail`. The words are the booking confirmation's and the date text's own, and they carry the booker's
+ * customer's record: like a note to the office it is a `message` queue item with no `message_log` row. The words are the booking confirmation's and the date text's own, and they carry the booker's
  * first name, the service, the day and time and the address as typed. There is no link to the account or to the visit: the signed visit link opens the visit AS the customer on file (their name, change, cancel, photos).
  */
 export interface BookerPayload extends Record<string, unknown> {
@@ -68,39 +67,19 @@ async function numberStopped(db: Database, organizationId: string, phone: string
   return word?.keyword === "stop"
 }
 
-/** What became of a booker's message, on the job's and the visit's story for the office. The id makes it one line however often the queue runs the item. Never breaks the send. */
-async function recordOutcome(db: Database, organizationId: string, p: BookerPayload, channel: "email" | "sms", status: "sent" | "skipped" | "failed"): Promise<void> {
-  const visitId = p.data.visit.id
-  const [visit] = await db.select({ jobId: s.visit.jobId }).from(s.visit).where(and(eq(s.visit.id, visitId), eq(s.visit.organizationId, organizationId)))
-  if (!visit) return
-  await recordEventSafe(db, {
-    id: `evt_booker_${visitId}_${channel}_${status}`, organizationId, about: "job", aboutId: visit.jobId, customerId: null, jobId: visit.jobId, visitId, kind: "message.sent", who: "system",
-    detail: { message: channel === "email" ? "booking-confirmation" : "date-set", channel, status, name: p.data.firstName, ...(channel === "email" ? { email: p.email } : { phone: p.phone }) },
-  })
-}
-
-/** Sends one of the booker's messages (the `message` queue handler): the same senders, once-only keys and practice mode as every other; a text that cannot go goes by email unless the email goes anyway. `final` is the queue's last try. */
-export async function sendBookerMessage(db: Database, organizationId: string, p: BookerPayload, deps: SendDeps = defaultDeps, item?: { key: string; since?: Date; final?: boolean }): Promise<void> {
+/** Sends one of the booker's messages (the `message` queue handler): the same senders, once-only keys and practice mode as every other; a text that cannot go goes by email unless the email goes anyway. */
+export async function sendBookerMessage(db: Database, organizationId: string, p: BookerPayload, deps: SendDeps = defaultDeps, item?: { key: string; since?: Date }): Promise<void> {
   const company = await loadCompany(db, organizationId)
-  const tell = async (channel: "email" | "sms", send: () => Promise<boolean>) => {
-    try {
-      await recordOutcome(db, organizationId, p, channel, (await send()) ? "sent" : "skipped")
-    } catch (error) {
-      if (item?.final && !(error instanceof TwilioRejectedError)) await recordOutcome(db, organizationId, p, channel, "failed")
-      throw error
-    }
-  }
   const byEmail = async () => {
     const rendered = renderEmail("booking-confirmation", { ...p.data }, undefined, company)!
-    await tell("email", () => wentOut(deps.email({ to: p.email, subject: rendered.subject, text: rendered.text, html: rendered.html, ...(item ? { idempotencyKey: `message-${item.key}` } : {}) })))
+    await deps.email({ to: p.email, subject: rendered.subject, text: rendered.text, html: rendered.html, ...(item ? { idempotencyKey: `message-${item.key}` } : {}) }).catch((error: unknown) => { if (!isContactBlocked(error)) throw error })
   }
   if (p.channel === "email") return byEmail()
   const instead = async () => { if (!p.emailed) await byEmail() }
   if (!p.phone || textsPaused() || !deps.smsConfigured() || (await numberStopped(db, organizationId, p.phone))) return instead()
-  const to = p.phone
-  const body = SMS_TEMPLATES["date-set"](p.data, { optOut: await isFirstText(db, organizationId, to), templates: await savedTemplates(db, organizationId), company })
+  const body = SMS_TEMPLATES["date-set"](p.data, { optOut: await isFirstText(db, organizationId, p.phone), templates: await savedTemplates(db, organizationId), company })
   try {
-    await tell("sms", () => sendStaffMessage({ kind: "", to, data: {}, channel: "sms", body }, deps, item))
+    await sendStaffMessage({ kind: "", to: p.phone, data: {}, channel: "sms", body }, deps, item)
   } catch (error) {
     if (!(error instanceof TwilioRejectedError)) throw error
     await instead()

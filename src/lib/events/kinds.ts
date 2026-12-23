@@ -56,8 +56,6 @@ export const EVENT_KINDS = [
   "customer.edited",
   "property.edited",
   "message.received",
-  // a message to somebody who is not the customer on the record (the person who booked at an address on file under another email)
-  "message.sent",
   "note",
 ] as const
 export type EventKind = (typeof EVENT_KINDS)[number]

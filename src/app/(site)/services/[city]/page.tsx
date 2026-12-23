@@ -13,7 +13,6 @@ import { breadcrumbJsonLd, faqJsonLd, reviewsJsonLd, siteConfig } from "@/lib/se
 import { FaqList } from "@/components/sections/FaqList"
 import { CITY_DATA, cityFaqs, getCityData } from "@/lib/city-data"
 import { loadSiteFacts } from "@/lib/site/facts"
-import { seasonProp } from "@/lib/site/season-phase"
 import { bookLink } from "@/lib/booking-links"
 import { loadBookLinks } from "@/lib/site/book-links"
 
@@ -46,8 +45,7 @@ export default async function CityPage({
   const data = getCityData(city)
   if (!data) notFound()
   // The answers that state a price read the service rows Settings edits (`loadSiteFacts`).
-  const { prices, season } = await loadSiteFacts()
-  const faqs = cityFaqs(data, prices)
+  const faqs = cityFaqs(data, (await loadSiteFacts()).prices)
   const g = data.guide
   // Reviews from customers in this town when we have them (matched to Jobber
   // job addresses), otherwise recent repair reviews from across the area.
@@ -103,7 +101,7 @@ export default async function CityPage({
         title={`Sprinkler service in ${data.name}, Colorado`}
         description={`Repairs, spring turn-ons, fall blowouts and new systems for ${data.name} yards.`}
       >
-        <SeasonalPill onDark turnOnHref={bookLink(await loadBookLinks(), "spring-turn-on")} {...seasonProp(season)} />
+        <SeasonalPill onDark turnOnHref={bookLink(await loadBookLinks(), "spring-turn-on")} />
       </PageBanner>
       {/* Watering rules, backflow, provider, rebate */}
       <CityLocalSign data={data} />

@@ -183,7 +183,7 @@ const servicesFor = (p: Prices): ServiceDef[] => [
     id: "sprinkler-winterization",
     name: "Sprinkler Winterization (Blowout)",
     description:
-      `Professional compressed-air sprinkler blowout to protect your irrigation system from Colorado's freeze-thaw cycle. Recommended between ${p.season.blowoutFrom} and ${p.season.blowoutTo}, before the first hard freeze.`,
+      "Professional compressed-air sprinkler blowout to protect your irrigation system from Colorado's freeze-thaw cycle. Recommended between late September and October, before the first hard freeze.",
     serviceType: "Sprinkler Winterization",
     url: `${SITE_URL}/sprinkler-blowout`,
     priceSpecification: {
@@ -220,7 +220,7 @@ const servicesFor = (p: Prices): ServiceDef[] => [
     id: "spring-turn-on",
     name: "Spring Sprinkler Turn-On",
     description:
-      `Spring sprinkler startup with full system check, leak checks, head adjustments, controller programming, and a water efficiency check. Available ${p.season.turnOnSpan}.`,
+      "Spring sprinkler startup with full system check, leak checks, head adjustments, controller programming, and a water efficiency check. Available late April through May.",
     serviceType: "Spring Sprinkler Activation",
     url: `${SITE_URL}/spring-turn-on`,
     priceSpecification: {

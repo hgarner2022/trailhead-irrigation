@@ -11,8 +11,7 @@
 // below are only the defaults (they seed the rows through SERVICE_LIST, and
 // stand in where no rows are loaded: stories, tests, a build with no database).
 
-import { DEFAULT_TIMING, seasonTiming, type SeasonTiming } from "@/lib/settings/season-windows"
-import { seasonWords } from "@/lib/site/season-words"
+import { DEFAULT_TIMING, type SeasonTiming } from "@/lib/settings/season-windows"
 
 /** The default price for each zone past the ones a visit includes. */
 export const EXTRA_ZONE_PRICE = 10
@@ -22,7 +21,6 @@ export type PassVisitKey = "turn-on" | "inspection" | "blowout"
 export interface SeasonPassVisit {
   key: PassVisitKey
   name: string
-  /** the months the visit falls in; the website writes the saved ones over it (`pricesOf`), and no app screen reads it */
   when: string
   /** whole dollars for up to `includedZones` */
   base: number
@@ -31,12 +29,11 @@ export interface SeasonPassVisit {
   extraZonePrice: number
 }
 
-const SEED_WORDS = seasonWords(seasonTiming()).when
 const DEFAULT_VISITS = [
   {
     key: "turn-on",
     name: "Spring turn-on & system check",
-    when: SEED_WORDS["turn-on"],
+    when: "April to May",
     base: 145,
     includedZones: 8,
     extraZonePrice: EXTRA_ZONE_PRICE,
@@ -44,7 +41,7 @@ const DEFAULT_VISITS = [
   {
     key: "inspection",
     name: "Mid-season inspection & tune-up",
-    when: SEED_WORDS.inspection,
+    when: "July",
     base: 145,
     includedZones: 8,
     extraZonePrice: EXTRA_ZONE_PRICE,
@@ -52,7 +49,7 @@ const DEFAULT_VISITS = [
   {
     key: "blowout",
     name: "Fall blowout & winterization",
-    when: SEED_WORDS.blowout,
+    when: "October",
     base: 95,
     includedZones: 6,
     extraZonePrice: EXTRA_ZONE_PRICE,

@@ -37,10 +37,7 @@ export function eventOut(ctx: Ctx, row: EventRow, whoName: string | null): Event
  * and refund it), reads who did a thing by name, never by email. Everyone else gets the event as it is.
  */
 function nameOnly(ctx: Ctx, out: EventOutType): EventOutType {
-  if (!isTech(ctx)) return out
-  // where a message to somebody else went (`message.sent`) is the office's too: a tech reads that it went
-  if (out.kind === "message.sent") out = { ...out, detail: Object.fromEntries(Object.entries(out.detail).filter(([k]) => k !== "email" && k !== "phone")) }
-  if (!out.who.includes("@")) return out
+  if (!isTech(ctx) || !out.who.includes("@")) return out
   return { ...out, who: out.whoName?.trim() || "Trailhead" }
 }
 

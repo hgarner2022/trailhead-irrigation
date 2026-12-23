@@ -5,7 +5,7 @@ import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import type { PublicPrincipal } from "@/lib/auth/types"
 import { SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
-import { DEFAULT_BOOKING_LIMITS } from "@/lib/settings/defaults"
+import { HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { holdDaysWith, problemOf } from "@/lib/pass/server/checkout"
 import { callApi } from "../../core/call"
 import { ApiError } from "../../core/errors"
@@ -15,8 +15,6 @@ import { apiDb, ORG, passJobOf } from "../../test-helpers"
 import { scheduleHold, scheduleOfferDays } from "../schedule/handlers"
 import type { OfferOut } from "../schedule/offers"
 import { passesCreate } from "./handlers"
-
-const { holdMinutes: HOLD_MINUTES, heldTimesPerCaller: MAX_HELD_SLOTS } = DEFAULT_BOOKING_LIMITS
 
 const reachable = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<typeof import("@/lib/pass/server/create")>()), emailDomainReachable: reachable }))

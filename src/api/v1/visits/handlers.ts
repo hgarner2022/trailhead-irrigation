@@ -19,6 +19,7 @@ import { dayBeforeIfRunPassed } from "@/lib/messaging/day-before"
 import { queueDateMessage } from "@/lib/scheduling/server/notify"
 import { timeBooked } from "@/lib/admin/move-rules"
 import { windowTold } from "@/lib/portal/window-told"
+import { windowAt } from "@/lib/services-window"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { checkPlacement } from "../schedule/find"
 import { blockedMinutes, capacityAfterBlocks } from "@/lib/admin/calendar"
@@ -158,8 +159,6 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
     const texted = notify && changed
       ? await queueDateMessage(ctx.db, visit, moved ? "date-moved" : "date-set", input.scheduledOn, moved ? { key: `moved-${visit.id}-${randomUUID()}`, note, asked: wantsAnswer, told: Boolean(input.startTime), sameDay: sameDayTime } : {})
       : false
-    // Told about a visit that is tomorrow after today's day-before run has gone: that message goes now, once (day-before.ts). A move that tells nobody sends nothing here either.
-    if (texted) await dayBeforeIfRunPassed(ctx.db, visit.id, ctx.now)
     // Waiting on customer only when the ask went out: a customer who could not be reached was asked nothing
     const asked = wantsAnswer && texted
     await emitEvent(ctx.db, ctx.organizationId, moved ? "visit.moved" : "visit.scheduled", { visitId: visit.id, ...who(person.id), scheduledOn: input.scheduledOn, from: moved ? { ...who(visit.personId), scheduledOn: visit.scheduledOn } : null }, {
@@ -362,9 +361,9 @@ export const visitsPick = defineHandler({
     await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "day-picked", eventKind: moved ? "visit.moved" : "visit.scheduled", detail: { visit: visit.kind, name: visitName(visit.kind), day: input.day, person: slot.personName, personId: slot.personId, from: moved ? visit.scheduledOn : null, ...(input.start ? { startTime: input.start } : {}) } })
     // `recordChange` above writes the event (who is the customer); the outbound webhook does not record it a second time.
     await emitEvent(ctx.db, ctx.organizationId, moved ? "visit.moved" : "visit.scheduled", { visitId: visit.id, ...who(slot.personId), scheduledOn: input.day, from: moved ? { ...who(visit.personId), scheduledOn: visit.scheduledOn } : null })
-    const told = await queueDateMessage(ctx.db, visit, moved ? "date-moved" : "date-set", input.day, input.start ? { told: true } : {})
+    await queueDateMessage(ctx.db, visit, moved ? "date-moved" : "date-set", input.day, input.start ? { told: true } : {})
     // Picked for tomorrow after today's day-before run has gone: that message goes now, once.
-    if (told || isCustomerCaller(ctx)) await dayBeforeIfRunPassed(ctx.db, visit.id, ctx.now)
+    if (isCustomerCaller(ctx)) await dayBeforeIfRunPassed(ctx.db, visit.id, ctx.now)
     // A customer moving their own day is news for Home; Ryan finds it as a row, with who has the visit now.
     if (moved && isCustomerCaller(ctx)) await alertCustomerChange(ctx, visit, { change: "moved", from: visit.scheduledOn, to: input.day, who: slot.personName })
     return visitOut(ctx, await loadVisit(ctx, visit.id))

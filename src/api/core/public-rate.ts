@@ -1,12 +1,12 @@
 import "server-only"
-import type { BookingLimitsSettings } from "@/lib/admin/types"
 
 // A brake on the anonymous checkout, per client address and per email. It lives in the instance's memory (the `api_call` table
 // logs the public principal as one shared "checkout" id, so it cannot tell visitors apart): each serverless instance counts what it
 // sees, which stops a script or a stuck double-click loop without a table to migrate. The per-key limits are far above what a
 // person can do (the screens send a handful of calls a minute), and a call over the limit gets a plain "wait a minute".
-// The numbers are settings (`settings.bookingLimits`), handed in by the caller from `loadBrakeLimits`.
 
+export const PUBLIC_IP_PER_MINUTE = 20
+export const PUBLIC_EMAIL_PER_MINUTE = 10
 const WINDOW_MS = 60_000
 const MAX_KEYS = 5000
 
@@ -26,10 +26,10 @@ function allow(key: string, limit: number, now: number): boolean {
 }
 
 /** True when this call from the public checkout is within the limits for its address and (when it names one) its email. */
-export function publicCallAllowed(clientIp: string | undefined, email: string | undefined, now: Date, limits: Pick<BookingLimitsSettings, "callsPerCallerPerMinute" | "callsPerEmailPerMinute">): boolean {
+export function publicCallAllowed(clientIp: string | undefined, email: string | undefined, now: Date): boolean {
   const t = now.getTime()
-  const ip = clientIp ? allow(`ip:${clientIp}`, limits.callsPerCallerPerMinute, t) : true
-  const mail = email ? allow(`email:${email.trim().toLowerCase()}`, limits.callsPerEmailPerMinute, t) : true
+  const ip = clientIp ? allow(`ip:${clientIp}`, PUBLIC_IP_PER_MINUTE, t) : true
+  const mail = email ? allow(`email:${email.trim().toLowerCase()}`, PUBLIC_EMAIL_PER_MINUTE, t) : true
   return ip && mail
 }
 
@@ -37,10 +37,13 @@ export function publicCallAllowed(clientIp: string | undefined, email: string | 
  * The repeat-customer lookups of the booking form (`bookings.knownAddress`, `bookings.knownEmail`) are capped by the hour as well, much tighter than the minute's brake, so the
  * two answers cannot be used to walk a street to learn which houses are customers or to try email after email against one address. A person picks one address (two with a
  * slip) and types one email (a few with typos); a script hits the cap at once. In memory, like the brake above: each instance counts what it sees.
- *   `addressLookupsPerCallerPerHour`: address lookups an hour per client address;
- *   `emailChecksPerCallerPerHour`: email checks an hour per client address;
- *   `emailChecksPerAddressPerHour`: email checks an hour against one street and ZIP, whoever sends them.
+ *   KNOWN_ADDRESS_PER_HOUR (10) address lookups an hour per client address;
+ *   KNOWN_EMAIL_PER_HOUR (10) email checks an hour per client address;
+ *   KNOWN_EMAIL_PER_ADDRESS_PER_HOUR (5) email checks an hour against one street and ZIP, whoever sends them.
  */
+export const KNOWN_ADDRESS_PER_HOUR = 10
+export const KNOWN_EMAIL_PER_HOUR = 10
+export const KNOWN_EMAIL_PER_ADDRESS_PER_HOUR = 5
 const HOUR_MS = 3_600_000
 const hourly = new Map<string, number[]>()
 
@@ -57,12 +60,12 @@ function allowHourly(key: string, limit: number, now: number): boolean {
 }
 
 /** True when this repeat-customer lookup is within the hour's caps. A caller with no client address is counted under one shared key, so it is held tighter, never looser. */
-export function knownLookupAllowed(kind: "address" | "email", clientIp: string | undefined, address: string, now: Date, limits: Pick<BookingLimitsSettings, "addressLookupsPerCallerPerHour" | "emailChecksPerCallerPerHour" | "emailChecksPerAddressPerHour">): boolean {
+export function knownLookupAllowed(kind: "address" | "email", clientIp: string | undefined, address: string, now: Date): boolean {
   const t = now.getTime()
   const ip = clientIp ?? "unknown"
-  if (kind === "address") return allowHourly(`known-address:${ip}`, limits.addressLookupsPerCallerPerHour, t)
-  const byIp = allowHourly(`known-email:${ip}`, limits.emailChecksPerCallerPerHour, t)
-  const byAddress = allowHourly(`known-email-at:${address}`, limits.emailChecksPerAddressPerHour, t)
+  if (kind === "address") return allowHourly(`known-address:${ip}`, KNOWN_ADDRESS_PER_HOUR, t)
+  const byIp = allowHourly(`known-email:${ip}`, KNOWN_EMAIL_PER_HOUR, t)
+  const byAddress = allowHourly(`known-email-at:${address}`, KNOWN_EMAIL_PER_ADDRESS_PER_HOUR, t)
   return byIp && byAddress
 }
 

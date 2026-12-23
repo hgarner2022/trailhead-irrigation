@@ -1,5 +1,3 @@
-import { DEFAULT_TIMING, type SeasonTiming } from "@/lib/settings/season-windows"
-import { promoPhase } from "@/lib/site/season-phase"
 import { callLine } from "@/lib/settings/company"
 import { CITY_DATA } from "@/lib/city-data"
 
@@ -64,16 +62,14 @@ export const CALL_LINE = callLine()
  * The one rotating "seasonal" promo. Shown as a small chip in the hero and
  * at the top of the mobile menu, not in the header bar. The spring chip books a turn-on: its link is `turnOnHref`, which the
  * page hands in from `bookLink(links, "spring-turn-on")` (src/lib/booking-links.ts); the Jobber page when none is given.
- * The time of year is the saved season dates' (`promoPhase`), handed in by the page.
  */
-export function getSeasonalPromo(date: Date, turnOnHref: string = JOBBER_BOOK_PATH, season: SeasonTiming = DEFAULT_TIMING): NavLink {
-  switch (promoPhase(date, season)) {
-    case "late-blowout": return { label: "Still time for your blowout. Book this week.", href: "/sprinkler-blowout" }
-    case "season-pass": return { label: "Book your Season Pass now", href: "/season-pass" }
-    case "turn-on": return { label: "Now booking: spring turn-ons", href: turnOnHref }
-    case "installs": return { label: "Now scheduling: new installs", href: "/sprinkler-installation" }
-    case "blowout": return { label: "Now booking: fall blowouts", href: "/sprinkler-blowout" }
-  }
+export function getSeasonalPromo(date: Date, turnOnHref: string = JOBBER_BOOK_PATH): NavLink {
+  const m = date.getMonth() // 0 = January
+  if (m === 10) return { label: "Still time for your blowout. Book this week.", href: "/sprinkler-blowout" }
+  if (m === 11 || m <= 2) return { label: "Book your Season Pass now", href: "/season-pass" }
+  if (m <= 4) return { label: "Now booking: spring turn-ons", href: turnOnHref }
+  if (m <= 7) return { label: "Now scheduling: new installs", href: "/sprinkler-installation" }
+  return { label: "Now booking: fall blowouts", href: "/sprinkler-blowout" }
 }
 
 /** The Jobber booking page (the embed): where every Book Online button goes while APP_BOOKING_LINKS is off. The one place the website writes it. */

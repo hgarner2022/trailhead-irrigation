@@ -6,7 +6,6 @@ import type { Ctx } from "../../core/context"
 import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { knownLookupAllowed } from "../../core/public-rate"
-import { loadBrakeLimits } from "@/lib/settings/server/booking-limits"
 import { assertBookingOpen } from "@/lib/booking/server/flag"
 import { addressKey, sameEmail } from "@/lib/booking/known-address"
 import { customerHasCard } from "@/lib/customer/card"
@@ -53,10 +52,10 @@ async function findProperty(ctx: Ctx, input: z.infer<typeof knownAddressInput>) 
 }
 
 /** Refuses a lookup over the hour's cap (the anonymous caller only; staff and keys are never held to it). */
-async function assertRoom(ctx: Ctx, kind: "address" | "email", input: z.infer<typeof knownAddressInput>): Promise<void> {
+function assertRoom(ctx: Ctx, kind: "address" | "email", input: z.infer<typeof knownAddressInput>) {
   if (ctx.principal.kind !== "public") return
   const key = addressKey({ line1: cleanText(input.property.address), zip: input.property.zip }) ?? input.property.zip
-  if (!knownLookupAllowed(kind, ctx.clientIp, key, ctx.now, await loadBrakeLimits(() => ctx.db, ctx.organizationId))) throw new ApiError("rate_limited", SLOW_DOWN, [{ path: "reason", message: "slow-down" }])
+  if (!knownLookupAllowed(kind, ctx.clientIp, key, ctx.now)) throw new ApiError("rate_limited", SLOW_DOWN, [{ path: "reason", message: "slow-down" }])
 }
 
 export const bookingsKnownAddress = defineHandler({
@@ -71,7 +70,7 @@ export const bookingsKnownAddress = defineHandler({
   output: knownAddressOutput,
   async run(ctx, input) {
     assertBookingOpen(ctx)
-    await assertRoom(ctx, "address", input)
+    assertRoom(ctx, "address", input)
     const p = await findProperty(ctx, input)
     if (!p) return { onFile: false }
     return { onFile: true, ...(p.zones ? { zones: p.zones } : {}), ...(p.controller ? { controller: p.controller } : {}), mustBeHome: p.mustBeHome }
@@ -90,7 +89,7 @@ export const bookingsKnownEmail = defineHandler({
   output: knownEmailOutput,
   async run(ctx, input) {
     assertBookingOpen(ctx)
-    await assertRoom(ctx, "email", input)
+    assertRoom(ctx, "email", input)
     const p = await findProperty(ctx, input)
     // the customer is read whether or not the address is on file, so an unknown address and a wrong email take the same reads
     const [c] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.organizationId, ctx.organizationId), eq(s.customer.id, p?.customerId ?? "")))

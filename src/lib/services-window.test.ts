@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { inBookableWindow, isMonthDay, monthDayOfDate, monthDayWords, windowAt, windowDatesFor, windowWords } from "./services-window"
+import { inBookableWindow, isMonthDay, monthDayOfDate, monthDayWords, windowAt, windowDatesFor, windowsAt, windowWords } from "./services-window"
 
 describe("windowAt", () => {
   const blowout = { opensOn: "2026-10-01", closesOn: "2026-11-15", leadWeeks: 4 }
@@ -16,6 +16,9 @@ describe("windowAt", () => {
     const winter = { opensOn: "2026-11-01", closesOn: "2027-06-15" }
     expect(windowAt(winter, "2028-02-01")).toEqual({ opensOn: "2027-11-01", closesOn: "2028-06-15" })
     expect(windowAt(winter, "2028-11-20")).toEqual({ opensOn: "2028-11-01", closesOn: "2029-06-15" })
+  })
+  it("keeps the other fields of every window", () => {
+    expect(windowsAt([blowout], "2027-10-02")).toEqual([{ ...blowout, opensOn: "2027-10-01", closesOn: "2027-11-15" }])
   })
 })
 
