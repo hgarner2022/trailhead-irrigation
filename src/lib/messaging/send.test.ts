@@ -193,7 +193,7 @@ describe("a text to the office (queueStaffText)", () => {
   })
   it("is skipped quietly while no text sender is set up, so the Home row and the email remain the record", async () => {
     const d = deps(false)
-    await expect(sendStaffMessage({ kind: "", to: "+19705550199", data: {}, channel: "sms", body: "x" }, d.deps)).resolves.toBeUndefined()
+    await expect(sendStaffMessage({ kind: "", to: "+19705550199", data: {}, channel: "sms", body: "x" }, d.deps)).resolves.toBe(false)
     expect(d.sms).not.toHaveBeenCalled()
   })
 })

@@ -66,6 +66,8 @@ export interface CheckoutFlowProps {
   stripeKey?: string
   /** holds the times tapped on the days step while the customer finishes (best effort); without it nothing is held */
   onHold?: HoldDays
+  /** how many minutes a hold lasts (`settings.bookingLimits.holdMinutes`, read by the page), so the screen renews inside it */
+  holdMinutes?: number
   /** called when the contact step passes: makes the pending pass and the card form's session */
   onBegin?: BeginCheckout
   /** called when Stripe says the card is saved: activates the pass */
@@ -83,7 +85,7 @@ function StepBody({ duration, enabled, children }: { duration: number; enabled: 
   return <div ref={ref}>{children}</div>
 }
 
-export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, timing, onOffer, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish, onHold }: CheckoutFlowProps) {
+export function CheckoutFlow({ season, initialZones, initialStep, prefill, places, today, passVisits, timing, onOffer, onComplete, onSaveImage, onDone, stripeKey, onBegin, onFinish, onHold, holdMinutes }: CheckoutFlowProps) {
   const area = useServiceArea()
   const [state, dispatch] = useCheckoutState({ serviceArea: area, ...(initialZones ? { zones: initialZones } : {}), ...(today ? { today } : {}), ...(passVisits ? { passVisits } : {}), ...(timing ? { timing } : {}), ...prefill, ...(initialStep ? { step: initialStep } : {}) })
   // The step on which Continue (or Enter) was pressed too early, so it shows every field's problem; `n` counts the presses so each one moves focus again.
@@ -107,7 +109,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
   const onDays = current.key === "days"
   const offersLoading = state.offers === null
   useCheckoutOffers(state, dispatch, onDays, season, onOffer)
-  useCheckoutHolds(state, onDays || current.key === "contact", season, onHold)
+  useCheckoutHolds(state, onDays || current.key === "contact", season, onHold, holdMinutes)
 
   const set = <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => dispatch({ type: "set", field, value })
   const next = async () => {

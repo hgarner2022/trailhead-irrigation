@@ -6,6 +6,7 @@ import { monthDay, monthShort, preferencePhrase } from "@/lib/admin/format"
 import { NOT_DONE_LABEL, type NotDoneReason } from "@/lib/admin/visit-defaults"
 import { METHOD_WORDS } from "@/lib/money/words"
 import { timeText } from "@/emails/format"
+import { messageWords } from "./message-words"
 import { visitName } from "./names"
 
 /** What the words need of an event: its kind, what it recorded and who did it (the same fields as `EventOut`). */
@@ -278,6 +279,8 @@ function whatOf(e: EventForWords, whoName?: string | null, timing?: SeasonTiming
       return fields.length ? `Property details changed: ${fields.join(", ")}` : "Property details changed"
     }
     case "message.received": return str(d.preview) ? `Replied by text: ${str(d.preview)}` : "Replied by text"
+    // A message to somebody who is not the customer on the record (src/lib/messaging/booker.ts), in the words a `message_log` row reads in the same story.
+    case "message.sent": return messageWords(str(d.channel) ?? "email", d.status === "failed" ? "not delivered" : d.status === "skipped" ? "not sent" : "sent", str(d.message) ?? "message")
     case "note": return str(d.text) ?? "Note"
     default: return "Something changed"
   }

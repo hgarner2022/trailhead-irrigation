@@ -14,7 +14,8 @@ import { buildDrive, estimateDriveTimes, pruneLoci, type DriveTimes } from "../d
 import { driveTimesFor } from "./mapbox"
 import { offerFor, openDaysFor, personStart, startOf, type BlockedSpan, type BookedVisit, type Offer, type OfferInputs, type OfferLocus,type OfferPerson, type Open } from "../offer"
 import { defaultMinutes, TIME_ZONE } from "../types"
-import { SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/season-windows"
+import { SEASON_KINDS, type SeasonKind } from "@/lib/settings/season-windows"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 
 /** What a booking asks the rule: the kind and town, where the customer is, and the visit (if any) that must not count against itself. */
 export interface OfferRequest {
@@ -156,11 +157,11 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
   const closed = closedDaysBetween(rules.closed, first, last).flatMap((day) => people.map((p) => ({ personId: p.id, day, off: true })))
 
   // A Season Pass visit lands inside its season's window (the rule `visits.move` holds it to). A service with no dates of its own reads the window
-  // from the one season reader (the saved windows, else the seed), so a fall blowout is never offered in January.
+  // from the one season reader (the kind's saved dates, the older saved windows, else the seed), so a fall blowout is never offered in January.
   let bookableFrom = service?.bookableFrom ?? null
   let bookableTo = service?.bookableTo ?? null
   if ((req.season || req.seasonWindow) && (!bookableFrom || !bookableTo) && (SEASON_KINDS as readonly string[]).includes(req.kind)) {
-    const window = seasonTiming({ windows: rules.settings?.windows }).windows[req.kind as SeasonKind]
+    const window = (await loadSeasonTiming(org, { database: () => db })).windows[req.kind as SeasonKind]
     bookableFrom = window.opens
     bookableTo = window.closes
   }

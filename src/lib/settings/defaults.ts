@@ -56,10 +56,12 @@ export const DEFAULT_AREAS: Pick<AreaGroup, "name" | "towns">[] = [
 /** Invoices due in two weeks and no sales tax, until the office saves Settings › Billing (Ryan has not yet said whether he collects Colorado sales tax). */
 export const DEFAULT_BILLING: BillingSettings = { dueDays: 14, collectsSalesTax: false, salesTaxPercent: 0 }
 
-/** SEED: how many bookings and requests the website takes, until the saved settings say otherwise (`settings.bookingLimits`). Read through `loadBookingLimits`, never directly. */
+/** SEED: how many bookings and requests the website takes, how long a tapped time is held and how fast a caller may ask, until the saved settings say otherwise (`settings.bookingLimits`). Read through `loadBookingLimits`, never directly. */
 export const DEFAULT_BOOKING_LIMITS: BookingLimitsSettings = {
   siteBookingsPerHour: 10, siteBookingsPerDay: 40, bookingsPerEmailPerHour: 3, bookingsPerAddressPerHour: 3,
   siteRequestsPerHour: 20, siteRequestsPerDay: 100, requestsPerEmailPerHour: 3, requestsPerAddressPerHour: 3,
+  holdMinutes: 10, holdLifetimeMinutes: 30, heldTimesPerCaller: 4, heldTimesSite: 30,
+  callsPerCallerPerMinute: 20, callsPerEmailPerMinute: 10, addressLookupsPerCallerPerHour: 10, emailChecksPerCallerPerHour: 10, emailChecksPerAddressPerHour: 5, publicRequestsPerCallerPerMinute: 60,
 }
 
 /**

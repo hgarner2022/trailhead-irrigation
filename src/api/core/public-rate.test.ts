@@ -7,7 +7,10 @@ import { apiDb, ORG } from "../test-helpers"
 import { callApi } from "./call"
 import { makeCtx } from "./context"
 import { defineHandler } from "./handler"
-import { PUBLIC_EMAIL_PER_MINUTE, PUBLIC_IP_PER_MINUTE, resetPublicRate } from "./public-rate"
+import { DEFAULT_BOOKING_LIMITS } from "@/lib/settings/defaults"
+import { resetPublicRate } from "./public-rate"
+
+const { callsPerCallerPerMinute: PUBLIC_IP_PER_MINUTE, callsPerEmailPerMinute: PUBLIC_EMAIL_PER_MINUTE } = DEFAULT_BOOKING_LIMITS
 
 let db: TestDb
 beforeAll(async () => {
