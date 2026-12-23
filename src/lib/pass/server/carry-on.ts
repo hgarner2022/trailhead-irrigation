@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { and, eq, inArray, isNotNull, isNull, or } from "drizzle-orm"
 import * as s from "@/db/schema"
@@ -43,6 +44,7 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
   const visits = await db.select().from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.jobId, ids)))
   const lines = await db.select().from(s.lineItem).where(and(eq(s.lineItem.organizationId, org), inArray(s.lineItem.jobId, ids)))
   const catalogue = await loadPassVisits(org, { database: () => db })
+  const timing = await loadSeasonTiming(org, { database: () => db })
   const ctx = makeCtx(db, systemPrincipal(org), { now })
   const marked = new Set((await db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.organizationId, org), or(isNotNull(s.customer.doNotServiceAt), isNotNull(s.customer.archivedAt))))).map((c) => c.id))
   // The newest season each customer already holds (a canceled pass does not count, a pending one does).
@@ -58,7 +60,7 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
     if (mine.length === 0 || mine.some((v) => !FINISHED.has(v.status))) continue
     const [property] = await db.select().from(s.property).where(eq(s.property.id, old.propertyId))
     if (!property) continue
-    const season = Math.max(currentSeason(today), old.season! + 1)
+    const season = Math.max(currentSeason(today, timing), old.season! + 1)
     const inspection = passInspection(lines.filter((l) => l.jobId === old.id))
     // The whole season, whatever today is: next year's turn-on is not dropped because it is autumn now.
     const keys = inspection ? ["turn-on", "inspection", "blowout"] : ["turn-on", "blowout"]
@@ -78,6 +80,7 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
       status: "active",
       source: "renewal",
       renewsJobId: old.id,
+      timing,
       now,
     })
     await recordChange(ctx, { customerId: old.customerId, jobId: pass.id, kind: "renewed", detail: { source: "renewal", auto: true, name: "Season Pass", passNumber: pass.number, renewsJobId: old.id, from: old.id, season } })

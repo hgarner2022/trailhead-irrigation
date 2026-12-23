@@ -17,7 +17,8 @@ import { assertNoColleagueVisit } from "../visible"
 import { readAppUrl } from "@/lib/env"
 import { activatePass } from "@/lib/pass/server/activate"
 import { holdChosenDays } from "@/lib/pass/server/chosen-days"
-import { emailDomainReachable, failedCheckoutStep, MAX_PENDING_PER_HOUR, newestPendingPass, pendingPassesLastHour } from "@/lib/pass/server/create"
+import { loadBookingLimits } from "@/lib/settings/server/booking-limits"
+import { emailDomainReachable, failedCheckoutStep, newestPendingPass, pendingPassesLastHour } from "@/lib/pass/server/create"
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
@@ -140,9 +141,10 @@ export const passesCreate = defineHandler({
   async run(ctx, input) {
     const day = today(ctx)
     // Priced from the turn-on, inspection and blowout rows Settings edits, so the lines this sale writes are what the checkout showed.
-    const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
+    const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+    const onSale = visitsOnSale(input.inspection, day, await loadPassVisits(ctx.organizationId, { database: () => ctx.db }), timing)
     if (onSale.length === 0) throw new ApiError("unprocessable", "No visits are on sale this season any more")
-    const season = currentSeason(day)
+    const season = currentSeason(day, timing)
     const org = ctx.organizationId
     const email = cleanEmail(input.customer.email)
     // Stored the way they print: "hannah garner" as Hannah Garner, the phone in one standard form, notes without stray spaces.
@@ -170,7 +172,7 @@ export const passesCreate = defineHandler({
     const candidate = held ?? resumed
     // A pending pass (not sold, not canceled) of an earlier season is not picked up again: the new season gets its own pass.
     const reused = candidate && !candidate.soldOn && !candidate.cancelledAt && known && candidate.customerId === known.id && candidate.season === season ? candidate : undefined
-    if (visitor && !reused && known && (await pendingPassesLastHour(ctx.db, org, known.id, ctx.now)) >= MAX_PENDING_PER_HOUR)
+    if (visitor && !reused && known && (await pendingPassesLastHour(ctx.db, org, known.id, ctx.now)) >= (await loadBookingLimits(ctx.db, org)).bookingsPerEmailPerHour)
       throw new ApiError("rate_limited", "Too many passes started for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
     const customerRow =
       known ??
@@ -211,9 +213,9 @@ export const passesCreate = defineHandler({
       await deleteJobVisitLines(ctx.db, [reused.jobId])
       await ctx.db.delete(s.visit).where(eq(s.visit.jobId, reused.jobId))
       pass = { ...reused, propertyId: property.id, zones: input.zones, season }
-      await insertPassVisits(ctx.db, { ...pass, turnOnPreference: input.turnOnPreference, blowoutPreference: input.blowoutPreference }, onSale, ctx.now)
+      await insertPassVisits(ctx.db, { ...pass, turnOnPreference: input.turnOnPreference, blowoutPreference: input.blowoutPreference }, onSale, timing, ctx.now)
     } else {
-      pass = await makePassRows(ctx.db, { organizationId: org, customerId: customerRow.id, propertyId: property.id, season, onSale, zones: input.zones, inspection: input.inspection, turnOnPreference: input.turnOnPreference, blowoutPreference: input.blowoutPreference, status: "pending", source: "checkout", now: ctx.now })
+      pass = await makePassRows(ctx.db, { organizationId: org, customerId: customerRow.id, propertyId: property.id, season, onSale, zones: input.zones, inspection: input.inspection, turnOnPreference: input.turnOnPreference, blowoutPreference: input.blowoutPreference, status: "pending", source: "checkout", timing, now: ctx.now })
     }
     if (input.consent) {
       await ctx.db.insert(s.consent).values({

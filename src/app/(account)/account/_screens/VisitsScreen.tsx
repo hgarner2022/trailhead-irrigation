@@ -1,3 +1,4 @@
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import Link from "next/link"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { VisitRow } from "@/components/blocks/VisitRow"
@@ -18,6 +19,8 @@ export interface VisitsScreenProps {
   today: string
   /** the street the list is limited to; absent for all of them */
   street?: string | null
+  /** the season dates and timing numbers Settings holds (`loadSeasonTiming`), for the months in words; the seed's when absent */
+  timing?: SeasonTiming
   /** with slots: the booked start of each visit ("10:30"), shown after its day */
   times?: BookedTimes
   /** where the booking links go (`loadAccountBookLinks`); today's when absent */
@@ -67,8 +70,8 @@ function StreetFilter({ streets, street }: { streets: string[]; street?: string 
   )
 }
 
-export function VisitsScreen({ customer, jobs, today, street, times, book = BOOK_LINKS_OFF }: VisitsScreenProps) {
-  const all = portalTimeline(customer, jobs, today)
+export function VisitsScreen({ customer, jobs, today, timing, street, times, book = BOOK_LINKS_OFF }: VisitsScreenProps) {
+  const all = portalTimeline(customer, jobs, today, timing)
   const keep = (r: TimelineRow) => !street || r.job.address === street
   const upcoming = all.upcoming.filter(keep)
   const past = all.past.filter(keep)

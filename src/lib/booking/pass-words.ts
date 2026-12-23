@@ -1,6 +1,7 @@
 // The words for a Season Pass visit that has a preference and no day yet, one place for the booking form, the confirmation card, the account and the job page (Hannah, Nov 20 2026). The only
 // statements are the two she allowed: "We'll schedule it about two weeks before and tell you the day and time." and the preference words (Early, Mid or Late, with the month, from `preferenceLabel`).
 // Nothing here is terms.
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { PASS_WE_SCHEDULE } from "@/lib/season-pass-benefits"
 import type { TimingPreference } from "@/lib/admin/types"
 import { preferenceLabel } from "@/lib/admin/format"
@@ -9,7 +10,7 @@ import type { PassVisitKind } from "@/lib/booking/pass-visits"
 export const SCHEDULE_NOTE = "We'll schedule it about two weeks before and tell you the day and time."
 
 /** "Preference: Early October" */
-export const preferenceStatement = (kind: PassVisitKind, preference: TimingPreference) => `Preference: ${preferenceLabel(kind, preference)}`
+export const preferenceStatement = (kind: PassVisitKind, preference: TimingPreference, timing?: SeasonTiming) => `Preference: ${preferenceLabel(kind, preference, timing)}`
 
 /** The same sentence for a step that holds two visits. */
 /** Hannah, Dec 1 2026: the renewal keeps whatever the customer chose, for the next year. */

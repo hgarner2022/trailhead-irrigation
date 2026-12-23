@@ -164,7 +164,7 @@ export function PassActions({ pass, today, timing, inspectionDays, onAddInspecti
       {include.includes("preference") &&
         changeable.map((visit) => {
           const value = preferenceOf(pass, visit.kind)
-          return value ? <PreferenceDialog key={visit.kind} kind={visit.kind} value={value} onSave={onChangePreference} asButton label={`Change ${visit.kind === "turn-on" ? "turn-on" : "blowout"}`} /> : null
+          return value ? <PreferenceDialog timing={timing ?? pass.timing} key={visit.kind} kind={visit.kind} value={value} onSave={onChangePreference} asButton label={`Change ${visit.kind === "turn-on" ? "turn-on" : "blowout"}`} /> : null
         })}
       {include.includes("skip") && voice === "admin" && <SkipVisitDialog pass={pass} onSkip={onSkip} />}
     </div>

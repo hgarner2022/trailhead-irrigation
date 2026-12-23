@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import type { Ctx } from "@/api/core/context"
 import { callApi } from "@/api/core/call"
@@ -81,7 +82,7 @@ export async function loadInvoicePage(ctx: Ctx, id: string, who: { tech: boolean
     totals,
     payments: paymentRowsOf(inv, payments.data, { first, card: customer.card }),
     messages: invoiceMessages(messages.data, inv, (job?.visits ?? []).map((v) => v.id)),
-    notes: timelineOf(events.data, []),
+    notes: timelineOf(events.data, [], await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })),
     remindedToday: row?.remindedToday ?? false,
     ...(inv.payUrl ? { payUrl: inv.payUrl } : {}),
     ...(card ? { card } : {}),

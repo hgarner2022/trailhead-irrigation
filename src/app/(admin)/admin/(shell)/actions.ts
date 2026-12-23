@@ -1,5 +1,6 @@
 "use server"
 
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { redirect } from "next/navigation"
 import { callApi } from "@/api/core/call"
@@ -121,7 +122,7 @@ export const recordMarketingOptOut = async (customerId: string, note = "Opted ou
  * The Notes and history block's Add note: `events.note` as the signed-in person. A tech may add one on a record they see, and the answer is the note as a line of the story, so the block shows it before the page has refreshed.
  */
 export const addNote = async (about: "customer" | "property" | "job" | "visit" | "quote" | "request", aboutId: string, text: string): Promise<ActionOutcome<TimelineLine>> =>
-  act(async (ctx) => timelineOf([await callApi(ctx, eventsNote, { about, aboutId, text })], [])[0]!, "tech")
+  act(async (ctx) => timelineOf([await callApi(ctx, eventsNote, { about, aboutId, text })], [], await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db }))[0]!, "tech")
 
 // Home --------------------------------------------------------------------------------------------------------------
 

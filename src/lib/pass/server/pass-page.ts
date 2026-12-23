@@ -39,7 +39,8 @@ export async function loadPassPage(ctx: Ctx, options: { pickDays?: boolean } = {
   // A stacked estimate is not a promise: a start time reaches the customer once the day-before text for that day exists, or at once when somebody chose it (`timeShown`).
   const shown = await timeShown(ctx.db, ctx.organizationId, loaded.flatMap((p) => p.visits))
   const details = loaded.map((p) => ({ ...p, visits: p.visits.map((v) => (shown.has(v.id) ? v : { ...v, startTime: null })) }))
-  const passes = details.map(passFromApi)
+  const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+  const passes = details.map((d) => passFromApi(d, timing))
   const current = details[0]!
   const pickDays: PassPageData["pickDays"] = {}
   if (options.pickDays !== false && current.status === "active") {

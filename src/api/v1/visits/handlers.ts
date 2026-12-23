@@ -12,6 +12,7 @@ import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { addDays, assertOwnsCustomer, capacityKind, Day, Id, idInput, okOutput, OK, today, VisitKind, VisitStatus, weekdayOf } from "../shared"
+import { dayBeforeIfRunPassed } from "@/lib/messaging/day-before"
 import { queueDateMessage } from "@/lib/scheduling/server/notify"
 import { timeBooked } from "@/lib/admin/move-rules"
 import { windowTold } from "@/lib/portal/window-told"
@@ -354,6 +355,8 @@ export const visitsPick = defineHandler({
     // `recordChange` above writes the event (who is the customer); the outbound webhook does not record it a second time.
     await emitEvent(ctx.db, ctx.organizationId, moved ? "visit.moved" : "visit.scheduled", { visitId: visit.id, ...who(slot.personId), scheduledOn: input.day, from: moved ? { ...who(visit.personId), scheduledOn: visit.scheduledOn } : null })
     await queueDateMessage(ctx.db, visit, moved ? "date-moved" : "date-set", input.day, input.start ? { told: true } : {})
+    // Picked for tomorrow after today's day-before run has gone: that message goes now, once.
+    if (isCustomerCaller(ctx)) await dayBeforeIfRunPassed(ctx.db, visit.id, ctx.now)
     // A customer moving their own day is news for Home; Ryan finds it as a row, with who has the visit now.
     if (moved && isCustomerCaller(ctx)) await alertCustomerChange(ctx, visit, { change: "moved", from: visit.scheduledOn, to: input.day, who: slot.personName })
     return visitOut(ctx, await loadVisit(ctx, visit.id))

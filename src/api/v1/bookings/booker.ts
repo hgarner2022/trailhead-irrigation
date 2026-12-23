@@ -9,6 +9,7 @@ import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/c
 import { enqueueGeocode } from "@/lib/geocode"
 import { outOfAreaMessage, serviceability } from "@/lib/places"
 import { holderOf } from "@/lib/scheduling/server/holds"
+import { loadBookingLimits } from "@/lib/settings/server/booking-limits"
 import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { getStripe } from "@/lib/stripe/client"
 import { paymentMethodFromSession, type SavedCard } from "@/lib/stripe/checkout"
@@ -17,10 +18,6 @@ import type { BookingCreateInput } from "./schemas"
 
 // Who a booking made on the website is for, decided once for every kind of booking the form makes (one service, `bookings.create`; a Season Pass, `bookings.createPass`): the address alone finds the
 // property and so the customer, an email is never proof of who is typing, the anonymous caller is held to the hourly limits, and a card is read from the booking's own setup session.
-
-/** The limits on top of the public caller's per-address (20 a minute) and per-email (10 a minute) brakes in `callApi`, counted in the database: bookings the site has made for one email, and for one address, in the last hour. */
-export const MAX_BOOKINGS_PER_EMAIL_PER_HOUR = 3
-export const MAX_BOOKINGS_PER_ADDRESS_PER_HOUR = 3
 
 type CustomerRow = typeof s.customer.$inferSelect
 type PropertyRow = typeof s.property.$inferSelect
@@ -116,10 +113,12 @@ export async function resolveBooker(ctx: Ctx, input: Pick<BookingCreateInput, "p
 export async function assertBookerRoom(ctx: Ctx, b: Booker): Promise<void> {
   if (!b.visitor) return
   await assertSiteBookingRoom(ctx)
+  // On top of the public caller's per-address and per-email brakes in `callApi`: counted in the database, the numbers from Settings.
+  const limits = await loadBookingLimits(ctx.db, ctx.organizationId)
   // counted by the email given (its customer, when one holds it) and by the customer the address belongs to
-  if (b.byEmail && (await bookingsInTheLastHour(ctx, { customerId: b.byEmail.id })) >= MAX_BOOKINGS_PER_EMAIL_PER_HOUR) throw new ApiError("rate_limited", "Too many bookings for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
-  if (b.customer && (await bookingsInTheLastHour(ctx, { customerId: b.customer.id })) >= MAX_BOOKINGS_PER_EMAIL_PER_HOUR) throw new ApiError("rate_limited", "Too many bookings for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
-  if (b.onFile && (await bookingsInTheLastHour(ctx, { propertyId: b.onFile.id })) >= MAX_BOOKINGS_PER_ADDRESS_PER_HOUR) throw new ApiError("rate_limited", "Too many bookings for this address in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
+  if (b.byEmail && (await bookingsInTheLastHour(ctx, { customerId: b.byEmail.id })) >= limits.bookingsPerEmailPerHour) throw new ApiError("rate_limited", "Too many bookings for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
+  if (b.customer && (await bookingsInTheLastHour(ctx, { customerId: b.customer.id })) >= limits.bookingsPerEmailPerHour) throw new ApiError("rate_limited", "Too many bookings for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
+  if (b.onFile && (await bookingsInTheLastHour(ctx, { propertyId: b.onFile.id })) >= limits.bookingsPerAddressPerHour) throw new ApiError("rate_limited", "Too many bookings for this address in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
 }
 
 /** The card of the booking's own finished setup session, read before any row is made, so a card step that did not finish leaves nothing behind; null for "Not now". */

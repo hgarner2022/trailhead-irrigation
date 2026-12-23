@@ -1,5 +1,6 @@
 "use client"
 
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { useId } from "react"
 import { cn } from "@/lib/utils"
 import { optionClass, optionDetailClass } from "./option-styles"
@@ -11,6 +12,8 @@ import { TIMING_CHOICES, TIMING_LABEL, TIMING_TITLE, timingMonth, type TimingKin
 // banner open, and on the one-visit page a text's link opens. Controlled by its parent; nothing saves here. 44px tall targets, 16px body text.
 
 export interface PreferencePickerProps {
+  /** the season dates Settings holds, for the month beside each choice; absent (stories) reads the seed */
+  timing?: SeasonTiming
   kind: TimingKind
   value: TimingPreference
   onChange: (value: TimingPreference) => void
@@ -19,7 +22,7 @@ export interface PreferencePickerProps {
   className?: string
 }
 
-export function PreferencePicker({ kind, value, onChange, legend = false, className }: PreferencePickerProps) {
+export function PreferencePicker({ timing, kind, value, onChange, legend = false, className }: PreferencePickerProps) {
   const name = useId()
   return (
     <fieldset data-slot="preference-picker" data-kind={kind} className={cn("min-w-0 space-y-2", className)}>
@@ -35,7 +38,7 @@ export function PreferencePicker({ kind, value, onChange, legend = false, classN
             >
               <input type="radio" name={name} value={choice} checked={checked} onChange={() => onChange(choice)} className="sr-only" />
               <span className="text-base font-semibold leading-tight">{TIMING_LABEL[choice]}</span>
-              <span className={cn("text-sm", optionDetailClass(checked))}>{timingMonth(kind, choice)}</span>
+              <span className={cn("text-sm", optionDetailClass(checked))}>{timingMonth(kind, choice, timing)}</span>
             </label>
           )
         })}

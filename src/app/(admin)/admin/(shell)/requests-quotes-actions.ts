@@ -1,5 +1,6 @@
 "use server"
 
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { and, eq } from "drizzle-orm"
 import { callApi } from "@/api/core/call"
@@ -98,4 +99,4 @@ export const archiveQuote = async (id: string, reason: ArchiveReasonKey): Promis
 
 /** The note box on a request or a quote: one `note` event about it (`events.note`), answered as the line the Notes and history block adds. Staff only; never sent. */
 export const addRecordNote = async (about: "quote" | "request", id: string, text: string): Promise<ActionOutcome<TimelineLine>> =>
-  act(async (ctx) => timelineOf([await callApi(ctx, eventsNote, { about, aboutId: id, text })], [])[0]!)
+  act(async (ctx) => timelineOf([await callApi(ctx, eventsNote, { about, aboutId: id, text })], [], await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db }))[0]!)

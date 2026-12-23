@@ -183,9 +183,15 @@ test("a card saved on the card step is kept on the customer and nothing is charg
   await page.getByRole("button", { name: "Confirm and book" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText("Mastercard ending 4444")).toBeVisible()
-  // nobody is named before the day-before message, as the texts say it; the calendar links are the visit's own and the .ics opens with no sign-in
-  await expect(page.getByText(/We're coming tomorrow at \d{1,2}:\d{2} (am|pm)\./)).toBeVisible()
-  await expect(page.getByText(/Ryan is coming/)).toHaveCount(0)
+  // nobody is named before the day-before message, as the texts say it. A visit booked for tomorrow after the morning's run gets that message with the booking, and then the page
+  // names the same person it does; which of the two holds depends on the hour this runs, so it is read from the messages.
+  const [visit] = await sql<{ first: string; told: boolean }>(
+    `select split_part(p.name, ' ', 1) as first, exists (select 1 from message_log m where m.visit_id = v.id and m.kind = 'day-before') as told
+     from visit v join customer c on c.id = v.customer_id join person p on p.id = v.person_id where c.email = 'carla.card@example.com'`,
+  )
+  await expect(page.getByText(new RegExp(`${visit!.told ? `${visit!.first} is` : "We're"} coming tomorrow at \\d{1,2}:\\d{2} (am|pm)\\.`))).toBeVisible()
+  await expect(page.getByText(visit!.told ? /We're coming/ : / is coming tomorrow/)).toHaveCount(0)
+  // the calendar links are the visit's own and the .ics opens with no sign-in
   const ics = await page.getByRole("link", { name: "Apple or Outlook" }).getAttribute("href")
   expect(ics).toMatch(/\/api\/visits\/[^/]+\/calendar\.ics\?token=/)
   const file = await page.request.get(ics!)

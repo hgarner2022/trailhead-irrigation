@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { readOptionalEnv } from "@/lib/env"
 import { checkoutEnabled } from "@/lib/flags"
-import { MAX_ZONES, MIN_ZONES } from "@/lib/season-pass"
+import { MAX_ZONES, MIN_ZONES, passSeasonOn } from "@/lib/season-pass"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { loadPassVisits } from "@/lib/catalogue/load"
 import { CheckoutClient } from "./CheckoutClient"
 import { beginCheckout, finishCheckout, holdDays, offerDays } from "./actions"
@@ -15,20 +16,11 @@ export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = { title: "Season Pass checkout" }
 
-/**
- * The calendar year through October, the next year from November (wiring plan,
- * decision 15). The month is read in Mountain time, not the server's zone, so
- * the season turns over at midnight in Colorado on 1 November.
- */
+/** The day in Mountain time, not the server's zone: the season turns over at midnight in Colorado, on the day Settings says (`passSeasonOn`). */
 function denverDay(today: Date): string {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(today)
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
   return `${get("year")}-${get("month")}-${get("day")}`
-}
-
-function seasonFor(today: Date): number {
-  const [year, month] = denverDay(today).split("-").map(Number)
-  return month >= 11 ? year + 1 : year
 }
 
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ zones?: string }> }) {
@@ -41,10 +33,13 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const stripeKey = readOptionalEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY")
   // The prices are the service rows Settings edits, the same ones passes.create writes the lines from.
   const passVisits = await loadPassVisits()
+  // Which visits are on sale, which season they are for and the months beside each preference are the dates Settings holds.
+  const timing = await loadSeasonTiming()
   return (
     <CheckoutClient
-      season={seasonFor(now)}
+      season={passSeasonOn(denverDay(now), timing)}
       today={denverDay(now)}
+      timing={timing}
       passVisits={passVisits}
       initialZones={initialZones}
       {...(stripeKey ? { stripeKey, onBegin: beginCheckout, onFinish: finishCheckout, onOffer: offerDays, onHold: holdDays } : {})}

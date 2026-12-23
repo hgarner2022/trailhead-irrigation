@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { loadCompany } from "@/lib/settings/server/company"
 import type { Metadata } from "next"
@@ -21,7 +22,8 @@ export default async function AccountHomePage() {
   const ctx = await customerCtx()
   if (!ctx) return <NotACustomer />
   const { customer, jobs, today } = await loadAccount(ctx)
-  const next = nextRow(portalTimeline(customer, jobs, today))
+  const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+  const next = nextRow(portalTimeline(customer, jobs, today, timing))
   const [offers, passData, rows] = await Promise.all([next?.visit.reschedule === "yes" ? loadTimeOffers(ctx, [next.id]) : {}, customer.hasHeldPass ? loadNewestPass(ctx) : null, next ? null : loadCatalogue(ctx.organizationId)])
-  return <HomeScreen book={await loadAccountBookLinks(ctx.organizationId, rows)} company={await loadCompany()} customer={customer} jobs={jobs} today={today} pass={passData?.pass ?? null} offers={offers} onRescheduleTime={changeMyTime} onHold={holdMyTime} onCancel={cancelMyVisit} {...(rows ? { catalogue: bookingCatalogue(rows), passVisits: passVisitsFrom(rows) } : {})} />
+  return <HomeScreen timing={timing} book={await loadAccountBookLinks(ctx.organizationId, rows)} company={await loadCompany()} customer={customer} jobs={jobs} today={today} pass={passData?.pass ?? null} offers={offers} onRescheduleTime={changeMyTime} onHold={holdMyTime} onCancel={cancelMyVisit} {...(rows ? { catalogue: bookingCatalogue(rows), passVisits: passVisitsFrom(rows) } : {})} />
 }

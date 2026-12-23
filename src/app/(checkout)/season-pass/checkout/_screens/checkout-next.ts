@@ -38,7 +38,7 @@ export function nextLines(pass: Pass, chosen: readonly { kind: string; day: stri
     // A visit months away took only a timing preference: it says so and says when it is scheduled (the booking form's words); a visit with no open day to offer says Ryan sets it.
     if (!v.scheduledOn && preferred.includes(v.kind)) {
       const pref = v.kind === "turn-on" ? pass.turnOnPreference : v.kind === "blowout" ? pass.blowoutPreference : (pass.inspectionPreference ?? "recommended")
-      return { key: v.kind, lead: `Preference: ${timingLine(v.kind, pref)}`, text: `${name}. ${SCHEDULE_NOTE}` }
+      return { key: v.kind, lead: `Preference: ${timingLine(v.kind, pref, pass.timing)}`, text: `${name}. ${SCHEDULE_NOTE}` }
     }
     if (!v.scheduledOn) return { key: v.kind, lead: v.window, text: `${name}. ${ryanSetsDayLine(channel)}` }
     // A time the customer chose is stated at once with its day; a day with no chosen time says the time is texted the day before.

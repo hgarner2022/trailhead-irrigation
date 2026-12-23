@@ -4,6 +4,7 @@
  * shows. It imports no React, so the server runs the same `canContinue` over what the browser sent (src/lib/pass/server/create.ts);
  * `useCheckoutState`, the thin hook the screen calls, lives in use-checkout-state.ts.
  */
+import { timingMonthName, type SeasonTiming } from "@/lib/settings/season-windows"
 import type { Consent, Pass, PassVisit, TimingPreference, Town } from "@/lib/admin/types"
 import type { ServiceArea } from "@/lib/settings/service-area"
 import { instantOf } from "@/lib/admin/shape"
@@ -37,9 +38,6 @@ const CARD_STEP = STEPS.findIndex((s) => s.key === "card") + 1
 /** Stripe closes a card form's session after this long; the pass is kept, the form is asked for again. */
 export const SESSION_MAX_AGE_MS = 45 * 60 * 1000
 
-/** The month each visit lands in, as the pass windows write them; the preference carries the rest. */
-export const VISIT_WINDOWS = { "turn-on": "May", inspection: "July", blowout: "October" } as const
-
 export interface CheckoutFields {
   /** what is in the address box */
   address: string
@@ -54,6 +52,8 @@ export interface CheckoutFields {
   /** YYYY-MM-DD in Mountain time; decides which visits are still on sale this season */
   today: string
   passVisits?: readonly SeasonPassVisit[] // priced from the service rows (`loadPassVisits`), the defaults when absent; the page's, never stored
+  /** the season dates and timing numbers Settings holds (`loadSeasonTiming`): which visits are on sale, which take a day now, and the months in words; the seed's when absent; the page's, never stored */
+  timing?: SeasonTiming
   /** the ZIP codes the address is checked against (Settings, Service area: `useServiceArea` on the screen, `loadServiceArea` on the server); the seed's when absent; never stored */
   serviceArea?: ServiceArea
   zones: number
@@ -192,7 +192,7 @@ export function canContinue(state: CheckoutState): boolean {
       return true
     // Every visit with days on offer holds one (the first is preselected); with none on offer Ryan sets that day.
     case "days":
-      return daysComplete(state.offers, state.days, exactKindsOf(state.inspection, state.today))
+      return daysComplete(state.offers, state.days, exactKindsOf(state.inspection, state.today, state.timing))
     // Continue on the contact step is the moment the terms are agreed (`TermsLine` above it); there is no box to tick.
     case "contact":
       return (["firstName", "lastName", "email", "phone"] as const).every((f) => contactProblem(f, state[f]) === null)
@@ -218,7 +218,7 @@ export function reducer(state: CheckoutState, action: CheckoutAction): CheckoutS
       return { ...state, address: action.place.label, place: action.place, town: check.ok ? check.town : null, offers: null }
     }
     case "offered":
-      return { ...state, offers: action.offers, days: choicesAfterOffer(action.offers, state.days, exactKindsOf(state.inspection, state.today)) }
+      return { ...state, offers: action.offers, days: choicesAfterOffer(action.offers, state.days, exactKindsOf(state.inspection, state.today, state.timing)) }
     case "next": {
       if (!canContinue(state)) return state
       const saved = STEPS[state.step - 1].key === "card" ? true : state.cardSaved
@@ -263,13 +263,14 @@ const dayFields = (d: DayChoice | undefined): Partial<PassVisit> => (d ? { sched
 
 /** The pass the last screen shows, built from the answers. Ids and links are placeholders until the wiring phase; `at` is when the terms were accepted. */
 export function toPass(state: CheckoutState, season: number, at = new Date().toISOString()): Pass {
-  const visits: PassVisit[] = visitsOnSale(state.inspection, state.today, state.passVisits).map((v) => ({
+  const visits: PassVisit[] = visitsOnSale(state.inspection, state.today, state.passVisits, state.timing).map((v) => ({
     kind: v.key,
-    window: VISIT_WINDOWS[v.key],
+    window: timingMonthName(v.key, state.timing),
     amount: visitPrice(v, state.zones),
     ...dayFields(state.days.find((d) => d.kind === v.key)),
   }))
   return {
+    ...(state.timing ? { timing: state.timing } : {}),
     id: "p-new",
     number: `TH-${season}-NEW`,
     season,

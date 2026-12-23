@@ -85,7 +85,7 @@ describe("the words the office saved", () => {
       // the email goes through the sender, which reads the saved words at send time
       const email = await db.insert(s.messageLog).values({ organizationId: ORG, customerId: "c100", visitId, kind: "date-set", key: "e-saved", channel: "email", to: "andrea@example.com", subject: "x", body: "x", data: row!.data, status: "queued" }).returning()
       const sent: { text?: string }[] = []
-      const deps: SendDeps = { email: async (m) => { sent.push(m); return { id: "re_1" } }, sms: async () => ({ id: "SM" }), smsConfigured: () => true }
+      const deps: SendDeps = { email: async (m) => { sent.push(m); return { id: "re_1" } }, sms: async () => ({ id: "SM" }), findTexts: async () => [], smsConfigured: () => true }
       expect(await sendMessageRow(db, email[0]!.id, { deps })).toBe("sent")
       expect(sent[0]!.text).toMatch(/Hi Andrea,\n\nYour .+ is set for Wednesday, May 5\./)
       expect(sent[0]!.text!.match(/Hi /g)).toHaveLength(1)

@@ -7,7 +7,7 @@
 // (Settings › Services' bookable dates and Season Pass timing, read through `seasonTiming` in src/lib/settings/season-windows.ts; Hannah, Dec 1 2026: backend data, never typed here), taken by every function below as
 // its `timing` input. Hannah, Nov 22 2026: the old fixture's "Opens Apr 25" was not true, and no opening day is shown to a customer until the dates are confirmed. Nothing here knows about React or the server.
 import type { TimingPreference } from "@/lib/admin/types"
-import { PASS_SEASON_ROLLS, passSeasonOn } from "@/lib/season-pass"
+import { passSeasonOn } from "@/lib/season-pass"
 import { preferenceRanges } from "@/lib/scheduling/timing"
 import { DEFAULT_TIMING, type SeasonTiming } from "@/lib/settings/season-windows"
 
@@ -18,9 +18,6 @@ const monthDay = (iso: string) => iso.slice(5, 10)
 
 /** The visits in season order. */
 export const PASS_KINDS: readonly PassVisitKind[] = ["turn-on", "blowout"]
-
-/** From this day (MM-DD) the pass is sold for next season: the checkout's November 1 (`PASS_SEASON_ROLLS`). */
-export const SEASON_ROLLS = PASS_SEASON_ROLLS
 
 export type VisitMode = "exact" | "preference"
 

@@ -99,7 +99,7 @@ export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCan
         </section>
       )}
 
-      {ask && !cancelled && <PreferenceAsk kind={ask} value={preferenceOf(pass, ask) ?? "recommended"} onSave={onChangePreference} />}
+      {ask && !cancelled && <PreferenceAsk timing={pass.timing} kind={ask} value={preferenceOf(pass, ask) ?? "recommended"} onSave={onChangePreference} />}
 
       <PassCard pass={pass} priority className="w-full" />
 

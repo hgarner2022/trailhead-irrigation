@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { z } from "zod"
 import type { PassDetail } from "@/api/v1/passes/schemas"
-import { passFromApi } from "./pass-from-api"
+import { DEFAULT_TIMING, seasonTiming } from "@/lib/settings/season-windows"
+import { passFromApi as fromApi } from "./pass-from-api"
+
+const passFromApi = (d: Parameters<typeof fromApi>[0]) => fromApi(d, DEFAULT_TIMING)
 
 const visit = (over: Record<string, unknown>) => ({ id: "v", passId: "p", customerId: "c", firstName: "Andrea", town: "Erie", kind: "turn-on", status: "unscheduled", window: "May", amount: 145, preference: null, awaitingPick: false, personId: null, personName: null, scheduledOn: null, startTime: null, durationMinutes: null, stopOrder: null, confirmedAt: null, completedOn: null, chargedAt: null, exception: null, jobberRequestUrl: null, lat: null, lng: null, ...over })
 const detail = (over: Record<string, unknown> = {}) =>
@@ -30,5 +33,11 @@ describe("passFromApi", () => {
   it("maps cancelled and failed-card state", () => {
     const pass = passFromApi(detail({ status: "cancelled", cardFailedAt: "2027-06-01T00:00:00Z", needsCustomerHome: true }))
     expect(pass).toMatchObject({ status: "cancelled", cardFailedAt: "2027-06-01T00:00:00Z", needsCustomerHome: true })
+  })
+  it("names each visit's month from the dates Settings holds, not the word stored when it was sold", () => {
+    const timing = seasonTiming({ services: [{ kind: "blowout", bookableFrom: "09-10", bookableTo: "11-20", active: true }, { kind: "turn-on", bookableFrom: "03-20", bookableTo: "06-10", active: true }] as never, seasonPass: { exactWithinDays: 14, recommendedFrom: "04-10", recommendedTo: "04-20", blowoutRecommendedFrom: "09-15", blowoutRecommendedTo: "09-25" } })
+    const pass = fromApi(detail({ visits: [visit({}), visit({ id: "b", kind: "blowout", window: "October" })] }), timing)
+    expect(pass.visits.map((v) => v.window)).toEqual(["April", "September"])
+    expect(pass.timing).toEqual(timing)
   })
 })

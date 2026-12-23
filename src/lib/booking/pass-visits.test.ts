@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { DEFAULT_TIMING, seasonTiming } from "@/lib/settings/season-windows"
 import { preferenceLabel } from "@/lib/admin/format"
-import { SEASON_ROLLS, askedPreferences, exactVisits, nextRun, passPlanFor, preferenceDates, preferenceOfDay, preferenceVisits, rangeWords, seasonOf, shortDate } from "./pass-visits"
+import { askedPreferences, exactVisits, nextRun, passPlanFor, preferenceDates, preferenceOfDay, preferenceVisits, rangeWords, seasonOf, shortDate } from "./pass-visits"
 
 // What a pass bought on a day holds, month by month and on the edge days (docs/plans/2026-12-01-pass-timing-rule.md): the pass runs on the calendar year, so it holds this year's turn-on and blowout whose
 // window has not closed; next spring's turn-on is not held, only its timing is asked (`renewal`) and kept for when the pass carries on by itself. Each held visit takes a day when its window is open now or
@@ -80,7 +80,7 @@ describe("passPlanFor, the edge days", () => {
     expect(passPlanFor("2027-06-01").renewal.map((v) => v.kind)).toEqual(["turn-on"])
   })
   it("rolls to next season when the blowout window has closed, and is this season again from January 1", () => {
-    expect(SEASON_ROLLS).toBe("11-01")
+    expect(DEFAULT_TIMING.nextSeasonFrom).toBe("11-01")
     expect(passPlanFor("2027-12-31").season).toBe(2028)
     expect(passPlanFor("2027-12-31").startsNextSeason).toBe(true)
     expect(passPlanFor("2028-01-01").season).toBe(2028)

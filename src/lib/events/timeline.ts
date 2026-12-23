@@ -1,5 +1,6 @@
 // The story of a customer, a job or a visit: its events and its messages in one list, newest first. Pure: nothing is copied
 // into `event`, and a message never shows its body here (the Messages block keeps the bodies).
+import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { deliveryWords } from "@/lib/messaging/delivery"
 import { eventWords, type EventForWords } from "./words"
 
@@ -110,10 +111,10 @@ export function foldPhotoRuns<T extends TimelineEvent & { visitId?: string | nul
 }
 
 /** Events and messages as one list of lines, newest first; a tie on the time goes by id, so the order never changes between reads. */
-export function timelineOf(events: readonly TimelineEvent[], messages: readonly TimelineMessage[]): TimelineLine[] {
+export function timelineOf(events: readonly TimelineEvent[], messages: readonly TimelineMessage[], timing?: SeasonTiming): TimelineLine[] {
   const lines: TimelineLine[] = [
     ...foldPhotoRuns(events as readonly (TimelineEvent & { visitId?: string | null })[]).map((e): TimelineLine => {
-      const { actor, what } = eventWords(e, e.whoName)
+      const { actor, what } = eventWords(e, e.whoName, timing)
       return { id: e.id, at: iso(e.at), actor, what, kind: "event", ...(e.kind === "note" ? { note: what } : {}) }
     }),
     ...messages.map(messageLine),

@@ -16,6 +16,7 @@ import { recordEvent, recordEventSafe, whoOf } from "@/lib/events/record"
 import { cleanText } from "@/lib/format/contact"
 import { linesOfVisit, visitPrice } from "@/lib/jobs/lines"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
+import { dayBeforeIfRunPassed } from "@/lib/messaging/day-before"
 import { messageChannel, queueMessage } from "@/lib/messaging/queue"
 import { loadTaxRule } from "@/lib/money/tax-rule"
 import { markPassActive, recordCheckoutSale } from "@/lib/pass/server/activate"
@@ -165,7 +166,7 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
     const written = await writeBooker(ctx, booker, yard, made, input.reach)
     cust = written.cust
     // The rows every pass sale makes, pending until the sale is claimed below; `site` is the source of every booking the form makes, so the form's hourly and daily limits count it.
-    pass = await makePassRows(ctx.db, { organizationId: org, customerId: cust.id, propertyId: written.property.id, season, onSale, zones: input.zones, inspection: input.inspection, turnOnPreference: preferenceOf("turn-on"), blowoutPreference: preferenceOf("blowout"), inspectionPreference: preferenceOf("inspection"), status: "pending", source: "site", now: ctx.now })
+    pass = await makePassRows(ctx.db, { organizationId: org, customerId: cust.id, propertyId: written.property.id, season, onSale, zones: input.zones, inspection: input.inspection, turnOnPreference: preferenceOf("turn-on"), blowoutPreference: preferenceOf("blowout"), inspectionPreference: preferenceOf("inspection"), status: "pending", source: "site", timing, now: ctx.now })
     jobId = pass.jobId
     // The picked times go on the visits as booked by the customer; one that was taken since the check above refuses the whole pass.
     await holdChosenDays(ctx.db, pass.jobId, days.map((d) => d.chosen), town, season, day, { caller: ctx, strict: true })
@@ -204,6 +205,8 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
       if (facts && fresh) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: v.id, kind: "date-set", key: `${v.id}-${v.scheduledOn}`, data: { ...baseData(origin, fresh), visit: facts } })
     }
   }
+
+  for (const v of visits) await dayBeforeIfRunPassed(ctx.db, v.id, ctx.now)
 
   const lines = await ctx.db.select().from(s.lineItem).where(and(eq(s.lineItem.jobId, pass.jobId), isNull(s.lineItem.cancelledAt)))
   const rule = await loadTaxRule(ctx.db, org)

@@ -1,3 +1,4 @@
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { loadCompany } from "@/lib/settings/server/company"
 import type { Metadata } from "next"
@@ -14,5 +15,5 @@ export default async function DetailsPage() {
   const ctx = await customerCtx()
   if (!ctx) return <NotACustomer />
   const { customer } = await loadAccount(ctx)
-  return <DetailsScreen company={await loadCompany()} customer={customer} onSaveContact={saveContact} onSaveYard={saveYard} onEmailOffers={saveEmailOffers} onUpdateCard={startCardUpdate} />
+  return <DetailsScreen timing={await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })} company={await loadCompany()} customer={customer} onSaveContact={saveContact} onSaveYard={saveYard} onEmailOffers={saveEmailOffers} onUpdateCard={startCardUpdate} />
 }
