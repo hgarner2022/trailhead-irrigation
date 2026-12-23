@@ -123,9 +123,9 @@ describe("a different email at an address on file", () => {
     expect(JSON.stringify(await callApi(olga, jobsGet, { id: out.jobId }))).not.toMatch(/nate@example|Nate|message\.sent/)
     await expect(callApi(olga, eventsList, { jobId: out.jobId })).rejects.toMatchObject({ code: "forbidden" })
     // a tech on the visit reads that it went, not where
-    const [ryan] = await db.select().from(s.visit).where(eq(s.visit.id, out.visitId))
-    const [who] = await db.select().from(s.person).where(eq(s.person.id, ryan!.personId!))
-    const tech = ctxFor(db, { ...techUser, email: who!.email! }, NOW)
+    const [booked] = await db.select().from(s.visit).where(eq(s.visit.id, out.visitId))
+    await db.update(s.person).set({ email: techUser.email, role: "tech" }).where(eq(s.person.id, booked!.personId!))
+    const tech = ctxFor(db, techUser, NOW)
     const seen = (await callApi(tech, eventsList, { visitId: out.visitId, limit: 50 })).data.filter((e) => e.kind === "message.sent")
     expect(seen).toHaveLength(2)
     for (const e of [...seen, ...((await callApi(tech, visitsGet, { id: out.visitId })).events ?? [])]) expect(JSON.stringify(e)).not.toMatch(/nate@example|5550122/)
