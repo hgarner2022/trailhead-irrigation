@@ -282,6 +282,8 @@ test("a time taken before Book goes back to the day step with the sentence there
   await page.getByRole("button", { name: "Not now" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Review" })).toBeVisible()
   // someone else takes the day while the customer reads Review: every person is off on the day held for this booking
+  // the hold is saved in the background after the time is tapped, so wait for its row
+  await expect.poll(async () => (await sql("select id from slot_hold")).length, { timeout: 10_000 }).toBeGreaterThan(0)
   const [held] = await sql<{ day: string }>("select day::text from slot_hold order by created_at desc limit 1")
   await sql(
     `insert into time_off (id, organization_id, person_id, from_day, to_day, created_by)
