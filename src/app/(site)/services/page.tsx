@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${siteConfig.url}/services` },
 }
 
-const SERVICES_FAQS = [
+const servicesFaqs = (p: Prices) => [
   {
     question: "What does your sprinkler company do?",
     answer:
@@ -44,7 +44,7 @@ const SERVICES_FAQS = [
   {
     question: "When should I winterize my sprinklers in Colorado?",
     answer:
-      "In Northern Colorado, you should winterize your sprinklers between late September and October, before the first hard freeze. A professional sprinkler blowout clears water from all lines and keeps the pipes and valves safe through the winter.",
+      `In Northern Colorado, you should winterize your sprinklers between ${p.season.blowoutFrom} and ${p.season.blowoutTo}, before the first hard freeze. A professional sprinkler blowout clears water from all lines and keeps the pipes and valves safe through the winter.`,
   },
   {
     question: "How do I get a quote for a sprinkler installation?",
@@ -100,6 +100,7 @@ export const revalidate = 86400
 export default async function ServicesPage() {
   const prices = (await loadSiteFacts()).prices
   const lines = serviceLines(prices)
+  const SERVICES_FAQS = servicesFaqs(prices)
   return (
     <>
       <script
@@ -201,7 +202,7 @@ export default async function ServicesPage() {
               {
                 term: "What is a sprinkler blowout?",
                 definition:
-                  "A sprinkler blowout is a winterization service that uses a high-volume air compressor to push water out of an irrigation system before winter. In Northern Colorado, blowouts run from late September through October and protect pipes, valves, and backflow assemblies from freeze-thaw damage.",
+                  `A sprinkler blowout is a winterization service that uses a high-volume air compressor to push water out of an irrigation system before winter. In Northern Colorado, blowouts run from ${prices.season.blowoutFrom} through ${prices.season.blowoutTo} and protect pipes, valves, and backflow assemblies from freeze-thaw damage.`,
               },
               {
                 term: "What is a spring sprinkler turn-on?",

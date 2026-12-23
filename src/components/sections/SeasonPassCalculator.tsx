@@ -94,7 +94,7 @@ export function SeasonPassCalculator({
             />
             <span>
               <span className="font-medium text-foreground">Add the {addOn.name.toLowerCase()}</span>
-              <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(addOn, zones)} in July</span>
+              <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(addOn, zones)}{` in ${addOn.when}`}</span>
             </span>
           </label>
           <CheckList

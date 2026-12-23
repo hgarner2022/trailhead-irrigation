@@ -60,7 +60,7 @@ const STEPS = [
   },
 ]
 
-const definitions = () => [
+const definitions = (p: Prices) => [
   {
     term: "What is a mid-season inspection and tune-up?",
     definition:
@@ -78,7 +78,7 @@ const definitions = () => [
   {
     term: "Is it part of the Season Pass?",
     definition:
-      "You can add it. The Season Pass is the spring turn-on and the fall blowout, and the July inspection is an add-on at the same per-zone price, paid after the visit like the others.",
+      `You can add it. The Season Pass is the spring turn-on and the fall blowout, and the ${p.season.inspection} inspection is an add-on at the same per-zone price, paid after the visit like the others.`,
   },
 ]
 
@@ -105,7 +105,7 @@ const tuneUpFaqs = (p: Prices) => [
   {
     question: "Can I add it to a Season Pass?",
     answer:
-      "Yes. The July inspection is an add-on to the Season Pass, at the same per-zone price as booking it on its own.",
+      `Yes. The ${p.season.inspection} inspection is an add-on to the Season Pass, at the same per-zone price as booking it on its own.`,
   },
   {
     question: "Which cities do you serve for tune-ups?",
@@ -200,7 +200,7 @@ export default async function SprinklerTuneUpPage() {
       <section aria-labelledby="tune-up-terms" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="Tune-up terms, explained" titleId="tune-up-terms" align="left" />
-          <DefinitionList items={definitions()} variant="card" itemBg="cream" columns={2} />
+          <DefinitionList items={definitions(p)} variant="card" itemBg="cream" columns={2} />
         </div>
       </section>
 

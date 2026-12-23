@@ -14,6 +14,7 @@ import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
 import { aboutLength, dollars, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
+import { sentenceStart } from "@/lib/site/season-words"
 import { bookLink } from "@/lib/booking-links"
 import { loadBookLinks } from "@/lib/site/book-links"
 
@@ -24,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const p = (await loadSiteFacts()).prices
   return {
     title: "Spring Sprinkler Turn-On in Erie, CO",
-    description: `Spring sprinkler turn-on in Erie, CO: ${dollars(p.turnOn.price)} up to ${p.turnOn.includedZones} zones. We run every zone, adjust heads, check for leaks and program the controller. Late April through May.`,
+    description: `Spring sprinkler turn-on in Erie, CO: ${dollars(p.turnOn.price)} up to ${p.turnOn.includedZones} zones. We run every zone, adjust heads, check for leaks and program the controller. ${sentenceStart(p.season.turnOnSpan)}.`,
     alternates: { canonical: `${siteConfig.url}/spring-turn-on` },
   }
 }
@@ -62,11 +63,11 @@ const STEPS = [
   },
 ]
 
-const DEFINITIONS = [
+const definitions = (p: Prices) => [
   {
     term: "What is a sprinkler turn-on?",
     definition:
-      "The first pressurization of an irrigation system after winter, with a check of every zone. In Northern Colorado it happens late April to early May, after the last overnight freezes, and it is the first look at how the system came through the winter.",
+      `The first pressurization of an irrigation system after winter, with a check of every zone. In Northern Colorado it happens ${p.season.turnOnBest}, after the last overnight freezes, and it is the first look at how the system came through the winter.`,
   },
   {
     term: "What is water hammer?",
@@ -94,7 +95,7 @@ const turnOnFaqs = (p: Prices) => [
   {
     question: "When should I turn on my sprinklers in Colorado?",
     answer:
-      "Late April to early May, once nighttime temperatures have stayed above 32 degrees for at least a week. The Front Range gets overnight freezes through mid-April and snow some years in May, so a little patience protects the pipes.",
+      `${sentenceStart(p.season.turnOnBest)}, once nighttime temperatures have stayed above 32 degrees for at least a week. The Front Range gets overnight freezes through mid-April and snow some years in May, so a little patience protects the pipes.`,
   },
   {
     question: "What does the turn-on include?",
@@ -209,7 +210,7 @@ export default async function SpringTurnOnPage() {
       <section aria-labelledby="turn-on-terms" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader tagline="Good to know" taglineAsEyebrow title="Spring startup terms, explained" titleId="turn-on-terms" align="left" />
-          <DefinitionList items={DEFINITIONS} variant="card" itemBg="cream" columns={2} />
+          <DefinitionList items={definitions(p)} variant="card" itemBg="cream" columns={2} />
         </div>
       </section>
 

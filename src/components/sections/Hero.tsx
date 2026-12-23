@@ -5,6 +5,10 @@ import Link from "next/link"
 import { SeasonalPill } from "@/components/sections/SeasonalPill"
 import { bookLink } from "@/lib/booking-links"
 import { loadBookLinks } from "@/lib/site/book-links"
+import { loadSiteFacts } from "@/lib/site/facts"
+import { heroPhase, seasonProp } from "@/lib/site/season-phase"
+import { seasonWords } from "@/lib/site/season-words"
+import { DEFAULT_TIMING, type SeasonTiming } from "@/lib/settings/season-windows"
 
 // The tagline is display text; the H1 is still the keyword sentence. Google
 // reads tags, not font sizes, so search gets its sentence and people get a
@@ -12,42 +16,44 @@ import { loadBookLinks } from "@/lib/site/book-links"
 // people want a number and a conversation first.
 
 /**
- * The hero follows the season. Only the H1 and the photo change; the title
+ * The hero follows the season, by the dates Settings holds (`heroPhase`). Only the H1 and the photo change; the title
  * tag and meta description stay fixed year-round (search sees a stable page
  * with a seasonal headline). Every H1 keeps "sprinkler", "Erie, CO" and the
  * Front Range. The homepage revalidates daily (see src/app/(site)/page.tsx) so the
  * month is read from the calendar, not from the last deploy.
  */
 /** One sentence on what is booking now, for the city pages' local sign. */
-export function seasonNote(date: Date) {
-  const m = date.getMonth()
-  if (m === 2 || m === 3 || m === 4) return "Spring turn-ons and tune-ups are booking now for April and May."
-  if (m === 8 || m === 9) return "Fall blowouts are booking now for October."
-  if (m === 10) return "Fall blowouts are booking through November."
+export function seasonNote(date: Date, timing: SeasonTiming = DEFAULT_TIMING) {
+  const words = seasonWords(timing)
+  const phase = heroPhase(date, timing)
+  if (phase === "spring") return `Spring turn-ons and tune-ups are booking now for ${words.turnOnMonths}.`
+  if (phase === "fall") return `Fall blowouts are booking now for ${words.blowout}.`
+  if (phase === "late-fall") return `Fall blowouts are booking through ${words.blowoutLast}.`
   return "Repairs and new system quotes are booking now."
 }
 
-export function heroSeason(date: Date) {
-  const m = date.getMonth() // 0 = January
-  if (m === 2 || m === 3 || m === 4) {
+export function heroSeason(date: Date, timing: SeasonTiming = DEFAULT_TIMING) {
+  const words = seasonWords(timing)
+  const phase = heroPhase(date, timing)
+  if (phase === "spring") {
     return {
-      h1: "Spring sprinkler turn-ons and tune-ups in Erie, CO, serving the Northern Colorado Front Range. Booking now for April and May.",
+      h1: `Spring sprinkler turn-ons and tune-ups in Erie, CO, serving the Northern Colorado Front Range. Booking now for ${words.turnOnMonths}.`,
       src: "/images/trail-mountain-meadow.jpg",
       alt: "Two-track trail through a mountain meadow at sunrise in the Colorado Rockies",
       position: "object-[60%_center]",
     }
   }
-  if (m === 8 || m === 9) {
+  if (phase === "fall") {
     return {
-      h1: "Fall sprinkler blowouts in Erie, CO, serving the Northern Colorado Front Range. Booking now for October.",
+      h1: `Fall sprinkler blowouts in Erie, CO, serving the Northern Colorado Front Range. Booking now for ${words.blowout}.`,
       src: "/images/fall-blowout-yard-erie.jpg",
       alt: "Sprinkler head blowing out mist on a leaf-covered lawn in front of an Erie home, Front Range peaks behind",
       position: "object-[70%_center]",
     }
   }
-  if (m === 10) {
+  if (phase === "late-fall") {
     return {
-      h1: "Fall sprinkler blowouts in Erie, CO, serving the Northern Colorado Front Range. Booking through November.",
+      h1: `Fall sprinkler blowouts in Erie, CO, serving the Northern Colorado Front Range. Booking through ${words.blowoutLast}.`,
       src: "/images/fall-blowout-yard-erie.jpg",
       alt: "Sprinkler head blowing out mist on a leaf-covered lawn in front of an Erie home, Front Range peaks behind",
       position: "object-[70%_center]",
@@ -64,7 +70,8 @@ export function heroSeason(date: Date) {
 export async function Hero() {
   // Book Online and the spring chip go through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
   const book = await loadBookLinks()
-  const season = heroSeason(new Date())
+  const { season: timing } = await loadSiteFacts()
+  const season = heroSeason(new Date(), timing)
   return (
     <section className="relative flex items-end min-h-[560px] md:min-h-[640px] lg:min-h-[720px]" aria-labelledby="hero-heading">
       {/* The trail. This is the promise behind "Go find your trail": the
@@ -91,7 +98,7 @@ export async function Hero() {
         <div className="flex flex-col gap-5 max-w-2xl">
           {/* The chip is desktop-only; on a phone it is the first line of the
               mobile menu, and the hero has to stay short. */}
-          <SeasonalPill onDark className="order-first hidden md:flex w-fit" turnOnHref={bookLink(book, "spring-turn-on")} />
+          <SeasonalPill onDark className="order-first hidden md:flex w-fit" turnOnHref={bookLink(book, "spring-turn-on")} {...seasonProp(timing)} />
           {/* The H1 comes first in the DOM so search engines read it before the
               tagline; `order-first` on the tagline keeps it visually on top. */}
           <h1

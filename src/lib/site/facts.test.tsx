@@ -66,7 +66,16 @@ describe("loadSiteFacts falls back to the defaults", () => {
   })
   it("reads the seed and the default catalogue when nothing is saved", async () => {
     await saveCompany(undefined)
+    // the test database is the office's snapshot, which has dates saved (blowouts until October 31); nothing saved is the seed's
+    const rows = await db.select({ id: s.service.id, bookableFrom: s.service.bookableFrom, bookableTo: s.service.bookableTo }).from(s.service)
+    await db.update(s.service).set({ bookableFrom: null, bookableTo: null })
+    const [org] = await db.select().from(s.organization).where(eq(s.organization.id, ORG))
+    await db.update(s.organization).set({ settings: { ...org!.settings, windows: [] } }).where(eq(s.organization.id, ORG))
     const facts = await loadSiteFacts()
+    await db.update(s.organization).set({ settings: org!.settings }).where(eq(s.organization.id, ORG))
+    for (const { id, ...dates } of rows) await db.update(s.service).set(dates).where(eq(s.service.id, id))
+    expect((await loadSiteFacts()).prices.season.blowoutLast).toBe("October")
+    expect(facts.season).toEqual(DEFAULT_SITE_FACTS.season)
     expect(facts.company).toEqual(DEFAULT_COMPANY_DETAILS)
     expect(facts.catalogue.map((r) => r.key).sort()).toEqual(SERVICE_LIST.map((r) => r.key).sort())
     expect(facts.prices).toEqual(DEFAULT_SITE_FACTS.prices)

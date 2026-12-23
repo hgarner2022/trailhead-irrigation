@@ -2,7 +2,10 @@
 // into `event`, and a message never shows its body here (the Messages block keeps the bodies).
 import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { deliveryWords } from "@/lib/messaging/delivery"
+import { messageWords } from "./message-words"
 import { eventWords, type EventForWords } from "./words"
+
+export { MESSAGE_KIND_WORDS } from "./message-words"
 
 /** An event as the timeline reads it (the fields of `EventOut`). */
 export interface TimelineEvent extends EventForWords {
@@ -38,37 +41,12 @@ export interface TimelineLine {
   note?: string
 }
 
-/** What a message is called in "Text sent: day-before reminder". */
-export const MESSAGE_KIND_WORDS: Record<string, string> = {
-  "purchase-confirmation": "purchase confirmation",
-  "date-set": "date set",
-  "date-moved": "date moved",
-  "day-before": "day-before reminder",
-  "date-confirm": "date confirmation",
-  receipt: "receipt",
-  refund: "refund receipt",
-  invoice: "invoice",
-  "invoice-reminder": "invoice reminder",
-  quote: "quote",
-  "quote-reminder": "quote reminder",
-  "quote-approved": "quote approved",
-  "card-failed": "card didn't go through",
-  "card-expiring": "card expiring",
-  cancelled: "cancellation",
-  "visit-cancelled": "visit canceled",
-  "visit-cancelled-by-us": "visit canceled by us",
-  renewal: "renewal",
-  note: "message from the office",
-}
-
 /** The kinds of message a tech never reads in a story: they say what was invoiced or that a card needs attention. */
 export const TECH_HIDDEN_MESSAGE_KINDS: ReadonlySet<string> = new Set(["receipt", "refund", "invoice", "invoice-reminder", "quote", "quote-reminder", "quote-approved", "card-failed", "card-expiring"])
 
 const iso = (d: Date | string) => (d instanceof Date ? d.toISOString() : new Date(d).toISOString())
 
 function messageLine(m: TimelineMessage): TimelineLine {
-  const kind = MESSAGE_KIND_WORDS[m.kind] ?? m.kind.replace(/-/g, " ")
-  const channel = m.channel === "sms" ? "Text" : "Email"
   const inbound = m.direction === "in"
   const verb = inbound ? "received" : m.status === "failed" || m.status === "bounced" ? "not delivered" : m.status === "queued" ? "queued" : m.status === "skipped" ? "not sent" : "sent"
   // A text Twilio accepted reads "sent" until its delivery report arrives, then "delivered", or "not delivered" with the reason.
@@ -78,7 +56,7 @@ function messageLine(m: TimelineMessage): TimelineLine {
     id: m.id,
     at: iso(m.sentAt ?? m.createdAt),
     actor: inbound ? "the customer" : "Trailhead",
-    what: `${channel} ${said}: ${kind}${delivery?.reason ? `. ${delivery.reason}.` : ""}`,
+    what: `${messageWords(m.channel, said, m.kind)}${delivery?.reason ? `. ${delivery.reason}.` : ""}`,
     kind: "message",
   }
 }

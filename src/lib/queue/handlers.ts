@@ -76,8 +76,8 @@ export const stripeWebhook: QueueHandler = async (db, item) => {
 export const message: QueueHandler = async (db, item) => {
   const payload = item.payload as { messageId?: string; staff?: boolean; kind?: string; to?: string; data?: Record<string, unknown>; channel?: "sms"; body?: string }
   const once = { key: item.id, ...(item.attempts > 1 ? { since: item.createdAt } : {}) }
-  if ((item.payload as Partial<BookerPayload>).booker) return sendBookerMessage(db, item.organizationId, item.payload as unknown as BookerPayload, undefined, once)
-  if (payload.staff) return sendStaffMessage({ kind: payload.kind ?? "", to: payload.to!, data: payload.data ?? {}, channel: payload.channel, body: payload.body }, undefined, once)
+  if ((item.payload as Partial<BookerPayload>).booker) return sendBookerMessage(db, item.organizationId, item.payload as unknown as BookerPayload, undefined, { ...once, final: item.attempts >= MAX_ATTEMPTS })
+  if (payload.staff) return void (await sendStaffMessage({ kind: payload.kind ?? "", to: payload.to!, data: payload.data ?? {}, channel: payload.channel, body: payload.body }, undefined, once))
   await sendMessageRow(db, payload.messageId!, { final: item.attempts >= MAX_ATTEMPTS })
 }
 

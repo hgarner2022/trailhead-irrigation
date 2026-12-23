@@ -31,6 +31,8 @@ export class ApiError extends Error {
     readonly code: ApiErrorCode,
     message: string,
     readonly issues?: ApiIssue[],
+    /** for a `rate_limited` whose wait is its own (a held time's saved minutes), in seconds */
+    readonly retryAfter?: number,
   ) {
     super(message)
     this.name = "ApiError"

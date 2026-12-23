@@ -9,12 +9,11 @@
  * `visitsOn` and `billsOverdue`, so a 7 pm visit stays on its Thursday.
  */
 import type { StatTileProps } from "@/components/blocks/StatTile"
-import type { AdminData, Attention, MonthTotal, OrganizationSettings, SeasonWindow, Visit } from "@/lib/admin/types"
-import { TIME_ZONE, monthDay, monthShort } from "@/lib/admin/format"
+import type { AdminData, Attention, MonthTotal, Visit } from "@/lib/admin/types"
+import { TIME_ZONE } from "@/lib/admin/format"
 import { addDays, dayOf } from "@/lib/admin/calendar"
 import { NOT_CLOSED_LOOKBACK_DAYS, jobCounts, paymentsOf, visitJob } from "@/lib/admin/jobs"
 import { paidTotal } from "@/lib/money/words"
-import { windowsAt } from "@/lib/services-window"
 import { isOnToday, type TodayMoney } from "./today-model"
 import { billsOverdue, chargedSoFar, committedRevenue, formatMoney, monthComparison, quotesAwaiting, visitsOn } from "@/lib/admin/metrics"
 
@@ -147,33 +146,6 @@ export function tileModels(data: AdminData, today: string): StatTileProps[] {
       delta: { value: null, baseline: "last month", goodWhen: "down" },
     },
   ]
-}
-
-const dayNumber = (dayIso: string) => Date.UTC(Number(dayIso.slice(0, 4)), Number(dayIso.slice(5, 7)) - 1, Number(dayIso.slice(8, 10))) / DAY
-
-/**
- * The next season window to set up: the earliest whose first day is today or
- * later and no more than `leadWeeks + 2` weeks away (the boundary day counts),
- * or null. A window that has already opened is past the prompt.
- */
-export function upcomingWindow(settings: Pick<OrganizationSettings, "windows">, today: string): SeasonWindow | null {
-  const todayDay = dayNumber(dayOf(today, TIME_ZONE))
-  // read year-agnostic (`windowAt`): a window saved for 2026 is next fall's too
-  const soon = windowsAt(settings.windows, dayOf(today, TIME_ZONE))
-    .filter((w) => {
-      const away = dayNumber(w.opensOn) - todayDay
-      return away >= 0 && away <= (w.leadWeeks + 2) * 7
-    })
-    .sort((a, b) => (a.opensOn < b.opensOn ? -1 : 1))
-  return soon[0] ?? null
-}
-
-const WINDOW_WORDS: Record<SeasonWindow["kind"], string> = { "turn-on": "Spring turn-ons", inspection: "Mid-season inspections", blowout: "Fall blowouts" }
-
-/** "Fall blowouts open Oct 1" */
-export function windowTitle(season: SeasonWindow): string {
-  const { month, day } = monthDay(season.opensOn)
-  return `${WINDOW_WORDS[season.kind]} open ${monthShort(month)} ${day}`
 }
 
 /** How far back Home looks for jobs nobody closed; older ones are a cleanup, not a morning prompt. */
