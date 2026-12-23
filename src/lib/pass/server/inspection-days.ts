@@ -1,4 +1,5 @@
 import "server-only"
+import { noticeFrom } from "@/api/v1/schedule/offers"
 import type { Ctx } from "@/api/core/context"
 import { ownOffers } from "@/api/v1/visible"
 import { seasonVisitPlan, type PassVisitPlan } from "@/lib/booking/pass-visits"
@@ -29,7 +30,7 @@ export async function inspectionDays(ctx: Ctx, pass: { season: number; town: str
   if (plan.mode !== "exact") return { plan, open: [], best: null }
   const tomorrow = plusDay(day)
   const first = plan.opens > tomorrow ? plan.opens : tomorrow
-  const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: "inspection", town: pass.town as Town, zones: pass.zones || undefined, season: pass.season, today: day, holder: holderOf(ctx), now: ctx.now }, 120)
+  const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: "inspection", town: pass.town as Town, zones: pass.zones || undefined, season: pass.season, today: day, noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now }, 120)
   const inRange = ownOffers(ctx, open.filter((o) => o.day >= first && o.day <= plan.closes).map((o) => ({ day: o.day, slots: o.slots })))
   const pick = lowestScore(inRange.flatMap((o) => o.slots.map((slot) => ({ day: o.day, slot }))))
   return { plan, open: inRange, best: pick ? { day: pick.day, start: pick.slot.start, personId: pick.slot.personId } : null }

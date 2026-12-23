@@ -48,7 +48,31 @@ export function initialsOf(name: string): string {
 }
 
 /** The longest a person's text field may be, the API's own caps; the reducers refuse a longer value and `settingsProblems` checks once more before Save. */
-export const TEXT_MAX = { name: 80, email: 254, phone: 40, truck: 40, jobberUserId: 80, startAddress: 200 } as const
+export const TEXT_MAX = { name: 80, email: 254, phone: 40, truck: 40, jobberUserId: 80, startAddress: 200, calendarFeedUrl: 500 } as const
+
+/** Names that are never on the public internet. */
+const PRIVATE_NAMES = ["localhost", "local", "internal", "localdomain", "lan", "home.arpa"]
+
+/**
+ * The https address of a calendar link, or null when the server must not fetch it. Jobber hands the link out as "http://getjobber.com/..." and others as `webcal:`; both are read over
+ * https. Any provider's public host is fine; a bare IP address, a private name, another port or a sign-in in the address is not. Checked on save and again at every fetch.
+ */
+export function calendarAddress(value: string): URL | null {
+  let url: URL
+  try {
+    url = new URL(value.trim().replace(/^(webcal|http):/i, "https:"))
+  } catch {
+    return null
+  }
+  if (url.protocol !== "https:" || url.port || url.username || url.password) return null
+  // `URL` writes every spelling of an IPv4 address as four numbers and puts an IPv6 one in brackets
+  const host = url.hostname.replace(/\.$/, "")
+  if (!host.includes(".") || host.startsWith("[") || /^[\d.]+$/.test(host)) return null
+  return PRIVATE_NAMES.some((name) => host === name || host.endsWith(`.${name}`)) ? null : url
+}
+
+/** Whether People and the API take a calendar link. */
+export const isCalendarLink = (value: string): boolean => calendarAddress(value) !== null
 
 /** The one rule behind "Keep at least one admin.": an admin in the list other than `exceptId`; with no id, any admin at all (a legacy owner counts). */
 export const hasAnotherAdmin = (people: readonly { id: string; role: string }[], exceptId?: string): boolean => people.some((p) => p.id !== exceptId && isAdminRole(p.role))

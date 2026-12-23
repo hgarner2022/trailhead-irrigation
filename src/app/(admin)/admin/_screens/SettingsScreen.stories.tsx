@@ -102,6 +102,38 @@ export const PhonePeopleStartPoint: Story = {
   },
 }
 
+const withCalendar: AdminData = {
+  ...data,
+  settings: { ...data.settings, people: data.settings.people.map((p) => (p.id === "person_truck-1" ? { ...p, hasCalendarFeed: true } : p)) },
+}
+const openAdvanced: NonNullable<Story["play"]> = async ({ canvas, userEvent }) => {
+  for (const summary of await canvas.findAllByText("Advanced")) await userEvent.click(summary)
+}
+
+/** Under Advanced, each person's Calendar sync: Ryan's link is saved (dots, with Remove), Tech Two has none; a pasted link is masked, the box empties, and the unsaved line says On file, never the link. */
+export const PeopleCalendarSync: Story = {
+  args: { data: withCalendar },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+  play: async (context) => {
+    const { canvas, userEvent } = context
+    await openAdvanced(context)
+    await expect(await canvas.findByRole("button", { name: "Remove Ryan Garner calendar sync" })).toBeInTheDocument()
+    const box = await canvas.findByLabelText("Tech Two calendar sync")
+    await expect(box).toHaveAttribute("type", "password")
+    await userEvent.type(box, "http://getjobber.example/calendar.ics{Enter}")
+    await expect(box).toHaveValue("")
+    await expect(await canvas.findByText(/Tech Two calendar sync from None to On file/)).toBeInTheDocument()
+    await expect(canvas.queryByText(/getjobber/)).toBeNull()
+  },
+}
+
+/** The same at a phone width. */
+export const PhonePeopleCalendarSync: Story = {
+  args: { data: withCalendar, defaultTab: "people" },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  play: openAdvanced,
+}
+
 /** The Services tab: the catalogue with what each visit includes, the price rule, minutes, taxable and active. */
 export const Services: Story = {
   args: { defaultTab: "services" },

@@ -65,6 +65,13 @@ describe("people", () => {
     // A partial update changes only what it names: the role, days and capacity stay.
     expect(fed).toMatchObject({ hasCalendarFeed: true, truck: "Truck 1 (the white one)", role: "admin", workingDays: ryan.workingDays, capacityByKind: ryan.capacityByKind })
     expect(JSON.stringify(fed)).not.toContain("calendar.example.com")
+    // a link the server must not fetch is refused with the words a bad value has always had, and the saved one stands
+    for (const bad of ["https://localhost/a.ics", "https://10.0.0.5/a.ics", "https://[::1]/a.ics", "https://db.internal/a.ics", "https://calendar.example.com:8443/a.ics", "https://u:p@calendar.example.com/a.ics"]) {
+      const error = await callApi(ctxFor(db, adminKey), peopleUpdate, { id: ryan.id, calendarFeedUrl: bad }).catch((e) => e)
+      expect(error).toMatchObject({ code: "invalid" })
+      expect(JSON.stringify(error.issues)).toContain("That value is not valid")
+      expect(JSON.stringify(error.issues)).not.toContain(bad)
+    }
     expect(await callApi(ctxFor(db, adminKey), peopleUpdate, { id: ryan.id, calendarFeedUrl: null, truck: "Truck 1" })).toMatchObject({ hasCalendarFeed: false, truck: "Truck 1" })
     await expect(callApi(ctxFor(db, adminKey), peopleUpdate, { id: "missing", name: "x" })).rejects.toMatchObject({ code: "not_found" })
   })
