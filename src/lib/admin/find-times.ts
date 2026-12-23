@@ -19,6 +19,8 @@ export interface FoundTimes {
   openings: Opening[]
   forced: Opening[]
   estimated: boolean
+  /** Jev is on and may be asked which of these to recommend (docs/JEV.md); absent when it is off */
+  jev?: true
 }
 
 /** What a hand-picked day breaks, in the engine's words. */

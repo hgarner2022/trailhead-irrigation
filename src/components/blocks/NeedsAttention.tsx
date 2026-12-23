@@ -2,6 +2,7 @@ import Link from "next/link"
 import { BadgeCheck, Ban, Banknote, CalendarCheck, CalendarX, CircleDashed, Clock, Clock3, CreditCard, ClipboardList, MessageSquare, MessageSquareOff, ReceiptText, UserRound, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Attention } from "@/lib/admin/types"
+import { isJevRow } from "@/lib/admin/jev-row"
 import { customerUrl, jobUrl } from "@/lib/admin/links"
 import type { RecordKey } from "@/lib/admin/record-url"
 import { RecordLink } from "@/app/(admin)/admin/_screens/RecordHost"
@@ -91,7 +92,8 @@ export function attentionHref(item: Attention): string | undefined {
 }
 
 function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; now: string; onAction?: NeedsAttentionProps["onAction"]; onDismiss?: NeedsAttentionProps["onDismiss"]; readOnly?: boolean }) {
-  const { icon: Icon, tone, name } = KINDS[item.kind]
+  const { icon: Icon, tone, name: kindName } = KINDS[item.kind]
+  const name = isJevRow(item) ? undefined : kindName
   const body = (
     <>
       <span data-slot="attention-icon" className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", tone)} title={name}>
@@ -99,7 +101,7 @@ function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; no
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="type-admin-body text-foreground">
-          {!item.message.startsWith(`${name}:`) && <span className="sr-only">{`${name}: `}</span>}
+          {name && !item.message.startsWith(`${name}:`) && <span className="sr-only">{`${name}: `}</span>}
           {item.message}
         </span>
         <time dateTime={item.since} className="type-admin-meta text-muted-foreground">

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
+import type { ComponentProps } from "react"
 import { expect, within } from "storybook/test"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData } from "@/lib/admin/types"
@@ -245,6 +246,24 @@ export const UnscheduledSuggestions: Story = {
 }
 
 export const UnscheduledSuggestionsPhone: Story = { args: { data: withTray, visitActions: suggesting }, globals: phone, play: UnscheduledSuggestions.play }
+
+// Jev on (docs/JEV.md): a pretend Jev puts every visit it is asked about on Monday the 16th or Friday the 20th, days the offer rule also gave them. The rule's own days are the 17th to the 19th.
+const pretendJev: Exclude<ComponentProps<typeof ScheduleScreen>["jev"], true | undefined> = async (ids) =>
+  ids.slice(0, 2).map((visitId, i) => ({ visitId, day: ["2026-11-16", "2026-11-20"][i]!, start: "09:00", end: "10:00", personId: "person_truck-1", personName: "Ryan Garner", added: 1 }))
+
+/** Unscheduled with Jev on: two rows recommend the day Jev chose for them, in the same line; the others keep the rule's. */
+export const UnscheduledJev: Story = {
+  args: { data: withTray, visitActions: suggesting, jev: pretendJev },
+  globals: laptop,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: /^Unscheduled \(5\)$/ }))
+    const body = within(document.body)
+    await expect(await body.findByText("Recommended: Mon, Nov 16 at 9:00 am · Ryan")).toBeInTheDocument()
+    await expect(await body.findByText("Recommended: Fri, Nov 20 at 9:00 am · Ryan")).toBeInTheDocument()
+    await expect(body.getAllByText(/^Recommended: /)).toHaveLength(4)
+  },
+}
+export const UnscheduledJevPhone: Story = { args: UnscheduledJev.args, globals: phone, play: UnscheduledJev.play }
 
 // Every active pass's visits that have no day, each with its own visit row (the live list holds only visits that have a row), beside the one-off jobs.
 const seasonPasses = data.passes.filter((p) => p.status === "active").map((p) => ({ ...p, visits: p.visits.map((v) => (v.scheduledAt || v.completedAt ? v : { ...v, id: v.id ?? `season-${p.id}-${v.kind}` })) }))

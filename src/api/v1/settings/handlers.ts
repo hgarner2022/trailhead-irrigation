@@ -13,6 +13,7 @@ import { closedDaysWords, cutoffDaysOf, cutoffDaysProblem } from "@/lib/portal/c
 import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, companyValueWords, type CompanyField } from "@/lib/settings/company"
 import { serviceAreaOf, serviceAreaProblem, serviceAreaSettingsOf, zipListWords, zipsOfTown } from "@/lib/settings/service-area"
 import { reviewCountOf } from "@/lib/settings/reviews"
+import { jevMonthlyUsdProblem, jevSettingsOf, usdWords } from "@/lib/settings/jev"
 import { ALERT_LIMITS, bookingNoticeOf, closedDatesOf, isClosedDate, isYearlyDay, jobberCalendarOf, NOTICE_LIMITS, REFRESH_LIMITS } from "@/lib/settings/scheduling"
 import { TOWN_NAMES } from "@/lib/admin/types"
 import { Day, Id, Iso, Town } from "../shared"
@@ -87,6 +88,13 @@ const ServiceArea = z
 const serviceAreaOut = (settings: typeof s.organization.$inferSelect.settings) => serviceAreaSettingsOf(serviceAreaOf(settings.serviceArea))
 const ReviewCount = z.number().int().min(0).max(100_000).describe("How many Google reviews the business has: the review schema's reviewCount.")
 
+/** Jev, the scheduling helper: the most it may spend in a month. */
+const Jev = z
+  .object({ monthlyUsd: z.number().describe("The most Jev, the scheduling helper, may spend in a month, in dollars (0 to 100). 0 stops it.") })
+  .superRefine((v, ctx) => {
+    const problem = jevMonthlyUsdProblem(v.monthlyUsd)
+    if (problem) ctx.addIssue({ code: "custom", path: ["monthlyUsd"], message: problem })
+  })
 const sorted = (days: string[]) => [...new Set(days)].sort()
 const ClosedDates = z.object({
   dates: z.array(z.string().refine(isClosedDate, "That value is not valid").describe("YYYY-MM-DD.")).max(200).transform(sorted).describe("Whole days the company is closed."),
@@ -118,6 +126,7 @@ export const SECTIONS = {
   company: Company,
   serviceArea: ServiceArea,
   reviewCount: ReviewCount,
+  jev: Jev,
   closedDates: ClosedDates,
   bookingNotice: BookingNotice,
   jobberCalendar: JobberCalendar,
@@ -137,6 +146,7 @@ export const SettingsOut = z.object({
   company: CompanyShape,
   serviceArea: ServiceAreaShape,
   reviewCount: ReviewCount,
+  jev: Jev,
   closedDates: z.object({ dates: z.array(Day), yearly: z.array(z.string()) }).describe("The days the whole company is closed: whole dates, and days (MM-DD) that come back every year."),
   bookingNotice: BookingNotice,
   jobberCalendar: JobberCalendar,
@@ -157,7 +167,7 @@ async function isConfirmed(ctx: { db: import("@/db/types").Database; organizatio
 /** An organization that has never saved Settings › Billing has no `billing` in its row: it reads the defaults (due in 14 days, no sales tax). */
 export const billingOf = (settings: typeof s.organization.$inferSelect.settings) => settings.billing ?? DEFAULT_BILLING
 /** The settings as the API reads them: billing and messages fall back to what ships (every message the office may edit, with what it saved on top). */
-const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), serviceArea: serviceAreaOut(org.settings), reviewCount: reviewCountOf(org.settings), closedDates: closedDatesOf(org.settings), bookingNotice: bookingNoticeOf(org.settings), jobberCalendar: jobberCalendarOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
+const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), serviceArea: serviceAreaOut(org.settings), reviewCount: reviewCountOf(org.settings), jev: jevSettingsOf(org.settings), closedDates: closedDatesOf(org.settings), bookingNotice: bookingNoticeOf(org.settings), jobberCalendar: jobberCalendarOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
 
 const clip = (text: string) => (text.length > 400 ? `${text.slice(0, 397)}...` : text)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -229,6 +239,10 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
       return was === now ? [] : [{ field: `serviceArea.${town}`, from: was, to: now }]
     })
   }
+  if (section === "jev") {
+    const [a, b] = [before as z.infer<typeof Jev>, after as z.infer<typeof Jev>]
+    return [{ field: "jev.monthlyUsd", from: usdWords(a.monthlyUsd), to: usdWords(b.monthlyUsd) }]
+  }
   if (section === "reviewCount") return [{ field: "reviewCount", from: String(before), to: String(after) }]
   if (section === "closedDates") {
     const a = before as z.infer<typeof ClosedDates>
@@ -257,7 +271,7 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
 export const settingsGet = defineHandler({
   name: "settings.get",
   tech: "open", method: "GET", path: "/settings", scope: "read",
-  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea) the Google review count (reviewCount), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice) and how often the Jobber calendars are read again (jobberCalendar). People and areas have their own resources.",
+  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice) how often the Jobber calendars are read again (jobberCalendar) and what Jev may spend in a month (jev). People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
     return settingsOut(await load(ctx), await isConfirmed(ctx))
@@ -275,7 +289,7 @@ export const settingsUpdate = defineHandler({
     if (!parsed.success)
       throw new ApiError("invalid", `The value does not fit ${input.section}`, parsed.error.issues.map((i) => ({ path: ["value", ...i.path].join("."), message: i.message })))
     const org = await load(ctx)
-    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "closedDates" ? closedDatesOf(org.settings) : input.section === "bookingNotice" ? bookingNoticeOf(org.settings) : input.section === "jobberCalendar" ? jobberCalendarOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
+    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "closedDates" ? closedDatesOf(org.settings) : input.section === "bookingNotice" ? bookingNoticeOf(org.settings) : input.section === "jobberCalendar" ? jobberCalendarOf(org.settings) : input.section === "jev" ? jevSettingsOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
     const leaves = changedLeaves(input.section, before, parsed.data)
     if (leaves.length === 0) return settingsOut(org, await isConfirmed(ctx))
     const settings = { ...org.settings, [input.section]: parsed.data }

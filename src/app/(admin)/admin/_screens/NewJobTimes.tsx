@@ -1,11 +1,12 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { FindATime } from "@/components/blocks/FindATime"
 import { TimeChips } from "@/components/blocks/TimeChips"
 import { recommendedId, type OpeningSort } from "@/components/blocks/find-a-time-model"
 import type { BestTimes } from "@/components/blocks/best-times"
 import type { Opening } from "@/components/blocks/scheduler-panels-types"
+import { askJevTime, withJevTime, type JevTime } from "@/lib/admin/jev"
 import type { FindQuery } from "@/lib/admin/find-times"
 import type { Town } from "@/lib/admin/types"
 import type { VisitActions } from "./visit-actions-types"
@@ -56,6 +57,20 @@ export function useJobTimes(a: Args) {
   const { bestTimes, ready, town, shownMinutes, slotMinutes, kind } = a
   const staticBest = useMemo(() => (!live && bestTimes && ready && town ? bestTimes(town, Number(shownMinutes) || slotMinutes, kind) : null), [live, bestTimes, ready, town, shownMinutes, slotMinutes, kind])
   const best = useMemo<Rows | null>(() => (live ? (foundNow ? { rows: foundNow.openings, forced: foundNow.forced, estimated: foundNow.estimated } : null) : staticBest ? { rows: staticBest.rows, forced: staticBest.forced ?? [], estimated: true } : null), [live, foundNow, staticBest])
+  // Jev may move Recommended to another of the engine's open times (docs/JEV.md). It answers after the rows are drawn, so it only moves the mark: the picked row, and what Add job would book, stay as they are.
+  const askJev = times?.jev ?? askJevTime
+  const jevKey = query && foundNow?.jev && foundNow.openings.length > 1 ? JSON.stringify(query) : null
+  const [jev, setJev] = useState<{ key: string; pick: JevTime | null } | null>(null)
+  useEffect(() => {
+    if (!jevKey) return
+    let current = true
+    void askJev(JSON.parse(jevKey) as FindQuery).then((pick) => current && setJev({ key: jevKey, pick }))
+    return () => {
+      current = false
+    }
+  }, [jevKey, askJev])
+  const jevPick = jevKey && jev?.key === jevKey ? jev.pick : null
+  const rows = useMemo(() => withJevTime(best?.rows ?? [], jevPick), [best, jevPick])
   // a day picked by hand lists that day's open starts from the same server answer, and says what the day breaks
   const handDay = live && Boolean(a.day) && (!pickedId || fromDay)
   const dayQuery = query && handDay ? { ...query, day: a.day } : null
@@ -63,7 +78,7 @@ export function useJobTimes(a: Args) {
   const who = a.personId || a.firstPersonId
   const check = useFoundTimes(times?.check, dayQuery && who ? { ...dayQuery, personId: who, ...(a.time ? { start: a.time } : {}) } : null)
   const dayNow = dayFound.status === "results" ? dayFound.found : null
-  const picked = pickedId ? [...(best?.rows ?? []), ...(best?.forced ?? []), ...(fromDay ? (dayNow?.openings ?? []) : [])].find((r) => r.id === pickedId) : undefined
+  const picked = pickedId ? [...rows, ...(best?.forced ?? []), ...(fromDay ? (dayNow?.openings ?? []) : [])].find((r) => r.id === pickedId) : undefined
   const pick = (row: Opening, hand: boolean) => {
     setPickedId(row.id)
     setFromDay(hand)
@@ -89,7 +104,7 @@ export function useJobTimes(a: Args) {
       else if (stale) unpick("", "")
     }
   }
-  return { live, best, found, query, handDay, dayFound, dayNow, problems: check.status === "results" ? check.found.problems : [], pickedId, fromDay, forcedTicked, setForcedTicked, needsTick: Boolean(picked?.conflict) && !forcedTicked, pick, unpick }
+  return { live, best, rows, recommended: jevPick?.id, found, query, handDay, dayFound, dayNow, problems: check.status === "results" ? check.found.problems : [], pickedId, fromDay, forcedTicked, setForcedTicked, needsTick: Boolean(picked?.conflict) && !forcedTicked, pick, unpick }
 }
 
 export type JobTimesState = ReturnType<typeof useJobTimes>
@@ -133,7 +148,8 @@ export function JobTimes({ t, day, time, ready, quoteFirst, show }: { t: JobTime
         <FindATime
           bare
           state={best.rows.length || best.forced.length ? "results" : "none"}
-          openings={best.rows}
+          openings={t.rows}
+          recommended={t.recommended}
           forced={best.forced}
           sort={sort}
           onSort={setSort}
