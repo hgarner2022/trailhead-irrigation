@@ -18,9 +18,7 @@ import { callApi } from "../../core/call"
 import { makeCtx } from "../../core/context"
 import { resetPublicRate } from "../../core/public-rate"
 import { adminKey, apiDb, ctxFor, customerPerson, ORG } from "../../test-helpers"
-import { defaultWindows } from "@/lib/settings/defaults"
-import { organizationGet } from "../organization/handlers"
-import { passesUpdatePreference, passesCreate } from "../passes/handlers"
+import { passesCreate } from "../passes/handlers"
 import { passesSell } from "../passes/sell"
 import { jobsList } from "../portal/jobs"
 import { customersMe } from "../portal/me"
@@ -30,24 +28,9 @@ import { servicesUpdate } from "../services/handlers"
 import { settingsGet, settingsUpdate } from "../settings/handlers"
 import { visitsAreaDays } from "../visits/handlers"
 import { bookingsCreatePass, bookingsPassDays } from "./handlers"
-import { prerenderToNodeStream } from "react-dom/static"
-import SeasonPassPage from "@/app/(site)/season-pass/page"
-import SprinklerBlowoutPage from "@/app/(site)/sprinkler-blowout/page"
-import SpringTurnOnPage from "@/app/(site)/spring-turn-on/page"
-import PricingPage from "@/app/(site)/pricing/page"
-import { heroSeason } from "@/components/sections/Hero"
-import { homeFaqs } from "@/components/sections/HomeFAQ"
-import { llmsText, pricingMdText } from "@/lib/catalogue/published"
-import { cityFaqs, getCityData } from "@/lib/city-data"
-import { getSeasonalPromo } from "@/lib/nav"
-import { serviceJsonLd } from "@/lib/seo"
-import { DEFAULT_COMPANY_DETAILS } from "@/lib/settings/company"
-import { readSiteFacts, siteFactsOr } from "@/lib/site/facts"
-import { blowoutPhase } from "@/lib/site/season-phase"
 
-const { getStripe, reachable, siteFacts } = vi.hoisted(() => ({ getStripe: vi.fn(), reachable: vi.fn(), siteFacts: vi.fn() }))
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn(), unstable_cache: (f: unknown) => f }))
-vi.mock("@/lib/site/facts", async (original) => ({ ...(await original<typeof import("@/lib/site/facts")>()), loadSiteFacts: siteFacts }))
+const { getStripe, reachable } = vi.hoisted(() => ({ getStripe: vi.fn(), reachable: vi.fn() }))
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }))
 vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof import("@/lib/stripe/client")>()), getStripe }))
 vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<typeof import("@/lib/pass/server/create")>()), emailDomainReachable: reachable }))
 
@@ -170,75 +153,5 @@ describe("the dates saved in Settings, on every surface", () => {
     const [next] = await db.select().from(s.job).where(eq(s.job.renewsJobId, old!.id))
     expect(next!.season).toBe(2028)
     expect(await windowsOf(next!.id)).toEqual({ "turn-on": "March", blowout: "August" })
-  })
-
-  it("a yard whose own service row has no dates reads the kind's saved dates, never an older copy or the seed", async () => {
-    const [org] = await db.select().from(s.organization).where(eq(s.organization.id, ORG))
-    const [large] = (await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.kind, "turn-on")))).filter((r) => (r.minZones ?? 0) > 12)
-    // the older copy still says the seed's dates, as a database whose dates were written straight to the rows would
-    await db.update(s.organization).set({ settings: { ...org!.settings, windows: defaultWindows(2025) } }).where(eq(s.organization.id, ORG))
-    await db.update(s.service).set({ bookableFrom: null, bookableTo: null }).where(eq(s.service.id, large!.id))
-    try {
-      inside("turn-on", (await callApi(asVisitor(), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 16 })).days.map((d) => d.day))
-      // and what an agent reads of the organization is this season's run of the saved dates, not the year they were first typed in
-      const { windows } = (await callApi(office(), organizationGet, {})).settings
-      expect(windows).toEqual([
-        { kind: "turn-on", opensOn: "2027-02-20", closesOn: "2027-03-31" },
-        { kind: "inspection", opensOn: "2027-05-20", closesOn: "2027-06-15" },
-        { kind: "blowout", opensOn: "2027-08-10", closesOn: "2027-09-20" },
-      ])
-    } finally {
-      await db.update(s.organization).set({ settings: org!.settings }).where(eq(s.organization.id, ORG))
-      await db.update(s.service).set({ bookableFrom: "02-20", bookableTo: "03-31" }).where(eq(s.service.id, large!.id))
-    }
-  })
-
-  it("a customer changes a Preference until the pass's own season opens, whatever this year's window is doing", async () => {
-    const [job] = await db.select().from(s.job).where(and(eq(s.job.organizationId, ORG), eq(s.job.season, 2028))) as [typeof s.job.$inferSelect]
-    await db.update(s.job).set({ soldOn: "2027-09-26" }).where(eq(s.job.id, job.id))
-    const change = (now: string, preference: "earlier" | "later") => callApi(ctxFor(db, customerPerson(job.customerId, "season@example.com"), now), passesUpdatePreference, { id: job.id, kind: "blowout", preference })
-    // this year's blowouts are being done; the pass is for next year's
-    expect(await change("2027-08-15T15:00:00Z", "later")).toMatchObject({ preference: "later" })
-    await expect(change("2028-08-10T15:00:00Z", "earlier")).rejects.toMatchObject({ code: "unprocessable" })
-  })
-
-  it("the website: the Season Pass page, the published text, the schema, the town answers and the seasonal switches", async () => {
-    const { prices, season } = await siteFactsOr(() => readSiteFacts(db as never))
-    expect(season).toEqual(await loadSeasonTiming(ORG, { database: () => db }))
-    expect(prices.passVisits.map((v) => v.when)).toEqual(["February to March", "May", "August"])
-    const published = [pricingMdText(prices), llmsText(prices)].join("\n")
-    for (const said of ["(May, $145 up to 8 zones)", "Schedule between early August and September", "Best booked early August through September; blowouts continue through the end of September", "(February-March,", "blowout (August,", "Available late February through March"]) expect(published).toContain(said)
-    const schema = JSON.stringify(serviceJsonLd(prices))
-    expect(schema).toContain("Recommended between early August and September")
-    expect(schema).toContain("Available late February through March.")
-    const faqs = homeFaqs(prices).map((f) => f.answer).join(" ")
-    expect(faqs).toContain("with a May inspection")
-    const towns = ["erie", "louisville", "firestone", "broomfield"].map((c) => cityFaqs(getCityData(c)!, prices).map((f) => f.answer).join(" ")).join(" ")
-    for (const said of ["Late February to early March, once nights", "between early August and September", "Book in August or September"]) expect(towns).toContain(said)
-    expect(heroSeason(new Date(2027, 1, 15), season).h1).toContain("Booking now for February and March.")
-    expect(getSeasonalPromo(new Date(2027, 7, 15), "/book", season).label).toBe("Now booking: fall blowouts")
-    expect(blowoutPhase(new Date(2027, 8, 15), season)).toBe("late")
-    // the pages themselves, as the server renders them
-    siteFacts.mockResolvedValue({ company: DEFAULT_COMPANY_DETAILS, prices, season, catalogue: [], reviewCount: 1 })
-    const html = async (page: () => Promise<React.ReactElement>) => {
-      let out = ""
-      for await (const chunk of (await prerenderToNodeStream(await page())).prelude) out += String(chunk)
-      return out.replaceAll("<!-- -->", "")
-    }
-    const pass = await html(SeasonPassPage)
-    for (const said of ["Two visits, and a May inspection if you want it", "With May inspection", "their August blowout date", "February to March", " in May<"]) expect(pass).toContain(said)
-    expect(pass).not.toMatch(/\b(July|October)\b/)
-    const blowout = await html(SprinklerBlowoutPage)
-    expect(blowout).toContain("is early August through September, and we keep going through September.")
-    expect(blowout).not.toContain("late September")
-    expect(await html(SpringTurnOnPage)).toContain("it happens late February to early March,")
-    expect(await html(PricingPage)).toContain("between early August and September")
-  })
-
-  it("a save of the dates rebuilds the website's pages", async () => {
-    const { revalidateTag } = await import("next/cache")
-    vi.mocked(revalidateTag).mockClear()
-    await callApi(office(), settingsUpdate, { section: "seasonPass", value: { exactWithinDays: 11, recommendedFrom: "03-05", recommendedTo: "03-12" } })
-    expect(revalidateTag).toHaveBeenCalledTimes(1)
   })
 })

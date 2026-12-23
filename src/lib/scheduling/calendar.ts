@@ -16,6 +16,9 @@ export function workingDays(person: Pick<SchedPerson, "workingDays" | "active">,
   return days
 }
 
+/** Whether `day` lies inside the window, both ends included. Windows carry ISO dates or full instants; the first ten characters are the day. */
+export const isInWindow = (window: { opensOn: string; closesOn: string }, day: string): boolean => day >= window.opensOn.slice(0, 10) && day <= window.closesOn.slice(0, 10)
+
 /** The first two weeks of a window run on the early buffer, the rest on the late one. */
 export const EARLY_DAYS = 14
 

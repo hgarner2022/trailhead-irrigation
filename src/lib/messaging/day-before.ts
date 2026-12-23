@@ -13,7 +13,7 @@ import { queueMessage } from "./queue"
 export const CUSTOMER_HOUR_UTC = 15
 
 /**
- * The day-before message of a visit the customer was just told is tomorrow (their own booking or pick, or an office action that tells them), when today's customer-hour run has already started (it reads tomorrow's visits once a day, so it would never see this one).
+ * The day-before message of a visit the customer just booked for tomorrow, when today's customer-hour run has already started (it reads tomorrow's visits once a day, so it would never see this one).
  * The key is the run's own (`dayBeforeKey`), so the two can never both send it: a run that starts late in its hour finds the row. Any other day, or before the hour, does nothing: the run has it.
  */
 export async function dayBeforeIfRunPassed(db: Database, visitId: string, now: Date): Promise<boolean> {

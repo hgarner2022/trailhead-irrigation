@@ -12,13 +12,10 @@ import type { OfferOut } from "../schedule/offers"
 import { visitsAreaDays, visitsMove, visitsPick } from "./handlers"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { loadOffers } from "@/lib/scheduling/server/offers"
-import { holdSlots } from "@/lib/scheduling/server/holds"
-import { DEFAULT_BOOKING_LIMITS } from "@/lib/settings/defaults"
+import { holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { scheduleChosenDays } from "@/lib/pass/server/chosen-days"
 import { ORG } from "../../test-helpers"
 import { bookVisitTime } from "@/lib/scheduling/server/book-time"
-
-const { holdMinutes: HOLD_MINUTES, heldTimesPerCaller: MAX_HELD_SLOTS } = DEFAULT_BOOKING_LIMITS
 
 let db: TestDb
 let customerId: string

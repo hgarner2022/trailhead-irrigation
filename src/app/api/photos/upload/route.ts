@@ -2,7 +2,6 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client"
 import { NextResponse } from "next/server"
 import { ApiError } from "@/api/core/errors"
 import { publicCallAllowed } from "@/api/core/public-rate"
-import { loadBrakeLimits } from "@/lib/settings/server/booking-limits"
 import { authorizeUpload } from "@/api/v1/photos/authorize"
 import { authorizeRequestUpload, grantRoom } from "@/api/v1/photos/request-photos"
 import { clientIpFrom } from "@/app/(checkout)/season-pass/checkout/client-ip"
@@ -56,7 +55,7 @@ export async function POST(request: Request) {
         if (grant) {
           if (!bookingFormEnabled()) throw new ApiError("not_found", BOOKING_CLOSED)
           const ctx = await ctxForCheckout(undefined, { clientIp: clientIpFrom(request.headers) })
-          if (!publicCallAllowed(ctx.clientIp, undefined, ctx.now, await loadBrakeLimits(() => ctx.db, ctx.organizationId))) throw new ApiError("rate_limited", "Too many requests. Wait a minute and try again.")
+          if (!publicCallAllowed(ctx.clientIp, undefined, ctx.now)) throw new ApiError("rate_limited", "Too many requests. Wait a minute and try again.")
           const target = await grantRoom(ctx, grant)
           if (!pathname.startsWith(grantFolder(target))) throw new ApiError("invalid", "That file is not in this upload's folder")
           return { ...token, tokenPayload: JSON.stringify({ [target.kind === "visit" ? "visitId" : "requestId"]: target.id }) }

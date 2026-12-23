@@ -581,7 +581,7 @@ export interface OrganizationSettings {
   jobberCalendar?: { refreshMinutes: number; alertHours: number }
 }
 
-/** The most the website takes from callers with no sign-in. "Site" is everyone together; a "caller" is one client address. */
+/** The most the website takes from callers with no sign-in, counted in the database. "Site" is everyone together. */
 export interface BookingLimitsSettings {
   siteBookingsPerHour: number
   siteBookingsPerDay: number
@@ -591,23 +591,6 @@ export interface BookingLimitsSettings {
   siteRequestsPerDay: number
   requestsPerEmailPerHour: number
   requestsPerAddressPerHour: number
-  /** how long a start time stays held while someone finishes booking; the checkout renews inside it (`holdRenewMs`) */
-  holdMinutes: number
-  /** the longest one booking may keep renewing a hold, from its first */
-  holdLifetimeMinutes: number
-  /** the most start times one caller holds at once; at least 3, a Season Pass's three visits */
-  heldTimesPerCaller: number
-  /** the most start times every caller with no sign-in holds together */
-  heldTimesSite: number
-  /** the brake on calls with no sign-in, per client address and per email, counted in each instance's memory */
-  callsPerCallerPerMinute: number
-  callsPerEmailPerMinute: number
-  /** the booking form's "have we been here before" lookups */
-  addressLookupsPerCallerPerHour: number
-  emailChecksPerCallerPerHour: number
-  emailChecksPerAddressPerHour: number
-  /** every request to the public endpoint for agents, per client address */
-  publicRequestsPerCallerPerMinute: number
 }
 
 /** The service area: the ZIP codes Trailhead serves ("80516"), each with the town it is in. The ZIP decides whether a yard is served (Hannah, Nov 22 2026). */

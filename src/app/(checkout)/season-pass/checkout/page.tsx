@@ -4,9 +4,7 @@ import { readOptionalEnv } from "@/lib/env"
 import { checkoutEnabled } from "@/lib/flags"
 import { MAX_ZONES, MIN_ZONES, passSeasonOn } from "@/lib/season-pass"
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
-import { loadBrakeLimits } from "@/lib/settings/server/booking-limits"
 import { loadPassVisits } from "@/lib/catalogue/load"
-import { db } from "@/db"
 import { CheckoutClient } from "./CheckoutClient"
 import { beginCheckout, finishCheckout, holdDays, offerDays } from "./actions"
 
@@ -37,8 +35,6 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const passVisits = await loadPassVisits()
   // Which visits are on sale, which season they are for and the months beside each preference are the dates Settings holds.
   const timing = await loadSeasonTiming()
-  // How long a tapped time is held is a setting; the screen renews inside it.
-  const { holdMinutes } = await loadBrakeLimits(db)
   return (
     <CheckoutClient
       season={passSeasonOn(denverDay(now), timing)}
@@ -46,7 +42,6 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       timing={timing}
       passVisits={passVisits}
       initialZones={initialZones}
-      holdMinutes={holdMinutes}
       {...(stripeKey ? { stripeKey, onBegin: beginCheckout, onFinish: finishCheckout, onOffer: offerDays, onHold: holdDays } : {})}
     />
   )

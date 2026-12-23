@@ -1,6 +1,5 @@
 "use client"
 
-import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 import Image from "next/image"
@@ -91,9 +90,9 @@ function DropdownLink({ link }: { link: { label: string; href: string } }) {
 
 /**
  * The phone comes from the company's details (Settings), read by the (site) layout through `loadSiteFacts` and handed in. So do the booking links
- * (`bookLink`, src/lib/booking-links.ts): Book Online and the spring chip's turn-on, /book while APP_BOOKING_LINKS is off. `season` is the saved season dates for the chip, only when they are not the seed's (`seasonProp`).
+ * (`bookLink`, src/lib/booking-links.ts): Book Online and the spring chip's turn-on, /book while APP_BOOKING_LINKS is off.
  */
-export function Header({ company, book = HEADER_BOOK_OFF, season }: { company: Pick<Company, "phoneDisplay" | "phoneTel">; book?: { online: string; turnOn: string }; season?: SeasonTiming }) {
+export function Header({ company, book = HEADER_BOOK_OFF }: { company: Pick<Company, "phoneDisplay" | "phoneTel">; book?: { online: string; turnOn: string } }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = usePathname()
 
@@ -220,7 +219,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, season }: { company: P
             if ((e.target as HTMLElement).closest("a")) setMobileOpen(false)
           }}
         >
-          <SeasonalPill className="w-fit" turnOnHref={book.turnOn} season={season} />
+          <SeasonalPill className="w-fit" turnOnHref={book.turnOn} />
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Services</h3>
             <ul className="flex flex-col">

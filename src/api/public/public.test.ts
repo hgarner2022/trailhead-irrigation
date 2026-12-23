@@ -8,13 +8,11 @@ import type { TestDb } from "@/db/test-db"
 import { resetPublicRate } from "../core/public-rate"
 import { apiDb, ORG } from "../test-helpers"
 import { handlers } from "../v1"
-import { DEFAULT_BOOKING_LIMITS } from "@/lib/settings/defaults"
-import { endpointAllowed, PUBLIC_BODY_MAX_BYTES, resetEndpointRate } from "./limits"
+import { MAX_HELD_SLOTS, MAX_PUBLIC_HOLDS } from "@/lib/scheduling/server/holds"
+import { endpointAllowed, PUBLIC_BODY_MAX_BYTES, PUBLIC_REQUESTS_PER_MINUTE, resetEndpointRate } from "./limits"
 import { publicOpenapiDocument } from "./openapi"
 import { handlePublicCall, handlePublicMcp } from "./serve"
 import { PUBLIC_LOOKUPS, PUBLIC_TOOLS } from "./tools"
-
-const { heldTimesPerCaller: MAX_HELD_SLOTS, heldTimesSite: MAX_PUBLIC_HOLDS, publicRequestsPerCallerPerMinute: PUBLIC_REQUESTS_PER_MINUTE } = DEFAULT_BOOKING_LIMITS
 
 const { reachable } = vi.hoisted(() => ({ reachable: vi.fn() }))
 vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<typeof import("@/lib/pass/server/create")>()), emailDomainReachable: reachable }))
@@ -210,7 +208,7 @@ describe("the tools", () => {
 
 describe("the limits", () => {
   it("states them in the OpenAPI subset, which names no staff operation", () => {
-    const doc = publicOpenapiDocument(DEFAULT_BOOKING_LIMITS) as unknown as { paths: Record<string, unknown>; info: { description: string } }
+    const doc = publicOpenapiDocument() as unknown as { paths: Record<string, unknown>; info: { description: string } }
     expect(Object.keys(doc.paths).sort()).toEqual(PUBLIC_TOOLS.map((t) => `/v1/${t.name}`).sort())
     expect(doc.info.description).toContain("4 held times")
     expect(JSON.stringify(doc)).not.toMatch(/bearerAuth|th_live/)
@@ -233,9 +231,9 @@ describe("the limits", () => {
 
   it("stops one address at the endpoint after its request limit, with a Retry-After header", async () => {
     const now = new Date()
-    for (let i = 0; i < PUBLIC_REQUESTS_PER_MINUTE; i++) expect(endpointAllowed("192.0.2.1", now, PUBLIC_REQUESTS_PER_MINUTE)).toBe(true)
-    expect(endpointAllowed("192.0.2.1", now, PUBLIC_REQUESTS_PER_MINUTE)).toBe(false)
-    expect(endpointAllowed("192.0.2.2", now, PUBLIC_REQUESTS_PER_MINUTE)).toBe(true)
+    for (let i = 0; i < PUBLIC_REQUESTS_PER_MINUTE; i++) expect(endpointAllowed("192.0.2.1", now)).toBe(true)
+    expect(endpointAllowed("192.0.2.1", now)).toBe(false)
+    expect(endpointAllowed("192.0.2.2", now)).toBe(true)
     resetEndpointRate()
     for (let i = 0; i < PUBLIC_REQUESTS_PER_MINUTE; i++) await rest("public.checkAddress", { query: { zip: "80516" }, ip: "192.0.2.50" })
     const refused = await rest("public.checkAddress", { query: { zip: "80516" }, ip: "192.0.2.50" })

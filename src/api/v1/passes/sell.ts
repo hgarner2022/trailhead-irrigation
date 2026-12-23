@@ -20,7 +20,7 @@ import { emitEvent } from "../webhooks/deliver"
 import { defineHandler } from "../../core/handler"
 import { cleanContact } from "../customers/handlers"
 import { today } from "../shared"
-import { finishPurchase, tellTomorrow } from "./finish"
+import { finishPurchase } from "./finish"
 import { loadPass, passDetail, recordChange } from "./queries"
 import { admitCreated, canSee, isTech, ownProperties } from "../visible"
 import { PassDetail, passSellInput } from "./schemas"
@@ -96,7 +96,6 @@ export const passesSell = defineHandler({
     }
     // The terms were read to the customer; nothing about marketing was asked, so none is recorded.
     await finishPurchase(ctx, pass, property.town, { marketingOptIn: false, marketingChannels: [], source: "admin" }, { cardUpdateUrl })
-    await tellTomorrow(ctx, pass.jobId)
     return passDetail(ctx, await loadPass(ctx, pass.id))
   },
 })

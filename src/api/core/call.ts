@@ -13,7 +13,6 @@ import { ApiError } from "./errors"
 import type { Handler } from "./handler"
 import { hashRequest, withIdempotency } from "./idempotency"
 import { publicCallAllowed } from "./public-rate"
-import { loadBrakeLimits } from "@/lib/settings/server/booking-limits"
 import { isTechPrincipal } from "@/lib/auth/visible-visits"
 import { assertTechRefs, isTech, loadVisibleScope } from "../v1/visible"
 
@@ -52,7 +51,7 @@ async function checkRate(ctx: Ctx, input: unknown) {
   const p = ctx.principal
   // The anonymous checkout is limited per client address and per email, in memory (public-rate.ts).
   if (p.kind === "public") {
-    if (!publicCallAllowed(ctx.clientIp, emailIn(input), ctx.now, await loadBrakeLimits(() => ctx.db, ctx.organizationId))) throw new ApiError("rate_limited", "Too many requests. Wait a minute and try again.", [{ path: "reason", message: "slow-down" }])
+    if (!publicCallAllowed(ctx.clientIp, emailIn(input), ctx.now)) throw new ApiError("rate_limited", "Too many requests. Wait a minute and try again.", [{ path: "reason", message: "slow-down" }])
     return
   }
   if (p.kind !== "api-key" || p.id === SYSTEM_ID) return

@@ -162,7 +162,7 @@ describe("a blocked send is recorded as skipped", () => {
   it("skips a staff text quietly", async () => {
     vi.stubEnv("TWILIO_ACCOUNT_SID", "AC1"); vi.stubEnv("TWILIO_AUTH_TOKEN", "t"); vi.stubEnv("TWILIO_FROM", "+13035550000"); vi.stubGlobal("fetch", fetchMock)
     practice()
-    await expect(sendStaffMessage({ kind: "", to: "+19705550199", data: {}, channel: "sms", body: "x" }, defaultDeps)).resolves.toBe(false)
+    await expect(sendStaffMessage({ kind: "", to: "+19705550199", data: {}, channel: "sms", body: "x" }, defaultDeps)).resolves.toBeUndefined()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })

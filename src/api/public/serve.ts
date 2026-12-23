@@ -1,10 +1,8 @@
 import "server-only"
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js"
-import { db } from "@/db"
 import type { Database } from "@/db/types"
 import { ctxForCheckout } from "@/lib/admin/api-ctx"
-import { loadBrakeLimits } from "@/lib/settings/server/booking-limits"
 import { publicApiEnabled } from "@/lib/flags"
 import { drainAfter } from "@/lib/queue/drain-after"
 import { reportError } from "@/lib/sentry/report"
@@ -27,7 +25,7 @@ const json = (body: unknown, status: number, extra: Record<string, string> = {})
 export const publicNotFound = () => json({ error: { code: "not_found", message: "Not found" } }, 404)
 
 const failure = (error: unknown, tool?: string): Response => {
-  if (error instanceof ApiError) return json(errorBody(error), error.status, error.code === "rate_limited" ? { "retry-after": String(retryAfterSeconds(error)) } : {})
+  if (error instanceof ApiError) return json(errorBody(error, tool), error.status, error.code === "rate_limited" ? { "retry-after": String(retryAfterSeconds(error, tool)) } : {})
   console.error("public api error", tool, error)
   reportError(error, "public-api", { tool: tool ?? "" })
   return json({ error: { code: "internal", message: "Something went wrong" } }, 500)
@@ -49,8 +47,7 @@ async function gate(request: Request, deps: PublicDeps, withBody: boolean): Prom
   if (!publicApiEnabled()) return { response: publicNotFound() }
   const clientIp = clientIpFrom(request.headers)
   const now = deps.now?.() ?? new Date()
-  const { publicRequestsPerCallerPerMinute } = await loadBrakeLimits(deps.database ?? db)
-  if (!endpointAllowed(clientIp, now, publicRequestsPerCallerPerMinute)) return { response: failure(new ApiError("rate_limited", "Too many requests. Wait a minute and try again.", [{ path: "reason", message: "slow-down" }])) }
+  if (!endpointAllowed(clientIp, now)) return { response: failure(new ApiError("rate_limited", "Too many requests. Wait a minute and try again.", [{ path: "reason", message: "slow-down" }])) }
   try {
     const text = withBody ? await boundedText(request) : ""
     return { ctx: await ctxForCheckout(undefined, { database: deps.database, now: deps.now, clientIp }), text }
@@ -77,7 +74,7 @@ export function createPublicMcpServer(ctx: Ctx, list: readonly AnyHandler[] = PU
           if (h.method !== "GET") drainAfter()
           return result(out)
         } catch (error) {
-          if (error instanceof ApiError) return result(errorBody(error), true)
+          if (error instanceof ApiError) return result(errorBody(error, h.name), true)
           console.error("public mcp tool error", h.name, error)
           reportError(error, "public-mcp", { tool: h.name })
           return result({ error: { code: "internal", message: "Something went wrong" } }, true)

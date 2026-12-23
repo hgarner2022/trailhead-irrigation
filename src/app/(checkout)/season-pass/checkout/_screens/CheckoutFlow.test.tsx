@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { FIXTURE_HOME } from "@/lib/places/fixture"
 import { fixtureOffers, withChoice } from "./checkout-days"
 import { CheckoutFlow } from "./CheckoutFlow"
-import { holdRenewMs } from "@/lib/settings/booking-limits"
+import { RENEW_MS } from "./use-checkout-holds"
 import type { Pass } from "@/lib/admin/types"
 import type { BeginResult, FinishResult } from "./checkout-submit"
 import type { CheckoutFields } from "./checkout-state"
@@ -426,7 +426,7 @@ describe("the days step holds the times tapped", () => {
     expect(query.days).toHaveLength(1)
     expect(query.key.length).toBeGreaterThanOrEqual(8)
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(holdRenewMs(10))
+      await vi.advanceTimersByTimeAsync(RENEW_MS)
     })
     expect(onHold).toHaveBeenCalledTimes(2)
     expect(onHold.mock.calls[1][0].key).toBe(query.key)
@@ -434,19 +434,6 @@ describe("the days step holds the times tapped", () => {
     fireEvent.click(screen.getByRole("radio", { name: "8:00 am" }))
     await waitFor(() => expect(onHold).toHaveBeenCalledTimes(3))
     expect(onHold.mock.calls[2][0]).toMatchObject({ key: query.key, days: [{ start: "08:00" }] })
-  })
-
-  it("renews inside the minutes Settings saved: a five minute hold every two", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    const onHold = vi.fn().mockResolvedValue(true)
-    render(<CheckoutFlow season={2027} initialStep={4} prefill={answers} onOffer={async () => offers} onHold={onHold} holdMinutes={5} />)
-    await screen.findAllByRole("grid")
-    fireEvent.click(screen.getByRole("radio", { name: "10:00 am" }))
-    await waitFor(() => expect(onHold).toHaveBeenCalledTimes(1))
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(2 * 60_000)
-    })
-    expect(onHold).toHaveBeenCalledTimes(2)
   })
 
   it("says nothing when a hold is refused, and holds nothing without the action (stories)", async () => {

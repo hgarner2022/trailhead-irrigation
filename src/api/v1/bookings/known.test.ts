@@ -6,13 +6,10 @@ import type { TestDb } from "@/db/test-db"
 import type { PublicPrincipal } from "@/lib/auth/types"
 import { callApi } from "../../core/call"
 import { makeCtx } from "../../core/context"
-import { DEFAULT_BOOKING_LIMITS } from "@/lib/settings/defaults"
-import { resetPublicRate } from "../../core/public-rate"
+import { KNOWN_ADDRESS_PER_HOUR, KNOWN_EMAIL_PER_ADDRESS_PER_HOUR, resetPublicRate } from "../../core/public-rate"
 import { apiDb, ORG, passJobOf } from "../../test-helpers"
 import { PUBLIC_TOOLS } from "../../public/tools"
 import { bookingsKnownAddress, bookingsKnownEmail } from "./handlers"
-
-const { addressLookupsPerCallerPerHour: KNOWN_ADDRESS_PER_HOUR, emailChecksPerAddressPerHour: KNOWN_EMAIL_PER_ADDRESS_PER_HOUR } = DEFAULT_BOOKING_LIMITS
 
 /**
  * A repeat customer is recognised by the address alone without telling a stranger who lives there (docs/plans/2026-11-26-known-customer-research.md). Every answer is read whole: an
