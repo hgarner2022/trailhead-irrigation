@@ -5,11 +5,13 @@
 | Cron | UTC | Colorado, summer (MDT) | Colorado, winter (MST) | Does |
 |---|---|---|---|---|
 | `/api/cron/daily` | `0 11 * * *` | 5 am | 4 am | Office and housekeeping only: reads each person's Jobber calendar feed; flags visits nobody closed (Late); never schedules a visit (the automatic Schedule run was switched off Dec 15 2026); the crew note to the owner and admins; removes unpaid pending passes older than an hour; queues card-expiring emails (60 days ahead); drains the queue; then the upkeep steps below. |
-| `/api/cron/customer-hour` | `0 15 * * *` | 9 am | 8 am | The timed customer messages only: the day-before text (email when there is no mobile number) for tomorrow's visits and the two-weeks-out text for visits 14 days out; then drains the queue so they go; then the upkeep steps below. |
+| `/api/cron/customer-hour` | `0 15 * * *` | 9 am | 8 am | The timed customer messages only: the day-before text (email when there is no mobile number) for tomorrow's visits and the two-weeks-out text for visits 14 days out; then drains the queue so they go; then reads each person's Jobber calendar a second time (after the texts, so a slow answer never holds one up); then the upkeep steps below. |
 
 **Upkeep steps** (`upkeepAfterDrain`, `src/app/api/cron/scheduled-steps.ts`, run after the drain by both, so at least twice a day): Home's texts-paused row follows the `TEXTS_PAUSED` switch; properties with no point get a lookup queued (50 a run); Twilio is asked about texts with no final delivery report. A failure in one step never stops the others; each is reported to error reporting with its step name (`texts-paused-row`, `queue-geocodes`, `delivery-check`).
 
 `/api/cron/drain`, `/feed` and `/schedule` are not scheduled; they stay for running one part by hand with the secret (`Authorization: Bearer <CRON_SECRET>`).
+
+**Jobber calendars** (`queueFeedReads`, step `read-feeds`) are read by both runs. A calendar that cannot be read keeps its last good copy and is tried again at the next run; when it has not been read for a day (`settings.jobberCalendar.alertHours`), or never was, its queue task fails and Home lists it. Between the two runs an offer reads a calendar again when the last good read is older than 30 minutes (`refreshMinutes`), waiting at most four seconds.
 
 ## The customer hour and daylight saving
 

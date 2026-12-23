@@ -28,7 +28,7 @@ import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { SEASON_KINDS, type SeasonKind } from "@/lib/settings/season-windows"
 import { bookVisitTime, SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
 import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
-import { AnyOfferOut, readsWhy } from "../schedule/offers"
+import { AnyOfferOut, noticeFrom, readsWhy } from "../schedule/offers"
 import { customerOffers } from "@/lib/scheduling/customer-view"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, whoOf } from "@/lib/events/record"
@@ -127,7 +127,9 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
     const row = await loadVisit(ctx, input.id)
     const visit = row.visit
     // A move never texts on its own (decision D5): the text goes only when the caller says so. A first placement (a new job's day) still sends the date, as it always did.
-    const notify = input.notify ?? visit.status !== "scheduled"
+    // A Late visit (`not-closed`) has a day it is moved from, like a scheduled one.
+    const moved = visit.status === "scheduled" || visit.status === "not-closed"
+    const notify = input.notify ?? !moved
     if (input.note && !notify) throw new ApiError("invalid", "The note goes in the text. Leave it out when you do not text the customer.")
     if ((FINAL as readonly string[]).includes(visit.status)) throw new ApiError("unprocessable", `A ${visit.status} visit cannot be moved`)
     const person = await assignee(ctx, input, input.scheduledOn, null, { anyDay: true })
@@ -135,7 +137,6 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
     if (found.hard.length) throw new ApiError("unprocessable", found.hard[0]!.words)
     if (found.soft.length && !input.confirm) throw new ApiError("conflict", found.soft.map((c) => c.words).join(" "), found.soft.map((c) => ({ path: c.rule, message: c.words })))
     const overrode = found.soft.map((c) => c.rule)
-    const moved = visit.status === "scheduled"
     // The one writer of a booked time (`bookVisitTime`): the day, the person and the time go in one update, with the fact that the office chose it. A move with no time gives a day only,
     // which clears any time the visit had. The office may double book on purpose, so no race guard here.
     await bookVisitTime(ctx.db, { visitId: visit.id, personId: person.id, day: input.scheduledOn, start: input.startTime ?? null, by: "office", guardRace: false })
@@ -285,7 +286,7 @@ async function loadPickable(ctx: Ctx, id: string) {
 async function pickableOffers(ctx: Ctx, p: Awaited<ReturnType<typeof loadPickable>>, opts: { count: number; page?: number; holder?: boolean }) {
   const { row, visit, season } = p
   const ask = async (extra: { count: number; within?: { from: string; to: string }; excludeDays?: string[] }) =>
-    ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), page: opts.page, ...(opts.holder ? { holder: holderOf(ctx), now: ctx.now } : {}), ...extra, excludeDays: [...(visit.scheduledOn ? [visit.scheduledOn] : []), ...(extra.excludeDays ?? [])] })))
+    ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, town: row.town, visitId: visit.id, season, today: today(ctx), noticeFrom: noticeFrom(ctx), page: opts.page, ...(opts.holder ? { holder: holderOf(ctx), now: ctx.now } : {}), ...extra, excludeDays: [...(visit.scheduledOn ? [visit.scheduledOn] : []), ...(extra.excludeDays ?? [])] })))
   const within = opts.page ? null : await preferenceSpan(ctx, visit, season)
   if (!within) return ask({ count: opts.count })
   const inside = await ask({ count: opts.count, within })

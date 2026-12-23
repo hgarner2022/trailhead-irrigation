@@ -9,7 +9,9 @@ import { addDays, Day, Id, Town, today, VisitKind } from "../shared"
 import { assertHoldOpen } from "@/lib/booking/server/flag"
 import { holderOf, holdSlots, HOLD_MINUTES, MAX_HELD_SLOTS } from "@/lib/scheduling/server/holds"
 import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
-import { AnyOfferOut, readsWhy } from "./offers"
+import { firstBookableDay } from "@/lib/settings/scheduling"
+import { loadSchedulingRules } from "@/lib/settings/server/scheduling"
+import { AnyOfferOut, noticeFrom, readsWhy } from "./offers"
 import { customerOffers } from "@/lib/scheduling/customer-view"
 import { lowestScore } from "@/lib/scheduling/offer"
 import { timeText } from "@/emails/format"
@@ -125,7 +127,7 @@ export const scheduleSlots = defineHandler({
   path: "/schedule/slots",
   scope: "read",
   checkout: true,
-  summary: "Open days for a service, zone count and town, from tomorrow, per person, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): they work the weekday, have a gap of the service's length inside their hours after the drive cushion to the visits already booked and the busy time on their Jobber calendar, and are under their count for the kind. `starts` is that person's open start times (every half hour); `remaining` is how many.",
+  summary: "Open days for a service, zone count and town, from tomorrow (for a customer, from the first day the saved notice allows), per person, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): they work the weekday, have a gap of the service's length inside their hours after the drive cushion to the visits already booked and the busy time on their Jobber calendar, and are under their count for the kind. `starts` is that person's open start times (every half hour); `remaining` is how many.",
   input: z.object({ service: z.string().min(1).describe("A service key, e.g. `turn-on-8`."), zones: z.coerce.number().int().min(1).max(16).optional(), town: Town, from: Day.optional(), days: z.coerce.number().int().min(1).max(60).default(14) }),
   output: z.object({ data: z.array(SlotDay) }),
   async run(ctx, input) {
@@ -134,13 +136,16 @@ export const scheduleSlots = defineHandler({
     if (!service.active || !service.bookable || service.quoteOnly) throw new ApiError("unprocessable", "This service is not booked online")
     if (input.zones !== undefined && ((service.minZones && input.zones < service.minZones) || (service.maxZones && input.zones > service.maxZones)))
       throw new ApiError("unprocessable", `This service covers ${service.minZones} to ${service.maxZones} zones`)
-    const first = addDays(input.from ?? today(ctx), input.from ? 0 : 1)
+    // with no day named the range starts at the caller's first day: tomorrow for the office, the saved notice after today for a customer
+    const from = noticeFrom(ctx)
+    const first = input.from ?? (from ? firstBookableDay((await loadSchedulingRules(ctx.db, ctx.organizationId)).notice, from) : addDays(today(ctx), 1))
     const last = addDays(first, input.days - 1)
     // A service carries the span of the year its visits may fall in (Settings > Services); a stretch with no day in it has nothing to offer.
     if (!Array.from({ length: input.days }, (_, i) => addDays(first, i)).some((d) => inBookableWindow(service, d)))
       throw new ApiError("unprocessable", `${service.name} days are ${windowWords(service)}; none of ${first} to ${last} fall in it`)
-    // The one offer rule: each open day in the range, per person who has a gap of the service's length, with that person's open starts.
-    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: input.town, zones: input.zones, today: [today(ctx), addDays(first, -1)].sort().at(-1)! }, 120)
+    // The one offer rule: each open day in the range, per person who has a gap of the service's length, with that person's open starts. Asked exactly as `bookings.create` asks it (counted from
+    // today, the caller's own holds free, the season's window), so a day offered here is a day a booking takes.
+    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: input.town, zones: input.zones, today: today(ctx), noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now, seasonWindow: true }, 120)
     const names = new Map((await routePeople(ctx)).map((p) => [p.id, p.name]))
     // a tech reads only their own open starts (who else is free is their schedule)
     const inRange = open.filter((o) => o.day >= first && o.day <= last).map((o) => ({ ...o, slots: o.slots.filter((x) => canSeePerson(ctx, x.personId)) })).filter((o) => o.slots.length > 0)
@@ -180,7 +185,7 @@ export const scheduleOfferDays = defineHandler({
   }),
   async run(ctx, input) {
     const point = input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null
-    const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), count: input.count ?? OFFERED, holder: holderOf(ctx), now: ctx.now })))
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), noticeFrom: noticeFrom(ctx), count: input.count ?? OFFERED, holder: holderOf(ctx), now: ctx.now })))
     // the day's suggested start: the recommended one when the day holds it, else the first (lowest score)
     const lead = (o: (typeof offers)[number]) => o.slots.find((x) => x.recommended) ?? o.slots[0]!
     if (!readsWhy(ctx)) {

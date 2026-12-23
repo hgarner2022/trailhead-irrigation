@@ -117,3 +117,10 @@ export const defaultSettings = (season: number): Omit<OrganizationSettings, "peo
 export const DEFAULT_REMINDER_HOUR = 17
 
 export const DEFAULT_SETTINGS = defaultSettings(2027)
+
+/** The days the whole company is closed (`settings.closedDates`): none until someone saves one. */
+export const DEFAULT_CLOSED_DATES = { dates: [] as string[], yearly: [] as string[] }
+/** How many days ahead a customer's first day is (`settings.bookingNotice`): 1, tomorrow, as it was before the setting. */
+export const DEFAULT_BOOKING_NOTICE = { days: 1 }
+/** How old a person's Jobber calendar may be before an offer reads it again, and how long it may fail before Home says so (`settings.jobberCalendar`). */
+export const DEFAULT_JOBBER_CALENDAR = { refreshMinutes: 30, alertHours: 24 }

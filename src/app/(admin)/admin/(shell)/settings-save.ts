@@ -34,7 +34,7 @@ export function settingsProblems(after: OrganizationSettings): string[] {
     if (p.workingDays.length === 0) problems.push(`Give ${who} at least one working day.`)
     if (!hoursInOrder(hoursOf(p).start, hoursOf(p).end)) problems.push(`${who}'s day ends after it starts.`)
     for (const [field, max] of Object.entries(TEXT_MAX) as [keyof typeof TEXT_MAX, number][])
-      if ((p[field] ?? "").length > max) problems.push(`${who}'s ${field === "jobberUserId" ? "Jobber user" : field === "startAddress" ? "start point" : field} is longer than ${max} characters.`)
+      if ((p[field] ?? "").length > max) problems.push(`${who}'s ${field === "jobberUserId" ? "Jobber user" : field === "startAddress" ? "start point" : field === "calendarFeedUrl" ? "calendar sync" : field} is longer than ${max} characters.`)
   }
   problems.push(...messageProblems(after))
   const season = after.seasonPass ? seasonPassProblem(after.seasonPass) : null
@@ -65,6 +65,8 @@ const personFields = (p: Person) => ({
   workingDays: p.workingDays, capacityByKind: p.capacityByKind, seasonStart: p.seasonStart ?? null, seasonEnd: p.seasonEnd ?? null,
   hoursStart: p.hoursStart ?? null, hoursEnd: p.hoursEnd ?? null, startAddress: p.startAddress ?? null,
 })
+/** The Jobber calendar link travels only when one was typed (or taken away) on the screen: the API never hands the saved one back, so there is nothing to compare it with. */
+const linkField = (p: Person) => (p.calendarFeedUrl === undefined ? {} : { calendarFeedUrl: p.calendarFeedUrl || null })
 const apiFields = (p: PersonOut) => ({
   name: p.name, initials: p.initials, email: p.email, phone: p.phone, role: p.role, truck: p.truck, jobberUserId: p.jobberUserId,
   workingDays: p.workingDays, capacityByKind: p.capacityByKind, seasonStart: p.seasonStart, seasonEnd: p.seasonEnd, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd,
@@ -72,7 +74,7 @@ const apiFields = (p: PersonOut) => ({
 })
 /** One people.update, then a check that the row the API read back is the one sent: a save that did not take is an error the screen shows, never "Saved". */
 async function updateOnePerson(ctx: Ctx, p: Person): Promise<void> {
-  const now = await callApi(ctx, peopleUpdate, { id: p.id, ...personFields(p) })
+  const now = await callApi(ctx, peopleUpdate, { id: p.id, ...personFields(p), ...linkField(p) })
   if (now.name !== p.name.trim()) throw new ApiError("conflict", `${p.name.trim()} was not saved. Reload the page and try again.`)
 }
 /** people.create takes no nulls: a field the person does not have is left out. */
@@ -118,13 +120,13 @@ export async function saveSettings(ctx: Ctx, after: OrganizationSettings, servic
   // the old owner's demotion in one save succeeds in that order and in no other.
   const havePeople = new Map(people.data.map((p) => [p.id, p]))
   const created = after.people.filter((x) => !havePeople.has(x.id))
-  const edited = after.people.filter((p) => havePeople.has(p.id) && !same(apiFields(havePeople.get(p.id)!), personFields(p)))
+  const edited = after.people.filter((p) => havePeople.has(p.id) && (p.calendarFeedUrl !== undefined || !same(apiFields(havePeople.get(p.id)!), personFields(p))))
   const isAdmin = (p: Person) => p.role === "admin"
   const promoted = (p: Person) => isAdmin(p) && havePeople.get(p.id)!.role !== "admin"
-  for (const p of created.filter(isAdmin)) await callApi(ctx, peopleCreate, defined(personFields(p)))
+  for (const p of created.filter(isAdmin)) await callApi(ctx, peopleCreate, defined({ ...personFields(p), ...linkField(p) }))
   for (const p of edited.filter(promoted)) await updateOnePerson(ctx, p)
   for (const p of edited.filter((x) => !promoted(x))) await updateOnePerson(ctx, p)
-  for (const p of created.filter((x) => !isAdmin(x))) await callApi(ctx, peopleCreate, defined(personFields(p)))
+  for (const p of created.filter((x) => !isAdmin(x))) await callApi(ctx, peopleCreate, defined({ ...personFields(p), ...linkField(p) }))
   for (const id of havePeople.keys()) if (!after.people.some((p) => p.id === id)) await callApi(ctx, peopleDeactivate, { id })
 
   // A town can belong to one area at a time, so areas that give towns up are written before the ones that take them.

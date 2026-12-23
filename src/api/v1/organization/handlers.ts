@@ -23,7 +23,7 @@ export const organizationGet = defineHandler({
     const [trucks] = await ctx.db.select({ n: count() }).from(s.person).where(and(eq(s.person.organizationId, org.id), eq(s.person.active, true), isNotNull(s.person.truck)))
     const [areas] = await ctx.db.select({ n: count() }).from(s.area).where(eq(s.area.organizationId, org.id))
     const [token] = await ctx.db.select({ id: s.jobberToken.id }).from(s.jobberToken).where(eq(s.jobberToken.organizationId, org.id)).limit(1)
-    const [sync] = await ctx.db.select().from(s.syncRun).where(eq(s.syncRun.organizationId, org.id)).orderBy(desc(s.syncRun.startedAt)).limit(1)
+    const [sync] = await ctx.db.select().from(s.syncRun).where(and(eq(s.syncRun.organizationId, org.id), eq(s.syncRun.kind, "mirror"))).orderBy(desc(s.syncRun.startedAt)).limit(1)
     return {
       id: org.id,
       name: org.name,

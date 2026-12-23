@@ -1,8 +1,9 @@
 import "server-only"
+import { randomUUID } from "node:crypto"
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
-import { HHMM, hoursInOrder, hoursOf, initialsOf } from "@/lib/admin/people"
+import { HHMM, TEXT_MAX, hoursInOrder, hoursOf, initialsOf, isCalendarLink } from "@/lib/admin/people"
 import { cleanEmail } from "@/lib/format/contact"
 import { isAdminRole, normalizeRole } from "@/lib/roles"
 import { ApiError, notFound } from "../../core/errors"
@@ -12,6 +13,8 @@ import { logSettingsChanges } from "../settings/log"
 import { personLeaves } from "./log"
 import { canSeePerson, isTech } from "../visible"
 import { enqueuePersonStartGeocode } from "@/lib/geocode"
+import { forgetFeed } from "@/lib/jobber-feed"
+import { enqueue } from "@/lib/queue"
 
 // A person who works here: an admin or a tech. The truck is a label on them, and an email
 // lets them sign in. The label puts them on the schedule; the functions exported here are what the
@@ -49,7 +52,7 @@ const Initials = z.string().trim().min(1).max(3).describe("Derived from the name
 const Phone = z.string().trim().min(1).max(40)
 const Truck = z.string().trim().min(1).max(40).describe("The truck they usually drive, as a label: \"Truck 1\".")
 const JobberUserId = z.string().max(80)
-const CalendarFeedUrl = z.string().url().max(500).nullable().describe("The person's Jobber calendar subscription (iCal) URL; null clears it.")
+const CalendarFeedUrl = z.string().trim().max(TEXT_MAX.calendarFeedUrl).refine(isCalendarLink, "That value is not valid").nullable().describe("The person's Jobber calendar subscription (iCal) URL; null clears it. Private: it is never returned, logged or shown again.")
 const WorkingDays = z.array(Weekday).min(1)
 const Hours = z.string().regex(HHMM, "Use a time like 09:00")
 const StartAddress = z.string().trim().min(1).max(200).describe("Where the person's day starts (Settings, People, Start point): an address. Looked up to a point after saving; until then, and when it cannot be found, the scheduler starts their day from Erie.")
@@ -140,11 +143,14 @@ async function assertEmailFree(ctx: Ctx, email: string, exceptId?: string) {
 /** The words for hours that end before they start (or not at all), the screen's own too. */
 export const HOURS_ORDER = "A day ends after it starts."
 
+const readFeedSoon = (ctx: Ctx, personId: string) => enqueue(ctx.db, ctx.organizationId, "jobber-feed-sync", `${personId}:saved-${randomUUID()}`, { personId })
+
 export async function createPerson(ctx: Ctx, input: z.infer<z.ZodObject<typeof fields>>): Promise<PersonRow> {
   if (!hoursInOrder(input.hoursStart ?? hoursOf({}).start, input.hoursEnd ?? hoursOf({}).end)) throw new ApiError("unprocessable", HOURS_ORDER)
   if (input.email) await assertEmailFree(ctx, input.email)
   const [row] = await ctx.db.insert(s.person).values({ organizationId: ctx.organizationId, ...input, initials: input.initials ?? initialsOf(input.name) }).returning()
   if (row!.startAddress) await enqueuePersonStartGeocode(ctx.db, ctx.organizationId, row!.id, row!.startAddress)
+  if (row!.calendarFeedUrl) await readFeedSoon(ctx, row!.id)
   return row!
 }
 
@@ -168,7 +174,13 @@ export async function updatePerson(ctx: Ctx, id: string, input: z.infer<z.ZodObj
   if (newStart) Object.assign(defined, { startLat: null, startLng: null })
   if (Object.keys(defined).length) await ctx.db.update(s.person).set(defined).where(eq(s.person.id, id))
   if (newStart && input.startAddress) await enqueuePersonStartGeocode(ctx.db, ctx.organizationId, id, input.startAddress)
-  return loadPerson(ctx, id)
+  const after = await loadPerson(ctx, id)
+  // A new Jobber calendar link is read right away (the queue is drained once the save has answered); a link taken away takes its busy time with it.
+  if (after.calendarFeedUrl !== person.calendarFeedUrl) {
+    await forgetFeed(ctx.db, after)
+    if (after.calendarFeedUrl) await readFeedSoon(ctx, id)
+  }
+  return after
 }
 
 /** Takes the person out of service; their history stays. The last active owner stays in. */

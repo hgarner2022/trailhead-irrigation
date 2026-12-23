@@ -10,17 +10,26 @@ import { sendMessageRow, sendStaffMessage, MAX_ATTEMPTS } from "@/lib/messaging/
 import { getStripe } from "@/lib/stripe/client"
 import { handleStripeEvent } from "@/lib/stripe/webhook"
 import { geocodePersonStart, geocodeProperty } from "@/lib/geocode"
-import { syncPersonFeed } from "@/lib/jobber-feed"
+import { feedDown, syncPersonFeed } from "@/lib/jobber-feed"
+import { loadSchedulingRules } from "@/lib/settings/server/scheduling"
 import type Stripe from "stripe"
 import type { QueueHandler, QueueKind } from "./index"
 
-/** `jobber-feed-sync`: payload `{ personId }` (an old `truckId` payload from before people existed still resolves); reads that person's calendar feed into busy blocks. */
+/** `jobber-feed-sync`: payload `{ personId }` (an old `truckId` payload from before people existed still resolves); reads that person's calendar feed into busy blocks.
+ * A feed that cannot be read keeps its last good copy and is tried again at the next run; only one that never worked, or has not worked for the saved hours (a day), fails the task, which is what
+ * puts "A jobber-feed-sync task ..." on Home. */
 export const jobberFeedSync: QueueHandler = async (db, item) => {
   const { personId, truckId } = item.payload as { personId?: string; truckId?: string }
   const id = personId ?? truckId
   if (!id) return
   const person = await personByAnyId({ db, organizationId: item.organizationId }, id)
-  if (person) await syncPersonFeed(db, person)
+  if (!person) return
+  try {
+    await syncPersonFeed(db, person)
+  } catch (error) {
+    const { jobber } = await loadSchedulingRules(db, item.organizationId)
+    if (await feedDown(db, person.id, jobber.alertHours)) throw error
+  }
 }
 
 /** `geocode`: payload `{ propertyId }` (one lookup, cached on the property) or `{ personId, address }` (a person's start point, Settings, People). */

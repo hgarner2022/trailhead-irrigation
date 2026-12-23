@@ -14,17 +14,18 @@ import { WEEKDAYS } from "@/lib/admin/calendar"
 import { ROLES, ROLE_WORDS, hoursOf } from "@/lib/admin/people"
 import type { CapacityKind, Person, PersonRole, Weekday } from "@/lib/admin/types"
 import { KIND_PLURALS, MAX_CAPACITY, type SettingsState } from "../settings-model"
-import { addPerson, removePerson, setCapacity, setHours, setPersonName, setPersonRole, setPersonText, setStartAddress, setTakesVisits, toggleWorkingDay } from "../settings-people"
+import { addPerson, removePerson, setCalendarLink, setCapacity, setHours, setPersonName, setPersonRole, setPersonText, setStartAddress, setTakesVisits, toggleWorkingDay } from "../settings-people"
 import type { PlaceProvider } from "@/lib/places"
 import { fixturePlaces } from "@/lib/places/fixture"
 import { StartPointField } from "./StartPointField"
-import { CommitInput, ConfirmButton, TAP_TARGET, type Apply } from "./fields"
+import { CommitInput, ConfirmButton, SecretInput, TAP_TARGET, type Apply } from "./fields"
 import { SelectField } from "@/components/blocks/SelectField"
 
 // People are rows of a SettingsList: who works here, how to reach them, what they are (owner, admin, tech), whether they take visits
 // (a person who does is a row on the Schedule; one who does not, an office admin, is here and nowhere else), the days and hours they
 // work and the most of each kind they take in a day. The Jobber user their visits go to while Jobber is the field display and the
-// schedule label sit under Advanced. A person's season (the old "Season from" and "Season to") is not shown: the columns stay for the
+// schedule label sit under Advanced, with their Jobber calendar link ("Calendar sync", Jobber's own name for it): its busy time blocks
+// theirs, and it is a secret, so it is typed masked and never shown again. A person's season (the old "Season from" and "Season to") is not shown: the columns stay for the
 // engine step. A tech reads it (the screen disables the fieldset) and changes nothing.
 
 const DAY_WORDS: Record<Weekday, string> = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" }
@@ -143,6 +144,9 @@ function PersonFacts({ person, apply, timeOff, places }: { person: Person; apply
         <div className="mt-3 grid gap-x-8 gap-y-4 lg:grid-cols-2">
           <FormRow label="Jobber user" inline hint="Where their visits go while Jobber is the field display">
             <CommitInput label={`${name} Jobber user`} value={person.jobberUserId ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "jobberUserId", v, a))} />
+          </FormRow>
+          <FormRow label="Calendar sync" inline>
+            <SecretInput label={`${name} calendar sync`} saved={person.calendarFeedUrl === undefined ? person.hasCalendarFeed === true : person.calendarFeedUrl !== ""} onCommit={(v) => apply((s, a) => setCalendarLink(s, person.id, v, a))} />
           </FormRow>
           <FormRow label="Schedule label" inline hint="What names their row on the Schedule. Blank, and they take no visits.">
             <CommitInput label={`${name} schedule label`} value={person.truck ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "truck", v, a))} />

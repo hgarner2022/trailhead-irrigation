@@ -174,9 +174,9 @@ describe("schedule.hold", () => {
     expect(held.holds).toHaveLength(1)
     expect(Date.parse(held.expiresAt) - Date.parse(NOW)).toBe(HOLD_MINUTES * 60_000)
     // someone else is not offered that time; the holder still is
-    const other = await loadOffers(db, { organizationId: ORG, kind: "blowout", town: "Erie", zones: 8, season: 2027, today: "2027-04-20", holder: "ip:9.9.9.9", now: new Date(NOW), count: 5 })
+    const other = await loadOffers(db, { organizationId: ORG, kind: "blowout", town: "Erie", zones: 8, season: 2027, today: "2027-04-20", noticeFrom: null, holder: "ip:9.9.9.9", now: new Date(NOW), count: 5 })
     expect(other.find((o) => o.day === slot.day)?.slots.some((x) => x.start === slot.start && x.personId === slot.personId) ?? false).toBe(false)
-    const own = await loadOffers(db, { organizationId: ORG, kind: "blowout", town: "Erie", zones: 8, season: 2027, today: "2027-04-20", holder: "ip:1.1.1.1", now: new Date(NOW), count: 5 })
+    const own = await loadOffers(db, { organizationId: ORG, kind: "blowout", town: "Erie", zones: 8, season: 2027, today: "2027-04-20", noticeFrom: null, holder: "ip:1.1.1.1", now: new Date(NOW), count: 5 })
     expect(own.find((o) => o.day === slot.day)?.slots.some((x) => x.start === slot.start)).toBe(true)
     // a second caller who asks for the same slot is refused
     await expect(callApi(publicCtx("2.2.2.2"), scheduleHold, { bookingKey: key("b"), slots: [slot] })).rejects.toMatchObject({ code: "unprocessable" })
@@ -191,7 +191,7 @@ describe("schedule.hold", () => {
     const slot = await slotInput()
     await callApi(publicCtx("1.1.1.1"), scheduleHold, { bookingKey: key("a"), slots: [slot] })
     const later = "2027-04-20T15:11:00Z"
-    const offers = await loadOffers(db, { organizationId: ORG, kind: "blowout", town: "Erie", zones: 8, season: 2027, today: "2027-04-20", holder: "ip:9.9.9.9", now: new Date(later), count: 5 })
+    const offers = await loadOffers(db, { organizationId: ORG, kind: "blowout", town: "Erie", zones: 8, season: 2027, today: "2027-04-20", noticeFrom: null, holder: "ip:9.9.9.9", now: new Date(later), count: 5 })
     expect(offers.find((o) => o.day === slot.day)?.slots.some((x) => x.start === slot.start)).toBe(true)
     const taken = await callApi(publicCtx("2.2.2.2", later), scheduleHold, { bookingKey: key("b"), slots: [slot] })
     expect(taken.holds[0]).toMatchObject({ day: slot.day, start: slot.start })

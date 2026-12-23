@@ -68,6 +68,29 @@ describe("warn, do not refuse", () => {
   })
 })
 
+describe("a Late visit (its day passed and nobody marked it complete)", () => {
+  const late = async (id: string) => {
+    await place(id, "2027-04-19", "09:00")
+    await db.update(s.visit).set({ status: "not-closed" }).where(eq(s.visit.id, id))
+  }
+  it("moves like any scheduled visit: to a new day, texting no one, and the story says moved and from when", async () => {
+    await late("p3-turn-on")
+    const mails = await messages()
+    const moved = await callApi(office(), visitsMove, { id: "p3-turn-on", personId: RYAN, scheduledOn: "2027-05-10", startTime: "10:00", confirm: true })
+    expect(moved).toMatchObject({ status: "scheduled", scheduledOn: "2027-05-10", startTime: "10:00" })
+    expect(await messages()).toBe(mails)
+    const [ev] = (await eventsOf(db, { kind: "visit.moved", visitId: "p3-turn-on" })).slice(-1)
+    expect(ev!.detail).toMatchObject({ from: "2027-04-19", day: "2027-05-10" })
+  })
+  it("a completed, canceled or skipped visit is still refused, even with confirm", async () => {
+    for (const status of ["completed", "cancelled", "skipped"] as const) {
+      await late("p4-turn-on")
+      await db.update(s.visit).set({ status }).where(eq(s.visit.id, "p4-turn-on"))
+      await expect(callApi(office(), visitsMove, { id: "p4-turn-on", personId: RYAN, scheduledOn: "2027-05-10", confirm: true })).rejects.toMatchObject({ code: "unprocessable" })
+    }
+  })
+})
+
 describe("nothing re-stacks a time", () => {
   it("moving one visit leaves every other visit's row exactly as it was", async () => {
     await place("p5-turn-on", "2027-05-11", "09:00")

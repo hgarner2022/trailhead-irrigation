@@ -15,6 +15,7 @@ import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, compan
 import { serviceAreaOf, serviceAreaProblem, serviceAreaSettingsOf, zipListWords, zipsOfTown } from "@/lib/settings/service-area"
 import { reviewCountOf } from "@/lib/settings/reviews"
 import { BOOKING_LIMIT_KEYS, MAX_BOOKING_LIMIT, bookingLimitsOf } from "@/lib/settings/booking-limits"
+import { ALERT_LIMITS, bookingNoticeOf, closedDatesOf, isClosedDate, isYearlyDay, jobberCalendarOf, NOTICE_LIMITS, REFRESH_LIMITS } from "@/lib/settings/scheduling"
 import { TOWN_NAMES } from "@/lib/admin/types"
 import { Day, Id, Iso, Town } from "../shared"
 import { logSettingsChanges, type Leaf } from "./log"
@@ -103,6 +104,16 @@ const BookingLimits = z.object({
   requestsPerEmailPerHour: perWindow("The most requests one email sends in an hour."),
   requestsPerAddressPerHour: perWindow("The most requests one street address sends in an hour."),
 })
+const sorted = (days: string[]) => [...new Set(days)].sort()
+const ClosedDates = z.object({
+  dates: z.array(z.string().refine(isClosedDate, "That value is not valid").describe("YYYY-MM-DD.")).max(200).transform(sorted).describe("Whole days the company is closed."),
+  yearly: z.array(z.string().refine(isYearlyDay, "That value is not valid").describe("MM-DD.")).max(60).transform(sorted).describe("Days it is closed every year: 12-25."),
+})
+const BookingNotice = z.object({ days: z.number().int().min(NOTICE_LIMITS.min).max(NOTICE_LIMITS.max).describe("How many days ahead the first day a customer may book, or move a visit to, is: 1 is tomorrow. The office is never held to it.") })
+const JobberCalendar = z.object({
+  refreshMinutes: z.number().int().min(REFRESH_LIMITS.min).max(REFRESH_LIMITS.max).describe("Open times read a person's Jobber calendar again when the last good read is older than this many minutes."),
+  alertHours: z.number().int().min(ALERT_LIMITS.min).max(ALERT_LIMITS.max).describe("Home lists a Jobber calendar that cannot be read once its last good read is older than this many hours."),
+})
 
 /** What each section accepts; `settings.update` validates `value` against the section's schema. */
 export const SECTIONS = {
@@ -125,6 +136,9 @@ export const SECTIONS = {
   serviceArea: ServiceArea,
   reviewCount: ReviewCount,
   bookingLimits: BookingLimits,
+  closedDates: ClosedDates,
+  bookingNotice: BookingNotice,
+  jobberCalendar: JobberCalendar,
 } as const
 export type Section = keyof typeof SECTIONS
 
@@ -142,6 +156,9 @@ export const SettingsOut = z.object({
   serviceArea: ServiceAreaShape,
   reviewCount: ReviewCount,
   bookingLimits: BookingLimits,
+  closedDates: z.object({ dates: z.array(Day), yearly: z.array(z.string()) }).describe("The days the whole company is closed: whole dates, and days (MM-DD) that come back every year."),
+  bookingNotice: BookingNotice,
+  jobberCalendar: JobberCalendar,
   termsVersion: z.string(),
   confirmed: z.boolean().describe("False while these are the plan's defaults: nobody has saved the settings once."),
 })
@@ -159,7 +176,7 @@ async function isConfirmed(ctx: { db: import("@/db/types").Database; organizatio
 /** An organization that has never saved Settings › Billing has no `billing` in its row: it reads the defaults (due in 14 days, no sales tax). */
 export const billingOf = (settings: typeof s.organization.$inferSelect.settings) => settings.billing ?? DEFAULT_BILLING
 /** The settings as the API reads them: billing and messages fall back to what ships (every message the office may edit, with what it saved on top). */
-const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), serviceArea: serviceAreaOut(org.settings), reviewCount: reviewCountOf(org.settings), bookingLimits: bookingLimitsOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
+const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), serviceArea: serviceAreaOut(org.settings), reviewCount: reviewCountOf(org.settings), bookingLimits: bookingLimitsOf(org.settings), closedDates: closedDatesOf(org.settings), bookingNotice: bookingNoticeOf(org.settings), jobberCalendar: jobberCalendarOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
 
 const clip = (text: string) => (text.length > 400 ? `${text.slice(0, 397)}...` : text)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -239,6 +256,26 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
     return BOOKING_LIMIT_KEYS.filter((k) => a[k] !== b[k]).map((k) => ({ field: `bookingLimits.${k}`, from: String(a[k]), to: String(b[k]) }))
   }
   if (section === "reviewCount") return [{ field: "reviewCount", from: String(before), to: String(after) }]
+  if (section === "closedDates") {
+    const a = before as z.infer<typeof ClosedDates>
+    const b = after as z.infer<typeof ClosedDates>
+    const list = (days: string[]) => clip(days.join(", ")) || "None"
+    return [
+      ...(same(a.dates, b.dates) ? [] : [{ field: "closedDates.dates", from: list(a.dates), to: list(b.dates) }]),
+      ...(same(a.yearly, b.yearly) ? [] : [{ field: "closedDates.yearly", from: list(a.yearly.map(monthDayWords)), to: list(b.yearly.map(monthDayWords)) }]),
+    ]
+  }
+  if (section === "bookingNotice") {
+    const [a, b] = [before, after] as z.infer<typeof BookingNotice>[]
+    return [{ field: "bookingNotice.days", from: `${a!.days} days`, to: `${b!.days} days` }]
+  }
+  if (section === "jobberCalendar") {
+    const [a, b] = [before, after] as z.infer<typeof JobberCalendar>[]
+    return [
+      ...(a!.refreshMinutes === b!.refreshMinutes ? [] : [{ field: "jobberCalendar.refreshMinutes", from: `${a!.refreshMinutes} minutes`, to: `${b!.refreshMinutes} minutes` }]),
+      ...(a!.alertHours === b!.alertHours ? [] : [{ field: "jobberCalendar.alertHours", from: `${a!.alertHours} hours`, to: `${b!.alertHours} hours` }]),
+    ]
+  }
   const words = (value: unknown) => (Array.isArray(value) ? (value as string[]).join(", ") : `${value} percent`)
   return [{ field: section, from: clip(words(before)), to: clip(words(after)) }]
 }
@@ -246,7 +283,7 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
 export const settingsGet = defineHandler({
   name: "settings.get",
   tech: "open", method: "GET", path: "/settings", scope: "read",
-  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount) and how many bookings and requests the website takes (bookingLimits). People and areas have their own resources.",
+  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount), how many bookings and requests the website takes (bookingLimits), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice) and how often the Jobber calendars are read again (jobberCalendar). People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
     return settingsOut(await load(ctx), await isConfirmed(ctx))
@@ -264,7 +301,7 @@ export const settingsUpdate = defineHandler({
     if (!parsed.success)
       throw new ApiError("invalid", `The value does not fit ${input.section}`, parsed.error.issues.map((i) => ({ path: ["value", ...i.path].join("."), message: i.message })))
     const org = await load(ctx)
-    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "bookingLimits" ? bookingLimitsOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
+    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "closedDates" ? closedDatesOf(org.settings) : input.section === "bookingNotice" ? bookingNoticeOf(org.settings) : input.section === "jobberCalendar" ? jobberCalendarOf(org.settings) : input.section === "bookingLimits" ? bookingLimitsOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
     // Settings › Services saves three of the Season Pass fields; the ones it does not show keep their saved values.
     const value = input.section === "seasonPass" ? { ...(before as SeasonPassSettings), ...(parsed.data as z.infer<typeof SeasonPass>) } : parsed.data
     if (input.section === "seasonPass") {

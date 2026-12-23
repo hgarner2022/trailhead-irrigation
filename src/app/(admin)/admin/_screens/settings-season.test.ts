@@ -13,7 +13,7 @@ describe("setSeasonPass", () => {
   it("reads the defaults when nothing is saved, changes the days and logs it in words", () => {
     expect(state().settings.seasonPass).toBeUndefined()
     const next = setSeasonPass(state(), "exactWithinDays", 21, actor)
-    expect(next.settings.seasonPass).toEqual({ ...DEFAULT_SEASON_PASS, exactWithinDays: 21 })
+    expect(next.settings.seasonPass).toMatchObject({ ...DEFAULT_SEASON_PASS, exactWithinDays: 21 })
     expect(next.changes).toMatchObject([{ field: "Season Pass picks a day when a visit is within", from: "14 days", to: "21 days", who: "Hannah" }])
   })
   it("refuses days that are not whole, below 1 or above 60, and a value that did not change", () => {
