@@ -861,9 +861,9 @@ export const inboundMessage = pgTable(
     /** `stop` or `start` when the whole text was an opt-out or opt-in word; null for any other text */
     keyword: text("keyword"),
     receivedAt: ts("received_at").notNull().defaultNow(),
-    /** when a team member opened the conversation; null while nobody has. A STOP or START is stored already read */
+    /** when a team member opened the conversation; null while nobody has (a STOP or START too, since Dec 23 2026; before that it was stored already read) */
     readAt: ts("read_at"),
-    /** who opened it: the person's email, or `system` for an opt-out word */
+    /** who opened it: the person's email, or `system` on an opt-out word from before Dec 23 2026 */
     readBy: text("read_by"),
     createdAt: createdAt(),
   },
