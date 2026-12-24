@@ -24,7 +24,7 @@ export interface CancelVisitSheetProps {
   dayWords: string
   /** what is and is not charged, from `cancelConsequence` */
   consequence: string
-  /** the `sms:` link for "Text Ryan to add it back"; or give `textAbout` and the link is built here with the company's phone and first name */
+  /** the `sms:` link for "Text Ryan to add it back"; or give `textAbout` and the link is built here with the number customers text and the company's first name */
   textHref?: string
   /** who, where and what the text names (`textRyanBody`), for a screen with no company in hand */
   textAbout?: Parameters<typeof textRyanBody>[0]

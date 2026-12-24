@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const p = (await loadSiteFacts()).prices
   return {
     title: "Sprinkler Season Pass: Turn-On and Blowout, Erie CO",
-    description: `Spring turn-on and fall blowout on one schedule, from $${p.seasonPassFrom} for up to 6 zones, with ${p.season.anInspection} inspection if you want it. You pick your days when you reserve. You pay after each visit.`,
+    description: `Spring turn-on and fall blowout on one schedule, from $${p.seasonPassFrom} for up to 6 zones, with a July inspection if you want it. You pick your days when you reserve. You pay after each visit.`,
     alternates: { canonical: `${siteConfig.url}/season-pass` },
   }
 }
@@ -37,7 +37,7 @@ const VISIT_DETAILS = [
 const faqs = (p: Prices): FaqItem[] => [
   {
     question: "How much is the Trailhead Season Pass?",
-    answer: `From $${p.seasonPassFrom} per season for up to 6 zones: the spring turn-on is ${zoneRuleWords(p.turnOn)}, and the fall blowout is ${zoneRuleWords(p.blowout)}, each billed after the visit. A mid-season inspection in ${p.season.inspection} can be added for $${p.inspectionFrom}.`,
+    answer: `From $${p.seasonPassFrom} per season for up to 6 zones: the spring turn-on is ${zoneRuleWords(p.turnOn)}, and the fall blowout is ${zoneRuleWords(p.blowout)}, each billed after the visit. A mid-season inspection in July can be added for $${p.inspectionFrom}.`,
   },
   {
     question: "What are the benefits of the Season Pass?",
@@ -62,7 +62,7 @@ const faqs = (p: Prices): FaqItem[] => [
   {
     question: "What is the mid-season inspection, and do I need it?",
     answer:
-      `In ${p.season.inspection} we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. The ${p.season.inspection} inspection is an add-on. Add it at checkout. You pay after the visit, like the others.`,
+      "In July we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. The July inspection is an add-on. Add it at checkout. You pay after the visit, like the others.",
     relatedLink: { href: "/sprinkler-tune-up", label: "What the inspection and tune-up covers" },
   },
   {
@@ -137,13 +137,13 @@ export default async function SeasonPassPage() {
             <div className="flex flex-col gap-5 text-white">
               <p className="order-first text-xs font-semibold uppercase tracking-widest text-primary-light">Season Pass</p>
               <h1 className="font-sans text-lg md:text-xl font-semibold text-white/95 leading-snug max-w-xl" style={{ letterSpacing: 0 }}>
-                {`Sprinkler Season Pass in Erie, CO: spring turn-on and fall blowout on one schedule we keep for you, with ${p.season.anInspection} inspection if you want it.`}
+                Sprinkler Season Pass in Erie, CO: spring turn-on and fall blowout on one schedule we keep for you, with a July inspection if you want it.
               </h1>
               <p className="order-first font-display text-5xl sm:text-6xl md:text-7xl font-bold leading-[0.95]">
                 Less time in the yard.<br />More time on the trail.
               </p>
               <p className="text-base text-white/80 max-w-xl">
-                {`Pass customers pick their ${p.season.blowout} blowout date when they reserve, ahead of the busy weeks before the first freeze. We keep the schedule for you, and you pay after each visit.`}
+                Pass customers pick their October blowout date when they reserve, ahead of the busy weeks before the first freeze. We keep the schedule for you, and you pay after each visit.
               </p>
             </div>
             <SeasonPassCalculator ctaHref={reserve} carryZones={carriesZones(reserve)} ctaLabel="Reserve my season" visits={p.passVisits} />
@@ -157,7 +157,7 @@ export default async function SeasonPassPage() {
           <SectionHeader
             tagline="What's included"
             taglineAsEyebrow
-            title={`Two visits, and ${p.season.anInspection} inspection if you want it`}
+            title="Two visits, and a July inspection if you want it"
             titleId="visits-heading"
             align="left"
           />
@@ -213,7 +213,7 @@ export default async function SeasonPassPage() {
                     <th scope="col" className="px-4 py-3">Turn-on</th>
                     <th scope="col" className="px-4 py-3">Blowout</th>
                     <th scope="col" className="px-4 py-3">Season Pass</th>
-                    <th scope="col" className="px-4 py-3">{`With ${p.season.inspection} inspection`}</th>
+                    <th scope="col" className="px-4 py-3">With July inspection</th>
                   </tr>
                 </thead>
                 <tbody className="tabular-nums">

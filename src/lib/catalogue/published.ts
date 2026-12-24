@@ -3,7 +3,6 @@
 // where it stands as its prefix alone) and written whole here; every other line is prose and stays as the template has it. The route handlers
 // src/app/pricing.md/route.ts and src/app/llms.txt/route.ts serve the result (`pricingMdText`, `llmsText`). Pure.
 import { seasonPassTable } from "@/lib/season-pass"
-import { withArticle } from "@/lib/site/season-words"
 import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 import { aboutLength, dollars, zoneRuleWords, type Prices } from "./prices"
 import { LLMS_TEMPLATE, PRICING_MD_TEMPLATE } from "@/lib/site/published-text"
@@ -57,7 +56,7 @@ export function pricingMdLines(p: Prices, c: Company = DEFAULT_COMPANY_DETAILS):
     },
     {
       prefix: "Two visits on one schedule Trailhead keeps for the customer:",
-      line: `Two visits on one schedule Trailhead keeps for the customer: the spring turn-on and the fall blowout. The mid-season inspection and tune-up (${p.season.inspection}, ${dollars(i.price)} up to ${i.includedZones} zones) is an optional add-on, chosen at checkout or added later. You pick your spring and fall days when you reserve, ahead of the freeze rush. One card on file is charged after each visit. Visits are billed at the standard per-zone rates in the table. Reserve at ${SITE}/season-pass or by phone.`,
+      line: `Two visits on one schedule Trailhead keeps for the customer: the spring turn-on and the fall blowout. The mid-season inspection and tune-up (July, ${dollars(i.price)} up to ${i.includedZones} zones) is an optional add-on, chosen at checkout or added later. You pick your spring and fall days when you reserve, ahead of the freeze rush. One card on file is charged after each visit. Visits are billed at the standard per-zone rates in the table. Reserve at ${SITE}/season-pass or by phone.`,
     },
     {
       prefix: "Repair visit:",
@@ -69,7 +68,7 @@ export function pricingMdLines(p: Prices, c: Company = DEFAULT_COMPANY_DETAILS):
     },
     {
       prefix: "Sprinkler winterization (blowout) costs **",
-      line: `Sprinkler winterization (blowout) costs **${dollars(b.price)} for up to ${b.includedZones} zones**, plus ${dollars(b.extraZonePrice)} for each additional zone. Schedule between ${p.season.blowoutFrom} and ${p.season.blowoutTo}, before the first hard freeze.`,
+      line: `Sprinkler winterization (blowout) costs **${dollars(b.price)} for up to ${b.includedZones} zones**, plus ${dollars(b.extraZonePrice)} for each additional zone. Schedule between late September and October, before the first hard freeze.`,
     },
     {
       prefix: "Sprinkler repair is **",
@@ -95,11 +94,11 @@ export function llmsLines(p: Prices, c: Company = DEFAULT_COMPANY_DETAILS): Mana
     },
     {
       prefix: "- Winterization (Blowout):",
-      line: `- Winterization (Blowout): Compressed-air blowout to protect sprinkler systems from Colorado's freeze-thaw cycles. ${dollars(b.price)} for up to ${b.includedZones} zones, +${dollars(b.extraZonePrice)} per additional zone. Typical service time ${aboutLength(p.minutes.blowout)}. Best booked ${p.season.blowoutFrom} through ${p.season.blowoutTo}; blowouts continue through the end of ${p.season.blowoutLast}, so ${withArticle(p.season.blowoutLast)} booking is still fine. Nothing is booked in December.`,
+      line: `- Winterization (Blowout): Compressed-air blowout to protect sprinkler systems from Colorado's freeze-thaw cycles. ${dollars(b.price)} for up to ${b.includedZones} zones, +${dollars(b.extraZonePrice)} per additional zone. Typical service time ${aboutLength(p.minutes.blowout)}. Best booked late September through October; blowouts continue through the end of November, so a November booking is still fine. Nothing is booked in December.`,
     },
     {
       prefix: "- Season Pass: Two seasonal",
-      line: `- Season Pass: Two seasonal sprinkler visits on one schedule: spring turn-on and system check (${p.season.turnOnMonthsShort}, ${zoneRuleWords(t)}) and fall blowout (${p.season.blowout}, ${zoneRuleWords(b)}). Total from ${dollars(p.seasonPassFrom)} for up to 6 zones. A mid-season inspection and tune-up (${p.season.inspection}, ${zoneRuleWords(i)}) is an optional add-on, which makes it ${dollars(withInspection)} for up to 6 zones. Visits are billed at standard per-zone rates after each visit, nothing up front; pass customers pick their spring and fall days when they reserve. Details: ${SITE}/season-pass`,
+      line: `- Season Pass: Two seasonal sprinkler visits on one schedule: spring turn-on and system check (April-May, ${zoneRuleWords(t)}) and fall blowout (October, ${zoneRuleWords(b)}). Total from ${dollars(p.seasonPassFrom)} for up to 6 zones. A mid-season inspection and tune-up (July, ${zoneRuleWords(i)}) is an optional add-on, which makes it ${dollars(withInspection)} for up to 6 zones. Visits are billed at standard per-zone rates after each visit, nothing up front; pass customers pick their spring and fall days when they reserve. Details: ${SITE}/season-pass`,
     },
     {
       prefix: "- Sprinkler Repair:",
@@ -107,7 +106,7 @@ export function llmsLines(p: Prices, c: Company = DEFAULT_COMPANY_DETAILS): Mana
     },
     {
       prefix: "- Spring Turn-On & Tune-Up:",
-      line: `- Spring Turn-On & Tune-Up: Pressurize the system, run every zone, adjust heads, check for leaks, inspect the backflow, program the controller. ${dollars(t.price)} up to ${t.includedZones} zones, +${dollars(t.extraZonePrice)} per additional zone, ${aboutLength(p.minutes.turnOn)} up to ${p.turnOnBandZones} zones. Available ${p.season.turnOnSpan}; a mid-summer tune-up is the same service at the same price. Details: ${SITE}/spring-turn-on`,
+      line: `- Spring Turn-On & Tune-Up: Pressurize the system, run every zone, adjust heads, check for leaks, inspect the backflow, program the controller. ${dollars(t.price)} up to ${t.includedZones} zones, +${dollars(t.extraZonePrice)} per additional zone, ${aboutLength(p.minutes.turnOn)} up to ${p.turnOnBandZones} zones. Available late April through May; a mid-summer tune-up is the same service at the same price. Details: ${SITE}/spring-turn-on`,
     },
     { prefix: "- Sprinkler Repair (", line: `- Sprinkler Repair (${dollars(p.repair.hourly)}/hour): ${SITE}/sprinkler-repair` },
     { prefix: "- Spring Turn-On (", line: `- Spring Turn-On (${dollars(t.price)} up to ${t.includedZones} zones): ${SITE}/spring-turn-on` },

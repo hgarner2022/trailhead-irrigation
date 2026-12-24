@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { callLine, companyOf } from "@/lib/settings/company"
 import { dateConfirmText, dateMovedText, dateSetText, dayBeforeText, invoiceReminderText, invoiceText, onTheWayText, SMS_TEMPLATES, visitCancelledByUsText, visitCancelledText } from "./texts"
 import type { VisitFacts } from "@/emails/format"
 
@@ -38,6 +39,11 @@ describe("the day-of texts, worded as section 4 of the messages design", () => {
     const t = dayBeforeText({ ...base, visit })
     expect(t).toBe(`Trailhead: Ryan is coming tomorrow at 8:00 am for your spring turn-on. Need to change it? Text Ryan at (970) 692-7270. ${link} ${STOP}`)
     expect(t).not.toMatch(/truck/i)
+  })
+  it("day-before gives the number our texts are sent from; a line that says text or call keeps the company's phone", () => {
+    const company = companyOf(null, "+15555550100")
+    expect(dayBeforeText({ ...base, visit }, { company })).toContain("Need to change it? Text Ryan at (555) 555-0100. ")
+    expect(callLine(company)).toBe("Text or call Ryan at (970) 692-7270.")
   })
   it("day-before says we're coming when the visit has no person, with nothing left dangling", () => {
     const t = dayBeforeText({ ...base, visit: { ...visit, who: null } })

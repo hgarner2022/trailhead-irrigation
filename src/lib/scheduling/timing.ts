@@ -34,12 +34,6 @@ export function preferenceRanges(kind: string | undefined, opens: string, closes
 }
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-/** "Early October" for 10-08: the 1st to the 10th is Early, the 11th to the 20th Mid, the 21st on Late. `md` is MM-DD. */
-export function partOfMonth(md: string): string {
-  const day = Number(md.slice(3, 5))
-  return `${day <= 10 ? "Early" : day <= 20 ? "Mid" : "Late"} ${MONTH_NAMES[Number(md.slice(0, 2)) - 1]}`
-}
-
 // any year that is not a leap year: the words name a part of a month, never a year
 const WORD_YEAR = 2001
 
@@ -53,5 +47,6 @@ export function preferenceWords(kind: SeasonKind, preference: keyof TimingRanges
   const closes = `${w.closes < w.opens ? WORD_YEAR + 1 : WORD_YEAR}-${w.closes}`
   const range = preferenceRanges(kind, opens, closes, timing)[preference]
   const middle = shift(range.from, Math.floor((days(range.to) - days(range.from)) / 2))
-  return partOfMonth(middle.slice(5))
+  const day = Number(middle.slice(8, 10))
+  return `${day <= 10 ? "Early" : day <= 20 ? "Mid" : "Late"} ${MONTH_NAMES[Number(middle.slice(5, 7)) - 1]}`
 }

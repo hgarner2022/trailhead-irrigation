@@ -33,6 +33,7 @@ const ALLOWED: Record<string, string> = {
   "src/lib/reviews.ts": "review dates",
   "src/lib/freeze-data.ts": "NOAA frost dates",
   "src/app/sitemap.ts": "page revision dates",
+  "src/lib/season-pass.ts": "`when` of DEFAULT_VISITS, the marketing price table's month words (/season-pass, a page Hannah words); no app screen reads them",
   "src/app/(admin)/admin/_screens/visits-fixture.ts": "story fixtures",
   "src/app/(admin)/admin/_screens/jobs-fixture.ts": "story fixtures",
   "src/app/(admin)/admin/_screens/invoices/invoices-fixture.ts": "story fixtures",
