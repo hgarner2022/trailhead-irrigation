@@ -1,5 +1,5 @@
 import "server-only"
-import { allocateJobPayments, isPaid, paidTotal, type MoneyPayment } from "@/lib/money/words"
+import { allocateJobPayments, isPaid, paidTotal, refundedInFull, type MoneyPayment } from "@/lib/money/words"
 import { moneyWord, type MoneyTone } from "@/lib/portal/words"
 
 /** What a customer reads on a visit's row about its money, from the payment rows and the open invoice (the words are `moneyWord`'s). */
@@ -20,6 +20,7 @@ interface InvoiceFacts {
 /**
  * The money of every visit of one job, in the customer's words: "Paid" once its rows (and its share of a job-level payment, by the one
  * allocation rule `allocateJobPayments`) cover its price; on a done visit "$115 unpaid", "Invoice sent, due Dec 1" or "Past due since Dec 1";
+ * "Refunded" once its money all came back;
  * nothing for a visit not done and unpaid. A payment that failed is not carried to the customer, so it is not read here.
  */
 export function portalVisitMoney(
@@ -40,7 +41,8 @@ export function portalVisitMoney(
     } else if (v.status === "completed" && v.price > 0) {
       const owed = Math.max(0, v.price - paid)
       const covers = invoice?.visitIds.includes(v.id)
-      out.set(v.id, { ...moneyWord({ owed, words: `$${owed} unpaid`, invoice: covers && invoice ? { dueOn: invoice.dueOn, status: invoice.status } : null }), paymentIds })
+      const words = refundedInFull(own, covers ? {} : undefined) ? "Refunded" : `$${owed} unpaid`
+      out.set(v.id, { ...moneyWord({ owed, words, invoice: covers && invoice ? { dueOn: invoice.dueOn, status: invoice.status } : null }), paymentIds })
     } else {
       out.set(v.id, { tone: "none", label: "", paymentIds })
     }

@@ -42,9 +42,9 @@ describe("visitFacts money", () => {
     const facts = visitFacts({ ...world([row("a", 145)], [a, b]) }, "a", TODAY)!
     expect(facts.money).toBe("1 of 2 paid, $145 unpaid")
   })
-  it("says Paid once the rows cover the job, and the number owed again after a refund", () => {
+  it("says Paid once the rows cover the job, and Refunded once it all came back", () => {
     expect(visitFacts(world([row("a", 145)], [a]), "a", TODAY)!.money).toBe("Paid")
-    expect(visitFacts(world([row("a", 145), row("a", -145, { refundsPaymentId: "pay-a-145" })], [a]), "a", TODAY)!.money).toBe("$145 unpaid")
+    expect(visitFacts(world([row("a", 145), row("a", -145, { refundsPaymentId: "pay-a-145" })], [a]), "a", TODAY)!.money).toBe("Refunded")
   })
 })
 

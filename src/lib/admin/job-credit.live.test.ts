@@ -117,13 +117,13 @@ describe("a payment on the job as a whole, on a one-visit job", () => {
     expect(jobOwed(lines.filter((l) => !l.cancelledAt), await db.select().from(s.charge).where(eq(s.charge.jobId, v.jobId)), NO_TAX)).toBe(0)
   })
 
-  it("is not paid again once the payment is refunded: the visit reads unpaid and its derived chargedAt is null again", async () => {
+  it("is not paid again once the payment is refunded: the visit carries both shares, which net to nothing, and its derived chargedAt is null again", async () => {
     const v = await callApi(ctxFor(db, writeKey, "2027-05-07T20:00:00Z"), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-06-10", price: 145 })
     await db.update(s.visit).set({ status: "completed", completedOn: "2027-05-07" }).where(eq(s.visit.id, v.id))
     const row = await payOnJob(v.jobId, "c100", 145, "check")
     await callApi(ctxFor(db, adminKey, NOW), paymentsRefund, { paymentId: row.id })
     const got = await callApi(ctxFor(db, writeKey, NOW), visitsGet, { id: v.id })
-    expect(got).toMatchObject({ paymentStatus: "none", jobPaymentShares: [] })
+    expect(got.jobPaymentShares.map((p) => p.amount)).toEqual([145, -145])
     expect(got.chargedAt).toBeNull()
   })
 })

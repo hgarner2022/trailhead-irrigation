@@ -45,7 +45,7 @@ export interface TodayRow {
   /** On my way was pressed: the row's pill reads Active */
   active?: boolean
   money: MoneyState
-  /** "Paid, Venmo", "$95 unpaid", "Invoice sent", "Failed", or nothing before the visit is done */
+  /** "Paid, Venmo", "$95 unpaid", "Invoice sent", "Failed", "Refunded", or nothing before the visit is done */
   moneyWord: string
   /** whole dollars, from the visit's own lines */
   price: number
@@ -79,7 +79,7 @@ export interface TodayView {
   stops: Visit[]
 }
 
-/** The word on a Done row: "Paid, Venmo", "$95 unpaid", "Invoice sent", "Failed"; nothing for a visit not yet done. */
+/** The word on a Done row: "Paid, Venmo", "$95 unpaid", "Invoice sent", "Failed", "Refunded"; nothing for a visit not yet done. */
 export function moneyWordOf(money: MoneyState, label: string, price: number): string {
   if (money === "owed") return price > 0 ? `$${price.toLocaleString("en-US")} unpaid` : "Unpaid"
   return money === "not-yet" ? "" : label

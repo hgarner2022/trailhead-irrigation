@@ -26,8 +26,8 @@ export const PUSH_SAMPLES: PushSample[] = [
   { id: "charge-failed", time: "10:52 am", body: "The card for Marcus Bell didn't go through; Marcus has the update link", row: row("charge-failed", "The card for Marcus Bell didn't go through; Marcus has the update link", `${DAY}T17:52:00Z`, { customerId: "marcus" }) },
   { id: "not-closed", time: "8:00 am", body: "Nick's repair on Nov 11 is late", row: row("not-closed", "Nick's repair on Nov 11 is late", `${DAY}T15:00:00Z`, { visitId: "f3" }) },
   { id: "text-undelivered", time: "8:20 am", body: "Text not delivered: Paul, date set. Filtered by the carrier.", row: row("text-undelivered", "Text not delivered: Paul, date set. Filtered by the carrier.", `${DAY}T15:20:00Z`, { visitId: "f4" }) },
-  { id: "owed", time: "Yesterday", body: "Amy's blowout is done, $95 unpaid", row: row("owed", "Amy's blowout is done, $95 unpaid", "2026-11-11T22:00:00Z", { visitId: "f1", jobId: "job-f1" }) },
-  { id: "overdue", time: "Yesterday", body: "Marcus Bell's bill of $145 was due Nov 12", row: row("overdue", "Marcus Bell's bill of $145 was due Nov 12", "2026-11-11T19:00:00Z", { invoiceId: "inv-35", jobId: "marcus-repair", customerId: "marcus" }) },
+  { id: "owed", time: "Yesterday", body: "Amy's blowout is complete, $95 unpaid", row: row("owed", "Amy's blowout is complete, $95 unpaid", "2026-11-11T22:00:00Z", { visitId: "f1", jobId: "job-f1" }) },
+  { id: "overdue", time: "Yesterday", body: "Marcus Bell's invoice of $145 was due Nov 12", row: row("overdue", "Marcus Bell's invoice of $145 was due Nov 12", "2026-11-11T19:00:00Z", { invoiceId: "inv-35", jobId: "marcus-repair", customerId: "marcus" }) },
   { id: "card-expiring", time: "Yesterday", body: "The card on TH-2027-0008 expires before the October blowout", row: row("card-expiring", "The card on TH-2027-0008 expires before the October blowout", "2026-11-11T18:00:00Z", { passId: "pass-2027" }) },
   { id: "new-pass", time: "Yesterday", body: "New Season Pass: Andrea, Erie, 8 zones", row: row("new-pass", "New Season Pass: Andrea, Erie, 8 zones", "2026-11-11T17:00:00Z", { passId: "pass-2027" }) },
 ]

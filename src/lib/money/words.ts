@@ -9,6 +9,11 @@ export { jobSubtotal, jobTax, visitTax, type TaxRule } from "@/lib/jobs/tax"
 /** The words for how a payment came, as the pill's suffix and the receipt say them. */
 export const METHOD_WORDS: Record<string, string> = { card_on_file: "card", card_now: "card", check: "check", venmo: "Venmo", cash: "cash", bill: "invoice" }
 
+const REFUNDED = "Refunded"
+
+/** An invoice that still asks for its money: neither paid nor canceled. */
+const invoiceIsOpen = (invoice: MoneyInvoice | undefined): boolean => Boolean(invoice && !invoice.paidOn && !invoice.cancelledAt)
+
 /** The payment-row facts the words are read from. `amount` is whole dollars, negative for a refund. */
 export interface MoneyPayment {
   id: string
@@ -32,7 +37,17 @@ export function refundWord(payments: readonly Pick<MoneyPayment, "amount" | "sta
   const ok = payments.filter((p) => p.status === "succeeded")
   const refunded = -ok.filter((p) => p.amount < 0).reduce((n, p) => n + p.amount, 0)
   if (refunded <= 0) return null
-  return paidTotal(ok) <= 0 ? "Refunded" : `Paid, $${refunded} refunded`
+  return paidTotal(ok) <= 0 ? REFUNDED : `Paid, $${refunded} refunded`
+}
+
+/**
+ * Whether the money all came back and nobody has asked for it again: the ONE rule behind the word Refunded (Dec 23 2026), read by a visit's
+ * word (`visitMoney`), a job's (`jobMoney`, `jobUnpaid`), Home and the customer's rows, so no surface says Unpaid where another says Refunded.
+ * An open `invoice`, or a newer payment that has not gone through, asks for the money again and wins. A part refund is not this.
+ */
+export function refundedInFull(payments: readonly Pick<MoneyPayment, "amount" | "status">[], invoice?: MoneyInvoice): boolean {
+  if (refundWord(payments) !== REFUNDED || invoiceIsOpen(invoice)) return false
+  return payments[payments.length - 1]?.status === "succeeded"
 }
 
 /**
@@ -61,19 +76,23 @@ export interface AllocVisit {
  * (`preferred`, in order), then the oldest done visit first. A cancelled visit or one not yet done takes nothing. Returns, per
  * visit, the slices of those payments it was credited: copies of the payment with the visit's id and the slice's amount, and an
  * id of `<paymentId>@<visitId>` so a slice is never taken for a row of its own. The slices are for words and visit-level sums
- * only; the job's money (`jobMoney`, `paidTotal` over the job's rows) counts the original rows, so nothing is counted twice.
+ * only. A payment that all came back is shown, not hidden: the visit gets its slice and a negative slice of the refund (`<refundId>@<visitId>`),
+ * which net to nothing, so a visit whose invoice was paid and refunded reads Refunded and not never-paid. The job's money (`jobMoney`, `paidTotal` over the job's rows) counts the original rows, so nothing is counted twice.
  * `payments` are the job's rows oldest first.
  */
 export function allocateJobPayments<P extends MoneyPayment>(payments: readonly P[], visits: readonly AllocVisit[], preferred: readonly string[] = []): Map<string, P[]> {
   const out = new Map<string, P[]>()
   const level = payments.filter((p) => p.status === "succeeded" && !p.visitId)
   const left = new Map(level.filter((p) => p.amount > 0 && !p.refundsPaymentId).map((p) => [p.id, p.amount]))
+  // what each refund took off each payment, oldest refund first
+  const cuts = new Map<string, { refund: P; amount: number }[]>()
   for (const refund of level.filter((p) => p.amount < 0)) {
     let take = -refund.amount
     const targets = refund.refundsPaymentId && left.has(refund.refundsPaymentId) ? [refund.refundsPaymentId] : [...left.keys()].reverse()
     for (const id of targets) {
       const cut = Math.min(left.get(id) ?? 0, take)
       left.set(id, (left.get(id) ?? 0) - cut)
+      if (cut > 0) cuts.set(id, [...(cuts.get(id) ?? []), { refund, amount: cut }])
       take -= cut
       if (take <= 0) break
     }
@@ -83,15 +102,27 @@ export function allocateJobPayments<P extends MoneyPayment>(payments: readonly P
   for (const v of eligible) need.set(v.id, Math.max(0, v.price - paidTotal(payments.filter((p) => p.visitId === v.id))))
   const named = preferred.map((id) => eligible.find((v) => v.id === id)).filter((v): v is AllocVisit => Boolean(v))
   const order = [...new Set([...named, ...[...eligible].sort((a, b) => (a.doneOn ?? "").localeCompare(b.doneOn ?? "") || a.id.localeCompare(b.id))])]
+  const add = (visitId: string, slice: P) => out.set(visitId, [...(out.get(visitId) ?? []), slice])
   for (const p of level) {
     let rest = left.get(p.id) ?? 0
+    const back = rest === 0 ? (cuts.get(p.id) ?? []).map((c) => ({ ...c })) : []
+    // a payment that all came back covers nothing (the visits' need stays), but the visits it had paid carry it with its refund
+    if (back.length) rest = p.amount
     for (const v of order) {
       if (rest <= 0) break
       const give = Math.min(rest, need.get(v.id) ?? 0)
       if (give <= 0) continue
-      need.set(v.id, (need.get(v.id) ?? 0) - give)
+      if (!back.length) need.set(v.id, (need.get(v.id) ?? 0) - give)
       rest -= give
-      out.set(v.id, [...(out.get(v.id) ?? []), { ...p, id: `${p.id}@${v.id}`, visitId: v.id, amount: give }])
+      add(v.id, { ...p, id: `${p.id}@${v.id}`, visitId: v.id, amount: give })
+      let returned = back.length ? give : 0
+      for (const c of back) {
+        const slice = Math.min(c.amount, returned)
+        if (slice <= 0) continue
+        c.amount -= slice
+        returned -= slice
+        add(v.id, { ...c.refund, id: `${c.refund.id}@${v.id}`, visitId: v.id, amount: -slice, refundsPaymentId: `${p.id}@${v.id}` })
+      }
     }
   }
   return out
@@ -106,7 +137,7 @@ export interface JobMoney {
   paid: number
   total: number
   owed: number
-  /** "Paid", "Invoice sent", "$115 unpaid", "2 of 3 paid, $115 unpaid", or "" for a job with no price and no money */
+  /** "Paid", "Refunded", "Invoice sent", "$115 unpaid", "2 of 3 paid, $115 unpaid", or "" for a job with no price and no money */
   words: string
   /** the job owes money and an open invoice (sent or overdue, not paid, not canceled) was sent for it; the words read "Invoice sent" */
   billSent: boolean
@@ -133,19 +164,22 @@ export function jobMoney(
   const owed = Math.max(0, total - paid)
   if (total === 0 && paid === 0) return { paid, total, owed, words: "", billSent: false }
   if (owed === 0) return { paid, total, owed, words: "Paid", billSent: false }
-  if (invoice && !invoice.paidOn && !invoice.cancelledAt) return { paid, total, owed, words: "Invoice sent", billSent: true }
+  if (invoiceIsOpen(invoice)) return { paid, total, owed, words: "Invoice sent", billSent: true }
   const live = visits.filter((v) => !v.cancelled)
   // A visit is paid by its own rows and by its share of the payments made on the job as a whole (`allocateJobPayments`).
   const credit = allocateJobPayments(payments, live.map((v) => ({ id: v.id, done: Boolean(v.done), price: v.price ?? 0, doneOn: v.doneOn })), paidBillVisitIds)
-  const paidVisits = live.filter((v) => isPaid([...payments.filter((p) => p.visitId === v.id), ...(credit.get(v.id) ?? [])], v.price)).length
+  const rowsOf = (v: { id: string }) => [...payments.filter((p) => p.visitId === v.id), ...(credit.get(v.id) ?? [])]
+  const paidVisits = live.filter((v) => isPaid(rowsOf(v), v.price)).length
+  // Every payment came back and no complete visit is waiting for its first one: Refunded, never unpaid (Hannah, Nov 19 2026).
+  if (refundedInFull(payments) && !live.some((v) => v.done && (v.price ?? 0) > 0 && !isPaid(rowsOf(v), v.price) && !refundedInFull(rowsOf(v)))) return { paid, total, owed, words: REFUNDED, billSent: false }
   // A Season Pass is charged to its card after each visit: until a visit is complete and unpaid nothing is owed yet, so it is not "unpaid".
-  if (pass && !live.some((v) => pass.doneVisitIds.includes(v.id) && !isPaid([...payments.filter((p) => p.visitId === v.id), ...(credit.get(v.id) ?? [])], v.price))) {
+  if (pass && !live.some((v) => pass.doneVisitIds.includes(v.id) && !isPaid(rowsOf(v), v.price))) {
     return { paid, total, owed, words: `$${owed}, charged after each visit`, billSent: false }
   }
   return { paid, total, owed, words: live.length > 1 && paidVisits > 0 ? `${paidVisits} of ${live.length} paid, $${owed} unpaid` : `$${owed} unpaid`, billSent: false }
 }
 
-export type VisitMoneyState = "not-yet" | "paid" | "failed" | "bill-sent" | "owed"
+export type VisitMoneyState = "not-yet" | "paid" | "failed" | "bill-sent" | "owed" | "refunded"
 
 /** An invoice as the visit's words need it: open while it is neither paid nor cancelled. */
 export interface MoneyInvoice {
@@ -154,7 +188,7 @@ export interface MoneyInvoice {
 }
 
 /**
- * The money pill of one visit: nothing until it is done, then Paid with how, Failed, Invoice sent or Unpaid. Paid takes the whole
+ * The money pill of one visit: nothing until it is done, then Paid with how, Failed, Invoice sent, Refunded or Unpaid. Paid takes the whole
  * price (`price`; a part-paid visit is Unpaid) and still shows once the visit is canceled or skipped, since the money is held;
  * a canceled visit with nothing paid says nothing. `invoice` is the open invoice the visit's lines are on, if any.
  */
@@ -173,7 +207,8 @@ export function visitMoney(
   }
   const last = own[own.length - 1]
   if (last?.status === "failed" || (visit.cardFailed && succeeded.length === 0)) return { state: "failed", label: "Failed" }
-  if (invoice && !invoice.paidOn && !invoice.cancelledAt) return { state: "bill-sent", label: "Invoice sent" }
+  if (invoiceIsOpen(invoice)) return { state: "bill-sent", label: "Invoice sent" }
+  if (refundedInFull(own)) return { state: "refunded", label: REFUNDED }
   return { state: "owed", label: "Unpaid" }
 }
 
