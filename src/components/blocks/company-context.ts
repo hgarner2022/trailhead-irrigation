@@ -3,7 +3,7 @@
 import { createContext, createElement, useContext, type ReactNode } from "react"
 import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 
-// The business's own details (Settings, Company settings) for the customer screens that run in the browser: the phone behind Text Ryan and Call Ryan, the first name in them, the
+// The business's own details (Settings, Company settings) for the customer screens that run in the browser: the numbers behind Text Ryan and Call Ryan, the first name in them, the
 // company's name on the card page. The root layouts of the account, checkout and booking groups read them once on the server (`loadCompany`) and hand them down here, so no block takes
 // them as a prop; a story or a test with no provider reads the seed, the values the screens showed before they became a setting.
 
