@@ -18,7 +18,9 @@ import { callApi } from "../../core/call"
 import { makeCtx } from "../../core/context"
 import { resetPublicRate } from "../../core/public-rate"
 import { adminKey, apiDb, ctxFor, customerPerson, ORG } from "../../test-helpers"
-import { passesCreate } from "../passes/handlers"
+import { defaultWindows } from "@/lib/settings/defaults"
+import { organizationGet } from "../organization/handlers"
+import { passesUpdatePreference, passesCreate } from "../passes/handlers"
 import { passesSell } from "../passes/sell"
 import { jobsList } from "../portal/jobs"
 import { customersMe } from "../portal/me"
@@ -153,5 +155,35 @@ describe("the dates saved in Settings, on every surface", () => {
     const [next] = await db.select().from(s.job).where(eq(s.job.renewsJobId, old!.id))
     expect(next!.season).toBe(2028)
     expect(await windowsOf(next!.id)).toEqual({ "turn-on": "March", blowout: "August" })
+  })
+
+  it("a yard whose own service row has no dates reads the kind's saved dates, never an older copy or the seed", async () => {
+    const [org] = await db.select().from(s.organization).where(eq(s.organization.id, ORG))
+    const [large] = (await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.kind, "turn-on")))).filter((r) => (r.minZones ?? 0) > 12)
+    // the older copy still says the seed's dates, as a database whose dates were written straight to the rows would
+    await db.update(s.organization).set({ settings: { ...org!.settings, windows: defaultWindows(2025) } }).where(eq(s.organization.id, ORG))
+    await db.update(s.service).set({ bookableFrom: null, bookableTo: null }).where(eq(s.service.id, large!.id))
+    try {
+      inside("turn-on", (await callApi(asVisitor(), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 16 })).days.map((d) => d.day))
+      // and what an agent reads of the organization is this season's run of the saved dates, not the year they were first typed in
+      const { windows } = (await callApi(office(), organizationGet, {})).settings
+      expect(windows).toEqual([
+        { kind: "turn-on", opensOn: "2027-02-20", closesOn: "2027-03-31" },
+        { kind: "inspection", opensOn: "2027-05-20", closesOn: "2027-06-15" },
+        { kind: "blowout", opensOn: "2027-08-10", closesOn: "2027-09-20" },
+      ])
+    } finally {
+      await db.update(s.organization).set({ settings: org!.settings }).where(eq(s.organization.id, ORG))
+      await db.update(s.service).set({ bookableFrom: "02-20", bookableTo: "03-31" }).where(eq(s.service.id, large!.id))
+    }
+  })
+
+  it("a customer changes a Preference until the pass's own season opens, whatever this year's window is doing", async () => {
+    const [job] = await db.select().from(s.job).where(and(eq(s.job.organizationId, ORG), eq(s.job.season, 2028))) as [typeof s.job.$inferSelect]
+    await db.update(s.job).set({ soldOn: "2027-09-26" }).where(eq(s.job.id, job.id))
+    const change = (now: string, preference: "earlier" | "later") => callApi(ctxFor(db, customerPerson(job.customerId, "season@example.com"), now), passesUpdatePreference, { id: job.id, kind: "blowout", preference })
+    // this year's blowouts are being done; the pass is for next year's
+    expect(await change("2027-08-15T15:00:00Z", "later")).toMatchObject({ preference: "later" })
+    await expect(change("2028-08-10T15:00:00Z", "earlier")).rejects.toMatchObject({ code: "unprocessable" })
   })
 })

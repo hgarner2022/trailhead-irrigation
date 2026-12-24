@@ -8,8 +8,8 @@ import { preferenceRanges, preferenceWords } from "./timing"
 // Hannah, Dec 16 2026: keep the dates, fix the words. The month words beside a timing preference are read from the days the preference really names, with the seed dates as below.
 const SEASON = 2027
 const seed = (kind: SeasonKind) => defaultWindows(SEASON).find((w) => w.kind === kind)!
-const ranges = (kind: SeasonKind) => preferenceRanges(kind, seed(kind).opensOn, seed(kind).closesOn)
-const words = (kind: SeasonKind) => [preferenceWords(kind, "earlier"), preferenceWords(kind, "recommended"), preferenceWords(kind, "later")]
+const ranges = (kind: SeasonKind) => preferenceRanges(kind, seed(kind).opensOn, seed(kind).closesOn, DEFAULT_TIMING)
+const words = (kind: SeasonKind) => [preferenceWords(kind, "earlier", DEFAULT_TIMING), preferenceWords(kind, "recommended", DEFAULT_TIMING), preferenceWords(kind, "later", DEFAULT_TIMING)]
 
 describe("the days each preference names, from the seed dates", () => {
   it("splits the turn-on around its recommended span: Apr 15 to Apr 30, May 1 to May 15, May 16 to May 31", () => {
@@ -57,7 +57,7 @@ describe("the month words follow the dates", () => {
     expect(words("inspection")).toEqual(["Early July", "Mid July", "Late July"])
   })
   it("is what every label and phrase reads", () => {
-    expect(preferenceLabel("turn-on", "earlier")).toBe("Late April")
+    expect(preferenceLabel("turn-on", "earlier", DEFAULT_TIMING)).toBe("Late April")
     expect(preferenceLabel("blowout", "later", DEFAULT_TIMING)).toBe("Early November")
     expect(preferencePhrase("turn-on", "recommended")).toBe("early May")
     expect(preferencePhrase("blowout", "recommended")).toBe("mid October")

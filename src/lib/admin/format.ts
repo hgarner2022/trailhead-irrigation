@@ -9,7 +9,7 @@
  */
 
 import type { Pass, PassVisit, TimingPreference, Visit } from "./types"
-import type { SeasonTiming } from "@/lib/settings/season-windows"
+import { DEFAULT_TIMING, type SeasonTiming } from "@/lib/settings/season-windows"
 import { preferenceWords } from "@/lib/scheduling/timing"
 
 /** Where the reader is: every clock and calendar word in the app is in Mountain time. */
@@ -29,7 +29,7 @@ export const TIMING_PREFERENCES: readonly TimingPreference[] = ["earlier", "reco
  * April, Early May, Late May and the blowout Early October, Mid October,
  * Early November. Never typed, and no screen says the days themselves.
  */
-export function preferenceLabel(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing?: SeasonTiming): string {
+export function preferenceLabel(kind: "turn-on" | "blowout" | "inspection", preference: TimingPreference, timing: SeasonTiming = DEFAULT_TIMING): string {
   return preferenceWords(kind, preference, timing)
 }
 

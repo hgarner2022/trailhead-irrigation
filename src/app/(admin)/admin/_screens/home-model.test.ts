@@ -4,7 +4,7 @@ import type { AdminData, Visit } from "@/lib/admin/types"
 import { EMPTY_SETTINGS } from "@/lib/admin/empty-settings"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { visitsOn } from "@/lib/admin/metrics"
-import { clockTime, dayHeading, greeting, jobTiles, longDate, monthOf, NOT_CLOSED_LOOKBACK_DAYS, notClosedAttention, notClosedCount, pageContext, seasonDescription, sparklineOf, tileModels, todayMoney, tomorrowOf, upcomingWindow, updatedAgo, windowTitle } from "./home-model"
+import { clockTime, dayHeading, greeting, jobTiles, longDate, monthOf, NOT_CLOSED_LOOKBACK_DAYS, notClosedAttention, notClosedCount, pageContext, seasonDescription, sparklineOf, tileModels, todayMoney, tomorrowOf, updatedAgo } from "./home-model"
 
 const data = snapshot as AdminData
 // 12:56 pm in Denver, four minutes after the snapshot's sync.
@@ -153,32 +153,6 @@ describe("tileModels", () => {
     const totals = Array.from({ length: 15 }, (_, i) => ({ year: 2025 + Math.floor(i / 12), month: (i % 12) + 1, revenue: i + 1, visits: 0 }))
     expect(sparklineOf([...totals].reverse())).toEqual({ current: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] })
     expect(sparklineOf([])).toBeUndefined()
-  })
-})
-
-describe("upcomingWindow", () => {
-  // Blowout opens 2027-10-01 with four lead weeks, so the prompt starts six weeks (42 days) out: 2027-08-20.
-  const blowout = data.settings.windows.find((w) => w.kind === "blowout")!
-  it("is null in the autumn before, and the first window to open when one is near", () => {
-    expect(upcomingWindow(data.settings, TODAY)).toBeNull()
-    expect(upcomingWindow(data.settings, "2027-09-17T18:00:00Z")).toEqual(blowout)
-  })
-  it("includes the boundary day and excludes the day before it", () => {
-    expect(upcomingWindow(data.settings, "2027-08-20T18:00:00Z")).toEqual(blowout)
-    expect(upcomingWindow(data.settings, "2027-08-19T18:00:00Z")).toBeNull()
-  })
-  it("counts the opening day itself and drops the window once it has opened", () => {
-    expect(upcomingWindow(data.settings, "2027-10-01T18:00:00Z")).toEqual(blowout)
-    expect(upcomingWindow(data.settings, "2027-10-02T18:00:00Z")).toBeNull()
-  })
-  it("reads today as a Mountain day, so 9 pm on Aug 19 is still Aug 19", () => {
-    expect(upcomingWindow(data.settings, "2027-08-20T03:00:00Z")).toBeNull()
-  })
-  it("picks the earliest of two and writes its title in words", () => {
-    const both = { windows: [{ ...blowout, opensOn: "2027-06-10" }, { ...blowout, kind: "inspection" as const, opensOn: "2027-06-01" }] }
-    expect(upcomingWindow(both, "2027-05-20T18:00:00Z")?.kind).toBe("inspection")
-    expect(windowTitle(blowout)).toBe("Fall blowouts open Oct 1")
-    expect(windowTitle(data.settings.windows[0])).toBe("Spring turn-ons open Apr 15")
   })
 })
 
