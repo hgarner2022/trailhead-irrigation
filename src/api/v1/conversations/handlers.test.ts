@@ -170,12 +170,20 @@ describe("read state, shared by the team", () => {
     expect((await alert("customer:c100"))!.resolvedAt).toBeNull()
   })
 
-  it("an opt-out word is stored read and cannot be the reply to mark unread", async () => {
-    await receiveInboundText(db, { from: "+13035550333", body: "STOP", sid: "SMbob" }, new Date("2027-04-20T16:00:00Z"))
-    await expect(unread(owner, "customer:c-bob")).rejects.toMatchObject({ code: "unprocessable" })
+  it("an opt-out word counts as unread, reading it clears the Home row, and it can be marked unread again", async () => {
+    const before = (await list(owner)).unreadCount
+    await receiveInboundText(db, { from: "+13035550333", body: "Cancel", sid: "SMbob" }, new Date("2027-04-20T16:00:00Z"))
+    expect((await list(owner)).unreadCount).toBe(before + 1)
     const t = await get(owner, "customer:c-bob")
-    expect(t.messages.find((m) => m.direction === "in")).toMatchObject({ body: "STOP", keyword: "stop" })
-    expect(t.conversation.unread).toBe(false)
+    expect(t.messages.find((m) => m.direction === "in")).toMatchObject({ body: "Cancel", keyword: "stop" })
+    expect(t.conversation).toMatchObject({ unread: true, unreadCount: 1 })
+    expect(await alert("customer:c-bob")).toMatchObject({ resolvedAt: null, message: expect.stringMatching(/ texted: Cancel$/) })
+    await read(owner, "customer:c-bob")
+    expect((await list(owner)).unreadCount).toBe(before)
+    expect((await alert("customer:c-bob"))!.resolvedAt).not.toBeNull()
+    await unread(owner, "customer:c-bob")
+    expect((await alert("customer:c-bob"))).toMatchObject({ resolvedAt: null, message: expect.stringMatching(/ texted: Cancel$/) })
+    await read(owner, "customer:c-bob")
   })
 
   it("is for staff: a tech, a read key, a customer and the checkout visitor cannot mark", async () => {
