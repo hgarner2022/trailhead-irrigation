@@ -212,18 +212,20 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
  * Sends a staff note (see `queueStaffMessage`): rendered from its kind and data, straight through the email sender. It has no row of its own, so `item` says which queue item it is: `key` is the email's idempotency key, and
  * `since` (given from the second try on) makes a text look at Twilio before it goes again.
  */
-export async function sendStaffMessage(payload: { kind: string; to: string; data: Record<string, unknown>; channel?: "sms"; body?: string }, deps: SendDeps = defaultDeps, item?: { key: string; since?: Date }): Promise<void> {
+export async function sendStaffMessage(payload: { kind: string; to: string; data: Record<string, unknown>; channel?: "sms"; body?: string }, deps: SendDeps = defaultDeps, item?: { key: string; since?: Date }): Promise<boolean> {
   // A text to the office (`queueStaffText`): straight through the text sender, skipped quietly while none is set up (the Home row and the email remain).
   if (payload.channel === "sms") {
-    if (!deps.smsConfigured()) return
+    if (!deps.smsConfigured()) return false
     const text = { to: payload.to, body: payload.body ?? "" }
     const send = async () => { if (!item?.since || !(await deps.findTexts({ ...text, since: item.since })).length) await deps.sms(text) }
-    await send().catch((error: unknown) => { if (!isContactBlocked(error)) throw error })
-    return
+    return wentOut(send())
   }
   const rendered = renderEmail(payload.kind, payload.data)
   if (!rendered) throw new Error(`No email template for ${payload.kind}`)
-  await deps.email({ to: payload.to, subject: rendered.subject, text: rendered.text, html: rendered.html, ...(item ? { idempotencyKey: sendKey(item.key) } : {}) }).catch((error: unknown) => { if (!isContactBlocked(error)) throw error })
+  return wentOut(deps.email({ to: payload.to, subject: rendered.subject, text: rendered.text, html: rendered.html, ...(item ? { idempotencyKey: sendKey(item.key) } : {}) }))
 }
+
+/** Whether a send reached the provider: false when practice mode held it back; every other failure is thrown on. */
+export const wentOut = (sending: Promise<unknown>): Promise<boolean> => sending.then(() => true, (error: unknown) => { if (isContactBlocked(error)) return false; throw error })
 
 export { MAX_ATTEMPTS }

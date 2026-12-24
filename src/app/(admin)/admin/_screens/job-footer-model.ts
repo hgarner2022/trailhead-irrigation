@@ -38,7 +38,8 @@ export function footerPlan(facts: Pick<JobFacts, "row" | "visits" | "bill" | "ca
   // an open job with no visit ahead has had no work done (a job whose visits are all complete is Complete): its next step is a visit, and money taken early is Record the payment under More
   if (stage === "open" && facts.canAddVisit) return { primary: "new-visit" }
   // Send an invoice and Record the payment are choices inside How is this paid? (`CollectPayment`), so one button, Collect, opens them.
-  if (facts.bill.canSend || facts.canRecord) return { primary: "collect" }
+  // A refunded job asks for nothing: taking the money again is Record the payment under More.
+  if (facts.row.money !== "refunded" && (facts.bill.canSend || facts.canRecord)) return { primary: "collect" }
   // a Done and paid job has nothing at all
   return { primary: null }
 }

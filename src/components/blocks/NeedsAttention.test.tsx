@@ -77,7 +77,7 @@ describe("NeedsAttention", () => {
   })
 
   it("names a job that is complete and unpaid, opens its visit and offers Collect payment", () => {
-    const owed: Attention = { kind: "owed", key: "job-1", jobId: "job-1", visitId: "v1", message: "Andrea's repair is done, $145 unpaid", since: "2026-11-10T15:04:00Z" }
+    const owed: Attention = { kind: "owed", key: "job-1", jobId: "job-1", visitId: "v1", message: "Andrea's repair is complete, $145 unpaid", since: "2026-11-10T15:04:00Z" }
     render(<NeedsAttention items={[owed]} now={now} />)
     expect(rows()[0]!.querySelector(".sr-only")?.textContent).toBe("Complete, unpaid: ")
     expect(screen.getByRole("link").getAttribute("href")).toBe("/admin/schedule?visit=v1")
@@ -107,7 +107,7 @@ describe("NeedsAttention", () => {
   })
 
   it("names an overdue invoice, opens its job and offers Remind; a tech reads it with no button", () => {
-    const overdue: Attention = { kind: "overdue", key: "invoice-i1@2026-12-01", invoiceId: "i1", jobId: "job-1", customerId: "c 1", message: "Andrea's bill of $145 was due Dec 1", since: "2026-12-01T19:00:00Z" }
+    const overdue: Attention = { kind: "overdue", key: "invoice-i1@2026-12-01", invoiceId: "i1", jobId: "job-1", customerId: "c 1", message: "Andrea's invoice of $145 was due Dec 1", since: "2026-12-01T19:00:00Z" }
     const { unmount } = render(<NeedsAttention items={[overdue]} now="2026-12-04T18:00:00Z" />)
     expect(rows()[0]!.querySelector(".sr-only")?.textContent).toBe("Invoice past due: ")
     expect(iconOf(rows()[0]!)).toHaveClass("bg-warning/10", "text-warning")
@@ -121,10 +121,10 @@ describe("NeedsAttention", () => {
   })
 
   it("runs Remind through onAction and shows the answer under the buttons", async () => {
-    const overdue: Attention = { kind: "overdue", key: "invoice-i1@2026-12-01", invoiceId: "i1", customerId: "c1", message: "Andrea's bill of $145 was due Dec 1", since: "2026-12-01T19:00:00Z" }
+    const overdue: Attention = { kind: "overdue", key: "invoice-i1@2026-12-01", invoiceId: "i1", customerId: "c1", message: "Andrea's invoice of $145 was due Dec 1", since: "2026-12-01T19:00:00Z" }
     const onAction = vi.fn().mockResolvedValue({ ok: true, message: "Reminder sent." })
     render(<NeedsAttention items={[overdue]} now="2026-12-04T18:00:00Z" onAction={onAction} />)
-    await userEvent.click(screen.getByRole("button", { name: /^Remind: Andrea's bill/ }))
+    await userEvent.click(screen.getByRole("button", { name: /^Remind: Andrea's invoice/ }))
     expect(onAction).toHaveBeenCalledWith(overdue)
     expect(await screen.findByRole("status")).toHaveTextContent("Reminder sent.")
   })

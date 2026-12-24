@@ -231,7 +231,7 @@ describe("the money words are read from the payment rows", () => {
   const pay = (method: string, over: Record<string, unknown> = {}) => ({ id: `p-${method}`, visitId: "v", amount: 145, method, status: "succeeded", ...over })
 
   it("has one word for each money state, with Owed where it said Unpaid", () => {
-    expect(MONEY_WORDS).toEqual({ "not-yet": "", paid: "Paid", owed: "Unpaid", "bill-sent": "Invoice sent", failed: "Failed" })
+    expect(MONEY_WORDS).toEqual({ "not-yet": "", paid: "Paid", owed: "Unpaid", "bill-sent": "Invoice sent", failed: "Failed", refunded: "Refunded" })
   })
 
   it("says Paid with how, from the newest payment that arrived", () => {
@@ -246,9 +246,9 @@ describe("the money words are read from the payment rows", () => {
     expect(moneyOf(done)).toEqual({ state: "owed", label: "Unpaid" })
   })
 
-  it("says nothing until the visit is done, and Owed again once a refund leaves nothing paid", () => {
+  it("says nothing until the visit is done, and Refunded once a refund leaves nothing paid", () => {
     expect(moneyOf({ status: "scheduled", scheduledOn: "2026-11-20", visitId: "v", payments: [] }).state).toBe("not-yet")
-    expect(moneyOf({ ...done, payments: [pay("check"), pay("check", { id: "refund", amount: -145 })] })).toEqual({ state: "owed", label: "Unpaid" })
+    expect(moneyOf({ ...done, payments: [pay("check"), pay("check", { id: "refund", amount: -145 })] })).toEqual({ state: "refunded", label: "Refunded" })
   })
 
   it("says Failed from a failed newest row, and a retry that went through clears it", () => {

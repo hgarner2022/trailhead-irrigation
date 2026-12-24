@@ -55,6 +55,9 @@ describe("messageProblems", () => {
 })
 
 describe("previewMessage", () => {
+  it("shows the number customers text when the server handed one in", () => {
+    for (const channel of ["sms", "email"] as const) expect(previewMessage(row("day-before", channel), { ...data, textPhone: "+15555550100" }).text).toContain("Text Ryan at (555) 555-0100.")
+  })
   it("shows a text exactly as sent, with its length and parts", () => {
     const p = previewMessage(row("day-before", "sms"), data)
     expect(p.text.startsWith("Hello from Trailhead Irrigation. ")).toBe(true)

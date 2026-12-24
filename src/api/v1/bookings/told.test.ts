@@ -11,13 +11,22 @@ import { sendBookerMessage, type BookerPayload } from "@/lib/messaging/booker"
 import { CUSTOMER_HOUR_UTC } from "@/lib/messaging/day-before"
 import { TwilioRejectedError } from "@/lib/messaging/twilio"
 import type { SendDeps } from "@/lib/messaging/send"
-import { stubStripe } from "@/lib/stripe/test-stripe"
+import { completeSession, stubStripe } from "@/lib/stripe/test-stripe"
 import { callApi } from "../../core/call"
 import { makeCtx } from "../../core/context"
 import { resetPublicRate } from "../../core/public-rate"
-import { apiDb, ctxFor, customerPerson, ORG } from "../../test-helpers"
+import { apiDb, ctxFor, customerPerson, ORG, owner, tech as techUser, writeKey } from "../../test-helpers"
+import { ContactBlockedError } from "@/lib/contact-nobody"
+import { timelineOf } from "@/lib/events/timeline"
+import { customersGet } from "../customers/handlers"
+import { eventsList } from "../events/handlers"
+import { passesActivate, passesCreate } from "../passes/handlers"
+import { passesSell } from "../passes/sell"
+import { jobsGet } from "../portal/jobs"
+import { visitsNotifyMove } from "../visits/notify"
+import { visitsCreate } from "../visits/office"
 import { scheduleSlots } from "../schedule/handlers"
-import { visitsAreaDays, visitsPick } from "../visits/handlers"
+import { visitsAreaDays, visitsGet, visitsMove, visitsPick } from "../visits/handlers"
 import { bookingsCreate } from "./handlers"
 import type { BookedOutput } from "./schemas"
 
@@ -61,7 +70,7 @@ describe("a different email at an address on file", () => {
   /** Olga's property with a gate code and a contact; then Nate books there. */
   async function nateBooks(over: Record<string, unknown> = {}, contact: Record<string, string> = NATE) {
     n++
-    const NOW = `2027-04-${20 + n}T14:00:00Z`
+    const NOW = new Date(Date.UTC(2027, 3, 20 + n, 14)).toISOString()
     const street = `${n} Told Way`
     const open = (await slots(NOW, "2027-05-03")).filter((x, i, all) => all.findIndex((y) => y.day === x.day) === i)
     const first = await book(NOW, input(street, { email: `olga${n}@example.com` }, open[0]))
@@ -80,13 +89,60 @@ describe("a different email at an address on file", () => {
     expect(emails[0]!.subject).toMatch(/^Your repair is booked for /)
     expect(emails[0]!.text).toContain("Hi Nate,")
     expect(emails[0]!.text).toContain(street)
-    expect(emails[0]!.text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
-    expect(texts[0]!.body).toMatch(/^Hello from Trailhead Irrigation\. Your repair is confirmed for .* Need to change it\? Text Ryan at \(970\) 692-7270\. Reply STOP to opt out\.$/)
+    expect(emails[0]!.text).toContain("Need to change it? Text Ryan at (303) 555-0000.")
+    expect(texts[0]!.body).toMatch(/^Hello from Trailhead Irrigation\. Your repair is confirmed for .* Need to change it\? Text Ryan at \(303\) 555-0000\. Reply STOP to opt out\.$/)
     const all = JSON.stringify([emails, texts, (await toBooker(out.visitId)).map((q) => q.payload)])
     for (const theirs of ["Olga", "Oldowner", "olga", "555-0111", "5550111", "4477", "4242", "/account", first.visitId, customerId]) expect(all, theirs).not.toContain(theirs)
     // the customer on file is told as before, and the booker's messages are in nobody's story
     expect(await messagesOf(out.visitId)).toEqual(["booking-confirmation:email", "date-set:sms"])
     expect((await db.select().from(s.messageLog)).some((m) => m.to === "nate@example.com" || m.to === "+13035550122")).toBe(false)
+  })
+
+  it("leaves a line on the job for the office, never on the customer on file and never for a customer or a tech to read an address from", async () => {
+    const { out, customerId } = await nateBooks()
+    await sentToBooker(out.visitId)
+    await sentToBooker(out.visitId) // the queue may run an item twice
+    const NOW = "2027-05-01T14:00:00Z"
+    const office = ctxFor(db, owner, NOW)
+    const story = async (filter: Record<string, string>) => (await callApi(office, eventsList, { ...filter, limit: 50 })).data.filter((e) => e.kind === "message.sent")
+    const lines = await story({ jobId: out.jobId })
+    expect(lines.map((e) => e.detail).sort((a, b) => String(a.channel).localeCompare(String(b.channel)))).toEqual([
+      { message: "booking-confirmation", channel: "email", status: "sent", name: "Nate", email: "nate@example.com" },
+      { message: "date-set", channel: "sms", status: "sent", name: "Nate", phone: "+13035550122" },
+    ])
+    expect(await story({ visitId: out.visitId })).toHaveLength(2)
+    expect(await story({ customerId })).toEqual([])
+    // in the words the office already reads for a message
+    expect(timelineOf(lines, []).map((l) => l.what).sort()).toEqual(["Email sent: booking confirmation", "Text sent: date set"])
+    const record = await callApi(office, customersGet, { id: customerId })
+    expect(record.email).toBe(`olga${n}@example.com`)
+    expect(record.phone).toBe("+13035550111")
+    expect(JSON.stringify(record.events)).not.toContain("nate@example.com")
+    // the customer on file opens their visit: no events, no address
+    const olga = ctxFor(db, customerPerson(customerId, "olga@example.com"), NOW)
+    expect(JSON.stringify(await callApi(olga, jobsGet, { id: out.jobId }))).not.toMatch(/nate@example|Nate|message\.sent/)
+    await expect(callApi(olga, eventsList, { jobId: out.jobId })).rejects.toMatchObject({ code: "forbidden" })
+    // a tech on the visit reads that it went, not where
+    const [booked] = await db.select().from(s.visit).where(eq(s.visit.id, out.visitId))
+    await db.update(s.person).set({ email: techUser.email, role: "tech" }).where(eq(s.person.id, booked!.personId!))
+    const tech = ctxFor(db, techUser, NOW)
+    const seen = (await callApi(tech, eventsList, { visitId: out.visitId, limit: 50 })).data.filter((e) => e.kind === "message.sent")
+    expect(seen).toHaveLength(2)
+    for (const e of [...seen, ...((await callApi(tech, visitsGet, { id: out.visitId })).events ?? [])]) expect(JSON.stringify(e)).not.toMatch(/nate@example|5550122/)
+  })
+
+  it("says so when it could not go: held back by practice mode, or refused for good", async () => {
+    const lineOf = async (jobId: string) => (await db.select().from(s.event).where(and(eq(s.event.jobId, jobId), eq(s.event.kind, "message.sent")))).map((e) => (e.detail as { status: string }).status)
+    const held = await nateBooks({ reach: "email" })
+    await sentToBooker(held.out.visitId, fake({ email: vi.fn(async () => { throw new ContactBlockedError("email") }) as never }))
+    expect(await lineOf(held.out.jobId)).toEqual(["skipped"])
+    const down = await nateBooks({ reach: "email" })
+    const [q] = await toBooker(down.out.visitId)
+    const broken = fake({ email: vi.fn(async () => { throw new Error("resend is down") }) as never })
+    await expect(sendBookerMessage(db, ORG, q!.payload as unknown as BookerPayload, broken, { key: q!.id })).rejects.toThrow("resend is down")
+    expect(await lineOf(down.out.jobId)).toEqual([])
+    await expect(sendBookerMessage(db, ORG, q!.payload as unknown as BookerPayload, broken, { key: q!.id, final: true })).rejects.toThrow("resend is down")
+    expect(await lineOf(down.out.jobId)).toEqual(["failed"])
   })
 
   it("goes once, by the way they chose", async () => {
@@ -171,5 +227,58 @@ describe("a visit booked for tomorrow", () => {
     expect(offer).toBeTruthy()
     await callApi(me, visitsPick, { id: out.visitId, day: offer!.day, start: offer!.slots[0]!.start })
     expect(await dayBefore(out.visitId)).toMatchObject([{ key: `${out.visitId}-2027-06-15` }])
+  })
+  describe("by the office, only where the office tells the customer", () => {
+    const NOW = "2027-05-17T20:00:00Z" // Monday, 2 pm in Colorado; tomorrow is May 18
+    const [TOMORROW, FRIDAY] = ["2027-05-18", "2027-05-21"]
+    const office = (now = NOW) => ctxFor(db, writeKey, now)
+    let n = 0
+    const newCustomer = () => ({ firstName: "Oma", lastName: "Office", email: `oma${++n}@example.com`, phone: "303-555-0177", property: { address: `${n} Office Way`, town: "Erie" } })
+    const create = (over: Record<string, unknown>, now = NOW) => callApi(office(now), visitsCreate, { newCustomer: newCustomer(), kind: "repair", confirm: true, ...over })
+    const move = async (id: string, over: Record<string, unknown>) => callApi(office(), visitsMove, { id, confirm: true, personId: (await db.select().from(s.visit).where(eq(s.visit.id, id)))[0]!.personId!, ...over })
+
+    it("a new job for tomorrow, once; a later day or before the run waits for the run", async () => {
+      const visit = await create({ scheduledOn: TOMORROW, startTime: "10:00" })
+      expect(await dayBefore(visit.id)).toMatchObject([{ key: `${visit.id}-${TOMORROW}` }])
+      await customerMessages(db, new Date("2027-05-17T21:00:00Z"))
+      expect(await dayBefore(visit.id)).toHaveLength(1)
+      expect(await dayBefore((await create({ scheduledOn: FRIDAY, startTime: "10:00" })).id)).toEqual([])
+      expect(await dayBefore((await create({ scheduledOn: TOMORROW, startTime: "12:00" }, "2027-05-17T13:00:00Z")).id)).toEqual([])
+    })
+
+    it("a move to tomorrow tells only with the text: a quiet move sends nothing, and Notify the customer sends it then", async () => {
+      const visit = await create({ scheduledOn: FRIDAY, startTime: "13:00" })
+      const before = await messagesOf(visit.id)
+      await move(visit.id, { scheduledOn: TOMORROW, startTime: "13:00" })
+      expect(await messagesOf(visit.id)).toEqual(before)
+      await callApi(office(), visitsNotifyMove, { id: visit.id })
+      expect(await dayBefore(visit.id)).toHaveLength(1)
+      const told = await create({ scheduledOn: FRIDAY, startTime: "14:00" })
+      await move(told.id, { scheduledOn: TOMORROW, startTime: "14:00", notify: true })
+      expect(await dayBefore(told.id)).toHaveLength(1)
+      // moved again, and told again: the day-before message for that day has gone
+      await move(told.id, { scheduledOn: TOMORROW, startTime: "15:00", notify: true })
+      expect(await dayBefore(told.id)).toHaveLength(1)
+    })
+
+    it("a Season Pass sold by the office with a visit tomorrow", async () => {
+      const pass = await callApi(office(), passesSell, { newCustomer: newCustomer(), zones: 8, paysBy: "at-visit", termsAccepted: true, days: { "turn-on": TOMORROW } })
+      const visit = pass.visits.find((v) => v.kind === "turn-on")!
+      expect(visit.scheduledOn).toBe(TOMORROW)
+      expect(await dayBefore(visit.id)).toMatchObject([{ key: `${visit.id}-${TOMORROW}` }])
+      const later = await callApi(office(), passesSell, { newCustomer: newCustomer(), zones: 8, paysBy: "at-visit", termsAccepted: true, days: { "turn-on": FRIDAY } })
+      expect(await dayBefore(later.visits.find((v) => v.kind === "turn-on")!.id)).toEqual([])
+    })
+
+    const slotsForTurnOn = async () => (await callApi(office(), scheduleSlots, { service: "turn-on-8", town: "Erie", from: TOMORROW, days: 1 })).data.flatMap((d) => d.starts.map((start) => ({ kind: "turn-on" as const, day: d.day, start })))
+    it("the older checkout, once however often it is finished", async () => {
+      const [slot] = await slotsForTurnOn()
+      const pass = await callApi(at(NOW), passesCreate, { customer: { firstName: "Cleo", lastName: "Checkout", email: "cleo@example.com", phone: "(303) 555-0188" }, property: { address: "8 Checkout Ct", town: "Erie", state: "CO", zip: "80516" }, zones: 8, days: [slot!] })
+      const visit = pass.visits.find((v) => v.kind === "turn-on")!
+      expect(await dayBefore(visit.id)).toEqual([])
+      getStripe.mockReturnValue(stubStripe({ sessions: { cs_t: completeSession("cs_t", { purpose: "pass-setup", passId: pass.id }, { customer: "cus_cleo" }) } }).stripe)
+      for (let i = 0; i < 2; i++) await callApi(office(), passesActivate, { id: pass.id, setupSessionId: "cs_t" })
+      expect(await dayBefore(visit.id)).toMatchObject([{ key: `${visit.id}-${TOMORROW}` }])
+    })
   })
 })

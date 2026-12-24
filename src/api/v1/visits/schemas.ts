@@ -53,6 +53,7 @@ export const VisitOut = z.object({
   stopOrder: z.number().int().nullable(),
   confirmedAt: Iso.nullable(),
   completedOn: Day.nullable(),
+  createdAt: Iso.describe("When the visit was made."),
   chargedAt: Iso.nullable().describe("Derived, never stored: when the newest payment arrived, once the visit is paid in full; null before that and after a refund leaves it unpaid."),
   exception: ExceptionOut.nullable(),
   jobberRequestUrl: z.string().nullable().describe("The Jobber request made for this visit by the routine; null until it has been."),

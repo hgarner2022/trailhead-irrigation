@@ -581,7 +581,7 @@ export interface OrganizationSettings {
   jobberCalendar?: { refreshMinutes: number; alertHours: number }
 }
 
-/** The most the website takes from callers with no sign-in, counted in the database. "Site" is everyone together. */
+/** The most the website takes from callers with no sign-in. "Site" is everyone together; a "caller" is one client address. */
 export interface BookingLimitsSettings {
   siteBookingsPerHour: number
   siteBookingsPerDay: number
@@ -591,6 +591,23 @@ export interface BookingLimitsSettings {
   siteRequestsPerDay: number
   requestsPerEmailPerHour: number
   requestsPerAddressPerHour: number
+  /** how long a start time stays held while someone finishes booking; the checkout renews inside it (`holdRenewMs`) */
+  holdMinutes: number
+  /** the longest one booking may keep renewing a hold, from its first */
+  holdLifetimeMinutes: number
+  /** the most start times one caller holds at once; at least 3, a Season Pass's three visits */
+  heldTimesPerCaller: number
+  /** the most start times every caller with no sign-in holds together */
+  heldTimesSite: number
+  /** the brake on calls with no sign-in, per client address and per email, counted in each instance's memory */
+  callsPerCallerPerMinute: number
+  callsPerEmailPerMinute: number
+  /** the booking form's "have we been here before" lookups */
+  addressLookupsPerCallerPerHour: number
+  emailChecksPerCallerPerHour: number
+  emailChecksPerAddressPerHour: number
+  /** every request to the public endpoint for agents, per client address */
+  publicRequestsPerCallerPerMinute: number
 }
 
 /** The service area: the ZIP codes Trailhead serves ("80516"), each with the town it is in. The ZIP decides whether a yard is served (Hannah, Nov 22 2026). */
@@ -600,7 +617,7 @@ export interface ServiceAreaSettings {
 
 /**
  * The business's own details, shaped after Jobber's Company settings: the company name, phone number, email address and address. `contactName` is the first name in the
- * customer's "Text Ryan" and "Call Ryan" (on no screen yet). The phone is stored in E.164 ("+19706927270") and printed through `formatPhone`.
+ * customer's "Text Ryan" and "Call Ryan" (on no screen yet). `phone` is the one Call Ryan dials; the one Text Ryan opens is `Company.textPhone`. It is stored in E.164 ("+19706927270") and printed through `formatPhone`.
  */
 export interface CompanySettings {
   name: string
@@ -750,6 +767,8 @@ export interface AdminData {
   photosConfigured?: boolean
   /** `TEXTS_PAUSED` is on: every text goes by email until the number is registered with the carriers (Twilio error 30034); absent in the fixtures */
   textsPaused?: boolean
+  /** the number customers text when it is not the company's phone (`textingPhone`, read on the server), for the Messages preview in Settings */
+  textPhone?: string
   /** the latest delivery reports say the sending number is blocked (Twilio 30034 or 30032), switch or no switch; absent in the fixtures */
   /** for a tech only: the customers on one of their own visits, the same rule `messages.send` holds them to; Send a text and On my way show only for these */
   ownCustomerIds?: string[]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { NO_TAX } from "@/lib/jobs/tax"
-import { allocateJobPayments, isPaid, jobOwed, jobMoney, METHOD_WORDS, paidTotal, refundWord, visitMoney, invoiceListStatus, INVOICE_LIST_WORDS, type MoneyPayment } from "./words"
+import { allocateJobPayments, isPaid, jobOwed, jobMoney, METHOD_WORDS, paidTotal, refundedInFull, refundWord, visitMoney, invoiceListStatus, INVOICE_LIST_WORDS, type MoneyPayment } from "./words"
 
 const line = (unitPrice: number, cancelledAt: Date | null = null) => ({ quantity: 1, unitPrice, taxable: false, cancelledAt })
 const pay = (over: Partial<MoneyPayment> = {}): MoneyPayment => ({ id: "p", visitId: "v1", amount: 145, method: "cash", status: "succeeded", ...over })
@@ -65,7 +65,8 @@ describe("allocateJobPayments", () => {
     const linked = allocateJobPayments([job({ amount: 290 }), job({ id: "r", amount: -145, refundsPaymentId: "bill" })], visits)
     expect(amounts(linked)).toEqual({ a: [145] })
     const unlinked = allocateJobPayments([job({ id: "p1", amount: 145 }), job({ id: "p2", amount: 145 }), job({ id: "r", amount: -145 })], visits)
-    expect(amounts(unlinked)).toEqual({ a: [145] })
+    // p2 all came back: the visit it had paid carries it with its refund, so it reads Refunded and not never-paid
+    expect(amounts(unlinked)).toEqual({ a: [145], b: [145, -145] })
     expect(unlinked.get("a")![0]!.id).toBe("p1@a")
   })
   it("ignores a failed or pending payment and credits nothing to a job with no done visit", () => {
@@ -107,7 +108,10 @@ describe("jobMoney", () => {
   it("does not count a canceled visit, and a refunded visit is not paid", () => {
     const some = [{ id: "v1" }, { id: "v2" }, { id: "v3", cancelled: true }]
     expect(jobMoney([line(145), line(115), line(115, new Date())], [pay({ visitId: "v1" })], some, NO_TAX).words).toBe("1 of 2 paid, $115 unpaid")
-    expect(jobMoney(lines, [pay({ visitId: "v1" }), pay({ id: "r", visitId: "v1", amount: -145, refundsPaymentId: "p" })], visits, NO_TAX).words).toBe("$375 unpaid")
+    expect(jobMoney(lines, [pay({ visitId: "v1" }), pay({ id: "r", visitId: "v1", amount: -145, refundsPaymentId: "p" })], visits, NO_TAX).words).toBe("Refunded")
+    // a complete visit still waiting for its first payment is not hidden by another visit's refund
+    const back = [pay({ visitId: "v1" }), pay({ id: "r", visitId: "v1", amount: -145, refundsPaymentId: "p" })]
+    expect(jobMoney([line(145), line(115)], back, [{ id: "v1", price: 145, done: true }, { id: "v2", price: 115, done: true }], NO_TAX).words).toMatch(/unpaid$/)
   })
   it("says nothing for a job with no price and no payment", () => {
     expect(jobMoney([], [], [], NO_TAX).words).toBe("")
@@ -154,8 +158,14 @@ describe("visitMoney", () => {
     expect(visitMoney(done, [], { paidOn: null, cancelledAt: null })).toEqual({ state: "bill-sent", label: "Invoice sent" })
     expect(visitMoney(done, [], { paidOn: "2027-04-01", cancelledAt: null }).state).toBe("owed")
   })
-  it("is unpaid again after the payment is refunded", () => {
-    expect(visitMoney(done, [pay(), pay({ id: "r", amount: -145, refundsPaymentId: "p" })], undefined).state).toBe("owed")
+  it("reads Refunded once the payment all came back, and Unpaid (as before) when only part did", () => {
+    const back = [pay(), pay({ id: "r", amount: -145, refundsPaymentId: "p" })]
+    expect(visitMoney({ ...done, price: 145 }, back, undefined)).toEqual({ state: "refunded", label: "Refunded" })
+    expect(visitMoney({ ...done, price: 145 }, [pay(), pay({ id: "r", amount: -45, refundsPaymentId: "p" })], undefined).state).toBe("owed")
+    // asked for again: an open invoice, a newer try that failed, or paid again
+    expect(visitMoney({ ...done, price: 145 }, back, { paidOn: null, cancelledAt: null }).state).toBe("bill-sent")
+    expect(refundedInFull([...back, pay({ id: "n", status: "failed" })])).toBe(false)
+    expect(visitMoney({ ...done, price: 145 }, [...back, pay({ id: "n", method: "check" })], undefined)).toEqual({ state: "paid", label: "Paid, check" })
   })
   it("is unpaid, not paid, while only part of the price has arrived, and paid once the rest does", () => {
     expect(visitMoney({ ...done, price: 145 }, [pay({ amount: 100 })], undefined)).toEqual({ state: "owed", label: "Unpaid" })

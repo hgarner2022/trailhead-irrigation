@@ -37,13 +37,13 @@ export const visitSummary = (v: VisitData["visit"]) => summary({ key: { label: "
 export function visitAsk(d: { signInUrl: string; visit: VisitData["visit"]; company?: Company }, o: { late?: boolean } = {}): { ask: Part; action: Part } {
   const v = d.visit
   const BUSINESS = businessOf(d.company)
-  const phone = `<a class="lnk" href="${esc(BUSINESS.phoneTel)}" style="color:${EMAIL_COLORS.primary};font-weight:700;text-decoration:underline">${esc(BUSINESS.phone)}</a>`
+  const phone = `<a class="lnk" href="${esc(BUSINESS.company.phoneSms)}" style="color:${EMAIL_COLORS.primary};font-weight:700;text-decoration:underline">${esc(BUSINESS.company.textDisplay)}</a>`
   const ask: Part = o.late
     ? paragraphHtml(`Need to change it? ${esc(textName(BUSINESS.company))} at ${phone}.`, textLine(BUSINESS.company))
     : v.visitUrl
       ? paragraph(`Need another day? Last day to change online: ${lastChangeDay(v.day, v.cutoffDays)}.`)
       : paragraph(`Need another day? Change it, or anything else, in ${account}.`)
-  const action = o.late ? button(BUSINESS.phoneTel.replace("tel:", "sms:"), textName(BUSINESS.company)) : v.visitUrl ? button(v.visitUrl, "Change this visit") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`)
+  const action = o.late ? button(BUSINESS.company.phoneSms, textName(BUSINESS.company)) : v.visitUrl ? button(v.visitUrl, "Change this visit") : button(d.signInUrl, `Open your ${ACCOUNT_NAME}`)
   return { ask, action }
 }
 

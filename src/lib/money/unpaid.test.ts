@@ -19,6 +19,14 @@ describe("jobUnpaid", () => {
     expect(jobUnpaid(job(145, { invoice: { status: "overdue" } }), [visit("completed", 145)])).toBe(145)
     expect(jobUnpaid(job(145, { status: "cancelled" }), [visit("completed", 145)])).toBe(0)
   })
+  it("a visit refunded in full owes nothing, and hides no other complete visit that is unpaid", () => {
+    const row = (id: string, amount: number) => ({ id, visitId: "v", amount, method: "check" as const, status: "succeeded" as const })
+    const refunded = visit("completed", 145, [row("p", 145), row("r", -145)])
+    expect(jobUnpaid(job(145), [refunded])).toBe(0)
+    expect(jobUnpaid(job(260), [refunded, visit("completed", 115)])).toBe(115)
+    expect(jobUnpaid(job(260), [refunded, visit("scheduled", 115)])).toBe(0)
+    expect(jobUnpaid(job(45), [visit("completed", 145, [row("p", 145), row("r", -45)])])).toBe(45)
+  })
   it("never more than the job owes", () => {
     expect(jobUnpaid(job(50), [visit("completed", 145), visit("scheduled", 95)])).toBe(50)
   })

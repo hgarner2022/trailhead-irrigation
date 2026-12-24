@@ -30,6 +30,7 @@ Not offered here: changing or cancelling a booking (the customer does that from 
 
 ## Notes for whoever publishes it
 
+- The minutes and the limits above are the seed of `settings.bookingLimits`. If any was changed there, write the saved numbers (the OpenAPI document states them) before publishing.
 - A booking made with an email that differs from the one on file at a known address cannot be read back through `public.bookingStatus`; the office sees it.
 - The endpoint never confirms whether an address or an email belongs to a customer.
 - The server-side flag checks are in `src/api/public/serve.ts`; both flags are read per request.

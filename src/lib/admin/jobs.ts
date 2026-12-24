@@ -21,11 +21,11 @@
  *
  * The screens show two pills instead of that one state (owner, 14 Nov: "it needs to be very obvious that money
  * was collected"): WORK (Unscheduled, Scheduled, Done, Not complete with its reason, Canceled) and MONEY (nothing
- * until the visit is done, then Paid with how, Unpaid, Invoice sent, Failed). A Scheduled visit whose day has passed stays Scheduled with a "Late"
+ * until the visit is done, then Paid with how, Unpaid, Invoice sent, Failed, Refunded). A Scheduled visit whose day has passed stays Scheduled with a "Late"
  * note; Routed is a start time in the Time column, not a state. `statesOf` derives both from the same row.
  */
 import type { TaxRule } from "@/lib/jobs/tax"
-import { isPaid, jobMoney as jobMoneyWords, METHOD_WORDS, paidTotal, visitMoney, type MoneyInvoice, type MoneyPayment } from "@/lib/money/words"
+import { isPaid, jobMoney as jobMoneyWords, METHOD_WORDS, paidTotal, refundedInFull, visitMoney, type MoneyInvoice, type MoneyPayment } from "@/lib/money/words"
 import { addDays, dayOf } from "./calendar"
 import { TIME_ZONE, shortDate } from "./format"
 import type { AdminData, AdminInvoice, AdminPayment, JobLine, Pass, PassVisit, SoldJob, Visit, VisitStatus } from "./types"
@@ -48,10 +48,10 @@ export const LATE_WORD = "Late"
 export const ACTIVE_WORD = "Active"
 
 export type WorkState = "needs-a-day" | "scheduled" | "done" | "not-done" | "cancelled"
-export type MoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "failed"
+export type MoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "failed" | "refunded"
 
 export const WORK_WORDS: Record<WorkState, string> = { "needs-a-day": "Unscheduled", scheduled: "Scheduled", done: "Complete", "not-done": "Not complete", cancelled: "Canceled" }
-export const MONEY_WORDS: Record<MoneyState, string> = { "not-yet": "", paid: "Paid", owed: "Unpaid", "bill-sent": "Invoice sent", failed: "Failed" }
+export const MONEY_WORDS: Record<MoneyState, string> = { "not-yet": "", paid: "Paid", owed: "Unpaid", "bill-sent": "Invoice sent", failed: "Failed", refunded: "Refunded" }
 export { METHOD_WORDS }
 export const REASON_WORDS: Record<string, string> = { "could-not-get-in": "could not get in", "no-water": "no water on", "customer-asked-to-wait": "customer asked to wait", other: "something else" }
 
@@ -128,13 +128,19 @@ export const visitPaid = (v: PaymentSource): boolean => isPaid(paymentsOf(v), pr
 /** What the visit has been paid, whole dollars: its succeeded rows added up, refunds counting against. */
 export const visitPaidTotal = (v: PaymentSource): number => paidTotal(paymentsOf(v))
 
+/** The visit's money all came back and no open invoice asks for it again (`refundedInFull`): it reads Refunded and owes nothing on any screen. */
+export const visitRefunded = (v: PaymentSource & { invoice?: AdminInvoice }): boolean => refundedInFull(paymentsOf(v), v.invoice && {})
+
+/** What a visit still owes, whole dollars: its price less what arrived, nothing once its money was refunded. */
+export const visitUnpaid = (v: PaymentSource & { invoice?: AdminInvoice }, price = priceOf(v) ?? 0): number => (visitRefunded(v) ? 0 : Math.max(0, price - visitPaidTotal(v)))
+
 /** The day the visit's money last arrived: its newest succeeded payment's `paid_on` (a day). Nothing once a refund has left nothing paid. */
 export function visitPaidOn(v: PaymentSource): string | undefined {
   if (!v.payments || paidTotal(v.payments) <= 0) return undefined
   return [...v.payments].reverse().find((p) => p.status === "succeeded" && p.amount > 0 && p.paidOn)?.paidOn ?? undefined
 }
 
-/** The money word of one row, read from its payment rows by `src/lib/money/words.ts`: nothing until it is done, then Paid with how, Failed, Invoice sent or Unpaid. */
+/** The money word of one row, read from its payment rows by `src/lib/money/words.ts`: nothing until it is done, then Paid with how, Failed, Invoice sent, Refunded or Unpaid. */
 export function moneyOf(row: JobRow): { state: MoneyState; label: string } {
   const done = row.status === "completed" || Boolean(row.completedOn)
   const gone = row.status === "cancelled" || row.status === "skipped"
@@ -189,7 +195,7 @@ export function jobMoney(job: (Pick<SoldJob, "lines" | "payments" | "invoice"> &
     // a visit's `price` already carries its tax, so a line made from one is not taxed again
     : live.map((v) => ({ quantity: 1, unitPrice: v.price ?? 0, taxable: false, cancelledAt: null }))
   const payments = job?.payments ?? visits.flatMap((v) => paymentsOf(v))
-  const prices = visits.map((v) => ({ id: v.id, cancelled: v.status === "cancelled", price: v.price }))
+  const prices = visits.map((v) => ({ id: v.id, cancelled: v.status === "cancelled", price: v.price, done: v.status === "completed" }))
   // a Season Pass is charged after each visit: its words are not "unpaid" until a visit is complete and unpaid
   const pass = job?.passId ? { doneVisitIds: visits.filter((v) => v.status === "completed").map((v) => v.id) } : undefined
   return jobMoneyWords(lines, payments, prices, rule, job?.invoice ? {} : undefined, [], pass).words

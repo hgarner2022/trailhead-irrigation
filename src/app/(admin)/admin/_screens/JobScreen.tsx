@@ -122,7 +122,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
       const vbar = withoutTextsForOthers({ ...raw, primary: raw.primary === "open-job" ? undefined : raw.primary, secondary: raw.secondary.filter((id) => id !== "open-job"), more: raw.more.filter((id) => id !== "open-job") }, false)
       // the job's own buttons go under More; the visit already says Collect when it leads with it
       const payPage: FooterAction[] = facts.bill.invoice?.payUrl ? [{ label: "Open pay page", href: facts.bill.invoice.payUrl, external: true }] : []
-      const extras = [...payPage, ...[...bar.secondary, ...bar.more, ...(bar.destructive ? [bar.destructive] : [])].filter((id) => id !== "open-visit" && id !== "collect" && !(id === "record" && vbar.primary === "collect")).map((id) => jobActs[id])]
+      const extras = [...payPage, ...[...bar.secondary, ...bar.more, ...(bar.destructive ? [bar.destructive] : [])].filter((id) => id !== "open-visit" && id !== "collect" && !(id === "record" && (vbar.primary === "collect" || vbar.more.includes("collect")))).map((id) => jobActs[id])]
       actionsNode = (
         <VisitFooter
           key={focus.id}

@@ -167,9 +167,9 @@ describe("wording per kind", () => {
     }
     if (kind !== "day-before") expect(text).toContain(`Open your Trailhead account: ${origin}/account/sign-in?email=`)
   })
-  it("the day-before email is past the online cut-off: it says Text Ryan with the phone as a tel link, and never offers another day", () => {
+  it("the day-before email is past the online cut-off: it says Text Ryan with the number as a text link, and never offers another day", () => {
     const { html, text } = get("day-before")
-    expect(html).toMatch(/Need to change it\? Text Ryan at <a class="lnk" href="tel:9706927270"/)
+    expect(html).toMatch(/Need to change it\? Text Ryan at <a class="lnk" href="sms:9706927270"/)
     expect(html).toContain(">(970) 692-7270</a>")
     expect(text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
     for (const part of [html, text]) expect(part).not.toMatch(/different day|another day|Change your day/i)
@@ -649,6 +649,12 @@ describe("the business's details come from Settings, Company settings", () => {
     expect(out.html).toContain("1 Main St, Lafayette, CO 80026")
     expect(out.html).toContain("tel:3035550199")
     expect(out.html).not.toContain("692-7270")
+    // the number our texts are sent from is the one Text Ryan opens and prints; the footer keeps the company's phone
+    const texting = renderEmail("day-before", DATA["day-before"], undefined, companyOf(null, "+15555550100"))!
+    expect(texting.text).toContain("Need to change it? Text Ryan at (555) 555-0100.")
+    expect(texting.html).toMatch(/Text Ryan at <a class="lnk" href="sms:5555550100"[^>]*>\(555\) 555-0100<\/a>/)
+    expect(texting.html.match(/href="sms:[^"]+"/g)).toEqual(['href="sms:5555550100"', 'href="sms:5555550100"'])
+    expect(texting.html).toContain('href="tel:9706927270"')
     // with no company the email is the seed's, as before
     expect(renderEmail("day-before", DATA["day-before"])!.text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
   })

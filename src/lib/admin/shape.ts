@@ -14,8 +14,9 @@ import { jobTotal, visitPrice } from "@/lib/jobs/lines"
 import { taxRuleOf, type TaxRule } from "@/lib/jobs/tax"
 import { stageOf } from "@/lib/jobs/stage"
 import { invoiceOpen, invoiceStatus } from "@/lib/money/invoice"
+import { jobUnpaid } from "@/lib/money/unpaid"
 import { allocateJobPayments, jobMoney as moneyOfJob, jobOwed } from "@/lib/money/words"
-import { NOT_CLOSED_LOOKBACK_DAYS, visitJob, visitPaid, visitPaidTotal } from "./jobs"
+import { NOT_CLOSED_LOOKBACK_DAYS, visitJob, visitPaid, visitRefunded, visitUnpaid } from "./jobs"
 import { timeBooked, waitingVisitIds } from "./move-rules"
 import { newestNote, storiesOf, type StoryEvent } from "./story"
 import { seasonMonthEnd, seasonTiming, timingMonthName, type SeasonKind, type SeasonTiming } from "@/lib/settings/season-windows"
@@ -32,7 +33,7 @@ const DAY_MS = 86_400_000
 export interface ApiVisit {
   id: string; jobId?: string; propertyId?: string; notes?: string | null; passId: string | null; customerId: string; firstName: string; town: Town; kind: string; status: string
   window: string | null; amount: number; preference: string | null; awaitingPick: boolean; personId: string | null; personName?: string | null; scheduledOn: string | null
-  notDoneReason?: string | null; paidBy?: string | null; paymentStatus?: string; startTime: string | null; startChosenBy?: string | null; startedAt?: string | null; durationMinutes?: number | null; stopOrder: number | null; completedOn: string | null
+  createdAt?: string; notDoneReason?: string | null; paidBy?: string | null; paymentStatus?: string; startTime: string | null; startChosenBy?: string | null; startedAt?: string | null; durationMinutes?: number | null; stopOrder: number | null; completedOn: string | null
   /** the visit's own payment rows as `visits.list` sends them; `ShapeInput.paymentRows` (the whole organization's) wins when given */
   payments?: { id: string; jobId: string | null; visitId: string | null; amount: number; method: string; status: string; paidOn: string | null; refundsPaymentId: string | null; createdAt?: string }[]
   exception: { kind: "moved-in-jobber"; at: string; note: string } | null; lat: number | null; lng: number | null
@@ -422,7 +423,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   const appIds = new Set(app.map((v) => v.id))
   const cardOf = new Map(i.customers.filter((c) => c.card?.last4).map((c) => [c.id, c.card!]))
   const jobOfVisit = (v: Visit) => jobs.find((j) => j.visitIds.includes(v.id))
-  const unpaidOf = (v: Visit) => Math.max(0, (v.price ?? 0) - visitPaidTotal(v))
+  const unpaidOf = (v: Visit) => visitUnpaid(v)
   // Done and owed, one row per JOB: booked work whose visits are all done (or canceled) with money still to come, read from the lines and the payment rows
   // (`jobMoney`). A pass is charged to its card on its own, and a failed charge has its own row. The row opens the job's latest done visit that is itself owed (not paid up), else its latest done visit.
   // A job with an open invoice has no owed row: it reads Invoice sent, and its invoice has its own row once it is overdue (below).
@@ -431,7 +432,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   for (const v of all) {
     const j = jobOfVisit(v)
     if (!j || j.kind !== "pass" || !appIds.has(v.id) || v.status !== "completed" || cardOf.has(v.clientId) || j.invoice || visitPaid(v) || unpaidOf(v) <= 0) continue
-    out.push({ kind: "owed", key: v.id, jobId: j.id, visitId: v.id, message: `${possessive(v.clientName)} ${KIND_WORDS[v.kind] ?? "visit"} is done, $${unpaidOf(v)} unpaid`, since: instantOf(v.completedOn ?? i.today, "12:00") })
+    out.push({ kind: "owed", key: v.id, jobId: j.id, visitId: v.id, message: `${possessive(v.clientName)} ${KIND_WORDS[v.kind] ?? "visit"} is complete, $${unpaidOf(v)} unpaid`, since: instantOf(v.completedOn ?? i.today, "12:00") })
   }
   for (const v of all) {
     const j = jobOfVisit(v)
@@ -446,9 +447,12 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
     const done = mine.filter((v) => v.status === "completed")
     if (!done.length || done.length !== mine.length) continue
     const latest = (list: Visit[]) => list.reduce((a, b) => ((b.completedOn ?? "") >= (a.completedOn ?? "") ? b : a))
-    const unpaid = done.filter((v) => !visitPaid(v))
+    // what was refunded in full reads Refunded and is not asked for again (`jobUnpaid`, the one unpaid rule)
+    const owed = jobUnpaid(j, all)
+    if (owed <= 0) continue
+    const unpaid = done.filter((v) => !visitPaid(v) && !visitRefunded(v))
     const last = latest(unpaid.length ? unpaid : done)
-    out.push({ kind: "owed", key: j.id, jobId: j.id, visitId: last.id, message: `${possessive(last.clientName)} ${KIND_WORDS[last.kind] ?? "visit"} is done, $${j.money.owed} unpaid`, since: instantOf(last.completedOn ?? i.today, "12:00") })
+    out.push({ kind: "owed", key: j.id, jobId: j.id, visitId: last.id, message: `${possessive(last.clientName)} ${KIND_WORDS[last.kind] ?? "visit"} is complete, $${owed} unpaid`, since: instantOf(last.completedOn ?? i.today, "12:00") })
   }
   // An overdue invoice, one row per invoice: open (not paid, not canceled; `SoldJob.invoice` is only ever an open one) with its due day before today. Remind sends the reminder.
   // The key carries the due day, so a dismissed row is gone for that due day only.
@@ -456,7 +460,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   for (const j of jobs) {
     const bill = j.money && j.money.owed <= 0 ? undefined : j.invoice
     if (!bill || bill.dueOn >= i.today) continue
-    out.push({ kind: "overdue", key: `invoice-${bill.id}@${bill.dueOn}`, invoiceId: bill.id, jobId: j.id, customerId: j.customerId, message: `${possessive(names.get(j.customerId) ?? "A customer")} bill of $${bill.total} was due ${shortDate(bill.dueOn)}`, since: instantOf(bill.dueOn, "12:00") })
+    out.push({ kind: "overdue", key: `invoice-${bill.id}@${bill.dueOn}`, invoiceId: bill.id, jobId: j.id, customerId: j.customerId, message: `${possessive(names.get(j.customerId) ?? "A customer")} invoice of $${bill.total} was due ${shortDate(bill.dueOn)}`, since: instantOf(bill.dueOn, "12:00") })
   }
   // Waiting on customer (the Nov 18 design's Home row, docs/plans/2026-11-18-admin-holistic-design.md 5.1): a visit Ryan moved to a property that must be home, whose text asked the customer to reply YES, until
   // they answer or the office clears it (`waitingVisitIds`, read from the events). One row per visit, keyed by the visit and its day, so a dismissal lasts until the visit moves again; it waits since the move.
@@ -465,9 +469,13 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   for (const v of all)
     if (appIds.has(v.id) && v.waiting && v.scheduledOn)
       out.push({ kind: "waiting", key: `${v.id}@${v.scheduledOn}`, visitId: v.id, message: `Waiting on customer: ${v.clientName} was asked to confirm ${shortDay(v.scheduledOn)}`, since: askedAt.get(v.id) ?? i.now.toISOString().replace(".000Z", "Z") })
+  // An unscheduled one-off waits since its day was taken away (Not complete, or the undo of a day), else since it was made: a stored time, never the time of the page load.
+  const madeAt = new Map(i.visits.map((v) => [v.id, v.createdAt]))
+  const lostDayAt = new Map<string, string>()
+  for (const e of i.events ?? []) if (e.visitId && !lostDayAt.has(e.visitId) && (e.kind === "visit.not-done" || (e.kind === "visit.edited" && e.detail?.unscheduled))) lostDayAt.set(e.visitId, e.at)
   for (const v of all)
     if (appIds.has(v.id) && !v.isPass && v.status === "unscheduled")
-      out.push({ kind: "unplaced", key: v.id, visitId: v.id, message: `${possessive(v.clientName)} ${KIND_WORDS[v.kind] ?? "visit"} is unscheduled`, since: i.now.toISOString().replace(".000Z", "Z") })
+      out.push({ kind: "unplaced", key: v.id, visitId: v.id, message: `${possessive(v.clientName)} ${KIND_WORDS[v.kind] ?? "visit"} is unscheduled`, since: lostDayAt.get(v.id) ?? madeAt.get(v.id) ?? i.now.toISOString().replace(".000Z", "Z") })
   return out
 }
 

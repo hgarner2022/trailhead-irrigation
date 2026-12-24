@@ -156,7 +156,7 @@ describe("the money words, read from the payment rows", () => {
     expect(visit).not.toHaveProperty("chargedAt")
   })
 
-  it("keeps a done one-off Owed until a payment row exists, then Paid with how, and Owed again after a refund", async () => {
+  it("keeps a done one-off Owed until a payment row exists, then Paid with how, and Refunded, asking for nothing, after a refund", async () => {
     const write = ctxFor(db, writeKey, NOW)
     const made = await callApi(write, visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-10", price: 145 })
     await db.update(s.visit).set({ status: "completed", completedOn: "2027-04-19" }).where(eq(s.visit.id, made.id))
@@ -166,7 +166,7 @@ describe("the money words, read from the payment rows", () => {
     expect(moneyOf(live, made.id)).toMatchObject({ state: "done", money: "owed", moneyLabel: "Unpaid" })
     expect(live.jobs!.find((j) => j.id === made.jobId)).toMatchObject({ money: { paid: 0, total: 145, owed: 145, words: "$145 unpaid" }, payments: [] })
     const rows = live.attention.filter((a) => a.kind === "owed")
-    expect(rows).toEqual([expect.objectContaining({ key: made.jobId, jobId: made.jobId, visitId: made.id, message: expect.stringMatching(/repair is done, \$145 unpaid$/) })])
+    expect(rows).toEqual([expect.objectContaining({ key: made.jobId, jobId: made.jobId, visitId: made.id, message: expect.stringMatching(/repair is complete, \$145 unpaid$/) })])
 
     // A cash payment on the job: Paid, cash; no owed row; the month total counts it on the day it arrived.
     const before = live.monthTotals.find((m) => m.year === 2027 && m.month === 4)?.revenue ?? 0
@@ -178,12 +178,34 @@ describe("the money words, read from the payment rows", () => {
     expect(live.monthTotals.find((m) => m.year === 2027 && m.month === 4)!.revenue).toBe(before + 145)
     expect(live.visits.find((v) => v.id === made.id)!.payments).toMatchObject([{ id: paid.id, method: "cash", paidOn: "2027-04-18" }])
 
-    // A refund is a negative row: the money reads Unpaid again, and the month total gives it back.
+    // A refund is a negative row: the money reads Refunded and Home asks for nothing, and the month total gives it back.
     await callApi(ctxFor(db, adminKey, NOW), paymentsRefund, { paymentId: paid.id })
     live = await getLiveAdminData(ctxFor(db, owner, NOW))
-    expect(moneyOf(live, made.id)).toMatchObject({ money: "owed", moneyLabel: "Unpaid" })
-    expect(live.attention.filter((a) => a.kind === "owed")).toHaveLength(1)
+    expect(moneyOf(live, made.id)).toMatchObject({ money: "refunded", moneyLabel: "Refunded" })
+    expect(live.jobs!.find((j) => j.id === made.jobId)!.money!.words).toBe("Refunded")
+    expect(live.attention.filter((a) => a.kind === "owed" || a.visitId === made.id)).toEqual([])
     expect(live.monthTotals.find((m) => m.year === 2027 && m.month === 4)!.revenue).toBe(before)
+  })
+
+  it("reads Refunded everywhere when the payment was on the job as a whole (a paid invoice) and all of it came back", async () => {
+    const write = ctxFor(db, writeKey, NOW)
+    const made = await callApi(write, visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-12", price: 145 })
+    await db.update(s.visit).set({ status: "completed", completedOn: "2027-04-19" }).where(eq(s.visit.id, made.id))
+    const [paid] = await db.insert(s.charge).values({ organizationId: ORG, jobId: made.jobId, visitId: null, customerId: "c100", attempt: 1, amount: 145, status: "succeeded", method: "card_now", paidOn: "2027-04-19" }).returning()
+    await db.insert(s.charge).values({ organizationId: ORG, jobId: made.jobId, visitId: null, customerId: "c100", attempt: 2, amount: -145, status: "succeeded", method: "card_now", paidOn: "2027-04-20", refundsPaymentId: paid!.id })
+    const live = await getLiveAdminData(ctxFor(db, owner, NOW))
+    expect(moneyOf(live, made.id)).toMatchObject({ money: "refunded", moneyLabel: "Refunded" })
+    expect(live.attention.filter((a) => a.jobId === made.jobId)).toEqual([])
+  })
+
+  it("dates an Unscheduled row from when the visit lost its day, else from when it was made, never from the page load", async () => {
+    const write = ctxFor(db, writeKey, NOW)
+    const made = await callApi(write, visitsCreate, { customerId: "c100", kind: "repair", price: 145 })
+    await db.update(s.visit).set({ createdAt: new Date("2027-04-02T15:00:00Z") }).where(eq(s.visit.id, made.id))
+    const row = async () => (await getLiveAdminData(ctxFor(db, owner, NOW))).attention.find((a) => a.visitId === made.id && /is unscheduled$/.test(a.message))!
+    expect(new Date((await row()).since).toISOString()).toBe("2027-04-02T15:00:00.000Z")
+    await db.insert(s.event).values({ organizationId: ORG, about: "visit", aboutId: made.id, customerId: "c100", jobId: made.jobId, visitId: made.id, kind: "visit.not-done", who: "ryan", at: new Date("2027-04-10T18:00:00Z") })
+    expect(new Date((await row()).since).toISOString()).toBe("2027-04-10T18:00:00.000Z")
   })
 
   it("opens the owed row on the visit that is unpaid, not on a later one that is already paid", async () => {
@@ -221,7 +243,7 @@ describe("the money words, read from the payment rows", () => {
     expect(live.visits.find((v) => v.id === made.id)!.invoice).toMatchObject({ status: "overdue" })
     expect(visitJob(live.visits.find((v) => v.id === made.id)!, "2027-06-10", TZ)).toMatchObject({ money: "bill-sent", moneyLabel: "Invoice sent" })
     expect(live.attention.filter((a) => a.jobId === made.jobId)).toEqual([
-      { kind: "overdue", key: `invoice-${bill.id}@2027-05-04`, invoiceId: bill.id, jobId: made.jobId, customerId: "c100", message: expect.stringMatching(/'s bill of \$145 was due May 4$/), since: "2027-05-04T18:00:00Z" },
+      { kind: "overdue", key: `invoice-${bill.id}@2027-05-04`, invoiceId: bill.id, jobId: made.jobId, customerId: "c100", message: expect.stringMatching(/'s invoice of \$145 was due May 4$/), since: "2027-05-04T18:00:00Z" },
     ])
     // The month's tile and the Visits link count it by the invoice's total, not twice with its owed number.
     expect(billsOverdue(live.jobs, "2027-06-10", TZ)).toEqual({ count: 1, total: 145 })
@@ -308,7 +330,7 @@ describe("Home after Done: Complete, unpaid, and Card not charged", () => {
   it("gives a customer with no card a Complete, unpaid row at once, the day it is done", async () => {
     await db.update(s.customer).set(NO_CARD).where(eq(s.customer.id, "c100"))
     const made = await doneOn(TODAY, "2027-06-07")
-    expect(await rowsFor(made.id)).toEqual([expect.objectContaining({ kind: "owed", visitId: made.id, message: expect.stringMatching(/repair is done, \$145 unpaid$/) })])
+    expect(await rowsFor(made.id)).toEqual([expect.objectContaining({ kind: "owed", visitId: made.id, message: expect.stringMatching(/repair is complete, \$145 unpaid$/) })])
   })
 
   it("gives a customer with a card no row on the day it is done, and a Card not charged row the next morning with the amount its button charges", async () => {

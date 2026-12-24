@@ -8,13 +8,14 @@ import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../
 import { messagesWith, templateProblem } from "@/emails/editable"
 import { DEFAULT_BILLING } from "@/lib/settings/defaults"
 import { monthDayWords } from "@/lib/services-window"
-import type { SeasonPassSettings } from "@/lib/admin/types"
+import type { BookingLimitsSettings, SeasonPassSettings } from "@/lib/admin/types"
 import { seasonPassOf, seasonPassProblem } from "@/lib/settings/season-windows"
 import { closedDaysWords, cutoffDaysOf, cutoffDaysProblem } from "@/lib/portal/change-day"
 import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, companyValueWords, type CompanyField } from "@/lib/settings/company"
 import { serviceAreaOf, serviceAreaProblem, serviceAreaSettingsOf, zipListWords, zipsOfTown } from "@/lib/settings/service-area"
 import { reviewCountOf } from "@/lib/settings/reviews"
-import { BOOKING_LIMIT_KEYS, MAX_BOOKING_LIMIT, bookingLimitsOf } from "@/lib/settings/booking-limits"
+import { BOOKING_LIMIT_KEYS, bookingLimitRange, bookingLimitsOf, bookingLimitsProblem } from "@/lib/settings/booking-limits"
+import { forgetBrakeLimits } from "@/lib/settings/server/booking-limits"
 import { jevMonthlyUsdProblem, jevSettingsOf, usdWords } from "@/lib/settings/jev"
 import { ALERT_LIMITS, bookingNoticeOf, closedDatesOf, isClosedDate, isYearlyDay, jobberCalendarOf, NOTICE_LIMITS, REFRESH_LIMITS } from "@/lib/settings/scheduling"
 import { TOWN_NAMES } from "@/lib/admin/types"
@@ -95,17 +96,27 @@ const ServiceArea = z
 const serviceAreaOut = (settings: typeof s.organization.$inferSelect.settings) => serviceAreaSettingsOf(serviceAreaOf(settings.serviceArea))
 const ReviewCount = z.number().int().min(0).max(100_000).describe("How many Google reviews the business has: the review schema's reviewCount.")
 
-const perWindow = (what: string) => z.number().int().min(1).max(MAX_BOOKING_LIMIT).describe(what)
-/** How many bookings and requests the website takes from callers with no sign-in. On no screen yet. */
+const limit = (key: keyof BookingLimitsSettings, what: string) => z.number().int().min(bookingLimitRange(key)[0]).max(bookingLimitRange(key)[1]).describe(what)
+/** How many bookings and requests the website takes from callers with no sign-in, how long a tapped time is held and how fast a caller may ask. On no screen yet. */
 const BookingLimits = z.object({
-  siteBookingsPerHour: perWindow("The most bookings the website makes in an hour, everyone together."),
-  siteBookingsPerDay: perWindow("The most bookings the website makes in 24 hours, everyone together."),
-  bookingsPerEmailPerHour: perWindow("The most bookings one email makes in an hour."),
-  bookingsPerAddressPerHour: perWindow("The most bookings one property gets in an hour."),
-  siteRequestsPerHour: perWindow("The most requests the website takes in an hour, everyone together."),
-  siteRequestsPerDay: perWindow("The most requests the website takes in 24 hours, everyone together."),
-  requestsPerEmailPerHour: perWindow("The most requests one email sends in an hour."),
-  requestsPerAddressPerHour: perWindow("The most requests one street address sends in an hour."),
+  siteBookingsPerHour: limit("siteBookingsPerHour", "The most bookings the website makes in an hour, everyone together."),
+  siteBookingsPerDay: limit("siteBookingsPerDay", "The most bookings the website makes in 24 hours, everyone together."),
+  bookingsPerEmailPerHour: limit("bookingsPerEmailPerHour", "The most bookings one email makes in an hour."),
+  bookingsPerAddressPerHour: limit("bookingsPerAddressPerHour", "The most bookings one property gets in an hour."),
+  siteRequestsPerHour: limit("siteRequestsPerHour", "The most requests the website takes in an hour, everyone together."),
+  siteRequestsPerDay: limit("siteRequestsPerDay", "The most requests the website takes in 24 hours, everyone together."),
+  requestsPerEmailPerHour: limit("requestsPerEmailPerHour", "The most requests one email sends in an hour."),
+  requestsPerAddressPerHour: limit("requestsPerAddressPerHour", "The most requests one street address sends in an hour."),
+  holdMinutes: limit("holdMinutes", "How many minutes a tapped start time stays held while someone finishes booking."),
+  holdLifetimeMinutes: limit("holdLifetimeMinutes", "The longest one booking keeps renewing a held time, in minutes from its first; at least holdMinutes."),
+  heldTimesPerCaller: limit("heldTimesPerCaller", "The most start times one caller holds at once; a Season Pass holds up to 3."),
+  heldTimesSite: limit("heldTimesSite", "The most start times every caller with no sign-in holds together."),
+  callsPerCallerPerMinute: limit("callsPerCallerPerMinute", "The most calls one client address with no sign-in makes in a minute."),
+  callsPerEmailPerMinute: limit("callsPerEmailPerMinute", "The most calls with no sign-in that name one email in a minute."),
+  addressLookupsPerCallerPerHour: limit("addressLookupsPerCallerPerHour", "The most repeat-customer address lookups one client address makes in an hour."),
+  emailChecksPerCallerPerHour: limit("emailChecksPerCallerPerHour", "The most repeat-customer email checks one client address makes in an hour."),
+  emailChecksPerAddressPerHour: limit("emailChecksPerAddressPerHour", "The most repeat-customer email checks against one street address in an hour."),
+  publicRequestsPerCallerPerMinute: limit("publicRequestsPerCallerPerMinute", "The most requests one client address makes to the public endpoint in a minute."),
 })
 /** Jev, the scheduling helper: the most it may spend in a month. */
 const Jev = z
@@ -145,7 +156,8 @@ export const SECTIONS = {
   company: Company,
   serviceArea: ServiceArea,
   reviewCount: ReviewCount,
-  bookingLimits: BookingLimits,
+  // the ones left out keep what they are
+  bookingLimits: BookingLimits.partial(),
   jev: Jev,
   closedDates: ClosedDates,
   bookingNotice: BookingNotice,
@@ -299,7 +311,7 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
 export const settingsGet = defineHandler({
   name: "settings.get",
   tech: "open", method: "GET", path: "/settings", scope: "read",
-  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount), how many bookings and requests the website takes (bookingLimits), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice), how often the Jobber calendars are read again (jobberCalendar) and what Jev may spend in a month (jev). People and areas have their own resources.",
+  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount), how many bookings and requests the website takes, how long a tapped time is held and how fast a caller with no sign-in may ask (bookingLimits; send only the ones that change), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice), how often the Jobber calendars are read again (jobberCalendar) and what Jev may spend in a month (jev). People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
     return settingsOut(await load(ctx), await isConfirmed(ctx))
@@ -318,8 +330,12 @@ export const settingsUpdate = defineHandler({
       throw new ApiError("invalid", `The value does not fit ${input.section}`, parsed.error.issues.map((i) => ({ path: ["value", ...i.path].join("."), message: i.message })))
     const org = await load(ctx)
     const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "closedDates" ? closedDatesOf(org.settings) : input.section === "bookingNotice" ? bookingNoticeOf(org.settings) : input.section === "jobberCalendar" ? jobberCalendarOf(org.settings) : input.section === "bookingLimits" ? bookingLimitsOf(org.settings) : input.section === "jev" ? jevSettingsOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
-    // Settings › Services saves three of the Season Pass fields; the ones it does not show keep their saved values.
-    const value = input.section === "seasonPass" ? { ...(before as SeasonPassSettings), ...(parsed.data as z.infer<typeof SeasonPass>) } : input.section === "company" ? { ...(before as z.infer<typeof CompanyShape>), ...(parsed.data as z.infer<typeof Company>) } : parsed.data
+    // Settings › Services saves three of the Season Pass fields; the ones it does not show keep their saved values, and so does a limit or the name in texts when the call leaves it out.
+    const value = input.section === "seasonPass" || input.section === "bookingLimits" || input.section === "company" ? { ...(before as object), ...(parsed.data as object) } : parsed.data
+    if (input.section === "bookingLimits") {
+      const problem = bookingLimitsProblem(value as BookingLimitsSettings)
+      if (problem) throw new ApiError("invalid", `The value does not fit ${input.section}`, [{ path: "value", message: problem }])
+    }
     if (input.section === "seasonPass") {
       const problem = seasonPassProblem(value as SeasonPassSettings)
       if (problem) throw new ApiError("invalid", `The value does not fit ${input.section}`, [{ path: "value", message: problem }])
@@ -329,6 +345,7 @@ export const settingsUpdate = defineHandler({
     const settings = { ...org.settings, [input.section]: value }
     await ctx.db.update(s.organization).set({ settings }).where(eq(s.organization.id, org.id))
     await logSettingsChanges(ctx, leaves)
+    if (input.section === "bookingLimits") forgetBrakeLimits() // the in-memory brakes keep them for a minute
     if (input.section === "company" || input.section === "reviewCount") revalidateSiteFacts() // the website shows the company's details (src/lib/site/facts.ts)
     return settingsOut({ ...org, settings }, true)
   },
