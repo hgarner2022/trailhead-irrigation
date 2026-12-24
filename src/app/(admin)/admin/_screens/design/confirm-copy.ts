@@ -3,6 +3,8 @@
 // confirms and states its effect, in one or two plain sentences with the amount, the card or the channel, and the message that goes out.
 // Pure strings over the facts of the job, so the page's footer, the choice block and the stories read the same words.
 
+import { openText, textOpening } from "@/sms/opening"
+
 export interface ConfirmCopy {
   title: string
   /** what happens, in one or two sentences */
@@ -52,7 +54,7 @@ export interface ConfirmFacts {
 export const payLink = (invoiceNumber = "INV-2026-0001") => `trailheadirrigation.com/pay/${invoiceNumber}`
 
 export const reminderText = (f: ConfirmFacts, line = ""): string =>
-  `Trailhead: a reminder that your ${f.amount} invoice for the ${f.service} ${f.pastDue ? "was due" : "is due"} ${f.dueOn}. Pay here: ${payLink(f.invoiceNumber)}${line.trim() ? ` ${line.trim()}` : ""}`
+  `${textOpening()} A reminder that your ${f.amount} invoice for the ${f.service} ${f.pastDue ? "was due" : "is due"} ${f.dueOn}. Pay here: ${payLink(f.invoiceNumber)}${line.trim() ? ` ${line.trim()}` : ""}`
 
 /** Who a message reaches and how: the customer's contact preference. Every `ConfirmFacts` is one. */
 export type Reach = Pick<ConfirmFacts, "first" | "channel" | "phone" | "email">
@@ -108,7 +110,7 @@ export const REMINDER_LINE_MAX = 140
 export const reminderBody = (c: Reach, o: { amount: string; service: string; dueOn: string; pastDue?: boolean; line?: string; number?: string }): string => {
   const sentence = `a reminder that your ${o.amount} invoice for the ${o.service} ${o.pastDue ? "was due" : "is due"} ${o.dueOn}.`
   const extra = o.line?.trim() ? ` ${o.line.trim()}` : ""
-  return c.channel === "email" ? `Hi ${c.first}, ${sentence}${extra} Pay online: ${payLink(o.number)}\n\nThe Trailhead crew` : `Trailhead: ${sentence}${extra} Pay here: ${payLink(o.number)}`
+  return c.channel === "email" ? `Hi ${c.first}, ${sentence}${extra} Pay online: ${payLink(o.number)}\n\nThe Trailhead crew` : `${openText(sentence)}${extra} Pay here: ${payLink(o.number)}`
 }
 
 /** The email's subject line: "Reminder: $145 invoice for your sprinkler repair, due Nov 6". */

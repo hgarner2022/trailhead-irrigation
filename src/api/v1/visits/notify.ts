@@ -12,6 +12,8 @@ import { isFirstText, savedTemplates } from "@/lib/messaging/saved"
 import { shortenLinks } from "@/lib/messaging/short-link"
 import { queueDateMessage } from "@/lib/scheduling/server/notify"
 import { renderEmail } from "@/emails/render"
+import { loadCompany } from "@/lib/settings/server/company"
+import { withoutOpening } from "@/sms/opening"
 import { dateMovedText } from "@/sms/texts"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, whoOf } from "@/lib/events/record"
@@ -25,11 +27,9 @@ import { loadVisit } from "./queries"
 // the existing date-moved words filled for this visit with its new day, the exact time when one was chosen and the signed one-visit link. The person may edit it, then Send. The same words and the
 // same link go from the Move dialog's "Move and text the customer". Both calls follow the queue, the consent gate (STOP), TEXTS_PAUSED, the first-text opt-out line and the 160/320 rule.
 
-const OPENER = "Trailhead: "
-
 const PreviewOut = z.object({
   channel: z.enum(["sms", "email"]).nullable().describe("How the customer would be told: a text to the mobile, or an email when there is no mobile (or texts are paused); null when they cannot be reached."),
-  text: z.string().describe("The ready-written words, with the new day, the time when one was chosen and the visit's link. Without the \"Trailhead:\" opener and the opt-out line, which are added when it is sent."),
+  text: z.string().describe("The ready-written words, with the new day, the time when one was chosen and the visit's link. Without the \"Hello from Trailhead Irrigation.\" opening and the opt-out line, which are added when it is sent."),
   subject: z.string().nullable().describe("An email's subject line."),
   editable: z.boolean().describe("The words of a text may be edited before Send; an email goes as written."),
   optOut: z.boolean().describe("The first text this number gets ends with \"Reply STOP to opt out.\""),
@@ -74,8 +74,8 @@ export const visitsNotifyPreview = defineHandler({
       return { channel, text: rendered?.text ?? "", subject: rendered?.subject ?? null, editable: false, optOut: false, reason: null }
     }
     // the short link the text will carry, so what the person reads (and may edit) is what goes
-    const body = await shortenLinks(ctx.db, ctx.organizationId, origin, dateMovedText(data as never, { optOut: false, templates }))
-    return { channel, text: body.startsWith(OPENER) ? body.slice(OPENER.length) : body, subject: null, editable: true, optOut: await isFirstText(ctx.db, ctx.organizationId, customer.phone!), reason: null }
+    const body = await shortenLinks(ctx.db, ctx.organizationId, origin, dateMovedText(data as never, { optOut: false, templates, company: await loadCompany(ctx.db, ctx.organizationId) }))
+    return { channel, text: withoutOpening(body), subject: null, editable: true, optOut: await isFirstText(ctx.db, ctx.organizationId, customer.phone!), reason: null }
   },
 })
 
@@ -99,8 +99,8 @@ export const visitsNotifyMove = defineHandler({
         const origin = readAppUrl()
         const facts = await loadVisitFacts(ctx.db, visit.id, origin, day)
         if (!facts) throw new ApiError("unprocessable", "That visit has no day yet")
-        const body = dateMovedText({ ...baseData(origin, customer), visit: facts } as never, { optOut: false, templates: await savedTemplates(ctx.db, ctx.organizationId) })
-        words = body.startsWith(OPENER) ? body.slice(OPENER.length) : body
+        const body = dateMovedText({ ...baseData(origin, customer), visit: facts } as never, { optOut: false, templates: await savedTemplates(ctx.db, ctx.organizationId), company: await loadCompany(ctx.db, ctx.organizationId) })
+        words = withoutOpening(body)
       }
       const note = await queueNote(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: visit.id, text: words, key, sentBy: whoOf(ctx) })
       if (!note.ok) throw new ApiError("unprocessable", note.reason === "no-phone" ? "This customer has no mobile number to text." : note.reason === "paused-no-email" ? "Texts are paused and this customer has no email." : "This customer replied STOP, so no texts can go until they reply START.")

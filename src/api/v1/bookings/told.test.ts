@@ -81,7 +81,7 @@ describe("a different email at an address on file", () => {
     expect(emails[0]!.text).toContain("Hi Nate,")
     expect(emails[0]!.text).toContain(street)
     expect(emails[0]!.text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
-    expect(texts[0]!.body).toMatch(/^Trailhead: your repair is .* Need to change it\? Text Ryan at \(970\) 692-7270\. Reply STOP to opt out\.$/)
+    expect(texts[0]!.body).toMatch(/^Hello from Trailhead Irrigation\. Your repair is confirmed for .* Need to change it\? Text Ryan at \(970\) 692-7270\. Reply STOP to opt out\.$/)
     const all = JSON.stringify([emails, texts, (await toBooker(out.visitId)).map((q) => q.payload)])
     for (const theirs of ["Olga", "Oldowner", "olga", "555-0111", "5550111", "4477", "4242", "/account", first.visitId, customerId]) expect(all, theirs).not.toContain(theirs)
     // the customer on file is told as before, and the booker's messages are in nobody's story

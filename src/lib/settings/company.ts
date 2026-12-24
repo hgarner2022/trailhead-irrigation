@@ -32,6 +32,8 @@ export function companyProblem(field: CompanyField, raw: unknown): string | null
   if (field === "email") return emailProblem(value)
   if (field === "state") return /^[A-Za-z]{2}$/.test(value) ? null : "That value is not valid"
   if (field === "zip") return /^\d{5}(-\d{4})?$/.test(value) ? null : "That value is not valid"
+  // a text is plain ASCII and its opening is one sentence ("Hello from Trailhead Irrigation."), so the name in it carries no full stop of its own
+  if (field === "textsName") return /^[\x20-\x7E]{1,40}$/.test(value) && !/[.!?]/.test(value) ? null : "That value is not valid"
   return value.length > 0 && value.length <= 120 ? null : "That value is not valid"
 }
 
@@ -50,7 +52,7 @@ export function companyOf(saved?: Partial<CompanySettings> | null): Company {
     const v = saved?.[field]
     return typeof v === "string" && !companyProblem(field, v) ? cleanCompanyField(field, v) : DEFAULT_COMPANY[field]
   }
-  const c: CompanySettings = { name: pick("name"), phone: pick("phone"), email: pick("email"), street: pick("street"), city: pick("city"), state: pick("state"), zip: pick("zip"), contactName: pick("contactName") }
+  const c: CompanySettings = { name: pick("name"), phone: pick("phone"), email: pick("email"), street: pick("street"), city: pick("city"), state: pick("state"), zip: pick("zip"), contactName: pick("contactName"), textsName: pick("textsName") }
   const digits = tenDigits(c.phone)
   return { ...c, phoneDisplay: formatPhone(c.phone), phoneTel: `tel:${digits}`, phoneSms: `sms:${digits}`, addressLine: `${c.street}, ${c.city}, ${c.state} ${c.zip}` }
 }
@@ -59,7 +61,7 @@ export function companyOf(saved?: Partial<CompanySettings> | null): Company {
 export const DEFAULT_COMPANY_DETAILS: Company = companyOf()
 
 /** The stored shape of a company, without the printed forms. */
-export const companySettingsOf = (c: Company | CompanySettings): CompanySettings => ({ name: c.name, phone: c.phone, email: c.email, street: c.street, city: c.city, state: c.state, zip: c.zip, contactName: c.contactName })
+export const companySettingsOf = (c: Company | CompanySettings): CompanySettings => ({ name: c.name, phone: c.phone, email: c.email, street: c.street, city: c.city, state: c.state, zip: c.zip, contactName: c.contactName, textsName: c.textsName })
 
 /** The change log's name for each field: Jobber's own labels on its Company settings page; the contact's first name is "Contact name" (the owner, Dec 18 2026). */
 export const COMPANY_WORDS: Record<CompanyField, string> = {
@@ -71,6 +73,7 @@ export const COMPANY_WORDS: Record<CompanyField, string> = {
   state: "State",
   zip: "Zip code",
   contactName: "Contact name",
+  textsName: "Company name in texts",
 }
 
 /** A field's value as the change log prints it. */

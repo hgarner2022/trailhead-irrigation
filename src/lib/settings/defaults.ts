@@ -76,6 +76,7 @@ export const DEFAULT_COMPANY: CompanySettings = {
   state: "CO",
   zip: "80516",
   contactName: "Ryan",
+  textsName: "Trailhead Irrigation",
 }
 
 /**

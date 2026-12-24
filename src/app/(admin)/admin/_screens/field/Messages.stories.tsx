@@ -88,9 +88,9 @@ export const Thread: Story = {
     await expect(box).toHaveAttribute("placeholder", "What do you want to tell Nick?")
     await expect(canvas.getByText("0 of 160, one text")).toBeInTheDocument()
     await userEvent.type(box, "On the way.")
-    await expect(canvas.getByText("22 of 160, one text")).toBeInTheDocument()
+    await expect(canvas.getByText("44 of 160, one text")).toBeInTheDocument()
     await userEvent.click(canvas.getByRole("button", { name: "Send the text" }))
-    await expect(canvas.getByText("Trailhead: On the way.")).toBeInTheDocument()
+    await expect(canvas.getByText("Hello from Trailhead Irrigation. On the way.")).toBeInTheDocument()
     await expect(box).toHaveValue("")
     await expect(canvas.getByText("0 of 160, one text")).toBeInTheDocument()
     await expect(canvas.getByText(/Ryan · 11:20 am · Sent/)).toBeInTheDocument()
@@ -103,9 +103,9 @@ export const FirstText: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("No messages yet")).toBeInTheDocument()
     await userEvent.type(canvas.getByRole("textbox"), "Hello.")
-    await expect(canvas.getByText("Trailhead: Hello. Reply STOP to opt out.".length + " of 160, one text")).toBeInTheDocument()
+    await expect(canvas.getByText("Hello from Trailhead Irrigation. Hello. Reply STOP to opt out.".length + " of 160, one text")).toBeInTheDocument()
     await userEvent.click(canvas.getByRole("button", { name: "Send the text" }))
-    await expect(canvas.getByText("Trailhead: Hello. Reply STOP to opt out.")).toBeInTheDocument()
+    await expect(canvas.getByText("Hello from Trailhead Irrigation. Hello. Reply STOP to opt out.")).toBeInTheDocument()
   },
 }
 /** A Text button anywhere in the app opens the thread with the reply box focused. */

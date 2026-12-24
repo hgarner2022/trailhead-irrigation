@@ -44,8 +44,8 @@ describe.each(MESSAGES.filter((m) => m.text))("the text of $name", (m) => {
   it("follows the voice rules, and ends with the STOP line only when it is the first text", () => {
     const first = m.text!(true)
     const later = m.text!(false)
-    expect(voiceProblems({ channel: "text", words: later, mayNameRequest: m.mayNameRequest })).toEqual([])
-    expect(voiceProblems({ channel: "text", words: first, mayNameRequest: m.mayNameRequest })).toEqual([])
+    expect(voiceProblems({ channel: "text", words: later, mayNameRequest: m.mayNameRequest, toStaff: m.klass === "to the crew" })).toEqual([])
+    expect(voiceProblems({ channel: "text", words: first, mayNameRequest: m.mayNameRequest, toStaff: m.klass === "to the crew" })).toEqual([])
     expect(later.includes("Reply STOP to opt out.")).toBe(false)
     if (m.klass !== "to the crew") expect(first.endsWith("Reply STOP to opt out.")).toBe(true)
     else expect(first.includes("Reply STOP")).toBe(false)

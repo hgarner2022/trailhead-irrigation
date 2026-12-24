@@ -9,9 +9,9 @@ export const people: MessagePerson[] = [
 ]
 export const sample = (id: string, clientId: string, at: string, body: string, over: Partial<Message> = {}): Message => ({ id, clientId, channel: "sms", kind: "day-before", body, at, status: "sent", deliveryStatus: "delivered", ...over })
 export const messages: Message[] = [
-  sample("1", "c1", "2026-11-11T23:00:00Z", "Trailhead: Aaron is coming tomorrow at 12:30 pm for your repair. Need to change it? Text Ryan at (970) 692-7270. See your visit: https://www.trailheadirrigation.com/account/visits/f3?t=sample", { visitId: "f3", jobId: "job-f3", sentBy: undefined }),
+  sample("1", "c1", "2026-11-11T23:00:00Z", "Hello from Trailhead Irrigation. Aaron will see you tomorrow at 12:30 pm for your repair. Need to change it? Text Ryan at (970) 692-7270. Here are the details: https://www.trailheadirrigation.com/account/visits/f3?t=sample", { visitId: "f3", jobId: "job-f3", sentBy: undefined }),
   sample("2", "c1", "2026-11-12T01:10:00Z", "Gate will be unlocked.", { direction: "in", visitId: "f3", kind: "note", status: "delivered" }),
-  sample("3", "c2", "2026-11-11T23:00:00Z", "Trailhead: Ryan is coming tomorrow at 11:45 am for your repair."),
+  sample("3", "c2", "2026-11-11T23:00:00Z", "Hello from Trailhead Irrigation. Ryan will see you tomorrow at 11:45 am for your repair."),
   sample("4", "c2", "2026-11-11T23:40:00Z", "STOP", { direction: "in", kind: "note", status: "delivered" }),
   sample("5", "unknown-1", "2026-11-12T15:30:00Z", "Hi, do you do fall blowouts in Niwot?", { direction: "in", kind: "note", status: "delivered" }),
 ]

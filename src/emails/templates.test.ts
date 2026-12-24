@@ -220,7 +220,7 @@ describe("wording per kind", () => {
       }
     }
     const text = SMS_TEMPLATES["day-before"]({ ...base, visit: old })
-    expect(text).toContain("Ryan is coming tomorrow")
+    expect(text).toContain("Ryan will see you tomorrow")
     expect(text).not.toMatch(/truck/i)
   })
   it("date-set, date-moved, date-confirm and day-before say their event in subject and headline", () => {
@@ -374,7 +374,7 @@ describe("text versions", () => {
   const visitKinds = ["date-set", "date-moved", "day-before", "date-confirm", "on-the-way"] as const
   it.each(visitKinds)("%s names the business, the account link and the opt-out once, in plain ASCII", (kind) => {
     const t = SMS_TEMPLATES[kind](d)
-    expect(t.startsWith("Trailhead:")).toBe(true)
+    expect(t.startsWith("Hello from Trailhead Irrigation. ")).toBe(true)
     expect(t).toContain(`Your Trailhead account: ${origin}/account`)
     expect(t.match(/STOP/g)).toHaveLength(1)
     expect(t).toMatch(/^[\x20-\x7E]+$/)
@@ -382,7 +382,7 @@ describe("text versions", () => {
   })
   it.each(["invoice", "invoice-reminder"] as const)("%s names the business, the amount, the due day and the pay link, with the opt-out once and the copy rules kept", (kind) => {
     const t = SMS_TEMPLATES[kind]({ ...INVOICE, dueOn: "2027-12-01" } as never)
-    expect(t.startsWith("Trailhead:")).toBe(true)
+    expect(t.startsWith("Hello from Trailhead Irrigation. ")).toBe(true)
     expect(t).toContain("$145")
     expect(t).toContain("due Dec 1")
     expect(t).toContain(`${origin}/pay/inv1?token=abc`)

@@ -142,8 +142,8 @@ export const worldMessagesOf = (name: string): Message[] => WORLD_MESSAGES.filte
 
 function messagesOf(w: WorldCustomer, invoices: readonly InvoiceListRow[]): Message[] {
   return invoices.flatMap((i): Message[] => {
-    const out = [msg(`m-${i.id}`, `${i.sentOn}T17:00:00Z`, w, "invoice", `Invoice ${i.number}: ${money(i.amount)} for your ${i.jobName.toLowerCase()} at ${i.street}`, `Trailhead: invoice ${i.number} for your ${i.jobName.toLowerCase()}, ${money(i.amount)}, due ${shortDate(i.dueOn)}.`)]
-    if (i.status === "paid" && i.paidOn) out.unshift(msg(`m-${i.id}-r`, `${i.paidOn}T17:00:00Z`, w, "receipt", `Receipt: ${money(i.amount)} for your ${i.jobName.toLowerCase()} at ${i.street}`, `Trailhead: receipt for ${money(i.amount)}, your ${i.jobName.toLowerCase()} at ${i.street}.`))
+    const out = [msg(`m-${i.id}`, `${i.sentOn}T17:00:00Z`, w, "invoice", `Invoice ${i.number}: ${money(i.amount)} for your ${i.jobName.toLowerCase()} at ${i.street}`, `Hello from Trailhead Irrigation. Invoice ${i.number} for your ${i.jobName.toLowerCase()}, ${money(i.amount)}, due ${shortDate(i.dueOn)}.`)]
+    if (i.status === "paid" && i.paidOn) out.unshift(msg(`m-${i.id}-r`, `${i.paidOn}T17:00:00Z`, w, "receipt", `Receipt: ${money(i.amount)} for your ${i.jobName.toLowerCase()} at ${i.street}`, `Hello from Trailhead Irrigation. Receipt for ${money(i.amount)}, your ${i.jobName.toLowerCase()} at ${i.street}.`))
     return out
   })
 }

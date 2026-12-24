@@ -152,7 +152,7 @@ export type InvoiceFixture = "sent" | "past-due" | "paid-card" | "paid-check" | 
 export const INVOICE_FIXTURES: readonly InvoiceFixture[] = ["sent", "past-due", "paid-card", "paid-check", "part-refunded", "deposit", "refunded", "canceled"]
 
 export function invoicePageOf(which: InvoiceFixture): InvoicePageData {
-  const base = { id: "i42", number: "INV-2026-0042", customer: BELL, property: PROPERTY, job: { id: "j-i42", name: "Sprinkler repair", status: "done" as PillStatus, statusLabel: "Complete", next: "None ahead", total: "$145" }, amount: "$145", unpaid: "$145", sent: "Nov 6", due: "Nov 26", lines: repairLines, totals: owed("$145"), payments: [], reminders: [], messages: [msg("m1", "2026-11-06T21:42:00Z", "sms", "invoice", "Trailhead: invoice INV-2026-0042 for your repair, $145, due Nov 26.")], notes: [note("n1", "2026-11-06T21:40:00Z", "Sent invoice INV-2026-0042, $145, due Nov 26")] }
+  const base = { id: "i42", number: "INV-2026-0042", customer: BELL, property: PROPERTY, job: { id: "j-i42", name: "Sprinkler repair", status: "done" as PillStatus, statusLabel: "Complete", next: "None ahead", total: "$145" }, amount: "$145", unpaid: "$145", sent: "Nov 6", due: "Nov 26", lines: repairLines, totals: owed("$145"), payments: [], reminders: [], messages: [msg("m1", "2026-11-06T21:42:00Z", "sms", "invoice", "Hello from Trailhead Irrigation. Invoice INV-2026-0042 for your repair, $145, due Nov 26.")], notes: [note("n1", "2026-11-06T21:40:00Z", "Sent invoice INV-2026-0042, $145, due Nov 26")] }
   switch (which) {
     case "sent":
       return { ...base, status: "sent", schedule: { next: "Nov 29, 3 days before due" } }
@@ -196,7 +196,7 @@ export function invoicePageOf(which: InvoiceFixture): InvoicePageData {
         payments: [{ id: "p-i33", receipt: "R-1066", date: "Nov 3", sortDay: "2026-11-03", jobId: "j-i33", jobName: "Fall blowout", how: "Card, kept on file", amount: "$115", stripeUrl: stripe }],
         card: { brand: "Visa", last4: "4242" },
         schedule: null,
-        messages: [msg("m2", "2026-11-03T15:01:00Z", "sms", "receipt", "Trailhead: receipt for $115, your fall blowout at 18 Cedar Way."), msg("m1", "2026-10-27T17:00:00Z", "sms", "invoice", "Trailhead: invoice INV-2026-0033 for your fall blowout, $115, due Nov 10.")],
+        messages: [msg("m2", "2026-11-03T15:01:00Z", "sms", "receipt", "Hello from Trailhead Irrigation. Receipt for $115, your fall blowout at 18 Cedar Way."), msg("m1", "2026-10-27T17:00:00Z", "sms", "invoice", "Hello from Trailhead Irrigation. Invoice INV-2026-0033 for your fall blowout, $115, due Nov 10.")],
         notes: [note("n2", "2026-11-03T15:00:00Z", "Paid $115 by card from the pay link, card kept on file", "Dana"), note("n1", "2026-10-27T17:00:00Z", "Sent invoice INV-2026-0033, $115, due Nov 10")],
       }
     case "paid-check":
@@ -215,7 +215,7 @@ export function invoicePageOf(which: InvoiceFixture): InvoicePageData {
         payments: [{ id: "p-i40", receipt: "R-1071", date: "Nov 11", sortDay: "2026-11-11", jobId: "j-i40", jobName: "Sprinkler repair", how: "Check 2210", amount: "$145" }],
         schedule: null,
         reminders: [{ id: "r1", sentOn: "Nov 8", sortAt: "2026-11-08", how: "By hand", to: "(970) 555-0166", words: "Delivered" }],
-        messages: [msg("m3", "2026-11-11T20:00:00Z", "sms", "receipt", "Trailhead: receipt for $145, your repair at 330 Elm Dr."), msg("m2", "2026-11-08T16:00:00Z", "sms", "invoice-reminder", "Trailhead: a reminder that your $145 invoice for the repair is due Nov 18. Pay here: trailheadirrigation.com/pay/0040"), msg("m1", "2026-11-04T17:00:00Z", "sms", "invoice", "Trailhead: invoice INV-2026-0040 for your repair, $145, due Nov 18.")],
+        messages: [msg("m3", "2026-11-11T20:00:00Z", "sms", "receipt", "Hello from Trailhead Irrigation. Receipt for $145, your repair at 330 Elm Dr."), msg("m2", "2026-11-08T16:00:00Z", "sms", "invoice-reminder", "Hello from Trailhead Irrigation. A reminder that your $145 invoice for the repair is due Nov 18. Pay here: trailheadirrigation.com/pay/0040"), msg("m1", "2026-11-04T17:00:00Z", "sms", "invoice", "Hello from Trailhead Irrigation. Invoice INV-2026-0040 for your repair, $145, due Nov 18.")],
         notes: [note("n2", "2026-11-11T20:00:00Z", "Recorded a $145 check, number 2210. The invoice is paid and its pay link is closed"), note("n1", "2026-11-04T17:00:00Z", "Sent invoice INV-2026-0040, $145, due Nov 18")],
       }
     case "part-refunded": return partRefundedInvoice(invoicePageOf("paid-card"))
@@ -239,7 +239,7 @@ export function invoicePageOf(which: InvoiceFixture): InvoicePageData {
         ],
         card: { brand: "Visa", last4: "4242" },
         schedule: null,
-        messages: [msg("m2", "2026-11-13T15:01:00Z", "sms", "receipt", "Trailhead: $145 was refunded to your card for the repair at 203 Maple Ct."), msg("m1", "2026-11-12T17:55:00Z", "sms", "invoice", "Trailhead: invoice INV-2026-0051 for your repair, $145, due Nov 26.")],
+        messages: [msg("m2", "2026-11-13T15:01:00Z", "sms", "receipt", "Hello from Trailhead Irrigation. $145 was refunded to your card for the repair at 203 Maple Ct."), msg("m1", "2026-11-12T17:55:00Z", "sms", "invoice", "Hello from Trailhead Irrigation. Invoice INV-2026-0051 for your repair, $145, due Nov 26.")],
         notes: [note("n3", "2026-11-13T15:00:00Z", "Refunded $145 to the card. The invoice reads Refunded and no reminders are sent"), note("n2", "2026-11-12T17:50:00Z", "Paid $145 by card from the pay link"), note("n1", "2026-11-12T17:40:00Z", "Sent invoice INV-2026-0051, $145, due Nov 26")],
       }
     case "canceled":
@@ -255,7 +255,7 @@ export function invoicePageOf(which: InvoiceFixture): InvoicePageData {
         unpaid: "$0",
         totals: [["Subtotal", "$145"], ["Tax", "$0"], ["Total", "$145", "strong"], ["Paid", "$0"], ["Unpaid", "$0"]],
         schedule: null,
-        messages: [msg("m2", "2026-10-15T17:00:00Z", "sms", "invoice", "Trailhead: invoice INV-2026-0021 is canceled. You owe nothing for it."), msg("m1", "2026-10-12T17:00:00Z", "sms", "invoice", "Trailhead: invoice INV-2026-0021 for your repair, $145, due Oct 20.")],
+        messages: [msg("m2", "2026-10-15T17:00:00Z", "sms", "invoice", "Hello from Trailhead Irrigation. Invoice INV-2026-0021 is canceled. You owe nothing for it."), msg("m1", "2026-10-12T17:00:00Z", "sms", "invoice", "Hello from Trailhead Irrigation. Invoice INV-2026-0021 for your repair, $145, due Oct 20.")],
         notes: [note("n2", "2026-10-15T17:00:00Z", "Canceled invoice INV-2026-0021 and closed its pay link"), note("n1", "2026-10-12T17:00:00Z", "Sent invoice INV-2026-0021, $145, due Oct 20")],
       }
   }

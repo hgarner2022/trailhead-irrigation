@@ -5,9 +5,9 @@ import { MessageTable } from "./MessageTable"
 const msg = (id: string, at: string, channel: Message["channel"], kind: Message["kind"], body: string, extra: Partial<Message> = {}): Message => ({ id, clientId: "c-1", channel, kind, body, at, status: "delivered", ...extra })
 
 const MESSAGES: Message[] = [
-  msg("m1", "2026-11-18T16:30:00Z", "sms", "date-set", "Trailhead: your repair is Tue, Nov 24."),
+  msg("m1", "2026-11-18T16:30:00Z", "sms", "date-set", "Hello from Trailhead Irrigation. Your repair is Tue, Nov 24."),
   msg("m2", "2026-11-18T17:51:00Z", "email", "receipt", "Receipt: $145 for your repair at 480 Briggs St"),
-  msg("m3", "2026-11-10T17:00:00Z", "sms", "invoice-reminder", "Trailhead: a reminder that invoice 1042, $145, is due Nov 17.", { status: "bounced", deliveryStatus: "undelivered", deliveryError: "30007" }),
+  msg("m3", "2026-11-10T17:00:00Z", "sms", "invoice-reminder", "Hello from Trailhead Irrigation. A reminder that invoice 1042, $145, is due Nov 17.", { status: "bounced", deliveryStatus: "undelivered", deliveryError: "30007" }),
 ]
 
 const meta = {

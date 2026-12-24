@@ -171,7 +171,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
           invoices: [{ id: "i1", number: "INV-2026-0007", jobId: "j1", jobName: "Sprinkler repair", amount: "$145", sent: "Jun 9", due: "Jun 23", status: "paid", statusLabel: "Paid", sortDay: "2026-06-09" }],
           payments: [{ id: "p1", receipt: "R-1007", date: "Jun 9", sortDay: "2026-06-09", jobId: "j1", jobName: "Sprinkler repair", how: "Card", amount: "$145", invoiceId: "i1", stripeUrl: "https://dashboard.stripe.com/payments/pi_demo4" }],
         },
-        messages: [msg("m1", "2026-06-09T22:00:00Z", "sms", "receipt", "Trailhead: receipt for $145, your repair at 35 Cherry Ln.")],
+        messages: [msg("m1", "2026-06-09T22:00:00Z", "sms", "receipt", "Hello from Trailhead Irrigation. Receipt for $145, your repair at 35 Cherry Ln.")],
         notes: [event("n1", "2026-06-09T21:50:00Z", "Marked the repair done")],
       })
     case "opted-out":
@@ -210,7 +210,7 @@ function rawCustomer(state: CustomerState): CustomerPageData {
             { id: "p1", receipt: "R-1101", date: "Nov 12", sortDay: "2026-11-12", jobId: "j1", jobName: "Sprinkler repair", how: "Card", amount: "$145", invoiceId: "i1", stripeUrl: "https://dashboard.stripe.com/payments/pi_demo5", refunded: true },
           ],
         },
-        messages: [msg("m1", "2026-11-13T15:01:00Z", "sms", "receipt", "Trailhead: $145 was refunded to your card for the repair at 203 Maple Ct.")],
+        messages: [msg("m1", "2026-11-13T15:01:00Z", "sms", "receipt", "Hello from Trailhead Irrigation. $145 was refunded to your card for the repair at 203 Maple Ct.")],
         notes: [event("n2", "2026-11-13T15:00:00Z", "Refunded $145 to the card"), event("n1", "2026-11-12T17:50:00Z", "Charged $145 to the card")],
       })
     case "part-refunded":

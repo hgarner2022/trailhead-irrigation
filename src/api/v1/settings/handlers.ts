@@ -57,8 +57,8 @@ const ChangeOnline = z
 /** The saved closed days as the API reads them: a row that never saved them reads the default. */
 const changeOnlineOf = (settings: typeof s.organization.$inferSelect.settings) => ({ closedDays: cutoffDaysOf(settings) })
 
-const COMPANY_FIELDS: CompanyField[] = ["name", "phone", "email", "street", "city", "state", "zip", "contactName"]
-const CompanyShape = z.object({ name: z.string(), phone: z.string(), email: z.string(), street: z.string(), city: z.string(), state: z.string(), zip: z.string(), contactName: z.string() })
+const COMPANY_FIELDS: CompanyField[] = ["name", "phone", "email", "street", "city", "state", "zip", "contactName", "textsName"]
+const CompanyShape = z.object({ name: z.string(), phone: z.string(), email: z.string(), street: z.string(), city: z.string(), state: z.string(), zip: z.string(), contactName: z.string(), textsName: z.string() })
 /** The business's own details (Settings, Company settings), each field checked by the same rule the screen keeps (`companyProblem`) and stored clean: the phone in E.164, the email lower case, the state in capitals. */
 const Company = z
   .object({
@@ -70,14 +70,16 @@ const Company = z
     state: z.string().describe("Two letters: CO."),
     zip: z.string().describe("Zip code: five digits, or five and four."),
     contactName: z.string().describe("The first name in the customer's Text Ryan and Call Ryan, and in Text or call Ryan at (phone)."),
+    textsName: z.string().optional().describe("The name every text to a customer opens with: Hello from Trailhead Irrigation. Plain letters, no full stop, up to 40 characters. Left out, the saved one stays."),
   })
   .superRefine((v, ctx) => {
     for (const field of COMPANY_FIELDS) {
+      if (v[field] === undefined) continue
       const problem = companyProblem(field, v[field])
       if (problem) ctx.addIssue({ code: "custom", path: [field], message: problem })
     }
   })
-  .transform((v) => Object.fromEntries(COMPANY_FIELDS.map((f) => [f, cleanCompanyField(f, v[f])])) as z.infer<typeof CompanyShape>)
+  .transform((v) => Object.fromEntries(COMPANY_FIELDS.flatMap((f) => (v[f] === undefined ? [] : [[f, cleanCompanyField(f, v[f])]]))) as Omit<z.infer<typeof CompanyShape>, "textsName"> & { textsName?: string })
 /** The saved details as the API reads them: a row that never saved them, or a field that fails its rule, reads the seed. */
 const companyOut = (settings: typeof s.organization.$inferSelect.settings) => companySettingsOf(companyOf(settings.company))
 
@@ -317,7 +319,7 @@ export const settingsUpdate = defineHandler({
     const org = await load(ctx)
     const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "closedDates" ? closedDatesOf(org.settings) : input.section === "bookingNotice" ? bookingNoticeOf(org.settings) : input.section === "jobberCalendar" ? jobberCalendarOf(org.settings) : input.section === "bookingLimits" ? bookingLimitsOf(org.settings) : input.section === "jev" ? jevSettingsOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
     // Settings › Services saves three of the Season Pass fields; the ones it does not show keep their saved values.
-    const value = input.section === "seasonPass" ? { ...(before as SeasonPassSettings), ...(parsed.data as z.infer<typeof SeasonPass>) } : parsed.data
+    const value = input.section === "seasonPass" ? { ...(before as SeasonPassSettings), ...(parsed.data as z.infer<typeof SeasonPass>) } : input.section === "company" ? { ...(before as z.infer<typeof CompanyShape>), ...(parsed.data as z.infer<typeof Company>) } : parsed.data
     if (input.section === "seasonPass") {
       const problem = seasonPassProblem(value as SeasonPassSettings)
       if (problem) throw new ApiError("invalid", `The value does not fit ${input.section}`, [{ path: "value", message: problem }])

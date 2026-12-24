@@ -171,7 +171,7 @@ describe("the Messages drawer", () => {
     render(<Unread actions={fakeActions()} paused><p>page</p></Unread>)
     expect(await screen.findByText("Texts are paused. This goes by email to andrea@example.com.")).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Send email" })).toBeInTheDocument()
-    expect(screen.queryByText("Trailhead:")).toBeNull()
+    expect(screen.queryByText("Hello from Trailhead Irrigation.")).toBeNull()
     expect(screen.queryByText(/of 160/)).toBeNull()
   })
 

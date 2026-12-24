@@ -74,7 +74,7 @@ export const VISIT_CANCELLED: VisitCancelledData = { ...base, serviceName: "repa
 export const CANCELED_BY_US: CanceledByUsData = { ...base, serviceName: "repair", address: STREET, day: "2027-04-28", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` }
 export const TIPS: TipsData = { origin: ORIGIN, firstName: "Andrea", accountUrl: `${ORIGIN}/account`, unsubscribeUrl: `${ORIGIN}/unsubscribe?token=sample` }
 export const SIGN_IN: SignInData = { origin: ORIGIN, url: `${ORIGIN}/account/sign-in/verify?token=abc123`, host: "www.trailheadirrigation.com" }
-export const PAUSED_TEXT: PlainData = { origin: ORIGIN, firstName: "Andrea", plainBody: "Trailhead: Ryan is on the way to 480 Briggs St for your repair." }
+export const PAUSED_TEXT: PlainData = { origin: ORIGIN, firstName: "Andrea", plainBody: "Hello from Trailhead Irrigation. Ryan is on the way to 480 Briggs St for your repair." }
 
 export const NOT_CLOSED: NotClosedCrewData = { origin: ORIGIN, visits: [{ customer: "Andrea Dalton", name: "repair", day: "2027-04-28", town: "Erie" }, { customer: "Marcus Bell", name: "fall blowout", day: "2027-04-28", town: "Lafayette" }] }
 export const ADMIN_ALERT: AdminAlertData = { origin: ORIGIN, title: "New Season Pass: Andrea, Erie, 8 zones", detail: "Andrea in Erie bought a 2027 Season Pass.", path: "/admin/jobs" }

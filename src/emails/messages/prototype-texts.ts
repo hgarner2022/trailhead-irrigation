@@ -1,6 +1,7 @@
-// The texts that do not exist yet (receipt, refund, a crew assignment). Each follows docs/UX_WRITING.md rule 9: "Trailhead:" first, the fact
+// The texts that do not exist yet (receipt, refund, a crew assignment). Each follows docs/UX_WRITING.md rule 9: "Hello from Trailhead Irrigation." first (a text to the crew or the office opens "Trailhead:"), the fact
 // first with the service and the street, one link, plain ASCII, "Reply STOP to opt out." only on the first text to a number. Every fact is one the message's data holds.
 import { ACCOUNT_NAME, dollars, shortDay, timeText } from "../format"
+import { textOpening } from "@/sms/opening"
 import { OPT_OUT } from "@/sms/texts"
 import type { RefundData } from "../account-messages"
 import type { ReceiptData } from "../types"
@@ -11,9 +12,9 @@ const tail = (optOut: boolean) => (optOut ? ` ${OPT_OUT}` : "")
 /** "paid by Visa ending 4242", "paid by check" and its number, "paid by cash". */
 const how = (d: ReceiptData) => d.paidBy ?? d.card
 
-export const receiptText = (d: ReceiptData, o: { optOut: boolean }) => `Trailhead: receipt for ${dollars(d.amount)}, your ${d.serviceName} at ${d.address}${how(d) ? `, paid by ${how(d)}` : ""}. Your ${ACCOUNT_NAME}: ${d.accountUrl}${tail(o.optOut)}`
+export const receiptText = (d: ReceiptData, o: { optOut: boolean }) => `${textOpening()} Receipt for ${dollars(d.amount)}, your ${d.serviceName} at ${d.address}${how(d) ? `, paid by ${how(d)}` : ""}. Your ${ACCOUNT_NAME}: ${d.accountUrl}${tail(o.optOut)}`
 
-export const refundText = (d: RefundData, o: { optOut: boolean }) => `Trailhead: ${dollars(d.amount)} refunded to your ${d.card} for your ${d.serviceName} at ${d.address}. Your ${ACCOUNT_NAME}: ${d.accountUrl}${tail(o.optOut)}`
+export const refundText = (d: RefundData, o: { optOut: boolean }) => `${textOpening()} ${dollars(d.amount)} refunded to your ${d.card} for your ${d.serviceName} at ${d.address}. Your ${ACCOUNT_NAME}: ${d.accountUrl}${tail(o.optOut)}`
 
 /** To the crew, not the customer: no opt-out line. The day, the time, the service, the customer and the street; no gate code (a tech never sees it). */
 export const crewAssignedText = (d: { day: string; startTime: string; serviceName: string; customer: string; address: string; town: string; visitUrl: string }) =>

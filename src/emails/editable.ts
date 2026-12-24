@@ -3,6 +3,9 @@
 // check, the day before, on the way) and the invoice reminder text; receipts, invoices, card, cancel and purchase
 // carry money and consent wording and are never edited (docs/plans/2026-11-18-messages-design.md section 5).
 import { ACCOUNT_NAME } from "./format"
+import { capitalFirst, textOpening } from "@/sms/opening"
+
+export { capitalFirst }
 
 export type Channel = "sms" | "email"
 
@@ -33,27 +36,30 @@ export interface EditableMessage {
   required: PlaceholderName[]
   /** the placeholders this message fills; any other is refused, since it would go out as literal braces */
   allowed: PlaceholderName[]
-  /** what the sender adds that the office cannot remove, said under the field */
+  /** what the sender adds that the office cannot remove, said under the field; read it through `lockedWordsOf`, which fills in the opening */
   locked: string
 }
 
-const TEXT_LOCKED = `Starts with "Trailhead:". Ends with the link to your ${ACCOUNT_NAME} and, on a customer's first text, "Reply STOP to opt out."`
+const TEXT_LOCKED = `Starts with "{opening}" Ends with the link to your ${ACCOUNT_NAME} and, on a customer's first text, "Reply STOP to opt out."`
 const EMAIL_LOCKED = `Above it: the greeting ("Hi Andrea,"). Under it: the day, who is coming and where, the calendar links, a button to your ${ACCOUNT_NAME}, the sign-off and our address. The subject stays as it is.`
 
 export const EDITABLE_MESSAGES: EditableMessage[] = [
-  { key: "date-set", channel: "sms", name: "Day set, text", body: "your {service} is {day} at {time}. {who} will be there.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
+  { key: "date-set", channel: "sms", name: "Day set, text", body: "Your {service} is confirmed for {day} at {time}, and {who} will be there.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "date-set", channel: "email", name: "Day set, email", body: "Your {service} is booked for {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
-  { key: "date-moved", channel: "sms", name: "Day moved, text", body: "your {service} moved to {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
+  { key: "date-moved", channel: "sms", name: "Day moved, text", body: "Your {service} is now {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "date-moved", channel: "email", name: "Day moved, email", body: "Your {service} moved to {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
-  { key: "date-confirm", channel: "sms", name: "Two weeks out, text", body: "your {service} is still {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
+  { key: "date-confirm", channel: "sms", name: "Two weeks out, text", body: "Your {service} is coming up on {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "date-confirm", channel: "email", name: "Two weeks out, email", body: "We're confirming your {service}: {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: `${EMAIL_LOCKED} A line about what Ryan does at the visit follows your sentence.` },
-  { key: "day-before", channel: "sms", name: "Day before, text", body: "{who} is coming tomorrow at {time} for your {service}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
+  { key: "day-before", channel: "sms", name: "Day before, text", body: "{who} will see you tomorrow at {time} for your {service}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "day-before", channel: "email", name: "Day before, email", body: "{who} is coming tomorrow at {time} for your {service}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "on-the-way", channel: "sms", name: "On the way, text", body: "{who} is on the way to {address} for your {service}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
-  { key: "invoice-reminder", channel: "sms", name: "Invoice reminder, text", body: "a reminder that {amount} for the {service} is still unpaid, due {due}. Pay here: {payLink}", required: ["amount", "payLink"], allowed: ["amount", "service", "due", "payLink"], locked: 'Starts with "Trailhead:". Ends with "Reply STOP to opt out." on a customer\'s first text.' },
+  { key: "invoice-reminder", channel: "sms", name: "Invoice reminder, text", body: "A quick reminder that {amount} for your {service} is due {due}. You can pay here: {payLink}", required: ["amount", "payLink"], allowed: ["amount", "service", "due", "payLink"], locked: 'Starts with "{opening}" Ends with "Reply STOP to opt out." on a customer\'s first text.' },
 ]
 
 const find = (key: string, channel: Channel) => EDITABLE_MESSAGES.find((m) => m.key === key && m.channel === channel)
+
+/** What the sender adds to a message, with the opening as it stands in Settings ("Hello from Trailhead Irrigation."). */
+export const lockedWordsOf = (key: string, channel: Channel, opening = textOpening()) => (find(key, channel)?.locked ?? "").replace("{opening}", () => opening)
 
 /** The words as they ship for one message; "" for a kind the office does not edit. */
 export const defaultBody = (key: EditableMessage["key"], channel: Channel) => find(key, channel)?.body ?? ""
@@ -78,7 +84,7 @@ export function migratePlaceholders(body: string): string {
 }
 
 /** The words that stop a save, or null. Said in the voice of the screen. */
-export function templateProblem(key: string, channel: Channel, body: string): string | null {
+export function templateProblem(key: string, channel: Channel, body: string, opening = textOpening()): string | null {
   const message = find(key, channel)
   if (!message) return "That message is not one the office edits."
   const text = body.trim()
@@ -88,7 +94,7 @@ export function templateProblem(key: string, channel: Channel, body: string): st
     if (!message.allowed.includes(name as PlaceholderName)) return `{${name}} is not filled in the ${message.name.toLowerCase()}.`
   }
   if (channel === "sms") {
-    if (/^trailhead\b/i.test(text)) return 'A text already starts with "Trailhead:"; start with what you want to say.'
+    if (/^(trailhead|hello from)\b/i.test(text)) return `A text already starts with "${opening}"; start with what you want to say.`
     if (/\bSTOP\b/.test(text)) return 'The sender adds "Reply STOP to opt out." on a number\'s first text; leave it out.'
     if (text.length > 300) return "Keep a text under 300 characters, so it stays within two parts."
   }
@@ -109,12 +115,25 @@ const LEGACY_SEEDED = [
   "Hi {firstName}, your season is wrapped up and next season's passes are open. Renew now and your blowout date and your repair priority carry over. The price stays the same per visit.",
 ]
 
+/**
+ * The texts as they shipped before Dec 23 2026 ("Trailhead: your repair is Wed, Dec 30 at 9:00 am."). Saving one message saves the whole list, so an organization that edited any message holds these as if
+ * someone had written them; nobody did, so they read as not saved and today's words go out. Compared in today's placeholders.
+ */
+const FORMER_TEXTS: Record<string, string[]> = {
+  "date-set": ["your {service} is {day} at {time}. {who} will be there."],
+  "date-moved": ["your {service} moved to {day} at {time}.", "your {service} moved to {day} at {time}. Another day?"],
+  "date-confirm": ["your {service} is still {day} at {time}.", "your {service} is still {day} at {time}. Need another day?"],
+  "day-before": ["{who} is coming tomorrow at {time} for your {service}.", "{who} is coming tomorrow, {day} at {time}, for your {service}."],
+  "invoice-reminder": ["a reminder that {amount} for the {service} is still unpaid, due {due}. Pay here: {payLink}"],
+}
+
 /** What the sender uses: saved words that pass the rules, read in today's placeholders. A broken or foreign row is ignored, so a bad save never breaks a send. */
 export function overridesOf(saved: { key: string; channel: Channel; body: string }[] | undefined): Overrides {
   const out: Overrides = {}
   for (const m of saved ?? []) {
     if (LEGACY_SEEDED.includes(m.body)) continue
     const body = migratePlaceholders(m.body)
+    if (m.channel === "sms" && FORMER_TEXTS[m.key]?.includes(body)) continue
     if (templateProblem(m.key, m.channel, body) === null) out[slot(m.key, m.channel)] = body
   }
   return out
@@ -125,8 +144,8 @@ export function withoutGreeting(body: string): string {
   return body.replace(/^\s*(?:hi|hello|hey)\b,?\s*\{firstName\}\s*[,:.-]?\s*/i, "").trim()
 }
 
-/** A sentence that lost its opening starts with a capital again. */
-export const capitalFirst = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`
+/** A saved text that opens with its own hello ("Hi, your repair is Friday.") loses it: the text has already said "Hello from Trailhead Irrigation." */
+export const withoutHello = (body: string): string => body.replace(/^\s*(?:hi|hello|hey)(?:\s+there)?\s*[,.:-]\s*(?=\S)/i, "")
 
 export const bodyOf = (overrides: Overrides | undefined, key: EditableMessage["key"], channel: Channel) => overrides?.[slot(key, channel)] ?? defaultBody(key, channel)
 
@@ -153,14 +172,15 @@ function tidy(text: string): string {
 }
 
 /**
- * The template with its placeholders filled. With no one on the visit, "{who} is" reads "We're" and a sentence that says
- * "{who} will be" is left out; with no time the " at {time}" goes. A placeholder it does not know stays as written.
+ * The template with its placeholders filled. With no one on the visit, "{who} is" reads "We're", a ", and {who} will be there" is
+ * left out, a sentence that says "{who} will be" is left out, and any other {who} reads "we" ("We" where a sentence starts); with no time the " at {time}" goes. A placeholder it does not know stays as written.
  */
 export function fillTemplate(body: string, fill: Fill): string {
   let text = body
   if (!fill.who) {
+    text = text.replace(/,?\s+and \{who\} will be there/g, "")
     text = text.split(/(?<=[.?])\s+/).filter((sentence) => !sentence.includes("{who} will be")).join(" ")
-    text = text.replaceAll("{who} is", "We're").replaceAll("{who}", "we")
+    text = text.replaceAll("{who} is", "We're").replace(/(^|[.?]\s+)\{who\}/g, "$1We").replaceAll("{who}", "we")
   }
   text = fill.time ? text : text.replace(/\s*at \{time\}/g, "").replace(/,?\s*\{time\}/g, "")
   const values: Record<string, string | null | undefined> = { ...fill }

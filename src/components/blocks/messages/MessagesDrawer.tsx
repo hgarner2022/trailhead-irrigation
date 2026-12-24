@@ -34,7 +34,7 @@ export interface MessagesDrawerProps {
   drafts: Record<string, string>
   today: string
   onDraft: (clientId: string, value: string) => void
-  /** the whole text as it goes out ("Trailhead: ...") and the words alone; the live app sends the words and may answer the API's refusal, shown under the box */
+  /** the whole text as it goes out ("Hello from Trailhead Irrigation. ...") and the words alone; the live app sends the words and may answer the API's refusal, shown under the box */
   onSend: (clientId: string, text: string, words: string) => Answer | Promise<Answer>
   /** the thread was shown: it is read for everyone */
   onRead: (clientId: string) => void

@@ -55,13 +55,13 @@ type Ctx = { ch: Via; inv: { id: string; number: string } }
 function reduce(f: Flow, a: Act, c: Ctx): Flow {
   switch (a.type) {
     case "reset": return START
-    case "schedule": return { ...f, day: a.day, time: a.time, people: a.people, instructions: a.instructions, stage: a.day === TODAY ? "today" : "scheduled", extra: !a.text ? f.extra : [...f.extra, ...sayVia(c.ch, a.day === TODAY ? "day-before" : "date-set", `Trailhead: your repair is ${a.day === TODAY ? "today" : a.day}${a.time === "Any time" ? "" : ` at ${a.time}`}.`)].concat(a.crew) }
-    case "active": return { ...f, stage: "active", extra: a.text ? [...f.extra, ...sayVia(c.ch, "on-the-way", "Trailhead: Ryan is on the way to 480 Briggs St.")] : f.extra }
+    case "schedule": return { ...f, day: a.day, time: a.time, people: a.people, instructions: a.instructions, stage: a.day === TODAY ? "today" : "scheduled", extra: !a.text ? f.extra : [...f.extra, ...sayVia(c.ch, a.day === TODAY ? "day-before" : "date-set", `Hello from Trailhead Irrigation. Your repair is ${a.day === TODAY ? "today" : a.day}${a.time === "Any time" ? "" : ` at ${a.time}`}.`)].concat(a.crew) }
+    case "active": return { ...f, stage: "active", extra: a.text ? [...f.extra, ...sayVia(c.ch, "on-the-way", "Hello from Trailhead Irrigation. Ryan is on the way to 480 Briggs St.")] : f.extra }
     case "done": return { ...f, stage: "done" }
-    case "refund": return { ...f, refunded: true, extra: [...f.extra, say("email", "note", "Your $145 payment was refunded."), ...(c.ch === "both" || c.ch === "sms" ? [say("sms", "note", "Trailhead: your $145 payment was refunded.")] : [])] }
-    case "paid": return { ...f, stage: "paid", paidBy: a.by, ref: a.ref, hadInvoice: f.stage === "invoice", refunded: false, extra: [...f.extra, ...(c.ch !== "sms" ? [say("email", "receipt", "Receipt: $145 for your repair at 480 Briggs St")] : []), ...(c.ch !== "email" ? [say("sms", "receipt", "Trailhead: receipt for $145, your repair at 480 Briggs St.")] : [])] }
-    case "invoice": return { ...f, stage: "invoice", report: a.report, extra: [...f.extra, ...sayVia(c.ch, "invoice", `Trailhead: invoice for your repair, $145, due Nov 26. Pay here: trailheadirrigation.com/pay/${c.inv.number}${a.report ? " Your visit report is attached." : ""}`)] }
-    case "cancel": return { ...f, stage: "canceled", extra: !a.text ? f.extra : [...f.extra, ...sayVia(c.ch, "visit-cancelled", "Trailhead: your repair is canceled. Nothing was charged.")] }
+    case "refund": return { ...f, refunded: true, extra: [...f.extra, say("email", "note", "Your $145 payment was refunded."), ...(c.ch === "both" || c.ch === "sms" ? [say("sms", "note", "Hello from Trailhead Irrigation. Your $145 payment was refunded.")] : [])] }
+    case "paid": return { ...f, stage: "paid", paidBy: a.by, ref: a.ref, hadInvoice: f.stage === "invoice", refunded: false, extra: [...f.extra, ...(c.ch !== "sms" ? [say("email", "receipt", "Receipt: $145 for your repair at 480 Briggs St")] : []), ...(c.ch !== "email" ? [say("sms", "receipt", "Hello from Trailhead Irrigation. Receipt for $145, your repair at 480 Briggs St.")] : [])] }
+    case "invoice": return { ...f, stage: "invoice", report: a.report, extra: [...f.extra, ...sayVia(c.ch, "invoice", `Hello from Trailhead Irrigation. Invoice for your repair, $145, due Nov 26. Pay here: trailheadirrigation.com/pay/${c.inv.number}${a.report ? " Your visit report is attached." : ""}`)] }
+    case "cancel": return { ...f, stage: "canceled", extra: !a.text ? f.extra : [...f.extra, ...sayVia(c.ch, "visit-cancelled", "Hello from Trailhead Irrigation. Your repair is canceled. Nothing was charged.")] }
     case "message": return { ...f, extra: [...f.extra, a.message] }
   }
 }

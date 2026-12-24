@@ -4,6 +4,7 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { renderEmail } from "@/emails/render"
 import { OPT_OUT, SMS_TEMPLATES, TEXT_ONLY_KINDS, type SmsKind } from "@/sms/texts"
+import { openText } from "@/sms/opening"
 import { enqueue } from "@/lib/queue"
 import { readAppUrl } from "@/lib/env"
 import { normalizePhone } from "@/lib/format/contact"
@@ -139,12 +140,13 @@ export async function queueNote(db: Database, req: { organizationId: string; cus
   const [customer] = await db.select().from(s.customer).where(eq(s.customer.id, req.customerId))
   if (!customer || customer.organizationId !== req.organizationId) return { ok: false, reason: "no-customer" }
   const consent = await currentConsent(db, customer.id)
+  const company = await loadCompany(db, req.organizationId)
   // Texts are paused: the office's text goes by email, in the text's own words, or is refused when the customer has no email.
   if (textsPaused()) {
     if (!customer.email || !mayMessage(consent, "note", "email", Boolean(customer.phone))) return { ok: false, reason: "paused-no-email" }
-    const words = `Trailhead: ${req.text.trim()}`
+    const words = openText(req.text.trim(), company)
     const data = { origin: readAppUrl(), firstName: customer.firstName, plainBody: words }
-    const rendered = renderEmail("note", data, undefined, await loadCompany(db, req.organizationId))!
+    const rendered = renderEmail("note", data, undefined, company)!
     const [sent] = await db
       .insert(s.messageLog)
       .values({ organizationId: req.organizationId, customerId: customer.id, visitId: req.visitId ?? null, channel: "email", kind: "note", key: req.key, to: customer.email, subject: rendered.subject, body: rendered.text, data, status: "queued", sentBy: req.sentBy ?? null })
@@ -155,7 +157,7 @@ export async function queueNote(db: Database, req: { organizationId: string; cus
   if (!customer.phone) return { ok: false, reason: "no-phone" }
   if (!mayMessage(consent, "note", "sms", true)) return { ok: false, reason: "stopped" }
   const text = await shortenLinks(db, req.organizationId, readAppUrl(), req.text.trim())
-  const body = `Trailhead: ${text}${(await isFirstText(db, req.organizationId, customer.phone)) ? ` ${OPT_OUT}` : ""}`
+  const body = `${openText(text, company)}${(await isFirstText(db, req.organizationId, customer.phone)) ? ` ${OPT_OUT}` : ""}`
   const [added] = await db
     .insert(s.messageLog)
     .values({ organizationId: req.organizationId, customerId: customer.id, visitId: req.visitId ?? null, channel: "sms", kind: "note", key: req.key, to: customer.phone, subject: null, body, data: null, status: "queued", sentBy: req.sentBy ?? null })

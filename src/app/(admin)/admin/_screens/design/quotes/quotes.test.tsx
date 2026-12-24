@@ -171,12 +171,12 @@ describe("the quote store", () => {
 describe("the customer's words", () => {
   const f = factsOf(fixtureQuote(BETH), BETH, 1200, 300)
   it("state the quote and the deposit and nothing else", () => {
-    expect(quoteText(f)).toBe("Trailhead: your quote for Christmas lights at 33 Aspen Ct is $1,200, and a $300 deposit is due when you approve. Approve or decline here: trailheadirrigation.com/quote/Q-2026-0007")
+    expect(quoteText(f)).toBe("Hello from Trailhead Irrigation. Your quote for Christmas lights at 33 Aspen Ct is ready: $1,200, and a $300 deposit is due when you approve. Take a look and approve here: trailheadirrigation.com/quote/Q-2026-0007")
     expect(quoteSubject(f)).toBe("Quote: $1,200 for Christmas lights at 33 Aspen Ct")
     expect(quoteLead(factsOf(fixtureQuote(GREG), GREG, 860))).toBe("Here is your quote for Larger sprinkler repair at 5 Birch Ln. The total is $860.")
   })
   it("say what happens next after an approval, by the message's channel (journeys finding 24)", () => {
-    expect(quoteApprovedText(f)).toBe("Trailhead: you approved your quote for Christmas lights at 33 Aspen Ct, $1,200. Ryan sets the day and we text it to you.")
+    expect(quoteApprovedText(f)).toBe("Hello from Trailhead Irrigation. You approved your quote for Christmas lights at 33 Aspen Ct, $1,200. Ryan sets the day and we text it to you.")
   })
   it("never say job, line, stage, free, guarantee or a time", () => {
     const all = [quoteText(f), quoteReminderText(f), quoteApprovedText({ ...f, depositPaid: true }), quoteDeclinedText(f), quoteLead(f)].join(" ")
@@ -502,7 +502,7 @@ describe("the job made from an approved quote", () => {
 
   it("the words to the customer are the job, the street and the two totals, and nothing else", () => {
     const f = { service: "Christmas lights", address: "33 Aspen Ct", total: "$1,500", was: "$1,200" }
-    expect(priceChangeText(f)).toBe("Trailhead: the total for your Christmas lights at 33 Aspen Ct changed from $1,200 to $1,500.")
+    expect(priceChangeText(f)).toBe("Hello from Trailhead Irrigation. The total for your Christmas lights at 33 Aspen Ct changed from $1,200 to $1,500.")
     expect(priceChangeSubject(f)).toBe("New total: $1,500 for Christmas lights at 33 Aspen Ct")
     expect(priceChangeLead(f)).toBe("The total for your Christmas lights at 33 Aspen Ct changed from $1,200 to $1,500.")
     const all = [priceChangeText(f), priceChangeSubject(f), priceChangeLead(f)].join(" ")
