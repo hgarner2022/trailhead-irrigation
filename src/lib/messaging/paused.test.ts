@@ -85,12 +85,12 @@ describe("queueMessage while texts are paused", () => {
     expect(await queueMessage(db, { organizationId: ORG, customerId: WITH_EMAIL, kind: "on-the-way", key: k, data: visitData() })).toBe(true)
     const row = (await rowByKey(k))!
     expect(row).toMatchObject({ channel: "email", kind: "on-the-way", status: "queued" })
-    expect(row.body).toContain("Trailhead:")
+    expect(row.body).toContain("Hello from Trailhead Irrigation.")
     expect(row.body).not.toContain("Reply STOP")
     // the sender renders it from the row's own words
     const rendered = renderEmail(row.kind, row.data)!
     expect(rendered.subject).toBe(row.subject)
-    expect(rendered.html).toContain("Trailhead: ")
+    expect(rendered.html).toContain("Hello from Trailhead Irrigation. ")
   })
 
   it("records a text kind as not sent with the reason when the customer has no email", async () => {
@@ -121,7 +121,7 @@ describe("queueNote while texts are paused", () => {
     expect(out).toMatchObject({ ok: true, channel: "email" })
     const row = (await rowByKey(k))!
     expect(row).toMatchObject({ channel: "email", kind: "note", to: "andrea@example.com", subject: "Running 20 minutes late", status: "queued" })
-    expect(row.body).toContain("Trailhead: Running 20 minutes late. See you soon.")
+    expect(row.body).toContain("Hello from Trailhead Irrigation. Running 20 minutes late. See you soon.")
   })
   it("is refused when the customer has no email", async () => {
     vi.stubEnv("TEXTS_PAUSED", "on")
@@ -165,15 +165,17 @@ describe("a text already queued when texts are paused", () => {
 
 describe("the plain email", () => {
   it("takes the first sentence as the subject and the whole text as the one paragraph", () => {
-    const e = plainEmail({ origin: "https://www.trailheadirrigation.com", firstName: "Andrea", plainBody: "Trailhead: Ryan is on the way to 480 Briggs St. See your visit: https://x.test/v" })
+    const e = plainEmail({ origin: "https://www.trailheadirrigation.com", firstName: "Andrea", plainBody: "Hello from Trailhead Irrigation. Ryan is on the way to 480 Briggs St. See your visit: https://x.test/v" })
     expect(e.subject).toBe("Ryan is on the way to 480 Briggs St")
     expect(e.text).toContain("Hi Andrea,")
-    expect(e.text).toContain("Trailhead: Ryan is on the way to 480 Briggs St. See your visit: https://x.test/v")
+    expect(e.text).toContain("Hello from Trailhead Irrigation. Ryan is on the way to 480 Briggs St. See your visit: https://x.test/v")
     expect(e.html).toContain("See your visit: https://x.test/v")
     expect(e.text).not.toContain("—")
   })
   it("shortens a long first sentence and survives a body with no full stop", () => {
-    expect(subjectOf(`Trailhead: ${"word ".repeat(40)}`).length).toBeLessThanOrEqual(80)
+    expect(subjectOf(`Hello from Trailhead Irrigation. ${"word ".repeat(40)}`).length).toBeLessThanOrEqual(80)
+    expect(subjectOf("Hello from Trailhead Irrigation. Late")).toBe("Late")
+    // a text queued before the opening changed
     expect(subjectOf("Trailhead: late")).toBe("late")
     expect(subjectOf("")).toBe("A message from Trailhead")
   })

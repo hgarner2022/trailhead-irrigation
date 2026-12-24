@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { textOpening } from "@/sms/opening"
 import { MailFrame } from "./MailFrame"
 import { TextBubble } from "./TextBubble"
 import { byId, type Channel } from "./catalog"
@@ -56,7 +57,7 @@ export function MessageStory({ id, view }: { id: string; view: "laptop" | "phone
 function TextNotes({ first, crew }: { first: boolean; crew: boolean }) {
   return (
     <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
-      <li>Opens &ldquo;Trailhead:&rdquo; and is plain ASCII, so a part holds 160 characters.</li>
+      <li>Opens &ldquo;{crew ? "Trailhead:" : textOpening()}&rdquo; and is plain ASCII, so a part holds 160 characters.</li>
       <li>{crew ? "To the crew or the office: no opt-out line." : first ? "This is the first text this number gets, so it ends \"Reply STOP to opt out.\" Later texts leave that line off." : "Not the first text this number has had, so there is no opt-out line."}</li>
       <li>The link is drawn short here; the sent text carries the full signed link.</li>
     </ul>

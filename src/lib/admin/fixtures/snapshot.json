@@ -15986,7 +15986,7 @@
       {
         "key": "date-set",
         "channel": "sms",
-        "body": "your {service} is {day} at {time}. {who} will be there.",
+        "body": "Your {service} is confirmed for {day} at {time}, and {who} will be there.",
         "enabled": true
       },
       {
@@ -15998,7 +15998,7 @@
       {
         "key": "date-moved",
         "channel": "sms",
-        "body": "your {service} moved to {day} at {time}. Another day?",
+        "body": "Your {service} is now {day} at {time}.",
         "enabled": true
       },
       {
@@ -16010,7 +16010,7 @@
       {
         "key": "date-confirm",
         "channel": "sms",
-        "body": "your {service} is still {day} at {time}. Need another day?",
+        "body": "Your {service} is coming up on {day} at {time}.",
         "enabled": true
       },
       {
@@ -16022,7 +16022,7 @@
       {
         "key": "day-before",
         "channel": "sms",
-        "body": "{who} is coming tomorrow at {time} for your {service}.",
+        "body": "{who} will see you tomorrow at {time} for your {service}.",
         "enabled": true
       },
       {
@@ -16040,7 +16040,7 @@
       {
         "key": "invoice-reminder",
         "channel": "sms",
-        "body": "a reminder that {amount} for the {service} is still unpaid, due {due}. Pay here: {payLink}",
+        "body": "A quick reminder that {amount} for your {service} is due {due}. You can pay here: {payLink}",
         "enabled": true
       }
     ]
@@ -16106,7 +16106,7 @@
       "passId": "p1",
       "channel": "sms",
       "kind": "day-before",
-      "body": "Trailhead: Ryan is coming tomorrow, Mon May 3, at 9:00 am for your turn-on. Reply if that no longer works.",
+      "body": "Hello from Trailhead Irrigation. Ryan is coming tomorrow, Mon May 3, at 9:00 am for your turn-on. Reply if that no longer works.",
       "at": "2027-05-02T23:00:00Z",
       "status": "delivered"
     },

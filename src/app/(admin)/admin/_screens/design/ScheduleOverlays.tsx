@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { firstNameOf } from "@/lib/admin/people"
 import { ScheduleToast } from "@/components/blocks/ScheduleToast"
+import { withoutOpening } from "@/sms/opening"
 import { MessageDialog } from "./MessageDialog"
 import { moveMessage } from "./schedule-message"
 import { useWorldState, type WorldStore } from "./schedule-world-store"
@@ -10,8 +11,6 @@ import { useWorldState, type WorldStore } from "./schedule-world-store"
 // What follows any move or placement, wherever the person is (the Schedule, or a job page whose Schedule or Move was just confirmed): the confirmation ("Moved to Fri, Nov 20,
 // 9:00 am" with Notify the customer and Undo) and, when Notify the customer is pressed, the one Send a message dialog prefilled from the date-moved words. Several customers
 // (Schedule all) go through one at a time. Nothing is sent until Send is pressed there, and then "Customer notified" closes by itself. Reads the store the screen and the walkthrough share.
-
-const OPENER = "Trailhead: "
 
 /** Below 1280 the peek and the sheets are dialogs: the toast waits until it closes, so it never covers a row or a button. */
 function useHeldOnPhone(): boolean {
@@ -49,7 +48,7 @@ export function ScheduleOverlays({ store, people = [], toastSeconds, onNotify }:
         <MessageDialog
           key={head.id}
           facts={{ first: firstNameOf(meta.customer) ?? meta.customer, customer: meta.customer, service: head.service.toLowerCase(), amount: "", dueOn: "", phone: meta.phone ?? "no phone on file", email: meta.email, address: head.title, channel: meta.phone ? "text" : "email" }}
-          initialBody={moveMessage(head, { customer: meta.customer, personName: people.find((p) => p.id === head.personId)?.name, was: state.was[head.id] }).slice(OPENER.length)}
+          initialBody={withoutOpening(moveMessage(head, { customer: meta.customer, personName: people.find((p) => p.id === head.personId)?.name, was: state.was[head.id] }))}
           onClose={() => store.dispatch({ type: "notify-close" })}
           onSend={() => store.dispatch({ type: "notify-next", sent: true })}
         />

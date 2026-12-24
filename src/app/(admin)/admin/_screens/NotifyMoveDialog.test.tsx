@@ -6,7 +6,7 @@ import type { NotifyPreview, VisitActions } from "./visit-actions-types"
 
 // Notify the customer opens the message already written (decision D5); nothing is sent until Send.
 
-const TEXT = "your spring turn-on moved to Tue, May 18 at 10:30 am. Doesn't work? Pick another day: https://site.test/account/visits/v1?t=1.abc"
+const TEXT = "Your spring turn-on is now Tue, May 18 at 10:30 am. Need a different time? https://site.test/account/visits/v1?t=1.abc"
 const preview = (over: Partial<NotifyPreview> = {}): NotifyPreview => ({ channel: "sms", text: TEXT, subject: null, editable: true, optOut: false, reason: null, ...over })
 const actionsOf = (p: NotifyPreview) =>
   ({ notifyPreview: vi.fn().mockResolvedValue({ ok: true, data: p }), notifyMove: vi.fn().mockResolvedValue({ ok: true, data: { channel: p.channel ?? "sms" } }) }) as unknown as VisitActions & { notifyMove: ReturnType<typeof vi.fn> }

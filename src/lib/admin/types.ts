@@ -628,6 +628,8 @@ export interface CompanySettings {
   state: string
   zip: string
   contactName: string
+  /** the name a text opens with, "Hello from Trailhead Irrigation." (on no screen yet) */
+  textsName: string
 }
 
 /** The whole days before a visit's day on which the customer may no longer change or cancel it online: 1 closes the day before (a Wednesday visit changes until Monday 11:59 pm). */

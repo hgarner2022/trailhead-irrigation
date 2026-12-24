@@ -398,7 +398,7 @@ describe("quotes.send", () => {
       const q = await sent(900)
       const msg = (await messagesOf("quote")).find((m) => m.key === `quote-${q.id}`)!
       expect(msg).toMatchObject({ channel: "sms", to: "+17205550177" })
-      expect(msg.body).toMatch(/^Trailhead: your quote for Christmas lights at .+ is \$900\. Approve or decline here: https:\/\/site\.test\/l\/[a-z0-9]{8}/)
+      expect(msg.body).toMatch(/^Hello from Trailhead Irrigation\. Your quote for Christmas lights at .+ is ready: \$900\. Take a look and approve here: https:\/\/site\.test\/l\/[a-z0-9]{8}/)
       expect(q.sentVia).toBe("text")
     } finally {
       await db.update(s.customer).set({ phone: null }).where(eq(s.customer.id, "c100"))
@@ -625,7 +625,7 @@ describe("approval", () => {
       await callApi(asLink(a.id), quotesApprove, { id: a.id })
       const text = (await messagesOf("quote-approved")).find((m) => m.key === `quote-approved-${a.id}`)!
       expect(text).toMatchObject({ channel: "sms", to: "+17205550188" })
-      expect(text.body).toMatch(/^Trailhead: you approved your quote for Christmas lights at .+, \$400\. Ryan sets the day and we text it to you\./)
+      expect(text.body).toMatch(/^Hello from Trailhead Irrigation\. You approved your quote for Christmas lights at .+, \$400\. Ryan sets the day and we text it to you\./)
       vi.stubEnv("TEXTS_PAUSED", "on")
       const b = await sent(450)
       await callApi(asLink(b.id), quotesApprove, { id: b.id })

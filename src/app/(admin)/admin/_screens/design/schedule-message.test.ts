@@ -9,15 +9,15 @@ describe("the Notify text is the product's date-moved text", () => {
   it("says the saved words through fillTemplate, then the signed link line, and no opt-out (the dialog adds it on a first text)", () => {
     const text = moveMessage(visit, { customer: "Andrea Dalton", personName: "Ryan Garner" })
     const middle = fillTemplate(defaultBody("date-moved", "sms"), { service: "spring turn-on", day: "Thu, Nov 26", time: "9:00 am", who: "Ryan", address: "Briggs St" })
-    expect(text.startsWith(`Trailhead: ${middle} Doesn't work? Pick another day: https://`)).toBe(true)
-    expect(text).toContain("your spring turn-on moved to Thu, Nov 26 at 9:00 am.")
+    expect(text.startsWith(`Hello from Trailhead Irrigation. ${middle} Need a different time? https://`)).toBe(true)
+    expect(text).toContain("Your spring turn-on is now Thu, Nov 26 at 9:00 am.")
     expect(text).not.toContain("Reply STOP")
   })
   it("a day with no time says the day alone", () => {
-    expect(moveMessage({ ...visit, start: null }, { customer: "Andrea Dalton" })).toContain("moved to Thu, Nov 26.")
+    expect(moveMessage({ ...visit, start: null }, { customer: "Andrea Dalton" })).toContain("is now Thu, Nov 26.")
   })
   it("a move that kept the day and gave a new time says so as the product does", () => {
-    expect(moveMessage({ ...visit, start: 9 * 60 + 30 }, { customer: "Andrea Dalton", was: { day: "2026-11-26", start: 9 * 60 } })).toContain("your spring turn-on is still Thu, Nov 26, now at 9:30 am.")
+    expect(moveMessage({ ...visit, start: 9 * 60 + 30 }, { customer: "Andrea Dalton", was: { day: "2026-11-26", start: 9 * 60 } })).toContain("Your spring turn-on is still Thu, Nov 26, now at 9:30 am.")
   })
 })
 

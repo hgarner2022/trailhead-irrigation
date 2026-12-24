@@ -28,19 +28,19 @@ const inn = (id: string, at: string, body: string, who: string, over: Partial<Th
 
 export const THREADS: Record<string, ThreadMessage[]> = {
   "customer:c-andrea": [
-    out("m1", "2026-12-03T23:30:00Z", "Trailhead: Ryan is coming tomorrow, Friday, Dec 4, for your fall blowout at 412 Ash St. Need to change it? Text Ryan at (970) 692-7270. https://www.trailheadirrigation.com/account/visits/v-ash?t=1767000000.4f9c1a8b2d7e6f3a5b0c9d8e7f6a5b4c3d2e1f0a", { about: { type: "visit", id: "v-ash" } }),
+    out("m1", "2026-12-03T23:30:00Z", "Hello from Trailhead Irrigation. Ryan is coming tomorrow, Friday, Dec 4, for your fall blowout at 412 Ash St. Need to change it? Text Ryan at (970) 692-7270. https://www.trailheadirrigation.com/account/visits/v-ash?t=1767000000.4f9c1a8b2d7e6f3a5b0c9d8e7f6a5b4c3d2e1f0a", { about: { type: "visit", id: "v-ash" } }),
     inn("m2", "2026-12-04T15:20:00Z", "Hi! Can you come Thursday instead?", "Andrea"),
     out("m3", "2026-12-04T16:05:00Z", "Thursday works. Ryan will be there in the morning.", { sender: "Ryan", kind: "note" }),
     inn("m4", "2026-12-04T18:41:00Z", "Yes, Thursday works. Can you text when you are close?", "Andrea"),
   ],
   "customer:c-percy": [
-    out("p1", "2026-12-02T17:00:00Z", "Trailhead: Receipt: $95 for your fall blowout at 88 Briggs St.", { kind: "receipt", about: { type: "invoice", id: "inv-1" } }),
+    out("p1", "2026-12-02T17:00:00Z", "Hello from Trailhead Irrigation. Receipt: $95 for your fall blowout at 88 Briggs St.", { kind: "receipt", about: { type: "invoice", id: "inv-1" } }),
     inn("p2", "2026-12-02T17:30:00Z", "Thanks!", "Percy"),
     out("p3", "2026-12-03T22:10:00Z", "Running 20 minutes late.", { sender: "Aaron", kind: "note" }),
   ],
   "phone:+17205550999": [inn("u1", "2026-12-04T15:02:00Z", "Is this the sprinkler company?", "Unknown")],
   "customer:c-dana": [
-    out("d1", "2026-11-30T17:00:00Z", "Trailhead: Ryan is coming tomorrow, Tuesday, Dec 1, for your fall blowout at 17 Pine Ct.", {}),
+    out("d1", "2026-11-30T17:00:00Z", "Hello from Trailhead Irrigation. Ryan is coming tomorrow, Tuesday, Dec 1, for your fall blowout at 17 Pine Ct.", {}),
     inn("d2", "2026-12-01T16:00:00Z", "STOP", "Dana", { keyword: "stop" }),
   ],
   "customer:c-sam": [

@@ -43,6 +43,7 @@ export function settingsProblems(after: OrganizationSettings): string[] {
   if (closed) problems.push(closed)
   if (after.company)
     for (const field of Object.keys(COMPANY_WORDS) as CompanyField[]) {
+      if (after.company[field] === undefined) continue // a row saved before the field existed reads the seed
       const problem = companyProblem(field, after.company[field])
       if (problem) problems.push(`${COMPANY_WORDS[field]}: ${problem}`)
     }

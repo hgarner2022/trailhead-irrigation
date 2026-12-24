@@ -4,9 +4,10 @@
  * through on a real visit. Receipts, invoices, card, cancel and purchase are not here: they carry money and consent
  * wording (docs/plans/2026-11-18-messages-design.md section 5). The words and rules live in `src/emails/editable.ts`.
  */
-import { EDITABLE_MESSAGES, templateProblem, textParts, type Channel, type Overrides } from "@/emails/editable"
+import { EDITABLE_MESSAGES, lockedWordsOf, templateProblem, textParts, type Channel, type Overrides } from "@/emails/editable"
 import { renderEmail } from "@/emails/render"
-import { companyOf } from "@/lib/settings/company"
+import { companyOf, type Company } from "@/lib/settings/company"
+import { textOpening } from "@/sms/opening"
 import { SMS_TEMPLATES, type SmsKind } from "@/sms/texts"
 import { dayOf } from "@/lib/admin/calendar"
 import { KIND_WORDS, TIME_ZONE } from "@/lib/admin/format"
@@ -20,7 +21,7 @@ export const channelWord = (channel: Channel) => (channel === "sms" ? "Text" : "
 export const messageName = (m: Pick<MessageTemplate, "key" | "channel">) => EDITABLE_MESSAGES.find((e) => e.key === m.key && e.channel === m.channel)?.name ?? m.key
 
 /** What the sender adds under the field that the office cannot take out. */
-export const lockedWords = (m: Pick<MessageTemplate, "key" | "channel">) => EDITABLE_MESSAGES.find((e) => e.key === m.key && e.channel === m.channel)?.locked ?? ""
+export const lockedWords = (m: Pick<MessageTemplate, "key" | "channel">, company?: Company) => lockedWordsOf(m.key, m.channel, textOpening(company))
 
 /** The rows the screen lists: only the editable ones, in the order they ship, each with what is saved. */
 export const editableRows = (messages: MessageTemplate[]): MessageTemplate[] =>
@@ -38,9 +39,9 @@ export function setMessage(state: SettingsState, key: string, channel: Channel, 
 }
 
 /** The words that stop a save, said before anything is written. */
-export const messageProblems = (settings: Pick<OrganizationSettings, "messages">): string[] =>
+export const messageProblems = (settings: Pick<OrganizationSettings, "messages" | "company">): string[] =>
   settings.messages.flatMap((m) => {
-    const problem = EDITABLE_MESSAGES.some((e) => e.key === m.key && e.channel === m.channel) ? templateProblem(m.key, m.channel, m.body) : null
+    const problem = EDITABLE_MESSAGES.some((e) => e.key === m.key && e.channel === m.channel) ? templateProblem(m.key, m.channel, m.body, textOpening(companyOf(settings.company))) : null
     return problem ? [`${messageName(m)}: ${problem}`] : []
   })
 

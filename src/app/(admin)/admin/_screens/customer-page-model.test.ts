@@ -52,8 +52,8 @@ describe("customerPageOf", () => {
 
   it("carries only this customer's messages and quotes in the prototype's pills", () => {
     const messages = [
-      { id: "m1", clientId: "c-dana", channel: "sms" as const, kind: "date-set" as const, body: "Trailhead: hi", at: "2026-11-10T16:00:00Z", status: "sent" as const },
-      { id: "m2", clientId: "someone-else", channel: "sms" as const, kind: "date-set" as const, body: "Trailhead: no", at: "2026-11-10T16:00:00Z", status: "sent" as const },
+      { id: "m1", clientId: "c-dana", channel: "sms" as const, kind: "date-set" as const, body: "Hello from Trailhead Irrigation. Hi", at: "2026-11-10T16:00:00Z", status: "sent" as const },
+      { id: "m2", clientId: "someone-else", channel: "sms" as const, kind: "date-set" as const, body: "Hello from Trailhead Irrigation. No", at: "2026-11-10T16:00:00Z", status: "sent" as const },
     ]
     const d = page({ data: { ...jobsData, messages } as AdminData, quotes: [{ id: "q1", number: "Q-2026-0007", state: "sent", serviceName: "Installation", total: 1200, createdOn: "2026-11-01" }] })
     expect(d.messages.map((m) => m.id)).toEqual(["m1"])
@@ -95,7 +95,7 @@ describe("collectOf, what Collect payment takes", () => {
 describe("the customer's replies in the Messages card", () => {
   const replies = [
     { id: "in1", direction: "in" as const, body: "Gate will be unlocked.", at: "2026-11-11T18:00:00Z" },
-    { id: "out1", direction: "out" as const, body: "Trailhead: see you Thursday.", at: "2026-11-11T17:00:00Z" },
+    { id: "out1", direction: "out" as const, body: "Hello from Trailhead Irrigation. See you Thursday.", at: "2026-11-11T17:00:00Z" },
   ]
   it("takes only the customer's own texts, as inbound rows, beside what we sent", () => {
     expect(repliesOf("c-dana", replies)).toEqual([{ id: "in1", clientId: "c-dana", channel: "sms", kind: "note", body: "Gate will be unlocked.", at: "2026-11-11T18:00:00Z", status: "delivered", direction: "in" }])

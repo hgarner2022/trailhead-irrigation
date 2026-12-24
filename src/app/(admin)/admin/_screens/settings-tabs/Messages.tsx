@@ -9,6 +9,8 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { SettingsList } from "@/components/blocks/SettingsList"
 import { PLACEHOLDERS, templateProblem } from "@/emails/editable"
 import { TEXTS_PAUSED_ROW } from "@/lib/messaging/paused-words"
+import { companyOf, type Company } from "@/lib/settings/company"
+import { textOpening } from "@/sms/opening"
 import type { AdminData, MessageTemplate } from "@/lib/admin/types"
 import { channelWord, editableRows, lockedWords, messageName, previewMessage, setMessage } from "../settings-messages"
 import type { SettingsState } from "../settings-model"
@@ -49,11 +51,11 @@ function Preview({ message, data }: { message: MessageTemplate; data: AdminData 
   )
 }
 
-function Words({ message, apply }: { message: MessageTemplate; apply: Apply }) {
+function Words({ message, apply, company }: { message: MessageTemplate; apply: Apply; company: Company }) {
   const name = messageName(message)
   const [problem, setProblem] = useState<string | null>(null)
   return (
-    <FormRow label="Words" inline error={problem ?? undefined} hint={lockedWords(message)}>
+    <FormRow label="Words" inline error={problem ?? undefined} hint={lockedWords(message, company)}>
       <Textarea
         key={message.body}
         aria-label={`${name} words`}
@@ -67,7 +69,7 @@ function Words({ message, apply }: { message: MessageTemplate; apply: Apply }) {
             setProblem(null)
           } else if (v === message.body) setProblem(null)
           else {
-            const found = templateProblem(message.key, message.channel, v)
+            const found = templateProblem(message.key, message.channel, v, textOpening(company))
             setProblem(found)
             if (!found) apply((s, a) => setMessage(s, message.key, message.channel, v, a))
           }
@@ -104,7 +106,7 @@ export function Messages({ state, apply, data }: { state: SettingsState; apply: 
             <Preview message={m} data={data} />
           </>
         ),
-        children: <Words message={m} apply={apply} />,
+        children: <Words message={m} apply={apply} company={companyOf(state.settings.company)} />,
       }))}
     />
     </div>

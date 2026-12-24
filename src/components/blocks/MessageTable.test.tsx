@@ -15,7 +15,7 @@ const m = (id: string, at: string, kind: Message["kind"], channel: Message["chan
 
 describe("MessageTable", () => {
   it("lists newest first with the kind as the title, the first line under it, the channel and who it went to", () => {
-    render(<MessageTable to={to} messages={[m("1", "2026-11-10T17:00:00Z", "date-set", "sms", "Trailhead: your repair is Tue, Nov 24."), m("2", "2026-11-18T17:00:00Z", "receipt", "email", "Receipt: $145\nmore")]} />)
+    render(<MessageTable to={to} messages={[m("1", "2026-11-10T17:00:00Z", "date-set", "sms", "Hello from Trailhead Irrigation. Your repair is Tue, Nov 24."), m("2", "2026-11-18T17:00:00Z", "receipt", "email", "Receipt: $145\nmore")]} />)
     const rows = screen.getAllByRole("row")
     expect(rows[1]).toHaveTextContent("Receipt")
     expect(rows[1]).toHaveTextContent("Receipt: $145")
@@ -25,9 +25,9 @@ describe("MessageTable", () => {
   })
 
   it("shows a dot pill with the delivery words and opens the whole message in a dialog", async () => {
-    render(<MessageTable to={to} messages={[m("1", "2026-11-10T17:00:00Z", "invoice", "sms", "Trailhead: invoice for your repair, $145, due Dec 2.", "bounced")]} />)
+    render(<MessageTable to={to} messages={[m("1", "2026-11-10T17:00:00Z", "invoice", "sms", "Hello from Trailhead Irrigation. Invoice for your repair, $145, due Dec 2.", "bounced")]} />)
     expect(screen.getByText("Not delivered")).toHaveAttribute("data-slot", "status-pill")
     await userEvent.click(screen.getByRole("button", { name: /Nov/ }))
-    expect(screen.getByRole("dialog")).toHaveTextContent("Trailhead: invoice for your repair, $145, due Dec 2.")
+    expect(screen.getByRole("dialog")).toHaveTextContent("Hello from Trailhead Irrigation. Invoice for your repair, $145, due Dec 2.")
   })
 })

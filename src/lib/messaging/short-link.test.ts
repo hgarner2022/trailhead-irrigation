@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { apiDb, ORG } from "@/api/test-helpers"
+import { SERVICE_LIST } from "@/lib/services"
 import { SMS_TEMPLATES, type SmsKind } from "@/sms/texts"
 import { baseData } from "./data"
 import { queueMessage, queueNote } from "./queue"
@@ -104,6 +105,23 @@ describe("the links in a text", () => {
     // the row keeps the long link for the same message by email
     expect(row!.data).toEqual(data)
     if (kind !== "quote-approved") expect(await shortLinkTarget(db, row!.body.match(SHORT)![1]!)).toMatch(/^\/(account\/visits\/v1\?t|pay\/inv_9\?token|quote\/Q-2027-0007\?token)=/)
+  })
+  it("every kind stays within two parts with the longest service, a long street, two people on file and the opt-out line", async () => {
+    // the catalogue's longest names, as a sentence says them, and the live site's short link
+    const link = "https://www.trailheadirrigation.com/l/abcd2345"
+    const names = [...SERVICE_LIST.map((x) => x.name.toLowerCase()), "mid-season inspection"]
+    const longest = names.sort((a, b) => b.length - a.length)[0]!
+    const common = { ...baseData("https://www.trailheadirrigation.com", { firstName: "Christopher", email: "c@example.com" }), serviceName: longest, address: "12480 Morgan Circle North" }
+    const lengths = Object.fromEntries(
+      (Object.keys(SMS_TEMPLATES) as SmsKind[]).map((kind) => {
+        const data = kind.startsWith("visit-cancelled") ? { ...common, day: "2027-09-29", paid: 1450, visitUrl: link }
+          : kind.startsWith("invoice") ? { ...common, invoiceNumber: "INV-1", visitName: longest, lines: [], amount: 1450, tax: 0, total: 1450, dueOn: "2027-09-29", payUrl: link }
+          : kind.startsWith("quote") ? { ...common, number: "Q-2027-0007", lines: [], total: 12_400, deposit: 3_100, depositPaid: true, quoteUrl: link }
+          : { ...common, visit: { id: "v1", name: longest, day: "2027-09-29", startTime: "10:30", who: "Christopher", address: common.address, location: "", icsUrl: "", visitUrl: link } }
+        return [kind, (SMS_TEMPLATES[kind] as (d: unknown, o: unknown) => string)(data, { optOut: true }).length]
+      }),
+    )
+    for (const [kind, n] of Object.entries(lengths)) expect(n, kind).toBeLessThanOrEqual(320)
   })
   it("shortens a signed link in the office's own text", async () => {
     const note = await queueNote(db, { organizationId: ORG, customerId: "c100", text: `Here it is: ${longVisit()}`, key: "short-note" })

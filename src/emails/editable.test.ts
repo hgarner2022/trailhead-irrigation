@@ -26,11 +26,13 @@ describe("the editable messages", () => {
 
 describe("fillTemplate", () => {
   it("fills every placeholder", () => {
-    expect(fillTemplate(defaultBody("day-before", "sms"), fill)).toBe("Ryan is coming tomorrow at 8:00 am for your fall blowout.")
+    expect(fillTemplate(defaultBody("day-before", "sms"), fill)).toBe("Ryan will see you tomorrow at 8:00 am for your fall blowout.")
   })
   it("reads 'We're' for an empty who, leaves out the sentence that says who will be there, and drops an empty time", () => {
-    expect(fillTemplate(defaultBody("day-before", "sms"), { ...fill, who: null })).toBe("We're coming tomorrow at 8:00 am for your fall blowout.")
-    expect(fillTemplate(defaultBody("date-set", "sms"), { ...fill, who: null, time: null })).toBe("your fall blowout is Fri, Oct 14.")
+    expect(fillTemplate(defaultBody("day-before", "sms"), { ...fill, who: null })).toBe("We will see you tomorrow at 8:00 am for your fall blowout.")
+    expect(fillTemplate(defaultBody("date-set", "sms"), fill)).toBe("Your fall blowout is confirmed for Fri, Oct 14 at 8:00 am, and Ryan will be there.")
+    expect(fillTemplate(defaultBody("date-set", "sms"), { ...fill, who: null, time: null })).toBe("Your fall blowout is confirmed for Fri, Oct 14.")
+    expect(fillTemplate("your {service} is {day} at {time}. {who} will be there.", { ...fill, who: null, time: null })).toBe("your fall blowout is Fri, Oct 14.")
     expect(fillTemplate(defaultBody("day-before", "email"), { ...fill, who: null, day: "Friday, October 14" })).toBe("We're coming tomorrow at 8:00 am for your fall blowout.")
   })
   it("leaves a placeholder it does not know as written", () => {
@@ -53,7 +55,8 @@ describe("templateProblem", () => {
     expect(templateProblem("date-set", "sms", "Hi {firstName}, your {service} is {day}.")).toBe("{firstName} is not filled in the day set, text.")
     expect(templateProblem("date-set", "sms", "pay {payLink}")).toMatch(/not filled/)
     expect(templateProblem("invoice-reminder", "sms", "{amount} for the {service} is due {due}. Pay here: {payLink} and {day}")).toMatch(/\{day\} is not filled/)
-    expect(templateProblem("date-set", "sms", "Trailhead here. See you {day}.")).toMatch(/already starts with/)
+    expect(templateProblem("date-set", "sms", "Trailhead here. See you {day}.")).toBe('A text already starts with "Hello from Trailhead Irrigation."; start with what you want to say.')
+    expect(templateProblem("date-set", "sms", "Hello from us. See you {day}.", "Hello from Front Range Sprinklers.")).toBe('A text already starts with "Hello from Front Range Sprinklers."; start with what you want to say.')
     expect(templateProblem("date-set", "sms", "See you {day}. Reply STOP to stop.")).toMatch(/opt out/)
     expect(templateProblem("date-set", "sms", `${"x".repeat(301)}`)).toMatch(/under 300/)
     expect(templateProblem("date-set", "email", "Hi {firstName}, see you {day}. Reply STOP to stop.")).toBeNull()
@@ -78,10 +81,10 @@ describe("saved templates", () => {
   it("keep an older saved {window} working: it renders the exact start, and the day alone when there is no time", () => {
     expect(migratePlaceholders("your {service} is {day}, {window}. {who} will be there.")).toBe("your {service} is {day} at {time}. {who} will be there.")
     expect(migratePlaceholders("{who} is coming tomorrow at {window} for your {service}.")).toBe("{who} is coming tomorrow at {time} for your {service}.")
-    const saved = [{ key: "date-set", channel: "sms" as const, body: "your {service} is {day}, {window}. {who} will be there." }]
+    const saved = [{ key: "date-set", channel: "sms" as const, body: "your {service} is on {day}, {window}. {who} will be there." }]
     const body = bodyOf(overridesOf(saved), "date-set", "sms")
-    expect(fillTemplate(body, { service: "spring turn-on", day: "Friday, May 7", time: "8:00 am", who: "Ryan" })).toBe("your spring turn-on is Friday, May 7 at 8:00 am. Ryan will be there.")
-    expect(fillTemplate(body, { service: "spring turn-on", day: "Friday, May 7", time: null, who: "Ryan" })).toBe("your spring turn-on is Friday, May 7. Ryan will be there.")
+    expect(fillTemplate(body, { service: "spring turn-on", day: "Friday, May 7", time: "8:00 am", who: "Ryan" })).toBe("your spring turn-on is on Friday, May 7 at 8:00 am. Ryan will be there.")
+    expect(fillTemplate(body, { service: "spring turn-on", day: "Friday, May 7", time: null, who: "Ryan" })).toBe("your spring turn-on is on Friday, May 7. Ryan will be there.")
   })
   it("apply only where they pass the rules, so a bad save never breaks a send", () => {
     const overrides = overridesOf([
@@ -103,6 +106,21 @@ describe("saved templates", () => {
     ]
     expect(overridesOf(old)).toEqual({})
     expect(messagesWith(old).find((m) => m.key === "date-set" && m.channel === "email")!.body).toBe(defaultBody("date-set", "email"))
+  })
+  it("read the texts as they shipped before the new opening as not saved: saving one message saved the whole list, and nobody wrote those words", () => {
+    const former: [string, string][] = [
+      ["date-set", "your {service} is {day} at {time}. {who} will be there."], ["date-set", "your {service} is {day}, {window}. {who} will be there."],
+      ["date-moved", "your {service} moved to {day} at {time}."], ["date-moved", "your {service} moved to {day}, {window}. Another day?"],
+      ["date-confirm", "your {service} is still {day} at {time}."], ["date-confirm", "your {service} is still {day}, {window}. Need another day?"],
+      ["day-before", "{who} is coming tomorrow at {time} for your {service}."], ["day-before", "{who} is coming tomorrow, {day}, {window}, for your {service}."],
+      ["invoice-reminder", "a reminder that {amount} for the {service} is still unpaid, due {due}. Pay here: {payLink}"],
+    ]
+    for (const [key, body] of former) {
+      expect(overridesOf([{ key, channel: "sms", body }]), body).toEqual({})
+      expect(messagesWith([{ key, channel: "sms", body, enabled: true }]).find((m) => m.key === key && m.channel === "sms")!.body).toBe(defaultBody(key as "date-set", "sms"))
+    }
+    // the same words in an email are the office's own
+    expect(Object.keys(overridesOf([{ key: "day-before", channel: "email", body: "{who} is coming tomorrow at {time} for your {service}." }]))).toHaveLength(1)
   })
   it("fill the list the screen shows: every editable message, saved words on top, nothing else", () => {
     const rows = messagesWith([{ key: "day-before", channel: "sms", body: "{who} is coming {day}.", enabled: true }, { key: "purchase-confirmation", channel: "email", body: "old", enabled: true }])

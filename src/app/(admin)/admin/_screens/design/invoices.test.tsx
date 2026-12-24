@@ -82,7 +82,7 @@ describe("Invoices page", () => {
     render(<InvoicesPage rows={INVOICE_ROWS} />)
     fireEvent.click(within(screen.getAllByRole("row")[1]!).getByRole("button", { name: "Remind" }))
     const dialog = screen.getByRole("dialog")
-    expect(within(dialog).getByText(/Trailhead: a reminder that your \$145 invoice for the sprinkler repair was due Nov 6/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/Hello from Trailhead Irrigation\. A reminder that your \$145 invoice for the sprinkler repair was due Nov 6/)).toBeInTheDocument()
     expect(within(dialog).queryByRole("button", { name: "More ways" })).toBeNull()
     expect(within(dialog).getByRole("link", { name: "Edit the wording in Settings" })).toBeInTheDocument()
   })

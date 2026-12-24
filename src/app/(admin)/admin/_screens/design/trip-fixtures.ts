@@ -256,7 +256,7 @@ export function returnTripOf(): MultiTripData {
     totals: [["Total", "$230", "strong"], ["Paid", "$145"], ["Unpaid", "$85", "alert"]],
     billing: { summary: [["Total", "$230"], ["Paid", "$145"], ["Unpaid", "$85"]], rows: [{ id: "p1", kind: "payment", title: "Card", detail: "Sprinkler repair visit · Nov 6", amount: "$145" }] },
     notes: [event("n1", "2026-11-06T21:40:00Z", "Added a return visit for the valve, Fri, Nov 13")],
-    messages: [msg("m1", "2026-11-06T21:41:00Z", "sms", "date-set", "Trailhead: Ryan is back Fri, Nov 13.")],
+    messages: [msg("m1", "2026-11-06T21:41:00Z", "sms", "date-set", "Hello from Trailhead Irrigation. Ryan is back Fri, Nov 13.")],
     footer: { secondary: [act("Add a return visit"), act("Send a message")], more: [act("Edit"), act("Add a note")], destructive: act("Cancel job") },
   }
 }

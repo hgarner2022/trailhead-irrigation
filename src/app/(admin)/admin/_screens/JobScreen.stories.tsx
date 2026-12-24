@@ -153,7 +153,7 @@ export const NothingYet: Story = {
 const activeData: AdminData = {
   ...jobPageData,
   visits: jobPageData.visits.map((v) => (v.jobId === "job-a" ? { ...v, scheduledOn: "2026-11-12", startAt: "2026-11-12T16:00:00Z", startTime: "09:00", startedAt: "2026-11-12T16:12:00Z", personId: "person_truck-1", personName: "Ryan Garner" } : v)),
-  messages: [...jobPageData.messages, { id: "m-way", clientId: jobPageData.visits.find((v) => v.jobId === "job-a")!.clientId, visitId: jobPageData.visits.find((v) => v.jobId === "job-a")!.id, channel: "sms", kind: "on-the-way", body: "Trailhead: Ryan is on the way.", at: "2026-11-12T16:12:00Z", status: "delivered" }],
+  messages: [...jobPageData.messages, { id: "m-way", clientId: jobPageData.visits.find((v) => v.jobId === "job-a")!.clientId, visitId: jobPageData.visits.find((v) => v.jobId === "job-a")!.id, channel: "sms", kind: "on-the-way", body: "Hello from Trailhead Irrigation. Ryan is on the way.", at: "2026-11-12T16:12:00Z", status: "delivered" }],
 }
 
 /** Active: On my way was pressed and the visit is not complete. */

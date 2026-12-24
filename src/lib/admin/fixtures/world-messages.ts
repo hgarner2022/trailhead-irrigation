@@ -69,7 +69,7 @@ export const UNKNOWN_NUMBER = "+19705550177"
 
 const CONVERSATIONS: Message[] = [
   // Nick's repair on the 12th: Ryan asked for the gate, Nick wrote back
-  { id: "wm-nick-note", clientId: "c2", visitId: "f3", jobId: "job-f3", channel: "sms", kind: "note", body: "Trailhead: Please leave the side gate unlocked on Thursday.", at: "2026-11-10T18:30:00Z", status: "sent", deliveryStatus: "delivered", sentBy: "Ryan" },
+  { id: "wm-nick-note", clientId: "c2", visitId: "f3", jobId: "job-f3", channel: "sms", kind: "note", body: "Hello from Trailhead Irrigation. Please leave the side gate unlocked on Thursday.", at: "2026-11-10T18:30:00Z", status: "sent", deliveryStatus: "delivered", sentBy: "Ryan" },
   reply("wm-nick-reply", "c2", "2026-11-12T01:10:00Z", "Gate will be unlocked.", "f3"),
   // Josh, after the day-before text for his 4 pm visit
   reply("wm-josh-reply", "c75", "2026-11-12T00:40:00Z", "Can you come after 5? Nobody is home until then.", "r5"),

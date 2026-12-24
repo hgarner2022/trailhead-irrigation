@@ -59,7 +59,7 @@ export const Thread: Story = {
     await expect(d.getByRole("button", { name: "Open visit" })).toBeInTheDocument()
     await userEvent.type(d.getByRole("textbox", { name: "Text to Nick" }), "Thanks.")
     await userEvent.click(d.getByRole("button", { name: "Send the text" }))
-    await expect(await d.findByText("Trailhead: Thanks.")).toBeInTheDocument()
+    await expect(await d.findByText("Hello from Trailhead Irrigation. Thanks.")).toBeInTheDocument()
   },
 }
 export const OptedOut: Story = {

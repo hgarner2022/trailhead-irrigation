@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import { companyOf, companySettingsOf } from "@/lib/settings/company"
 import { defaultBody } from "@/emails/editable"
 import type { AdminData, ServiceItem } from "@/lib/admin/types"
 import { SERVICE_LIST } from "@/lib/services"
@@ -18,7 +19,7 @@ describe("the rows", () => {
     expect(rows.map(messageName)).toEqual(["Day set, text", "Day set, email", "Day moved, text", "Day moved, email", "Two weeks out, text", "Two weeks out, email", "Day before, text", "Day before, email", "On the way, text", "Invoice reminder, text"])
     expect(channelWord("sms")).toBe("Text")
     expect(channelWord("email")).toBe("Email")
-    expect(lockedWords(row("day-before", "sms"))).toContain('Starts with "Trailhead:"')
+    expect(lockedWords(row("day-before", "sms"))).toContain('Starts with "Hello from Trailhead Irrigation."')
     expect(lockedWords(row("day-before", "sms"))).toContain("Trailhead account")
     expect(lockedWords(row("day-before", "email"))).toContain("sign-off")
   })
@@ -59,17 +60,22 @@ describe("previewMessage", () => {
   })
   it("shows a text exactly as sent, with its length and parts", () => {
     const p = previewMessage(row("day-before", "sms"), data)
-    expect(p.text.startsWith("Trailhead: ")).toBe(true)
+    expect(p.text.startsWith("Hello from Trailhead Irrigation. ")).toBe(true)
     expect(p.text.endsWith("Reply STOP to opt out.")).toBe(true)
-    expect(p.text).toContain("is coming tomorrow")
+    expect(p.text).toContain("will see you tomorrow")
     expect(p.text).toContain("Your Trailhead account: https://www.trailheadirrigation.com/account")
     expect(p.length).toBe(p.text.length)
     expect(p.parts).toBe(p.length <= 160 ? 1 : 2)
     expect(p.subject).toBeNull()
   })
+  it("opens with the name saved in Settings, and so do the locked words", () => {
+    const named: AdminData = { ...data, settings: { ...data.settings, company: { ...companySettingsOf(companyOf()), textsName: "Front Range Sprinklers" } } }
+    expect(previewMessage(row("day-before", "sms"), named).text).toMatch(/^Hello from Front Range Sprinklers\. /)
+    expect(lockedWords(row("day-before", "sms"), companyOf(named.settings.company))).toContain('Starts with "Hello from Front Range Sprinklers."')
+  })
   it("runs the invoice reminder text through the real renderer with a sample invoice", () => {
     const p = previewMessage(row("invoice-reminder", "sms"), data)
-    expect(p.text).toBe("Trailhead: a reminder that $145 for the repair is still unpaid, due May 21. Pay here: https://www.trailheadirrigation.com/pay/sample?token=sample Reply STOP to opt out.")
+    expect(p.text).toBe("Hello from Trailhead Irrigation. A quick reminder that $145 for your repair is due May 21. You can pay here: https://www.trailheadirrigation.com/pay/sample?token=sample Reply STOP to opt out.")
   })
   it("shows an email's subject and plain text, built from the words in the row", () => {
     const edited = { ...row("date-set", "email"), body: "Hi {firstName}, you are on the list for {day}." }
@@ -83,13 +89,13 @@ describe("previewMessage", () => {
   })
   it("shows an edited text as the customer would get it", () => {
     const p = previewMessage({ ...row("on-the-way", "sms"), body: "{who} is five minutes out, {firstName}." }, data)
-    expect(p.text).toMatch(/^Trailhead: Ryan is five minutes out, .+\. Your Trailhead account/)
+    expect(p.text).toMatch(/^Hello from Trailhead Irrigation\. Ryan is five minutes out, .+\. Your Trailhead account/)
   })
   it("previews a visit whose person is a label as the customer will get it, without a name", () => {
     const visit = data.visits.find((v) => (v.scheduledOn || v.startAt) && v.personId)!
     const labelled: AdminData = { ...data, settings: { ...data.settings, people: data.settings.people.map((p) => (p.id === visit.personId ? { ...p, name: "Second truck" } : p)) } }
     const p = previewMessage(row("on-the-way", "sms"), labelled)
-    expect(p.text).toMatch(/^Trailhead: We're on the way to .+ for your .+\. Your Trailhead account/)
+    expect(p.text).toMatch(/^Hello from Trailhead Irrigation\. We're on the way to .+ for your .+\. Your Trailhead account/)
     expect(p.text).not.toContain("Second")
   })
 })

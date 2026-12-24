@@ -30,7 +30,7 @@ export interface MessageThreadScreenProps {
   canOpenVisit?: (visitId: string) => boolean
   onOpenVisit?: (visitId: string) => void
   onOpenJob?: (jobId: string) => void
-  /** the text as it goes out ("Trailhead: ...") */
+  /** the text as it goes out ("Hello from Trailhead Irrigation. ...") */
   onSend?: (text: string) => void
   /** the draft of this thread, kept by the app while someone leaves and comes back */
   draft?: string

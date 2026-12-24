@@ -35,8 +35,8 @@ export function reminderWords(r: InvoiceListRow, who: Who, amount: string, today
     reminders: newest.map((p, i): ReminderRow => ({ id: `r${sent.length - i}`, sentOn: shortDate(p.on), sortAt: p.on, how: p.how, to: who.phone, words: "Delivered" })),
     schedule: r.status === "paid" || r.status === "canceled" ? null : next ? { next: `${shortDate(next.on)}, ${next.words}` } : null,
     messages: [
-      ...newest.map((p, i) => msg(`m${sent.length - i + 1}`, p.on, "invoice-reminder", `Trailhead: a reminder that your ${amount} invoice for the ${job} ${dueWord} ${shortDate(r.dueOn)}. Pay here: trailheadirrigation.com/pay/${r.number.slice(-4)}`)),
-      msg("m1", r.sentOn, "invoice", `Trailhead: invoice ${r.number} for your ${job}, ${amount}, due ${shortDate(r.dueOn)}.`),
+      ...newest.map((p, i) => msg(`m${sent.length - i + 1}`, p.on, "invoice-reminder", `Hello from Trailhead Irrigation. A reminder that your ${amount} invoice for the ${job} ${dueWord} ${shortDate(r.dueOn)}. Pay here: trailheadirrigation.com/pay/${r.number.slice(-4)}`)),
+      msg("m1", r.sentOn, "invoice", `Hello from Trailhead Irrigation. Invoice ${r.number} for your ${job}, ${amount}, due ${shortDate(r.dueOn)}.`),
     ],
     notes: [
       ...newest.map((p, i) => line(`n${sent.length - i + 1}`, p.on, `Reminder texted, ${p.words}`, "Trailhead")),

@@ -528,7 +528,7 @@ test("Cancel and text the customer queues one canceled-by-us text, cancels the v
   expect(rows).toHaveLength(1)
   expect(rows[0]!.channel).toBe("sms")
   expect(rows[0]!.body).toContain("61 Larkspur Way")
-  expect(rows[0]!.body).toContain("is canceled. Nothing was charged. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
+  expect(rows[0]!.body).toContain("is canceled, and nothing was charged. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
   // practice mode: the text was written to the log and never sent
   await drainQueue()
   const [after] = await sql<{ status: string; error: string }>("select status::text, error from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])
