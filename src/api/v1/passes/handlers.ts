@@ -2,7 +2,6 @@ import "server-only"
 import { and, desc, eq, exists, gte, isNotNull, isNull, lt, notInArray, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
-import { windowAt } from "@/lib/services-window"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { visitName } from "@/lib/events/names"
 import { enqueueGeocode } from "@/lib/geocode"
@@ -45,7 +44,7 @@ import { ApiError, notImplemented } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
 import { addDays, Day, Id, idInput, OK, okOutput, PassStatus, Preference, Town, today } from "../shared"
-import { finishPurchase } from "./finish"
+import { finishPurchase, tellTomorrow } from "./finish"
 import { chosenDay, PassDetail, PassOut, passActivateInput, passConsentInput, passCreateInput } from "./schemas"
 import { loadPass, passDetail, passesQuery, passOut, passScope, recordChange, withPassFacts } from "./queries"
 
@@ -252,6 +251,7 @@ export const passesActivate = defineHandler({
     // The boxes in the request win; without them (the webhook activated first) the snapshot from when the card form opened stands in.
     const consent = input.consent ?? (await consentSnapshot(ctx.db, row.pass.id))
     await finishPurchase(ctx, row.pass, row.town, consent)
+    await tellTomorrow(ctx, row.pass.id)
     return passDetail(ctx, await loadPass(ctx, input.id))
   },
 })
@@ -379,9 +379,9 @@ export const passesUpdatePreference = defineHandler({
     // a colleague's visit of the same pass is not a tech's to re-time
     assertNoColleagueVisit(ctx, [visit], "Pass")
     if (!hasScope(ctx.principal, "write")) {
-      const [org] = await ctx.db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ctx.organizationId))
-      const saved = org?.settings.windows.find((w) => w.kind === input.kind)
-      const opens = saved ? windowAt(saved, today(ctx)).opensOn : undefined
+      // the window of the pass's own season, by the saved dates (the one season reader), whatever this year's window is doing
+      const { windows } = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
+      const opens = row.job.season ? `${row.job.season}-${windows[input.kind].opens}` : undefined
       if (visit.scheduledOn || visit.status !== "unscheduled") throw new ApiError("unprocessable", "This visit already has a day; ask us to move it")
       if (opens && today(ctx) >= opens) throw new ApiError("unprocessable", "The window for this visit has opened; ask us to move it")
     }

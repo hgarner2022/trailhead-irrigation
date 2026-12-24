@@ -27,7 +27,8 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
     async () => {
       await page.waitForURL(/\/admin\/jobs\/[^/?]+$/, { timeout: 5_000 })
       await expect(page.getByRole("heading", { level: 1 })).toContainText("Repair")
-      await expect(page.getByText("for Walter Pemberton")).toBeVisible()
+      // the paragraph, because the browser tab says "Repair for Walter Pemberton" too
+      await expect(page.locator("p").filter({ hasText: "for Walter Pemberton" })).toBeVisible()
       // a one-visit job has no Visits card: the band holds the visit's facts and the header acts on the visit (it is today, so Mark complete leads)
       await expect(page.getByRole("button", { name: "Mark complete" })).toBeVisible()
       await expect(page.getByRole("region", { name: "Visits", exact: true })).toHaveCount(0)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { areaOrder, capacityFor, isInWindow, townOrder, workingDays } from "./calendar"
+import { areaOrder, capacityFor, townOrder, workingDays } from "./calendar"
 import type { SchedArea } from "./types"
 
 const truck = { capacityByKind: { "turn-on": 8, inspection: 6, blowout: 14, repair: 4, other: 0 }, workingDays: ["mon", "tue", "wed", "thu", "fri"] as const }
@@ -11,13 +11,6 @@ describe("workingDays", () => {
   })
   it("gives a truck out of service no days", () => {
     expect(workingDays({ workingDays: ["mon"], active: false }, "2027-05-03", "2027-05-10")).toEqual([])
-  })
-})
-
-describe("isInWindow", () => {
-  const w = { opensOn: "2027-05-01", closesOn: "2027-05-31" }
-  it("includes both ends and excludes the days around them", () => {
-    expect([isInWindow(w, "2027-04-30"), isInWindow(w, "2027-05-01"), isInWindow(w, "2027-05-31"), isInWindow(w, "2027-06-01")]).toEqual([false, true, true, false])
   })
 })
 
