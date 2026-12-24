@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { googlePlaces } from "@/lib/places/google"
 import { bookingCatalogue } from "@/lib/booking/services"
@@ -14,6 +14,7 @@ import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { sendBookingPhotos } from "@/lib/photos/upload"
 import type { OffersFor } from "./_screens/booking-groups"
 import { beginBookingCard, checkEmail, confirmBookingPhoto, createBooking, createPassBooking, createRequest, holdPassSlots, holdSlot, loadOffers, loadPassOffers, lookUpAddress, savedBookingCard } from "./actions"
+import type { AccountOnFile } from "@/lib/booking/account-on-file"
 import { useKnownFromServer } from "./use-known-from-server"
 
 // The page's client edge: the form as the customer meets it, wired to the booking server actions. The open days come from the server as the service and address are chosen, the tapped time is held when the
@@ -43,6 +44,8 @@ export interface BookingClientProps {
   passEntry?: boolean
   /** the private photo store is set up here: Details offers "Add photos" (off, the section is left out) */
   photosOn?: boolean
+  /** the signed-in customer's own properties and details (`loadAccountOnFile`); null for any other visitor */
+  account?: AccountOnFile | null
 }
 
 function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName, onSaved }: { stripeKey: string; clientKey: string; sessionRef: { current: string | null }; email: string; firstName: string; lastName: string; onSaved: (card: string | null) => void }) {
@@ -69,11 +72,15 @@ function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName
 /** The photos picked on Details, sent under the booking's grant: each straight to the private store, then written by `bookings.addPhoto`. */
 const sendPhotos = (files: readonly File[], grant: string) => sendBookingPhotos(files, grant, confirmBookingPhoto)
 
-export function BookingClient({ services, today, stripeKey, initialService, initialZones, timing, passEntry, photosOn = false }: BookingClientProps) {
+const never = () => () => {}
+
+export function BookingClient({ services, today, stripeKey, initialService, initialZones, timing, passEntry, photosOn = false, account = null }: BookingClientProps) {
   // The whole catalogue as Settings holds it: the form books what is set to Book a day and asks for a quote on what is set to We quote ("Need a quote?"). A pass is paid by a card on file, so it
   // is offered only where the card step can save one.
   const sellsPass = Boolean(stripeKey)
   const catalogue = useMemo(() => bookingCatalogue(services).filter((e) => e.kind !== "pass" || sellsPass), [services, sellsPass])
+  // A signed-in customer's town is known from the first render, so the form asks for the open days at once: only the browser may ask, never the server's own render.
+  const inBrowser = useSyncExternalStore(never, () => true, () => false)
   const [offers, setOffers] = useState<Record<string, DayTimeOffer[]>>({})
   const asked = useRef(new Set<string>())
   // the open days asked again after a time was taken: the ones on screen stay until the new ones arrive, so the calendar never empties
@@ -87,7 +94,7 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       if (!ask || !town) return []
       const id = `${ask.pass ? "pass:" : ""}${ask.serviceKey}|${ask.zones}|${town}|${from ?? ""}|${until ?? ""}`
       if (offers[id] && !stale.current.has(id)) return offers[id]
-      if (!asked.current.has(id)) {
+      if (inBrowser && !asked.current.has(id)) {
         asked.current.add(id)
         // a pass visit's days are the server's own: it decides the window from the season dates Settings holds
         const load = () => (ask.pass ? loadPassOffers({ kind: ask.pass, zones: ask.zones, town }) : loadOffers({ serviceKey: ask.serviceKey, zones: ask.zones, town, from, until })).catch(() => null)
@@ -105,7 +112,7 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       }
       return offers[id] ?? LOADING
     },
-    [offers],
+    [offers, inBrowser],
   )
 
   // Leaving the day step with a time holds it; every later step renews the hold, so a slow customer keeps it for as long as the hold may be renewed.
@@ -140,6 +147,7 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       // A repeat customer by the address alone: On file and the yard's facts from the server, the name only once the typed email is the one on file (useKnownFromServer).
       known={known}
       onEmail={onEmail}
+      account={account}
       offersFor={offersFor}
       onStep={onStep}
       onBook={onBook}
