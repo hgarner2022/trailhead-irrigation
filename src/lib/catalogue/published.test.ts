@@ -52,7 +52,7 @@ describe("the price module", () => {
       inspectionFrom: 145,
       repair: { visit: 145, hourly: 145 },
       rachio: { controller8Zone: 350, controller16Zone: 420 },
-      minutes: { turnOn: 60, blowout: 30, repair: 120 },
+      minutes: { turnOn: 60, blowout: 30, repair: 60 },
       turnOnBandZones: 8,
     })
   })

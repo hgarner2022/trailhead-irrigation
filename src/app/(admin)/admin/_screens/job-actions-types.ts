@@ -25,8 +25,8 @@ export interface JobActions {
   recordPayment: (jobId: string, input: { method: "check" | "venmo" | "cash"; amount: number; reference?: string }) => Promise<Outcome>
   /** `visits.create` with the job's id: a new visit on this job, from a catalogue service */
   addVisit: (jobId: string, input: { serviceKey: string; scheduledOn?: string; notes?: string }) => Promise<Outcome<{ id: string }>>
-  /** `jobs.cancel`: cancel a one-off job, its lines and the visits not complete */
-  cancelJob: (jobId: string) => Promise<Outcome>
+  /** `jobs.cancel`: cancel a one-off job, its lines and the visits not complete; it tells no one unless `opts.notify` (a job with one visit: the dialog's "Cancel and text the customer"), with an optional one-line `note` */
+  cancelJob: (jobId: string, opts?: { notify?: boolean; note?: string }) => Promise<Outcome>
   /** `quotes.createFromJob`: the one Draft quote of a job that reads Needs a quote (made the first time, the same quote after); answers its id */
   openQuote?: (jobId: string) => Promise<Outcome<{ id: string }>>
   /** `events.note` on the job, from the Notes and history block; a tech may add one */

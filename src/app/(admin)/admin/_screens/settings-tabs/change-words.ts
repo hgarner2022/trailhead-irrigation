@@ -26,8 +26,16 @@ const dayWords = (v: string) => {
 
 const WINDOW_LEAF: Record<string, string> = { opensOn: "first bookable day", closesOn: "last bookable day", leadWeeks: "lead time" }
 
+/** A service's stored "online" and "active" lines in the words of the one choice the screen now shows ("Where it is offered"); the rows themselves are not changed. */
+const ONLINE_NOW: Record<string, string> = { "Book a day": "Customers book it", "We quote": "Customers ask for a quote", Off: "No" }
+function offeredWords(c: SettingsChange): SettingsChange | null {
+  if (c.field.endsWith(" online") && c.from in ONLINE_NOW && c.to in ONLINE_NOW) return { ...c, field: `${c.field.slice(0, -" online".length)} offered online`, from: ONLINE_NOW[c.from]!, to: ONLINE_NOW[c.to]! }
+  if (c.field.endsWith(" active") && /^(Yes|No)$/.test(c.from) && /^(Yes|No)$/.test(c.to)) return { ...c, field: `${c.field.slice(0, -" active".length)} offered` }
+  return null
+}
+
 export function changeWords(c: SettingsChange): SettingsChange {
-  if (!KEY.test(c.field)) return c
+  if (!KEY.test(c.field)) return offeredWords(c) ?? c
   const parts = c.field.split(".")
   const window = parts[0] === "windows" && parts.length === 3 ? WINDOW_LEAF[parts[2]!] : undefined
   if (window) {

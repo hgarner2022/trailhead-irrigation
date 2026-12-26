@@ -233,10 +233,9 @@ test("a fall blowout, a service with no dates of its own, is offered and booked 
 
 test("a service we quote named in the address opens the request path and ends with Send to Ryan", async ({ page }) => {
   await typeAddress(page, "2226 E2E Lights Way", "/booking?service=lights")
-  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
-  await expect(page.getByRole("radio", { name: "Christmas lights" })).toBeChecked()
-  await page.getByRole("button", { name: "Continue" }).click()
+  // the service is chosen already (a quote button on its own page opens the form this way), so the Service step is not asked and Details names it
   await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
+  await expect(page.locator("[data-slot=quote-service-name]")).toHaveText("Christmas lights")
   await page.getByRole("button", { name: "Continue" }).click()
   await fillContact(page, "Lia", "Lights", "lia.lights@example.com", "(303) 555-0193")
   await page.getByRole("button", { name: "Send to Ryan" }).click()
@@ -315,19 +314,18 @@ test("a time taken before Book goes back to the day step with the sentence there
   }
 })
 
-test("the browser's Back after a refused Continue on Details goes one step at a time, and the counter is the booking's own", async ({ page }) => {
+test("from a service's own page the Service step is not asked; the browser's Back after a refused Continue on Details goes one step at a time, and the counter is the booking's own", async ({ page }) => {
+  // what the repair page's Book Online opens (Hannah, Dec 26 2026: "You shouldn't have to select the service")
   await page.goto("/booking?service=repair")
-  await expect(page.getByText("Step 1 of 7")).toBeVisible()
+  await expect(page.getByText("Step 1 of 6")).toBeVisible()
   await page.getByRole("combobox", { name: "Street address" }).fill("2232 E2E Back Way")
   await expect(page.getByText("We can't find it. Enter it here.")).toBeVisible()
   await page.getByLabel("City").fill("Erie")
   await page.getByLabel("ZIP").fill("80516")
   await page.getByRole("button", { name: "Continue" }).click()
-  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
-  await expect(page.getByText("Step 2 of 7")).toBeVisible()
-  await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
-  await expect(page.getByText("Step 3 of 7")).toBeVisible()
+  await expect(page.getByText("Step 2 of 6")).toBeVisible()
+  await expect(page.locator("[data-slot=booking-price]")).toContainText("Sprinkler repair")
   // Continue with no answer is refused and adds no history entry
   await page.getByRole("button", { name: "Continue" }).click()
   await page.getByText("Yes", { exact: true }).click()
@@ -336,7 +334,7 @@ test("the browser's Back after a refused Continue on Details goes one step at a 
   await page.goBack()
   await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
   await page.goBack()
-  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Address" })).toBeVisible()
 })
 
 test("a signed-in customer finds their address on file, books for it, and nothing new is made", async ({ page }) => {
@@ -355,8 +353,7 @@ test("a signed-in customer finds their address on file, books for it, and nothin
   await expect(page.getByRole("radio", { name: /58 Onfile Ct/ })).toBeChecked()
   expect(await page.content()).not.toContain("7788")
   await page.getByRole("button", { name: "Continue" }).click()
-  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
-  await page.getByRole("button", { name: "Continue" }).click()
+  // the address named the service (`?service=repair`), so the Service step is not asked
   await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Day and time" })).toBeVisible()

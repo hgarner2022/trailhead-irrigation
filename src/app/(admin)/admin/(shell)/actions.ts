@@ -4,6 +4,7 @@ import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { redirect } from "next/navigation"
 import { callApi } from "@/api/core/call"
+import { ApiError } from "@/api/core/errors"
 import { messagesRefreshDelivery } from "@/api/v1/messages/handlers"
 import { alertsDismiss } from "@/api/v1/alerts/handlers"
 import { apiKeysCreate, apiKeysRevoke } from "@/api/v1/apikeys/handlers"
@@ -13,7 +14,7 @@ import { invoicesRemind } from "@/api/v1/invoices/handlers"
 import { propertiesUpdate } from "@/api/v1/properties/handlers"
 import { customersSendCardUpdateLink } from "@/api/v1/customers/card-link"
 import { passesAddInspection, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesSkipVisit, passesUpdatePreference } from "@/api/v1/passes/handlers"
-import { servicesUpdate } from "@/api/v1/services/handlers"
+import { servicesDeactivate, servicesDelete, servicesUpdate } from "@/api/v1/services/handlers"
 import { areasCreate, areasDelete, areasUpdate } from "@/api/v1/areas/handlers"
 import { peopleCreate, peopleDeactivate, peopleUpdate } from "@/api/v1/people/handlers"
 import { visitsGet, visitsMove } from "@/api/v1/visits/handlers"
@@ -71,6 +72,27 @@ export const markVisitClosed = async (visitId: string, completedOn?: string) => 
 
 /** Save on the Settings page: the whole screen's settings, written as people, areas and sections. */
 export const saveSettings = async (settings: OrganizationSettings, services?: ServiceItem[]) => act((ctx) => nothing(writeSettings(ctx, settings, services)))
+
+/**
+ * Remove a service from Settings, at once: every row of it (a service sold by zone band is several). Each is deleted when the API allows it (nothing has used it and
+ * no code reads it by key); when any row is refused as used or built in, every row is switched off instead (`services.deactivate`: not offered, kept for its old jobs).
+ * `deleted` says which happened.
+ */
+export const removeService = async (ids: string[]) =>
+  act(async (ctx) => {
+    if (ids.length === 0 || ids.length > 8) throw new ApiError("unprocessable", "Pick one service to remove.")
+    let deleted = true
+    for (const id of ids) {
+      try {
+        if (deleted) await callApi(ctx, servicesDelete, { id })
+      } catch (error) {
+        if (!(error instanceof ApiError) || error.code !== "conflict") throw error
+        deleted = false
+      }
+    }
+    if (!deleted) for (const id of ids) await callApi(ctx, servicesDeactivate, { id }).catch((error) => { if (!(error instanceof ApiError) || error.code !== "not_found") throw error })
+    return { deleted }
+  })
 
 /** One person's fields as people.create takes them; on update every one is optional and a text field takes null to clear it. */
 type PersonFields = {

@@ -245,7 +245,7 @@ export default async function SpringTurnOnPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/spring-turn-on" />
     </>
   )
 }

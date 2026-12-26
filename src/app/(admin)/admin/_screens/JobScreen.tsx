@@ -17,7 +17,7 @@ import { withoutTextsForOthers, visitBar } from "./visit-bar-model"
 import type { AdminData } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
 import type { JobActions } from "./job-actions-types"
-import { footerPlan, jobBar } from "./job-footer-model"
+import { footerPlan, jobBar, soleVisitOf } from "./job-footer-model"
 import { jobCollect, jobFacts, withVisitDone, type JobFacts } from "./job-panel-model"
 import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, openTripOf, pageHeading, showVisitsCard } from "./job-page-model"
 import { Notice } from "@/components/blocks/Notice"
@@ -122,7 +122,9 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
       const vbar = withoutTextsForOthers({ ...raw, primary: raw.primary === "open-job" ? undefined : raw.primary, secondary: raw.secondary.filter((id) => id !== "open-job"), more: raw.more.filter((id) => id !== "open-job") }, false)
       // the job's own buttons go under More; the visit already says Collect when it leads with it
       const payPage: FooterAction[] = facts.bill.invoice?.payUrl ? [{ label: "Open pay page", href: facts.bill.invoice.payUrl, external: true }] : []
-      const extras = [...payPage, ...[...bar.secondary, ...bar.more, ...(bar.destructive ? [bar.destructive] : [])].filter((id) => id !== "open-visit" && id !== "collect" && !(id === "record" && (vbar.primary === "collect" || vbar.more.includes("collect")))).map((id) => jobActs[id])]
+      // a job with one visit has ONE cancel: the visit's own becomes "Cancel job" (the whole job, told or not in its dialog) and the job's plain one is not listed
+      const whole = vbar.destructive === "cancel" && (actions?.cancelJob || !visitActions) && soleVisitOf(facts)?.id === focus.id ? { jobId: job.id, held: facts.held, cancel: actions?.cancelJob } : undefined
+      const extras = [...payPage, ...[...bar.secondary, ...bar.more, ...(bar.destructive ? [bar.destructive] : [])].filter((id) => id !== "open-visit" && id !== "collect" && !(id === "cancel-job" && whole) && !(id === "record" && (vbar.primary === "collect" || vbar.more.includes("collect")))).map((id) => jobActs[id])]
       actionsNode = (
         <VisitFooter
           key={focus.id}
@@ -141,6 +143,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
           onLeaveCollect={() => undefined}
           destructiveInMenu
           extraMore={extras}
+          wholeJob={whole}
         />
       )
     }

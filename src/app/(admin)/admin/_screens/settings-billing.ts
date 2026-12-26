@@ -10,7 +10,8 @@ export type BillingField = keyof BillingSettings
 export const MAX_DUE_DAYS = 120
 export const MAX_TAX_PERCENT = 20
 
-const NAMES: Record<BillingField, string> = { dueDays: "Invoices are due in", collectsSalesTax: "Collect Colorado sales tax", salesTaxPercent: "Sales tax percent" }
+/** How the change log names each field; the log's own filter reads them too (settings-tabs/change-entry.ts). */
+export const BILLING_WORDS: Record<BillingField, string> = { dueDays: "Invoices are due in", collectsSalesTax: "Collect Colorado sales tax", salesTaxPercent: "Sales tax percent" }
 const show = (field: BillingField, v: number | boolean) => (field === "collectsSalesTax" ? (v ? "On" : "Off") : field === "dueDays" ? `${v} days` : `${v}%`)
 
 /** The percent as it is typed: digits with at most two decimals; blank and anything else is no number. */
@@ -36,5 +37,5 @@ export function setBilling(state: SettingsState, field: BillingField, raw: strin
     value = n
   }
   if (was[field] === value) return state
-  return record(state, actor, NAMES[field], show(field, was[field]), show(field, value), { ...state.settings, billing: { ...was, [field]: value } })
+  return record(state, actor, BILLING_WORDS[field], show(field, was[field]), show(field, value), { ...state.settings, billing: { ...was, [field]: value } })
 }

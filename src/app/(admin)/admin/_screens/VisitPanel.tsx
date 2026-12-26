@@ -24,6 +24,9 @@ import { VisitChecklist } from "./VisitChecklist"
 import { RecordLink } from "./RecordHost"
 import { BillBlock } from "./VisitBill"
 import { VisitFooter } from "./VisitFooter"
+import { soleVisitOf } from "./job-footer-model"
+import { jobFacts } from "./job-panel-model"
+import type { JobActions } from "./job-actions-types"
 import { useVisitDone } from "./use-visit-done"
 import { Included, JobLines } from "./VisitLines"
 import type { VisitActions } from "./visit-actions-types"
@@ -134,11 +137,13 @@ export interface VisitPanelProps {
   /** a tech who may Mark complete and take the money, though the rest of the panel is read-only */
   canCollect?: boolean
   actions?: VisitActions
+  /** `jobs.cancel`, for the one cancel of a job with one visit ("Cancel job") */
+  cancelJob?: JobActions["cancelJob"]
   /** the record this one was opened from: the crumb above the title */
   back?: { label: string; onClick: () => void }
 }
 
-export function VisitPanel({ data: given, today, visitId, open, onOpenChange, onOpenVisit, readOnly = false, canCollect = false, actions, back }: VisitPanelProps) {
+export function VisitPanel({ data: given, today, visitId, open, onOpenChange, onOpenVisit, readOnly = false, canCollect = false, actions, cancelJob, back }: VisitPanelProps) {
   // Beat two ("How is this paid?") keeps the plan it opened with, as state: once the money has arrived the page refreshes and the visit has
   // no plan any more, but the body stays to say what happened until it is closed, and closing it is what keeps it shut. After Mark complete the
   // visit reads as complete at once (`useVisitDone`), and `wantCollect` takes the plan that gives it, once.
@@ -167,6 +172,10 @@ export function VisitPanel({ data: given, today, visitId, open, onOpenChange, on
   const visitDay = dayOfVisit(visit)
   // A tech texts only the customers on their own visits (the API refuses the rest), so those two buttons are not drawn for anyone else's.
   const bar = withoutTextsForOthers(visitBar(facts, plan, access, day), access === "collect" && data.ownCustomerIds !== undefined && !data.ownCustomerIds.includes(visit.clientId))
+  // a job with one visit has ONE cancel, as its page has: "Cancel job", the whole job through the same dialog
+  const ownJob = visit.jobId && bar.destructive === "cancel" ? jobFacts(data, visit.jobId, today) : undefined
+  // (a host that gives the visit's actions but not the job's keeps Cancel visit, which cancels a job with no visit left too)
+  const whole = ownJob && (cancelJob || !actions) && soleVisitOf(ownJob)?.id === visit.id ? { jobId: ownJob.job.id, held: ownJob.held, cancel: cancelJob } : undefined
   const hasFooter = Boolean(collectPlan || bar.primary || bar.secondary.length || bar.more.length || bar.destructive)
   const first = visit.clientName.split(" ")[0] ?? visit.clientName
   const startCollect = () => {
@@ -215,6 +224,7 @@ export function VisitPanel({ data: given, today, visitId, open, onOpenChange, on
             onCollect={startCollect}
             onMarkedDone={() => (visitDone(visit.id), setWantCollect(true))}
             onLeaveCollect={() => setCollectPlan(null)}
+            wholeJob={whole}
           />
         ) : undefined
       }

@@ -7,7 +7,7 @@ import type { AdminData } from "@/lib/admin/types"
 import { VisitPanel } from "./VisitPanel"
 import { JobScreen } from "./JobScreen"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
-import { ANA_PROPERTY, jobPageData, withLateVisit, withReturnVisit } from "./job-page-fixture"
+import { ANA_PROPERTY, jobPageData, withLateVisit, withReturnVisit, withVisitToday } from "./job-page-fixture"
 import type { VisitActions } from "./visit-actions-types"
 
 beforeAll(() => {
@@ -86,10 +86,14 @@ describe("the job page", () => {
     expect(document.querySelectorAll('a[href*="/customers"]').length).toBe(1)
   })
 
-  it("a scheduled job acts on its visit from the page: Move leads, Mark complete is under More, and Collect payment is one menu away", async () => {
+  it("a scheduled job acts on its visit from the page: Move leads, Mark complete is not offered before the visit's day, and Collect payment is one menu away", async () => {
     view("job-a", { actions: jobActions(), visitActions: visitActions() as VisitActions })
     const names = footerButtons()
     expect(names[0]).toBe("Move")
+    expect(names).not.toContain("Mark complete")
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    expect((await screen.findAllByRole("menuitem")).map((i) => i.textContent)).toEqual(["Edit", "Send a text", "Add a line", "New visit", "Collect payment", "Cancel job"])
+    await userEvent.keyboard("{Escape}")
     expect(primary()).toHaveClass("bg-primary-dark")
     expect(names.some((n) => n?.startsWith("Collect"))).toBe(false)
     await userEvent.click(primary())
@@ -153,19 +157,17 @@ describe("the job page", () => {
   })
 
   // The action's fresh data arrives after the question does: `data` never changes here, as on the live page in that moment.
+  // Mark complete is offered on the visit's day (and after), so these use the job's visit moved to the fixtures' today.
+  const onItsDay = withVisitToday(jobsData, "job-a")
   const markComplete = async (within_ = header()) => {
-    if (within_.queryByRole("button", { name: "Mark complete" })) await userEvent.click(within_.getByRole("button", { name: "Mark complete" }))
-    else {
-      await userEvent.click(within_.getByRole("button", { name: "More" }))
-      await userEvent.click(await screen.findByRole("menuitem", { name: "Mark complete" }))
-    }
+    await userEvent.click(within_.getByRole("button", { name: "Mark complete" }))
     await userEvent.click(ask().getByRole("button", { name: /^Mark complete/ }))
     await waitFor(() => expect(ask().getByRole("heading", { name: "How is this paid?" })).toBeInTheDocument())
   }
   const marking = () => ({ ...visitActions(), markDone: vi.fn().mockResolvedValue(ok) }) as unknown as VisitActions
 
   it("right after Mark complete the visit counts as complete: Send an invoice is offered with no reload", async () => {
-    view("job-a", { actions: jobActions(), visitActions: marking() })
+    view("job-a", { data: onItsDay, actions: jobActions(), visitActions: marking() })
     await markComplete()
     expect(ask().getByRole("radio", { name: /^Send an invoice/ })).toBeEnabled()
     expect(ask().queryByText(/Other visits of this job are ahead/)).toBeNull()
@@ -174,17 +176,17 @@ describe("the job page", () => {
   it("the visit panel gives the same answer: complete at once, Send an invoice offered, and the server's own data wins when it comes", async () => {
     const visitId = jobsData.visits.find((v) => v.jobId === "job-a")!.id
     const panel = (data: AdminData) => <VisitPanel data={data} today={JOBS_TODAY} visitId={visitId} open onOpenChange={() => undefined} onOpenVisit={() => undefined} actions={marking()} />
-    const { rerender } = render(<UndoToastProvider>{panel(jobsData)}</UndoToastProvider>)
+    const { rerender } = render(<UndoToastProvider>{panel(onItsDay)}</UndoToastProvider>)
     await markComplete(within(screen.getByRole("dialog")))
     expect(ask().getByRole("radio", { name: /^Send an invoice/ })).toBeEnabled()
     expect(ask().getByText("Complete")).toBeInTheDocument()
     // undone before it was seen: the fresh data says scheduled, and so does the panel
-    rerender(<UndoToastProvider>{panel({ ...jobsData })}</UndoToastProvider>)
+    rerender(<UndoToastProvider>{panel({ ...onItsDay })}</UndoToastProvider>)
     expect(ask().queryByText("Complete")).toBeNull()
   })
 
   it("right after Mark complete on a job with a return visit still ahead, the invoice waits for the last visit", async () => {
-    view("job-a", { data: withReturnVisit(jobsData, "job-a"), actions: jobActions(), visitActions: marking() })
+    view("job-a", { data: withReturnVisit(onItsDay, "job-a"), actions: jobActions(), visitActions: marking() })
     await markComplete(within(document.querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')!))
     expect(ask().getByText(/Other visits of this job are ahead/)).toBeInTheDocument()
   })
@@ -294,13 +296,31 @@ describe("the job page", () => {
     expect(actions.addVisit).toHaveBeenCalledWith("job-a", { serviceKey: "repair" })
   })
 
-  it("cancels a one-off job through a confirm dialog from More, and says why when it holds a payment", async () => {
+  it("a job with one visit has ONE cancel under More, Cancel job: the visit's own dialog, and it cancels the whole job, told or not", async () => {
     const actions = jobActions()
-    view("job-a", { actions })
+    const cancelVisit = vi.fn().mockResolvedValue(ok)
+    view("job-a", { actions, visitActions: { ...visitActions(), cancel: cancelVisit } as VisitActions })
+    await userEvent.click(header().getByRole("button", { name: "More" }))
+    const items = (await screen.findAllByRole("menuitem")).map((i) => i.textContent)
+    expect(items.filter((i) => i === "Cancel job")).toHaveLength(1)
+    expect(items).not.toContain("Cancel visit")
+    await userEvent.click(screen.getByRole("menuitem", { name: "Cancel job" }))
+    expect(ask().getByRole("heading", { name: /^Cancel .+'s repair/ })).toBeInTheDocument()
+    await userEvent.click(ask().getByRole("button", { name: /^Cancel and (text|email) the customer$/ }))
+    await waitFor(() => expect(actions.cancelJob).toHaveBeenCalledWith("job-a", { notify: true }))
+    expect(cancelVisit).not.toHaveBeenCalled()
+  })
+
+  it("a job with a return visit keeps both: Cancel job in the header (the plain confirm, nobody told) and Cancel visit on the visit", async () => {
+    const actions = jobActions()
+    view("job-a", { actions, data: withReturnVisit(jobsData, "job-a") })
     await more("Cancel job")
     expect(ask().getByRole("heading", { name: "Cancel this job?" })).toBeInTheDocument()
     await userEvent.click(ask().getByRole("button", { name: "Cancel job" }))
     await waitFor(() => expect(actions.cancelJob).toHaveBeenCalledWith("job-a"))
+    const open = document.querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')!
+    await userEvent.click(within(open).getByRole("button", { name: "More" }))
+    expect(await screen.findByRole("menuitem", { name: "Cancel visit" })).toBeInTheDocument()
   })
 
   it("says why in the dialog when the job holds a payment, and offers no way to cancel it", async () => {

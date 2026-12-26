@@ -1,5 +1,5 @@
 import "server-only"
-import { and, asc, eq } from "drizzle-orm"
+import { and, asc, eq, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { ApiError, notFound } from "../../core/errors"
@@ -8,8 +8,8 @@ import { cleanTemplate, MAX_LABEL, templateProblem } from "@/lib/checklist/rules
 import { templateOf } from "@/lib/checklist/template"
 import { isMonthDay, windowDatesFor } from "@/lib/services-window"
 import { DEFAULT_LEAD_WEEKS } from "@/lib/settings/defaults"
-import { PRICE_UNITS, type PriceUnit } from "@/lib/services"
-import { Id, idInput, mountainDay, VisitKind } from "../shared"
+import { PRICE_UNITS, SERVICES, SERVICE_ABSENT, SERVICE_PRESENT, type PriceUnit } from "@/lib/services"
+import { Id, idInput, mountainDay, OK, okOutput, VisitKind } from "../shared"
 import { logSettingsChanges } from "../settings/log"
 import { serviceLeaves } from "./log"
 import { revalidateSiteFacts } from "@/lib/site/revalidate"
@@ -78,6 +78,10 @@ async function mirrorWindow(ctx: Ctx & { now: Date }, service: typeof s.service.
   await ctx.db.update(s.organization).set({ settings: { ...org.settings, windows: next } }).where(eq(s.organization.id, ctx.organizationId))
 }
 
+/** Why a service is kept: the refusals of `services.delete`, which the Settings action reads to switch the service off instead. */
+export const SERVICE_BUILT_IN = "This service is part of the booking form, the Season Pass or the website's prices. Set it to not offered instead."
+export const SERVICE_USED = "This service is on a job, a quote or a request. Set it to not offered instead."
+
 export const servicesList = defineHandler({
   name: "services.list",
   tech: "open", method: "GET", path: "/services", scope: "read", summary: "List the services: what each includes, prices, zone bands and slot lengths.",
@@ -113,6 +117,7 @@ export const servicesCreate = defineHandler({
     assertOneOnlineMode(values)
     if (values.priceUnit === "hour" && values.extraZonePrice !== undefined) throw new ApiError("unprocessable", HOURLY_WITH_ZONES)
     const [row] = await ctx.db.insert(s.service).values({ organizationId: ctx.organizationId, ...values }).returning()
+    await logSettingsChanges(ctx, [{ field: row!.name, from: SERVICE_ABSENT, to: "Added" }])
     revalidateSiteFacts() // the website prices from these rows (src/lib/site/facts.ts)
     return out(row!)
   },
@@ -162,5 +167,32 @@ export const servicesDeactivate = defineHandler({
     await ctx.db.update(s.service).set({ active: false, bookable: false }).where(eq(s.service.id, input.id))
     revalidateSiteFacts() // the website prices from these rows (src/lib/site/facts.ts)
     return out(await load(ctx, input.id))
+  },
+})
+
+/**
+ * Delete a service for good, only when nothing names it. A service the code keys on (the seeded catalogue: the booking form's cards, the Season Pass visits and the
+ * website's prices are read from those rows by key) and a service a line, a visit, a request or a quote has used are refused with `conflict`; for those the way to stop
+ * offering one is `services.deactivate` (active false), which keeps every old job and invoice whole. So in practice this removes a service somebody added and never sold.
+ */
+export const servicesDelete = defineHandler({
+  name: "services.delete",
+  tech: "deny", method: "DELETE", path: "/services/{id}/row", scope: "admin", summary: "Delete a service nothing has used. One that is on a job, a quote or a request, or that the booking form or the website reads, is refused: deactivate it instead.",
+  input: idInput, output: okOutput,
+  async run(ctx, input) {
+    const row = await load(ctx, input.id)
+    if (row.key in SERVICES) throw new ApiError("conflict", SERVICE_BUILT_IN)
+    const org = ctx.organizationId
+    const [[line], [visit], [request], [quote]] = await Promise.all([
+      ctx.db.select({ id: s.lineItem.id }).from(s.lineItem).where(eq(s.lineItem.serviceId, row.id)).limit(1),
+      ctx.db.select({ id: s.visit.id }).from(s.visit).where(eq(s.visit.serviceId, row.id)).limit(1),
+      ctx.db.select({ id: s.request.id }).from(s.request).where(and(eq(s.request.organizationId, org), eq(s.request.serviceKey, row.key))).limit(1),
+      ctx.db.select({ id: s.quote.id }).from(s.quote).where(and(eq(s.quote.organizationId, org), sql`${s.quote.lines} @> ${JSON.stringify([{ serviceKey: row.key }])}::jsonb`)).limit(1),
+    ])
+    if (line || visit || request || quote) throw new ApiError("conflict", SERVICE_USED)
+    await ctx.db.delete(s.service).where(and(eq(s.service.id, row.id), eq(s.service.organizationId, org)))
+    await logSettingsChanges(ctx, [{ field: row.name, from: SERVICE_PRESENT, to: "Deleted" }])
+    revalidateSiteFacts()
+    return OK
   },
 })
