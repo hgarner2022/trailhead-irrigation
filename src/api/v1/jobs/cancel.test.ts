@@ -106,3 +106,39 @@ describe("jobs.cancel, the schedule", () => {
     expect(alerts[0]!.resolvedAt).not.toBeNull()
   })
 })
+
+// One cancel on a job with one visit (Dec 26 2026): `notify` sends that visit's own "Visit canceled by us" message, the one `visits.cancel` sends.
+describe("jobs.cancel, telling the customer", () => {
+  const told = async (visitId: string) => (await db.select().from(s.messageLog)).filter((m) => m.visitId === visitId && m.kind === "visit-cancelled-by-us")
+
+  it("with notify, queues the visit's one message with Ryan's line and records told and the note on the visit's story", async () => {
+    const v = await make({ scheduledOn: "2027-06-21", price: 145 })
+    const out = await callApi(as(), jobsCancel, { id: v.jobId, notify: true, note: "Rain on Tuesday" })
+    expect(out).toMatchObject({ visitsCancelled: 1 })
+    const rows = await told(v.id)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ channel: "sms", status: "queued", key: v.id })
+    expect(rows[0]!.body).toMatch(/^Trailhead: your repair at .+ on Mon, Jun 21 is canceled\. Nothing was charged\. Rain on Tuesday\./)
+    const [story] = await eventsOf(db, { kind: "visit.cancelled", visitId: v.id })
+    expect(story!.detail).toMatchObject({ told: "sms", note: "Rain on Tuesday" })
+    const [job] = await db.select().from(s.job).where(eq(s.job.id, v.jobId))
+    expect(job!.cancelledAt).toBeInstanceOf(Date)
+  })
+
+  it("refuses a note without notify, and notify on a job with two visits to cancel; nothing changes", async () => {
+    const v = await make({ scheduledOn: "2027-06-22" })
+    await expect(callApi(as(), jobsCancel, { id: v.jobId, note: "Rain" })).rejects.toMatchObject({ code: "invalid" })
+    await callApi(as(), visitsCreate, { jobId: v.jobId, serviceKey: "install" })
+    await expect(callApi(as(), jobsCancel, { id: v.jobId, notify: true })).rejects.toMatchObject({ code: "unprocessable" })
+    const [job] = await db.select().from(s.job).where(eq(s.job.id, v.jobId))
+    expect(job!.cancelledAt).toBeNull()
+    expect(await told(v.id)).toHaveLength(0)
+  })
+
+  it("still refuses a job that holds a payment, and tells no one", async () => {
+    const v = await make({ scheduledOn: "2027-06-23", price: 145 })
+    await callApi(as(), paymentsRecord, { jobId: v.jobId, amount: 145, method: "cash" })
+    await expect(callApi(as(), jobsCancel, { id: v.jobId, notify: true })).rejects.toMatchObject({ code: "conflict", message: "This job has a payment. Refund it first." })
+    expect(await told(v.id)).toHaveLength(0)
+  })
+})

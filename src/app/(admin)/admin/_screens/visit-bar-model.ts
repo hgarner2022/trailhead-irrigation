@@ -30,8 +30,8 @@ export function visitBar(facts: Pick<VisitFacts, "visit" | "states">, plan: Visi
     // a moved day the customer was asked to confirm (Waiting on customer) is cleared from More once they have said yes
     const confirmed: BarId[] = visit.waiting ? ["confirmed"] : []
     // On my way is offered on the day until it has been pressed: an Active visit leads with Mark complete and has no second On my way (the prototype's Active footer)
-    // before its day the visit is moved first; Mark complete stays one menu away
-    if (day && day > today) return { primary: "move", secondary: ["edit"], more: [...confirmed, "mark-done", "text"], destructive: "cancel" }
+    // before its day the visit is moved first, and Mark complete is not offered at all (the owner, Dec 26 2026: the Schedule peek's rule, "today or earlier", on every screen and for a tech too)
+    if (day && day > today) return { primary: "move", secondary: ["edit"], more: [...confirmed, "text"], destructive: "cancel" }
     return { primary: "mark-done", secondary: ["move", "not-done"], more: [...confirmed, "edit", "text", ...(day === today && !states.active ? (["on-my-way"] as BarId[]) : [])], destructive: "cancel" }
   }
   if (states.work === "needs-a-day" || states.work === "not-done") return manager ? { primary: "place", secondary: ["edit"], more: ["text"], destructive: "cancel" } : EMPTY

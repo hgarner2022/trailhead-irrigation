@@ -116,26 +116,19 @@ export const PanelOwedTechCollects: Story = {
   },
 }
 
-/** Mark complete on a visit whose day is ahead asks first: "This visit is scheduled for Friday. Mark it done today?" Nothing is charged. */
-export const PanelMarkDoneAhead: Story = {
+/** A visit before its day: Move leads and Mark complete is not offered, in the footer or under More (it waits for the visit's day). Its job has this one visit, so the one cancel reads Cancel job. */
+export const PanelBeforeItsDay: Story = {
   args: { defaultVisitId: "office-scheduled" },
   globals: wide,
   play: async ({ userEvent }) => {
-    await userEvent.click(await body.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Mark complete" }))
-    await expect(await body.findByRole("heading", { name: "Mark complete today?" })).toBeInTheDocument()
-    await expect(await body.findByText(/Nothing is charged/)).toBeInTheDocument()
+    const panel = within(await body.findByRole("dialog"))
+    await expect(panel.queryByRole("button", { name: "Mark complete" })).toBeNull()
+    await userEvent.click(panel.getByRole("button", { name: "More" }))
+    await body.findByRole("menu")
+    await expect(body.getAllByRole("menuitem").map((i) => i.textContent)).not.toContain("Mark complete")
   },
 }
-export const PanelMarkDoneAheadPhone: Story = {
-  args: { defaultVisitId: "office-scheduled" },
-  globals: phone,
-  play: async ({ userEvent }) => {
-    await userEvent.click(await body.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Mark complete" }))
-    await expect(await body.findByRole("heading", { name: "Mark complete today?" })).toBeInTheDocument()
-  },
-}
+export const PanelBeforeItsDayPhone: Story = { ...PanelBeforeItsDay, globals: phone }
 
 /** Paid by check: a Refund under More takes it back as a refund row (nothing is deleted), so a mistake can be put right. */
 export const PanelPaidRefund: Story = {
