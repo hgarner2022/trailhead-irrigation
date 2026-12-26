@@ -229,7 +229,7 @@ export default async function SprinklerRepairPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/sprinkler-repair" />
     </>
   )
 }

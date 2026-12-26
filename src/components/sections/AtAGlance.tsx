@@ -6,6 +6,9 @@ import { CheckList } from "@/components/sections/CheckList"
 /** The two trust facts every card ends with (the homepage trust strip states the same two). */
 export const TRUST_POINTS = ["5.0 on Google", "Licensed and insured"]
 
+/** A headline that is a price ("$145", "$3,000") is drawn at the display size; a word ("Quoted") is not. */
+const isPrice = (headline: string) => /^\$\d/.test(headline)
+
 type AtAGlanceProps = {
   /** The big line: a price ("$145") or "Quoted". */
   headline: string
@@ -28,10 +31,17 @@ export function AtAGlance({ headline, sub, points, cta, ctaOnPhone = false }: At
     <Card className="bg-cream h-full">
       <CardContent className="p-8 flex flex-col h-full">
         <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
-        <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-          <span className="font-display text-6xl font-bold text-navy leading-none">{headline}</span>
-          <span className="text-muted-foreground">{sub}</span>
-        </p>
+        {isPrice(headline) ? (
+          <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
+            <span className="font-display text-6xl font-bold text-navy leading-none">{headline}</span>
+            <span className="text-muted-foreground">{sub}</span>
+          </p>
+        ) : (
+          // A word in place of a price ("Quoted for your yard") reads as one calm phrase at heading size; the big display size is for a real price only (Hannah, Dec 26 2026).
+          <p data-slot="at-a-glance-words" className="mt-3 font-display text-3xl font-semibold text-navy leading-tight">
+            {headline} {sub}
+          </p>
+        )}
         <CheckList items={[...points, ...TRUST_POINTS]} className="mt-6 border-t border-border pt-6" />
         <div className={ctaOnPhone ? "mt-auto pt-6" : "mt-auto pt-6 hidden lg:block"}>
           <Link href={cta.href} className={buttonVariants({ size: "lg", className: "w-full" })}>

@@ -91,8 +91,9 @@ function DropdownLink({ link }: { link: { label: string; href: string } }) {
 /**
  * The phone comes from the company's details (Settings), read by the (site) layout through `loadSiteFacts` and handed in. So do the booking links
  * (`bookLink`, src/lib/booking-links.ts): Book Online and the spring chip's turn-on, /book while APP_BOOKING_LINKS is off.
+ * `pageHrefs` (only with the switch on) is the link of each page whose own button starts from one service: on that page Book Online opens the form on that service, as the phone bar does.
  */
-export function Header({ company, book = HEADER_BOOK_OFF }: { company: Pick<Company, "phoneDisplay" | "phoneTel">; book?: { online: string; turnOn: string } }) {
+export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company: Pick<Company, "phoneDisplay" | "phoneTel">; book?: { online: string; turnOn: string }; pageHrefs?: Readonly<Record<string, string>> }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = usePathname()
 
@@ -169,7 +170,7 @@ export function Header({ company, book = HEADER_BOOK_OFF }: { company: Pick<Comp
                 <a href={company.phoneTel} className="text-sm font-semibold text-navy hover:text-primary transition-colors whitespace-nowrap">
                   {company.phoneDisplay}
                 </a>
-                <Link href={book.online} className={cn(buttonVariants({ size: "sm" }), "h-9 px-4 text-sm")}>
+                <Link href={pageHrefs?.[pathname] ?? book.online} className={cn(buttonVariants({ size: "sm" }), "h-9 px-4 text-sm")}>
                   Book Online
                 </Link>
               </div>

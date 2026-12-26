@@ -271,7 +271,7 @@ export default async function SprinklerBlowoutPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/sprinkler-blowout" />
     </>
   )
 }

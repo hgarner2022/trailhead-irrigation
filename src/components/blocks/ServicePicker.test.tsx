@@ -29,7 +29,9 @@ suite("ServicePicker", () => {
     expect(screen.getByRole("button", { name: /^Spring turn-on/ })).toHaveTextContent("From $145 · 1 hr")
     expect(screen.getByRole("button", { name: /^Mid-season inspection/ })).toHaveTextContent("From $145 · 1 hr 30 min")
     expect(screen.getByRole("button", { name: /^Fall blowout/ })).toHaveTextContent("From $95 · 30 min")
-    expect(screen.getByRole("button", { name: /^Sprinkler repair/ })).toHaveTextContent("$145 an hour · 2 hr")
+    // priced by the hour (Settings > Services, Hourly): the price and no length
+    expect(screen.getByRole("button", { name: /^Sprinkler repair/ })).toHaveTextContent("$145 an hour")
+    expect(screen.getByRole("button", { name: /^Sprinkler repair/ })).not.toHaveTextContent(/\d (hr|min)/)
     // one drawn icon per card, each its own drawing, and every one decorative
     const icons = [...container.querySelectorAll("[data-slot=service-entry] [data-slot=service-icon]")]
     expect(icons).toHaveLength(SERVICES.length)
@@ -62,9 +64,9 @@ suite("ServicePicker", () => {
     expect(repair.className).toMatch(/text-white/)
     const region = screen.getByRole("region", { name: "Sprinkler repair" })
     expect(repair).toHaveAttribute("aria-controls", region.id)
-    // the catalogue's own words, its length and its price, and nothing about zones or access
+    // the catalogue's own words and its price, no length for a service priced by the hour, and nothing about zones or access
     expect(within(region).getByText(entry("repair").included!)).toBeInTheDocument()
-    expect(within(region).getByText("About 2 hours")).toBeInTheDocument()
+    expect(within(region).queryByText(/^About \d/)).toBeNull()
     expect(within(region).getByText("$145 an hour")).toBeInTheDocument()
     expect(within(region).queryByRole("button")).toBeNull()
     // the chosen card carries no mark at all (the navy header and the open detail say it): no ring, no dot, no badge; only the chosen card is open
