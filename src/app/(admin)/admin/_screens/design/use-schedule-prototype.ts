@@ -106,7 +106,7 @@ function storedHidden(people: ProtoWorld["people"]): string[] {
 
 export const personIdOf = (people: ProtoWorld["people"], name: string) => people.find((p) => p.name === name)?.id
 
-/** A Season Pass visit whose season opens more than a month from today: its group starts folded and it gets no Recommended time yet. */
+/** A Season Pass visit whose season opens more than a month from today: it gets no Recommended time yet (the Schedule dialog asks when it opens). */
 const isFar = (j: UnscheduledJob, today: string) => Boolean(j.preference) && (Date.parse(j.preference!.opens) - Date.parse(today)) / 86_400_000 > FOLD_AFTER_DAYS
 
 export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
@@ -279,6 +279,8 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     state, store, dispatch, people, wide, peekFloats, view, setView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
     moneyOf: init.moneyOf, live: init.live, listData: init.listData, listToday: init.listToday, forJob: init.forJob, listFilters: init.listFilters, keys, openDay, notify, now: world.now, today, cutoffDays: world.cutoffDays, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
     worklistInit: init.worklist,
+    /** from 1280 the open map takes the calendar's place, at the calendar's size; below it the map is its own sheet */
+    mapLarge: wide && panels.map,
     commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings, timeOffFor: init.timeOffFor,
   }
 }

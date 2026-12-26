@@ -1,6 +1,6 @@
 import { googleCalendarUrl } from "./calendar"
 import { bodyOf, capitalFirst, defaultBody, fillTemplate, withoutGreeting, type EditableMessage, type Overrides } from "./editable"
-import { ACCOUNT_NAME, RYAN_DOES, businessOf, longDay, noteLine, timeText, whenText, whoIsComing, whoIsComingFirst, type Company } from "./format"
+import { ACCOUNT_NAME, visitDoes, businessOf, longDay, noteLine, timeText, whenText, whoIsComing, whoIsComingFirst, type Company } from "./format"
 import { textLine, textName } from "@/lib/settings/company"
 import { EMAIL_COLORS, button, customerDoc, esc, greetingName, links, paragraph, paragraphHtml, summary, type Part } from "./layout"
 import { lastChangeDay } from "@/sms/texts"
@@ -63,10 +63,10 @@ export const dateMovedEmail = (d: VisitData, o?: Opts): RenderedEmail =>
     ? build(d, `Your ${d.visit.name} now has a time`, `Your ${d.visit.name} has a time`, movedSentence(d, o), "Add the time to your calendar below, or pick another day in your Trailhead account.")
     : build(d, `Your ${d.visit.name} moved to ${longDay(d.visit.day)}`, `Your ${d.visit.name} moved`, movedSentence(d, o), "Add the new day to your calendar below, or pick another day in your Trailhead account.")
 
-const ryanDoes = (name: string) => (name.includes("inspection") ? RYAN_DOES.inspection : name.includes("blowout") ? RYAN_DOES.blowout : RYAN_DOES["turn-on"])
+const doesLine = (v: VisitData["visit"]) => visitDoes(v.name.includes("inspection") ? "inspection" : v.name.includes("blowout") ? "blowout" : "turn-on", whoIsComingFirst(v))
 
 export const dateConfirmEmail = (d: VisitData, o?: Opts): RenderedEmail =>
-  build(d, `Your ${d.visit.name} is ${longDay(d.visit.day)}`, `Your ${d.visit.name} is in two weeks`, `${intro("date-confirm", d, o)} ${ryanDoes(d.visit.name)}`, "We remind you again the day before. Pick another day in your Trailhead account if you need to.")
+  build(d, `Your ${d.visit.name} is ${longDay(d.visit.day)}`, `Your ${d.visit.name} is in two weeks`, `${intro("date-confirm", d, o)} ${doesLine(d.visit)}`, "We remind you again the day before. Pick another day in your Trailhead account if you need to.")
 
 // CP 7 (inventory section 3): with no time the preheader states the fact and promises nothing.
 export const dayBeforeEmail = (d: VisitData, o?: Opts): RenderedEmail =>

@@ -7,6 +7,7 @@ import { signInEmail } from "./sign-in"
 import { tipsEmail } from "./prototypes"
 import { SMS_TEMPLATES } from "@/sms/texts"
 import type { VisitFacts } from "./format"
+import { ryanSetsDayLine } from "@/lib/portal/channel-words"
 
 const origin = "https://www.trailheadirrigation.com"
 const base = { origin, firstName: "Andrea", accountUrl: `${origin}/account`, signInUrl: `${origin}/account/sign-in?email=andrea%40example.com` }
@@ -171,6 +172,16 @@ describe("wording per kind", () => {
     }
     expect(renderEmail("booking-confirmation", { ...base, serviceName: "sprinkler repair", visit: { ...visit, person: "Aaron" } })!.text).toContain("Hi Andrea,\n\nAaron will be there Wednesday, May 5 at 8:00 am.\n")
     expect(renderEmail("day-before", { ...base, visit: { ...visit, person: null } })!.text).toContain("Hi Andrea,\n\nThe Trailhead crew is coming tomorrow at 8:00 am for your spring turn-on.")
+  })
+  it("the two-weeks-out email says what happens at the visit of whoever is coming, never a typed Ryan", () => {
+    const of = (v: Partial<VisitFacts>) => renderEmail("date-confirm", { ...base, visit: { ...visit, ...v } })!.text
+    expect(of({ person: null })).toContain("The Trailhead crew turns the water on, runs every zone and checks the heads.")
+    expect(of({ person: "Aaron" })).toContain("Aaron turns the water on, runs every zone and checks the heads.")
+    expect(of({ name: "fall blowout", person: null })).toContain("The Trailhead crew blows the water out of every line before the first hard freeze.")
+    expect(of({ name: "July inspection", person: null })).toContain("The Trailhead crew runs every zone and looks for coverage gaps, clogged nozzles and zones that run long, then adjusts what they find.")
+    expect(of({ person: null })).not.toMatch(/Ryan (turns|blows|runs)/)
+    expect(ryanSetsDayLine("text")).toBe("The Trailhead crew sets the day and we text it to you.")
+    expect(ryanSetsDayLine()).toBe("The Trailhead crew sets the day and we send it to you.")
   })
   it("purchase-confirmation shows what was sold as the money table: a line to a row, quantity when it is not one, and the season total", () => {
     const lines = [{ name: "Spring turn-on, 8 zones", amount: 145, quantity: 1, unitPrice: 145 }, { name: "fall blowout, 8 zones", amount: 95, quantity: 1, unitPrice: 95 }]

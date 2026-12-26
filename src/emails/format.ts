@@ -115,21 +115,25 @@ export const THE_CREW = `${SIGN_OFF.charAt(0).toLowerCase()}${SIGN_OFF.slice(1)}
  * It may be Ryan, it may not be."): the first name of the person on the visit when someone has it, else "the Trailhead crew". Never a typed name. `person` is who has the visit now;
  * a row queued before it was carried has only `who` (the name once the day-before message existed). Texts do not read this: they keep `who` and their own rule.
  */
-export const whoIsComing = (v: Pick<VisitFacts, "who" | "person">) => v.person ?? v.who ?? THE_CREW
+export const whoIsComing = (v: Partial<Pick<VisitFacts, "who" | "person">>) => v.person ?? v.who ?? THE_CREW
 
 /** The same at the start of a sentence: "Ryan", "The Trailhead crew". */
-export const whoIsComingFirst = (v: Pick<VisitFacts, "who" | "person">) => {
+export const whoIsComingFirst = (v: Partial<Pick<VisitFacts, "who" | "person">>) => {
   const who = whoIsComing(v)
   return `${who.charAt(0).toUpperCase()}${who.slice(1)}`
 }
 
 
-/** What Ryan does at each visit, one plain line, as the done step and the confirmation say it. */
-export const RYAN_DOES = {
-  "turn-on": "Ryan turns the water on, runs every zone and checks the heads.",
-  inspection: "Ryan runs every zone and looks for coverage gaps, clogged nozzles and zones that run long, then adjusts what he finds.",
-  blowout: "Ryan blows the water out of every line before the first hard freeze.",
-} as const
+/**
+ * What happens at each visit, one plain line, said of whoever is coming (`whoIsComingFirst`: the person on the visit, else "The Trailhead crew"; the owner, Dec 26 2026: never a
+ * typed "Ryan"). The crew is the default for a caller that holds no visit.
+ */
+export const visitDoes = (kind: "turn-on" | "inspection" | "blowout", who: string = whoIsComingFirst({})) =>
+  kind === "turn-on"
+    ? `${who} turns the water on, runs every zone and checks the heads.`
+    : kind === "inspection"
+      ? `${who} runs every zone and looks for coverage gaps, clogged nozzles and zones that run long, then adjusts what they find.`
+      : `${who} blows the water out of every line before the first hard freeze.`
 
 const andList = (items: string[]) => (items.length <= 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`)
 

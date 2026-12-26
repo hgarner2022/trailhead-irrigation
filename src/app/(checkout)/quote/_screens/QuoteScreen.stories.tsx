@@ -113,7 +113,7 @@ export const NoDepositFlowTest: Story = {
     await userEvent.click(await c.findByRole("button", { name: "Approve" }))
     await expect(await c.findByText("Approved")).toBeInTheDocument()
     // what happens next, once, by the customer's channel (Greg is reached by email)
-    await expect(c.getAllByText("Ryan sets the day and we email it to you.")).toHaveLength(1)
+    await expect(c.getAllByText("The Trailhead crew sets the day and we email it to you.")).toHaveLength(1)
     await expect(c.queryByText("[Wording from Hannah]")).toBeNull()
     await userEvent.click(c.getByRole("button", { name: "Add your card" }))
     await userEvent.click(await c.findByRole("button", { name: "Save card" }))

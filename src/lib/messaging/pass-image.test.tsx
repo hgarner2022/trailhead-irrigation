@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { PASS_IMAGE_SHOWN } from "@/emails/purchase-confirmation"
 import type { AdminData } from "@/lib/admin/types"
+import { timingLine } from "@/lib/portal/preference-words"
 import { PASS_IMAGE, passImageModel, renderPassImage, renderPassImageJpeg } from "./pass-image"
 
 const pass = (snapshot as AdminData).passes.find((p) => p.status === "active" && p.visits.length >= 2)!
@@ -14,6 +15,16 @@ describe("the pass image", () => {
     expect(model.number).toBe(pass.number)
     expect(model.cells.map((c) => c.label)).toEqual(pass.visits.map((v) => (v.kind === "turn-on" ? "Turn-on" : v.kind === "blowout" ? "Blowout" : "Inspection")))
     expect(model.cells.every((c) => c.value.length > 0)).toBe(true)
+  })
+
+  it("says the same fact as the confirmation email's Your visits list for one pass: the card's month words are the list's Preference, on the same season dates", () => {
+    const waiting = { ...pass, turnOnPreference: "recommended" as const, blowoutPreference: "later" as const, visits: pass.visits.map((v) => ({ ...v, scheduledAt: undefined, completedAt: undefined })) } as typeof pass
+    const cells = passImageModel(waiting).cells
+    for (const [label, kind, preference] of [["Turn-on", "turn-on", "recommended"], ["Blowout", "blowout", "later"]] as const) {
+      const cell = cells.find((c) => c.label === label)!
+      // the email line is "Our recommended, early May"; the card says "Early May"
+      expect(timingLine(kind, preference, waiting.timing).toLowerCase().endsWith(`, ${cell.value.toLowerCase()}`)).toBe(true)
+    }
   })
 
   it("renders a 1280 by 800 PNG", async () => {

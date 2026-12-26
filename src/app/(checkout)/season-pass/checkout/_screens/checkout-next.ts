@@ -1,5 +1,5 @@
 import { googleCalendarUrl } from "@/emails/calendar"
-import { RYAN_DOES, filledLine, moneyLine, whenText } from "@/emails/format"
+import { visitDoes, filledLine, moneyLine, whenText } from "@/emails/format"
 import { ryanSetsDayLine, timeLaterLine, type ContactChannel } from "@/lib/portal/channel-words"
 import type { Pass } from "@/lib/admin/types"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
@@ -46,7 +46,7 @@ export function nextLines(pass: Pass, chosen: readonly { kind: string; day: stri
     const when = timed ? `${name}.` : `${name}. ${timeLaterLine(channel)}`
     const wanted = chosen.find((c) => c.kind === v.kind)?.day
     const google = googleCalendarUrl({ id: v.id ?? v.kind, name: NAME[v.kind], day: v.scheduledOn, startTime: timed, location: `${pass.town}, CO`, icsUrl: v.calendarUrl ?? "" })
-    return { key: v.kind, lead: whenText(v.scheduledOn, timed), text: `${when} ${RYAN_DOES[v.kind]}`, ...(wanted && wanted !== v.scheduledOn ? { note: filledLine(wanted, v.scheduledOn) } : {}), calendar: { google, ...(v.calendarUrl ? { ics: v.calendarUrl } : {}) } }
+    return { key: v.kind, lead: whenText(v.scheduledOn, timed), text: `${when} ${visitDoes(v.kind)}`, ...(wanted && wanted !== v.scheduledOn ? { note: filledLine(wanted, v.scheduledOn) } : {}), calendar: { google, ...(v.calendarUrl ? { ics: v.calendarUrl } : {}) } }
   })
   if (visits.length > 0) {
     lines.push({ key: "charge", lead: "What you pay", text: moneyLine(visits.map((v) => ({ name: NAME[v.kind], amount: v.amount })), pass.cardLast4) })

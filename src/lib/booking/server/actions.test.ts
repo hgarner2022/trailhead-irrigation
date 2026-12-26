@@ -116,12 +116,12 @@ describe("the booking page's server logic", () => {
   it("books from the form's request, and a refusal is a sentence", async () => {
     const [first] = await bookingOffers(ctx(), { serviceKey: "repair", town: "Erie", from: "2027-04-22", until: "2027-05-05" })
     const pick = { day: first!.day, start: first!.times.at(-1)!.start }
-    // the answer the Booked screen reads: no card kept ("Not now"), and the visit with who is coming as the messages may say it (nobody yet: that goes with the day-before message) and its calendar links
+    // the answer the Booked screen reads: no card kept ("Not now"), and the visit with who is coming as the emails say it (the first name of the person the booked time belongs to; the Trailhead crew is the screen's word when there is none) and its calendar links
     const booked = await makeBooking(ctx(), request(pick), "page-book-key-1", null)
     expect(booked).toEqual({
       ok: true,
       card: null,
-      visits: [{ kind: "repair", who: null, calendar: { googleHref: expect.stringMatching(/^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=Trailhead/), icsHref: expect.stringMatching(/^https:\/\/site\.test\/api\/visits\/[^/]+\/calendar\.ics\?token=/) } }],
+      visits: [{ kind: "repair", who: expect.any(String), calendar: { googleHref: expect.stringMatching(/^https:\/\/calendar\.google\.com\/calendar\/render\?action=TEMPLATE&text=Trailhead/), icsHref: expect.stringMatching(/^https:\/\/site\.test\/api\/visits\/[^/]+\/calendar\.ics\?token=/) } }],
     })
     const [customer] = await db.select().from(s.customer).where(eq(s.customer.email, "ann.actor@example.com"))
     expect(customer).toMatchObject({ firstName: "Ann", lastName: "Actor" })
@@ -194,7 +194,7 @@ describe("a Season Pass from the booking page", () => {
     await expect(makePassBooking(buyer, { ...request, card: "skipped" }, "page-pass-key-1", null)).resolves.toEqual({ ok: false, message: GENERIC })
     const sold = await makePassBooking(buyer, request, "page-pass-key-1", "cs_pp")
     // the card kept, the one visit with a day (its calendar links, nobody named yet) and what season_pass_purchase carries
-    expect(sold).toMatchObject({ ok: true, card: "Visa ending 4242", visits: [{ kind: "turn-on", who: null, calendar: { icsHref: expect.stringContaining("/calendar.ics?token=") } }], purchase: { number: expect.stringMatching(/^TH-\d{4}-\d{4}$/), zones: 8, inspection: false } })
+    expect(sold).toMatchObject({ ok: true, card: "Visa ending 4242", visits: [{ kind: "turn-on", who: expect.any(String), calendar: { icsHref: expect.stringContaining("/calendar.ics?token=") } }], purchase: { number: expect.stringMatching(/^TH-\d{4}-\d{4}$/), zones: 8, inspection: false } })
     expect((sold as { visits: unknown[] }).visits).toHaveLength(1)
     const [customer] = await db.select().from(s.customer).where(eq(s.customer.email, "pat.passer@example.com"))
     expect(customer).toMatchObject({ cardLast4: "4242" })

@@ -17,8 +17,10 @@ export interface WorklistFilters {
 export const NO_FILTERS: WorklistFilters = { service: [], town: [], preference: [], query: "" }
 /** The group, and the filter option, of a job with no Preference. */
 export const NO_PREFERENCE = "No preference"
-/** A season that opens later than this many days from today starts folded. */
+/** A season that opens later than this many days after the nearest one (or after today, once a season is open) starts folded. */
 export const FOLD_AFTER_DAYS = 31
+/** A list this short is read at once: nothing in it starts folded (Dec 26 2026: eight visits, every one behind a folded heading). */
+export const FOLD_FROM = 13
 
 export interface FilterOption { value: string; label: string; count: number }
 
@@ -56,7 +58,7 @@ export function filterJobs(jobs: readonly UnscheduledJob[], f: WorklistFilters):
       (!f.service.length || f.service.includes(j.service)) &&
       (!f.town.length || f.town.includes(j.town)) &&
       (!f.preference.length || f.preference.includes(prefKey(j))) &&
-      (!q || j.customer.toLowerCase().includes(q) || (j.street ?? "").toLowerCase().includes(q)),
+      (!q || j.customer.toLowerCase().includes(q) || (j.street ?? "").toLowerCase().includes(q) || (j.address ?? "").toLowerCase().includes(q)),
   )
 }
 
@@ -67,18 +69,24 @@ export interface WorklistGroup {
   jobs: UnscheduledJob[]
   /** the group's Preference, when it is grouped by one */
   preference?: JobPreference
-  /** starts folded: its season opens more than a month from today */
+  /** starts folded: the list is long and its season opens more than a month after the nearest one */
   far: boolean
 }
 
 /**
  * By Preference: the jobs with none first, then each Preference in calendar order; inside a group by town, then name. By town: towns A to Z; inside a town by Preference date (none first), then name.
+ * Folding (Dec 26 2026): the customers are on screen without a click. A short list (`FOLD_FROM`) folds nothing; a longer one folds only the seasons that open more than a month after the season
+ * that is next (today, once one is open), so the next season is always open, in December as in April.
  */
 export function groupJobs(jobs: readonly UnscheduledJob[], by: GroupBy, today: string): WorklistGroup[] {
   const groups = new Map<string, WorklistGroup>()
+  const opens = jobs.flatMap((j) => (j.preference ? [j.preference.opens] : [])).sort()
+  // the day the folding counts from: the nearest season's first day, never earlier than today
+  const base = opens.length && opens[0]! > today ? opens[0]! : today
+  const long = jobs.length >= FOLD_FROM
   for (const j of jobs) {
     const key = by === "town" ? `t:${j.town}` : j.preference ? `p:${j.preference.from}:${j.preference.label}` : "p:"
-    const g = groups.get(key) ?? { key, label: by === "town" ? j.town : prefKey(j), jobs: [], preference: by === "preference" ? j.preference : undefined, far: by === "preference" && !!j.preference && days(j.preference.opens) - days(today) > FOLD_AFTER_DAYS }
+    const g = groups.get(key) ?? { key, label: by === "town" ? j.town : prefKey(j), jobs: [], preference: by === "preference" ? j.preference : undefined, far: long && by === "preference" && !!j.preference && days(j.preference.opens) - days(base) > FOLD_AFTER_DAYS }
     g.jobs.push(j)
     groups.set(key, g)
   }

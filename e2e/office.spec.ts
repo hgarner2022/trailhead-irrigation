@@ -439,6 +439,18 @@ test("the Schedule suggests a day from the offer rule, schedules without a text,
     // the suggestion is read after the page has drawn; it is a day the rule offers, inside the turn-on's own dates
     await expect(line).toContainText("Recommended: ")
     const said = (await line.textContent())!
+    // the list says what it is, and a row is a customer with their town on its own line, on screen without opening anything (Dec 26 2026)
+    await expect(page.getByText("Visits waiting for a day.")).toBeVisible()
+    await expect(row.locator('[data-slot="row-where"]')).toBeVisible()
+    // Map takes the calendar's place at the calendar's size, the list stays beside it; closing the map brings the calendar back
+    await page.getByRole("button", { name: "Map", exact: true }).click()
+    const mapStage = page.locator('[data-slot="schedule-map-stage"]')
+    await expect(mapStage.getByRole("heading", { name: /^Map, / })).toBeVisible()
+    await expect(page.locator('[data-slot="time-grid"]')).toHaveCount(0)
+    expect((await mapStage.boundingBox())!.width).toBeGreaterThan(600)
+    await expect(row).toBeVisible()
+    await mapStage.getByRole("button", { name: "Close panel" }).click()
+    await expect(page.locator('[data-slot="time-grid"]')).toBeVisible()
 
     // Schedule opens the dialog on that day, its start marked Recommended; Cancel sends and changes nothing
     await row.getByRole("button", { name: "Schedule Wilma Hartigan" }).click()
@@ -517,12 +529,20 @@ test("New job books a job from a Find a time row", async ({ page }) => {
 })
 
 // 14. The office cancels a visit with "Cancel and text the customer": one "visit canceled by us" text is queued and, in practice mode, kept as not sent.
+// Ned's repair is a job with one visit, so its panel has ONE cancel, Cancel job (Dec 26 2026): the same dialog, the whole job canceled, the same one text.
 test("Cancel and text the customer queues one canceled-by-us text, cancels the visit, and the text's short link opens it whoever is signed in", async ({ page, browser }) => {
   test.setTimeout(120_000)
   await page.goto(`/admin?visit=${VISIT_IDS.nedComing}`)
   await settled(page)
   const panel = page.getByRole("dialog", { name: "Ned Quill" })
-  await panel.getByRole("button", { name: "Cancel visit" }).click()
+  // two weeks ahead: Mark complete is not offered before the visit's day, in the footer or under More
+  await expect(panel.getByRole("button", { name: "Mark complete" })).toHaveCount(0)
+  await panel.getByRole("button", { name: "More" }).click()
+  await expect(page.getByRole("menuitem", { name: "Send a text" })).toBeVisible()
+  await expect(page.getByRole("menuitem", { name: "Mark complete" })).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect(panel.getByRole("button", { name: "Cancel visit" })).toHaveCount(0)
+  await panel.getByRole("button", { name: "Cancel job" }).click()
   const ask = page.getByRole("dialog", { name: /Cancel Ned Quill's repair/ })
   // the customer can be texted: the confirm is the choice, and the quiet way is under the caret
   await expect(ask.getByRole("button", { name: "Cancel and text the customer" })).toBeVisible()
@@ -530,6 +550,9 @@ test("Cancel and text the customer queues one canceled-by-us text, cancels the v
   await ask.getByRole("button", { name: "Cancel and text the customer" }).click()
   await expect.poll(async () => (await sql("select id from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])).length).toBe(1)
   expect((await sql<{ status: string }>("select status::text from visit where id = $1", [VISIT_IDS.nedComing]))[0]?.status).toBe("cancelled")
+  // the whole job went with its one visit, by `jobs.cancel`: the job and its lines are canceled
+  const [gone] = await sql<{ job_cancelled: boolean; live_lines: number }>("select j.cancelled_at is not null as job_cancelled, (select count(*)::int from line_item l where l.job_id = j.id and l.cancelled_at is null) as live_lines from job j join visit v on v.job_id = j.id where v.id = $1", [VISIT_IDS.nedComing])
+  expect(gone).toEqual({ job_cancelled: true, live_lines: 0 })
   const rows = await sql<{ channel: string; body: string }>("select channel::text, body from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])
   expect(rows).toHaveLength(1)
   expect(rows[0]!.channel).toBe("sms")

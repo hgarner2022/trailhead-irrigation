@@ -112,7 +112,7 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     meta[item.id] = m
     unscheduled.push({
       id: item.id, customer: item.clientName, town: item.town, service: KIND_LABEL[item.kind], length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
-      street: titleOf(v), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng, preference: preferenceOfVisit(v),
+      street: titleOf(v), ...(m.address ? { address: m.address } : {}), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng, preference: preferenceOfVisit(v),
     })
   }
   const now = nowIn(today)

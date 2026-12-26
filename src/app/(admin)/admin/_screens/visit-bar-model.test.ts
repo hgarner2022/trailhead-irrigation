@@ -20,8 +20,10 @@ describe("visitBar", () => {
     expect(visitBar(facts("not-done", { scheduledOn: undefined }), noPlan, "all", TODAY).primary).toBe("place")
   })
 
-  it("leads with Move before its day, with Mark complete one menu away", () => {
-    expect(visitBar(facts("scheduled", { scheduledOn: "2026-11-20" }), noPlan, "all", TODAY)).toEqual({ primary: "move", secondary: ["edit"], more: ["mark-done", "text"], destructive: "cancel" })
+  it("leads with Move before its day and does not offer Mark complete at all, for a tech too", () => {
+    const ahead = facts("scheduled", { scheduledOn: "2026-11-20" })
+    expect(visitBar(ahead, noPlan, "all", TODAY)).toEqual({ primary: "move", secondary: ["edit"], more: ["text"], destructive: "cancel" })
+    expect(visitBar(ahead, noPlan, "collect", TODAY)).toEqual(visitBar(ahead, noPlan, "all", TODAY))
   })
 
   it("leads with Mark complete on its day or after, with Move and Not complete beside it and On my way only today", () => {
