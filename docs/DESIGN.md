@@ -378,6 +378,7 @@ One family, built on `EmptyState`:
 
 - **What.** A repeat customer is recognised by the ADDRESS alone (no sign-in, no code). For an address alone nothing personal is shown: under the picked address `KnownAddress` draws the `OnFileMark` ("On file", the thin `Tick`) and "We have worked at this address before.", and the zones, the controller and the access answer start from what we hold with their own `OnFileMark`. The gate code and the access notes are never shown back.
 - **The welcome-back line.** Only once the typed email is the one on file does the contact step say "Welcome back, Andrea." under the email (`BookingContact welcome`) and fill the first and last name (only the name), and the card on file is offered. Another email books as the same property and the office reads "Email differs from the one on file".
+- **Signed in.** A signed-in customer's own properties are the Address step's choices (`BookingAddress`), each with `OnFileMark`, the first chosen, then "Use a different address"; their own name, email and phone fill the contact step. Only their own session gives this.
 - **Components.** `KnownAddress` (no props), `OnFileMark` (`className`); the rules are `src/lib/booking/known-address.ts`.
 - **Don't.** Show a name, a phone, an email, a card or a past visit for an address alone; greet before the email matches.
 

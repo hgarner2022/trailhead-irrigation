@@ -6,6 +6,7 @@ import type { TimingPreference } from "@/lib/admin/types"
 import { DAYS_FULL, dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
 import type { PassPlan } from "@/lib/booking/pass-visits"
 import { CARD_FOR_PASS, PASS_LINES } from "@/lib/booking/pass-words"
+import { isOnFilePlace } from "@/lib/booking/account-on-file"
 import { PROPERTY_MARK } from "@/lib/booking/known-address"
 import { PRICE_AT_VISIT, money, type ServiceEntry } from "@/lib/booking/services"
 import { seasonPassPrice } from "@/lib/season-pass"
@@ -109,7 +110,7 @@ export function reviewRows(i: ReviewInput): ReviewRow[] {
   const details: FormStep = "details"
   const rows: (ReviewRow | null)[] = [
     // in the order the steps asked them: address, service, its details, the day, contact, card
-    { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${f.place?.zip ?? ""}`.trim(), ...(i.quote ? [] : [i.onFile ? PROPERTY_MARK.onFile : PROPERTY_MARK.fresh])], onChange: ch("address") },
+    { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${isOnFilePlace(f.place) ? "" : (f.place?.zip ?? "")}`.trim(), ...(i.quote ? [] : [i.onFile ? PROPERTY_MARK.onFile : PROPERTY_MARK.fresh])], onChange: ch("address") },
     { label: "Service", value: serviceLine, onChange: () => i.go(service) },
     i.quote ? null : { label: "Access", value: f.access === "yes" ? "You don't need to be there." : "You'll be there.", onChange: ch(details) },
     ...(i.quote ? [] : extraRows(i.service, i.extras ?? NO_EXTRAS, () => i.go(details))),
