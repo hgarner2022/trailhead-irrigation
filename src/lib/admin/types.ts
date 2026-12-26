@@ -628,6 +628,8 @@ export interface CompanySettings {
   state: string
   zip: string
   contactName: string
+  /** a different name for the opening of a text, only when one was saved; left out, a text says `name` (on no screen yet) */
+  textsName?: string
 }
 
 /** The whole days before a visit's day on which the customer may no longer change or cancel it online: 1 closes the day before (a Wednesday visit changes until Monday 11:59 pm). */

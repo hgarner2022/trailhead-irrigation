@@ -133,6 +133,8 @@ export interface CanceledByUsData {
   /** whole dollars already paid on the job; 0 when nothing was paid */
   paid: number
   visitUrl: string
+  /** the first name of the person who was on the visit; the text opens with it */
+  person?: string | null
   /** Ryan's one line, said after the money sentence; the text carries it the same way */
   note?: string
   /** the business's details, laid on at send time; absent reads the seed */

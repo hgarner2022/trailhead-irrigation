@@ -82,7 +82,7 @@ export const optedOut = (messages: readonly Message[], clientId: string): boolea
 export const isUnknown = (clientId: string): boolean => clientId.startsWith("unknown") || clientId.startsWith("phone:")
 
 /** The words under a bubble are the message's own, never its address: a link is shown as the record button under the bubble (Jobber hides client-hub links in its message centre). The sent text is unchanged. */
-const LEAD_IN = /\s*(?:See your visit|Pay here|Doesn't work\? Pick another day|Reply YES or pick another day|Pick another day|Your Trailhead account):\s*https?:\/\/\S+/g
+const LEAD_IN = /\s*(?:(?:See your visit|Here are the details|Pay here|You can pay here|Take a look and approve here|Doesn't work\? Pick another day|Reply YES or pick another day|Pick another day|Your Trailhead account):|Need to move it\?(?: You can until [^:?]+:)?|Need a different time\?)\s*https?:\/\/\S+/g
 export const readableBody = (body: string): string => body.replace(LEAD_IN, "").replace(/\s*https?:\/\/\S+/g, "").trim()
 
 /** The first 120 characters of a text, as the backend words a reply's Home row. */

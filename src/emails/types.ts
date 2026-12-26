@@ -152,6 +152,8 @@ export interface VisitCancelledData extends Base {
   address: string
   day: string | null
   paid: number
+  /** the first name of the person who was on the visit; the text opens with it */
+  person?: string | null
   /** the signed link to the visit's page (`visitLinkUrl`) */
   visitUrl?: string
 }

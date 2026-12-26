@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("server-only", () => ({}))
 vi.mock("@/lib/catalogue/load", () => ({ loadCatalogue: async () => [] }))
+const { account } = vi.hoisted(() => ({ account: vi.fn(async (): Promise<unknown> => null) }))
+vi.mock("@/lib/booking/server/account", () => ({ loadAccountOnFile: account }))
 vi.mock("./BookingClient", () => ({ BookingClient: () => null }))
 
 import BookingPage, { metadata } from "./page"
@@ -27,6 +29,16 @@ describe("the booking page's door", () => {
     vi.stubEnv("APP_BOOKING_FORM", "on")
     await expect(BookingPage({ searchParams: Promise.resolve({ service: "repair", zones: "8" }) })).resolves.toBeTruthy()
     expect(metadata.robots).toEqual({ index: false, follow: false })
+  })
+  it("hands the form the signed-in customer's own answers, and null for anyone else; with the flag off the account is never read", async () => {
+    vi.stubEnv("APP_BOOKING_FORM", "on")
+    account.mockResolvedValueOnce({ firstName: "Andrea" })
+    expect((await BookingPage({ searchParams: Promise.resolve({}) })).props.account).toEqual({ firstName: "Andrea" })
+    expect((await BookingPage({ searchParams: Promise.resolve({}) })).props.account).toBeNull()
+    account.mockClear()
+    vi.stubEnv("APP_BOOKING_FORM", "")
+    await expect(BookingPage({ searchParams: Promise.resolve({}) })).rejects.toBeTruthy()
+    expect(account).not.toHaveBeenCalled()
   })
 })
 

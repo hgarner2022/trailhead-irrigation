@@ -9,6 +9,7 @@ import { SIGN_OFF } from "../format"
 import { greetingLine } from "../layout"
 import type { RenderedEmail } from "../types"
 import { TIMING_CHOICES, TIMING_LABEL, TIMING_NAME, TIMING_NEXT, TIMING_UNANSWERED, timingMonth, type TimingKind } from "@/lib/portal/preference-words"
+import { textOpening } from "@/sms/opening"
 import { button, compose, paragraph, summary } from "../layout"
 
 export interface PreferenceRequestData {
@@ -27,7 +28,7 @@ export const preferenceRequestLead = (d: Pick<PreferenceRequestData, "kind" | "a
 
 /** The text: the fact and the one sentence about scheduling, then the link. "Reply STOP to opt out." is added by the caller only on a number's first text (`isFirstText`). */
 export const preferenceRequestText = (d: PreferenceRequestData, o: { optOut: boolean }) =>
-  `Trailhead: tell us when you'd like your ${TIMING_NAME[d.kind]} at ${d.address}. ${TIMING_NEXT} ${TIMING_UNANSWERED} Pick when: ${d.chooseUrl}${o.optOut ? " Reply STOP to opt out." : ""}`
+  `${textOpening()} Tell us when you'd like your ${TIMING_NAME[d.kind]} at ${d.address}. ${TIMING_NEXT} ${TIMING_UNANSWERED} Pick when: ${d.chooseUrl}${o.optOut ? " Reply STOP to opt out." : ""}`
 
 export function preferenceRequestEmail(d: PreferenceRequestData): RenderedEmail {
   const out = compose({
