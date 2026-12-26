@@ -16,7 +16,9 @@ import { SHEEN_REST, attachPointer, attachTilt, canRequestTilt, frameWriter, red
 // else the customer's timing preference (the blowout's with a Preferred chip). The sheen is a blended gradient
 // layer under the text that slides with the pointer on a laptop and with the
 // phone's tilt, and eases back to rest when the pointer leaves. It is the only
-// holographic effect on the site.
+// holographic effect on the site. No lettering on the card is under 12px (visual audit, Dec 26 2026): where the
+// card is narrow the small capitals keep their size and give up letter spacing instead, and the band's labels take the
+// condensed display face (the pass number's own), so three visits and the number still fit a 288px card.
 
 export interface PassCardProps {
   pass: Pass
@@ -66,10 +68,10 @@ function VisitCell({ visit, pass }: { visit: PassVisit; pass: Pass }) {
   const kind = visit.kind === "inspection" ? null : visit.kind
   return (
     <div data-slot="pass-visit" data-kind={visit.kind} className="min-w-0">
-      <div className="flex items-center gap-1.5 text-[11px] uppercase leading-tight tracking-wide text-white/70 @max-[440px]:text-[10px]">
+      <div className="flex items-center gap-1.5 text-xs uppercase leading-tight tracking-wide text-white/70 @max-[440px]:font-display @max-[440px]:tracking-wide">
         <span className={cn(preferred && "@max-[440px]:hidden")}>{VISIT_NAMES[visit.kind]}</span>
         {preferred && (
-          <span className="rounded-full bg-primary-light/20 px-1.5 py-px text-[9px] font-semibold tracking-wider text-primary-light @max-[440px]:bg-transparent @max-[440px]:px-0 @max-[440px]:text-[10px] @max-[440px]:font-normal @max-[440px]:tracking-wide">
+          <span className="rounded-full bg-primary-light/20 px-1.5 py-px text-xs font-semibold tracking-wide text-primary-light @max-[440px]:bg-transparent @max-[440px]:px-0 @max-[440px]:font-normal">
             Preference
           </span>
         )}
@@ -171,7 +173,7 @@ export function PassCard({ pass, size = "full", art = "flat", interactive = true
             <p className="mt-0.5 font-display text-xs text-navy/80">{pass.season}</p>
           </div>
           {cancelled && (
-            <span className="absolute bottom-2.5 left-2.5 rounded-full bg-navy/85 px-2 py-0.5 text-[10px] uppercase leading-tight tracking-wide text-white">
+            <span className="absolute bottom-2.5 left-2.5 rounded-full bg-navy/85 px-2 py-0.5 text-xs uppercase leading-tight tracking-wide text-white">
               Canceled
             </span>
           )}
@@ -179,12 +181,12 @@ export function PassCard({ pass, size = "full", art = "flat", interactive = true
       ) : (
         <>
           <div data-slot="pass-card-name" className="absolute left-5 top-5 max-w-[45%] @max-[440px]:left-4 @max-[440px]:top-4">
-            <p className="whitespace-nowrap text-[11px] font-semibold uppercase leading-tight tracking-[0.16em] text-navy @max-[440px]:text-[10px] @max-[440px]:tracking-[0.12em]">
+            <p className="whitespace-nowrap text-xs font-semibold uppercase leading-tight tracking-[0.16em] text-navy @max-[440px]:tracking-[0.08em]">
               Trailhead Lawn &amp; Irrigation
             </p>
             <p className="mt-2 font-display text-4xl font-semibold leading-none text-navy @max-[440px]:mt-1.5 @max-[440px]:text-3xl">{pass.firstName}</p>
             <p className="mt-1 font-display text-xl leading-tight text-navy/80 @max-[440px]:text-lg">Season Pass {pass.season}</p>
-            <p className="mt-1.5 text-[11px] font-semibold uppercase leading-tight tracking-[0.16em] text-navy/80 @max-[440px]:text-[10px]">
+            <p className="mt-1.5 text-xs font-semibold uppercase leading-tight tracking-[0.16em] text-navy/80 @max-[440px]:tracking-[0.08em]">
               {pass.town} · {pass.zones} zones
             </p>
           </div>

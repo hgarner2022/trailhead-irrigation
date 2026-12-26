@@ -60,6 +60,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
         {m.reschedule === "yes" && <div data-slot="visit-primary">{rescheduleSlot}</div>}
       </header>
       <SummaryBand
+        audience="customer"
         items={[
           { label: "When", value: m.dayHeading },
           ...(m.who ? [{ label: "Who", value: m.who }] : []),

@@ -64,7 +64,8 @@ h1, h2, h3 {
    text-muted-foreground for meta (5.0:1 on white, 4.8:1 on cream, 4.59:1 on stone); orange words are primary-dark
    (5.0:1 on white) or primary-deep, never plain primary.
    A button's type is set once in src/components/ui/button.tsx (body face, medium, 16px in a flow's lg button, 14px
-   elsewhere). The pass card (PassCard, BookedCard) is artwork with its own small lettering, like the logo. */
+   elsewhere). The pass card (PassCard) is artwork with its own lettering, like the logo, and none of it is under 12px
+   (Dec 26 2026); BookedCard still has 10 and 11 and is on the gate's list until its screen is redone. */
 :root {
   --type-title: 2.25rem;    /* 36: the page's one h1 */
   --type-heading: 1.5rem;   /* 24: a section, a card, a dialog, the question over a set of options */
