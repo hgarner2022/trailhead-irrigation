@@ -4,7 +4,7 @@ import { BookingReceipt } from "./BookingReceipt"
 
 // The review step as a receipt: what is booked and when, what the customer gave, the money, what is due today and when the card is charged. Nothing in it is a link.
 const contact = { label: "Contact", value: ["Andrea Dalton", "(970) 555-0123", "andrea.dalton@example.com", "By text and email"] }
-const address = { label: "Address", value: ["480 Briggs St", "Erie, CO 80516", "New"] }
+const address = { label: "Address", value: ["480 Briggs St", "Erie, CO 80516"] }
 const access = { label: "Access", value: ["You don't need to be there."] }
 
 const meta = {

@@ -95,7 +95,7 @@ export interface ReviewInput {
   cardOnFile?: string | null
   /** the live form: the card Stripe saved, read back ("Visa ending 4242"), or null when it could not be read; left out in the stories */
   cardSaved?: string | null
-  /** the address is a property Trailhead already has: its mark reads On file, any other New */
+  /** the address is a property Trailhead already has: its mark reads On file; a new address has no mark */
   onFile?: boolean
 }
 

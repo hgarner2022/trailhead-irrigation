@@ -588,7 +588,7 @@ export const CardDifferentCardTest: Story = {
     await expect(canvas.getByText("On file")).toBeInTheDocument()
   },
 }
-/** Review of a booking for an address we have: its Address row says On file and the card on file is named. A new address says New. */
+/** Review of a booking for an address we have: its Address row says On file and the card on file is named. A new address has no mark. */
 const confirmOnFile = on({ initial: { step: "confirm", service: "repair", fields: fullKnown, picks: picked, card: "file" } }, "Review, an address on file", {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("On file")).toBeInTheDocument()

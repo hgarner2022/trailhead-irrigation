@@ -160,10 +160,10 @@ describe("the price and the review words", () => {
     // a per-zone service says its zones beside its name
     expect(receiptOf({ ...input, service: svc("spring-turn-on"), fields: { ...fields, zones: 8 } })).toMatchObject({ title: "Spring turn-on", detail: "8 zones", lines: [{ name: "Price", value: "$145" }] })
   })
-  it("marks the address On file or New and names the card on file, with nothing personal in either", () => {
+  it("marks only a known address On file and names the card on file, with nothing personal in either", () => {
     const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const }
     const base = { service: svc("repair"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text" as const, photos: 0, quote: false }
-    expect(receiptOf(base).facts.find((f) => f.label === "Address")?.value).toEqual(["123 Trailhead Way", "Erie, CO 80516", "New"])
+    expect(receiptOf(base).facts.find((f) => f.label === "Address")?.value).toEqual(["123 Trailhead Way", "Erie, CO 80516"])
     const on = receiptOf({ ...base, onFile: true, card: "file", cardOnFile: "Visa ending 4242" })
     expect(on.facts.find((f) => f.label === "Address")?.value).toEqual(["123 Trailhead Way", "Erie, CO 80516", "On file"])
     expect(on.due?.note).toEqual(["Visa ending 4242", "Charged after the visit."])
