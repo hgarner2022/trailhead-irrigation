@@ -125,12 +125,14 @@ describe("an opt-out or opt-in word", () => {
   })
 
   it("Yes opts back in as before, and is unread with the row open again; a second Yes adds no consent row and is still seen", async () => {
-    expect(await receiveInboundText(db, { from: PHONE, body: "Yes", sid: "SMyes" }, NOW)).toMatchObject({ outcome: "start", stored: true })
+    // each text comes after the one before it: the newest answer is read by its time, and two at the same instant have no order
+    const later = (minutes: number) => new Date(NOW.getTime() + minutes * 60_000)
+    expect(await receiveInboundText(db, { from: PHONE, body: "Yes", sid: "SMyes" }, later(1))).toMatchObject({ outcome: "start", stored: true })
     expect((await rows("SMyes"))[0]).toMatchObject({ keyword: "start", readAt: null })
     expect((await consents()).map((x) => x.note).sort()).toEqual(["START", "STOP"])
     expect((await row())).toMatchObject([{ resolvedAt: null, message: expect.stringMatching(/ texted: Yes$/) }])
     await read()
-    await receiveInboundText(db, { from: PHONE, body: "YES", sid: "SMyes2" }, NOW)
+    await receiveInboundText(db, { from: PHONE, body: "YES", sid: "SMyes2" }, later(2))
     expect(await consents()).toHaveLength(2)
     expect(await row()).toMatchObject([{ resolvedAt: null, message: expect.stringMatching(/ texted: YES$/) }])
   })
