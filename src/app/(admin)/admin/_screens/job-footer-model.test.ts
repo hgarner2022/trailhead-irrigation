@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { jobBar, type JobFooterPlan } from "./job-footer-model"
+import type { Pass, Visit } from "@/lib/admin/types"
+import { jobBar, soleVisitOf, type JobFooterPlan } from "./job-footer-model"
 import { textConsentLine } from "./VisitEditText"
 
 type Facts = Parameters<typeof jobBar>[0]
@@ -32,5 +33,21 @@ describe("jobBar", () => {
 describe("textConsentLine", () => {
   it("spells honored the American way", () => {
     expect(textConsentLine({ phone: "+13035550111" })).toContain("Replies of STOP are honored.")
+  })
+})
+
+describe("soleVisitOf: one cancel on a job with one visit", () => {
+  const v = (id: string, status: Visit["status"]) => ({ id, status }) as Visit
+  it("is the visit of a one-off job whose only visit is still ahead, with a day or without", () => {
+    expect(soleVisitOf({ visits: [v("a", "scheduled")], canCancel: true })?.id).toBe("a")
+    expect(soleVisitOf({ visits: [v("a", "unscheduled")], canCancel: true })?.id).toBe("a")
+  })
+  it("is nothing for a job with a return visit, a Season Pass, a job with no visit, a visit already complete or a job that may not be canceled", () => {
+    expect(soleVisitOf({ visits: [v("a", "scheduled"), v("b", "scheduled")], canCancel: true })).toBeUndefined()
+    expect(soleVisitOf({ visits: [v("a", "completed"), v("b", "scheduled")], canCancel: true })).toBeUndefined()
+    expect(soleVisitOf({ visits: [v("a", "scheduled")], canCancel: true, pass: {} as Pass })).toBeUndefined()
+    expect(soleVisitOf({ visits: [], canCancel: true })).toBeUndefined()
+    expect(soleVisitOf({ visits: [v("a", "completed")], canCancel: true })).toBeUndefined()
+    expect(soleVisitOf({ visits: [v("a", "scheduled")], canCancel: false })).toBeUndefined()
   })
 })

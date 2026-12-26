@@ -44,6 +44,17 @@ export function footerPlan(facts: Pick<JobFacts, "row" | "visits" | "bill" | "ca
   return { primary: null }
 }
 
+/**
+ * One cancel on a job with one visit (the owner, Dec 26 2026): a one-off job (never a Season Pass) that may be canceled and whose only visit is
+ * still ahead has ONE cancel action, "Cancel job", in place of the visit's "Cancel visit" beside the job's "Cancel job". It opens the visit's
+ * cancel dialog (text the customer, or not) and cancels the whole job through `jobs.cancel`. A job with a return visit, and every Season Pass,
+ * keeps both. Answers that one visit, else undefined.
+ */
+export function soleVisitOf(facts: Pick<JobFacts, "pass" | "visits" | "canCancel">): Visit | undefined {
+  if (facts.pass || !facts.canCancel || facts.visits.length !== 1) return undefined
+  return aheadOf(facts.visits)[0]
+}
+
 export type JobBarId = "add-line" | "open-visit" | "collect" | "new-visit" | "record" | "change-pass" | "card-link" | "resend" | "stripe" | "cancel-pass" | "cancel-job"
 
 export interface JobBar {

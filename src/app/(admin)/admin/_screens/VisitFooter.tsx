@@ -7,7 +7,7 @@ import { RecordFooter, type FooterAction } from "@/components/blocks/RecordFoote
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { jobUrl } from "@/lib/admin/links"
 import type { AdminData, Pass, Visit } from "@/lib/admin/types"
-import { CancelVisitDialog, EditDialog, TextDialog } from "./VisitEditText"
+import { CancelVisitDialog, EditDialog, TextDialog, type WholeJobCancel } from "./VisitEditText"
 import { MoveDialog } from "./VisitMove"
 import { NotDoneDialog } from "./VisitMoveDone"
 import { OnMyWay } from "./VisitOnMyWay"
@@ -108,10 +108,13 @@ export interface VisitFooterProps {
   extraMore?: FooterAction[]
   /** a word of a button the phone says its own way ("Move or reassign") */
   labels?: Partial<Record<BarId, string>>
+  /** the job's only visit (`soleVisitOf`): the one cancel reads "Cancel job" and cancels the whole job through the same dialog */
+  wholeJob?: WholeJobCancel
 }
 
 /** The footer slot of the visit panel and the dialogs it opens. */
-export function VisitFooter({ facts, people, plan, bar, contactHidden, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu, onNotDoneLater, immediateDone, phoneSecondary, extraMore = [], labels = {} }: VisitFooterProps) {
+export function VisitFooter({ facts, people, plan, bar, contactHidden, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu, onNotDoneLater, immediateDone, phoneSecondary, extraMore = [], labels: givenLabels = {}, wholeJob }: VisitFooterProps) {
+  const labels: Partial<Record<BarId, string>> = wholeJob ? { cancel: "Cancel job", ...givenLabels } : givenLabels
   const { visit, client } = facts
   const [open, setOpen] = useState<null | "done" | "move" | "not-done" | "edit" | "text" | "on-my-way" | "cancel" | "refund">(null)
   const shown = (which: NonNullable<typeof open>) => ({ open: open === which, // closing clears only this dialog: Not complete's Pick a new day opens Move, then the confirm closes Not complete, and that must not close Move
@@ -180,7 +183,7 @@ export function VisitFooter({ facts, people, plan, bar, contactHidden, today, vi
       <EditDialog key={`edit-${visit.id}`} visit={visit} people={people} actions={actions} {...shown("edit")} />
       <TextDialog client={client} visitId={visit.id} actions={actions} contactHidden={contactHidden} {...shown("text")} />
       <OnMyWay visit={visit} actions={actions} {...shown("on-my-way")} />
-      <CancelVisitDialog visit={visit} pass={pass} client={client} contactHidden={contactHidden} actions={actions} {...shown("cancel")} />
+      <CancelVisitDialog visit={visit} pass={pass} client={client} contactHidden={contactHidden} actions={actions} wholeJob={wholeJob} {...shown("cancel")} />
       {refund && (
         <ConfirmDialog
           title={`Refund ${money(refund.left)}?`}
