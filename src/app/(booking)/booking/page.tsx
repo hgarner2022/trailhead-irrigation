@@ -7,6 +7,7 @@ import { bookingFormEnabled } from "@/lib/flags"
 import { BOOKING_KEYS } from "@/lib/nav"
 import { mountainDay } from "@/api/v1/shared"
 import { photosConfigured } from "@/lib/photos/store"
+import { loadAccountOnFile } from "@/lib/booking/server/account"
 import { BookingClient } from "./BookingClient"
 
 // The new booking form, on its own address and served only while APP_BOOKING_FORM=on (not-found otherwise). Nothing on the website links here, it is not in the sitemap, llms.txt or robots.txt,
@@ -20,7 +21,9 @@ export default async function BookingPage({ searchParams }: { searchParams: Prom
   
   const services = await loadCatalogue()
   const timing = await loadSeasonTiming()
+  // a signed-in customer's own address and details; null for anyone else, who sees the form as it always was
+  const account = await loadAccountOnFile()
   const wanted = (BOOKING_KEYS as readonly string[]).includes(service ?? "") && service !== "season-pass" ? service : undefined
   const parsed = Number(zones)
-  return <BookingClient services={services} today={mountainDay(new Date())} stripeKey={readOptionalEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY") ?? undefined} timing={timing} passEntry={service === "season-pass"} initialService={wanted} initialZones={Number.isInteger(parsed) && parsed >= 1 && parsed <= 16 ? parsed : undefined} photosOn={photosConfigured()} />
+  return <BookingClient account={account} services={services} today={mountainDay(new Date())} stripeKey={readOptionalEnv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY") ?? undefined} timing={timing} passEntry={service === "season-pass"} initialService={wanted} initialZones={Number.isInteger(parsed) && parsed >= 1 && parsed <= 16 ? parsed : undefined} photosOn={photosConfigured()} />
 }

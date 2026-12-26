@@ -6,6 +6,7 @@ import type { ServiceEntry } from "@/lib/booking/services"
 import type { TimingPreference } from "@/lib/admin/types"
 import type { GivenConsent } from "@/lib/consent/given"
 import type { KnownProperty } from "@/lib/booking/known-address"
+import type { AccountOnFile } from "@/lib/booking/account-on-file"
 import type { SignedIn } from "@/lib/booking/signed-in"
 import type { PlanKind } from "@/lib/booking/pass-visits"
 import type { PlaceProvider, PlaceSuggestion } from "@/lib/places"
@@ -209,6 +210,8 @@ export interface BookingFormProps {
   known?: (place: PlaceSuggestion) => KnownProperty | null
   /** a signed-in customer (`signedInFrom`): the form starts at Service and never asks for what the account holds; null or absent is the public form */
   signedIn?: SignedIn | null
+  /** the live form: the visitor is a signed-in customer (`loadAccountOnFile`): the Address step offers their properties, the first chosen, and the contact step starts with their own details; null for anyone else */
+  account?: AccountOnFile | null
   /** the customer came from the website's Season Pass button (the calculator or the page): the pass is chosen already, so the Service step is skipped, and the zones are the calculator's (`?zones=`) when given */
   passEntry?: { zones?: number }
   /** Storybook only: prototype helpers (the note that the card form is drawn, "Add 2 sample photos"). Off in the customer screen. */
