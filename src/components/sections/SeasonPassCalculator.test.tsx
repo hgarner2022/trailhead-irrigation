@@ -32,3 +32,11 @@ describe("SeasonPassCalculator prices", () => {
     expect(screen.getByText("$310")).toBeInTheDocument()
   })
 })
+
+describe("SeasonPassCalculator add-on", () => {
+  it("has no July add-on box: the add-on is chosen in the booking form", () => {
+    render(<SeasonPassCalculator />)
+    expect(screen.queryByRole("checkbox")).toBeNull()
+    expect(screen.queryByText(/Add the/)).toBeNull()
+  })
+})

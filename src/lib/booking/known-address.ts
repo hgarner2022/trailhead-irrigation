@@ -97,4 +97,6 @@ export const fixtureKnown = (place: Pick<PlaceSuggestion, "line1" | "zip"> | nul
 
 /** The words the form uses for it. The mark sits on the review's address row, beside nothing personal. */
 export const PROPERTY_MARK = { onFile: "On file", fresh: "New" } as const
+/** A signed-in customer's other choice on the Address step, in the card step's own pattern ("Use a different card"). */
+export const ADDRESS_ON_FILE_WORDS = { other: "Use a different address" } as const
 export const CARD_ON_FILE_WORDS = { use: "Use the card on file", other: "Use a different card" } as const
