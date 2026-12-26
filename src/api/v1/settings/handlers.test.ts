@@ -116,7 +116,16 @@ describe("settings", () => {
     expect(log.find((c) => c.field === "company.phone")).toMatchObject({ from: "(970) 692-7270", to: "(303) 555-0199" })
     // the saved details reach every server reader through loadCompany
     expect(cutoffRefusal(await loadCompany(fresh, ORG))).toBe("This visit is within 24 hours, so it can't be changed online. Text or call Sam at (303) 555-0199.")
-    for (const bad of [{ phone: "555-0199" }, { email: "office@" }, { name: "  " }, { zip: "8051" }, { state: "Colorado" }])
+    // a different name for the texts: saved when it is sent, kept as saved when a caller that does not know it leaves it out
+    const without = out.company
+    expect((await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...out.company, textsName: "Front Range Sprinklers" } })).company.textsName).toBe("Front Range Sprinklers")
+    expect((await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: without })).company.textsName).toBe("Front Range Sprinklers")
+    expect((await loadCompany(fresh, ORG)).textsName).toBe("Front Range Sprinklers")
+    // the company's own name clears it, and a new company name then reaches the texts by itself
+    expect((await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...without, textsName: without.name } })).company).not.toHaveProperty("textsName")
+    await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...without, name: "Trailhead Sprinklers" } })
+    expect((await loadCompany(fresh, ORG)).textsName).toBe("Trailhead Sprinklers")
+    for (const bad of [{ phone: "555-0199" }, { email: "office@" }, { name: "  " }, { zip: "8051" }, { state: "Colorado" }, { textsName: "Trailhead Inc." }])
       await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...seed, ...bad } })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(ctxFor(fresh, writeKey), settingsUpdate, { section: "company", value: seed })).rejects.toMatchObject({ code: "forbidden" })
     await fresh.close()
