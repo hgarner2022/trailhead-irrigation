@@ -219,7 +219,7 @@ const cardPass = on(at("april", { step: "card", picks: picked }), "April, card",
 export const AprilCardPhone = cardPass.phone
 export const AprilCardLaptop = cardPass.laptop
 
-/** 5. Review: one row per visit, the day or the preference by name, and what each costs, then the season total as the checkout shows it; the one line about every season. */
+/** 5. Review, as a receipt: one line per visit with what it costs and, under its name, its day and time or its preference; the season total; "Due today $0" with the card and "Charged after each visit."; the one line about every season. */
 const confirmApril = on(at("april", { step: "confirm", picks: picked, prefs: { blowout: "earlier" }, ...SAVED }), "April, review", {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Preference: Early season, early October")).toBeInTheDocument()
@@ -231,11 +231,25 @@ const confirmApril = on(at("april", { step: "confirm", picks: picked, prefs: { b
     await expect(canvas.getByText(/We schedule your visits every season/)).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Reserve my Season Pass" })).toBeEnabled()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
-    await expect(canvas.queryByText(/Next season:|Renews|Auto-renews|Pay now|charged after/i)).toBeNull()
+    await expect(canvas.getByText("Due today")).toBeInTheDocument()
+    await expect(canvas.getByText("$0")).toBeInTheDocument()
+    await expect(canvas.getByText("Charged after each visit.")).toBeInTheDocument()
+    await expect(canvas.queryByRole("button", { name: /^Change/ })).toBeNull()
+    await expect(canvas.queryByText(/Next season:|Renews|Auto-renews|Pay now/i)).toBeNull()
   },
 })
 export const AprilConfirmPhone = confirmApril.phone
 export const AprilConfirmLaptop = confirmApril.laptop
+/** Review with the July add-on: the inspection is a third line with its preference, and the season total holds all three. */
+const confirmAprilJuly = on(at("april", { step: "confirm", fields: { ...full, inspection: true }, picks: picked, ...SAVED }), "April, review with the July add-on", {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Mid-season inspection")).toBeInTheDocument()
+    await expect(canvas.getByText("Season total")).toBeInTheDocument()
+    await expect(canvas.getByText("Charged after each visit.")).toBeInTheDocument()
+  },
+})
+export const AprilConfirmJulyPhone = confirmAprilJuly.phone
+export const AprilConfirmJulyLaptop = confirmAprilJuly.laptop
 const confirmJanuary = on(at("january", { step: "confirm", prefs: { "turn-on": "earlier", blowout: "later" }, ...SAVED }), "January, review")
 export const JanuaryConfirmPhone = confirmJanuary.phone
 export const JanuaryConfirmLaptop = confirmJanuary.laptop
@@ -334,7 +348,7 @@ export const FromWebsitePathTest: Story = {
   },
 }
 
-/** The April purchase on a phone, clicked: the pass card with its access answer, the turn-on's day (the soonest, already chosen; no time), Late season for the blowout, contact, the card, review, a Change that returns to review, reserved. Hidden twin of the stories above. */
+/** The April purchase on a phone, clicked: the pass card with its access answer, the turn-on's day (the soonest, already chosen; no time), Late season for the blowout, contact, the card, review, reserved. Hidden twin of the stories above. */
 export const WholePassPathPhone: Story = { ...phone, name: "April, whole path, phone", args: { today: TODAY.april } }
 export const WholePassPathPhoneTest: Story = {
   ...phone,
@@ -368,13 +382,11 @@ export const WholePassPathPhoneTest: Story = {
     await expect(await c.findByText("Charged after each visit.")).toBeInTheDocument()
     await next("Save card")
     await expect(await c.findByText("Preference: Late season, early November")).toBeInTheDocument()
-    // the only Change links are here; a Change comes back to this step when the customer continues
-    await userEvent.click(await c.findByRole("button", { name: "Change fall blowout" }))
-    await userEvent.click(await c.findByRole("button", { name: /^Our recommended/ }))
-    await next()
-    await expect(await c.findByText("Preference: Our recommended, mid October")).toBeInTheDocument()
+    // Review is a receipt with no Change links: nothing is due today and the card is charged after each visit
+    await expect(c.queryByRole("button", { name: /^Change/ })).toBeNull()
+    await expect(await c.findByText("Due today")).toBeInTheDocument()
     await next("Reserve my Season Pass")
     await expect(await c.findByRole("article", { name: /Season Pass 2027, reserved/ })).toBeInTheDocument()
-    await expect(await c.findByText("Preference: Our recommended, mid October")).toBeInTheDocument()
+    await expect(await c.findByText("Preference: Late season, early November")).toBeInTheDocument()
   },
 }

@@ -1,6 +1,6 @@
-// The service-specific answers of the booking form's details step (the Rachio install's controller and Wi-Fi, water efficiency's goals, the installation visit's project and area), and the review rows
+// The service-specific answers of the booking form's details step (the Rachio install's controller and Wi-Fi, water efficiency's goals, the installation visit's project and area), and the review facts
 // they add. Split out of booking-form-model.ts; that file re-exports it, so every import still works. Pure.
-import type { ReviewRow } from "@/components/blocks/BookingReview"
+import type { ReceiptFact } from "@/components/blocks/BookingReceipt"
 import type { ServiceEntry } from "@/lib/booking/services"
 
 /** What a service-specific question may be answered with, and the answers held for it. */
@@ -24,18 +24,17 @@ export const NO_EXTRAS: Extras = { brand: "", wifi: null, goals: [], installType
 export const WIFI_WORDS: Record<Wifi, string> = { yes: "Yes", no: "No", unsure: "Not sure" }
 export const INSTALL_WORDS: Record<InstallType, string> = { new: "A new lawn", replace: "Replacing a system" }
 
-/** The review rows a service-specific answer adds. */
-export function extraRows(service: ServiceEntry, x: Extras, go: () => void): ReviewRow[] {
-  const rows: ReviewRow[] = []
+/** The facts a service-specific answer adds to the review's receipt. */
+export function extraFacts(service: ServiceEntry, x: Extras): ReceiptFact[] {
+  const rows: ReceiptFact[] = []
   if (service.details === "rachio") {
-    if (x.brand) rows.push({ label: "Controller now", value: x.brand, onChange: go })
-    if (x.wifi) rows.push({ label: "Wi-Fi at the controller", value: WIFI_WORDS[x.wifi], onChange: go })
+    if (x.brand) rows.push({ label: "Controller now", value: [x.brand] })
+    if (x.wifi) rows.push({ label: "Wi-Fi at the controller", value: [WIFI_WORDS[x.wifi]] })
   }
-  if (service.details === "efficiency" && x.goals.length) rows.push({ label: "To improve", value: x.goals, onChange: go })
+  if (service.details === "efficiency" && x.goals.length) rows.push({ label: "To improve", value: x.goals })
   if (service.details === "install") {
-    if (x.installType) rows.push({ label: "Project", value: INSTALL_WORDS[x.installType], onChange: go })
-    if (x.area.trim()) rows.push({ label: "Rough area", value: `${x.area.trim()} square feet`, onChange: go })
+    if (x.installType) rows.push({ label: "Project", value: [INSTALL_WORDS[x.installType]] })
+    if (x.area.trim()) rows.push({ label: "Rough area", value: [`${x.area.trim()} square feet`] })
   }
   return rows
 }
-

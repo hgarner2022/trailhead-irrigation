@@ -44,6 +44,10 @@ test("a new customer books a repair at an exact time and the office sees it", as
   await page.getByRole("button", { name: "Not now" }).click()
 
   await expect(page.getByRole("heading", { level: 1, name: "Review" })).toBeVisible()
+  // Review is a receipt: nothing is due today, no card was given, and nothing on it is a Change link
+  await expect(page.locator("[data-slot=receipt-due]")).toHaveText("$0")
+  await expect(page.locator("[data-slot=receipt-charge]")).toHaveText("You pay by card, check, Venmo or cash.")
+  await expect(page.getByRole("button", { name: /^Change/ })).toHaveCount(0)
   await page.getByRole("button", { name: "Confirm and book" }).click()
   await page.getByRole("heading", { level: 1, name: "Booked" }).waitFor({ timeout: 8000 }).catch(() => undefined)
   // a refusal stays on the review step with its sentence. The email is on example.com because the form checks the email has a mail server and a made-up .test name never would (practice mode sends nothing either way).
@@ -180,6 +184,8 @@ test("a card saved on the card step is kept on the customer and nothing is charg
   // the card just saved, read back from the booking's own session, never the sample Visa
   await expect(page.getByText("Mastercard ending 4444")).toBeVisible()
   await expect(page.getByText("Visa ending 4242")).toHaveCount(0)
+  await expect(page.locator("[data-slot=receipt-due]")).toHaveText("$0")
+  await expect(page.locator("[data-slot=receipt-charge]")).toContainText("Charged after the visit.")
   await page.getByRole("button", { name: "Confirm and book" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText("Mastercard ending 4444")).toBeVisible()
