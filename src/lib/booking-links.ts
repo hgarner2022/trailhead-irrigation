@@ -54,9 +54,9 @@ export function quoteLink(links: BookLinks, key: BookingKey, today: BookToday = 
   return links.on && (links.bookable.includes(key) || Boolean(links.quotable?.includes(key))) ? bookHref(key) : today
 }
 
-/** The account's offer cards name their service on today's link too (`/book?service=repair`); with the switch on they are `bookLink`'s. */
-export function offerLink(links: BookLinks, key: BookingKey): string {
-  return bookLink(links, key, { today: `${JOBBER_BOOK_PATH}?service=${key}` })
+/** The account's offer cards name their service on today's link too (`/book?service=repair`); with the switch on they are `bookLink`'s, with the yard's zone count when the card priced it (the Season Pass). */
+export function offerLink(links: BookLinks, key: BookingKey, zones?: number): string {
+  return bookLink(links, key, { zones, today: `${JOBBER_BOOK_PATH}?service=${key}` })
 }
 
 /** The booking entry a visit's kind books again; a kind the form has no single entry for has none, and its link is the plain one. */

@@ -91,7 +91,7 @@ describe("two weeks before", () => {
     // a window is a message told the day before: two weeks out the text states the day only
     expect(rows[0]!.body).toContain("Wed, May 19")
     expect(rows[0]!.body).not.toContain("8:00 am")
-    expect(rows[0]!.body).toContain("Last day to change online: ")
+    expect(rows[0]!.body).toContain("Need to move it? You can until ")
     expect(rows[0]!.body).toContain("Reply STOP to opt out.")
   })
 

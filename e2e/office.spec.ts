@@ -439,6 +439,18 @@ test("the Schedule suggests a day from the offer rule, schedules without a text,
     // the suggestion is read after the page has drawn; it is a day the rule offers, inside the turn-on's own dates
     await expect(line).toContainText("Recommended: ")
     const said = (await line.textContent())!
+    // the list says what it is, and a row is a customer with their town on its own line, on screen without opening anything (Dec 26 2026)
+    await expect(page.getByText("Visits waiting for a day.")).toBeVisible()
+    await expect(row.locator('[data-slot="row-where"]')).toBeVisible()
+    // Map takes the calendar's place at the calendar's size, the list stays beside it; closing the map brings the calendar back
+    await page.getByRole("button", { name: "Map", exact: true }).click()
+    const mapStage = page.locator('[data-slot="schedule-map-stage"]')
+    await expect(mapStage.getByRole("heading", { name: /^Map, / })).toBeVisible()
+    await expect(page.locator('[data-slot="time-grid"]')).toHaveCount(0)
+    expect((await mapStage.boundingBox())!.width).toBeGreaterThan(600)
+    await expect(row).toBeVisible()
+    await mapStage.getByRole("button", { name: "Close panel" }).click()
+    await expect(page.locator('[data-slot="time-grid"]')).toBeVisible()
 
     // Schedule opens the dialog on that day, its start marked Recommended; Cancel sends and changes nothing
     await row.getByRole("button", { name: "Schedule Wilma Hartigan" }).click()
@@ -533,8 +545,9 @@ test("Cancel and text the customer queues one canceled-by-us text, cancels the v
   const rows = await sql<{ channel: string; body: string }>("select channel::text, body from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])
   expect(rows).toHaveLength(1)
   expect(rows[0]!.channel).toBe("sms")
+  expect(rows[0]!.body).toMatch(/^(Hey, this is \w+ with|Hello from) Trailhead Lawn & Irrigation\. Your repair /)
   expect(rows[0]!.body).toContain("61 Larkspur Way")
-  expect(rows[0]!.body).toContain("is canceled. Nothing was charged. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
+  expect(rows[0]!.body).toContain("is canceled, and nothing was charged. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
   // practice mode: the text was written to the log and never sent
   await drainQueue()
   const [after] = await sql<{ status: string; error: string }>("select status::text, error from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])

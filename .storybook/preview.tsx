@@ -2,6 +2,7 @@ import type { Preview } from "@storybook/nextjs-vite"
 import { configure } from "storybook/test"
 import "./storybook.css"
 import { unnamedControls } from "../src/lib/a11y/unnamed-controls"
+import { TexterProvider } from "../src/components/blocks/company-context"
 import { FieldFrameGate } from "../src/app/(admin)/admin/_screens/field/field-frame"
 
 const preview: Preview = {
@@ -102,9 +103,12 @@ const preview: Preview = {
   // The team phone app is a phone: in a wide window it sits in a centred phone frame, labelled (story chrome; see field-frame.tsx). `parameters.fieldFrame: false` opts a story out.
   decorators: [
     (Story, ctx) => (
-      <FieldFrameGate title={ctx.title} id={ctx.id} role={ctx.args?.role} mode={ctx.parameters?.fieldFrame}>
-        <Story />
-      </FieldFrameGate>
+      // the person signed in to the sample world is Ryan, so a text typed in a story opens with that name (the live admin's layout gives the real one)
+      <TexterProvider texter="Ryan">
+        <FieldFrameGate title={ctx.title} id={ctx.id} role={ctx.args?.role} mode={ctx.parameters?.fieldFrame}>
+          <Story />
+        </FieldFrameGate>
+      </TexterProvider>
     ),
   ],
 }

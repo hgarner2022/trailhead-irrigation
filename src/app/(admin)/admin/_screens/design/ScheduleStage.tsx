@@ -1,12 +1,13 @@
 "use client"
 
+import { useState } from "react"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { TimeGridDndProvider } from "@/components/blocks/TimeGrid"
 import { ScheduleOverlays } from "./ScheduleOverlays"
 import { ScheduleProtoCalendar } from "./ScheduleProtoCalendar"
 import { ScheduleProtoDialogs } from "./ScheduleProtoDialogs"
 import { ScheduleProtoHeader } from "./ScheduleProtoHeader"
-import { ScheduleProtoPanels, SchedulePeek } from "./ScheduleProtoPanels"
+import { GRID_HEIGHT, ScheduleProtoPanels, SchedulePeek } from "./ScheduleProtoPanels"
 import type { Proto } from "./use-schedule-prototype"
 
 // The Schedule screen itself (docs/plans/2026-11-25-scheduler-design.md, sections 7 and 9, and the reviews of Nov 26): the header, the calendar, the peek, the two panels and the dialogs over one
@@ -15,6 +16,8 @@ import type { Proto } from "./use-schedule-prototype"
 // way: a toast says "Moved to ..." with Notify the customer and Undo. A click on a block opens its peek (Edit, Mark complete, Open job).
 
 export function ScheduleStage({ p, withOverlays = true, onNotify }: { p: Proto; /** the walkthrough draws the toast and the message once for every screen */ withOverlays?: boolean; /** the live page: Notify the customer opens the app's own Send a text */ onNotify?: (ids: string[]) => void }) {
+  // From 1280 the open map takes the calendar's place at the calendar's size (docs/plans/2026-12-26-unscheduled-research.md): the panels draw it into this host, and closing it brings the calendar back.
+  const [mapHost, setMapHost] = useState<HTMLElement | null>(null)
   return (
     <TooltipProvider>
       <TimeGridDndProvider>
@@ -22,10 +25,10 @@ export function ScheduleStage({ p, withOverlays = true, onNotify }: { p: Proto; 
           <ScheduleProtoHeader p={p} />
           <div className="flex items-start gap-4">
             <div data-slot="schedule-stage" className="relative min-w-0 flex-1">
-              <ScheduleProtoCalendar p={p} />
+              {p.mapLarge ? <div ref={setMapHost} data-slot="schedule-map-stage" className={`cal-enter flex flex-col overflow-hidden rounded-lg border border-border bg-background ${GRID_HEIGHT}`} /> : <ScheduleProtoCalendar p={p} />}
               <SchedulePeek p={p} />
             </div>
-            <ScheduleProtoPanels p={p} />
+            <ScheduleProtoPanels p={p} mapHost={mapHost} />
           </div>
           <ScheduleProtoDialogs p={p} />
           {withOverlays && <ScheduleOverlays store={p.store} people={p.people} toastSeconds={p.toastSeconds} onNotify={onNotify} />}

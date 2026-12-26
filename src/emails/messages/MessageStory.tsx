@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { withoutOpening } from "@/sms/opening"
 import { MailFrame } from "./MailFrame"
 import { TextBubble } from "./TextBubble"
 import { byId, type Channel } from "./catalog"
@@ -14,6 +15,9 @@ function Badge({ children, tone = "quiet" }: { children: string; tone?: "quiet" 
 }
 
 const CLASS_WORDS = { transactional: "Transactional", marketing: "Marketing", "to the crew": "To the crew, not the customer" } as const
+
+/** The opening as this text carries it: "Trailhead:" to the crew, else the sentence that says who it is from. */
+const openingOf = (text: string) => text.slice(0, text.length - withoutOpening(text).length).trim()
 
 export function MessageStory({ id, view }: { id: string; view: "laptop" | "phone" }) {
   const m = byId(id)
@@ -39,7 +43,7 @@ export function MessageStory({ id, view }: { id: string; view: "laptop" | "phone
             <div className="flex flex-wrap items-center gap-2"><h2 className="text-sm font-semibold text-foreground">The text</h2>{isProto("text") && <Badge>{PROTOTYPE_BADGE}</Badge>}</div>
             <TextBubble body={text} />
           </div>
-          {!phone && <TextNotes first={Boolean(m.firstText)} crew={m.klass === "to the crew"} />}
+          {!phone && <TextNotes opening={openingOf(text)} first={Boolean(m.firstText)} crew={m.klass === "to the crew"} />}
         </section>
       )}
 
@@ -53,10 +57,10 @@ export function MessageStory({ id, view }: { id: string; view: "laptop" | "phone
   )
 }
 
-function TextNotes({ first, crew }: { first: boolean; crew: boolean }) {
+function TextNotes({ first, opening, crew }: { first: boolean; opening: string; crew: boolean }) {
   return (
     <ul className="list-disc space-y-1 pl-5 text-sm leading-6 text-muted-foreground">
-      <li>Opens &ldquo;Trailhead:&rdquo; and is plain ASCII, so a part holds 160 characters.</li>
+      <li>Opens &ldquo;{opening}&rdquo; and is plain ASCII, so a part holds 160 characters.</li>
       <li>{crew ? "To the crew or the office: no opt-out line." : first ? "This is the first text this number gets, so it ends \"Reply STOP to opt out.\" Later texts leave that line off." : "Not the first text this number has had, so there is no opt-out line."}</li>
       <li>The link is drawn short here; the sent text carries the full signed link.</li>
     </ul>
