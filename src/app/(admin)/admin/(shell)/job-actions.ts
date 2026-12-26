@@ -45,10 +45,10 @@ export const addVisit = async (jobId: string, input: { serviceKey: string; sched
     return { id: made.id }
   })
 
-/** Cancel a one-off job: the job, its lines and every visit not complete. Refused, in the API's words, when the job holds a payment. */
-export const cancelJob = async (jobId: string): Promise<ActionOutcome> =>
+/** Cancel a one-off job: the job, its lines and every visit not complete. Refused, in the API's words, when the job holds a payment. The customer is told only with `opts.notify` (a job with one visit). */
+export const cancelJob = async (jobId: string, opts?: { notify?: boolean; note?: string }): Promise<ActionOutcome> =>
   act(async (ctx) => {
-    await callApi(ctx, jobsCancel, { id: jobId })
+    await callApi(ctx, jobsCancel, { id: jobId, ...(opts?.notify ? { notify: true, ...(opts.note ? { note: opts.note } : {}) } : {}) })
     return undefined
   })
 

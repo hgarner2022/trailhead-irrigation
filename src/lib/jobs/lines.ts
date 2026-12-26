@@ -35,6 +35,12 @@ export const LINE_NAMES: Partial<Record<ServiceKind, string>> = {
   other: "Other",
 }
 
+/**
+ * The name a line takes from the service it is sold from: the kind's own line name ("Repair", "Spring turn-on"), else the service's name. A service of kind
+ * "other" (one added in Settings, Services: the kind with no name of its own) is always its own name, never "Other".
+ */
+export const lineNameOf = (service: { kind: string; name: string }): string => (service.kind === "other" ? service.name : (LINE_NAMES[service.kind as ServiceKind] ?? service.name))
+
 const unbanded = (s: ServiceDef) => s.minZones === undefined && s.maxZones === undefined
 
 /**

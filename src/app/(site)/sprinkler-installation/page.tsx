@@ -14,6 +14,8 @@ import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/se
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 import { CheckList } from "@/components/sections/CheckList"
+import { quoteLink } from "@/lib/booking-links"
+import { loadBookLinks } from "@/lib/site/book-links"
 
 export const metadata: Metadata = {
   title: "Irrigation System Installation in Erie, CO",
@@ -25,7 +27,8 @@ export const metadata: Metadata = {
 /**
  * Installation landing page, on the service page template
  * (docs/SERVICE_PAGE_TEMPLATE.md). Installation is quoted, not booked
- * online, so the panel's action is "Get an installation quote" to /contact.
+ * online, so the panel's action is "Get an installation quote": the booking form's request for installation
+ * (`quoteLink`, "Send to Ryan", lands in Requests) while APP_BOOKING_LINKS is on, /contact otherwise.
  *
  * Content is grounded in Trailhead's existing published copy: the
  * $3,000-$6,000 range comes from city-data.ts and the Service schema in
@@ -137,7 +140,8 @@ const DEFINITIONS = [
 // text is about installation, with schema matching what is displayed.
 const INSTALL_REVIEWS = pickReviews("Jeremy Hampton", "Joanna Toy")
 
-export default function SprinklerInstallationPage() {
+export default async function SprinklerInstallationPage() {
+  const book = await loadBookLinks()
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(INSTALL_FAQS)) }} />
@@ -184,7 +188,7 @@ export default function SprinklerInstallationPage() {
               headline="Quoted"
               sub="for your yard"
               points={["A system designed for your yard", "The zone layout and the price before anyone digs"]}
-              cta={{ href: "/contact", label: "Get an installation quote" }}
+              cta={{ href: quoteLink(book, "install"), label: "Get an installation quote" }}
               ctaOnPhone
             />
           </div>
@@ -266,7 +270,7 @@ export default function SprinklerInstallationPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/sprinkler-installation" />
     </>
   )
 }

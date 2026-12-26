@@ -15,7 +15,7 @@ import { NO_FILTERS, filterJobs, filterOptions, groupJobs, isFiltered, type Grou
 
 // The Unscheduled list as a season's worklist (docs/plans/2026-12-15-season-scheduling-research.md; the design of Dec 15 2026). ONE implementation for the docked panel and the phone's sheet:
 // `UnscheduledPanel` pins `WorklistToolbar` (search, the Service, Town and Preference filters, Group by) under its heading and scrolls `WorklistBody` (the groups and their rows) below it.
-// A group's heading sticks while its rows scroll, folds, and, when the week on screen holds none of its Preference's days, offers the one way to that week. A row is the customer and town, the
+// A group's heading sticks while its rows scroll, folds, and, when the week on screen holds none of its Preference's days, offers the one way to that week. A row is the customer, the street and town, the
 // service and length, the Recommended time when the host has one, and Schedule; grouped by town the Preference rides on the row as a quiet chip, since the heading no longer says it.
 // The host holds nothing of this: it passes the jobs and hears which are left after filtering (so the map can show the same ones). Pure props, client state.
 
@@ -90,11 +90,12 @@ export interface WorklistRowProps {
 
 function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dragWrap }: WorklistRowProps & { job: UnscheduledJob; showPreference: boolean }) {
   const lit = hoverId === job.id
+  // where: the street with its number and the town, "480 Briggs St, Erie"; the town alone when the caller has no street (a tech off their own visit)
+  const street = job.address ?? (job.street && job.street !== job.customer ? job.street : undefined)
   const words = (
     <span className="block min-w-0">
       <span className="flex flex-wrap items-center gap-x-2">
         <span className="type-admin-label min-w-0 break-words font-semibold text-foreground">{job.customer}</span>
-        {!showPreference && <span className="type-admin-meta shrink-0 text-muted-foreground">{job.town}</span>}
         {showPreference && job.preference && (
           <Badge variant="secondary" data-slot="preference-chip" className="whitespace-nowrap px-2 py-0 font-normal text-muted-foreground">
             <span className="sr-only">Preference: </span>
@@ -102,6 +103,7 @@ function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dra
           </Badge>
         )}
       </span>
+      <span data-slot="row-where" className="type-admin-meta block break-words text-muted-foreground">{street ? `${street}, ${job.town}` : job.town}</span>
       <span className="type-admin-meta block tabular-nums text-muted-foreground">{`${job.service} · ${job.length}`}</span>
     </span>
   )

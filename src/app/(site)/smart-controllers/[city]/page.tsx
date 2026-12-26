@@ -504,7 +504,7 @@ export default async function SmartControllerCityPage({
       </section>
 
 
-      <CTAStrip />
+      <CTAStrip page="/smart-controllers" />
     </>
   )
 }

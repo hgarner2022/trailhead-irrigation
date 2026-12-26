@@ -75,9 +75,9 @@ describe("visits.create", () => {
   })
   it("a day with no time stays Any time: no start time is written, and placing another job that day leaves it so, and a time picked stays", async () => {
     const anyTime = await create({ customerId: "c100", serviceKey: "repair", scheduledOn: "2027-06-08" })
-    expect(anyTime).toMatchObject({ status: "scheduled", scheduledOn: "2027-06-08", startTime: null, durationMinutes: 120 })
+    expect(anyTime).toMatchObject({ status: "scheduled", scheduledOn: "2027-06-08", startTime: null, durationMinutes: 60 })
     const timed = await create({ customerId: "c100", serviceKey: "repair", scheduledOn: "2027-06-08", startTime: "13:30" })
-    expect(timed).toMatchObject({ startTime: "13:30", durationMinutes: 120 })
+    expect(timed).toMatchObject({ startTime: "13:30", durationMinutes: 60 })
     // A third visit on the same day orders the stops again; neither the Any time one nor the picked time moves.
     await create({ customerId: "c100", serviceKey: "repair", scheduledOn: "2027-06-08" })
     expect(await callApi(as(readKey), visitsGet, { id: anyTime.id })).toMatchObject({ startTime: null })
@@ -88,7 +88,7 @@ describe("visits.create", () => {
   it("a service job with no day waits as Unscheduled: no person, no day, no time, and no text or email is queued", async () => {
     const before = await db.select().from(s.messageLog)
     const out = await create({ customerId: "c100", serviceKey: "repair", price: 145 })
-    expect(out).toMatchObject({ status: "unscheduled", scheduledOn: null, startTime: null, personId: null, durationMinutes: 120, amount: 145, passId: null })
+    expect(out).toMatchObject({ status: "unscheduled", scheduledOn: null, startTime: null, personId: null, durationMinutes: 60, amount: 145, passId: null })
     expect(await db.select().from(s.messageLog)).toHaveLength(before.length)
     const events = await eventsOf(db, { jobId: out.jobId })
     expect(events.map((e) => e.kind)).not.toContain("visit.scheduled")
@@ -333,9 +333,18 @@ describe("messages.send kind note", () => {
     await db.insert(s.customer).values({ id: "c-first-text", organizationId: ORG, firstName: "Fern", phone: "+17205550166" })
     const out = await callApi(as(), messagesSend, { customerId: "c-first-text", kind: "note", text: "Running 20 minutes late." })
     expect(out).toMatchObject({ channel: "sms", kind: "note", status: "queued" })
-    expect(out.body).toBe("Trailhead: Running 20 minutes late. Reply STOP to opt out.")
+    expect(out.body).toBe("Hello from Trailhead Lawn & Irrigation. Running 20 minutes late. Reply STOP to opt out.")
     const again = await callApi(as(), messagesSend, { customerId: "c-first-text", kind: "note", text: "Five minutes out." })
-    expect(again.body).toBe("Trailhead: Five minutes out.")
+    expect(again.body).toBe("Hello from Trailhead Lawn & Irrigation. Five minutes out.")
+    // typed by somebody in Settings, People: it opens with their name
+    const [typist] = await db.select().from(s.person).where(eq(s.person.email, owner.email))
+    await db.update(s.person).set({ name: "Ryan Garner" }).where(eq(s.person.id, typist!.id))
+    try {
+      const named = await callApi(as(owner), messagesSend, { customerId: "c-first-text", kind: "note", text: "Here now." })
+      expect(named.body).toBe("Hey, this is Ryan with Trailhead Lawn & Irrigation. Here now.")
+    } finally {
+      await db.update(s.person).set({ name: typist!.name }).where(eq(s.person.id, typist!.id))
+    }
     await expect(callApi(as(), messagesSend, { customerId: "c100", kind: "note" })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(as(), messagesSend, { customerId: "c100", kind: "note", text: "x".repeat(321) })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(as(readKey), messagesSend, { customerId: "c100", kind: "note", text: "Hi" })).rejects.toMatchObject({ code: "forbidden" })

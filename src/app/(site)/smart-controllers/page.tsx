@@ -419,7 +419,7 @@ export default async function SmartControllersPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/smart-controllers" />
     </>
   )
 }

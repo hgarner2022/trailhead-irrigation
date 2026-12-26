@@ -46,7 +46,7 @@ export interface ServiceEntry {
   rule?: string
   /** the price is an hourly rate (`service.price_unit`): the amount is per hour and the hours and parts are added at the visit */
   hourly?: boolean
-  /** "About 2 hours" */
+  /** "About 2 hours": what a customer reads. Absent for a service priced by the hour (`hourly`): its time is what the job takes, so no length is promised; `minutes` still sizes the start times */
   length?: string
   /** what a visit includes, the catalogue's own text */
   included?: string
@@ -161,7 +161,8 @@ function entryOf(p: Presentation, list: readonly ServiceDef[], overrides: Partia
     price: p.kind === "pass" ? "" : quoted ? "" : lowest === undefined ? PRICE_AT_VISIT : hourly ? rule! : `${p.perZone ? "From " : ""}${money(lowest)}`,
     ...(rule && !quoted && p.kind !== "pass" ? { rule } : {}),
     ...(hourly ? { hourly: true } : {}),
-    ...(first && !quoted ? { length: lengthWords(first.slotMinutes) } : {}),
+    // a service priced by the hour (Settings > Services, Fixed or Hourly) shows a customer no length: the hours are what the job takes (Hannah, Dec 26 2026). The schedule keeps its minutes.
+    ...(first && !quoted && !hourly ? { length: lengthWords(first.slotMinutes) } : {}),
     ...(first ? { included: includedWords(first.description) } : {}),
     kind: online === "quote" ? "quote" : p.kind === "quote" ? "day" : p.kind,
     minutes: first?.slotMinutes ?? 60,

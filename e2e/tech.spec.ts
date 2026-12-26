@@ -91,7 +91,8 @@ test("a tech sees only their own conversations and visits, with the same visit b
   await expect(own.getByRole("heading", { name: "Grace Lindqvist" })).toBeVisible()
   await expect(own.getByRole("button", { name: "Mark complete" })).toBeVisible()
   await expect(own.getByRole("button", { name: "Move" })).toBeVisible()
-  await expect(own.getByRole("button", { name: "Cancel visit" })).toBeVisible()
+  // her job has this one visit, so the one cancel reads Cancel job (Dec 26 2026)
+  await expect(own.getByRole("button", { name: "Cancel job" })).toBeVisible()
   await page.goto(`/admin?visit=${VISIT_IDS.henryToday}`)
   await settled(page)
   // Another person's visit does not open at all for a tech (the API reads every record against what the tech sees, docs/plans/2026-12-02-tech-scope.md): no panel, no name, no phone, no street.

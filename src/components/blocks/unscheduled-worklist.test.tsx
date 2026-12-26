@@ -96,6 +96,19 @@ describe("two seasons in one list", () => {
   })
 })
 
+describe("folding", () => {
+  it("in December, months before the season, a long list keeps the next season open and folds the ones after it", () => {
+    const groups = groupJobs(SEASON_JOBS, "preference", "2026-12-26")
+    expect(groups.map((g) => g.far)).toEqual([false, false, false, false, true, true, true])
+  })
+  it("folds nothing in a list of twelve or fewer", () => {
+    const twelve = [...SEASON_JOBS.filter((j) => j.kind === "blowout"), ...SEASON_JOBS.filter((j) => j.kind === "turn-on").slice(0, 6)]
+    expect(twelve).toHaveLength(12)
+    expect(groupJobs(twelve, "preference", SEASON_TODAY).some((g) => g.far)).toBe(false)
+    expect(groupJobs([...twelve, SEASON_JOBS[10]!], "preference", SEASON_TODAY).some((g) => g.far)).toBe(true)
+  })
+})
+
 describe("UnscheduledPanel as a worklist", () => {
   const panel = (over: Partial<Parameters<typeof UnscheduledPanel>[0]> = {}) => render(<UnscheduledPanel open onOpenChange={() => {}} jobs={SEASON_JOBS} onSchedule={() => {}} worklist={{ today: SEASON_TODAY }} {...over} />)
 
@@ -150,11 +163,33 @@ describe("UnscheduledPanel as a worklist", () => {
   it("offers the way to a Preference's week on its heading only when the host gives one", async () => {
     stub(true)
     const go = vi.fn()
-    panel({ worklist: { today: SEASON_TODAY, weekOf: (p) => (p.label === "Early May" ? { label: "Go to Apr 26", go } : null) } })
-    const links = screen.getAllByRole("button", { name: /^Go to / })
+    panel({ worklist: { today: SEASON_TODAY, weekOf: (p) => (p.label === "Early May" ? { label: "Week of May 3", go } : null) } })
+    const links = screen.getAllByRole("button", { name: /^Week of / })
     expect(links).toHaveLength(1)
     await userEvent.click(links[0]!)
     expect(go).toHaveBeenCalledOnce()
+  })
+  it("says what the list is under its heading, and shows each customer with the street and town", () => {
+    stub(true)
+    panel()
+    expect(screen.getByText("Visits waiting for a day.")).toBeInTheDocument()
+    const row = screen.getByRole("button", { name: "Schedule Andrea Dalton" }).closest("li")!
+    expect(within(row as HTMLElement).getByText("480 Briggs St, Erie")).toBeInTheDocument()
+    expect(within(row as HTMLElement).getByText("Spring turn-on · 1 h")).toBeInTheDocument()
+  })
+  it("shows the street with its number when the host gives one, and the town alone when there is no street", () => {
+    stub(true)
+    const [a, b] = SEASON_JOBS
+    panel({ jobs: [{ ...a!, street: "Briggs St", address: "480 Briggs St" }, { ...b!, street: b!.customer }] })
+    expect(screen.getByText("480 Briggs St, Erie")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: `Schedule ${b!.customer}` }).closest("li")!.querySelector('[data-slot="row-where"]')).toHaveTextContent(/^Erie$/)
+  })
+  it("folds nothing in a short list, however far off its seasons are: every customer is on screen", () => {
+    stub(true)
+    const eight = [...SEASON_JOBS.filter((j) => j.preference).slice(0, 4), ...SEASON_JOBS.filter((j) => j.kind === "blowout").slice(0, 3), SEASON_JOBS.find((j) => !j.preference)!]
+    panel({ jobs: eight, worklist: { today: "2026-12-26" } })
+    expect(rows()).toHaveLength(8)
+    expect(document.querySelectorAll('[data-slot="worklist-group-head"] button[aria-expanded="false"]')).toHaveLength(0)
   })
   it("keeps a short list of one-off jobs plain: no controls and no heading", () => {
     stub(true)

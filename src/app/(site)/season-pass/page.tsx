@@ -254,7 +254,7 @@ export default async function SeasonPassPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/season-pass" />
     </>
   )
 }

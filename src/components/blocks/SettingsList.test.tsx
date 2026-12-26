@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { Input } from "@/components/ui/input"
 import { FormRow } from "./FormRow"
 import { SettingsFact, SettingsList } from "./SettingsList"
@@ -51,5 +52,22 @@ describe("SettingsList", () => {
   it("runs the facts in one column when a row asks", () => {
     render(<SettingsList title="Messages" rows={[{ ...rows[0]!, single: true }]} />)
     expect(screen.getByLabelText("Name").closest('[data-slot="form-row"]')!.parentElement!.className).not.toContain("lg:grid-cols-2")
+  })
+
+  it("with onOpenChange, each row is a line that opens: only the open row's facts are drawn, the title is still a heading, and the summary sits on the line", async () => {
+    const onOpenChange = vi.fn()
+    const lines = rows.map((r, i) => ({ ...r, summary: i === 0 ? "Book online" : "Not offered" }))
+    const { rerender } = render(<SettingsList title="Services" rows={lines} openId={null} onOpenChange={onOpenChange} />)
+    expect(screen.queryByLabelText("Name")).toBeNull()
+    expect(screen.getByText("Book online")).toBeInTheDocument()
+    const heading = screen.getAllByRole("heading", { level: 3 })[0]!
+    const toggle = within(heading).getByRole("button")
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
+    await userEvent.setup().click(toggle)
+    expect(onOpenChange).toHaveBeenCalledWith(lines[0]!.id)
+    rerender(<SettingsList title="Services" rows={lines} openId={lines[0]!.id} onOpenChange={onOpenChange} />)
+    expect(screen.getAllByLabelText("Name")).toHaveLength(1)
+    await userEvent.setup().click(within(screen.getAllByRole("heading", { level: 3 })[0]!).getByRole("button"))
+    expect(onOpenChange).toHaveBeenLastCalledWith(null)
   })
 })

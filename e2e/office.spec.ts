@@ -439,6 +439,18 @@ test("the Schedule suggests a day from the offer rule, schedules without a text,
     // the suggestion is read after the page has drawn; it is a day the rule offers, inside the turn-on's own dates
     await expect(line).toContainText("Recommended: ")
     const said = (await line.textContent())!
+    // the list says what it is, and a row is a customer with their town on its own line, on screen without opening anything (Dec 26 2026)
+    await expect(page.getByText("Visits waiting for a day.")).toBeVisible()
+    await expect(row.locator('[data-slot="row-where"]')).toBeVisible()
+    // Map takes the calendar's place at the calendar's size, the list stays beside it; closing the map brings the calendar back
+    await page.getByRole("button", { name: "Map", exact: true }).click()
+    const mapStage = page.locator('[data-slot="schedule-map-stage"]')
+    await expect(mapStage.getByRole("heading", { name: /^Map, / })).toBeVisible()
+    await expect(page.locator('[data-slot="time-grid"]')).toHaveCount(0)
+    expect((await mapStage.boundingBox())!.width).toBeGreaterThan(600)
+    await expect(row).toBeVisible()
+    await mapStage.getByRole("button", { name: "Close panel" }).click()
+    await expect(page.locator('[data-slot="time-grid"]')).toBeVisible()
 
     // Schedule opens the dialog on that day, its start marked Recommended; Cancel sends and changes nothing
     await row.getByRole("button", { name: "Schedule Wilma Hartigan" }).click()
@@ -517,12 +529,20 @@ test("New job books a job from a Find a time row", async ({ page }) => {
 })
 
 // 14. The office cancels a visit with "Cancel and text the customer": one "visit canceled by us" text is queued and, in practice mode, kept as not sent.
+// Ned's repair is a job with one visit, so its panel has ONE cancel, Cancel job (Dec 26 2026): the same dialog, the whole job canceled, the same one text.
 test("Cancel and text the customer queues one canceled-by-us text, cancels the visit, and the text's short link opens it whoever is signed in", async ({ page, browser }) => {
   test.setTimeout(120_000)
   await page.goto(`/admin?visit=${VISIT_IDS.nedComing}`)
   await settled(page)
   const panel = page.getByRole("dialog", { name: "Ned Quill" })
-  await panel.getByRole("button", { name: "Cancel visit" }).click()
+  // two weeks ahead: Mark complete is not offered before the visit's day, in the footer or under More
+  await expect(panel.getByRole("button", { name: "Mark complete" })).toHaveCount(0)
+  await panel.getByRole("button", { name: "More" }).click()
+  await expect(page.getByRole("menuitem", { name: "Send a text" })).toBeVisible()
+  await expect(page.getByRole("menuitem", { name: "Mark complete" })).toHaveCount(0)
+  await page.keyboard.press("Escape")
+  await expect(panel.getByRole("button", { name: "Cancel visit" })).toHaveCount(0)
+  await panel.getByRole("button", { name: "Cancel job" }).click()
   const ask = page.getByRole("dialog", { name: /Cancel Ned Quill's repair/ })
   // the customer can be texted: the confirm is the choice, and the quiet way is under the caret
   await expect(ask.getByRole("button", { name: "Cancel and text the customer" })).toBeVisible()
@@ -530,11 +550,15 @@ test("Cancel and text the customer queues one canceled-by-us text, cancels the v
   await ask.getByRole("button", { name: "Cancel and text the customer" }).click()
   await expect.poll(async () => (await sql("select id from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])).length).toBe(1)
   expect((await sql<{ status: string }>("select status::text from visit where id = $1", [VISIT_IDS.nedComing]))[0]?.status).toBe("cancelled")
+  // the whole job went with its one visit, by `jobs.cancel`: the job and its lines are canceled
+  const [gone] = await sql<{ job_cancelled: boolean; live_lines: number }>("select j.cancelled_at is not null as job_cancelled, (select count(*)::int from line_item l where l.job_id = j.id and l.cancelled_at is null) as live_lines from job j join visit v on v.job_id = j.id where v.id = $1", [VISIT_IDS.nedComing])
+  expect(gone).toEqual({ job_cancelled: true, live_lines: 0 })
   const rows = await sql<{ channel: string; body: string }>("select channel::text, body from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])
   expect(rows).toHaveLength(1)
   expect(rows[0]!.channel).toBe("sms")
+  expect(rows[0]!.body).toMatch(/^(Hey, this is \w+ with|Hello from) Trailhead Lawn & Irrigation\. Your repair /)
   expect(rows[0]!.body).toContain("61 Larkspur Way")
-  expect(rows[0]!.body).toContain("is canceled. Nothing was charged. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
+  expect(rows[0]!.body).toContain("is canceled, and nothing was charged. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
   // practice mode: the text was written to the log and never sent
   await drainQueue()
   const [after] = await sql<{ status: string; error: string }>("select status::text, error from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])
@@ -640,4 +664,62 @@ test("Reports lists five reports; Aged receivables, Products and services, Quote
   await expect(row).toContainText(RHEA.number)
   await expect(row).toContainText("6 days")
   await expect(row.getByRole("button", { name: "Remind" })).toBeVisible()
+})
+
+// 16. Settings, Services: the services are a short list that opens one at a time; "Where it is offered" is the one choice for a service's three flags; Add a service
+// makes a real service at Save (kind other, office only) that New job then offers; Remove deletes a service nothing has used and keeps a built-in one as Not offered.
+// The test puts Core aeration back as it found it, so no other walk-through reads a different catalogue.
+test("Settings, Services: one service opens at a time, a service is added, offered in New job, and removed", async ({ page }) => {
+  await page.goto("/admin/settings")
+  await page.getByRole("tab", { name: "Services" }).click()
+  const row = (name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) })
+  // closed: no field of any service is on the page; one opens, and opening another closes it
+  await expect(page.getByRole("spinbutton", { name: /price$/ })).toHaveCount(0)
+  await row("Sprinkler repair visit").getByRole("button", { name: "Sprinkler repair visit", exact: true }).click()
+  await expect(page.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })).toHaveValue("book")
+  await row("Fall blowout & winterization").getByRole("button", { name: "Fall blowout & winterization", exact: true }).click()
+  await expect(page.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })).toHaveCount(0)
+
+  // add one, name it, price it, save: it is a real row, office only
+  await page.getByRole("button", { name: "Add a service" }).click()
+  const name = page.getByRole("textbox", { name: "New service name" })
+  await name.fill("Drip line check")
+  await name.press("Enter")
+  const price = page.getByRole("spinbutton", { name: "Drip line check price" })
+  await price.fill("85")
+  await price.press("Enter")
+  await page.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(page.getByText("Saved just now")).toBeVisible()
+  await expect.poll(async () => (await sql<{ kind: string; price: number; active: boolean; bookable: boolean }>("select kind, price, active, bookable from service where name = 'Drip line check'"))[0]).toMatchObject({ kind: "other", price: 85, active: true, bookable: false })
+  await expect(row("Drip line check")).toContainText("Office only")
+
+  // the office can sell it
+  await page.goto("/admin/jobs")
+  await page.getByRole("button", { name: "New job" }).click()
+  await expect(page.getByRole("dialog", { name: "New job" }).getByRole("combobox", { name: "What are we doing?" }).getByRole("option", { name: "Drip line check" })).toHaveCount(1)
+  await page.keyboard.press("Escape")
+
+  // never used: Remove deletes it
+  await page.goto("/admin/settings")
+  await page.getByRole("tab", { name: "Services" }).click()
+  await row("Drip line check").getByRole("button", { name: "Drip line check", exact: true }).click()
+  await page.getByRole("button", { name: "Remove service" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Remove service" }).click()
+  await expect(page.getByText("Drip line check deleted.")).toBeVisible()
+  await expect.poll(async () => (await sql("select id from service where name = 'Drip line check'")).length).toBe(0)
+
+  // a built-in service is kept and set to Not offered, never deleted
+  const [was] = await sql<{ active: boolean; bookable: boolean }>("select active, bookable from service where key = 'aeration'")
+  try {
+    await sql("update service set active = true where key = 'aeration'")
+    await page.reload()
+    await page.getByRole("tab", { name: "Services" }).click()
+    await row("Core aeration").getByRole("button", { name: "Core aeration", exact: true }).click()
+    await page.getByRole("button", { name: "Remove service" }).click()
+    await page.getByRole("dialog").getByRole("button", { name: "Remove service" }).click()
+    await expect(page.getByText("Core aeration has been used, so it is kept and set to Not offered.")).toBeVisible()
+    await expect.poll(async () => (await sql<{ active: boolean }>("select active from service where key = 'aeration'"))[0]?.active).toBe(false)
+  } finally {
+    await sql("update service set active = $1, bookable = $2 where key = 'aeration'", [was?.active ?? true, was?.bookable ?? false])
+  }
 })

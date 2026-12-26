@@ -56,7 +56,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 
 ## Every handler
 
-102 handlers in `src/api/v1/index.ts`: 37 denied, 3 open, 8 filtered, 54 checked record by record. "Sweep" is
+103 handlers in `src/api/v1/index.ts`: 38 denied, 3 open, 8 filtered, 54 checked record by record. "Sweep" is
 `the sweep: every handler, as a tech, against a colleague's records` in `src/api/v1/tech-scope.test.ts`; the other names are tests in the same file.
 
 | Handler | Method, scope | Tech allowed? | How visibility is checked | Test |
@@ -106,7 +106,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `invoices.remind` | POST `write` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
 | `invoices.resend` | POST `write` | Yes, own records | `id` as a invoice: checked by `callApi` before the handler runs (the `invoices.remind` rule). | `resend.test.ts`; sweep |
 | `invoices.send` | POST `collect` | Yes, own records | `jobId` as a job: checked by `callApi` before the handler runs. | `books a visit for a new customer` (invoice sent, reminded, voided); sweep |
-| `jobs.cancel` | POST `write` | Yes, own records | Job checked. Refused (`not_found`) while a colleague holds a visit it would cancel (`assertNoColleagueVisit`). | `books a job for a customer they see`; sweep |
+| `jobs.cancel` | POST `write` | Yes, own records | Job checked. Refused (`not_found`) while a colleague holds a visit it would cancel (`assertNoColleagueVisit`). `notify` and `note` (Dec 26 2026) name no further record: the one message is for the visit the job itself holds. | `books a job for a customer they see`; sweep |
 | `jobs.create` | POST `write` | Yes, own records | `customerId` and `propertyId` checked. The yard defaults only to one they see (`ownProperties`); a customer whose yards they do not see is `not_found`. An email on file with a customer they do not see makes a NEW customer, the same answer as a new address. `admitCreated`, then `job.sold` / `job.requested` names the tech. | `books a job for a customer they see`; sweep |
 | `jobs.get` | GET `read` | Yes, own records | `id` as a job: checked by `callApi` before the handler runs. | `books a job for a customer they see`; sweep |
 | `jobs.list` | GET `read` | Yes, own records | `customerId` as a customer: checked by `callApi` before the handler runs. | `books a job for a customer they see`; sweep |
@@ -170,6 +170,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `schedule.week` | GET `read` | Yes, own rows | `inScope` on the visits and the tray; `people` is cut to themselves. | `edits, moves, confirms and notes their visit`; sweep |
 | `services.create` | POST `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `services.deactivate` | DELETE `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
+| `services.delete` | DELETE `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `services.list` | GET `read` | Yes | Reference data: no customer record is named or returned. | sweep (answer holds nothing of a colleague's) |
 | `services.update` | PATCH `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `settings.changes.list` | GET `read` | No | Refused: the change log names who changed what. | `keeps the admin-only calls closed to a tech`; sweep |

@@ -234,7 +234,7 @@ export const PeekTablet768FivePeopleDay: Story = {
   globals: { viewport: { value: "tablet", isRotated: false } },
   args: { world: teamWorld(5), hidden: [], view: "day", day: "2026-11-12" },
   play: async ({ canvasElement }) => {
-    const target = (await within(canvasElement).findAllByRole("button", { name: /^Cherry Ave, Repair, Firestone, 11:45 am to 1:45 pm/ }))[0]!
+    const target = (await within(canvasElement).findAllByRole("button", { name: /^Cherry Ave, Repair, Firestone, 11:45 am to 12:45 pm/ }))[0]!
     await userEvent.click(target)
     const content = await waitFor(() => { const c = document.querySelector<HTMLElement>('[data-slot="peek-anchor"]'); if (!c) throw new Error("no peek"); return c })
     await waitFor(() => expect(content.getBoundingClientRect().width).toBeGreaterThan(0))
@@ -399,11 +399,25 @@ export const AnotherDayRanked: Story = {
 /** One person hidden with the People menu in the toolbar: Week and Day lose their column, Month's counts, the Map and the List follow, and the last person shown cannot be turned off. */
 export const OnePersonHidden: Story = {
   name: "One person hidden",
-  args: { hidden: ["person_truck-2"], panels: { map: true } },
+  args: { hidden: ["person_truck-2"] },
   play: async () => {
     await expect(await body().findByRole("button", { name: "People: Ryan" })).toBeInTheDocument()
     await expect(document.querySelectorAll('[data-slot="day-head"]').length).toBeGreaterThan(0)
     await expect(document.querySelector('[data-slot="day-head"]')).not.toHaveTextContent("Aaron")
+  },
+}
+/** The Map follows the People menu too. From 1280 the open Map is where the calendar was (Dec 26 2026), so it has its own story. */
+export const OnePersonHiddenMap: Story = {
+  name: "One person hidden, map",
+  args: { hidden: ["person_truck-2"], panels: { map: true } },
+  play: async () => {
+    await expect(await body().findByRole("button", { name: "People: Ryan" })).toBeInTheDocument()
+    const stage = await waitFor(() => {
+      const el = document.querySelector('[data-slot="schedule-map-stage"]')
+      if (!el || !el.textContent) throw new Error("no map yet")
+      return el
+    })
+    await expect(stage).not.toHaveTextContent("Aaron")
   },
 }
 export const OnePersonHiddenPhone: Story = { ...phone(OnePersonHidden), args: { hidden: ["person_truck-2"] }, play: async () => {

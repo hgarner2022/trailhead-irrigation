@@ -2,6 +2,7 @@
 
 import type { Dispatch, SetStateAction } from "react"
 import type { Message } from "@/lib/admin/types"
+import { TexterProvider } from "@/components/blocks/company-context"
 import { MessageThreadScreen } from "./MessageThreadScreen"
 import type { MessagePerson } from "./messages-model"
 import type { FieldStop } from "./field-model"
@@ -34,6 +35,7 @@ export interface FieldThreadProps {
 export function FieldThread({ person, focus, from, messages, setMessages, setUnread, drafts, setDrafts, day, now, who, find, open, go, onList, offline, onNewCustomer }: FieldThreadProps) {
   const id = person.clientId
   return (
+    <TexterProvider texter={who}>
     <MessageThreadScreen
       person={person}
       messages={messages}
@@ -53,5 +55,6 @@ export function FieldThread({ person, focus, from, messages, setMessages, setUnr
       offline={offline}
       onSend={(text) => (console.info("send message", id), setMessages((all) => [...all, { id: `sent-${all.length + 1}`, clientId: id, channel: "sms", kind: "note", body: text, at: new Date(Date.parse(`${day}T00:00:00Z`) + (now + 420) * 60_000).toISOString(), status: "sent", sentBy: who }]))}
     />
+    </TexterProvider>
   )
 }

@@ -236,7 +236,7 @@ export default async function SprinklerTuneUpPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/sprinkler-tune-up" />
     </>
   )
 }

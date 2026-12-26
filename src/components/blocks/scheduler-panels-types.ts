@@ -29,6 +29,8 @@ export interface UnscheduledJob {
   lng?: number
   /** the street, "903 Wells St": the list's search reads it beside the name */
   street?: string
+  /** the street with its number as the row shows it, "903 Wells St", when `street` is not that (the live Schedule's `street` is the calendar block's title, "Wells St") */
+  address?: string
   /** a Season Pass visit's Preference; a one-off job has none */
   preference?: JobPreference
   /** the one quiet line of the best day and time, "Recommended: Thu, Nov 26 at 9:00 am · Ryan"; the row's Schedule button opens the Schedule dialog on it */

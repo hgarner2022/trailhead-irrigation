@@ -236,16 +236,14 @@ describe("VisitsScreen", () => {
     expect(a.recordPayment).not.toHaveBeenCalled()
   })
 
-  it("a visit whose day is ahead asks \"This visit is scheduled for Friday. Mark it done today?\" before it marks anything", async () => {
+  it("a visit whose day is ahead has no Mark complete, in the footer or under More", async () => {
     const a = actions()
     renderScreen(a, { defaultVisitId: "a" })
-    // before its day the footer leads with Move and keeps Mark complete under More
-    expect(within(screen.getByRole("dialog")).queryByRole("button", { name: "Mark complete" })).toBeNull()
-    await more("Mark complete")
-    expect(ask().getByRole("heading", { name: "Mark complete today?" })).toBeInTheDocument()
-    expect(ask().getByText("This visit is scheduled for Friday. Mark it done today?")).toBeInTheDocument()
-    expect(a.markDone).not.toHaveBeenCalled()
-    await userEvent.click(ask().getByRole("button", { name: "Cancel" }))
+    // before its day the footer leads with Move; Mark complete waits for the visit's day (the owner, Dec 26 2026)
+    const panel = within(screen.getByRole("dialog"))
+    expect(panel.queryByRole("button", { name: "Mark complete" })).toBeNull()
+    await userEvent.click(panel.getByRole("button", { name: "More" }))
+    expect((await screen.findAllByRole("menuitem")).map((i) => i.textContent)).not.toContain("Mark complete")
     expect(a.markDone).not.toHaveBeenCalled()
   })
 
@@ -550,10 +548,10 @@ describe("New job", () => {
     await userEvent.click(await sheet.findByRole("button", { name: /Dana Reed/ }))
     await userEvent.selectOptions(sheet.getByLabelText("What are we doing?"), "repair")
     expect(sheet.getByRole("button", { name: "Add job" })).toBeEnabled()
-    expect(sheet.getByLabelText("Minutes")).toHaveValue("120")
+    expect(sheet.getByLabelText("Minutes")).toHaveValue("60")
     expect(sheet.getByLabelText("Price")).toHaveValue("145")
     await userEvent.click(sheet.getByRole("button", { name: "Add job" }))
-    expect(a.createVisit).toHaveBeenCalledWith(expect.objectContaining({ customerId: "cx", serviceKey: "repair", durationMinutes: 120, price: 145 }))
+    expect(a.createVisit).toHaveBeenCalledWith(expect.objectContaining({ customerId: "cx", serviceKey: "repair", durationMinutes: 60, price: 145 }))
     expect(vi.mocked(a.createVisit).mock.calls[0]![0]).not.toHaveProperty("scheduledOn")
   })
 
@@ -611,10 +609,11 @@ describe("Done and Unpaid on a pass visit", () => {
   })
 
   it("Mark complete on a booked pass visit with a card says nothing about charging: the charge is its own step", async () => {
-    const booked: AdminData = { ...visitsData, visits: visitsData.visits.map((v) => (v.id === passVisitId ? { ...v, status: "scheduled" as const, completedOn: undefined, payments: [] } : v)) }
+    const booked: AdminData = { ...visitsData, visits: visitsData.visits.map((v) => (v.id === passVisitId ? { ...v, status: "scheduled" as const, completedOn: undefined, payments: [], scheduledOn: VISITS_TODAY.slice(0, 10), startAt: VISITS_TODAY } : v)) }
     const a = actions()
     open(passVisitId, booked, a)
-    await more("Mark complete")
+    // the visit is today: Mark complete is offered on its day, never before it
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Mark complete" }))
     expect(dialog().getByText(/Nothing is charged/)).toBeInTheDocument()
     expect(within(screen.getByRole("dialog")).queryByText(/Paid another way/)).toBeNull()
     expect(a.chargeCard).not.toHaveBeenCalled()

@@ -9,9 +9,19 @@ import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 
 const CompanyContext = createContext<Company>(DEFAULT_COMPANY_DETAILS)
 
-export function CompanyProvider({ company, children }: { company: Company; children: ReactNode }) {
-  return createElement(CompanyContext.Provider, { value: company }, children)
+/** The first name of the person signed in to the admin, as a text they type opens with it ("Hey, this is Ryan with ..."); null outside the admin. */
+const TexterContext = createContext<string | null>(null)
+
+export function CompanyProvider({ company, texter = null, children }: { company: Company; texter?: string | null; children: ReactNode }) {
+  return createElement(CompanyContext.Provider, { value: company }, createElement(TexterContext.Provider, { value: texter }, children))
+}
+
+/** Names who types the texts under it, for a screen whose person is not the layout's (the phone app's prototype, a story). */
+export function TexterProvider({ texter, children }: { texter: string | null; children: ReactNode }) {
+  return createElement(TexterContext.Provider, { value: texter }, children)
 }
 
 /** The company's details as the layout read them; the seed's without a provider. */
 export const useCompany = (): Company => useContext(CompanyContext)
+/** Who a text typed here is from; null with no provider. */
+export const useTexter = (): string | null => useContext(TexterContext)

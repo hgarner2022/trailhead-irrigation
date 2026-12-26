@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, within } from "storybook/test"
+import { expect, waitFor, within } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { AdminData } from "@/lib/admin/types"
 import { JobScreen } from "./JobScreen"
 import { JOBS_TODAY, billedJobId, cancelledLineJobId, overdueJobId, ownedJobId, paidJobId, passJobId, quoteJobId } from "./jobs-fixture"
-import { jobPageData, withLateVisit, withReturnVisit } from "./job-page-fixture"
+import { jobPageData, withLateVisit, withReturnVisit, withVisitToday } from "./job-page-fixture"
 import { JOE_EVENTS, JOE_MESSAGES, PASS_EVENTS, storyOf } from "./notes-fixture"
 
 // The job as a page of its own, on the Jobs screen's fixtures (Stage 4 of docs/plans/2026-12-07-build-plan.md), each state at 1280 and 375:
@@ -35,9 +35,57 @@ const phone = { viewport: { value: "phone", isRotated: false } }
 /** Waiting on a quote: Add a line leads; the quote is opened from the aside. */
 export const NeedsAQuote: Story = { args: { jobId: quoteJobId }, globals: wide }
 export const NeedsAQuotePhone: Story = { args: { jobId: quoteJobId }, globals: phone }
-/** One visit scheduled: the visit's own Move leads; Mark complete, Edit and the rest are under More with Add a line, New visit and Cancel job. */
-export const Scheduled: Story = { args: { jobId: "job-a" }, globals: wide }
-export const ScheduledPhone: Story = { args: { jobId: "job-a" }, globals: phone }
+const moreItems = async (userEvent: { click: (el: Element) => Promise<void>; keyboard: (keys: string) => Promise<void> }) => {
+  const actions = document.querySelector<HTMLElement>('[data-slot="record-page-actions"]')!
+  await userEvent.click(await within(actions).findByRole("button", { name: "More" }))
+  await body.findByRole("menu")
+  const items = body.getAllByRole("menuitem").map((i) => i.textContent)
+  // shut again: a story ends with nothing open over the page
+  await userEvent.keyboard("{Escape}")
+  await waitFor(() => expect(body.queryByRole("menu")).toBeNull())
+  return items
+}
+const openMore = async (userEvent: { click: (el: Element) => Promise<void> }) => {
+  const actions = document.querySelector<HTMLElement>('[data-slot="record-page-actions"]')!
+  await userEvent.click(await within(actions).findByRole("button", { name: "More" }))
+}
+/** One visit scheduled, before its day: the visit's own Move leads and Edit is beside it. Mark complete is not offered until the visit's day, and there is ONE cancel, Cancel job (the job has one visit), under More with Send a text, Add a line, New visit and Collect payment. */
+export const Scheduled: Story = {
+  args: { jobId: "job-a" },
+  globals: wide,
+  play: async ({ userEvent }) => {
+    await expect(body.queryByRole("button", { name: "Mark complete" })).toBeNull()
+    const items = await moreItems(userEvent)
+    await expect(items).not.toContain("Mark complete")
+    await expect(items).not.toContain("Cancel visit")
+    await expect(items.filter((i) => i === "Cancel job")).toHaveLength(1)
+  },
+}
+export const ScheduledPhone: Story = { ...Scheduled, globals: phone }
+/** The same job on the visit's day: Mark complete leads, and More still has the one Cancel job. */
+export const ScheduledToday: Story = {
+  args: { jobId: "job-a", data: withVisitToday(jobPageData, "job-a") },
+  globals: wide,
+  play: async ({ userEvent }) => {
+    await expect(await body.findByRole("button", { name: "Mark complete" })).toBeInTheDocument()
+    const items = await moreItems(userEvent)
+    await expect(items).not.toContain("Cancel visit")
+    await expect(items.filter((i) => i === "Cancel job")).toHaveLength(1)
+  },
+}
+export const ScheduledTodayPhone: Story = { ...ScheduledToday, globals: phone }
+/** The one cancel's dialog: the visit's own (text the customer, or not), cancelling the whole job. */
+export const CancelTheOneVisit: Story = {
+  args: { jobId: "job-a" },
+  globals: wide,
+  play: async ({ userEvent }) => {
+    await openMore(userEvent)
+    await userEvent.click(await body.findByRole("menuitem", { name: "Cancel job" }))
+    const dialog = within(await body.findByRole("dialog"))
+    await expect(dialog.getByRole("button", { name: /^Cancel and (text|email) the customer$/ })).toBeInTheDocument()
+  },
+}
+export const CancelTheOneVisitPhone: Story = { ...CancelTheOneVisit, globals: phone }
 /** Late: the day passed and the visit was never marked complete; the prototype's banner, Late beside the pill, Mark complete leading. */
 export const Late: Story = {
   args: { jobId: "job-a", data: withLateVisit(jobPageData, "job-a") },
@@ -102,6 +150,20 @@ export const TwoVisits: Story = {
   },
 }
 export const TwoVisitsPhone: Story = { args: { data: withReturnVisit(jobPageData, "job-d"), jobId: "job-d" }, globals: phone }
+/** Two visits still ahead: both cancels stay. Cancel job (it ends it all) is in the header's More; Cancel visit (one trip) is in the open visit's own More. */
+export const TwoVisitsAhead: Story = {
+  args: { data: withReturnVisit(jobPageData, "job-a"), jobId: "job-a" },
+  globals: wide,
+  play: async ({ userEvent }) => {
+    await expect(await moreItems(userEvent)).toContain("Cancel job")
+    const open = (await body.findByRole("region", { name: "Visits" })).querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')!
+    await userEvent.click(within(open).getByRole("button", { name: "More" }))
+    await expect(await body.findByRole("menuitem", { name: "Cancel visit" })).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(body.queryByRole("menu")).toBeNull())
+  },
+}
+export const TwoVisitsAheadPhone: Story = { ...TwoVisitsAhead, globals: phone }
 /** A one-visit job has no Visits card: Property (gate code, must be home, access note, Edit), Past visits at the street, What's included with each line's description, and Photos grouped From the customer and Ours. */
 export const OneVisitCards: Story = {
   args: { jobId: "job-d" },
@@ -153,7 +215,7 @@ export const NothingYet: Story = {
 const activeData: AdminData = {
   ...jobPageData,
   visits: jobPageData.visits.map((v) => (v.jobId === "job-a" ? { ...v, scheduledOn: "2026-11-12", startAt: "2026-11-12T16:00:00Z", startTime: "09:00", startedAt: "2026-11-12T16:12:00Z", personId: "person_truck-1", personName: "Ryan Garner" } : v)),
-  messages: [...jobPageData.messages, { id: "m-way", clientId: jobPageData.visits.find((v) => v.jobId === "job-a")!.clientId, visitId: jobPageData.visits.find((v) => v.jobId === "job-a")!.id, channel: "sms", kind: "on-the-way", body: "Trailhead: Ryan is on the way.", at: "2026-11-12T16:12:00Z", status: "delivered" }],
+  messages: [...jobPageData.messages, { id: "m-way", clientId: jobPageData.visits.find((v) => v.jobId === "job-a")!.clientId, visitId: jobPageData.visits.find((v) => v.jobId === "job-a")!.id, channel: "sms", kind: "on-the-way", body: "Hey, this is Ryan with Trailhead Lawn & Irrigation. I'm on the way.", at: "2026-11-12T16:12:00Z", status: "delivered" }],
 }
 
 /** Active: On my way was pressed and the visit is not complete. */

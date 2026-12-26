@@ -7,12 +7,32 @@ vi.mock("server-only", () => ({}))
 
 import { BLOG_POSTS } from "@/lib/blog"
 import { SERVICE_LIST } from "@/lib/services"
-import { BOOK_ENTRIES, BOOK_LINKS_OFF, bookLink, bookLinkForPath, offerLink, visitBookLink, withZones, type BookLinks } from "./booking-links"
+import { BOOK_ENTRIES, BOOK_LINKS_OFF, bookLink, bookLinkForPath, offerLink, quoteLink, visitBookLink, withZones, type BookLinks } from "./booking-links"
 import { bookLinksOf } from "./booking/bookable-links"
 
 // The default catalogue (Settings' seed): every entry is "Book a day" but water efficiency, installation, larger repair and lights (We quote)
 // and aeration (Off).
 const ON: BookLinks = bookLinksOf(SERVICE_LIST, true)
+
+// A quote button on a service's own page (Hannah, Dec 26 2026: "Booking here goes to the contact form. It should go to a request").
+describe("quoteLink", () => {
+  it("is /contact while the switch is off", () => {
+    expect(quoteLink(BOOK_LINKS_OFF, "install")).toBe("/contact")
+    expect(quoteLink(BOOK_LINKS_OFF, "water-efficiency")).toBe("/contact")
+  })
+  it("on: opens the form on a service Settings holds as We quote (the request path), or as Book a day", () => {
+    expect(ON.quotable).toEqual(["water-efficiency", "install", "big-repair", "lights"])
+    expect(quoteLink(ON, "install")).toBe("/booking?service=install")
+    expect(quoteLink(ON, "water-efficiency")).toBe("/booking?service=water-efficiency")
+    const booked = bookLinksOf(SERVICE_LIST.map((s) => (s.key === "water-efficiency" ? { ...s, bookable: true, quoteOnly: false } : s)), true)
+    expect(quoteLink(booked, "water-efficiency")).toBe("/booking?service=water-efficiency")
+  })
+  it("on: stays /contact for a service turned Off in Settings, so the button never opens a form that does not offer it", () => {
+    const off = bookLinksOf(SERVICE_LIST.map((s) => (s.key === "install" ? { ...s, quoteOnly: false, bookable: false } : s)), true)
+    expect(quoteLink(off, "install")).toBe("/contact")
+    expect(quoteLink({ on: true, bookable: [] }, "install")).toBe("/contact")
+  })
+})
 
 describe("bookLink with the switch off (production today)", () => {
   it("is today's link for every entry point, whatever the zones", () => {
@@ -73,6 +93,8 @@ describe("the account's links", () => {
   it("on: the service it is about, the list for a kind with no single service, today's link for a service not booked online", () => {
     expect(offerLink(ON, "repair")).toBe("/booking?service=repair")
     expect(offerLink(ON, "season-pass")).toBe("/booking?service=season-pass")
+    expect(offerLink(ON, "season-pass", 7)).toBe(bookLink(ON, "season-pass", { zones: 7 }))
+    expect(offerLink(BOOK_LINKS_OFF, "season-pass", 7)).toBe("/book?service=season-pass")
     expect(offerLink(bookLinksOf(SERVICE_LIST, false), "season-pass")).toBe("/book?service=season-pass")
     expect(visitBookLink(ON, "turn-on")).toBe("/booking?service=spring-turn-on")
     expect(visitBookLink(ON, "inspection")).toBe("/booking?service=inspection")

@@ -78,6 +78,8 @@ export interface VisitFacts {
   minutes?: number
   /** the first name of the person on the visit ("Ryan"); null while the visit has no one, and then the messages say nothing about who */
   who: string | null
+  /** the first name a text about this visit opens with ("Hey, this is Ryan with ..."): the person on the visit whether or not `who` may be said yet; absent in older rows, which read `who` */
+  person?: string | null
   /** the property's gate code and on-site contact, when it has them; no template says them yet (step 3 writes them into the facts only) */
   gateCode?: string
   contactName?: string

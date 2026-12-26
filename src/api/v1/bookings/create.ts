@@ -15,7 +15,7 @@ import { cleanEmail, cleanText } from "@/lib/format/contact"
 import { readAppUrl } from "@/lib/env"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, recordEventSafe, whoOf } from "@/lib/events/record"
-import { LINE_NAMES } from "@/lib/jobs/lines"
+import { lineNameOf } from "@/lib/jobs/lines"
 import { insertLines } from "@/lib/jobs/write-lines"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
 import { queueBookerConfirmation } from "@/lib/messaging/booker"
@@ -116,7 +116,7 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   await bringBackForNewWork(ctx.db, { organizationId: org, customerId: cust.id, who: whoOf(ctx), now: ctx.now })
   const [visit] = await ctx.db.insert(s.visit).values({ organizationId: org, jobId: job!.id, customerId: cust.id, propertyId: property.id, kind: service.kind, status: "unscheduled", durationMinutes: service.slotMinutes }).returning({ id: s.visit.id })
   made.visitId = visit!.id
-  const line = { name: LINE_NAMES[service.kind] ?? service.name, description: service.description, quantity: 1, unitPrice: price ?? 0, taxable: service.taxable, serviceKey: service.key, visitKind: service.kind }
+  const line = { name: lineNameOf(service), description: service.description, quantity: 1, unitPrice: price ?? 0, taxable: service.taxable, serviceKey: service.key, visitKind: service.kind }
   await insertLines(ctx.db, { organizationId: org, jobId: job!.id, now: ctx.now }, [{ ...line, visitId: visit!.id }])
 
   // The one writer of a booked time, guarded against another booking made at the same moment: the loser is refused and nothing of it stays.
