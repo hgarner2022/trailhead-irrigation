@@ -96,8 +96,7 @@ describe("Find a time in New job", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add job" }))
     expect(await screen.findByText("Ryan does not work that day. Book it anyway?")).toBeInTheDocument()
     expect(actions.createVisit.mock.calls[0]![0 as never]).not.toHaveProperty("confirm")
-    // another day: the question is gone and that day is asked about on its own
-    await userEvent.click(screen.getByRole("button", { name: /^Day,/ }))
+    // another day, on the calendar still open: the question is gone and that day is asked about on its own
     await pickDay(screen, userEvent, "2026-11-28")
     expect(screen.queryByText(/Book it anyway\?/)).toBeNull()
     await userEvent.click(screen.getByRole("button", { name: "Add job" }))
