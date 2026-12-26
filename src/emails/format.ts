@@ -78,7 +78,7 @@ export interface VisitFacts {
   minutes?: number
   /** the first name of the person on the visit ("Ryan"); null while the visit has no one, and then the messages say nothing about who */
   who: string | null
-  /** the first name of the person who has the visit now, whether or not the day-before message exists; null when no one has it. The emails say who is coming from this (`whoIsComing`); absent on a row queued before Dec 26 2026 */
+  /** the first name of the person who has the visit now, whether or not `who` may be said yet (the day-before message): a text about this visit opens with it ("Hey, this is Ryan with ...") and the emails say who is coming from it (`whoIsComing`); absent when no one has the visit and in older rows, which read `who` */
   person?: string | null
   /** the property's gate code and on-site contact, when it has them; no template says them yet (step 3 writes them into the facts only) */
   gateCode?: string

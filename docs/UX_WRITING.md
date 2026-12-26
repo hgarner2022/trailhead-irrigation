@@ -12,7 +12,7 @@ How Trailhead's words work in the checkout, the pass page, texts, emails and the
 6. **"We" for Trailhead, "Ryan" when the person matters, "you" for the customer.** "Ryan sets each day inside the window you picked." Why: it is a two-truck company and Ryan shows up; a face beats a brand.
 7. **Say the date, the amount and the card.** "$145 after the spring turn-on, to the card ending 4242." Never promise a number, day or text that the product does not send. Why: confirmation pages and receipts exist to remove doubt (NN/g, Stripe).
 8. **Put the point first.** Email subject: what happened plus the thing (Your spring turn-on is Tuesday, April 14). First line: the next step. One button per message. Why: subject and preheader decide whether it is read (Stripe).
-9. **Text messages start with "Trailhead:", say the fact first, carry one link, and are plain ASCII.** "Trailhead: your fall blowout is Fri, Oct 14 at 8:00 am. Ryan will be there. Your Trailhead account: link". "Reply STOP to opt out." ends the first text to a phone number and no later one (CTIA asks for the opt-out on the first message; Hannah chose first only, Nov 18 2026). One part holds 160 characters of plain ASCII and 153 each once a text runs to two; an em dash or a curly quote moves it to a shorter encoding. We keep the full link and accept a two-part text where the link forces one, instead of buying a short link domain. Why: carriers and Twilio's messaging policy expect the sender named and a way out.
+9. **Text messages to a customer say who they are from, then the fact, carry one link, and are plain ASCII (Hannah, Dec 26 2026).** A text about a visit somebody is on, and a text a person typed, starts "Hey, this is Ryan with Trailhead Lawn & Irrigation." (the person on the visit, or the person typing); every other text starts "Hello from Trailhead Lawn & Irrigation." After "Hey, this is Ryan" the words speak as Ryan ("I'll see you tomorrow", "I'm on the way") and never say the name again. "Hey, this is Ryan with Trailhead Lawn & Irrigation. Your fall blowout is confirmed for Fri, Oct 14 at 8:00 am. Need to move it? link". The name is the company's own from Settings, never typed in a message (`settings.company.textsName` can hold a different one); `openText` (`src/sms/opening.ts`) is the one place the opening is built. A text to the crew or the office still starts "Trailhead:". "Reply STOP to opt out." ends the first text to a phone number and no later one (CTIA asks for the opt-out on the first message; Hannah chose first only, Nov 18 2026). One part holds 160 characters of plain ASCII and 153 each once a text runs to two; an em dash or a curly quote moves it to a shorter encoding. We keep the full link and accept a two-part text where the link forces one, instead of buying a short link domain. Why: carriers and Twilio's messaging policy expect the sender named and a way out.
 10. **Empty and finished states tell the next move.** "No passes yet. Passes appear here as customers reserve their season." Why: a blank panel leaves people unsure whether something broke (NN/g).
 
 Always: sentence case, contractions in customer text ("we'll", "didn't"), no em dashes, no exclamation marks, whole dollars, dates written out where there is room.
@@ -102,6 +102,22 @@ One frame in `src/emails/layout.ts`; an email supplies words and picks parts and
 | Footer | Business name, address, phone, one why-you-got-this sentence, on every email. Customer emails end "The Trailhead crew" above it |
 | Plain text | Written with the HTML: greeting, lead, facts, the links on their own lines, sign-off, address, phone, the why line |
 
+### The texts, as drafted Dec 26 2026 for Hannah to read
+
+| Text | With someone on the visit: after "Hey, this is Ryan with Trailhead Lawn & Irrigation." | With no one: after "Hello from Trailhead Lawn & Irrigation." |
+|---|---|---|
+| Day set | Your repair is confirmed for Wed, Dec 30 at 9:00 am. Need to move it? link | the same |
+| Day moved | Your repair is now Mon, Dec 28 at 10:00 am. Need a different time? link | the same |
+| Two weeks out | Your spring turn-on is coming up on Tue, May 4 at 9:00 am. Need to move it? You can until Sun, May 2: link | the same |
+| Day before | I'll see you tomorrow at 9:00 am for your repair. Need to change it? Text Ryan at (970) 692-7270. Here are the details: link | We will see you tomorrow at 9:00 am ... |
+| On my way | I'm on the way to 480 Briggs St for your repair. See your visit: link | We're on the way to 480 Briggs St ... |
+| Invoice | (always Hello) | Your invoice for the repair is $145, due Jan 6. You can pay here: link |
+| Invoice reminder | (always Hello) | A quick reminder that $145 for your repair is due Jan 6. You can pay here: link |
+| Canceled | Your repair at 480 Briggs St on Thu, Dec 31 is canceled, and nothing was charged. See your visit: link | the same |
+| Quote | (always Hello) | Your quote for installation at 675 Moffat St is ready: $4,000. Take a look and approve here: link |
+
+A body the office saved works both ways (`fillTemplate`): with someone, "{who} is", "{who} will" and "{who} has" read "I'm", "I'll" and "I have", "{who} can" reads "I can", and any other {who} keeps the name; with no one, "{who} is" reads "We're", "{who} will" "We will", and "{who} will be there" goes. Never a gendered pronoun for the person coming.
+
 ### Subject patterns
 
 | Message | Subject |
@@ -134,7 +150,7 @@ The owner accepted every proposal from the Nov 30 2026 language audit (`docs/aud
 | That page is not here. | the admin's not-found page, with Back to Home |
 | Every visit is done. | the tech's My day when the day is finished, over the list of what was done |
 
-Settings › Messages lists the day-of voice (day set, day moved, two weeks out, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal (retired Dec 16 2026) carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the "Trailhead:" opening, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
+Settings › Messages lists the day-of voice (day set, day moved, two weeks out, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal (retired Dec 16 2026) carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the opening, both ways, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
 
 ## Exception: the quote page
 
