@@ -149,7 +149,9 @@ describe("bookings.create from the public booking form", () => {
 
   it("refuses a slot another caller holds", async () => {
     const pick = (await slots())[6]!
-    await callApi(asVisitor("198.51.100.10"), scheduleHold, { bookingKey: "hold-key-other-person", slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: pick.start }] })
+    // a start is open while anyone is free at it: other callers hold it once per person on the schedule, and then it is no longer on offer
+    const crew = (await db.select().from(s.person)).filter((p) => p.active)
+    for (let i = 0; i < crew.length; i++) await callApi(asVisitor(`198.51.100.${20 + i}`), scheduleHold, { bookingKey: `hold-key-other-person-${i}`, slots: [{ kind: "repair", service: "repair", town: "Erie", day: pick.day, start: pick.start }] }).catch(() => null)
     await expect(callBooking(asVisitor("198.51.100.11"), { ...fresh(), day: pick.day, start: pick.start })).rejects.toMatchObject({ code: "unprocessable", message: "That day is not one of the days on offer; pick another." })
   })
 })

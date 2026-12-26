@@ -4,7 +4,7 @@ import type { Ctx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
 import { areasCreate, areasDelete, areasList, areasUpdate } from "@/api/v1/areas/handlers"
 import { settingsGet, settingsUpdate } from "@/api/v1/settings/handlers"
-import { servicesList, servicesUpdate } from "@/api/v1/services/handlers"
+import { servicesCreate, servicesList, servicesUpdate } from "@/api/v1/services/handlers"
 import { LAST_ADMIN, peopleCreate, peopleDeactivate, peopleList, peopleUpdate, type PersonOut } from "@/api/v1/people/handlers"
 import { emailProblem } from "@/lib/email-check"
 import { TEXT_MAX, hasAnotherAdmin, hoursInOrder, hoursOf } from "@/lib/admin/people"
@@ -88,14 +88,23 @@ const CLEARABLE = new Set<string>(["description", "bookableFrom", "bookableTo"])
 /**
  * The catalogue's edits, one services.update per changed service with only the fields that changed (the checklist, a list of item labels, goes as `checklistTemplate`
  * when it differs from the one the API reads back). The rows to
- * compare with are the API's own, found by id (a row the API does not hold is ignored). A field the screen can
+ * compare with are the API's own, found by id (a row with an id the API does not hold is ignored; a row with no id is a service added on the screen and is made through services.create). A field the screen can
  * leave empty (a description, a price) is only sent when the screen holds a value for it: the API cannot clear a
  * price, and a cleared description goes as null.
  */
 async function saveServices(ctx: Ctx, after: ServiceItem[]): Promise<void> {
-  const have = new Map((await callApi(ctx, servicesList, {})).data.map((r) => [r.id, r]))
+  const rows = (await callApi(ctx, servicesList, {})).data
+  const have = new Map(rows.map((r) => [r.id, r]))
+  const keys = new Set(rows.map((r) => r.key))
   for (const edited of after) {
-    const row = edited.id ? have.get(edited.id) : undefined
+    // A service added on the screen has no row: it is made first, then its checklist, which services.create does not take.
+    if (!edited.id) {
+      const made = await callApi(ctx, servicesCreate, newServiceInput(edited, keys))
+      keys.add(made.key)
+      if (edited.checklist?.length) await callApi(ctx, servicesUpdate, { id: made.id, checklistTemplate: [...edited.checklist] })
+      continue
+    }
+    const row = have.get(edited.id)
     if (!row) continue
     const changes: Record<string, unknown> = {}
     for (const field of SERVICE_FIELDS) {
@@ -107,6 +116,40 @@ async function saveServices(ctx: Ctx, after: ServiceItem[]): Promise<void> {
     }
     if (edited.checklist && !same(row.checklist, [...edited.checklist])) changes.checklistTemplate = [...edited.checklist]
     if (Object.keys(changes).length) await callApi(ctx, servicesUpdate, { id: row.id, ...changes })
+  }
+}
+
+/**
+ * A key for a service added in Settings, made from its name ("Drip check" is "drip-check") and never one in use. It never ends in a number, because New job folds
+ * keys that differ only by a trailing number into one service (the zone bands, "turn-on-8").
+ */
+export function newServiceKey(name: string, taken: ReadonlySet<string>): string {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32)
+  const base = /^[a-z0-9-]{2,}$/.test(slug) ? slug : "service"
+  const safe = /\d$/.test(base) ? `${base}-x` : base
+  if (!taken.has(safe)) return safe
+  for (let i = 0; i < 26 * 26; i++) {
+    const key = `${safe}-${String.fromCharCode(97 + Math.floor(i / 26))}${String.fromCharCode(97 + (i % 26))}`
+    if (!taken.has(key)) return key
+  }
+  throw new ApiError("conflict", "Give the new service another name.")
+}
+
+/**
+ * What services.create takes for a service added on the screen. Its kind is "other", the one kind with no season, no zone bands and no line name of its own, so the
+ * service is sold under its own name and nothing keyed on a kind (the Season Pass, the website's prices, the booking form's cards) reads it. A new service has no
+ * zone rule.
+ */
+function newServiceInput(edited: ServiceItem, taken: ReadonlySet<string>) {
+  const name = edited.name.trim()
+  if (!name) throw new ApiError("unprocessable", "Give the new service a name before saving.")
+  return {
+    key: newServiceKey(name, taken), name, kind: "other" as const, slotMinutes: edited.slotMinutes,
+    bookable: edited.bookable ?? false, quoteOnly: edited.quoteOnly ?? false, taxable: edited.taxable ?? false, active: edited.active ?? true, priceUnit: edited.priceUnit ?? ("fixed" as const),
+    ...(edited.description ? { description: edited.description } : {}),
+    ...(edited.price !== undefined ? { price: edited.price } : {}),
+    ...(edited.bookableFrom ? { bookableFrom: edited.bookableFrom } : {}),
+    ...(edited.bookableTo ? { bookableTo: edited.bookableTo } : {}),
   }
 }
 

@@ -344,7 +344,7 @@ export default async function FirstFreezeDatesPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/first-freeze-dates" />
     </>
   )
 }

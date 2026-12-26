@@ -46,7 +46,7 @@ export interface WorkLineRow extends PricedLine {
 const BAND = /,\s*(?:up to \d+|\d+ to \d+) zones$/i
 
 /** The service a visit is counted under. */
-export const workServiceName = (kind: string, serviceName: string | null): string => LINE_NAMES[kind as ServiceKind] ?? (serviceName ? serviceName.replace(BAND, "") : "Other")
+export const workServiceName = (kind: string, serviceName: string | null): string => (kind === "other" && serviceName ? serviceName : (LINE_NAMES[kind as ServiceKind] ?? (serviceName ? serviceName.replace(BAND, "") : "Other")))
 
 export function workFacts(i: { visits: readonly WorkVisitRow[]; lines: readonly WorkLineRow[]; rule: TaxRule }): WorkFacts {
   const byVisit = new Map<string, WorkLineRow[]>()

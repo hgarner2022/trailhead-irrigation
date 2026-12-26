@@ -665,3 +665,61 @@ test("Reports lists five reports; Aged receivables, Products and services, Quote
   await expect(row).toContainText("6 days")
   await expect(row.getByRole("button", { name: "Remind" })).toBeVisible()
 })
+
+// 16. Settings, Services: the services are a short list that opens one at a time; "Where it is offered" is the one choice for a service's three flags; Add a service
+// makes a real service at Save (kind other, office only) that New job then offers; Remove deletes a service nothing has used and keeps a built-in one as Not offered.
+// The test puts Core aeration back as it found it, so no other walk-through reads a different catalogue.
+test("Settings, Services: one service opens at a time, a service is added, offered in New job, and removed", async ({ page }) => {
+  await page.goto("/admin/settings")
+  await page.getByRole("tab", { name: "Services" }).click()
+  const row = (name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) })
+  // closed: no field of any service is on the page; one opens, and opening another closes it
+  await expect(page.getByRole("spinbutton", { name: /price$/ })).toHaveCount(0)
+  await row("Sprinkler repair visit").getByRole("button", { name: "Sprinkler repair visit", exact: true }).click()
+  await expect(page.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })).toHaveValue("book")
+  await row("Fall blowout & winterization").getByRole("button", { name: "Fall blowout & winterization", exact: true }).click()
+  await expect(page.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })).toHaveCount(0)
+
+  // add one, name it, price it, save: it is a real row, office only
+  await page.getByRole("button", { name: "Add a service" }).click()
+  const name = page.getByRole("textbox", { name: "New service name" })
+  await name.fill("Drip line check")
+  await name.press("Enter")
+  const price = page.getByRole("spinbutton", { name: "Drip line check price" })
+  await price.fill("85")
+  await price.press("Enter")
+  await page.getByRole("button", { name: "Save", exact: true }).click()
+  await expect(page.getByText("Saved just now")).toBeVisible()
+  await expect.poll(async () => (await sql<{ kind: string; price: number; active: boolean; bookable: boolean }>("select kind, price, active, bookable from service where name = 'Drip line check'"))[0]).toMatchObject({ kind: "other", price: 85, active: true, bookable: false })
+  await expect(row("Drip line check")).toContainText("Office only")
+
+  // the office can sell it
+  await page.goto("/admin/jobs")
+  await page.getByRole("button", { name: "New job" }).click()
+  await expect(page.getByRole("dialog", { name: "New job" }).getByRole("combobox", { name: "What are we doing?" }).getByRole("option", { name: "Drip line check" })).toHaveCount(1)
+  await page.keyboard.press("Escape")
+
+  // never used: Remove deletes it
+  await page.goto("/admin/settings")
+  await page.getByRole("tab", { name: "Services" }).click()
+  await row("Drip line check").getByRole("button", { name: "Drip line check", exact: true }).click()
+  await page.getByRole("button", { name: "Remove service" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Remove service" }).click()
+  await expect(page.getByText("Drip line check deleted.")).toBeVisible()
+  await expect.poll(async () => (await sql("select id from service where name = 'Drip line check'")).length).toBe(0)
+
+  // a built-in service is kept and set to Not offered, never deleted
+  const [was] = await sql<{ active: boolean; bookable: boolean }>("select active, bookable from service where key = 'aeration'")
+  try {
+    await sql("update service set active = true where key = 'aeration'")
+    await page.reload()
+    await page.getByRole("tab", { name: "Services" }).click()
+    await row("Core aeration").getByRole("button", { name: "Core aeration", exact: true }).click()
+    await page.getByRole("button", { name: "Remove service" }).click()
+    await page.getByRole("dialog").getByRole("button", { name: "Remove service" }).click()
+    await expect(page.getByText("Core aeration has been used, so it is kept and set to Not offered.")).toBeVisible()
+    await expect.poll(async () => (await sql<{ active: boolean }>("select active from service where key = 'aeration'"))[0]?.active).toBe(false)
+  } finally {
+    await sql("update service set active = $1, bookable = $2 where key = 'aeration'", [was?.active ?? true, was?.bookable ?? false])
+  }
+})

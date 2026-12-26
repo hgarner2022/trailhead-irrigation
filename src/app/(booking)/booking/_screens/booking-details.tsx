@@ -174,9 +174,10 @@ export function PassAddOn({ fields, set }: { fields: CheckoutFields; set: <K ext
 }
 
 /** The request path's details: what the customer wants quoted, in their words, and photos. Nothing here is required. */
-export function QuoteDetails(shared: Shared) {
+export function QuoteDetails({ service, ...shared }: Shared & { /** the service the request is for, named at the top (its catalogue name) */ service?: string }) {
   return (
     <div data-slot="booking-details" className="space-y-8">
+      {service && <p data-slot="quote-service-name" className="-mt-4 type-option text-navy">{service}</p>}
       <FormRow label="What do you need?">
         <Textarea value={shared.note} onChange={(e) => shared.onNote(e.target.value)} className="min-h-28 text-base" data-autofocus />
       </FormRow>

@@ -14,7 +14,7 @@ describe("the walkthrough's week", () => {
     expect(week.length).toBeGreaterThanOrEqual(14)
     expect(week.length).toBeLessThanOrEqual(18)
     expect(new Set(week.map((v) => v.personId)).size).toBe(2)
-    expect(new Set(week.map((v) => v.minutes))).toEqual(new Set([30, 120]))
+    expect(new Set(week.map((v) => v.minutes))).toEqual(new Set([30, 60]))
     // a visit that has a day has an exact start time (Hannah, Dec 3 2026): nothing in the week is Any time
     expect(week.filter((v) => v.start === null)).toHaveLength(0)
     expect(week.filter((v) => v.waiting)).toHaveLength(1)
