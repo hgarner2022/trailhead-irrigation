@@ -131,6 +131,13 @@ describe("an Unscheduled row's Preference", () => {
     expect([a!.preference!.opens, b!.preference!.opens]).toEqual(["2027-04-15", "2028-04-15"])
   })
 
+  it("a row carries the street with its number for the list, beside the block's title without it", () => {
+    const w = world([row("turn-on")])
+    const [job] = w.unscheduled
+    expect(job!.address).toBe(w.meta[job!.id]!.address)
+    if (job!.address) expect(job!.address.endsWith(job!.street)).toBe(true)
+  })
+
   it("is absent for a one-off job", () => {
     expect(world([row("repair", false)]).unscheduled[0]!.preference).toBeUndefined()
   })

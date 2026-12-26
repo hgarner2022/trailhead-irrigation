@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useLayoutEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import { conflictMap } from "@/components/blocks/time-grid-model"
 import { ExternalJobDraggable } from "@/components/blocks/ExternalJobDraggable"
 import { MapPanel } from "@/components/blocks/MapPanel"
@@ -10,7 +11,7 @@ import { VisitPeek } from "@/components/blocks/VisitPeek"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { visitWhen } from "./schedule-prototype-model"
 import { dayLabel } from "@/lib/admin/calendar"
-import { shortDate } from "@/lib/admin/format"
+import { shortDate, shortDay } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
 import { personDay } from "./schedule-engine"
 import { mapDayOf, mapDayWords, mondayOf, preferenceWeek, visitsOf, weekDaysShown } from "./schedule-prototype-view"
@@ -20,11 +21,11 @@ import type { Proto } from "./use-schedule-prototype"
 
 // Beside and over the calendar (docs/plans/2026-11-25-scheduler-design.md, 7.6). `SchedulePeek` is the peek of the visit just clicked: from 768 a light card that floats over the calendar's own
 // stage, at the edge away from the visit, so the calendar never moves or narrows when it opens; another visit swaps its words in place (the card stays mounted, so it does not enter again). Below
-// 768 it is the full-height sheet. `ScheduleProtoPanels` is Unscheduled and Map: from 1280 one column beside the calendar, sharing its height (the calendar keeps its column widths and scrolls
-// sideways inside itself); on a phone each is a sheet from the bottom, one at a time. A row's Schedule opens the one Schedule dialog on its suggested time. Hovering a row, a block or a pin
+// 768 it is the full-height sheet. `ScheduleProtoPanels` is Unscheduled and Map: from 1280 Unscheduled is a column beside the calendar, sharing its height (the calendar keeps its column widths and
+// scrolls sideways inside itself), and Map stands in the calendar's place at the calendar's size (Dec 26 2026: a map sharing the list's column was too small to use); on a phone each is a sheet from the bottom, one at a time. A row's Schedule opens the one Schedule dialog on its suggested time. Hovering a row, a block or a pin
 // lights the same visit in both: they read one `hoverId`.
 
-const GRID_HEIGHT = "h-[max(40rem,min(48rem,calc(100dvh-11rem)))]"
+export const GRID_HEIGHT = "h-[max(40rem,min(48rem,calc(100dvh-11rem)))]"
 // below 1280 the same classes land on the bottom sheet: it keeps its own height for a short list and stops at 85% of the screen for a long one, where its body scrolls
 const ASIDE = "h-auto min-h-0 w-full flex-1 basis-0 overflow-hidden border-l-0 border-t first:border-t-0 max-xl:max-h-[85dvh]"
 const FLOAT = "cal-enter absolute top-3 right-3 z-30 h-auto max-h-[calc(100%-1.5rem)] w-[360px] overflow-hidden rounded-lg border border-border shadow-xl"
@@ -46,7 +47,7 @@ export function SchedulePeek({ p }: { p: Proto }) {
     if (!peekFloats || !id) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- measuring the page: the block exists only after commit, and the layout effect runs before paint
     setMode(findBlock(id) ? "anchored" : "float")
-  }, [id, peekFloats, p.view])
+  }, [id, peekFloats, p.view, p.mapLarge])
   if (!visit) return null
   const names = (personId: string) => firstNameOf(p.people.find((x) => x.id === personId)?.name) ?? "They"
   const closePeek = () => {
@@ -86,7 +87,7 @@ export function SchedulePeek({ p }: { p: Proto }) {
   return peek(FLOAT)
 }
 
-export function ScheduleProtoPanels({ p }: { p: Proto }) {
+export function ScheduleProtoPanels({ p, mapHost }: { p: Proto; /** the stage's place for the map when it stands in for the calendar (`p.mapLarge`) */ mapHost?: HTMLElement | null }) {
   const { state, wide } = p
   const unscheduledOpen = p.panels.unscheduled
   const mapOpen = p.panels.map
@@ -96,72 +97,83 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
   const [left, setLeft] = useState<string[] | null>(null)
   const onFiltered = useCallback((ids: string[] | null) => setLeft(ids), [])
   const pins = useMemo(() => (left ? state.unscheduled.filter((j) => left.includes(j.id)) : state.unscheduled), [left, state.unscheduled])
-  const { setDay, setPanel, today, worklistInit } = p
+  const { setDay, today, worklistInit, mapLarge } = p
   const onScreen = (p.view === "week" ? weekDays : p.view === "day" ? [p.day] : []).join("|")
   const byWeek = p.view === "week"
-  // A Preference with no day on screen offers the way to its first days, in the toolbar's own words ("Go to Apr 12": the Monday of its first week; on the Day view its first day). Below 1280 the list is a
-  // sheet over the calendar, so it steps aside to show where the person asked to go.
+  // A Preference with no day on screen offers the way to its first days in the calendar's own title words, "Week of May 3" (on the Day view its first day, "Sat, May 1"): what the calendar reads once it
+  // is pressed. Only beside a calendar: below 1280 the list is a sheet over it, and with the map in the calendar's place there is no week to show, so there is no link and Schedule is the action.
   const shownPeople = p.shown
   const blocks = state.visits
+  // The compiler cannot prove the days on screen are not changed later (they come from the world's own lists), so this callback keeps its hand-written memo, as it did before Dec 26 2026.
+  /* eslint-disable react-hooks/preserve-manual-memoization */
   const weekOf = useCallback(
     (pref: JobPreference) => {
-      if (!onScreen || daysInPreference(onScreen.split("|"), pref).length) return null
+      if (!wide || mapLarge || !onScreen || daysInPreference(onScreen.split("|"), pref).length) return null
       // the week that really shows one of its days: never the week before a Preference that starts on a weekend nobody works
       const to = byWeek ? preferenceWeek(pref, shownPeople, blocks) : { week: pref.from, day: pref.from }
-      return { label: `Go to ${shortDate(to.week)}`, go: () => (setDay(to.day), wide || setPanel("unscheduled", false)) }
+      return { label: byWeek ? `Week of ${shortDate(to.week)}` : shortDay(to.day), go: () => setDay(to.day) }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- setPanel is made on every render and reads nothing that changes what it does here
-    [onScreen, byWeek, setDay, wide, shownPeople, blocks],
+    [onScreen, byWeek, setDay, wide, mapLarge, shownPeople, blocks],
   )
+  /* eslint-enable react-hooks/preserve-manual-memoization */
   const worklist = useMemo(() => ({ today, weekOf, onFiltered, defaultGroupBy: worklistInit?.groupBy, defaultFilters: worklistInit?.filters }), [today, weekOf, onFiltered, worklistInit])
   const mapDay = p.view === "week" && p.mapPick && weekDays.includes(p.mapPick) ? p.mapPick : mapDayOf(p.view, p.day, p.today)
-  const content = (
-    <>
-      <UnscheduledPanel
-        // with the map open too, the worklist keeps the larger share of the column: its controls are pinned, so half would leave room for one row
-        className={!mapOpen ? ASIDE : `${ASIDE} xl:flex-[3]`}
-        open={unscheduledOpen}
-        onOpenChange={(o) => p.setPanel("unscheduled", o)}
-        jobs={p.jobs}
-        hoverId={hover}
-        onHover={p.setHoverId}
-        onSchedule={(job) => p.setDialog({ kind: "schedule", id: job.id, job: true, pickId: p.jobs.find((j) => j.id === job.id)?.pickId })}
-        dragWrap={
-          wide
-            ? (job, words) => (
-                <ExternalJobDraggable id={job.id} minutes={state.unscheduled.find((j) => j.id === job.id)?.minutes} label={job.customer} className="min-w-0 flex-1">
-                  {words}
-                </ExternalJobDraggable>
-              )
-            : undefined
-        }
-        worklist={worklist}
-      />
-      <MapPanel
-        className={!unscheduledOpen ? ASIDE : `${ASIDE} xl:flex-[2]`}
-        open={mapOpen}
-        onOpenChange={(o) => p.setPanel("map", o)}
-        stops={visitsOf(state.visits, state.meta, mapDay).filter((v) => p.shown.some((x) => x.id === v.personId))}
-        peopleMenu={false}
-        people={[...p.people]}
-        unscheduled={unscheduledOpen || !wide ? pins : undefined}
-        day={mapDayWords(mapDay)}
-        days={weekDays.map((d) => ({ day: d, label: dayLabel(d) }))}
-        dayValue={mapDay}
-        onDayChange={p.setMapPick}
-        driving={p.shown.map((x) => ({ id: x.id, name: firstNameOf(x.name) ?? x.name, minutes: personDay({ people: p.people, visits: state.visits, meta: state.meta, timeOff: state.timeOff }, x, mapDay).driving }))}
-        hoverId={hover}
-        onHover={p.setHoverId}
-        selectedId={p.selectedId}
-        onSelect={p.setSelectedId}
-      />
-    </>
+  const { setDialog, jobs } = p
+  const scheduleJob = (id: string) => setDialog({ kind: "schedule", id, job: true, pickId: jobs.find((j) => j.id === id)?.pickId })
+  const list = (
+    <UnscheduledPanel
+      className={ASIDE}
+      open={unscheduledOpen}
+      onOpenChange={(o) => p.setPanel("unscheduled", o)}
+      jobs={jobs}
+      hoverId={hover}
+      onHover={p.setHoverId}
+      onSchedule={(job) => scheduleJob(job.id)}
+      dragWrap={
+        wide && !mapLarge
+          ? (job, words) => (
+              <ExternalJobDraggable id={job.id} minutes={state.unscheduled.find((j) => j.id === job.id)?.minutes} label={job.customer} className="min-w-0 flex-1">
+                {words}
+              </ExternalJobDraggable>
+            )
+          : undefined
+      }
+      worklist={worklist}
+    />
   )
-  if (!wide) return content
-  if (!unscheduledOpen && !mapOpen) return null
+  const map = (
+    <MapPanel
+      className={ASIDE}
+      large={mapLarge}
+      open={mapOpen}
+      onOpenChange={(o) => p.setPanel("map", o)}
+      stops={visitsOf(state.visits, state.meta, mapDay).filter((v) => p.shown.some((x) => x.id === v.personId))}
+      peopleMenu={false}
+      people={[...p.people]}
+      // who is waiting near the day's stops: the rows left after the list's filters
+      unscheduled={pins}
+      day={mapDayWords(mapDay)}
+      days={weekDays.map((d) => ({ day: d, label: dayLabel(d) }))}
+      dayValue={mapDay}
+      onDayChange={p.setMapPick}
+      driving={p.shown.map((x) => ({ id: x.id, name: firstNameOf(x.name) ?? x.name, minutes: personDay({ people: p.people, visits: state.visits, meta: state.meta, timeOff: state.timeOff }, x, mapDay).driving }))}
+      hoverId={hover}
+      onHover={p.setHoverId}
+      selectedId={p.selectedId}
+      // a waiting visit's pin is its row's Schedule button: the one Schedule dialog, on the row's Recommended time
+      onSelect={(id) => (id && state.unscheduled.some((j) => j.id === id) ? scheduleJob(id) : p.setSelectedId(id))}
+    />
+  )
+  if (!wide) return <>{list}{map}</>
+  // From 1280 the open map stands in the calendar's place, at the calendar's size (the stage gives the host); the list keeps its column beside it.
   return (
-    <div data-slot="schedule-panels" className={`cal-enter flex w-[328px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-background ${GRID_HEIGHT}`}>
-      {content}
-    </div>
+    <>
+      {mapLarge && mapHost ? createPortal(map, mapHost) : null}
+      {unscheduledOpen ? (
+        <div data-slot="schedule-panels" className={`cal-enter flex w-[328px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-background ${GRID_HEIGHT}`}>
+          {list}
+        </div>
+      ) : null}
+    </>
   )
 }

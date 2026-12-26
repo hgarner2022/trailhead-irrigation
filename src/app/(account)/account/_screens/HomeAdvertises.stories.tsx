@@ -47,10 +47,33 @@ async function oneFilledButton(canvasElement: HTMLElement, names: string[], prim
   await expect(canvas.queryByRole("heading", { name: "Nothing booked right now." })).toBeNull()
 }
 
-/** A new customer in April: the spring turn-on, repair, then the Season Pass. */
+/** A new customer in April: the spring turn-on, repair, then the Season Pass at her own yard's price (8 zones on the property: $145 and $115, so $260 for both visits). */
 const newCustomer = home({ customer: dana, jobs: [], today: "2027-04-02" })
-export const NewCustomerPhone: Story = { ...phone, render: newCustomer, play: ({ canvasElement }) => oneFilledButton(canvasElement, ["Spring turn-on", "Sprinkler repair"]) }
+export const NewCustomerPhone: Story = {
+  ...phone,
+  render: newCustomer,
+  play: async ({ canvasElement }) => {
+    await oneFilledButton(canvasElement, ["Spring turn-on", "Sprinkler repair"])
+    const card = within(canvasElement.querySelector<HTMLElement>("[data-slot=pass-sell]")!)
+    await expect(card.getByText("Your yard, 8 zones")).toBeInTheDocument()
+    await expect(card.getByText("$260")).toBeInTheDocument()
+    await expect(card.getByRole("link", { name: "Get a Season Pass" })).toHaveAttribute("href", "/book?service=season-pass")
+  },
+}
 export const NewCustomerLaptop: Story = { ...laptop, render: newCustomer }
+
+/** The same customer when the account does not know her zones: the Season Pass gives the smallest yard's price, "From $240". */
+const unknownYard = home({ customer: { ...dana, properties: [{ ...dana.properties[0]!, zones: null }] }, jobs: [], today: "2027-04-02" })
+export const UnknownYardPhone: Story = {
+  ...phone,
+  render: unknownYard,
+  play: async ({ canvasElement }) => {
+    const card = within(canvasElement.querySelector<HTMLElement>("[data-slot=pass-sell]")!)
+    await expect(card.getByText("Up to 6 zones")).toBeInTheDocument()
+    await expect(card.getByText("$240")).toBeInTheDocument()
+  },
+}
+export const UnknownYardLaptop: Story = { ...laptop, render: unknownYard }
 
 /** A returning one-off customer in October, one repair done last fall: the fall blowout, repair and the Season Pass. */
 const returning = home({ customer: dana, jobs: [repairJob], today: "2027-10-06" })

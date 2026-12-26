@@ -39,12 +39,14 @@ export interface MapPanelProps {
   driving?: readonly { id: string; name: string; minutes: number }[]
   /** the People control for the map's own set of people: the Schedule draws its one People control in the toolbar instead, so it passes false */
   peopleMenu?: boolean
+  /** the map in the calendar's place (the Schedule from 1280, Dec 26 2026): the map fills the panel's height in place of its fixed box */
+  large?: boolean
   className?: string
 }
 
 const CHIP = "type-admin-label inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 transition-colors duration-(--motion-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none xl:min-h-9"
 
-export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost, day, days, dayValue, onDayChange, hoverId, onHover, selectedId, onSelect, driving, peopleMenu = true, className }: MapPanelProps) {
+export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost, day, days, dayValue, onDayChange, hoverId, onHover, selectedId, onSelect, driving, peopleMenu = true, large, className }: MapPanelProps) {
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
   const [showUnscheduled, setShowUnscheduled] = useState(true)
   const toggle = (id: string) => setHidden((h) => (h.has(id) ? new Set([...h].filter((x) => x !== id)) : people.length - h.size > 1 ? new Set([...h, id]) : h))
@@ -54,9 +56,9 @@ export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost
   const empty = shown.every((s) => typeof s.lat !== "number") && hollow.length === 0
   return (
     <SidePanel variant="docked" open={open} onOpenChange={onOpenChange} title={day ? `Map, ${day}` : "Map"} className={className}>
-      <div className="flex flex-col gap-3">
+      <div data-slot="map-body" data-large={large || undefined} className={cn("flex flex-col gap-3", large && "h-full")}>
         {days && days.length > 0 && (
-          <div role="group" aria-label="Day on the map" data-slot="map-days" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 xl:overflow-visible">
+          <div role="group" aria-label="Day on the map" data-slot="map-days" className={cn("-mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 xl:overflow-visible", large && "xl:max-w-xl")}>
             {days.map((d) => (
               <button key={d.day} type="button" aria-pressed={d.day === dayValue} onClick={() => onDayChange?.(d.day)} className={cn(CHIP, "shrink-0 px-3 tabular-nums xl:min-w-0 xl:flex-1 xl:px-1", d.day === dayValue ? "border-navy bg-navy text-white" : "border-border bg-background text-navy hover:border-navy/40")}>
                 {d.label}
@@ -81,7 +83,7 @@ export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost
           onHover={(id) => onHover?.(id ?? null)}
           selectedId={selectedId}
           onSelect={(id) => onSelect?.(id)}
-          className="h-[60dvh] min-h-72 lg:h-80"
+          className={large ? "h-auto min-h-72 flex-1 lg:h-auto" : "h-[60dvh] min-h-72 lg:h-80"}
         />
         {driving && driving.some((d) => d.minutes > 0) && (
           <ul data-slot="map-driving" aria-label="Driving" className="type-admin-body space-y-0.5 tabular-nums text-muted-foreground">
