@@ -10,7 +10,7 @@ import type { ServiceArea } from "@/lib/settings/service-area"
 import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { KIND_MINUTES, type OfficeKind } from "@/lib/admin/visit-defaults"
-import { LINE_NAMES } from "@/lib/jobs/lines"
+import { lineNameOf } from "@/lib/jobs/lines"
 import { insertLines } from "@/lib/jobs/write-lines"
 import { quoteMoney } from "@/lib/quotes/rules"
 import type { Ctx } from "../../core/context"
@@ -60,7 +60,7 @@ async function propertyFor(ctx: Ctx, customerId: string, r: RequestRow): Promise
 /** The one line a quote starts with: the catalogue service's name and price, or the service as the person named it with no price yet. */
 async function startingLine(ctx: Ctx, r: RequestRow) {
   const [service] = r.serviceKey ? await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, r.serviceKey))) : []
-  const name = service ? (LINE_NAMES[service.kind] ?? service.name) : (r.serviceName ?? "Quote")
+  const name = service ? lineNameOf(service) : (r.serviceName ?? "Quote")
   return { name, description: null, quantity: 1, unitPrice: service?.price ?? 0, taxable: service?.taxable ?? false, serviceKey: service?.key ?? null }
 }
 
@@ -174,7 +174,7 @@ export async function startJobFromRequest(ctx: Ctx, requestId: string, chosenKey
     .insert(s.visit)
     .values({ organizationId: org, jobId, customerId, propertyId, kind: service.kind, status: "unscheduled", durationMinutes: service.slotMinutes ?? KIND_MINUTES[service.kind as OfficeKind] ?? 60 })
     .returning({ id: s.visit.id })
-  const name = LINE_NAMES[service.kind] ?? service.name
+  const name = lineNameOf(service)
   await insertLines(ctx.db, { organizationId: org, jobId, now: ctx.now }, [{ name, description: service.description, quantity: 1, unitPrice: servicePriceFor(service, yard?.zones ?? null) ?? 0, taxable: service.taxable, serviceKey: service.key, visitId: visit!.id }])
   await ctx.db.update(s.request).set({ customerId, updatedAt: ctx.now }).where(eq(s.request.id, request.id))
   // the job's own first line of history, as every job the office adds has (it is also what lets its maker see it)

@@ -37,7 +37,7 @@ import { scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHo
 import { scheduleSuggest } from "./schedule/suggest"
 import { scheduleCheck, scheduleFindTime } from "./schedule/find"
 import { scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove } from "./schedule/time-off"
-import { servicesList, servicesCreate, servicesUpdate, servicesDeactivate } from "./services/handlers"
+import { servicesList, servicesCreate, servicesUpdate, servicesDeactivate, servicesDelete } from "./services/handlers"
 import { settingsGet, settingsUpdate, settingsChangesList } from "./settings/handlers"
 import { reportsRevenue } from "./reports/revenue"
 import { reportsProductsAndServices } from "./reports/products-and-services"
@@ -73,7 +73,7 @@ export const handlers: AnyHandler[] = [
   requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive, requestsPhotos, requestsAddPhoto,
   quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesSetDeposit, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesView, quotesApprove, quotesDecline, quotesStartDeposit, quotesFinishDeposit,
   scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove,
-  servicesList, servicesCreate, servicesUpdate, servicesDeactivate,
+  servicesList, servicesCreate, servicesUpdate, servicesDeactivate, servicesDelete,
   settingsGet, settingsUpdate, settingsChangesList,
   reportsRevenue, reportsProductsAndServices, reportsQuotes, reportsSeasonPass,
   visitsList, visitsGet, visitsMove, visitsConfirm, visitsMarkClosed, visitsStretch, visitsRequestMove, visitsLinkRequest, visitsAreaDays, visitsPick,

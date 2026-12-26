@@ -57,6 +57,10 @@ export const PRICE_UNITS: readonly PriceUnit[] = ["fixed", "hour"]
 export const PRICE_UNIT_WORDS: Record<PriceUnit, string> = { fixed: "Fixed", hour: "Hourly" }
 export const isPriceUnit = (v: unknown): v is PriceUnit => v === "fixed" || v === "hour"
 
+/** The change log's words for a service that was added ("Drip check" from "Not a service" to "Added") or deleted ("A service" to "Deleted"); Settings reads them to list the line under Services. */
+export const SERVICE_ABSENT = "Not a service"
+export const SERVICE_PRESENT = "A service"
+
 const dollars = (n: number) => `$${n.toLocaleString("en-US")}`
 
 /**

@@ -7,7 +7,7 @@ import { visitName } from "@/lib/events/names"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { enqueueGeocode } from "@/lib/geocode"
-import { defaultVisitPrice, jobSubtotal, LINE_NAMES, lineForVisitKind } from "@/lib/jobs/lines"
+import { defaultVisitPrice, jobSubtotal, lineNameOf, lineForVisitKind } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteVisitLines, insertLines, setVisitLinePrice } from "@/lib/jobs/write-lines"
 import { loadVisitPrice } from "@/lib/money/record"
 import { orderDay } from "@/lib/scheduling/server/order-day"
@@ -272,7 +272,7 @@ export const visitsCreate = defineHandler({
       .returning({ id: s.visit.id })
     // a tech sees the visit they have just made, with its job, customer and property (the event below says so from the next call on)
     admitCreated(ctx, { visitId: made!.id, jobId: job!.id, customerId, propertyId })
-    const line = service ? { name: LINE_NAMES[service.kind] ?? service.name, description: service.description, quantity: 1, unitPrice: price ?? 0, taxable: service.taxable, serviceKey: service.key, visitKind: kind } : lineForVisitKind(kind, price ?? 0)
+    const line = service ? { name: lineNameOf(service), description: service.description, quantity: 1, unitPrice: price ?? 0, taxable: service.taxable, serviceKey: service.key, visitKind: kind } : lineForVisitKind(kind, price ?? 0)
     await insertLines(ctx.db, { organizationId: org, jobId: job!.id, now: ctx.now }, [{ ...line, visitId: made!.id }])
     if (input.scheduledOn) {
       try {
