@@ -87,5 +87,15 @@ export function groupJobs(jobs: readonly UnscheduledJob[], by: GroupBy, today: s
   return out
 }
 
+/**
+ * One label is one group (Dec 26 2026): a list that holds two seasons (a pass that carries on has next year's visits waiting beside this year's) names the year on every Preference, "Early May 2027"
+ * and "Early May 2028", in the heading, the filter and the row's chip alike. A list of one season keeps the plain words. The year is the season's (the day its window opens).
+ */
+export function withSeasonYears<J extends UnscheduledJob>(jobs: readonly J[]): readonly J[] {
+  const years = new Set(jobs.flatMap((j) => (j.preference ? [j.preference.opens.slice(0, 4)] : [])))
+  if (years.size < 2) return jobs
+  return jobs.map((j) => (j.preference ? { ...j, preference: { ...j.preference, label: `${j.preference.label} ${j.preference.opens.slice(0, 4)}` } } : j))
+}
+
 /** The days on screen that are inside a Preference's dates. */
 export const daysInPreference = (shown: readonly string[], p: Pick<JobPreference, "from" | "to">): string[] => shown.filter((d) => d >= p.from && d <= p.to)
