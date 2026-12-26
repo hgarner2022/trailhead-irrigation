@@ -8,7 +8,7 @@ import { contactAllowList, contactNobody, ContactBlockedError, CONTACT_NOBODY_RE
 import { makeSendVerificationRequest } from "@/lib/auth/send"
 import { sendMessageRow, sendStaffMessage, defaultDeps } from "@/lib/messaging/send"
 import { sendTextNow } from "@/lib/messaging/twilio"
-import { sendContactFormEmail, sendEmailLogged } from "@/lib/messaging/resend"
+import { FROM, fromLine, sendContactFormEmail, sendEmailLogged } from "@/lib/messaging/resend"
 import { guardStripe, stripeMoneyBlockedNow } from "@/lib/stripe/client"
 
 const resendSend = vi.hoisted(() => vi.fn(async () => ({ data: { id: "re_1" }, error: null })))
@@ -84,6 +84,21 @@ describe("the Resend senders", () => {
     expect(resendSend).not.toHaveBeenCalled()
     await expect(sendEmailLogged(mail("Owner@example.com"))).resolves.toEqual({ id: "re_1" })
     expect(resendSend).toHaveBeenCalledTimes(1)
+  })
+
+  it("sends every email from the business's full name, quoted so the ampersand is legal, at the one address", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_x")
+    // the seed's company name when the caller hands none (a staff note, the sign-in link)
+    await sendEmailLogged(mail("customer@example.com"))
+    expect((resendSend.mock.calls[0] as unknown[])[0]).toMatchObject({ from: '"Trailhead Lawn & Irrigation" <contact@trailheadirrigation.com>', to: "customer@example.com" })
+    expect(FROM).toBe('"Trailhead Lawn & Irrigation" <contact@trailheadirrigation.com>')
+    // the name saved in Settings, Company settings, as `sendMessageRow` hands it; never sent on to Resend as a field of its own
+    await sendEmailLogged({ ...mail("customer@example.com"), fromName: "Front Range Lawn, LLC", headers: { "List-Unsubscribe": "<https://x.test/u>" } })
+    expect((resendSend.mock.calls[1] as unknown[])[0]).toEqual({ from: '"Front Range Lawn, LLC" <contact@trailheadirrigation.com>', to: "customer@example.com", subject: "s", text: "t", headers: { "List-Unsubscribe": "<https://x.test/u>" } })
+    // nothing in a saved name can break out of the display name or add a header
+    expect(fromLine('Evil" <x@y.z>\r\nBcc: a@b.c')).toBe('"Evil x@y.z Bcc: a@b.c" <contact@trailheadirrigation.com>')
+    expect(fromLine("  ")).toBe(FROM)
+    expect(fromLine(null)).toBe(FROM)
   })
 
   it("covers the contact form's email to the office (nothing sent, no error)", async () => {

@@ -10,6 +10,7 @@ import { DAYS_FULL, clock12, type DayTimePick } from "@/lib/booking/day-time"
 import { QUOTE_DONE } from "@/lib/booking/services"
 import { useCompany } from "@/components/blocks/company-context"
 import { fillTemplate } from "@/emails/editable"
+import { whoIsComingFirst } from "@/emails/format"
 import { longDay } from "@/lib/portal/words"
 import { CARD_NONE, phoneWords } from "./booking-form-model"
 import type { BookedVisitFacts } from "./booking-form-types"
@@ -21,8 +22,8 @@ import type { BookedVisitFacts } from "./booking-form-types"
 // 44px tall, as every account link is (min-h-11)
 const LINK = "inline-flex min-h-11 items-center font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
 
-/** Who is coming in the day-before reminder's own words (Settings › Messages, "{who} is coming tomorrow at {time}"): the first name, or "We're coming" while the name may not be told. */
-const coming = (who: string | null, time: string | null, service?: string) => fillTemplate(`{who} is coming tomorrow at {time}${service ? " for your {service}" : ""}.`, { who, time, service })
+/** Who is coming in the day-before reminder's own words (Settings › Messages, "{who} is coming tomorrow at {time}"): the first name of the person on the visit, else "The Trailhead crew" (`whoIsComingFirst`, the emails' rule). */
+const coming = (who: string | null, time: string | null, service?: string) => fillTemplate(`{who} is coming tomorrow at {time}${service ? " for your {service}" : ""}.`, { who: whoIsComingFirst({ who }), time, service })
 
 /** The calendar row for one booked visit: the stories draw sample links; the live form has the visit's own (Google's link and the signed .ics), and none when it was not given. */
 function Calendar({ facts, sample }: { facts?: BookedVisitFacts; sample: boolean }) {
@@ -116,12 +117,13 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
   )
   const photoLine = photos > 0 && <p data-slot="done-photos" className="mt-4 text-base text-foreground">{`You added ${photoCount(photos)}.`}</p>
   if (pass && !quote && !callback) {
-    const sent = channel === "text" ? `We're texting your confirmation to ${phoneWords(phone)}.` : channel === "email" ? `We're emailing your confirmation to ${email}.` : `We're texting your confirmation to ${phoneWords(phone)} and emailing it to ${email}.`
+    // A pass whose visits all wait on a preference has no day to text: only the confirmation email goes (the owner, Dec 26 2026, was told a text was coming and none exists), so the line says the email alone.
+    const sent = pass.exact.length === 0 ? `We're emailing your confirmation to ${email}.` : channel === "text" ? `We're texting your confirmation to ${phoneWords(phone)}.` : channel === "email" ? `We're emailing your confirmation to ${email}.` : `We're texting your confirmation to ${phoneWords(phone)} and emailing it to ${email}.`
     return (
       <div>
         <h2 className="mb-5 type-title text-navy">{`Your ${pass.name} is reserved.`}</h2>
         <BookedCard service={pass.name} detail={pass.detail} where={where} status="Reserved" />
-        <PassVisitsList lines={pass.lines} where={where} />
+        <PassVisitsList lines={pass.lines} where={where} who={whoOf(pass.exact[0]?.kind)} />
         {photoLine}
         {cardLine}
         <Trail

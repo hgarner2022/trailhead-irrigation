@@ -3,6 +3,8 @@
 // mobile and else an email (`messageChannel` in `src/lib/messaging/queue.ts`). Where the screen cannot know it yet (a step before the contact details) the line says "send".
 // Pure: no React, safe for a server module.
 
+import { whoIsComingFirst } from "@/emails/format"
+
 export type ContactChannel = "text" | "email" | "both"
 
 /** "text", "email" or "text and email": the booking form's own words for the choice. */
@@ -17,8 +19,11 @@ export const timeLaterLine = (c?: ContactChannel | null) => `We'll ${c ? channel
 /** A visit with no day yet that Ryan sets: "We'll text you when Ryan has one." by the customer's channel. */
 export const dayLaterLine = (c?: ContactChannel | null) => (c ? `We'll ${channelWords(c)} you when Ryan has one.` : "We'll send you the day when Ryan has one.")
 
-/** A Season Pass visit with no open day to offer: "Ryan sets the day and we text it to you." by the customer's channel. */
-export const ryanSetsDayLine = (c?: ContactChannel | null) => `Ryan sets the day and we ${c ? channelWords(c) : "send"} it to you.`
+/**
+ * A visit with no open day to offer: "The Trailhead crew sets the day and we text it to you." by the customer's channel (the owner, Dec 26 2026: the crew, never a typed "Ryan",
+ * on screens and in emails). `who` is only for the quote-approved TEXT, which keeps its shipped words until the owner rewords the texts.
+ */
+export const ryanSetsDayLine = (c?: ContactChannel | null, who: string = whoIsComingFirst({})) => `${who} sets the day and we ${c ? channelWords(c) : "send"} it to you.`
 
 /** Where a receipt goes: "We send your receipt by email." by the customer's channel. */
 export const receiptLine = (c: ContactChannel) => `We send your receipt by ${channelWords(c)}.`

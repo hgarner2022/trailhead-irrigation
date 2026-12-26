@@ -4,6 +4,7 @@ import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { CARD_ART, REST_STYLE, Sheen, useSheen } from "./PassCard"
 import { fillTemplate } from "@/emails/editable"
+import { whoIsComingFirst } from "@/emails/format"
 
 // The confirmation card at the end of a booking, the second face of the holographic PassCard (Hannah, Nov 19 2026): the same wallet-card artwork, size, wash and live sheen,
 // reading the service, the day with its exact time once ("Tuesday, April 20 at 10:30 am"), the street and who is coming. Never an arrival window. No booking number on it.
@@ -30,7 +31,7 @@ export interface BookedCardProps {
   detail?: string
   /** "123 Briggs St, Erie" */
   where: string
-  /** "Ryan"; null while the name may not be told yet (it goes with the day-before message), which reads "We're coming." as the messages do */
+  /** the first name of the person on the visit ("Ryan"); with none it reads "The Trailhead crew is coming." (`whoIsComingFirst`, the emails' rule) */
   who?: string | null
   /** the word under the name: "Booked", or "Reserved" for a Season Pass, which is a setup and not an order */
   status?: string
@@ -39,7 +40,7 @@ export interface BookedCardProps {
   className?: string
 }
 
-export function BookedCard({ service, day, time, detail, where, who = "Ryan", status = "Booked", interactive = true, className }: BookedCardProps) {
+export function BookedCard({ service, day, time, detail, where, who, status = "Booked", interactive = true, className }: BookedCardProps) {
   const { ref } = useSheen(interactive)
   const pass = day === undefined
   const label = pass ? `${service}, ${status.toLowerCase()}${detail ? `, ${detail}` : ""}` : `${service}, booked ${day} at ${time}, ${where}`
@@ -65,7 +66,7 @@ export function BookedCard({ service, day, time, detail, where, who = "Ryan", st
           <p className="font-display text-3xl leading-none @max-[440px]:text-2xl">
             {day} <span className="text-primary-light">{`at ${time}`}</span>
           </p>
-          <p className="text-sm text-white/85 @max-[440px]:text-xs">{`${where}. ${fillTemplate("{who} is coming.", { who })}`}</p>
+          <p className="text-sm text-white/85 @max-[440px]:text-xs">{`${where}. ${fillTemplate("{who} is coming.", { who: whoIsComingFirst({ who }) })}`}</p>
         </div>
       )}
     </article>

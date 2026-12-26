@@ -60,7 +60,7 @@ export async function loadVisitFacts(db: Database, visitId: string, origin: stri
     ...(minutes ? { minutes } : {}),
     // The person goes with the window (architecture section 4): Ryan names who is coming in the day-before text, not before it.
     who: told && person ? person : null,
-    // A text about the visit opens with their name from the start (Hannah, Dec 26 2026); only the opening reads this.
+    // A text about the visit opens with their name from the start (Hannah, Dec 26 2026); the opening reads this, and the emails say who is coming from it (`whoIsComing`).
     ...(person ? { person } : {}),
     ...(row.gateCode ? { gateCode: row.gateCode } : {}),
     ...(row.contactName ? { contactName: row.contactName } : {}),

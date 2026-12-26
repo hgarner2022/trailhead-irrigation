@@ -37,6 +37,8 @@ describe("sendMessageRow", () => {
     const r = await row("email", "receipt", "e1")
     expect(await sendMessageRow(db, r.id, { deps: d })).toBe("sent")
     expect(d.email).toHaveBeenCalledWith(expect.objectContaining({ to: "andrea@example.com", subject: "Hello", text: "Trailhead: hello" }))
+    // the sender's display name is the company name Settings holds (the seed's here), handed to the sender with every customer email
+    expect(d.email).toHaveBeenCalledWith(expect.objectContaining({ fromName: "Trailhead Lawn & Irrigation" }))
     const [after] = await db.select().from(s.messageLog).where(eq(s.messageLog.id, r.id))
     expect(after).toMatchObject({ status: "sent", providerId: "re_1" })
     expect(await sendMessageRow(db, r.id, { deps: d })).toBe("gone")
