@@ -105,6 +105,11 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
   })
   const live = t.live
 
+  // A place that breaks a rule is refused until the office says so (`visits.create` answers a 409 with the problems, and nothing is made): a ticked "Book it anyway" says it at once, and otherwise the
+  // server's words are shown and the next press for the same place books it, as Move does. Another customer, day, time, person or length asks again.
+  const place = [choice.isNew ? choice.person.town : choice.chosen, property?.id, service.key, day, time, personId, shownMinutes].join("|")
+  const [warned, setWarned] = useState<string | null>(null)
+
   const submit = () => {
     const accessLine = choice.isNew && choice.person.access.trim() ? `Access: ${choice.person.access.trim()}` : ""
     const text = [notes.trim(), accessLine].filter(Boolean).join("\n")
@@ -117,10 +122,16 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
       ...(personId ? { personId } : {}),
       ...(shownPrice ? { price: Number(shownPrice) } : {}),
       ...(text ? { notes: text } : {}),
+      ...(warned === place || t.forced ? { confirm: true } : {}),
     }
     if (!actions) return console.info("new job", input)
     run(
-      () => actions.createVisit(input),
+      async () => {
+        const out = await actions.createVisit(input)
+        const asks = !out.ok && "conflicts" in out && Boolean(out.conflicts?.length)
+        setWarned(asks ? place : null)
+        return asks ? { ok: false, message: `${out.message} Book it anyway?` } : out
+      },
       (made) => {
         onDone(made)
         const who = choice.isNew ? choice.person.firstName.trim() : data.clients.find((c) => c.id === choice.chosen)?.firstName
@@ -207,7 +218,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
           </div>
         )}
         <p role="alert" className={`${FORM_STATUS} ${field ? "" : "mt-2 "}text-destructive`}>
-          {error}
+          {warned && warned !== place ? null : error}
         </p>
         <p className={`${field ? "" : "mt-2 "}text-sm text-muted-foreground`}>
           {quoteFirst
