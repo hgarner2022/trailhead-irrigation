@@ -8,6 +8,7 @@ import type { TimingPreference } from "@/lib/admin/types"
 import { DAYS_FULL, dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
 import type { PassPlan } from "@/lib/booking/pass-visits"
 import { CARD_FOR_PASS, PASS_LINES } from "@/lib/booking/pass-words"
+import { isOnFilePlace } from "@/lib/booking/account-on-file"
 import { PROPERTY_MARK } from "@/lib/booking/known-address"
 import { PRICE_AT_VISIT, money, type ServiceEntry } from "@/lib/booking/services"
 import { seasonPassPrice } from "@/lib/season-pass"
@@ -106,7 +107,7 @@ export function receiptOf(i: ReviewInput): Omit<BookingReceiptProps, "happens"> 
   const when = i.quote || i.plan ? undefined : i.callback ? (i.when.trim() ? `No day yet. You asked for: ${i.when.trim()}` : "No day yet.") : i.pick?.day && i.pick.start ? dayAtTime(i.pick.day, i.pick.start) : undefined
   const facts: (ReceiptFact | null)[] = [
     i.plan?.startsNextSeason ? { label: "Season", value: [String(i.plan.season)] } : null,
-    { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${f.place?.zip ?? ""}`.trim(), ...(i.quote ? [] : [i.onFile ? PROPERTY_MARK.onFile : PROPERTY_MARK.fresh])] },
+    { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${isOnFilePlace(f.place) ? "" : (f.place?.zip ?? "")}`.trim(), ...(i.quote ? [] : [i.onFile ? PROPERTY_MARK.onFile : PROPERTY_MARK.fresh])] },
     i.quote ? null : { label: "Access", value: [f.access === "yes" ? "You don't need to be there." : "You'll be there."] },
     ...(i.quote ? [] : extraFacts(i.service, i.extras ?? NO_EXTRAS)),
     i.photos > 0 ? { label: "Photos", value: [`${i.photos} photo${i.photos === 1 ? "" : "s"}`] } : null,

@@ -13,14 +13,14 @@ import {
   MAX_ZONES,
   MIN_ZONES,
   SEASON_PASS_VISITS,
-  addOnOf,
   passVisits,
   seasonPassPrice,
   visitPrice,
 } from "@/lib/season-pass"
 
-// The Season Pass card with a zone selector and the July add-on box. Price is
-// the per-zone price of the chosen visits added up, at the rates the page loaded
+// The Season Pass card with a zone selector. The July add-on is chosen in the booking form, not here
+// (the owner, Dec 26 2026: the box on this card carried nothing to the form). Price is
+// the per-zone price of the two visits added up, at the rates the page loaded
 // from the service rows (`loadPassVisits`; the defaults in src/lib/season-pass.ts
 // when it passes none).
 
@@ -42,9 +42,7 @@ export function SeasonPassCalculator({
   visits?: readonly SeasonPassVisit[]
 }) {
   const [zones, setZones] = useState(MIN_ZONES)
-  const [inspection, setInspection] = useState(false)
-  const total = seasonPassPrice(zones, inspection, visits)
-  const addOn = addOnOf(visits)
+  const total = seasonPassPrice(zones, false, visits)
 
   return (
     <Card className={cn("relative border-2 border-primary rounded-lg flex flex-col shadow-lg", className)}>
@@ -76,7 +74,7 @@ export function SeasonPassCalculator({
           <CheckList
             size="sm"
             items={[
-              ...passVisits(inspection, visits).map((v) => (
+              ...passVisits(false, visits).map((v) => (
                 <span key={v.key}>
                   <span className="font-medium text-foreground">{v.name}</span>
                   <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(v, zones)}</span>
@@ -85,18 +83,6 @@ export function SeasonPassCalculator({
               <span key="blowout" className="text-foreground">Your blowout is scheduled before the freeze rush</span>,
             ]}
           />
-          <label className="flex items-start gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={inspection}
-              onChange={(e) => setInspection(e.target.checked)}
-              className="h-4 w-4 shrink-0 mt-0.5 rounded-lg border border-border accent-primary"
-            />
-            <span>
-              <span className="font-medium text-foreground">Add the {addOn.name.toLowerCase()}</span>
-              <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(addOn, zones)} in July</span>
-            </span>
-          </label>
           <CheckList
             size="sm"
             items={PASS_BENEFITS.map((line) => (
