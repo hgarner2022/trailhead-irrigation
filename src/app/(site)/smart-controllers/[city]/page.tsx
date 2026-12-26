@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { cn } from "@/lib/utils"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { PageBanner } from "@/components/sections/PageBanner"
@@ -474,7 +475,7 @@ export default async function SmartControllerCityPage({
               <Link
                 key={c.slug}
                 href={`/smart-controllers/${c.slug}`}
-                className={buttonVariants({ variant: "outline" })}
+                className={cn(buttonVariants({ variant: "outline" }), "max-md:h-11")}
               >
                 <MapPin className="w-4 h-4" />
                 {c.name}, CO

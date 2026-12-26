@@ -67,13 +67,14 @@ function CommandInput({
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-9 items-center gap-2 border-b border-border px-3"
+      className="flex h-9 items-center gap-2 border-b border-border px-3 max-md:h-11"
     >
       <SearchIcon className="size-4 shrink-0 opacity-50" />
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
-          "flex h-10 w-full rounded-lg bg-transparent py-3 text-sm outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+          // 16px text and 44 high on a phone (iOS zooms a field under 16), 14 and 40 from md
+          "flex h-10 w-full rounded-lg bg-transparent py-3 text-base outline-hidden max-md:h-11 md:text-sm placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
           className
         )}
         {...props}

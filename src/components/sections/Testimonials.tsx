@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/carousel"
 import { Star } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { TAP_44 } from "@/components/sections/tap-target"
 import { recentReviews } from "@/lib/reviews"
 import { GOOGLE_PROFILE_URL } from "@/lib/seo"
 import type { ReviewItem } from "@/lib/seo"
@@ -64,7 +65,7 @@ export function Testimonials({
               href={GOOGLE_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary w-fit mx-auto"
+              className={cn(TAP_44, "text-sm font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary w-fit mx-auto")}
             >
               Read all of our reviews on Google
             </a>

@@ -96,10 +96,10 @@ function Tile({ photo, audience, customerName, canShow, onShow, onRemove, onAsk 
       </a>
       <p className="text-xs text-muted-foreground">{caption(photo, audience, customerName)}</p>
       {staffOwn && (
-        <div className="flex min-h-11 items-center gap-2 text-sm">
+        <label htmlFor={box} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
           <input id={box} type="checkbox" checked={shown} onChange={(e) => void toggle(e.target.checked)} aria-labelledby={`${box}-text`} className="size-5 shrink-0 accent-primary" />
           <span id={`${box}-text`}>Show to customer</span>
-        </div>
+        </label>
       )}
       {photo.canRemove && onRemove && (
         <Button type="button" variant="ghost" size="touch-sm" className="self-start px-2 text-muted-foreground" onClick={() => onAsk(photo)}>
