@@ -11,7 +11,7 @@ import { QUOTE_DONE } from "@/lib/booking/services"
 import { useCompany } from "@/components/blocks/company-context"
 import { fillTemplate } from "@/emails/editable"
 import { longDay } from "@/lib/portal/words"
-import { CARD_NONE, phoneWords } from "./booking-form-model"
+import { CARD_NONE, PAY_AT_VISIT, phoneWords } from "./booking-form-model"
 import type { BookedVisitFacts } from "./booking-form-types"
 
 // The last screen: no Back and no Continue, because there is nothing to go back to. A booking shows the booked card with the exact time, "You added 2 photos", what happens next on a trail line,
@@ -171,7 +171,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
           { key: "now", lead: "Now", text: now },
           { key: "before", lead: longDay(dayBefore(pick.day)), text: `A reminder by ${channelWords(channel)}: ${coming(whoOf(), clock12(pick.start))}` },
           // A saved card is charged after the visit, as the card step said; with no card the customer pays as they like.
-          { key: "after", lead: "After the visit", text: card && card !== CARD_NONE ? cardCharged(channel) : `You pay by card, check, Venmo or cash. ${receiptLine(channel)}` },
+          { key: "after", lead: "After the visit", text: card && card !== CARD_NONE ? cardCharged(channel) : `${PAY_AT_VISIT} ${receiptLine(channel)}` },
         ]}
       />
       <Calendar facts={sample ? undefined : visits[0]} sample={sample} />

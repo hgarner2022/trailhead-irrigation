@@ -5,7 +5,7 @@ import { CATALOGUE, QUOTE_SERVICES, SERVICES, bookableOf, bookingCatalogue, quot
 import { typedPlace, type PlaceSuggestion } from "@/lib/places"
 import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
 import { initialState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
-import { NO_EXTRAS, areaState, callbackMode, canContinue, contactProblem, hasEntries, happensWords, phoneWords, priceFor, priceWords, problemList, problemsFor, reviewRows, stepsFor, stepTotal } from "./booking-form-model"
+import { NO_EXTRAS, areaState, callbackMode, canContinue, contactProblem, hasEntries, happensWords, phoneWords, priceFor, priceWords, problemList, problemsFor, receiptOf, stepsFor, stepTotal } from "./booking-form-model"
 
 // The install and water efficiency are We quote by default; flipped to Book a day they are the entries a booking reads.
 const svc = (key: string) => [...SERVICES, ...bookableOf(bookingCatalogue(SERVICE_LIST, { install: "bookable", "water-efficiency": "bookable" })), ...QUOTE_SERVICES].find((s) => s.key === key)!
@@ -142,37 +142,45 @@ describe("the price and the review words", () => {
     expect(happensWords({ ...a, channel: "text", callback: true })).toBe("These days are full. We'll call you to find one.")
     expect(happensWords({ ...a, channel: "text", pass: true })).toBe("We schedule your visits every season, so you never have to remember. We'll text a confirmation to (970) 555-0123.")
   })
-  it("lists only what the customer gave, each with a Change", () => {
+  it("the receipt lists only what the customer gave, in the order the steps asked, then the price and what is due today", () => {
     const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const, accessNote: "Gate code 4471" }
-    const rows = reviewRows({ service: svc("repair"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text", photos: 0, quote: false, go: () => {} })
-    // in the order the steps asked them (customer journeys audit, Nov 30 2026)
-    expect(rows.map((r) => r.label)).toEqual(["Address", "Service", "Access", "Note", "Day and time", "Contact", "Card", "Price"])
-    expect(rows.find((r) => r.label === "Day and time")?.value).toEqual(["Tuesday, April 20 at 10:30 am"])
-    expect(rows.find((r) => r.label === "Contact")?.value).toEqual(["Andrea Dalton", "(970) 555-0123", "andrea@example.com", "By text"])
-    expect(rows.find((r) => r.label === "Price")?.onChange).toBeUndefined()
-    expect(rows.find((r) => r.label === "Card")?.value).toBe("No card")
-    expect(reviewRows({ service: svc("repair"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text", photos: 0, quote: false, card: "saved", go: () => {} }).find((r) => r.label === "Card")?.value).toBe("Visa ending 4242")
+    const input = { service: svc("repair"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text" as const, photos: 0, quote: false }
+    const r = receiptOf(input)
+    expect(r.title).toBe("Sprinkler repair")
+    expect(r.when).toBe("Tuesday, April 20 at 10:30 am")
+    expect(r.facts.map((f) => f.label)).toEqual(["Address", "Access", "Note", "Contact"])
+    expect(r.facts.find((f) => f.label === "Contact")?.value).toEqual(["Andrea Dalton", "(970) 555-0123", "andrea@example.com", "By text"])
+    expect(r.lines).toEqual([{ name: "Price", value: "$145 an hour" }])
+    // no card ("Not now", or not asked): nothing is due today and the visit is paid as the customer likes
+    expect(r.due).toEqual({ label: "Due today", value: "$0", note: ["You pay by card, check, Venmo or cash."] })
+    // a card kept at booking is never charged at booking: it is named with when it is charged
+    expect(receiptOf({ ...input, card: "saved" }).due).toEqual({ label: "Due today", value: "$0", note: ["Visa ending 4242", "Charged after the visit."] })
+    // the live form could not read the saved card back: no card is named, the charge sentence stands
+    expect(receiptOf({ ...input, card: "saved", cardSaved: null }).due?.note).toEqual(["Charged after the visit."])
+    // a per-zone service says its zones beside its name
+    expect(receiptOf({ ...input, service: svc("spring-turn-on"), fields: { ...fields, zones: 8 } })).toMatchObject({ title: "Spring turn-on", detail: "8 zones", lines: [{ name: "Price", value: "$145" }] })
   })
   it("marks the address On file or New and names the card on file, with nothing personal in either", () => {
     const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const }
-    const base = { service: svc("repair"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text" as const, photos: 0, quote: false, go: () => {} }
-    expect(reviewRows(base).find((r) => r.label === "Address")?.value).toEqual(["123 Trailhead Way", "Erie, CO 80516", "New"])
-    const on = reviewRows({ ...base, onFile: true, card: "file", cardOnFile: "Visa ending 4242" })
-    expect(on.find((r) => r.label === "Address")?.value).toEqual(["123 Trailhead Way", "Erie, CO 80516", "On file"])
-    expect(on.find((r) => r.label === "Card")?.value).toBe("Visa ending 4242")
+    const base = { service: svc("repair"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text" as const, photos: 0, quote: false }
+    expect(receiptOf(base).facts.find((f) => f.label === "Address")?.value).toEqual(["123 Trailhead Way", "Erie, CO 80516", "New"])
+    const on = receiptOf({ ...base, onFile: true, card: "file", cardOnFile: "Visa ending 4242" })
+    expect(on.facts.find((f) => f.label === "Address")?.value).toEqual(["123 Trailhead Way", "Erie, CO 80516", "On file"])
+    expect(on.due?.note).toEqual(["Visa ending 4242", "Charged after the visit."])
     // a card on file that is no longer offered reads as no card
-    expect(reviewRows({ ...base, onFile: true, card: "file", cardOnFile: null }).find((r) => r.label === "Card")?.value).toBe("No card")
+    expect(receiptOf({ ...base, onFile: true, card: "file", cardOnFile: null }).due?.note).toEqual(["You pay by card, check, Venmo or cash."])
   })
-  it("sends a Change on a service answer back to the service step, where those answers now live", () => {
-    const seen: string[] = []
-    const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const, accessNote: "Gate" }
-    reviewRows({ service: svc("repair"), fields, town: "Erie", pick: undefined, when: "", callback: false, channel: "text", photos: 2, quote: false, go: (s) => seen.push(s) }).forEach((r) => r.onChange?.())
-    expect(seen).toEqual(["address", "service", "details", "details", "details", "contact", "card"])
-  })
-  it("lists the service-specific answers as rows and asks to confirm leaving only once something is entered", () => {
+  it("a booking with no open day is a request: what was asked in place of the day, the price, and nothing about a card or today", () => {
     const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const }
-    const rows = reviewRows({ service: svc("water-efficiency"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text", photos: 0, quote: false, extras: { ...NO_EXTRAS, goals: ["Dry spots"] }, go: () => {} })
-    expect(rows.find((r) => r.label === "To improve")?.value).toEqual(["Dry spots"])
+    const r = receiptOf({ service: svc("repair"), fields, town: "Erie", pick: undefined, when: "Mornings", callback: true, channel: "text", photos: 2, quote: false })
+    expect(r.when).toBe("No day yet. You asked for: Mornings")
+    expect(r.facts.find((f) => f.label === "Photos")?.value).toEqual(["2 photos"])
+    expect(r.due).toBeUndefined()
+  })
+  it("lists the service-specific answers as facts and asks to confirm leaving only once something is entered", () => {
+    const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const }
+    const r = receiptOf({ service: svc("water-efficiency"), fields, town: "Erie", pick: { day: "2027-04-20", start: "10:30" }, when: "", callback: false, channel: "text", photos: 0, quote: false, extras: { ...NO_EXTRAS, goals: ["Dry spots"] } })
+    expect(r.facts.find((f) => f.label === "To improve")?.value).toEqual(["Dry spots"])
     expect(hasEntries({ service: null, fields: initialState(), when: "", photos: 0 })).toBe(false)
     expect(hasEntries({ service: null, fields: { ...initialState(), address: "48" }, when: "", photos: 0 })).toBe(true)
   })

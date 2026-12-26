@@ -1,7 +1,9 @@
 // What the booking form says about price and what it reviews, pure (docs/plans/2026-11-19-booking-form-design.md, "Words (Nov 22 2026)"). The price shows once, in the open service card, with when it is
-// charged; everywhere else it is the number alone. The review step lists only what the customer gave, each row with its Change link, and one plain sentence of what happens.
+// charged; everywhere else it is the number alone. The review step is a receipt (Hannah, Dec 26 2026): what is booked and when, what the customer gave, the money, what is due today and when the
+// card is charged, then one plain sentence of what happens. It has no Change links: Back is how an answer is changed.
 import type { ContactChannel } from "@/components/blocks/ContactPreference"
-import type { ReviewRow } from "@/components/blocks/BookingReview"
+import type { BookingReceiptProps, ReceiptFact } from "@/components/blocks/BookingReceipt"
+import type { PriceLine } from "@/components/blocks/PriceLines"
 import type { TimingPreference } from "@/lib/admin/types"
 import { DAYS_FULL, dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
 import type { PassPlan } from "@/lib/booking/pass-visits"
@@ -11,9 +13,8 @@ import { PRICE_AT_VISIT, money, type ServiceEntry } from "@/lib/booking/services
 import { seasonPassPrice } from "@/lib/season-pass"
 import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
-import { passReviewRows, passVisitCost } from "./booking-pass-model"
-import { NO_EXTRAS, extraRows, type Extras } from "./booking-extras"
-import type { FormStep } from "./booking-form-model"
+import { passReceiptLines, passVisitCost } from "./booking-pass-model"
+import { NO_EXTRAS, extraFacts, type Extras } from "./booking-extras"
 
 export { money }
 
@@ -31,6 +32,10 @@ export const cardWords = (card: CardChoice, onFile?: string | null, saved?: stri
   card === "file" && onFile ? onFile : card === "saved" ? (saved === undefined ? CARD_SAVED : saved) : CARD_NONE
 /** The one line on the card step: when the card is charged, which is how a saved card is used. */
 export const cardCharged = (pass: boolean) => (pass ? CARD_FOR_PASS : "Charged after the visit.")
+/** With no card kept, how a one-off visit is paid; the Booked screen says it under "After the visit". */
+export const PAY_AT_VISIT = "You pay by card, check, Venmo or cash."
+/** The review's one figure: nothing is charged when the button is pressed (a card is kept and never charged at booking; a Season Pass is charged after each visit). */
+export const DUE_TODAY = "Due today"
 
 
 /** The one service price for a zone count: the turn-on, the blowout or the catalogue's own per-zone rule, or a Season Pass's visits added up. Null when the catalogue has none (the visit sets it). */
@@ -91,35 +96,30 @@ export interface ReviewInput {
   cardSaved?: string | null
   /** the address is a property Trailhead already has: its mark reads On file, any other New */
   onFile?: boolean
-  go: (step: FormStep) => void
-  /** steps the form skipped for a signed-in customer: their rows have no Change link */
-  skipped?: readonly FormStep[]
 }
 
-/** The rows of the review step: only what the customer gave, each with its Change link to the step that asked. */
-export function reviewRows(i: ReviewInput): ReviewRow[] {
+/** The review step's receipt, everything but the sentence under it: only what the customer gave, in the order the steps asked, then the money and what is due today. */
+export function receiptOf(i: ReviewInput): Omit<BookingReceiptProps, "happens"> {
   const f = i.fields
-  const ch = (step: FormStep) => (i.skipped?.includes(step) ? undefined : () => i.go(step))
   const street = f.place?.line1 ?? f.address
-  const serviceLine = [i.service.name, ...(!i.quote && i.service.perZone ? [`${f.zones} zones`] : [])].join(", ")
-  const when = i.quote ? null : i.callback ? [i.when.trim() ? `No day yet. You asked for: ${i.when.trim()}` : "No day yet."] : i.pick?.day && i.pick.start ? [dayAtTime(i.pick.day, i.pick.start)] : null
-  const passRows: ReviewRow[] = i.plan ? passReviewRows(i.plan, i.picks ?? {}, i.prefs ?? {}, i.go, f.zones, i.service.passRates, i.timing) : []
-  const service: FormStep = i.quote ? "quote-service" : "service"
-  // The zones, access, note and photos are asked on the Details step of a booking.
-  const details: FormStep = "details"
-  const rows: (ReviewRow | null)[] = [
-    // in the order the steps asked them: address, service, its details, the day, contact, card
-    { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${f.place?.zip ?? ""}`.trim(), ...(i.quote ? [] : [i.onFile ? PROPERTY_MARK.onFile : PROPERTY_MARK.fresh])], onChange: ch("address") },
-    { label: "Service", value: serviceLine, onChange: () => i.go(service) },
-    i.quote ? null : { label: "Access", value: f.access === "yes" ? "You don't need to be there." : "You'll be there.", onChange: ch(details) },
-    ...(i.quote ? [] : extraRows(i.service, i.extras ?? NO_EXTRAS, () => i.go(details))),
-    i.photos > 0 ? { label: "Photos", value: `${i.photos} photo${i.photos === 1 ? "" : "s"}`, onChange: () => i.go(details) } : null,
-    f.accessNote.trim() ? { label: i.quote ? "Details" : "Note", value: f.accessNote.trim(), onChange: () => i.go(details) } : null,
-    when && !i.plan ? { label: "Day and time", value: when, onChange: () => i.go("day") } : null,
-    ...passRows,
-    { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)], onChange: ch("contact") },
-    i.quote || i.callback ? null : ((value) => (value ? { label: "Card", value, onChange: ch("card") } : null))(cardWords(i.card ?? null, i.cardOnFile, i.cardSaved)),
-    priceWords(i.service, f.zones, i.plan ?? null) ? { label: "Price", value: priceWords(i.service, f.zones, i.plan ?? null) } : i.plan ? { label: "Season total", value: money(priceFor(i.service, f.zones, i.plan) ?? 0) } : null,
+  const pass = i.service.kind === "pass"
+  const when = i.quote || i.plan ? undefined : i.callback ? (i.when.trim() ? `No day yet. You asked for: ${i.when.trim()}` : "No day yet.") : i.pick?.day && i.pick.start ? dayAtTime(i.pick.day, i.pick.start) : undefined
+  const facts: (ReceiptFact | null)[] = [
+    i.plan?.startsNextSeason ? { label: "Season", value: [String(i.plan.season)] } : null,
+    { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${f.place?.zip ?? ""}`.trim(), ...(i.quote ? [] : [i.onFile ? PROPERTY_MARK.onFile : PROPERTY_MARK.fresh])] },
+    i.quote ? null : { label: "Access", value: [f.access === "yes" ? "You don't need to be there." : "You'll be there."] },
+    ...(i.quote ? [] : extraFacts(i.service, i.extras ?? NO_EXTRAS)),
+    i.photos > 0 ? { label: "Photos", value: [`${i.photos} photo${i.photos === 1 ? "" : "s"}`] } : null,
+    f.accessNote.trim() ? { label: i.quote ? "Details" : "Note", value: [f.accessNote.trim()] } : null,
+    { label: "Contact", value: [`${f.firstName} ${f.lastName}`.trim(), phoneWords(f.phone), f.email, channelLine(i.channel)] },
   ]
-  return rows.filter((r): r is ReviewRow => r !== null)
+  const price = priceWords(i.service, f.zones, i.plan ?? null)
+  const lines: PriceLine[] = i.plan
+    ? [...passReceiptLines(i.plan, i.picks ?? {}, i.prefs ?? {}, f.zones, i.service.passRates, i.timing), { name: "Season total", value: money(priceFor(i.service, f.zones, i.plan) ?? 0) }]
+    : price ? [{ name: "Price", value: price }] : []
+  // A request (no open day) books nothing, so it says nothing of a card or of today.
+  const card = cardWords(i.card ?? null, i.cardOnFile, i.cardSaved)
+  const kept = card !== CARD_NONE
+  const due = i.quote || i.callback ? undefined : { label: DUE_TODAY, value: money(0), note: kept ? [...(card ? [card] : []), cardCharged(pass)] : [PAY_AT_VISIT] }
+  return { title: i.service.name, detail: !i.quote && i.service.perZone ? `${f.zones} zones` : undefined, when, facts: facts.filter((r): r is ReceiptFact => r !== null), lines, due }
 }

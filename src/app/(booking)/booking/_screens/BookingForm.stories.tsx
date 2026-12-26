@@ -46,7 +46,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The booking form a customer sees at Book Online, every step at 375 (Phone) and 1280 (Laptop). Click through a Sprinkler repair: the address (one box with type-ahead; the typed fields appear only after a search finds nothing, and the ZIP decides whether we serve the yard), the service (each card opens in place to show what is included, the zones with the price, access, a note and photos, and a single turn-on or blowout offers Upgrade to a Season Pass), a calendar day with the soonest open day selected and then an exact start time, contact (someone we already have is offered a sign-in link before any saved detail shows), a card (Stripe's form, drawn; Not now for a one-off), then Review, where each answer has its Change link. Nothing is kept until the contact step is submitted. Close (top right) leaves, and asks first only once something is entered; the browser's Back button goes to the previous step. Need a quote? lists what we do not book online and has no day. Nothing is sent. The whole clickable customer path is under Customer / Walkthrough (clickable).",
+          "The booking form a customer sees at Book Online, every step at 375 (Phone) and 1280 (Laptop). Click through a Sprinkler repair: the address (one box with type-ahead; the typed fields appear only after a search finds nothing, and the ZIP decides whether we serve the yard), the service (each card opens in place to show what is included, the zones with the price, access, a note and photos, and a single turn-on or blowout offers Upgrade to a Season Pass), a calendar day with the soonest open day selected and then an exact start time, contact (someone we already have is offered a sign-in link before any saved detail shows), a card (Stripe's form, drawn; Not now for a one-off), then Review, a receipt of the booking: what, when, where, the price, what is due today ($0) and when the card is charged. It has no Change links: Back is how an answer is changed. Nothing is kept until the contact step is submitted. Close (top right) leaves, and asks first only once something is entered; the browser's Back button goes to the previous step. Need a quote? lists what we do not book online and has no day. Nothing is sent. The whole clickable customer path is under Customer / Walkthrough (clickable).",
       },
     },
   },
@@ -534,7 +534,7 @@ export const CardLaptop: Story = { ...cardStep.laptop, name: "Card, laptop" }
 /** The card kept: the form is replaced by "Visa ending 4242" and there is no "Not now". */
 const cardSaved = on({ initial: { step: "card", service: "repair", fields: full, picks: picked, card: "saved" } }, "Card saved")
 export const CardSavedPhone: Story = { ...cardSaved.phone, name: "Card saved, phone" }
-/** "Not now" goes on with no card: the review reads "No card". */
+/** "Not now" goes on with no card: the review says nothing is due today and how the visit is paid. */
 export const CardNotNowTest: Story = {
   ...phone,
   name: "Card, not now (test)",
@@ -543,7 +543,9 @@ export const CardNotNowTest: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "Not now" }))
     await expect(await canvas.findByRole("heading", { level: 1, name: "Review" })).toBeInTheDocument()
-    await expect(canvas.getByText("No card")).toBeInTheDocument()
+    await expect(canvas.getByText("Due today")).toBeInTheDocument()
+    await expect(canvas.getByText("You pay by card, check, Venmo or cash.")).toBeInTheDocument()
+    await expect(canvas.queryByText(/ending 4242|Charged after/)).toBeNull()
   },
 }
 
@@ -603,14 +605,17 @@ const confirmOtherEmail = on({ initial: { step: "confirm", service: "repair", fi
   },
 })
 export const ConfirmOtherEmailPhone: Story = { ...confirmOtherEmail.phone, name: "Review, an address on file, another email, phone" }
-/** Changing the email at Review so it is no longer the one on file takes the card on file away: the form asks for a card again. */
+/** Going Back from Review and changing the email so it is no longer the one on file takes the card on file away: the form asks for a card again. */
 export const ConfirmEmailChangedTest: Story = {
   ...phone,
   name: "Review, email changed after the card on file (test)",
   tags: HIDDEN,
   args: { initial: { step: "confirm", service: "repair", fields: fullKnown, picks: picked, card: "file" } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Change contact" }))
+    // Review has no Change links: Back is how an answer is changed (the card step, then contact)
+    await expect(canvas.queryByRole("button", { name: /^Change/ })).toBeNull()
+    await userEvent.click(await canvas.findByRole("button", { name: "Back" }))
+    if (!canvas.queryByLabelText("Email")) await userEvent.click(await canvas.findByRole("button", { name: "Back" }))
     const email = await canvas.findByLabelText("Email")
     await userEvent.clear(email)
     await userEvent.type(email, "andrea@work.example.com")
@@ -620,13 +625,17 @@ export const ConfirmEmailChangedTest: Story = {
   },
 }
 
-/** 6. Review, after the card: every answer with its Change link, the card, and one sentence that says what happens. It is the only place the form has Change links. */
+/** 6. Review, after the card, as a receipt (Hannah, Dec 26 2026): the service, the day and exact time, what the customer gave, the price, "Due today $0" with the card and when it is charged, and one sentence that says what happens. Nothing is a link: Back is how an answer is changed. */
 const confirm = on({ initial: { step: "confirm", service: "repair", fields: full, picks: picked, channel: "text", photos, card: "saved" } }, "Review", {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("We'll text a confirmation to (970) 555-0123.")).toBeInTheDocument()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
     await expect(canvas.getByText("$145 an hour")).toBeInTheDocument()
-    await expect(canvas.queryByText(/charged after the visit/i)).toBeNull()
+    await expect(canvas.getByText("Due today")).toBeInTheDocument()
+    await expect(canvas.getByText("$0")).toBeInTheDocument()
+    await expect(canvas.getByText("Charged after the visit.")).toBeInTheDocument()
+    await expect(canvas.getByText("Monday, April 19 at 10:30 am")).toBeInTheDocument()
+    await expect(canvas.queryByRole("button", { name: /^Change/ })).toBeNull()
     await expect(canvas.getByRole("button", { name: "Confirm and book" })).toBeEnabled()
   },
 })
@@ -634,12 +643,22 @@ export const ConfirmPhone: Story = { ...confirm.phone, name: "Review, phone" }
 export const ConfirmLaptop: Story = { ...confirm.laptop, name: "Review, laptop" }
 const confirmBoth = on({ initial: { step: "confirm", service: "repair", fields: full, picks: picked, channel: "both", card: "saved" } }, "Review, text and email")
 export const ConfirmBothPhone: Story = { ...confirmBoth.phone, name: "Review, text and email, phone" }
-/** Review for the design visit: the service-specific answers are rows with their Change links, and the price reads "Price set at the visit" and nothing more. */
+/** Review with no card ("Not now"): nothing is due today, and the visit is paid as the customer likes. */
+const confirmNoCard = on({ initial: { step: "confirm", service: "repair", fields: full, picks: picked, channel: "both", card: "skipped" } }, "Review, no card", {
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByText("Due today")).toBeInTheDocument()
+    await expect(canvas.getByText("You pay by card, check, Venmo or cash.")).toBeInTheDocument()
+    await expect(canvas.queryByText(/ending 4242|Charged after/)).toBeNull()
+  },
+})
+export const ConfirmNoCardPhone: Story = { ...confirmNoCard.phone, name: "Review, no card, phone" }
+export const ConfirmNoCardLaptop: Story = { ...confirmNoCard.laptop, name: "Review, no card, laptop" }
+/** Review for the design visit: the service-specific answers are facts of the receipt, and the price reads "Price set at the visit" and nothing more. */
 const confirmInstall = on({ catalogue: INSTALL_BOOKABLE, initial: { step: "confirm", service: "install", fields: full, picks: picked, extras: { installType: "new", area: "5,000" }, photos, card: "skipped" } }, "Review, new system design visit", {
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Price set at the visit")).toBeInTheDocument()
     await expect(canvas.getByText("A new lawn")).toBeInTheDocument()
-    await expect(canvas.getByText("No card")).toBeInTheDocument()
+    await expect(canvas.getByText("You pay by card, check, Venmo or cash.")).toBeInTheDocument()
   },
 })
 export const ConfirmInstallPhone = confirmInstall.phone
