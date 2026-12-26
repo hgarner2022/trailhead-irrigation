@@ -2,7 +2,7 @@ import { DEFAULT_TIMING } from "@/lib/settings/season-windows"
 import { describe, expect, it } from "vitest"
 import { bookingCatalogue, CATALOGUE } from "@/lib/booking/services"
 import { SERVICE_LIST } from "@/lib/services"
-import { firstLine, homeOffers, MAX_OFFERS } from "./home-offers-model"
+import { firstLine, homeOffers, MAX_OFFERS, passOfferFacts } from "./home-offers-model"
 import { blowoutDoneJob as blowoutDone, oneOffJob, passJob, passJobAllDone as passAllDone, repairJob } from "./account-fixtures"
 import type { PortalJobType } from "@/api/v1/portal/schemas"
 
@@ -75,5 +75,19 @@ describe("the card's words come from the catalogue", () => {
     expect(at("2027-04-14")).toEqual(["repair"])
     expect(at("2027-08-02")).toEqual(["fall-blowout", "repair"])
     expect(at("2027-10-14")).toEqual(["repair"])
+  })
+})
+
+describe("passOfferFacts", () => {
+  const property = { zones: 7 } as never
+  it("gives the zones of the one property, the first name and the season a pass bought today is for", () => {
+    expect(passOfferFacts({ firstName: "Dana", properties: [property] }, "2027-04-02")).toEqual({ zones: 7, firstName: "Dana", season: 2027 })
+    expect(passOfferFacts({ firstName: "Dana", properties: [property] }, "2027-11-20").season).toBe(2028)
+  })
+  it("gives no zones when the account does not know them, or holds two yards", () => {
+    expect(passOfferFacts({ firstName: "Dana", properties: [{ zones: null } as never] }, "2027-04-02").zones).toBeNull()
+    expect(passOfferFacts({ firstName: "Dana", properties: [{ zones: 0 } as never] }, "2027-04-02").zones).toBeNull()
+    expect(passOfferFacts({ firstName: "Dana", properties: [property, property] }, "2027-04-02").zones).toBeNull()
+    expect(passOfferFacts({ firstName: "Dana", properties: [] }, "2027-04-02").zones).toBeNull()
   })
 })
