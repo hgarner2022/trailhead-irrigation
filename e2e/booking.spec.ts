@@ -236,7 +236,6 @@ test("a service we quote named in the address opens the request path and ends wi
   // the service is chosen already (a quote button on its own page opens the form this way), so the Service step is not asked and Details names it
   await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
   await expect(page.locator("[data-slot=quote-service-name]")).toHaveText("Christmas lights")
-  if (process.env.TMP_SHOTS) { await page.setViewportSize({ width: 375, height: 812 }); await page.screenshot({ path: `${process.env.TMP_SHOTS}/request-details-375.png`, fullPage: true }) } // TMPSHOT
   await page.getByRole("button", { name: "Continue" }).click()
   await fillContact(page, "Lia", "Lights", "lia.lights@example.com", "(303) 555-0193")
   await page.getByRole("button", { name: "Send to Ryan" }).click()
@@ -326,7 +325,6 @@ test("from a service's own page the Service step is not asked; the browser's Bac
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
   await expect(page.getByText("Step 2 of 6")).toBeVisible()
-  if (process.env.TMP_SHOTS) { await page.setViewportSize({ width: 375, height: 812 }); await page.screenshot({ path: `${process.env.TMP_SHOTS}/repair-details-375.png`, fullPage: true }) } // TMPSHOT
   await expect(page.locator("[data-slot=booking-price]")).toContainText("Sprinkler repair")
   // Continue with no answer is refused and adds no history entry
   await page.getByRole("button", { name: "Continue" }).click()
