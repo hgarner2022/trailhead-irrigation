@@ -43,6 +43,11 @@ export function withLateVisit(data: AdminData, jobId: string): AdminData {
   return { ...data, visits: data.visits.map((v) => (v.jobId === jobId && v.status === "scheduled" ? { ...v, scheduledOn: "2026-11-10", startAt: "2026-11-10T16:00:00Z" } : v)) }
 }
 
+/** The same data with one job's scheduled visit on the fixtures' today (Thu, Nov 12): the visit's own day, when Mark complete leads. */
+export function withVisitToday(data: AdminData, jobId: string): AdminData {
+  return { ...data, visits: data.visits.map((v) => (v.jobId === jobId && v.status === "scheduled" ? { ...v, scheduledOn: "2026-11-12", startAt: "2026-11-12T21:00:00Z" } : v)) }
+}
+
 export const jobPageData: AdminData = {
   ...jobsData,
   visits: [

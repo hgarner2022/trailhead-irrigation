@@ -6,7 +6,7 @@ import { changedFields } from "@/lib/events/diff"
 import { enqueueGeocode } from "@/lib/geocode"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { bringBackForNewWork } from "@/lib/customers/bring-back"
-import { LINE_NAMES } from "@/lib/jobs/lines"
+import { lineNameOf } from "@/lib/jobs/lines"
 import { cleanText } from "@/lib/format/contact"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
@@ -114,7 +114,7 @@ export const jobsCreate = defineHandler({
     // a tech sees the job they have just made, with its customer and property (the `job.sold` / `job.requested` event below says so from the next call on)
     admitCreated(ctx, { jobId: job!.id, customerId, propertyId })
     // One line from the service. A quote job's is unpriced and carries the customer's words; the office's one-off takes the service's price.
-    const name = needsQuote ? service.name : (LINE_NAMES[service.kind] ?? service.name)
+    const name = needsQuote ? service.name : lineNameOf(service)
     await ctx.db.insert(s.lineItem).values({
       organizationId: org, jobId: job!.id, serviceId: service.id, visitId: null, name,
       description: needsQuote ? (input.notes ?? null) : service.description,

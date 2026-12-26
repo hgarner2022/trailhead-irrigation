@@ -1,6 +1,5 @@
 import "server-only"
-import { personOn } from "@/lib/messaging/texter"
-import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm"
+import { and, eq, inArray, notInArray } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { KIND_MINUTES, NOT_DONE_REASONS, OFFICE_KINDS } from "@/lib/admin/visit-defaults"
@@ -8,14 +7,9 @@ import { visitName } from "@/lib/events/names"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { enqueueGeocode } from "@/lib/geocode"
-import { defaultVisitPrice, jobSubtotal, LINE_NAMES, lineForVisitKind } from "@/lib/jobs/lines"
+import { defaultVisitPrice, jobSubtotal, lineNameOf, lineForVisitKind } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteVisitLines, insertLines, setVisitLinePrice } from "@/lib/jobs/write-lines"
 import { loadVisitPrice } from "@/lib/money/record"
-import { readAppUrl } from "@/lib/env"
-import { baseData } from "@/lib/messaging/data"
-import { messageChannel, queueMessage } from "@/lib/messaging/queue"
-import { visitLinkUrl } from "@/lib/messaging/tokens"
-import { kindName } from "@/lib/pass/server/messages"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { serviceCost } from "@/lib/services"
 import { ApiError, notFound } from "../../core/errors"
@@ -28,6 +22,7 @@ import { routePeople } from "../people/handlers"
 import { Day, Id, today } from "../shared"
 import { eventsOfJson, newestNoteText } from "../events/queries"
 import { loadVisit, visitOut } from "./queries"
+import { tellCanceledByUs } from "./tell-cancel"
 import { VisitOut } from "./schemas"
 import { assignee, PersonIdAlias, placeVisit } from "./handlers"
 import { admitCreated, canSee, isTech, ownPersonId, ownProperties } from "../visible"
@@ -130,24 +125,6 @@ export const visitsUpdate = defineHandler({
     return visitOut(ctx, await loadVisit(ctx, visit.id))
   },
 })
-
-/** What the customer paid that stays as it is: this visit's own payments and any made on the job as a whole (as the customer's own cancel counts it). */
-async function paidOnVisit(ctx: Parameters<typeof loadVisit>[0], jobId: string, visitId: string): Promise<number> {
-  const rows = await ctx.db.select({ amount: s.charge.amount }).from(s.charge).where(and(eq(s.charge.organizationId, ctx.organizationId), eq(s.charge.jobId, jobId), eq(s.charge.status, "succeeded"), or(eq(s.charge.visitId, visitId), isNull(s.charge.visitId))))
-  return Math.max(rows.reduce((sum, r) => sum + r.amount, 0), 0)
-}
-
-/** The visit's day, read before the cancel clears it, goes in the message. Queues the one "visit canceled by us" message and answers how it goes, or null when the customer cannot be reached (nothing is queued and the cancel is not refused). */
-async function tellCanceledByUs(ctx: Parameters<typeof loadVisit>[0], visit: typeof s.visit.$inferSelect, address: string, note: string | undefined): Promise<"sms" | "email" | null> {
-  const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, visit.customerId), eq(s.customer.organizationId, ctx.organizationId)))
-  if (!customer) return null
-  const channel = await messageChannel(ctx.db, customer, "visit-cancelled-by-us")
-  if (!channel) return null
-  const origin = readAppUrl()
-  const data = { ...baseData(origin, customer), serviceName: kindName(visit.kind), address, day: visit.scheduledOn, paid: await paidOnVisit(ctx, visit.jobId, visit.id), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), person: await personOn(ctx.db, ctx.organizationId, visit.personId), ...(note ? { note } : {}) }
-  const queued = await queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: visit.id, kind: "visit-cancelled-by-us", key: visit.id, data })
-  return queued ? channel : null
-}
 
 export const visitsCancel = defineHandler({
   name: "visits.cancel",
@@ -295,7 +272,7 @@ export const visitsCreate = defineHandler({
       .returning({ id: s.visit.id })
     // a tech sees the visit they have just made, with its job, customer and property (the event below says so from the next call on)
     admitCreated(ctx, { visitId: made!.id, jobId: job!.id, customerId, propertyId })
-    const line = service ? { name: LINE_NAMES[service.kind] ?? service.name, description: service.description, quantity: 1, unitPrice: price ?? 0, taxable: service.taxable, serviceKey: service.key, visitKind: kind } : lineForVisitKind(kind, price ?? 0)
+    const line = service ? { name: lineNameOf(service), description: service.description, quantity: 1, unitPrice: price ?? 0, taxable: service.taxable, serviceKey: service.key, visitKind: kind } : lineForVisitKind(kind, price ?? 0)
     await insertLines(ctx.db, { organizationId: org, jobId: job!.id, now: ctx.now }, [{ ...line, visitId: made!.id }])
     if (input.scheduledOn) {
       try {

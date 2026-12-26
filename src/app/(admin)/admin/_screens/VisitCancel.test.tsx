@@ -86,4 +86,49 @@ describe("the Cancel visit dialog", () => {
     const { dialog } = open({ id: "cx" }, { contactHidden: true })
     expect(dialog.getByRole("button", { name: "Cancel and text the customer" })).toBeInTheDocument()
   })
+
+  // One cancel on a job with one visit (Dec 26 2026): the same dialog cancels the whole job through `jobs.cancel`, told or not the same way.
+  describe("for a job's only visit (wholeJob)", () => {
+    const openWhole = (client: { id: string; phone?: string; email?: string } | undefined, held = 0) => {
+      const cancel = vi.fn().mockResolvedValue(ok)
+      const cancelJob = vi.fn().mockResolvedValue(ok)
+      render(
+        <TextsPausedProvider value={false}>
+          <CancelVisitDialog visit={visit} client={client} actions={{ cancel } as unknown as VisitActions} wholeJob={{ jobId: "jx", held, cancel: cancelJob }} open onOpenChange={() => undefined} />
+        </TextsPausedProvider>,
+      )
+      return { cancel, cancelJob, dialog: within(screen.getByRole("dialog")) }
+    }
+
+    it("cancels the job, not the visit, with the same title, money sentence, text choice and line", async () => {
+      const { cancel, cancelJob, dialog } = openWhole({ id: "cx", phone: "+13035550111" })
+      expect(dialog.getByText(/Cancel Dana Reed's repair on Tue, Nov 24\?/)).toBeInTheDocument()
+      expect(dialog.getByText(/\$145 will not be charged/)).toBeInTheDocument()
+      await userEvent.type(dialog.getByLabelText("A line for the text"), "Rain on Tuesday")
+      await userEvent.click(dialog.getByRole("button", { name: "Cancel and text the customer" }))
+      expect(cancelJob).toHaveBeenCalledWith("jx", { notify: true, note: "Rain on Tuesday" })
+      expect(cancel).not.toHaveBeenCalled()
+    })
+
+    it("cancels quietly from under the caret", async () => {
+      const { cancelJob } = openWhole({ id: "cx", phone: "+13035550111" })
+      await caret()
+      await userEvent.click(await screen.findByRole("menuitem", { name: "Cancel without texting" }))
+      expect(cancelJob).toHaveBeenCalledWith("jx", undefined)
+    })
+
+    it("reads Cancel job when nobody can be told", async () => {
+      const { cancelJob, dialog } = openWhole({ id: "cx" })
+      await userEvent.click(dialog.getByRole("button", { name: "Cancel job" }))
+      expect(cancelJob).toHaveBeenCalledWith("jx", undefined)
+    })
+
+    it("says why it cannot when the job holds a payment, with only Keep it", () => {
+      const { dialog } = openWhole({ id: "cx", phone: "+13035550111" }, 145)
+      expect(dialog.getByText("This job has a payment. Refund it first.")).toBeInTheDocument()
+      expect(dialog.queryByRole("button", { name: /^Cancel / })).toBeNull()
+      expect(dialog.queryByLabelText("A line for the text")).toBeNull()
+      expect(dialog.getByRole("button", { name: "Keep it" })).toBeInTheDocument()
+    })
+  })
 })

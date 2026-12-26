@@ -47,7 +47,7 @@ export interface RecordHostProps {
   canCollect?: boolean
   /** the visit panel's actions, and the customer panel's New job and text; server actions in the app */
   visitActions?: VisitActions
-  /** kept for the screens that still pass it: a job is a page of its own now, with its own actions */
+  /** a job is a page of its own now, with its own actions; the visit panel takes only Cancel job from these (the one cancel of a job with one visit) */
   jobActions?: JobActions
   /** the record open on first render: what the page read from the address, or the catalog's default (it has no address) */
   initial?: RecordRef
@@ -56,7 +56,7 @@ export interface RecordHostProps {
   children: ReactNode
 }
 
-export function RecordHost({ data, today, readOnly, canCollect, visitActions, initial, onOpenVisit, children }: RecordHostProps) {
+export function RecordHost({ data, today, readOnly, canCollect, visitActions, jobActions, initial, onOpenVisit, children }: RecordHostProps) {
   const inAddress = useRecordInAddress(initial)
   const router = useRouter()
   // A job is a page of its own: opening one goes there, and an old `?job=` address anywhere lands there too.
@@ -98,7 +98,7 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, in
     />
   ) :
     shown?.key === "visit" ? (
-      <VisitPanel data={data} today={today} visitId={shown.id} open={isOpen("visit")} onOpenChange={onOpenChange} onOpenVisit={(id) => open("visit", id)} readOnly={readOnly} canCollect={canCollect} actions={visitActions} back={back} />
+      <VisitPanel data={data} today={today} visitId={shown.id} open={isOpen("visit")} onOpenChange={onOpenChange} onOpenVisit={(id) => open("visit", id)} readOnly={readOnly} canCollect={canCollect} actions={visitActions} cancelJob={jobActions?.cancelJob} back={back} />
     ) : null
   return (
     <HostContext.Provider value={host}>
