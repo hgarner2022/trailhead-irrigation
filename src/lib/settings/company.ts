@@ -12,6 +12,8 @@ export type CompanyField = keyof CompanySettings
 
 /** The company as every reader takes it: the saved fields over the seed, and the forms a sentence, a link and a footer print. */
 export interface Company extends CompanySettings {
+  /** the name a text opens with: the saved `textsName`, else the company's own `name` in a text's letters */
+  textsName: string
   /** "(970) 692-7270" */
   phoneDisplay: string
   /** "tel:9706927270" */
@@ -28,6 +30,13 @@ export interface Company extends CompanySettings {
 
 const tenDigits = (e164: string) => e164.replace(/\D/g, "").slice(-10)
 
+/**
+ * A name as the opening of a text carries it: plain letters (accents dropped), only characters of the GSM-7 alphabet that count once ("&" is one), and no full stop, "!" or "?", since the opening is one
+ * sentence ("Hello from Trailhead Lawn & Irrigation.").
+ */
+export const textSafe = (name: string) =>
+  name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'").replace(/[^\x20-\x7E]|[.!?`^{}[\]~|\\]/g, "").replace(/\s+/g, " ").trim()
+
 /** Why a value cannot be saved for this field, in words already used in this repo; null when it can. */
 export function companyProblem(field: CompanyField, raw: unknown): string | null {
   if (typeof raw !== "string") return "That value is not valid"
@@ -36,6 +45,7 @@ export function companyProblem(field: CompanyField, raw: unknown): string | null
   if (field === "email") return emailProblem(value)
   if (field === "state") return /^[A-Za-z]{2}$/.test(value) ? null : "That value is not valid"
   if (field === "zip") return /^\d{5}(-\d{4})?$/.test(value) ? null : "That value is not valid"
+  if (field === "textsName") return value.length > 0 && value.length <= 40 && textSafe(value) === value ? null : "That value is not valid"
   return value.length > 0 && value.length <= 120 ? null : "That value is not valid"
 }
 
@@ -50,11 +60,12 @@ export function cleanCompanyField(field: CompanyField, raw: string): string {
 
 /** The saved details over the seed: a field missing or failing its rule reads the seed's. `textPhone` is the number customers text, handed in by a server reader; the company's phone when there is none. */
 export function companyOf(saved?: Partial<CompanySettings> | null, textPhone?: string | null): Company {
-  const pick = (field: CompanyField) => {
+  const pick = (field: Exclude<CompanyField, "textsName">) => {
     const v = saved?.[field]
     return typeof v === "string" && !companyProblem(field, v) ? cleanCompanyField(field, v) : DEFAULT_COMPANY[field]
   }
-  const c: CompanySettings = { name: pick("name"), phone: pick("phone"), email: pick("email"), street: pick("street"), city: pick("city"), state: pick("state"), zip: pick("zip"), contactName: pick("contactName") }
+  const textsName = saved?.textsName && !companyProblem("textsName", saved.textsName) ? saved.textsName.trim() : textSafe(pick("name")) || textSafe(DEFAULT_COMPANY.name)
+  const c = { name: pick("name"), phone: pick("phone"), email: pick("email"), street: pick("street"), city: pick("city"), state: pick("state"), zip: pick("zip"), contactName: pick("contactName"), textsName }
   const texting = normalizePhone(textPhone) ?? c.phone
   return { ...c, phoneDisplay: formatPhone(c.phone), phoneTel: `tel:${tenDigits(c.phone)}`, textPhone: texting, textDisplay: formatPhone(texting), phoneSms: `sms:${tenDigits(texting)}`, addressLine: `${c.street}, ${c.city}, ${c.state} ${c.zip}` }
 }
@@ -62,8 +73,8 @@ export function companyOf(saved?: Partial<CompanySettings> | null, textPhone?: s
 /** The company at the seed's values: what a story, a test and a page with no database read. */
 export const DEFAULT_COMPANY_DETAILS: Company = companyOf()
 
-/** The stored shape of a company, without the printed forms. */
-export const companySettingsOf = (c: Company | CompanySettings): CompanySettings => ({ name: c.name, phone: c.phone, email: c.email, street: c.street, city: c.city, state: c.state, zip: c.zip, contactName: c.contactName })
+/** The stored shape of a company, without the printed forms. The name in texts is stored only when it is not the company's own, so a new company name reaches the texts too. */
+export const companySettingsOf = (c: Company | CompanySettings): CompanySettings => ({ name: c.name, phone: c.phone, email: c.email, street: c.street, city: c.city, state: c.state, zip: c.zip, contactName: c.contactName, ...(c.textsName && c.textsName !== textSafe(c.name) ? { textsName: c.textsName } : {}) })
 
 /** The change log's name for each field: Jobber's own labels on its Company settings page; the contact's first name is "Contact name" (the owner, Dec 18 2026). */
 export const COMPANY_WORDS: Record<CompanyField, string> = {
@@ -75,10 +86,14 @@ export const COMPANY_WORDS: Record<CompanyField, string> = {
   state: "State",
   zip: "Zip code",
   contactName: "Contact name",
+  textsName: "Company name in texts",
 }
 
 /** A field's value as the change log prints it. */
 export const companyValueWords = (field: CompanyField, value: string) => (field === "phone" ? formatPhone(value) : value)
+
+/** A field as it reads: the name in texts is the company's own until another is saved. */
+export const companyFieldOf = (c: CompanySettings, field: CompanyField): string => c[field] ?? textSafe(c.name)
 
 // ---- the sentences that carry the details, worded exactly as they were typed before ------------------------------------------------
 

@@ -4,6 +4,7 @@ import * as s from "@/db/schema"
 import { readAppUrl } from "@/lib/env"
 import { baseData } from "@/lib/messaging/data"
 import { messageChannel, queueMessage } from "@/lib/messaging/queue"
+import { personOn } from "@/lib/messaging/texter"
 import { visitLinkUrl } from "@/lib/messaging/tokens"
 import { kindName } from "@/lib/pass/server/messages"
 import type { Ctx } from "../../core/context"
@@ -24,7 +25,7 @@ export async function tellCanceledByUs(ctx: Pick<Ctx, "db" | "organizationId">, 
   const channel = await messageChannel(ctx.db, customer, "visit-cancelled-by-us")
   if (!channel) return null
   const origin = readAppUrl()
-  const data = { ...baseData(origin, customer), serviceName: kindName(visit.kind), address, day: visit.scheduledOn, paid: await paidOnVisit(ctx, visit.jobId, visit.id), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), ...(note ? { note } : {}) }
+  const data = { ...baseData(origin, customer), serviceName: kindName(visit.kind), address, day: visit.scheduledOn, paid: await paidOnVisit(ctx, visit.jobId, visit.id), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), person: await personOn(ctx.db, ctx.organizationId, visit.personId), ...(note ? { note } : {}) }
   const queued = await queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: visit.id, kind: "visit-cancelled-by-us", key: visit.id, data })
   return queued ? channel : null
 }

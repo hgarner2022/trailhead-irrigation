@@ -118,7 +118,7 @@ describe("jobs.cancel, telling the customer", () => {
     const rows = await told(v.id)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ channel: "sms", status: "queued", key: v.id })
-    expect(rows[0]!.body).toMatch(/^Trailhead: your repair at .+ on Mon, Jun 21 is canceled\. Nothing was charged\. Rain on Tuesday\./)
+    expect(rows[0]!.body).toMatch(/^Hey, this is Ryan with Trailhead Lawn & Irrigation\. Your repair at .+ on Mon, Jun 21 is canceled, and nothing was charged\. Rain on Tuesday\./)
     const [story] = await eventsOf(db, { kind: "visit.cancelled", visitId: v.id })
     expect(story!.detail).toMatchObject({ told: "sms", note: "Rain on Tuesday" })
     const [job] = await db.select().from(s.job).where(eq(s.job.id, v.jobId))

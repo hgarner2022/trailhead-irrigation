@@ -99,7 +99,7 @@ describe("the Messages drawer's actions", () => {
     expect(await sendConversationText("c100", "hi from the truck")).toEqual({ ok: true, data: undefined })
     expect(await sendConversationText("c-nobody", "hi")).toEqual({ ok: false, message: "Customer not found" })
     const got = await getConversation("customer:c100")
-    expect(got.ok && got.data.messages.find((m) => m.body.includes("hi from the truck"))).toMatchObject({ sender: "Tess" })
+    expect(got.ok && got.data.messages.find((m) => m.body.includes("Hi from the truck"))).toMatchObject({ sender: "Tess" })
     state.principal = owner
   })
 
