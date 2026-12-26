@@ -246,7 +246,7 @@ export const Messages: Story = {
     await expect(canvas.queryByRole("button", { name: "Send a message" })).toBeNull()
     await userEvent.type(canvas.getByRole("textbox", { name: "Text to Nick" }), "Running ten minutes late.")
     await userEvent.click(canvas.getByRole("button", { name: "Send the text" }))
-    await expect(await canvas.findByText("Hello from Trailhead Lawn & Irrigation. Running ten minutes late.")).toBeInTheDocument()
+    await expect(await canvas.findByText("Hey, this is Aaron with Trailhead Lawn & Irrigation. Running ten minutes late.")).toBeInTheDocument()
   },
 }
 /** Text on a customer's page opens that customer's conversation with the reply box focused; the office's message dialog is never drawn in the app. */

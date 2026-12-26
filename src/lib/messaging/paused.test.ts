@@ -85,12 +85,12 @@ describe("queueMessage while texts are paused", () => {
     expect(await queueMessage(db, { organizationId: ORG, customerId: WITH_EMAIL, kind: "on-the-way", key: k, data: visitData() })).toBe(true)
     const row = (await rowByKey(k))!
     expect(row).toMatchObject({ channel: "email", kind: "on-the-way", status: "queued" })
-    expect(row.body).toContain("Hello from Trailhead Lawn & Irrigation.")
+    expect(row.body).toContain("Hey, this is Ryan with Trailhead Lawn & Irrigation. I'm on the way to")
     expect(row.body).not.toContain("Reply STOP")
     // the sender renders it from the row's own words
     const rendered = renderEmail(row.kind, row.data)!
     expect(rendered.subject).toBe(row.subject)
-    expect(rendered.html).toContain("Hello from Trailhead Lawn & Irrigation. ")
+    expect(rendered.html).toContain("Hey, this is Ryan with Trailhead Lawn & Irrigation. ")
   })
 
   it("records a text kind as not sent with the reason when the customer has no email", async () => {

@@ -11,7 +11,7 @@ import { monthDayWords } from "@/lib/services-window"
 import type { BookingLimitsSettings, SeasonPassSettings } from "@/lib/admin/types"
 import { seasonPassOf, seasonPassProblem } from "@/lib/settings/season-windows"
 import { closedDaysWords, cutoffDaysOf, cutoffDaysProblem } from "@/lib/portal/change-day"
-import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, companyValueWords, textSafe, type CompanyField } from "@/lib/settings/company"
+import { cleanCompanyField, companyFieldOf, companyOf, companyProblem, companySettingsOf, companyValueWords, textSafe, type CompanyField } from "@/lib/settings/company"
 import { serviceAreaOf, serviceAreaProblem, serviceAreaSettingsOf, zipListWords, zipsOfTown } from "@/lib/settings/service-area"
 import { reviewCountOf } from "@/lib/settings/reviews"
 import { BOOKING_LIMIT_KEYS, bookingLimitRange, bookingLimitsOf, bookingLimitsProblem } from "@/lib/settings/booking-limits"
@@ -264,7 +264,7 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
   if (section === "company") {
     const a = before as z.infer<typeof CompanyShape>
     const b = after as z.infer<typeof CompanyShape>
-    return COMPANY_FIELDS.filter((f) => a[f] !== b[f]).map((f) => ({ field: `company.${f}`, from: companyValueWords(f, a[f]), to: companyValueWords(f, b[f]) }))
+    return COMPANY_FIELDS.filter((f) => a[f] !== b[f]).map((f) => ({ field: `company.${f}`, from: companyValueWords(f, companyFieldOf(a, f)), to: companyValueWords(f, companyFieldOf(b, f)) }))
   }
   if (section === "serviceArea") {
     const a = serviceAreaOf(before as z.infer<typeof ServiceAreaShape>)

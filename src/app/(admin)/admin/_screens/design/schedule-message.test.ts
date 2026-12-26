@@ -9,7 +9,7 @@ describe("the Notify text is the product's date-moved text", () => {
   it("says the saved words through fillTemplate, then the signed link line, and no opt-out (the dialog adds it on a first text)", () => {
     const text = moveMessage(visit, { customer: "Andrea Dalton", personName: "Ryan Garner" })
     const middle = fillTemplate(defaultBody("date-moved", "sms"), { service: "spring turn-on", day: "Thu, Nov 26", time: "9:00 am", who: "Ryan", address: "Briggs St" })
-    expect(text.startsWith(`Hello from Trailhead Lawn & Irrigation. ${middle} Need a different time? https://`)).toBe(true)
+    expect(text.startsWith(`Hey, this is Ryan with Trailhead Lawn & Irrigation. ${middle} Need a different time? https://`)).toBe(true)
     expect(text).toContain("Your spring turn-on is now Thu, Nov 26 at 9:00 am.")
     expect(text).not.toContain("Reply STOP")
   })

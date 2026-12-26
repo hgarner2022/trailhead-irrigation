@@ -92,6 +92,9 @@ export const COMPANY_WORDS: Record<CompanyField, string> = {
 /** A field's value as the change log prints it. */
 export const companyValueWords = (field: CompanyField, value: string) => (field === "phone" ? formatPhone(value) : value)
 
+/** A field as it reads: the name in texts is the company's own until another is saved. */
+export const companyFieldOf = (c: CompanySettings, field: CompanyField): string => c[field] ?? textSafe(c.name)
+
 // ---- the sentences that carry the details, worded exactly as they were typed before ------------------------------------------------
 
 /** "Text or call Ryan at (970) 692-7270.": one number for both, so the company's phone (the sending number takes no calls). */
