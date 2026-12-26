@@ -73,6 +73,8 @@ describe("the account's links", () => {
   it("on: the service it is about, the list for a kind with no single service, today's link for a service not booked online", () => {
     expect(offerLink(ON, "repair")).toBe("/booking?service=repair")
     expect(offerLink(ON, "season-pass")).toBe("/booking?service=season-pass")
+    expect(offerLink(ON, "season-pass", 7)).toBe(bookLink(ON, "season-pass", { zones: 7 }))
+    expect(offerLink(BOOK_LINKS_OFF, "season-pass", 7)).toBe("/book?service=season-pass")
     expect(offerLink(bookLinksOf(SERVICE_LIST, false), "season-pass")).toBe("/book?service=season-pass")
     expect(visitBookLink(ON, "turn-on")).toBe("/booking?service=spring-turn-on")
     expect(visitBookLink(ON, "inspection")).toBe("/booking?service=inspection")
