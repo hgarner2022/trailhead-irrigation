@@ -5,7 +5,7 @@ import { getAdminData } from "@/lib/admin/data"
 import { redirect } from "next/navigation"
 import { requireAdmin } from "@/lib/auth/guard"
 import { isAdminRole } from "@/lib/roles"
-import { createApiKey, revokeApiKey, saveSettings } from "../actions"
+import { createApiKey, removeService, revokeApiKey, saveSettings } from "../actions"
 import { loadKeys } from "../settings-keys"
 import { addTimeOff, removeTimeOff } from "../time-off-actions"
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Settings" }
 // Always the live numbers, read fresh for the signed-in admin.
 export const dynamic = "force-dynamic"
 
-const actions = { save: saveSettings, createKey: createApiKey, revokeKey: revokeApiKey }
+const actions = { save: saveSettings, createKey: createApiKey, revokeKey: revokeApiKey, removeService }
 const timeOffActions = { add: addTimeOff, remove: removeTimeOff }
 
 export default async function SettingsPage() {

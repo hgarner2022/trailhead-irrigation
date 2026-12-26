@@ -7,7 +7,8 @@ import { preferencePhrase } from "@/lib/admin/format"
 import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import type { TimingPreference } from "@/lib/admin/types"
 
-const KIND_NAME: Record<string, string> = { "turn-on": "spring turn-on", inspection: "July inspection", blowout: "fall blowout" }
+// "other" is the kind of a service added in Settings: a message says "your visit", never "your other".
+const KIND_NAME: Record<string, string> = { "turn-on": "spring turn-on", inspection: "July inspection", blowout: "fall blowout", other: "visit" }
 export const kindName = (kind: string) => KIND_NAME[kind] ?? kind
 
 export const dollars = (n: number) => `$${n.toLocaleString("en-US")}`

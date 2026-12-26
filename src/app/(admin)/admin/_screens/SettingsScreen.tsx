@@ -29,7 +29,7 @@ import { People, type PeopleTimeOff } from "./settings-tabs/People"
 import { googlePlaces } from "@/lib/places/google"
 import { fixturePlaces } from "@/lib/places/fixture"
 import { peopleProblems } from "./settings-people"
-import { Services } from "./settings-tabs/Services"
+import { Services, type ServicesRemove } from "./settings-tabs/Services"
 import type { Apply } from "./settings-tabs/fields"
 import { changeWords, pendingLines } from "./settings-tabs/change-words"
 import { changesOfEntry, type ChangeEntry } from "./settings-tabs/change-entry"
@@ -67,12 +67,16 @@ export interface SettingsScreenProps {
   timeOffActions?: TimeOffActions
   /** where People's Start point type-ahead asks: Google Places behind /api/places on the live page, the fixture addresses in the catalog */
   places?: "google" | "fixture"
+  /** Services: the service open on first render (its first row's key); for the catalog */
+  defaultService?: string
 }
 
 export interface SettingsActions {
   save: (settings: AdminData["settings"], services?: ServiceItem[]) => Promise<Outcome>
   createKey: (name: string, scopes: ApiScope[]) => Promise<Outcome<{ key: string }>>
   revokeKey: (keyId: string) => Promise<Outcome>
+  /** Remove a service, at once (not part of Save): the rows of one service by id. The API deletes one nothing has used and keeps a used one as Not offered; `deleted` says which. */
+  removeService?: (ids: string[]) => Promise<Outcome<{ deleted: boolean }>>
 }
 
 const TABS: { value: SettingsTab; label: string }[] = [
@@ -85,7 +89,7 @@ const TABS: { value: SettingsTab; label: string }[] = [
   { value: "serviceArea", label: "Service area" },
 ]
 
-export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff: given, timeOffActions, places = "fixture" }: SettingsScreenProps) {
+export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff: given, timeOffActions, places = "fixture", defaultService }: SettingsScreenProps) {
   // The fixtures carry no billing settings: they read the defaults, as an organization that never saved the tab does.
   const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING, seasonPass: data.settings.seasonPass ?? DEFAULT_SEASON_PASS, changeOnline: data.settings.changeOnline ?? DEFAULT_CHANGE_ONLINE }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS,
     // the live data carries each service's checklist (the saved template, else the default); the catalogue's fixtures carry the default
@@ -186,6 +190,19 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
           },
         }
       : undefined)
+  // Remove a service acts at once, like a key: the page then reads the services again, and the bar says whether it was deleted or kept as Not offered.
+  const removeService: ServicesRemove | undefined = actions?.removeService
+    ? {
+        unsaved: unsaved > 0,
+        run: async (group) => {
+          const out = await actions.removeService!(group.rows.map((r) => r.id).filter((id): id is string => Boolean(id)))
+          setFailed(!out.ok)
+          if (!out.ok) return { ok: false, message: out.message }
+          setMessage(out.data.deleted ? `${group.name} deleted.` : `${group.name} has been used, so it is kept and set to Not offered.`)
+          return { ok: true }
+        },
+      }
+    : undefined
   const open = tab ?? "people"
   const label = TABS.find((x) => x.value === open)!.label
 
@@ -222,9 +239,8 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
             </fieldset>
           </TabsContent>
           <TabsContent value="services">
-            <fieldset disabled={readOnly} className="min-w-0">
-              <Services state={shownFor("services")} apply={apply} />
-            </fieldset>
+            {/* no disabled fieldset here: a tech still opens a service to read it; the entry disables its own controls */}
+            <Services state={shownFor("services")} apply={apply} remove={removeService} readOnly={readOnly} defaultOpen={defaultService} />
           </TabsContent>
           <TabsContent value="billing">
             <fieldset disabled={readOnly} className="min-w-0">

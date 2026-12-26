@@ -5,7 +5,7 @@ import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { callApi } from "../../core/call"
 import { adminKey, apiDb, ctxFor, ORG, readKey, writeKey } from "../../test-helpers"
-import { servicesCreate, servicesDeactivate, servicesList, servicesUpdate } from "./handlers"
+import { servicesCreate, servicesDeactivate, servicesDelete, servicesList, servicesUpdate } from "./handlers"
 
 let db: TestDb
 beforeAll(async () => {
@@ -168,5 +168,36 @@ describe("services", () => {
     const zoned = await callApi(ctxFor(db, adminKey), servicesCreate, { ...input, key: "zoned", includedZones: 6, extraZonePrice: 10 })
     await expect(callApi(ctxFor(db, adminKey), servicesUpdate, { id: zoned.id, priceUnit: "hour" })).rejects.toMatchObject({ code: "unprocessable" })
     await expect(callApi(ctxFor(db, adminKey), servicesCreate, { ...input, key: "zoned-hour", includedZones: 6, extraZonePrice: 10, priceUnit: "hour" })).rejects.toMatchObject({ code: "unprocessable" })
+  })
+  it("logs a service that is added, under its own name", async () => {
+    await callApi(ctxFor(db, adminKey), servicesCreate, { ...input, key: "logged-add", name: "Logged add" })
+    const rows = await db.select().from(s.settingsChange).where(eq(s.settingsChange.organizationId, ORG))
+    expect(rows.filter((r) => r.field === "Logged add").map((r) => [r.fromValue, r.toValue])).toEqual([["Not a service", "Added"]])
+  })
+  it("deletes a service nothing has used, logs it, and answers not found afterwards", async () => {
+    const made = await callApi(ctxFor(db, adminKey), servicesCreate, { ...input, key: "never-sold", name: "Never sold" })
+    expect(await callApi(ctxFor(db, adminKey), servicesDelete, { id: made.id })).toEqual({ ok: true })
+    expect(await db.select().from(s.service).where(eq(s.service.id, made.id))).toEqual([])
+    const rows = await db.select().from(s.settingsChange).where(eq(s.settingsChange.organizationId, ORG))
+    expect(rows.filter((r) => r.field === "Never sold").map((r) => [r.fromValue, r.toValue])).toEqual([["Not a service", "Added"], ["A service", "Deleted"]])
+    await expect(callApi(ctxFor(db, adminKey), servicesDelete, { id: made.id })).rejects.toMatchObject({ code: "not_found" })
+  })
+  it("never deletes a built-in service: the booking form, the pass and the website read it by key", async () => {
+    const all = await callApi(ctxFor(db, readKey), servicesList, {})
+    for (const key of ["turn-on-8", "repair", "aeration"]) {
+      const row = all.data.find((r) => r.key === key)!
+      await expect(callApi(ctxFor(db, adminKey), servicesDelete, { id: row.id })).rejects.toMatchObject({ code: "conflict" })
+    }
+    expect((await callApi(ctxFor(db, readKey), servicesList, {})).data.length).toBe(all.data.length)
+  })
+  it("refuses to delete a service that a request or a quote names, and it is still there", async () => {
+    const asked = await callApi(ctxFor(db, adminKey), servicesCreate, { ...input, key: "asked-for", name: "Asked for" })
+    await db.insert(s.request).values({ organizationId: ORG, firstName: "Pat", source: "contact-form", serviceKey: "asked-for", serviceName: "Asked for" } as typeof s.request.$inferInsert)
+    await expect(callApi(ctxFor(db, adminKey), servicesDelete, { id: asked.id })).rejects.toMatchObject({ code: "conflict", message: expect.stringContaining("not offered") })
+    expect(await db.select().from(s.service).where(eq(s.service.id, asked.id))).toHaveLength(1)
+  })
+  it("delete is an admin's: a write key is refused", async () => {
+    const made = await callApi(ctxFor(db, adminKey), servicesCreate, { ...input, key: "admin-only-delete" })
+    await expect(callApi(ctxFor(db, writeKey), servicesDelete, { id: made.id })).rejects.toMatchObject({ code: "forbidden" })
   })
 })

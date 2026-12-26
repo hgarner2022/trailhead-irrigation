@@ -19,6 +19,8 @@ describe("entryOfChange", () => {
     expect(entryOfChange(line("Season Pass picks a day when a visit is within", "14 days", "21 days"), names)).toBe("services")
     expect(entryOfChange(line("seasonPass.recommendedFrom", "May 1", "May 3"), names)).toBe("services")
     expect(entryOfChange(line("windows.blowout.opensOn", "2027-10-05", "2027-10-01"), names)).toBe("services")
+    expect(entryOfChange(line("Drip check", "Not a service", "Added"), names)).toBe("services")
+    expect(entryOfChange(line("Drip check", "A service", "Deleted"), names)).toBe("services")
     expect(entryOfChange(line("Services", "12", "13"), names)).toBe("services")
   })
 

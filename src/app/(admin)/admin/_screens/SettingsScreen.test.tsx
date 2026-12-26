@@ -320,37 +320,126 @@ describe("SettingsScreen services", () => {
     return user
   }
 
+  /** Opens one service (the others close) and answers its row. */
+  const openRow = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+    const row = screen.getByRole("heading", { level: 3, name }).closest("li") as HTMLElement
+    const toggle = within(row).getAllByRole("button")[0]!
+    if (toggle.getAttribute("aria-expanded") !== "true") await user.click(toggle)
+    return within(row)
+  }
+
+  it("lists one line per service, closed, with its price in words and where it is offered; one opens at a time", async () => {
+    render(<SettingsScreen data={data} today={TODAY} />)
+    const user = await open()
+    expect(screen.queryByRole("spinbutton", { name: /price$/ })).toBeNull()
+    expect(rowOf("Spring turn-on & system check").getByText("Book online")).toBeInTheDocument()
+    expect(rowOf("New sprinkler system installation").getByText("Quote online")).toBeInTheDocument()
+    expect(rowOf("Larger sprinkler repair").getByText(/Quote online|Office only/)).toBeInTheDocument()
+    await openRow(user, "Sprinkler repair visit")
+    expect(screen.getByRole("spinbutton", { name: "Sprinkler repair visit price" })).toBeInTheDocument()
+    await openRow(user, "Fall blowout & winterization")
+    expect(screen.queryByRole("spinbutton", { name: "Sprinkler repair visit price" })).toBeNull()
+    expect(screen.getByRole("spinbutton", { name: "Fall blowout & winterization price" })).toBeInTheDocument()
+  })
+
+  it("reads the three flags as one choice and writes them back as the old Online and Active did", async () => {
+    const save = vi.fn().mockResolvedValue({ ok: true, data: undefined })
+    render(<SettingsScreen data={data} today={TODAY} actions={{ save, createKey: vi.fn(), revokeKey: vi.fn() }} />)
+    const user = await open()
+    await openRow(user, "Sprinkler repair visit")
+    const choice = () => screen.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })
+    expect(choice()).toHaveValue("book")
+    await user.selectOptions(choice(), "office")
+    expect(screen.getByText("Customers do not see it online. You can still add it to a job or a quote.")).toBeInTheDocument()
+    expect(rowOf("Sprinkler repair visit").getAllByText("Office only").length).toBe(2)
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+    const repair = () => (save.mock.calls.at(-1)![1] as { key: string; active: boolean; bookable: boolean; quoteOnly: boolean }[]).find((x) => x.key === "repair")
+    // the fixture's rows carry no `active` (read as on), and Office only does not write one
+    expect(repair()).toMatchObject({ bookable: false, quoteOnly: false })
+    expect(repair()!.active ?? true).toBe(true)
+    await user.selectOptions(choice(), "none")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    expect(repair()).toMatchObject({ active: false })
+    await user.selectOptions(choice(), "quote")
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(3))
+    expect(repair()).toMatchObject({ active: true, bookable: false, quoteOnly: true })
+  })
+
+  it("adds a service that Save sends with no id, and removes one that was never saved without leaving a change", async () => {
+    const save = vi.fn().mockResolvedValue({ ok: true, data: undefined })
+    render(<SettingsScreen data={data} today={TODAY} actions={{ save, createKey: vi.fn(), revokeKey: vi.fn() }} />)
+    const user = await open()
+    await user.click(screen.getByRole("button", { name: "Add a service" }))
+    const name = screen.getByRole("textbox", { name: "New service name" })
+    await user.clear(name)
+    await user.type(name, "Drip check{Enter}")
+    const offered = screen.getByRole("combobox", { name: "Drip check where it is offered" })
+    expect(offered).toHaveValue("office")
+    expect(within(offered).getAllByRole("option").map((o) => o.textContent)).toEqual(["Office only", "Not offered"])
+    await user.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(save).toHaveBeenCalled())
+    const sent = (save.mock.calls[0]![1] as { id?: string; name: string; kind: string; active: boolean; bookable: boolean }[]).find((x) => x.name === "Drip check")
+    expect(sent).toMatchObject({ kind: "other", active: true, bookable: false })
+    expect(sent!.id).toBeUndefined()
+  })
+
+  it("drops a service added and not saved, and nothing is left to save", async () => {
+    render(<SettingsScreen data={data} today={TODAY} />)
+    const user = await open()
+    await user.click(screen.getByRole("button", { name: "Add a service" }))
+    expect(screen.getByText("1 unsaved change")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Remove service" }))
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Remove service" }))
+    await waitFor(() => expect(screen.queryByRole("heading", { level: 3, name: "New service" })).toBeNull())
+    expect(screen.queryByText("1 unsaved change")).toBeNull()
+  })
+
+  it("removes a saved service through the host and says whether it was deleted or kept", async () => {
+    const removeService = vi.fn().mockResolvedValue({ ok: true, data: { deleted: false } })
+    const withIds = { ...data, services: SERVICE_LIST.map((x) => ({ ...x, id: `svc_${x.key}` })) } as AdminData
+    render(<SettingsScreen data={withIds} today={TODAY} actions={{ save: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn(), removeService }} />)
+    const user = await open()
+    await openRow(user, "Spring turn-on & system check")
+    await user.click(screen.getByRole("button", { name: "Remove service" }))
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Remove service" }))
+    await waitFor(() => expect(removeService).toHaveBeenCalledWith(["svc_turn-on-8", "svc_turn-on-12", "svc_turn-on-16"]))
+    expect(await screen.findByText("Spring turn-on & system check has been used, so it is kept and set to Not offered.")).toBeInTheDocument()
+  })
+
   it("lists one row per service: a zone-banded service folded into one, a quoted one with no price cells", async () => {
     render(<SettingsScreen data={data} today={TODAY} />)
-    await open()
+    const user = await open()
     const titles = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)
     expect(titles).toContain("Spring turn-on & system check")
     expect(titles).not.toContain("Spring turn-on & system check, up to 8 zones")
     expect(titles.filter((x) => x?.startsWith("Rachio")).length).toBe(2)
-    const turnOn = rowOf("Spring turn-on & system check")
-    expect(turnOn.getByText(/\$145 up to 8 zones, then \$10 a zone/)).toBeInTheDocument()
+    const turnOn = await openRow(user, "Spring turn-on & system check")
+    expect(turnOn.getAllByText(/\$145 up to 8 zones, then \$10 a zone/).length).toBeGreaterThan(0)
     expect(turnOn.getByRole("spinbutton", { name: "Spring turn-on & system check price" })).toHaveValue(145)
     expect(turnOn.getByRole("spinbutton", { name: "Spring turn-on & system check up to 8 zones minutes" })).toHaveValue(60)
     expect(turnOn.getByRole("spinbutton", { name: "Spring turn-on & system check up to 12 zones minutes" })).toHaveValue(90)
     expect(turnOn.getByRole("spinbutton", { name: "Spring turn-on & system check up to 16 zones minutes" })).toHaveValue(120)
-    expect(turnOn.getByRole("combobox", { name: "Spring turn-on & system check online" })).toHaveValue("book")
+    expect(turnOn.getByRole("combobox", { name: "Spring turn-on & system check where it is offered" })).toHaveValue("book")
     expect(turnOn.getByRole("button", { name: "Spring turn-on & system check bookable from, Open" })).toBeInTheDocument()
-    const repair = rowOf("Sprinkler repair visit")
+    const repair = await openRow(user, "Sprinkler repair visit")
     expect(repair.getByRole("spinbutton", { name: /price$/ })).toHaveValue(145)
     expect(repair.queryByRole("spinbutton", { name: /per extra zone$/ })).toBeNull()
     expect(repair.queryByRole("spinbutton", { name: /included zones$/ })).toBeNull()
-    expect(repair.getByRole("checkbox", { name: /active$/ })).toBeChecked()
     expect(repair.getByRole("checkbox", { name: /taxable$/ })).not.toBeChecked()
-    const install = rowOf("New sprinkler system installation")
+    const install = await openRow(user, "New sprinkler system installation")
     expect(install.getAllByText(/Quoted/).length).toBeGreaterThan(0)
     expect(install.queryByRole("spinbutton", { name: /price$/ })).toBeNull()
-    expect(install.getByRole("combobox", { name: /online$/ })).toHaveValue("quote")
+    expect(install.getByRole("combobox", { name: /where it is offered$/ })).toHaveValue("quote")
   })
 
   it("writes one edit to every band of a folded service and logs it once, in the service's name", async () => {
     const save = vi.fn().mockResolvedValue({ ok: true, data: undefined })
     render(<SettingsScreen data={data} today={TODAY} actions={{ save, createKey: vi.fn(), revokeKey: vi.fn() }} />)
     const user = await open()
+    await openRow(user, "Spring turn-on & system check")
     const price = screen.getByRole("spinbutton", { name: "Spring turn-on & system check price" })
     await user.clear(price)
     await user.type(price, "155{Enter}")
@@ -367,6 +456,7 @@ describe("SettingsScreen services", () => {
     const save = vi.fn().mockResolvedValue({ ok: true, data: undefined })
     render(<SettingsScreen data={data} today={TODAY} actions={{ save, createKey: vi.fn(), revokeKey: vi.fn() }} />)
     const user = await open()
+    await openRow(user, "Fall blowout & winterization")
     await user.click(screen.getByRole("button", { name: "Fall blowout & winterization bookable from, Open" }))
     await pickMonthDay(screen, user, "09-28")
     await user.click(screen.getByRole("button", { name: "Fall blowout & winterization bookable to, Open" }))
@@ -381,18 +471,11 @@ describe("SettingsScreen services", () => {
     expect(rowOf("Fall blowout & winterization").getByText(/From Sep 28/)).toBeInTheDocument()
   })
 
-  it("changes how a service is offered online from one select", async () => {
-    render(<SettingsScreen data={data} today={TODAY} />)
-    const user = await open()
-    await user.selectOptions(screen.getByRole("combobox", { name: "Sprinkler repair visit online" }), "quote")
-    expect(screen.getByRole("combobox", { name: "Sprinkler repair visit online" })).toHaveValue("quote")
-    expect(pending().getByText(starts("Sprinkler repair visit online"))).toBeInTheDocument()
-  })
-
   it("saves an edited description through the action with the services, and logs one line", async () => {
     const save = vi.fn().mockResolvedValue({ ok: true, data: undefined })
     render(<SettingsScreen data={data} today={TODAY} actions={{ save, createKey: vi.fn(), revokeKey: vi.fn() }} />)
     const user = await open()
+    await openRow(user, "Sprinkler repair visit")
     const text = screen.getByRole("textbox", { name: "Sprinkler repair visit what's included" })
     await user.clear(text)
     await user.type(text, "Find the fault and fix it.")
@@ -408,6 +491,7 @@ describe("SettingsScreen services", () => {
   it("puts a description with a dollar sign back as it was", async () => {
     render(<SettingsScreen data={data} today={TODAY} />)
     const user = await open()
+    await openRow(user, "Sprinkler repair visit")
     const before = (screen.getByRole("textbox", { name: "Sprinkler repair visit what's included" }) as HTMLTextAreaElement).value
     await user.clear(screen.getByRole("textbox", { name: "Sprinkler repair visit what's included" }))
     await user.type(screen.getByRole("textbox", { name: "Sprinkler repair visit what's included" }), "Only $50")
@@ -456,9 +540,11 @@ describe("SettingsScreen services", () => {
 
   it("reads, and changes nothing, for a tech", async () => {
     render(<SettingsScreen data={data} today={TODAY} readOnly />)
-    await open()
+    const user = await open()
+    await openRow(user, "Sprinkler repair visit")
     expect(screen.getByRole("textbox", { name: "Sprinkler repair visit what's included" })).toBeDisabled()
-    expect(screen.getByRole("checkbox", { name: "Sprinkler repair visit active" })).toBeDisabled()
+    expect(screen.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Add a service" })).toBeDisabled()
   })
 })
 

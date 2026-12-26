@@ -2,6 +2,7 @@ import type { SettingsChange } from "@/lib/admin/types"
 import { TOWN_NAMES } from "@/lib/admin/types"
 import { EDITABLE_MESSAGES } from "@/emails/editable"
 import { COMPANY_WORDS } from "@/lib/settings/company"
+import { SERVICE_ABSENT, SERVICE_PRESENT } from "@/lib/services"
 import { SEASON_PASS_WORDS } from "@/lib/settings/season-windows"
 import { zipFieldWords } from "@/lib/settings/service-area"
 import { BILLING_WORDS } from "../settings-billing"
@@ -52,6 +53,8 @@ export function entryOfChange(change: Pick<SettingsChange, "field" | "from" | "t
   if (RAW_KEY.test(field)) return null
   const fixed = FIXED.get(field)
   if (fixed) return fixed
+  // a service added or deleted is logged under its name alone ("Drip check" from "Not a service" to "Added")
+  if (change.from === SERVICE_ABSENT || change.from === SERVICE_PRESENT) return "services"
   // a person added or removed is logged under the name alone ("Tech Two" from "Not on the team" to "Added")
   if (change.to === "Added" || change.to === "Removed") if (change.from === "Not on the team" || change.from === "On the team") return "people"
   if (PERSON_ENDS.some((end) => field.endsWith(end))) return "people"

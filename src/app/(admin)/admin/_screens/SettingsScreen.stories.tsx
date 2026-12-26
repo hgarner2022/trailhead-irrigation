@@ -134,54 +134,49 @@ export const PhonePeopleCalendarSync: Story = {
   play: openAdvanced,
 }
 
-/** The Services tab: the catalogue with what each visit includes, the price rule, minutes, taxable and active. */
+/** The Services tab: a short list, one line a service; `Screens/Settings, Services` has every state of it. */
 export const Services: Story = {
   args: { defaultTab: "services" },
   globals: { viewport: { value: "laptop", isRotated: false } },
 }
 
-/** Settings › Services with each service's Checklist: rename, move, remove or add items; a service with none (Larger sprinkler repair) says "No checklist yet." with one Add item. */
+/** Settings › Services, an open service's Crew checklist: rename, move, remove or add items. */
 export const ServicesChecklist: Story = {
-  args: { defaultTab: "services" },
+  args: { defaultTab: "services", defaultService: "repair" },
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     const first = (await canvas.findAllByRole("textbox", { name: "Sprinkler repair visit checklist item 1" }))[0]!
     await expect(first).toHaveValue("Run every zone")
     await userEvent.type(canvas.getByRole("textbox", { name: "New Sprinkler repair visit checklist item" }), "Check the rain sensor{Enter}")
     await expect(await canvas.findByRole("textbox", { name: "Sprinkler repair visit checklist item 6" })).toHaveValue("Check the rain sensor")
-    await expect(canvas.getAllByText("No checklist yet.").length).toBeGreaterThan(0)
   },
 }
 
-/** On a phone the Services table scrolls inside its card, the description box keeping its width. */
+/** On a phone the services are the same list of lines. */
 export const ServicesPhone: Story = {
   args: { defaultTab: "services" },
   globals: { viewport: { value: "phone", isRotated: false } },
 }
 
-/** Settings › Services, a price is Fixed or Hourly: repair is $145 an hour; switched to Fixed its row reads $145 and the change waits for Save. A service priced by its zones (the blowout) has no choice. */
+/** Settings › Services, a price is Fixed or Hourly: repair is $145 an hour; switched to Fixed its line reads $145 and the change waits for Save. */
 export const ServicesPriceUnit: Story = {
-  args: { defaultTab: "services" },
+  args: { defaultTab: "services", defaultService: "repair" },
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
-    const unit = await canvas.findByRole("combobox", { name: "Sprinkler repair visit Fixed or Hourly" })
-    await expect(unit).toHaveValue("hour")
-    await expect(canvas.getByText(/^\$145 an hour\./)).toBeInTheDocument()
-    await expect(canvas.queryByRole("combobox", { name: /^Fall blowout.* Fixed or Hourly$/ })).toBeNull()
-    await userEvent.selectOptions(unit, "fixed")
+    await expect(await canvas.findByText("Price an hour")).toBeInTheDocument()
+    await expect(canvas.getAllByText(/^\$145 an hour · /).length).toBeGreaterThan(0)
+    await userEvent.click(canvas.getByRole("radio", { name: "Fixed" }))
     await expect(await canvas.findByText("1 unsaved change")).toBeInTheDocument()
-    unit.scrollIntoView({ block: "center" })
+    await expect(canvas.queryByText("Price an hour")).toBeNull()
   },
 }
 
-/** The same choice on a phone: the label above the price and its Fixed or Hourly select. */
+/** The same choice on a phone. */
 export const ServicesPriceUnitPhone: Story = {
-  args: { defaultTab: "services" },
+  args: { defaultTab: "services", defaultService: "repair" },
   globals: { viewport: { value: "phone", isRotated: false } },
   play: async ({ canvas }) => {
-    const unit = await canvas.findByRole("combobox", { name: "Sprinkler repair visit Fixed or Hourly" })
-    await expect(unit).toHaveValue("hour")
-    unit.scrollIntoView({ block: "center" })
+    await expect(await canvas.findByText("Price an hour")).toBeInTheDocument()
   },
 }
 
