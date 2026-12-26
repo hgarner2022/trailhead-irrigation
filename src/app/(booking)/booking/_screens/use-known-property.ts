@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { accessOf, cardToOffer, contactToFill, type KnownProperty } from "@/lib/booking/known-address"
+import { accessOf, addressKey, cardToOffer, contactToFill, type KnownProperty } from "@/lib/booking/known-address"
 import type { PlaceSuggestion } from "@/lib/places"
 
 // What the booking form knows about the address it was given (docs/plans/2026-11-23-booking-day-time-and-repeat-research.md, section 4): a repeat customer is recognised by the address alone (Hannah, Nov 23
@@ -17,6 +17,8 @@ export function useKnownProperty(a: {
   contactStep: boolean
   fields: { firstName: string; lastName: string }
   setField: (field: "firstName" | "lastName", value: string) => void
+  /** a signed-in customer picks between addresses: another address's zones, controller and access answer are never carried over */
+  perAddress?: boolean
   /** the live host: told the email as it is typed, so it can ask the server whether it is the one on file (the form itself never holds the email on file) */
   onEmail?: (email: string) => void
 }) {
@@ -24,6 +26,7 @@ export function useKnownProperty(a: {
   const property = useMemo(() => (place ? known(place) : null), [place, known])
   const [otherCard, setOtherCard] = useState(a.other ?? false)
   const prefilled = useRef<string | null>(null)
+  const answered = useRef<string | null>(null)
   const filledFor = useRef<string | null>(null)
   const { onEmail } = a
   useEffect(() => onEmail?.(email), [onEmail, email])
@@ -45,10 +48,14 @@ export function useKnownProperty(a: {
     otherCard,
     setOtherCard,
     /** the yard's non-sensitive facts of a property on file, once per property: the zone count, the controller and the access answer */
-    prefillOnce: (apply: (p: KnownProperty, access: "yes" | "no") => void) => {
-      if (!property || prefilled.current === property.key) return
+    prefillOnce: (apply: (p: KnownProperty, access: "yes" | "no", moved: boolean) => void, clear: () => void) => {
+      const key = place ? addressKey(place) : null
+      const moved = Boolean(a.perAddress) && answered.current !== null && answered.current !== key
+      answered.current = key
+      if (moved) clear()
+      if (!property || (!moved && prefilled.current === property.key)) return
       prefilled.current = property.key
-      apply(property, accessOf(property))
+      apply(property, accessOf(property), moved)
     },
   }
 }
