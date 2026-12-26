@@ -90,7 +90,7 @@ describe("queueMessage while texts are paused", () => {
     // the sender renders it from the row's own words
     const rendered = renderEmail(row.kind, row.data)!
     expect(rendered.subject).toBe(row.subject)
-    expect(rendered.html).toContain("Hey, this is Ryan with Trailhead Lawn & Irrigation. ")
+    expect(rendered.html).toContain("Hey, this is Ryan with Trailhead Lawn &amp; Irrigation. ")
   })
 
   it("records a text kind as not sent with the reason when the customer has no email", async () => {
