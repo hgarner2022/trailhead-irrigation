@@ -8,11 +8,12 @@
 // A Season Pass holder is never offered the turn-on or the blowout (the pass holds both and renews by itself; Hannah, Nov 26 2026: no "Reserve next season" card),
 // and a customer whose turn-on or blowout this year is done is not offered it again. The sell card shows for someone holding no pass who did not cancel this season's.
 import { DEFAULT_TIMING, type SeasonTiming } from "@/lib/settings/season-windows"
-import type { PortalJobType } from "@/api/v1/portal/schemas"
+import type { PortalCustomerType, PortalJobType } from "@/api/v1/portal/schemas"
 import type { Pass } from "@/lib/admin/types"
 import { includedList, type ServiceEntry } from "@/lib/booking/services"
 import type { BookingKey } from "@/lib/nav"
 import { inBookableWindow } from "@/lib/services-window"
+import { passSeasonOn } from "@/lib/season-pass"
 import { portalTimeline } from "@/lib/portal/timeline"
 import { priceRule } from "@/components/blocks/service-card-model"
 import { iconFor, type ServiceIconName } from "@/components/blocks/ServiceIcon"
@@ -100,4 +101,13 @@ export function homeOffers({ today, timing, catalogue, jobs, pass }: HomeOffersI
     offers.push({ key: o.key, name: entry.name, line: firstLine(entry.included), price: priceRule(entry), href: o.href, icon: iconFor(entry.key) })
   }
   return { offers: offers.slice(0, MAX_OFFERS), sellPass: !holds && !canceledPassThisSeason(jobs, today) }
+}
+
+/**
+ * What the Season Pass sell card knows about this customer: the zone count of their yard, when the account holds exactly one property and its zones (two yards have two prices, so
+ * neither is "your yard" and the card gives the smallest yard's price), their first name and the season a pass bought today is for (`passSeasonOn`), for the picture of the pass.
+ */
+export function passOfferFacts(customer: Pick<PortalCustomerType, "firstName" | "properties">, today: string, timing?: SeasonTiming): { zones: number | null; firstName: string; season: number } {
+  const only = customer.properties.length === 1 ? customer.properties[0]! : null
+  return { zones: only?.zones && only.zones > 0 ? only.zones : null, firstName: customer.firstName, season: passSeasonOn(today, timing) }
 }
