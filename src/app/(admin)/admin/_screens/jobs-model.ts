@@ -11,7 +11,7 @@ import { dayOf } from "@/lib/admin/calendar"
 import { placeLine } from "@/lib/admin/properties"
 import { visitJob } from "@/lib/admin/jobs"
 import type { AdminData, AdminInvoice, Client, ServiceItem, SoldJob, SoldJobMoney, Visit } from "@/lib/admin/types"
-import { jobMoney as moneyOfJob, METHOD_WORDS, refundWord } from "@/lib/money/words"
+import { jobMoney as moneyOfJob, METHOD_WORDS, refundedInFull } from "@/lib/money/words"
 import { LINE_NAMES } from "@/lib/jobs/lines"
 import { SERVICE_LIST, type ServiceKind } from "@/lib/services"
 import { serviceGroups, type ServiceGroup } from "./new-job-model"
@@ -19,7 +19,7 @@ import { STAGE_WORDS, type JobStage } from "@/lib/jobs/stage"
 import type { TaxRule } from "@/lib/jobs/tax"
 import { dayLabel, dayOfVisit, ruleOfData } from "./visit-panel-model"
 
-/** `refunded`: every payment came back (`refundWord` reads "Refunded"; Hannah, Nov 19 2026: a refunded job reads Refunded, never Unpaid); a part refund stays Paid */
+/** `refunded`: every payment came back (`refundedInFull`; Hannah, Nov 19 2026: a refunded job reads Refunded, never Unpaid); a part refund stays Paid */
 export type JobMoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "overdue" | "failed" | "refunded"
 export type JobKind = SoldJob["kind"]
 
@@ -186,6 +186,7 @@ function stateOf(m: SoldJobMoney, invoice: AdminInvoice | undefined, visitMoneys
   if (invoice) return invoice.status === "overdue" ? "overdue" : "bill-sent"
   if (visitMoneys.includes("failed")) return "failed"
   if (visitMoneys.includes("owed")) return "owed"
+  if (m.paid > 0 && visitMoneys.includes("refunded") && !visitMoneys.includes("not-yet")) return "paid" // every visit settled, one by a refund: Paid, as a part refund
   return "not-yet"
 }
 
@@ -212,8 +213,8 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
       const m = moneyOf(job, visits, ruleOfData(data))
       // what is unpaid is only what is complete and not paid (`jobUnpaid`, the one rule), never the price of work still ahead
       const owed = jobUnpaid(job, visits)
-      // a job whose payments all came back reads Refunded (the one money-words rule), whatever is still unpaid on paper
-      const state: JobMoneyState = refundWord(job.payments ?? visits.flatMap((v) => v.payments ?? [])) === "Refunded" ? "refunded" : stateOf(m, job.invoice, states.map((s) => s.money), stage === "cancelled")
+      // a job whose payments all came back reads Refunded (`refundedInFull`, the one money-words rule), unless a complete visit still waits for its first payment
+      const state: JobMoneyState = owed === 0 && refundedInFull(job.payments ?? visits.flatMap((v) => v.payments ?? []), job.invoice && {}) ? "refunded" : stateOf(m, job.invoice, states.map((s) => s.money), stage === "cancelled")
       const ahead = live.filter((v) => v.status !== "completed")
       // every day still ahead of the work, a passed one included (a Late visit's day is its Next)
       const days = ahead.map(dayOfVisit).filter((d): d is string => Boolean(d)).sort()

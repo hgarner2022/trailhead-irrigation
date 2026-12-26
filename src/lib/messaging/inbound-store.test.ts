@@ -4,6 +4,7 @@ import { and, eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { apiDb, eventsOf, ORG } from "@/api/test-helpers"
+import { markConversationRead } from "./conversations"
 import { receiveInboundText } from "./inbound-store"
 
 let db: TestDb
@@ -95,23 +96,50 @@ describe("receiveInboundText", () => {
   })
 })
 
-describe("STOP and START", () => {
-  it("still write a consent row, are stored already read, and raise no Home row or event", async () => {
-    const alertsBefore = (await alerts()).length
-    const eventsBefore = (await eventsOf(db, { kind: "message.received" })).length
-    const stop = await receiveInboundText(db, { from: PHONE, body: "STOP", sid: "SMstop" }, NOW)
-    expect(stop).toMatchObject({ outcome: "stop", stored: true })
-    expect((await rows("SMstop"))[0]).toMatchObject({ keyword: "stop", readBy: "system" })
-    expect((await rows("SMstop"))[0]!.readAt).not.toBeNull()
-    const consents = await db.select().from(s.consent).where(and(eq(s.consent.customerId, "c100"), eq(s.consent.source, "reply")))
-    expect(consents.map((c) => c.note)).toContain("STOP")
-    // a repeat webhook adds neither a second consent row nor a second stored text
-    await receiveInboundText(db, { from: PHONE, body: "STOP", sid: "SMstop" }, NOW)
-    expect((await db.select().from(s.consent).where(and(eq(s.consent.customerId, "c100"), eq(s.consent.source, "reply")))).length).toBe(consents.length)
-    expect(await rows("SMstop")).toHaveLength(1)
-    const start = await receiveInboundText(db, { from: PHONE, body: "start", sid: "SMstart" }, NOW)
-    expect(start).toMatchObject({ outcome: "start", stored: true })
-    expect((await alerts()).length).toBe(alertsBefore)
-    expect((await eventsOf(db, { kind: "message.received" })).length).toBe(eventsBefore)
+describe("an opt-out or opt-in word", () => {
+  const consents = () => db.select().from(s.consent).where(and(eq(s.consent.customerId, "c100"), eq(s.consent.source, "reply")))
+  const row = async (key = "customer:c100") => (await alerts()).filter((x) => x.key === key)
+  const read = () => markConversationRead(db, ORG, { customerId: "c100" }, "owner@example.com", NOW)
+
+  it("Cancel opts the customer out as before, is stored unread and raises the one Home row, which reading clears", async () => {
+    await read()
+    expect((await row())[0]!.resolvedAt).not.toBeNull()
+    const events = (await eventsOf(db, { kind: "message.received" })).length
+    const r = await receiveInboundText(db, { from: PHONE, body: "Cancel", sid: "SMcancel" }, NOW)
+    expect(r).toMatchObject({ outcome: "stop", stored: true, customerId: "c100" })
+    expect((await rows("SMcancel"))[0]).toMatchObject({ body: "Cancel", keyword: "stop", readAt: null, readBy: null })
+    expect(await consents()).toMatchObject([{ note: "STOP", source: "reply" }])
+    expect((await consents())[0]!.marketingChannels).not.toContain("sms")
+    const [c] = await db.select().from(s.customer).where(eq(s.customer.id, "c100"))
+    expect(await row()).toMatchObject([{ resolvedAt: null, message: `${c!.firstName} ${c!.lastName} texted: Cancel` }])
+    // its line in Notes and history is the consent event, never a second one
+    expect((await eventsOf(db, { kind: "message.received" })).length).toBe(events)
+
+    // a repeated webhook adds no second consent row or stored text, and does not open the row again once it was read
+    expect(await read()).toBe(1)
+    await receiveInboundText(db, { from: PHONE, body: "Cancel", sid: "SMcancel" }, NOW)
+    expect(await consents()).toHaveLength(1)
+    expect(await rows("SMcancel")).toHaveLength(1)
+    expect((await rows("SMcancel"))[0]).toMatchObject({ readBy: "owner@example.com" })
+    expect((await row())[0]!.resolvedAt).not.toBeNull()
+  })
+
+  it("Yes opts back in as before, and is unread with the row open again; a second Yes adds no consent row and is still seen", async () => {
+    expect(await receiveInboundText(db, { from: PHONE, body: "Yes", sid: "SMyes" }, NOW)).toMatchObject({ outcome: "start", stored: true })
+    expect((await rows("SMyes"))[0]).toMatchObject({ keyword: "start", readAt: null })
+    expect((await consents()).map((x) => x.note).sort()).toEqual(["START", "STOP"])
+    expect((await row())).toMatchObject([{ resolvedAt: null, message: expect.stringMatching(/ texted: Yes$/) }])
+    await read()
+    await receiveInboundText(db, { from: PHONE, body: "YES", sid: "SMyes2" }, NOW)
+    expect(await consents()).toHaveLength(2)
+    expect(await row()).toMatchObject([{ resolvedAt: null, message: expect.stringMatching(/ texted: YES$/) }])
+  })
+
+  it("from a number no customer has is unread with a Home row too, and writes no consent row", async () => {
+    const before = (await db.select().from(s.consent)).length
+    await receiveInboundText(db, { from: "+17205550888", body: "STOP", sid: "SMunknown" }, NOW)
+    expect((await rows("SMunknown"))[0]).toMatchObject({ customerId: null, keyword: "stop", readAt: null })
+    expect(await row("phone:+17205550888")).toMatchObject([{ resolvedAt: null, message: "+17205550888 texted: STOP" }])
+    expect((await db.select().from(s.consent)).length).toBe(before)
   })
 })

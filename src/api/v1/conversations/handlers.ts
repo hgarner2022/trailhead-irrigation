@@ -218,7 +218,7 @@ export const conversationsMarkUnread = defineHandler({
   input: idInput, output: Marked,
   async run(ctx, input) {
     const ref = await existing(ctx, input.id)
-    const replies = (await inboundRowsOf(ctx.db, ctx.organizationId, ref)).filter((r) => r.keyword === null)
+    const replies = await inboundRowsOf(ctx.db, ctx.organizationId, ref)
     const newest = replies[replies.length - 1]
     if (!newest) throw new ApiError("unprocessable", "This conversation has no reply to mark unread")
     await ctx.db.update(s.inboundMessage).set({ readAt: null, readBy: null }).where(and(eq(s.inboundMessage.organizationId, ctx.organizationId), eq(s.inboundMessage.id, newest.id)))

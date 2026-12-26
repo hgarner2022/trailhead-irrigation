@@ -45,8 +45,9 @@ async function customersWithPhone(db: Database, organizationId: string, from: st
 /**
  * Everything that happens when someone texts the company number. STOP and START do exactly what they did (`handleInboundText`);
  * then the text is stored once per Twilio sid, given to the customer with that number (the most recently active when several
- * share it, marked ambiguous), and, for a text that is not an opt-out word, the team is told: one event on the customer and one Home row
- * per conversation. No reply goes to the sender. An opt-out word is stored already read and raises no Home row.
+ * share it, marked ambiguous), and the team is told: unread, with one Home row per conversation, whatever the words are. A text that is
+ * only "Cancel" opts the number out (the carriers' word) but may well mean the visit, so a person has to see it. No reply goes to the
+ * sender. An opt-out or opt-in word writes no `message.received` event: a changed answer writes the `consent` one, a repeat neither.
  */
 export async function receiveInboundText(db: Database, text: InboundText, now = new Date()): Promise<InboundResult> {
   const outcome = await handleInboundText(db, text.from, text.body, now)
@@ -65,15 +66,13 @@ export async function receiveInboundText(db: Database, text: InboundText, now = 
     .insert(s.inboundMessage)
     .values({
       organizationId, customerId: customer?.id ?? null, fromPhone, body: text.body.slice(0, BODY_MAX), twilioSid: sid, mediaCount: Number.isFinite(media) && media > 0 ? media : 0, ambiguous, keyword, receivedAt: now,
-      ...(keyword ? { readAt: now, readBy: "system" } : {}),
     })
     .onConflictDoNothing()
     .returning({ id: s.inboundMessage.id })
   if (!added) return { ...none, customerId: customer?.id ?? null, ambiguous }
-  if (keyword) return { outcome, stored: true, customerId: customer?.id ?? null, ambiguous }
 
   const preview = previewOf(text.body)
-  if (customer) await recordEventSafe(db, { organizationId, about: "customer", aboutId: customer.id, customerId: customer.id, kind: "message.received", detail: { preview, ...(ambiguous ? { ambiguous: true } : {}) }, who: "customer", at: now })
+  if (customer && !keyword) await recordEventSafe(db, { organizationId, about: "customer", aboutId: customer.id, customerId: customer.id, kind: "message.received", detail: { preview, ...(ambiguous ? { ambiguous: true } : {}) }, who: "customer", at: now })
   const conversation = customer ? customerConversationId(customer.id) : phoneConversationId(fromPhone)
   try {
     await raiseReplyAlert(db, organizationId, conversation, `${customer ? fullName(customer) : fromPhone} texted: ${preview || (media > 0 ? "(picture)" : "(no words)")}`, now)

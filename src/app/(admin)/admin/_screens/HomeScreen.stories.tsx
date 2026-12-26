@@ -147,7 +147,7 @@ export const QuietNovemberPhone: Story = {
 }
 
 /** A job that is complete and unpaid: one row for the job, "Complete, unpaid", with the number in the message and a Collect button that opens its visit, where How is this paid? is the next step. */
-const owedRow: Attention = { kind: "owed", key: "job-owed", jobId: "job-owed", visitId: "owed-visit", message: "Andrea's repair is done, $145 unpaid", since: "2026-11-10T22:00:00Z" }
+const owedRow: Attention = { kind: "owed", key: "job-owed", jobId: "job-owed", visitId: "owed-visit", message: "Andrea's repair is complete, $145 unpaid", since: "2026-11-10T22:00:00Z" }
 export const OwedRow: Story = {
   args: { data: { ...data, attention: [owedRow, ...data.attention] } },
   globals: { viewport: { value: "wide", isRotated: false } },
@@ -166,7 +166,7 @@ export const ChargeNotPressedRowPhone: Story = {
 
 /** An invoice past its due day: the money line gains "1 invoice past due" and Needs action has the invoice's one row, "Invoice past due", with Remind. The job, which reads Invoice sent, has no owed row. */
 const overdueBill = { id: "inv-overdue", jobId: "job-billed", number: "INV-2026-0007", amount: 145, tax: 0, total: 145, sentOn: "2026-10-22", dueOn: "2026-11-05", status: "overdue" as const, visitIds: [] }
-const overdueRow: Attention = { kind: "overdue", key: "invoice-inv-overdue@2026-11-05", invoiceId: "inv-overdue", jobId: "job-billed", customerId: "c-andrea", message: "Andrea Reyes's bill of $145 was due Nov 5", since: "2026-11-05T19:00:00Z" }
+const overdueRow: Attention = { kind: "overdue", key: "invoice-inv-overdue@2026-11-05", invoiceId: "inv-overdue", jobId: "job-billed", customerId: "c-andrea", message: "Andrea Reyes's invoice of $145 was due Nov 5", since: "2026-11-05T19:00:00Z" }
 export const OverdueBill: Story = {
   args: {
     data: {

@@ -87,6 +87,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
   const Month = headingLevel === 2 ? "h2" : "h3"
   const id = useId()
   const grid = useRef<HTMLTableElement>(null)
+  const times = useRef<HTMLDivElement>(null)
   const company = useCompany()
   const open = new Map(offers.filter((o) => !timed || o.times.length > 0).map((o) => [o.day, o]))
   const days = [...open.keys()].sort()
@@ -130,7 +131,14 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
   const showTimes = timed && held !== null && (heldTimes.length > 0 || anyTime || open.has(held))
   const firstOpen = days.find((d) => monthOf(d) === month) ?? (free && monthOf(free.from) === month ? free.from : null)
   const tabDay = (focus && monthOf(focus) === month ? focus : null) ?? (value.day && monthOf(value.day) === month ? value.day : null) ?? firstOpen ?? `${month}-01`
-  const pickDay = (day: string) => onChange({ day, start: value.day === day ? value.start : null })
+  // On a phone the times are under the fold, so pressing a day (the preselected one too) brings its heading and times into view. Only a press does it, never the first render; what is
+  // already in view does not move, and focus stays on the day.
+  const pickDay = (day: string) => {
+    onChange({ day, start: value.day === day ? value.start : null })
+    if (!timed) return
+    const reduce = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    requestAnimationFrame(() => times.current?.scrollIntoView?.({ block: "nearest", behavior: reduce ? "auto" : "smooth" }))
+  }
   const moveTo = (day: string) => {
     setFocus(day)
     setMonth(monthOf(day))
@@ -237,7 +245,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
       </div>
 
       {showTimes && held && (
-        <div key={held}>
+        <div key={held} ref={times} data-slot="day-times" className={sheet ? "scroll-my-4" : "scroll-mt-16 scroll-mb-28 sm:scroll-mb-6"}>
           <TimeChips options={heldTimes} value={value.start} onChange={(start) => onChange({ day: held, start })} anyTime={anyTime} legend={longDay(held)} hint={timesHint} density={density} error={error} recommendedStart={(!recommendedDay || recommendedDay === held ? recommendedStart : null) ?? (markBest ? (heldTimes.find((t) => t.best)?.start ?? null) : null)} />
           {heldTimes.length === 0 && !anyTime && <p className="mt-3 text-base text-muted-foreground">No times are left on this day. Pick another day.</p>}
         </div>

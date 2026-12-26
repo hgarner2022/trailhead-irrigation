@@ -432,7 +432,7 @@ describe("VisitsScreen", () => {
     expect(a.refundPayment).toHaveBeenCalledWith("pay-u")
   })
 
-  it("after a payment and then a Refund, How is this paid? does not reopen by itself: the panel shows Done and unpaid with Collect, and nothing is open", async () => {
+  it("after a payment and then a Refund, How is this paid? does not reopen by itself: nothing asks for the money again, and Collect waits under More", async () => {
     const a = actions()
     const withCard = (visits: Visit[], jobs: AdminData["jobs"]): AdminData => ({ ...data, clients: data.clients.map((c) => (c.id === "cx" ? { ...c, card: { brand: "visa", last4: "4242" } } : c)), visits, jobs })
     const screen_ = (d: AdminData) => (
@@ -452,11 +452,14 @@ describe("VisitsScreen", () => {
     rerender(screen_(paid))
     expect(await within(document.querySelector<HTMLElement>('[data-slot="collect-payment"]')!).findByText("Paid, check")).toBeInTheDocument()
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }))
-    // then a Refund brings the visit back to Done and unpaid
+    // then a Refund: the visit reads Refunded and nothing leads with taking the money again
     rerender(screen_(refunded))
     expect(screen.queryByRole("heading", { name: "How is this paid?" })).toBeNull()
     expect(screen.getAllByRole("dialog")).toHaveLength(1)
-    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Collect $145" })).toBeInTheDocument()
+    expect(within(screen.getByRole("dialog")).getAllByText("Refunded").length).toBeGreaterThan(0)
+    expect(within(screen.getByRole("dialog")).queryByRole("button", { name: "Collect $145" })).toBeNull()
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /^More/ }))
+    expect(screen.getAllByRole("menuitem", { name: "Collect $145" })).toHaveLength(1)
     expect(a.chargeCard).not.toHaveBeenCalled()
   })
 

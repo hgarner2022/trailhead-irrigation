@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, fn, userEvent, within } from "storybook/test"
+import { expect, fn, userEvent, waitFor, within } from "storybook/test"
 import { fixtureCalendarDays } from "@/lib/booking/day-time"
 import { RescheduleSheet } from "./RescheduleSheet"
 
@@ -32,6 +32,25 @@ export const ClosedPhone: Story = { ...phone }
 /** The calendar and its times: the soonest day is selected and marked, her own day is marked Your day, no time is chosen for her. */
 export const OpenPhone: Story = { ...phone, play: open }
 export const OpenLaptop: Story = { ...laptop, play: open }
+/** A day tapped on a phone: its heading and its times come into view inside the sheet, over the fixed buttons, and focus stays on the day. Opening the sheet scrolls nothing. */
+export const DayTappedPhone: Story = {
+  ...phone,
+  play: async (ctx) => {
+    await open(ctx)
+    const body = document.querySelector<HTMLElement>('[data-slot="sheet-body"]')!
+    await expect(body.scrollTop).toBe(0)
+    const day = within(document.body).getByRole("button", { name: /^Tuesday, April 20/ })
+    await userEvent.click(day)
+    await waitFor(() => {
+      const times = document.querySelector('[data-slot="day-times"]')!.getBoundingClientRect()
+      const port = body.getBoundingClientRect()
+      expect(times.top).toBeGreaterThanOrEqual(port.top)
+      expect(times.top).toBeLessThan(port.bottom - 100)
+      expect(Math.min(times.bottom, times.top + port.height - 40)).toBeLessThanOrEqual(port.bottom + 1)
+    }, { timeout: 3000 })
+    await expect(day).toHaveFocus()
+  },
+}
 /** A visit with no day yet: Pick a day and time, Book. */
 export const NoDayPhone: Story = { ...phone, args: { currentDay: null, currentStart: null }, play: open }
 /** A time tapped: the button names the day and the time, and the answer says "Moved to {day} at {time}". */

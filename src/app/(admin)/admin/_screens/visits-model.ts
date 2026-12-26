@@ -61,7 +61,7 @@ const JOB_KIND_WORDS: Record<string, string> = { repair: "Repair", install: "Ins
 export function moneyText(row: Pick<VisitRow, "work" | "money" | "moneyLabel" | "price"> & { noCard?: boolean; cardOnFile?: boolean }): string {
   if (row.work === "cancelled" && row.money === "not-yet") return "Canceled"
   const amount = row.price > 0 ? `$${row.price.toLocaleString("en-US")}` : "$0"
-  if (row.money === "paid" || row.money === "bill-sent" || row.money === "failed") return `${amount} · ${row.moneyLabel}`
+  if (row.money === "paid" || row.money === "bill-sent" || row.money === "failed" || row.money === "refunded") return `${amount} · ${row.moneyLabel}`
   // A pass visit whose customer has no card to charge says so, so an owed visit is never a silent one; with a card on file it says that instead, since a person has still to press Charge.
   if (row.money === "owed") return `${row.price > 0 ? `${amount} unpaid` : "Unpaid"}${row.noCard ? " · no card" : row.cardOnFile ? " · card on file" : ""}`
   return amount

@@ -141,6 +141,7 @@ export function visitOut(ctx: Ctx, row: VisitJoined): VisitOutType {
     stopOrder: v.stopOrder,
     confirmedAt: v.confirmedAt?.toISOString() ?? null,
     completedOn: v.completedOn,
+    createdAt: v.createdAt.toISOString(),
     chargedAt,
     exception: v.exception ?? null,
     jobberRequestUrl: v.jobberJobUrl,

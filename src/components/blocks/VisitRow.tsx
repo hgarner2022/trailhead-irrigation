@@ -29,7 +29,7 @@ export interface VisitRowProps {
   receiptHref?: string | null
 }
 
-const TONES: Record<MoneyTone, string> = { paid: "text-positive-deep", unpaid: "text-foreground", "invoice-sent": "text-foreground", "past-due": "text-destructive", none: "text-muted-foreground" }
+const TONES: Record<MoneyTone, string> = { paid: "text-positive-deep", refunded: "text-muted-foreground", unpaid: "text-foreground", "invoice-sent": "text-foreground", "past-due": "text-destructive", none: "text-muted-foreground" }
 
 export function VisitRow({ href, dayWords, service, street, who, money, tone = "none", pill, receiptHref }: VisitRowProps) {
   const gone = pill.status === "cancelled" || pill.status === "skipped"

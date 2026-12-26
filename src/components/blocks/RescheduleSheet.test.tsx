@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest"
 const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push: () => {}, replace: () => {}, back: () => {}, forward: () => {}, prefetch: () => {} }) }))
 import { RescheduleSheet } from "./RescheduleSheet"
+import { pickDay } from "./day-calendar-kit"
 
 const days = ["2027-04-29", "2027-04-30", "2027-05-05", "2027-05-07", "2027-05-12"]
 const props = { service: "Spring turn-on", address: "480 Briggs St", currentDay: "2027-04-28", days, textHref: "sms:+19706927270?&body=Hi" }
@@ -82,12 +83,28 @@ describe("RescheduleSheet", () => {
     render(<RescheduleSheet {...props} offers={offers} onPickTime={onPickTime} currentStart="10:30" />)
     await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
     expect(screen.getByRole("heading", { name: "Pick another day and time" })).toBeInTheDocument()
-    expect(screen.getByText("Your own time, 10:30 am, is offered again.")).toBeInTheDocument()
+    // these are other days: 10:30 on one of them is not her own time
+    expect(screen.queryByText(/Your own time/)).toBeNull()
     expect(screen.getByRole("button", { name: "Tap a time" })).toBeDisabled()
     await userEvent.click(screen.getByRole("radio", { name: "10:30 am" }))
     await userEvent.click(screen.getByRole("button", { name: "Move it to Thursday, April 29 at 10:30 am" }))
     expect(onPickTime).toHaveBeenCalledWith({ day: "2027-04-29", start: "10:30" })
     expect(await screen.findByText("We sent you the new time.")).toBeInTheDocument()
+  })
+
+  it("says her own time is offered again only on her own day, and only while that start is open", async () => {
+    const own = { day: props.currentDay, times: [{ start: "09:00" }, { start: "10:30" }] }
+    const other = { day: "2027-04-30", times: [{ start: "10:30" }] }
+    const line = "Your own time, 10:30 am, is offered again."
+    const view = render(<RescheduleSheet {...props} offers={[own, other]} onPickTime={async () => ({ ok: true as const })} currentStart="10:30" />)
+    await userEvent.click(screen.getByRole("button", { name: /^Pick another day/ }))
+    await pickDay(screen, userEvent, own.day)
+    expect(screen.getByText(line)).toBeInTheDocument()
+    await pickDay(screen, userEvent, other.day)
+    expect(screen.queryByText(line)).toBeNull()
+    view.rerender(<RescheduleSheet {...props} offers={[{ ...own, times: [{ start: "09:00" }] }, other]} onPickTime={async () => ({ ok: true as const })} currentStart="10:30" />)
+    await pickDay(screen, userEvent, own.day)
+    expect(screen.queryByText(line)).toBeNull()
   })
 
   it("holds the time when it is tapped, and never when only a day is tapped", async () => {

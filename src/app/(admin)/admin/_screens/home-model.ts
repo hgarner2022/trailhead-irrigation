@@ -12,8 +12,7 @@ import type { StatTileProps } from "@/components/blocks/StatTile"
 import type { AdminData, Attention, MonthTotal, Visit } from "@/lib/admin/types"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { addDays, dayOf } from "@/lib/admin/calendar"
-import { NOT_CLOSED_LOOKBACK_DAYS, jobCounts, paymentsOf, visitJob } from "@/lib/admin/jobs"
-import { paidTotal } from "@/lib/money/words"
+import { NOT_CLOSED_LOOKBACK_DAYS, jobCounts, visitJob, visitUnpaid } from "@/lib/admin/jobs"
 import { isOnToday, type TodayMoney } from "./today-model"
 import { billsOverdue, chargedSoFar, committedRevenue, formatMoney, monthComparison, quotesAwaiting, visitsOn } from "@/lib/admin/metrics"
 
@@ -216,7 +215,7 @@ export function stopTime(visit: Pick<Visit, "startAt" | "startTime">): string {
  * The four figures on Today's strip, whole dollars. Each visit counts at the price of its own lines (`priceOf`, `visitPrice`
  * over the job's lines). Today is every visit on the day (scheduled for it, or done on it), Done those done today, Ahead the rest
  * not yet done. Unpaid is what today's done visits still owe, read from their succeeded payment rows (`paymentsOf`, refunds
- * counting against, a part-paid visit owing the rest): a visit whose invoice is sent or whose charge failed still owes it, a paid
+ * counting against, a part-paid visit owing the rest, one refunded in full owing nothing: `visitUnpaid`): a visit whose invoice is sent or whose charge failed still owes it, a paid
  * one owes nothing, a canceled or skipped visit is on no figure.
  */
 export function todayMoney(visits: Visit[], priceOf: (v: Visit) => number, today: string): TodayMoney {
@@ -225,6 +224,6 @@ export function todayMoney(visits: Visit[], priceOf: (v: Visit) => number, today
   const isDone = (v: Visit) => visitJob(v, day, TIME_ZONE).work === "done"
   const done = on.filter(isDone)
   const sum = (list: Visit[]) => list.reduce((n, v) => n + priceOf(v), 0)
-  const owed = done.reduce((n, v) => n + Math.max(0, priceOf(v) - paidTotal(paymentsOf(v))), 0)
+  const owed = done.reduce((n, v) => n + visitUnpaid(v, priceOf(v)), 0)
   return { today: sum(on), done: sum(done), ahead: sum(on.filter((v) => !isDone(v))), owed }
 }
