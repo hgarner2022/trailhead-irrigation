@@ -12,16 +12,16 @@ import { askedPreferences, passPlanFor } from "@/lib/booking/pass-visits"
 import { seasonTiming } from "@/lib/settings/season-windows"
 import { givenConsent } from "@/lib/consent/given"
 import { accessOf, emailDiffers, fixtureKnown } from "@/lib/booking/known-address"
+import { accountFields, isOnFilePlace, knownFromAccount } from "@/lib/booking/account-on-file"
 import { signedInFields, skippedSteps } from "@/lib/booking/signed-in"
 import { CATALOGUE, bookableOf, quotableOf } from "@/lib/booking/services"
 import type { TimingPreference } from "@/lib/admin/types"
-import { useCompany } from "@/components/blocks/company-context"
 import { useServiceArea } from "@/components/blocks/service-area-context"
 import { fixturePlaces } from "@/lib/places/fixture"
-import { AddressStep } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-address"
 import type { TypedValues } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-address-typed"
 import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
 import { useCheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/use-checkout-state"
+import { BookingAddress } from "./booking-address"
 import { BookingCard } from "./booking-card"
 import { BookingBooked, type BookedPass } from "./booking-booked"
 import { BookingContact, TermsLine } from "./booking-contact"
@@ -32,7 +32,6 @@ import { bookedPassOf, passSummaryOf, upsellPrices } from "./booking-pass-model"
 import { PreferenceGroups, preferenceQuestion } from "./booking-preference"
 import { LeaveDialog } from "./booking-leave"
 import { StepField } from "@/components/blocks/StepField"
-import { KnownAddress } from "@/components/blocks/KnownAddress"
 import type { BookedVisitFacts, BookingFormProps } from "./booking-form-types"
 import { enterMovesOn, liveSend, useLiveBooking } from "./use-live-booking"
 import { useKnownProperty } from "./use-known-property"
@@ -50,9 +49,10 @@ const PASS_KEY = "season-pass"
 const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
-export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, onRequest, timing: givenTiming, cardSlot, photosOff = false, onEmail, onSlotTaken }: BookingFormProps) {
-  const company = useCompany(), area = useServiceArea()
-  const [fields, dispatch] = useCheckoutState({ today, serviceArea: area, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
+export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, account = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, onRequest, timing: givenTiming, cardSlot, photosOff = false, onEmail, onSlotTaken }: BookingFormProps) {
+  const area = useServiceArea()
+  const [fields, dispatch] = useCheckoutState({ today, serviceArea: area, ...(account ? accountFields(account) : {}), ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
+  const [startZones] = useState(fields.zones)
   const [quote, setQuote] = useState(initial.quote ?? Boolean(initial.service && quotableOf(catalogue).some((e) => e.key === initial.service))) // `?service=lights` is a request, never "Booked" with nothing sent
   const [serviceKey, setServiceKey] = useState<string | null>(initial.service ?? (passEntry ? PASS_KEY : null))
   // The customer turned a single turn-on or blowout into the pass: the single's key, so turning it off goes back.
@@ -86,7 +86,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const set = <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => dispatch({ type: "set", field, value })
   const town = townOf(fields)
   // A repeat customer is recognised by the address alone (Hannah, Nov 23 2026): nothing personal is shown, the yard's zone count and controller prefill, and the card on file is offered on the card step to the email on file only.
-  const { property, welcomeName, offered, otherCard, setOtherCard, prefillOnce } = useKnownProperty({ place: fields.place, email: fields.email, known: signedIn ? () => signedIn.property : known, other: initial.other, contactStep: step === "contact" && !quote, fields, setField: (f, v) => set(f, v), onEmail })
+  const { property, welcomeName, offered, otherCard, setOtherCard, prefillOnce } = useKnownProperty({ place: fields.place, email: fields.email, known: signedIn ? () => signedIn.property : account ? (p) => knownFromAccount(account, p) ?? known(p) : known, perAddress: Boolean(account), other: initial.other, contactStep: step === "contact" && !quote, fields, setField: (f, v) => set(f, v), onEmail })
   const cardNow: CardChoice = card === "file" && !offered ? null : card
   const first = useRef(true)
   const groups = useMemo(() => dayGroups({ service, plan, today, town, zones: fields.zones, offersFor, timing }), [service, plan, today, town, fields.zones, offersFor, timing])
@@ -105,7 +105,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const pick = heldPicks.visit
   const street = fields.place?.line1 ?? fields.address
   const problems = attempted && !valid ? problemList(step, answers) : []
-  const dirty = hasEntries({ service, fields, when, photos: photos.length, signedIn: Boolean(signedIn) })
+  const dirty = hasEntries({ service, fields, when, photos: photos.length, signedIn: Boolean(signedIn || (account && (fields.place ? isOnFilePlace(fields.place) : !fields.address.trim()))) })
   // One browser-history entry per step: the phone's Back button goes to the previous step and never out of the form.
   const history = useStepHistory(step, setStep, done)
   const go = (to: FormStep) => {
@@ -164,11 +164,11 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
     if (termsHere) setTermsAt(new Date().toISOString())
     // The yard's non-sensitive facts of a property on file prefill once: the zone count and the controller.
     if (step === "address")
-      prefillOnce((p, access) => {
+      prefillOnce((p, access, moved) => {
         if (p.zones) set("zones", p.zones)
-        if (fields.access === null) set("access", access)
+        if (moved || fields.access === null) set("access", access)
         if (p.controller) setExtras((x) => ({ ...x, brand: x.brand || p.controller! }))
-      })
+      }, () => (set("zones", startZones), set("access", null), setExtras((x) => ({ ...x, brand: "" }))))
     // An email that is no longer the one on file takes the card on file away: the card step asks again, as for a new customer.
     if (step === "contact" && card === "file" && !offered) {
       setCard(null)
@@ -240,21 +240,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       body = <StepField error={stepError}><ServicePicker entries={lists.quotable} value={serviceKey} onChange={choose} mode="quote" /></StepField>
       break
     case "address":
-      body = (
-        <>
-          <AddressStep state={fields} attempted={attempted} places={places} showAccess={false} onTypedChange={setAddressTyped} onTypedValues={setTyped} onType={(text) => dispatch({ type: "typeAddress", text })} onPick={(place) => dispatch({ type: "pickPlace", place })} set={set} />
-          {property && <KnownAddress />}
-          {deadEnd && (
-            <p data-slot="address-help" className="mt-4 text-base text-muted-foreground">
-              {`Not sure? Call ${company.contactName} at `}
-              <a href={company.phoneTel} className="inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2">
-                {company.phoneDisplay}
-              </a>
-              .
-            </p>
-          )}
-        </>
-      )
+      body = <BookingAddress properties={account?.properties ?? []} known={Boolean(property)} outside={deadEnd} state={fields} attempted={attempted} places={places} showAccess={false} onTypedChange={setAddressTyped} onTypedValues={setTyped} onType={(text) => dispatch({ type: "typeAddress", text })} onOther={() => (setAttempted(false), dispatch({ type: "typeAddress", text: "" }))} onPick={(place) => dispatch({ type: "pickPlace", place })} set={set} />
       break
     case "details":
       body = quote || !service ? <QuoteDetails {...details} /> : <ServiceDetails service={service} plan={plan} addOn={service.kind === "pass" && <PassAddOn fields={fields} set={set} />} zones={fields.zones} onZones={(n) => set("zones", n)} access={fields.access} onAccess={(a) => set("access", a)} attempted={attempted} extras={extras} onExtras={setExtras} onFile={property ? { zones: property.zones !== null && fields.zones === property.zones, access: fields.access === accessOf(property) } : undefined} upsell={upsell(service.key)} {...details} />

@@ -1,4 +1,5 @@
 import "server-only"
+import { personOn } from "@/lib/messaging/texter"
 import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
@@ -143,7 +144,7 @@ async function tellCanceledByUs(ctx: Parameters<typeof loadVisit>[0], visit: typ
   const channel = await messageChannel(ctx.db, customer, "visit-cancelled-by-us")
   if (!channel) return null
   const origin = readAppUrl()
-  const data = { ...baseData(origin, customer), serviceName: kindName(visit.kind), address, day: visit.scheduledOn, paid: await paidOnVisit(ctx, visit.jobId, visit.id), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), ...(note ? { note } : {}) }
+  const data = { ...baseData(origin, customer), serviceName: kindName(visit.kind), address, day: visit.scheduledOn, paid: await paidOnVisit(ctx, visit.jobId, visit.id), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), person: await personOn(ctx.db, ctx.organizationId, visit.personId), ...(note ? { note } : {}) }
   const queued = await queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: visit.id, kind: "visit-cancelled-by-us", key: visit.id, data })
   return queued ? channel : null
 }

@@ -1,4 +1,4 @@
-import { OWNER } from "./harness/data"
+import { ORG_ID, OWNER } from "./harness/data"
 import type { Page } from "playwright/test"
 import { expect, saveStripeCard, signIn, sql, test } from "./fixtures"
 
@@ -6,7 +6,7 @@ import { expect, saveStripeCard, signIn, sql, test } from "./fixtures"
 // 1. A new customer books a repair at an exact time, and the office sees it. 2. A request for a quote ("Send to Ryan") lands in the office's Requests and makes nothing else.
 // 3. Nothing on the website leads to the form. 4. A card saved through the pretend Stripe is kept on the customer. 5. A fall blowout (a service with no dates of its own) is
 // booked inside its season. 6. A service we quote named in the address opens the request path. 7. With no day open, "Send to Ryan" lands as a request. 8. A time taken before Book goes back
-// to the day step. 9. The browser's Back after a refused Continue on Details goes one step at a time.
+// to the day step. 9. The browser's Back after a refused Continue on Details goes one step at a time. 10. A signed-in customer books for the address on their account.
 
 test("a new customer books a repair at an exact time and the office sees it", async ({ page, browser }) => {
   await page.goto("/booking")
@@ -337,4 +337,44 @@ test("the browser's Back after a refused Continue on Details goes one step at a 
   await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
+})
+
+test("a signed-in customer finds their address on file, books for it, and nothing new is made", async ({ page }) => {
+  // on example.com, as the form checks the email has a mail server
+  const faye = { id: "cus_e2e_faye", email: "faye.onfile@example.com" }
+  await sql("insert into customer (id, organization_id, first_name, last_name, email, phone) values ($1, $2, 'Faye', 'Holloway', $3, '+13035550161')", [faye.id, ORG_ID, faye.email])
+  await sql("insert into property (id, organization_id, customer_id, address, town, zones, gate_code) values ($1, $2, $3, '58 Onfile Ct', 'Erie', 7, '7788')", [`prop_${faye.id}`, ORG_ID, faye.id])
+
+  // not signed in: the address box, and nothing about anyone
+  await page.goto("/booking?service=repair")
+  await expect(page.getByRole("combobox", { name: "Street address" })).toBeVisible()
+  await expect(page.getByRole("radio")).toHaveCount(0)
+
+  await signIn(page, faye.email)
+  await page.goto("/booking?service=repair")
+  await expect(page.getByRole("radio", { name: /58 Onfile Ct/ })).toBeChecked()
+  expect(await page.content()).not.toContain("7788")
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Day and time" })).toBeVisible()
+  const times = page.getByRole("radio", { name: /\d{1,2}:\d{2} (am|pm)/ })
+  await expect(times.first()).toBeVisible()
+  await times.first().check({ force: true })
+  await page.getByRole("button", { name: "Continue" }).click()
+  await expect(page.getByLabel("First name")).toHaveValue("Faye")
+  await expect(page.getByLabel("Email")).toHaveValue(faye.email)
+  await expect(page.getByLabel("Phone")).toHaveValue("(303) 555-0161")
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByRole("button", { name: "Not now" }).click()
+  await page.getByRole("button", { name: "Confirm and book" }).click()
+  await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible()
+
+  // the visit is on their own property, and no second customer or property was made
+  const visits = await sql<{ customer_id: string; property_id: string }>("select v.customer_id, v.property_id from visit v join property p on p.id = v.property_id where p.address = '58 Onfile Ct'")
+  expect(visits).toEqual([{ customer_id: faye.id, property_id: `prop_${faye.id}` }])
+  const [n] = await sql<{ customers: string; properties: string }>("select (select count(*)::text from customer where email = $1) as customers, (select count(*)::text from property where customer_id = $2) as properties", [faye.email, faye.id])
+  expect(n).toEqual({ customers: "1", properties: "1" })
 })

@@ -3,6 +3,7 @@ import type { ReceiptOutType } from "@/api/v1/portal/schemas"
 import { receiptEmail } from "@/emails/account-messages"
 import { BUSINESS, dollars, receiptNumber } from "@/emails/format"
 import { REPORT_STEPS, reportFor } from "@/emails/fixtures"
+import { textOpening } from "@/sms/opening"
 import { refundEmail } from "@/emails/account-messages"
 
 // The receipt a customer gets for one payment, in every way it can be paid, built for the walkthroughs (Hannah, Nov 19 2026: "so we can see what it
@@ -79,8 +80,8 @@ export function receiptOf(way: Exclude<Way, "refund">, ref?: string, photos = 2,
 /** The receipt text: the fact first, the service and the street. */
 export const receiptText = (way: Way, facts?: ReceiptFacts) =>
   way === "refund"
-    ? `Trailhead: $${amountOf(facts)} refunded to your ${cardOf(facts)}. It can take 5 to 10 days to show on your statement.`
-    : `Trailhead: receipt for $${amountOf(facts)}, your ${serviceOf(facts)} at ${streetOf(facts).replace(/, Erie$/, "")}.`
+    ? `${textOpening()} $${amountOf(facts)} refunded to your ${cardOf(facts)}. It can take 5 to 10 days to show on your statement.`
+    : `${textOpening()} Receipt for $${amountOf(facts)}, your ${serviceOf(facts)} at ${streetOf(facts).replace(/, Erie$/, "")}.`
 
 /** The receipt email as HTML, from the real renderer (a refund from the same frame). */
 export function receiptEmailOf(way: Way, ref?: string, photos = 2, facts?: ReceiptFacts): { subject: string; html: string } {

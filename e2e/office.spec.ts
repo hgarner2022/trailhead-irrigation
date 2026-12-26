@@ -21,6 +21,12 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await sheet.getByRole("button", { name: /^Day, / }).click()
   await sheet.getByRole("grid").getByRole("button", { name: new RegExp(`^${new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}(,|$)`) }).click()
   await sheet.getByRole("button", { name: "Add job" }).click()
+  // On a weekend the office is told Ryan does not work that day, nothing is made, and the second press books it.
+  if ([0, 6].includes(new Date(`${today}T12:00:00Z`).getUTCDay())) {
+    await expect(sheet.getByText("Ryan does not work that day. Book it anyway?")).toBeVisible()
+    expect(await sql("select id from customer where first_name = 'Walter' and last_name = 'Pemberton'")).toEqual([])
+    await sheet.getByRole("button", { name: "Add job" }).click()
+  }
 
   // Add job lands on the job's own page: its service as the title, who it is for under it, the visit scheduled and the line at $145.
   await orRecover(
@@ -322,7 +328,7 @@ test("A contact form post becomes a request, a quote the customer approves, and 
 
 // 12. The Schedule: each view opens; a drag moves the visit and texts no one (the server's warning, when there is one, asks "Move anyway?" first), and the toast's Notify the customer opens the ready message and Send queues it; the peek's Open job goes to the job.
 test("the Schedule opens its views, moves on a drag without texting, notifies from the toast and opens the job from the peek", async ({ page }) => {
-  // Kit's visit is today, or Monday when today is a Sunday (the people work Monday to Saturday), so the walk never skips
+  // Kit's visit is today, or Monday when today is a Sunday (Ryan works Monday to Friday, Tech Two Saturday too), so the walk never skips
   const today = workdayFromToday()
   const kit = CUSTOMERS.kit
   await page.goto(`/admin/schedule?view=day&day=${today}`)
@@ -433,6 +439,18 @@ test("the Schedule suggests a day from the offer rule, schedules without a text,
     // the suggestion is read after the page has drawn; it is a day the rule offers, inside the turn-on's own dates
     await expect(line).toContainText("Recommended: ")
     const said = (await line.textContent())!
+    // the list says what it is, and a row is a customer with their town on its own line, on screen without opening anything (Dec 26 2026)
+    await expect(page.getByText("Visits waiting for a day.")).toBeVisible()
+    await expect(row.locator('[data-slot="row-where"]')).toBeVisible()
+    // Map takes the calendar's place at the calendar's size, the list stays beside it; closing the map brings the calendar back
+    await page.getByRole("button", { name: "Map", exact: true }).click()
+    const mapStage = page.locator('[data-slot="schedule-map-stage"]')
+    await expect(mapStage.getByRole("heading", { name: /^Map, / })).toBeVisible()
+    await expect(page.locator('[data-slot="time-grid"]')).toHaveCount(0)
+    expect((await mapStage.boundingBox())!.width).toBeGreaterThan(600)
+    await expect(row).toBeVisible()
+    await mapStage.getByRole("button", { name: "Close panel" }).click()
+    await expect(page.locator('[data-slot="time-grid"]')).toBeVisible()
 
     // Schedule opens the dialog on that day, its start marked Recommended; Cancel sends and changes nothing
     await row.getByRole("button", { name: "Schedule Wilma Hartigan" }).click()
@@ -527,8 +545,9 @@ test("Cancel and text the customer queues one canceled-by-us text, cancels the v
   const rows = await sql<{ channel: string; body: string }>("select channel::text, body from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])
   expect(rows).toHaveLength(1)
   expect(rows[0]!.channel).toBe("sms")
+  expect(rows[0]!.body).toMatch(/^(Hey, this is \w+ with|Hello from) Trailhead Lawn & Irrigation\. Your repair /)
   expect(rows[0]!.body).toContain("61 Larkspur Way")
-  expect(rows[0]!.body).toContain("is canceled. Nothing was charged. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
+  expect(rows[0]!.body).toContain("is canceled, and nothing was charged. Rain on Tuesday. Text or call Ryan at (970) 692-7270.")
   // practice mode: the text was written to the log and never sent
   await drainQueue()
   const [after] = await sql<{ status: string; error: string }>("select status::text, error from message_log where customer_id = $1 and kind = 'visit-cancelled-by-us'", [CUSTOMERS.ned.id])

@@ -104,7 +104,7 @@ export function useJobTimes(a: Args) {
       else if (stale) unpick("", "")
     }
   }
-  return { live, best, rows, recommended: jevPick?.id, found, query, handDay, dayFound, dayNow, problems: check.status === "results" ? check.found.problems : [], pickedId, fromDay, forcedTicked, setForcedTicked, needsTick: Boolean(picked?.conflict) && !forcedTicked, pick, unpick }
+  return { live, best, rows, recommended: jevPick?.id, found, query, handDay, dayFound, dayNow, problems: check.status === "results" ? check.found.problems : [], pickedId, fromDay, forcedTicked, setForcedTicked, needsTick: Boolean(picked?.conflict) && !forcedTicked, /** the chosen row breaks a rule and the office ticked Book it anyway for it, with the row's own person */ forced: Boolean(picked?.conflict) && forcedTicked && picked?.personId === a.personId, pick, unpick }
 }
 
 export type JobTimesState = ReturnType<typeof useJobTimes>

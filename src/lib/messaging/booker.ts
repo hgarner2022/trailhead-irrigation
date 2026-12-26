@@ -44,8 +44,8 @@ export interface BookerRequest {
 }
 
 export async function queueBookerConfirmation(db: Database, r: BookerRequest): Promise<void> {
-  const { id, name, day, startTime, minutes, icsUrl } = r.facts
-  const visit: VisitFacts = { id, name, day, startTime, who: null, address: r.address, location: `${r.address}, ${r.town}`, icsUrl, ...(minutes ? { minutes } : {}) }
+  const { id, name, day, startTime, minutes, icsUrl, person } = r.facts
+  const visit: VisitFacts = { id, name, day, startTime, who: null, ...(person ? { person } : {}), address: r.address, location: `${r.address}, ${r.town}`, icsUrl, ...(minutes ? { minutes } : {}) }
   const data: BookingConfirmationData = { origin: r.origin, firstName: r.contact.firstName, accountUrl: "", signInUrl: "", serviceName: name.toLowerCase(), visit }
   const payload = (channel: "email" | "sms"): BookerPayload => ({ booker: true, channel, email: r.contact.email, phone: r.contact.phone, data })
   const wantsText = r.reach !== "email" && Boolean(r.contact.phone)

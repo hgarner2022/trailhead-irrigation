@@ -43,6 +43,7 @@ export function settingsProblems(after: OrganizationSettings): string[] {
   if (closed) problems.push(closed)
   if (after.company)
     for (const field of Object.keys(COMPANY_WORDS) as CompanyField[]) {
+      if (after.company[field] === undefined) continue // the name in texts is there only when it is not the company name
       const problem = companyProblem(field, after.company[field])
       if (problem) problems.push(`${COMPANY_WORDS[field]}: ${problem}`)
     }
