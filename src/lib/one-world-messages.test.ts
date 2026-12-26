@@ -145,6 +145,6 @@ describe("one count: the Messages tab, Home's Needs action and the Activity bell
     expect(readableBody("Trailhead: Ryan is on the way to 480 Briggs St for your repair. See your visit: https://www.trailheadirrigation.com/account/visits/x?t=sample")).toBe("Trailhead: Ryan is on the way to 480 Briggs St for your repair.")
     const url = "https://www.trailheadirrigation.com/l/abcd2345"
     for (const [ask, words] of [["Need to move it?", "Your repair is confirmed for Wed, Dec 30."], ["Need a different time?", "Your repair is now Mon, Dec 28."], ["Need to move it? You can until Sun, May 2:", "Your spring turn-on is coming up on Tue, May 4."], ["Here are the details:", "Ryan will see you tomorrow. Need to change it? Text Ryan at (970) 692-7270."], ["You can pay here:", "Your invoice for the repair is $145, due Jan 6."], ["Take a look and approve here:", "Your quote for installation at 675 Moffat St is ready: $4,000."]] as const)
-      expect(readableBody(`Hello from Trailhead Irrigation. ${words} ${ask} ${url} Reply STOP to opt out.`), ask).toBe(`Hello from Trailhead Irrigation. ${words} Reply STOP to opt out.`)
+      expect(readableBody(`Hello from Trailhead Lawn & Irrigation. ${words} ${ask} ${url} Reply STOP to opt out.`), ask).toBe(`Hello from Trailhead Lawn & Irrigation. ${words} Reply STOP to opt out.`)
   })
 })

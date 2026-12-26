@@ -1,6 +1,6 @@
 // The texts, one per kind that goes by text: date-set, date-moved, the two-week check, the day-before reminder, on the way,
 // and the invoice with its reminder (docs/plans/2026-11-18-messages-design.md section 4; the words are Hannah's of Dec 23 2026). Each opens
-// "Hello from Trailhead Irrigation." (`openText`, the name from Settings), says the fact first, carries one link, and ends "Reply STOP to opt out." on a customer's first text only (`optOut`; the queue
+// "Hey, this is Ryan with Trailhead Lawn & Irrigation." when somebody is on the visit, else "Hello from Trailhead Lawn & Irrigation." (`openText`, the name from Settings), says the fact first, carries one link, and ends "Reply STOP to opt out." on a customer's first text only (`optOut`; the queue
 // decides by whether the number has had a text before). Plain ASCII, so a part holds 160 characters. The words are
 // built here with the full signed link; the queue swaps it for a short one (`shortenLinks`, `/l/<code>`). The middle of the day-of texts and of the invoice
 // reminder is what the office may edit (`bodyOf` in src/emails/editable.ts); everything else here is locked.
@@ -9,7 +9,7 @@ import { cutoffAt, mountainDayOf } from "@/lib/portal/change-day"
 import { ACCOUNT_NAME, businessOf, monthDay, noteLine, shortDay, timeText, type Company } from "@/emails/format"
 import { callLine, textLine } from "@/lib/settings/company"
 import type { CanceledByUsData } from "@/emails/account-messages"
-import { openText } from "./opening"
+import { openText, texterName } from "./opening"
 import { bodyOf, fillTemplate, withoutHello, type EditableMessage, type Overrides } from "@/emails/editable"
 import type { InvoiceData, QuoteData, VisitCancelledData, VisitData } from "@/emails/types"
 import { quoteApprovedText, quoteReminderText, quoteText, type QuoteFacts } from "@/lib/portal/quote-words"
@@ -52,20 +52,23 @@ const visitLinkTail = (key: EditableMessage["key"], v: VisitData["visit"], accou
 
 const visitText = (key: EditableMessage["key"], d: VisitData, o?: TextOptions) => {
   const v = d.visit
+  // Who the text is from. When the opening names them the words say "I" (`fillTemplate` `speaker`), never the name again.
+  const person = v.person ?? v.who
+  const speaker = Boolean(texterName(person))
   // A move Ryan made says his line after the words, and for a property that must be home asks for the YES instead of "Another day?" (and the link says the same: reply or pick).
   const asked = key === "date-moved" && v.asked === true && Boolean(v.visitUrl)
   // The day stayed and Ryan gave a time: one locked sentence that says the time (the editable "is now" words would call the same day a move).
   const sameDay = key === "date-moved" && v.sameDay === true && Boolean(v.startTime)
-  let middle = sameDay && v.startTime ? `Your ${v.name} is still ${shortDay(v.day)}, now at ${timeText(v.startTime)}.` : fillTemplate(withoutHello(bodyOf(o?.templates, key, "sms")), { service: v.name, address: v.address, day: shortDay(v.day), time: v.startTime ? timeText(v.startTime) : null, who: v.who })
+  let middle = sameDay && v.startTime ? `Your ${v.name} is still ${shortDay(v.day)}, now at ${timeText(v.startTime)}.` : fillTemplate(withoutHello(bodyOf(o?.templates, key, "sms")), { service: v.name, address: v.address, day: shortDay(v.day), time: v.startTime ? timeText(v.startTime) : null, who: person, speaker })
   if (asked && !sameDay) middle = middle.replace(/\s*Another day\?\s*$/, "")
   const note = key === "date-moved" ? noteLine(v.note) : ""
-  return `${openText(middle, o?.company)}${note ? ` ${note}` : ""} ${visitLinkTail(key, v, d.accountUrl, asked, sameDay, o?.company)}${tail(o)}`
+  return `${openText(middle, o?.company, person)}${note ? ` ${note}` : ""} ${visitLinkTail(key, v, d.accountUrl, asked, sameDay, o?.company)}${tail(o)}`
 }
 
 export const dateSetText = (d: VisitData, o?: TextOptions) => visitText("date-set", d, o)
 export const dateMovedText = (d: VisitData, o?: TextOptions) => visitText("date-moved", d, o)
 export const dateConfirmText = (d: VisitData, o?: TextOptions) => visitText("date-confirm", d, o)
-/** "Ryan will see you tomorrow" when the visit has a person, "We will see you tomorrow" when it has none. */
+/** "I'll see you tomorrow" when the visit has a person, "We will see you tomorrow" when it has none. */
 export const dayBeforeText = (d: VisitData, o?: TextOptions) => visitText("day-before", d, o)
 /** Sent from the visit panel's "On my way" button. */
 export const onTheWayText = (d: VisitData, o?: TextOptions) => visitText("on-the-way", d, o)
@@ -76,8 +79,8 @@ export const invoiceReminderText = (d: InvoiceData, o?: TextOptions) =>
   `${openText(fillTemplate(withoutHello(bodyOf(o?.templates, "invoice-reminder", "sms")), { service: d.visitName, amount: dollarsOf(d.total), due: monthDay(d.dueOn), payLink: d.payUrl }), o?.company)}${tail(o)}`
 
 /** "Your repair at 480 Briggs St on Thu, Dec 31 is canceled, and nothing was charged."; when money was paid, what happens to it is a sentence of its own. */
-const canceledWords = (d: Pick<VisitCancelledData, "serviceName" | "address" | "day" | "paid">, company?: Company) =>
-  openText(`your ${d.serviceName} at ${d.address}${d.day ? ` on ${shortDay(d.day)}` : ""} is canceled${d.paid > 0 ? `. ${visitCancelledMoney(d.paid)}` : ", and nothing was charged."}`, company)
+const canceledWords = (d: Pick<VisitCancelledData, "serviceName" | "address" | "day" | "paid" | "person">, company?: Company) =>
+  openText(`your ${d.serviceName} at ${d.address}${d.day ? ` on ${shortDay(d.day)}` : ""} is canceled${d.paid > 0 ? `. ${visitCancelledMoney(d.paid)}` : ", and nothing was charged."}`, company, d.person)
 
 /** The confirmation after a customer cancels a visit from their account: the fact, what is and is not charged and the account link. Not edited by the office. */
 export const visitCancelledText = (d: VisitCancelledData, o?: TextOptions) => `${canceledWords(d, o?.company)} ${d.visitUrl ? `See your visit: ${d.visitUrl}` : `Your ${ACCOUNT_NAME}: ${d.accountUrl}`}${tail(o)}`

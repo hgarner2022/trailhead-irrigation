@@ -3,6 +3,7 @@ import { headers } from "next/headers"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { CompanyProvider } from "@/components/blocks/company-context"
 import { signOut } from "@/auth"
+import { loadTexter } from "@/lib/messaging/texter"
 import { loadCompany } from "@/lib/settings/server/company"
 import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { railCounts } from "@/lib/admin/requests-quotes-data"
@@ -33,10 +34,11 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   const unread = await unreadMessages()
   // Invoices are in the rail with the count of invoices past due; a failed read shows no count.
   const pastDue = await pastDueInvoices()
-  // What a text opens with ("Hello from Trailhead Irrigation."), for the boxes that show and count a text before it goes.
+  // What a text typed here opens with ("Hey, this is Ryan with Trailhead Lawn & Irrigation."), for the boxes that show and count a text before it goes.
   const company = await loadCompany(undefined, principal.organizationId)
+  const texter = await loadTexter(principal.organizationId, principal.email)
   return (
-    <CompanyProvider company={company}>
+    <CompanyProvider company={company} texter={texter}>
       <AdminShell current={sectionOf(pathname)} user={{ initials, name }} tech={tech} requests={tech ? undefined : { count: counts.requests }} quotes={{ count: counts.quotes }} invoices={{ count: pastDue.ok ? pastDue.data : 0 }} onSignOut={onSignOut} onSearch={searchAdmin} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread: unread.ok ? unread.data : 0, readOnly: principal.role === "tech" }}>
         {children}
       </AdminShell>

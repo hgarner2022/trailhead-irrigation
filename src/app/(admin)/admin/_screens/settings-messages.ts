@@ -21,7 +21,7 @@ export const channelWord = (channel: Channel) => (channel === "sms" ? "Text" : "
 export const messageName = (m: Pick<MessageTemplate, "key" | "channel">) => EDITABLE_MESSAGES.find((e) => e.key === m.key && e.channel === m.channel)?.name ?? m.key
 
 /** What the sender adds under the field that the office cannot take out. */
-export const lockedWords = (m: Pick<MessageTemplate, "key" | "channel">, company?: Company) => lockedWordsOf(m.key, m.channel, textOpening(company))
+export const lockedWords = (m: Pick<MessageTemplate, "key" | "channel">, company?: Company) => lockedWordsOf(m.key, m.channel, company)
 
 /** The rows the screen lists: only the editable ones, in the order they ship, each with what is saved. */
 export const editableRows = (messages: MessageTemplate[]): MessageTemplate[] =>

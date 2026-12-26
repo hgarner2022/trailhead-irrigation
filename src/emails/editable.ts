@@ -3,6 +3,7 @@
 // check, the day before, on the way) and the invoice reminder text; receipts, invoices, card, cancel and purchase
 // carry money and consent wording and are never edited (docs/plans/2026-11-18-messages-design.md section 5).
 import { ACCOUNT_NAME } from "./format"
+import type { Company } from "@/lib/settings/company"
 import { capitalFirst, textOpening } from "@/sms/opening"
 
 export { capitalFirst }
@@ -16,7 +17,7 @@ export const PLACEHOLDERS = [
   { name: "address", about: "the street address" },
   { name: "day", about: 'the day: "Fri, Nov 13" in a text, "Friday, November 13" in an email' },
   { name: "time", about: 'the exact start: "8:00 am"' },
-  { name: "who", about: 'the person coming: "Ryan"' },
+  { name: "who", about: 'the person coming: "Ryan". A text opens with their name, so there "{who} is" reads "I\'m"' },
   { name: "amount", about: 'what is unpaid: "$145"' },
   { name: "due", about: 'the day an invoice is due: "May 21"' },
   { name: "payLink", about: "the pay link" },
@@ -40,11 +41,11 @@ export interface EditableMessage {
   locked: string
 }
 
-const TEXT_LOCKED = `Starts with "{opening}" Ends with the link to your ${ACCOUNT_NAME} and, on a customer's first text, "Reply STOP to opt out."`
+const TEXT_LOCKED = `{opening} Ends with the link to your ${ACCOUNT_NAME} and, on a customer's first text, "Reply STOP to opt out."`
 const EMAIL_LOCKED = `Above it: the greeting ("Hi Andrea,"). Under it: the day, who is coming and where, the calendar links, a button to your ${ACCOUNT_NAME}, the sign-off and our address. The subject stays as it is.`
 
 export const EDITABLE_MESSAGES: EditableMessage[] = [
-  { key: "date-set", channel: "sms", name: "Day set, text", body: "Your {service} is confirmed for {day} at {time}, and {who} will be there.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
+  { key: "date-set", channel: "sms", name: "Day set, text", body: "Your {service} is confirmed for {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "date-set", channel: "email", name: "Day set, email", body: "Your {service} is booked for {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "date-moved", channel: "sms", name: "Day moved, text", body: "Your {service} is now {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "date-moved", channel: "email", name: "Day moved, email", body: "Your {service} moved to {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
@@ -53,13 +54,16 @@ export const EDITABLE_MESSAGES: EditableMessage[] = [
   { key: "day-before", channel: "sms", name: "Day before, text", body: "{who} will see you tomorrow at {time} for your {service}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "day-before", channel: "email", name: "Day before, email", body: "{who} is coming tomorrow at {time} for your {service}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "on-the-way", channel: "sms", name: "On the way, text", body: "{who} is on the way to {address} for your {service}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
-  { key: "invoice-reminder", channel: "sms", name: "Invoice reminder, text", body: "A quick reminder that {amount} for your {service} is due {due}. You can pay here: {payLink}", required: ["amount", "payLink"], allowed: ["amount", "service", "due", "payLink"], locked: 'Starts with "{opening}" Ends with "Reply STOP to opt out." on a customer\'s first text.' },
+  { key: "invoice-reminder", channel: "sms", name: "Invoice reminder, text", body: "A quick reminder that {amount} for your {service} is due {due}. You can pay here: {payLink}", required: ["amount", "payLink"], allowed: ["amount", "service", "due", "payLink"], locked: 'Starts with "{hello}" Ends with "Reply STOP to opt out." on a customer\'s first text.' },
 ]
 
 const find = (key: string, channel: Channel) => EDITABLE_MESSAGES.find((m) => m.key === key && m.channel === channel)
 
-/** What the sender adds to a message, with the opening as it stands in Settings ("Hello from Trailhead Irrigation."). */
-export const lockedWordsOf = (key: string, channel: Channel, opening = textOpening()) => (find(key, channel)?.locked ?? "").replace("{opening}", () => opening)
+/** What the sender adds to a message, with the company's name in the opening as it stands in Settings. A text about a visit has two openings: with the person on it, and with no one. */
+export const lockedWordsOf = (key: string, channel: Channel, company?: Company) =>
+  (find(key, channel)?.locked ?? "")
+    .replace("{opening}", () => `Starts with "${textOpening(company, "(first name)")}" when someone is on the visit, or "${textOpening(company)}" when no one is.`)
+    .replace("{hello}", () => textOpening(company))
 
 /** The words as they ship for one message; "" for a kind the office does not edit. */
 export const defaultBody = (key: EditableMessage["key"], channel: Channel) => find(key, channel)?.body ?? ""
@@ -94,7 +98,7 @@ export function templateProblem(key: string, channel: Channel, body: string, ope
     if (!message.allowed.includes(name as PlaceholderName)) return `{${name}} is not filled in the ${message.name.toLowerCase()}.`
   }
   if (channel === "sms") {
-    if (/^(trailhead|hello from)\b/i.test(text)) return `A text already starts with "${opening}"; start with what you want to say.`
+    if (/^(trailhead|hello from|hey,? this is)\b/i.test(text)) return `A text already starts with "${opening}"; start with what you want to say.`
     if (/\bSTOP\b/.test(text)) return 'The sender adds "Reply STOP to opt out." on a number\'s first text; leave it out.'
     if (text.length > 300) return "Keep a text under 300 characters, so it stays within two parts."
   }
@@ -144,7 +148,7 @@ export function withoutGreeting(body: string): string {
   return body.replace(/^\s*(?:hi|hello|hey)\b,?\s*\{firstName\}\s*[,:.-]?\s*/i, "").trim()
 }
 
-/** A saved text that opens with its own hello ("Hi, your repair is Friday.") loses it: the text has already said "Hello from Trailhead Irrigation." */
+/** A saved text that opens with its own hello ("Hi, your repair is Friday.") loses it: the text has already said hello. */
 export const withoutHello = (body: string): string => body.replace(/^\s*(?:hi|hello|hey)(?:\s+there)?\s*[,.:-]\s*(?=\S)/i, "")
 
 export const bodyOf = (overrides: Overrides | undefined, key: EditableMessage["key"], channel: Channel) => overrides?.[slot(key, channel)] ?? defaultBody(key, channel)
@@ -162,6 +166,8 @@ export interface Fill {
   day?: string
   time?: string | null
   who?: string | null
+  /** the text opened with this person's name ("Hey, this is Ryan with ..."), so the words speak as them */
+  speaker?: boolean
   amount?: string
   due?: string
   payLink?: string
@@ -171,19 +177,27 @@ function tidy(text: string): string {
   return text.replace(/\s+([.,?:;])/g, "$1").replace(/,{2,}/g, ",").replace(/\s{2,}/g, " ").trim()
 }
 
+const SHORT: Record<string, string> = { is: "I'm", will: "I'll", has: "I have" }
+
+/** The words as the person who opened the text says them: "{who} is" reads "I'm", "{who} will" "I'll", "{who} has" "I have", "{who} can" "I can". Any other {who} ("your visit with {who} is Friday") keeps the name. */
+const SUBJECT = "(?<!\\b(?:with|from|by|for|to|of|about) )\\{who\\} "
+const inFirstPerson = (body: string) => body.replace(new RegExp(`${SUBJECT}(is|will|has)\\b`, "g"), (_, verb: string) => SHORT[verb]!).replace(new RegExp(`${SUBJECT}(?=(?:can|could|would|should|may|might)\\b)`, "g"), "I ")
+
 /**
- * The template with its placeholders filled. With no one on the visit, "{who} is" reads "We're", a ", and {who} will be there" is
+ * The template with its placeholders filled. When the text opened with the person's own name (`speaker`) the words speak as them (`inFirstPerson`). With no one on the visit, "{who} is" reads "We're", a ", and {who} will be there" is
  * left out, a sentence that says "{who} will be" is left out, and any other {who} reads "we" ("We" where a sentence starts); with no time the " at {time}" goes. A placeholder it does not know stays as written.
  */
 export function fillTemplate(body: string, fill: Fill): string {
   let text = body
+  if (fill.speaker) text = inFirstPerson(text)
   if (!fill.who) {
     text = text.replace(/,?\s+and \{who\} will be there/g, "")
     text = text.split(/(?<=[.?])\s+/).filter((sentence) => !sentence.includes("{who} will be")).join(" ")
     text = text.replaceAll("{who} is", "We're").replace(/(^|[.?]\s+)\{who\}/g, "$1We").replaceAll("{who}", "we")
   }
   text = fill.time ? text : text.replace(/\s*at \{time\}/g, "").replace(/,?\s*\{time\}/g, "")
-  const values: Record<string, string | null | undefined> = { ...fill }
+  const { speaker: _, ...words } = fill
+  const values: Record<string, string | null | undefined> = words
   text = text.replace(/\{(\w+)\}/g, (match, name: string) => (name in values && values[name] != null ? (values[name] as string) : match))
   return tidy(text)
 }

@@ -31,7 +31,7 @@ const visitMinutes = (visit: { durationMinutes: number | null; kind: string }, z
 /**
  * The visit as the messages know it, on `day` when the caller already knows the new one; null while it has no day. A time somebody CHOSE is a promise and is stated at once (`timeShown`); a stacked estimate is not:
  * `startTime` is null until the day-before message for the visit on that day exists or the time was chosen, so a day with no chosen time is stated as a day only. The day-before message itself passes `told: true`
- * (its own row is not written yet). Who is coming still goes with the day-before message.
+ * (its own row is not written yet). Who is coming (`who`) still goes with the day-before message; `person` is the same name for the opening of a text, known as soon as the visit has someone.
  */
 export async function loadVisitFacts(db: Database, visitId: string, origin: string, day?: string, opts?: { told?: boolean }): Promise<VisitFacts | null> {
   const [row] = await db
@@ -50,6 +50,7 @@ export async function loadVisitFacts(db: Database, visitId: string, origin: stri
   const told = opts?.told ?? (await windowTold(db, row.visit.organizationId, [placed])).has(row.visit.id)
   const shown = told || (await timeChosen(db, row.visit.organizationId, [placed])).has(row.visit.id)
   const cutoffDays = await loadCutoffDays(db, row.visit.organizationId)
+  const person = row.personActive ? customerFacingFirstName(row.person) : null
   return {
     id: row.visit.id,
     name: kindName(row.visit.kind),
@@ -58,7 +59,9 @@ export async function loadVisitFacts(db: Database, visitId: string, origin: stri
     // only the calendar entry's length: the visit's own minutes, else the catalogue's for its service and zone count (a length is never said to a customer)
     ...(minutes ? { minutes } : {}),
     // The person goes with the window (architecture section 4): Ryan names who is coming in the day-before text, not before it.
-    who: told && row.personActive ? customerFacingFirstName(row.person) : null,
+    who: told && person ? person : null,
+    // A text about the visit opens with their name from the start (Hannah, Dec 26 2026); only the opening reads this.
+    ...(person ? { person } : {}),
     ...(row.gateCode ? { gateCode: row.gateCode } : {}),
     ...(row.contactName ? { contactName: row.contactName } : {}),
     address: row.address,

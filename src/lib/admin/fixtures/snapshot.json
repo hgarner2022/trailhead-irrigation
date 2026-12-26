@@ -15986,7 +15986,7 @@
       {
         "key": "date-set",
         "channel": "sms",
-        "body": "Your {service} is confirmed for {day} at {time}, and {who} will be there.",
+        "body": "Your {service} is confirmed for {day} at {time}.",
         "enabled": true
       },
       {
@@ -16106,7 +16106,7 @@
       "passId": "p1",
       "channel": "sms",
       "kind": "day-before",
-      "body": "Hello from Trailhead Irrigation. Ryan is coming tomorrow, Mon May 3, at 9:00 am for your turn-on. Reply if that no longer works.",
+      "body": "Hey, this is Ryan with Trailhead Lawn & Irrigation. I'm coming tomorrow, Mon May 3, at 9:00 am for your turn-on. Reply if that no longer works.",
       "at": "2027-05-02T23:00:00Z",
       "status": "delivered"
     },

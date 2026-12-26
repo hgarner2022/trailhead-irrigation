@@ -11,7 +11,7 @@ import { monthDayWords } from "@/lib/services-window"
 import type { BookingLimitsSettings, SeasonPassSettings } from "@/lib/admin/types"
 import { seasonPassOf, seasonPassProblem } from "@/lib/settings/season-windows"
 import { closedDaysWords, cutoffDaysOf, cutoffDaysProblem } from "@/lib/portal/change-day"
-import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, companyValueWords, type CompanyField } from "@/lib/settings/company"
+import { cleanCompanyField, companyOf, companyProblem, companySettingsOf, companyValueWords, textSafe, type CompanyField } from "@/lib/settings/company"
 import { serviceAreaOf, serviceAreaProblem, serviceAreaSettingsOf, zipListWords, zipsOfTown } from "@/lib/settings/service-area"
 import { reviewCountOf } from "@/lib/settings/reviews"
 import { BOOKING_LIMIT_KEYS, bookingLimitRange, bookingLimitsOf, bookingLimitsProblem } from "@/lib/settings/booking-limits"
@@ -59,7 +59,7 @@ const ChangeOnline = z
 const changeOnlineOf = (settings: typeof s.organization.$inferSelect.settings) => ({ closedDays: cutoffDaysOf(settings) })
 
 const COMPANY_FIELDS: CompanyField[] = ["name", "phone", "email", "street", "city", "state", "zip", "contactName", "textsName"]
-const CompanyShape = z.object({ name: z.string(), phone: z.string(), email: z.string(), street: z.string(), city: z.string(), state: z.string(), zip: z.string(), contactName: z.string(), textsName: z.string() })
+const CompanyShape = z.object({ name: z.string(), phone: z.string(), email: z.string(), street: z.string(), city: z.string(), state: z.string(), zip: z.string(), contactName: z.string(), textsName: z.string().optional().describe("A different name for the opening of a text; absent, a text says the company name.") })
 /** The business's own details (Settings, Company settings), each field checked by the same rule the screen keeps (`companyProblem`) and stored clean: the phone in E.164, the email lower case, the state in capitals. */
 const Company = z
   .object({
@@ -71,7 +71,7 @@ const Company = z
     state: z.string().describe("Two letters: CO."),
     zip: z.string().describe("Zip code: five digits, or five and four."),
     contactName: z.string().describe("The first name in the customer's Text Ryan and Call Ryan, and in Text or call Ryan at (phone)."),
-    textsName: z.string().optional().describe("The name every text to a customer opens with: Hello from Trailhead Irrigation. Plain letters, no full stop, up to 40 characters. Left out, the saved one stays."),
+    textsName: z.string().optional().describe("A different name for the opening of a text to a customer (Hello from Trailhead Lawn & Irrigation.). Plain letters, no full stop, up to 40 characters. Left out, the saved one stays; the company name itself clears it, and texts say the company name."),
   })
   .superRefine((v, ctx) => {
     for (const field of COMPANY_FIELDS) {
@@ -80,7 +80,7 @@ const Company = z
       if (problem) ctx.addIssue({ code: "custom", path: [field], message: problem })
     }
   })
-  .transform((v) => Object.fromEntries(COMPANY_FIELDS.flatMap((f) => (v[f] === undefined ? [] : [[f, cleanCompanyField(f, v[f])]]))) as Omit<z.infer<typeof CompanyShape>, "textsName"> & { textsName?: string })
+  .transform((v) => Object.fromEntries(COMPANY_FIELDS.flatMap((f) => (v[f] === undefined ? [] : [[f, cleanCompanyField(f, v[f])]]))) as z.infer<typeof CompanyShape>)
 /** The saved details as the API reads them: a row that never saved them, or a field that fails its rule, reads the seed. */
 const companyOut = (settings: typeof s.organization.$inferSelect.settings) => companySettingsOf(companyOf(settings.company))
 
@@ -332,6 +332,10 @@ export const settingsUpdate = defineHandler({
     const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "closedDates" ? closedDatesOf(org.settings) : input.section === "bookingNotice" ? bookingNoticeOf(org.settings) : input.section === "jobberCalendar" ? jobberCalendarOf(org.settings) : input.section === "bookingLimits" ? bookingLimitsOf(org.settings) : input.section === "jev" ? jevSettingsOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
     // Settings › Services saves three of the Season Pass fields; the ones it does not show keep their saved values, and so does a limit or the name in texts when the call leaves it out.
     const value = input.section === "seasonPass" || input.section === "bookingLimits" || input.section === "company" ? { ...(before as object), ...(parsed.data as object) } : parsed.data
+    if (input.section === "company") {
+      const c = value as z.infer<typeof CompanyShape>
+      if (c.textsName === textSafe(c.name)) delete c.textsName
+    }
     if (input.section === "bookingLimits") {
       const problem = bookingLimitsProblem(value as BookingLimitsSettings)
       if (problem) throw new ApiError("invalid", `The value does not fit ${input.section}`, [{ path: "value", message: problem }])

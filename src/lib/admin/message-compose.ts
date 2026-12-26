@@ -9,11 +9,11 @@ export const MAX_WORDS = 320
 
 export type Channel = "text" | "email"
 
-/** What goes out: a text opens with "Hello from Trailhead Irrigation." (`openText`, as the server builds it) and, as the first text a number gets, ends with the opt-out line; an email is the words alone. */
-export const sentWords = (channel: Channel, body: string, firstText: boolean, company?: Company): string => (channel === "text" ? `${openText(body, company)}${firstText ? STOP : ""}` : body)
+/** What goes out: a text opens with the name of the person typing it, "Hey, this is Ryan with Trailhead Lawn & Irrigation." (`openText`, as the server builds it) and, as the first text a number gets, ends with the opt-out line; an email is the words alone. */
+export const sentWords = (channel: Channel, body: string, firstText: boolean, company?: Company, person?: string | null): string => (channel === "text" ? `${openText(body, company, person)}${firstText ? STOP : ""}` : body)
 
 /** An empty box counts nothing: the fixed opener alone is not a message the customer will get. */
-export const countOf = (channel: Channel, body: string, firstText: boolean, company?: Company): number => (channel === "text" && body.trim() ? sentWords(channel, body, firstText, company).length : 0)
+export const countOf = (channel: Channel, body: string, firstText: boolean, company?: Company, person?: string | null): number => (channel === "text" && body.trim() ? sentWords(channel, body, firstText, company, person).length : 0)
 
 /** "42 of 160, one text" */
 export const countLine = (count: number): string => `${count} of 160, ${count <= 160 ? "one text" : `${Math.ceil(count / 153)} texts`}`

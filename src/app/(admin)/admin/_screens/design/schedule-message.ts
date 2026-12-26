@@ -10,7 +10,7 @@ import type { Place } from "./schedule-prototype-model"
 const ORIGIN = "https://www.trailheadirrigation.com"
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`
 
-/** "Hello from Trailhead Irrigation. Your spring turn-on is now Thu, Nov 26 at 9:00 am. Need a different time? https://..." */
+/** "Hey, this is Ryan with Trailhead Lawn & Irrigation. Your spring turn-on is now Thu, Nov 26 at 9:00 am. Need a different time? https://..." */
 export function moveMessage(b: Pick<GridBlock, "id" | "service" | "day" | "start" | "title" | "town">, o: { customer: string; personName?: string; was?: Pick<Place, "day" | "start"> }): string {
   const sameDay = Boolean(o.was && o.was.day === b.day && b.start !== null && o.was.start !== b.start)
   return dateMovedText(

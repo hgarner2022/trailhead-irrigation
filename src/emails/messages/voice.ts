@@ -11,7 +11,7 @@ export interface VoiceInput {
   mayNamePass?: boolean
   /** the word "request" is allowed: the thank-you after a request ("Thanks. We've got your request."), and the note to the office about one (Hannah, Nov 20 2026) */
   mayNameRequest?: boolean
-  /** a text to the crew or the office, which opens "Trailhead:"; a customer's opens "Hello from Trailhead Irrigation." */
+  /** a text to the crew or the office, which opens "Trailhead:"; a customer's opens as `textOpening` says */
   toStaff?: boolean
 }
 
@@ -52,7 +52,8 @@ export function voiceProblems({ channel, words: raw, mayNamePass = false, mayNam
   }
   if (!mayNamePass && /\bseason pass\b|\bpass (number|TH-)/i.test(words)) hit('"Season Pass" only on the pass messages', "Season Pass")
   if (channel === "text") {
-    const opening = toStaff ? "Trailhead:" : textOpening()
+    const person = /^Hey, this is ([^.!?]+?) with /.exec(words)?.[1]
+    const opening = toStaff ? "Trailhead:" : textOpening(undefined, person)
     if (!words.startsWith(`${opening} `)) hit(`a text opens "${opening}"`, words.slice(0, 40))
     else if (!toStaff && /^[a-z]/.test(words.slice(opening.length + 1))) hit("the sentence after the opening starts with a capital", words.slice(opening.length + 1, opening.length + 21))
     if (!ASCII.test(raw)) hit("a text is plain ASCII", words.replace(/[\x20-\x7E\n]/g, "").slice(0, 8))

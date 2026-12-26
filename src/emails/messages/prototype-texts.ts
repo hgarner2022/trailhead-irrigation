@@ -1,4 +1,4 @@
-// The texts that do not exist yet (receipt, refund, a crew assignment). Each follows docs/UX_WRITING.md rule 9: "Hello from Trailhead Irrigation." first (a text to the crew or the office opens "Trailhead:"), the fact
+// The texts that do not exist yet (receipt, refund, a crew assignment). Each follows docs/UX_WRITING.md rule 9: its opening (`textOpening`) first (a text to the crew or the office opens "Trailhead:"), the fact
 // first with the service and the street, one link, plain ASCII, "Reply STOP to opt out." only on the first text to a number. Every fact is one the message's data holds.
 import { ACCOUNT_NAME, dollars, shortDay, timeText } from "../format"
 import { textOpening } from "@/sms/opening"

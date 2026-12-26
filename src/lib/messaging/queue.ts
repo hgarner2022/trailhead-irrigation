@@ -5,6 +5,7 @@ import type { Database } from "@/db/types"
 import { renderEmail } from "@/emails/render"
 import { OPT_OUT, SMS_TEMPLATES, TEXT_ONLY_KINDS, type SmsKind } from "@/sms/texts"
 import { openText } from "@/sms/opening"
+import { typedBy } from "./texter"
 import { enqueue } from "@/lib/queue"
 import { readAppUrl } from "@/lib/env"
 import { normalizePhone } from "@/lib/format/contact"
@@ -136,15 +137,16 @@ export const NOTE_MAX = 320
  * A one-off text from the office: free text, transactional, to the customer's mobile only (never by email), through the same
  * consent check as every text. Answers why it was refused instead of falling back to email.
  */
-export async function queueNote(db: Database, req: { organizationId: string; customerId: string; visitId?: string | null; text: string; key: string; sentBy?: string | null }): Promise<{ ok: true; id: string; channel?: "sms" | "email" } | { ok: false; reason: "no-phone" | "stopped" | "no-customer" | "paused-no-email" }> {
+export async function queueNote(db: Database, req: { organizationId: string; customerId: string; visitId?: string | null; text: string; key: string; sentBy?: string | null; /** the name the text opens with; left out, the person who typed it (`sentBy`) */ from?: string | null }): Promise<{ ok: true; id: string; channel?: "sms" | "email" } | { ok: false; reason: "no-phone" | "stopped" | "no-customer" | "paused-no-email" }> {
   const [customer] = await db.select().from(s.customer).where(eq(s.customer.id, req.customerId))
   if (!customer || customer.organizationId !== req.organizationId) return { ok: false, reason: "no-customer" }
   const consent = await currentConsent(db, customer.id)
   const company = await loadCompany(db, req.organizationId)
+  const person = req.from === undefined ? await typedBy(db, req.organizationId, req.sentBy) : req.from
   // Texts are paused: the office's text goes by email, in the text's own words, or is refused when the customer has no email.
   if (textsPaused()) {
     if (!customer.email || !mayMessage(consent, "note", "email", Boolean(customer.phone))) return { ok: false, reason: "paused-no-email" }
-    const words = openText(req.text.trim(), company)
+    const words = openText(req.text.trim(), company, person)
     const data = { origin: readAppUrl(), firstName: customer.firstName, plainBody: words }
     const rendered = renderEmail("note", data, undefined, company)!
     const [sent] = await db
@@ -157,7 +159,7 @@ export async function queueNote(db: Database, req: { organizationId: string; cus
   if (!customer.phone) return { ok: false, reason: "no-phone" }
   if (!mayMessage(consent, "note", "sms", true)) return { ok: false, reason: "stopped" }
   const text = await shortenLinks(db, req.organizationId, readAppUrl(), req.text.trim())
-  const body = `${openText(text, company)}${(await isFirstText(db, req.organizationId, customer.phone)) ? ` ${OPT_OUT}` : ""}`
+  const body = `${openText(text, company, person)}${(await isFirstText(db, req.organizationId, customer.phone)) ? ` ${OPT_OUT}` : ""}`
   const [added] = await db
     .insert(s.messageLog)
     .values({ organizationId: req.organizationId, customerId: customer.id, visitId: req.visitId ?? null, channel: "sms", kind: "note", key: req.key, to: customer.phone, subject: null, body, data: null, status: "queued", sentBy: req.sentBy ?? null })

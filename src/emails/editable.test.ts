@@ -28,9 +28,16 @@ describe("fillTemplate", () => {
   it("fills every placeholder", () => {
     expect(fillTemplate(defaultBody("day-before", "sms"), fill)).toBe("Ryan will see you tomorrow at 8:00 am for your fall blowout.")
   })
+  it("speaks as the person when the text opened with their name, and keeps the name after a preposition", () => {
+    const say = (body: string) => fillTemplate(body, { ...fill, speaker: true })
+    expect(say(defaultBody("day-before", "sms"))).toBe("I'll see you tomorrow at 8:00 am for your fall blowout.")
+    expect(say("{who} is on the way.")).toBe("I'm on the way.")
+    expect(say("See you {day}, and {who} will be there.")).toMatch(/, and I'll be there\.$/)
+    expect(say("Your visit with {who} is {day}.")).toMatch(/^Your visit with Ryan is /)
+  })
   it("reads 'We're' for an empty who, leaves out the sentence that says who will be there, and drops an empty time", () => {
     expect(fillTemplate(defaultBody("day-before", "sms"), { ...fill, who: null })).toBe("We will see you tomorrow at 8:00 am for your fall blowout.")
-    expect(fillTemplate(defaultBody("date-set", "sms"), fill)).toBe("Your fall blowout is confirmed for Fri, Oct 14 at 8:00 am, and Ryan will be there.")
+    expect(fillTemplate(defaultBody("date-set", "sms"), fill)).toBe("Your fall blowout is confirmed for Fri, Oct 14 at 8:00 am.")
     expect(fillTemplate(defaultBody("date-set", "sms"), { ...fill, who: null, time: null })).toBe("Your fall blowout is confirmed for Fri, Oct 14.")
     expect(fillTemplate("your {service} is {day} at {time}. {who} will be there.", { ...fill, who: null, time: null })).toBe("your fall blowout is Fri, Oct 14.")
     expect(fillTemplate(defaultBody("day-before", "email"), { ...fill, who: null, day: "Friday, October 14" })).toBe("We're coming tomorrow at 8:00 am for your fall blowout.")
@@ -55,7 +62,7 @@ describe("templateProblem", () => {
     expect(templateProblem("date-set", "sms", "Hi {firstName}, your {service} is {day}.")).toBe("{firstName} is not filled in the day set, text.")
     expect(templateProblem("date-set", "sms", "pay {payLink}")).toMatch(/not filled/)
     expect(templateProblem("invoice-reminder", "sms", "{amount} for the {service} is due {due}. Pay here: {payLink} and {day}")).toMatch(/\{day\} is not filled/)
-    expect(templateProblem("date-set", "sms", "Trailhead here. See you {day}.")).toBe('A text already starts with "Hello from Trailhead Irrigation."; start with what you want to say.')
+    expect(templateProblem("date-set", "sms", "Trailhead here. See you {day}.")).toBe('A text already starts with "Hello from Trailhead Lawn & Irrigation."; start with what you want to say.')
     expect(templateProblem("date-set", "sms", "Hello from us. See you {day}.", "Hello from Front Range Sprinklers.")).toBe('A text already starts with "Hello from Front Range Sprinklers."; start with what you want to say.')
     expect(templateProblem("date-set", "sms", "See you {day}. Reply STOP to stop.")).toMatch(/opt out/)
     expect(templateProblem("date-set", "sms", `${"x".repeat(301)}`)).toMatch(/under 300/)

@@ -47,6 +47,7 @@ export function ScheduleOverlays({ store, people = [], toastSeconds, onNotify }:
       {head && meta && (
         <MessageDialog
           key={head.id}
+          from={firstNameOf(people.find((p) => p.id === head.personId)?.name)}
           facts={{ first: firstNameOf(meta.customer) ?? meta.customer, customer: meta.customer, service: head.service.toLowerCase(), amount: "", dueOn: "", phone: meta.phone ?? "no phone on file", email: meta.email, address: head.title, channel: meta.phone ? "text" : "email" }}
           initialBody={withoutOpening(moveMessage(head, { customer: meta.customer, personName: people.find((p) => p.id === head.personId)?.name, was: state.was[head.id] }))}
           onClose={() => store.dispatch({ type: "notify-close" })}

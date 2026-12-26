@@ -333,9 +333,18 @@ describe("messages.send kind note", () => {
     await db.insert(s.customer).values({ id: "c-first-text", organizationId: ORG, firstName: "Fern", phone: "+17205550166" })
     const out = await callApi(as(), messagesSend, { customerId: "c-first-text", kind: "note", text: "Running 20 minutes late." })
     expect(out).toMatchObject({ channel: "sms", kind: "note", status: "queued" })
-    expect(out.body).toBe("Hello from Trailhead Irrigation. Running 20 minutes late. Reply STOP to opt out.")
+    expect(out.body).toBe("Hello from Trailhead Lawn & Irrigation. Running 20 minutes late. Reply STOP to opt out.")
     const again = await callApi(as(), messagesSend, { customerId: "c-first-text", kind: "note", text: "Five minutes out." })
-    expect(again.body).toBe("Hello from Trailhead Irrigation. Five minutes out.")
+    expect(again.body).toBe("Hello from Trailhead Lawn & Irrigation. Five minutes out.")
+    // typed by somebody in Settings, People: it opens with their name
+    const [ryan] = await db.select().from(s.person).where(eq(s.person.id, "person_truck-1"))
+    await db.update(s.person).set({ email: owner.email.toUpperCase() }).where(eq(s.person.id, "person_truck-1"))
+    try {
+      const named = await callApi(as(owner), messagesSend, { customerId: "c-first-text", kind: "note", text: "Here now." })
+      expect(named.body).toBe("Hey, this is Ryan with Trailhead Lawn & Irrigation. Here now.")
+    } finally {
+      await db.update(s.person).set({ email: ryan!.email }).where(eq(s.person.id, "person_truck-1"))
+    }
     await expect(callApi(as(), messagesSend, { customerId: "c100", kind: "note" })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(as(), messagesSend, { customerId: "c100", kind: "note", text: "x".repeat(321) })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(as(readKey), messagesSend, { customerId: "c100", kind: "note", text: "Hi" })).rejects.toMatchObject({ code: "forbidden" })

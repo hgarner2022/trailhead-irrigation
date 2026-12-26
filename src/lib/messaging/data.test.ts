@@ -5,7 +5,7 @@ import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { apiDb } from "@/api/test-helpers"
 import { baseData, loadVisitFacts, receiptLines, receiptNumber, visitWhoDay } from "./data"
-import { dayBeforeText, onTheWayText } from "@/sms/texts"
+import { dateSetText, dayBeforeText, onTheWayText } from "@/sms/texts"
 import { renderEmail } from "@/emails/render"
 
 const origin = "https://site.test"
@@ -75,10 +75,11 @@ describe("a person who is a label, not a name", () => {
     // told: the person is named only with the window; the plain account link (no signed visit link) keeps these strings about the name
     const facts = { ...(await loadVisitFacts(db, "p4-turn-on", origin, undefined, { told: true }))!, visitUrl: undefined }
     expect(facts.who).toBeNull()
+    expect(facts.person).toBeUndefined()
     expect((await visitWhoDay(db, "p4-turn-on")).who).toBeNull()
     const visit = { ...facts, address: "480 Briggs St", name: "fall blowout" }
-    expect(onTheWayText({ ...base, visit }, { optOut: false })).toBe(`Hello from Trailhead Irrigation. We're on the way to 480 Briggs St for your fall blowout. Your Trailhead account: ${origin}/account`)
-    expect(dayBeforeText({ ...base, visit }, { optOut: false })).toBe(`Hello from Trailhead Irrigation. We will see you tomorrow at 8:00 am for your fall blowout. Need to change it? Text Ryan at (970) 692-7270. Your Trailhead account: ${origin}/account`)
+    expect(onTheWayText({ ...base, visit }, { optOut: false })).toBe(`Hello from Trailhead Lawn & Irrigation. We're on the way to 480 Briggs St for your fall blowout. Your Trailhead account: ${origin}/account`)
+    expect(dayBeforeText({ ...base, visit }, { optOut: false })).toBe(`Hello from Trailhead Lawn & Irrigation. We will see you tomorrow at 8:00 am for your fall blowout. Need to change it? Text Ryan at (970) 692-7270. Your Trailhead account: ${origin}/account`)
   })
 
   it("names no one in the day-before email either, and says Ryan and the crew in the visit block", async () => {
@@ -90,11 +91,19 @@ describe("a person who is a label, not a name", () => {
     expect(email.text).toContain("Who is coming: Ryan and the crew")
   })
 
+  it("knows whose name a text opens with before the customer is told who comes, and only a text says it", async () => {
+    await rename("Ryan Garner")
+    const visit = (await loadVisitFacts(db, "p4-turn-on", origin, undefined, { told: false }))!
+    expect(visit).toMatchObject({ who: null, person: "Ryan" })
+    expect(dateSetText({ ...base, visit }, { optOut: false })).toMatch(/^Hey, this is Ryan with /)
+    expect(renderEmail("date-set", { ...base, visit })!.text).not.toContain("this is Ryan")
+  })
+
   it("still names a person with a first and a last name", async () => {
     await rename("Ryan Garner")
     const visit = { ...(await loadVisitFacts(db, "p4-turn-on", origin, undefined, { told: true }))!, visitUrl: undefined }
     expect(visit.who).toBe("Ryan")
-    expect(onTheWayText({ ...base, visit: { ...visit, address: "480 Briggs St", name: "fall blowout" } }, { optOut: false })).toBe(`Hello from Trailhead Irrigation. Ryan is on the way to 480 Briggs St for your fall blowout. Your Trailhead account: ${origin}/account`)
+    expect(onTheWayText({ ...base, visit: { ...visit, address: "480 Briggs St", name: "fall blowout" } }, { optOut: false })).toBe(`Hey, this is Ryan with Trailhead Lawn & Irrigation. I'm on the way to 480 Briggs St for your fall blowout. Your Trailhead account: ${origin}/account`)
   })
 })
 

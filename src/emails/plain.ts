@@ -7,7 +7,7 @@ import { withoutOpening } from "@/sms/opening"
 export interface PlainData {
   origin: string
   firstName: string
-  /** the text exactly as it would have gone, "Hello from Trailhead Irrigation. ..." and all, without the opt-out line */
+  /** the text exactly as it would have gone, "Hello from Trailhead Lawn & Irrigation. ..." and all, without the opt-out line */
   plainBody: string
 }
 
