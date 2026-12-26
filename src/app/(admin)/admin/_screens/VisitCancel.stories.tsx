@@ -6,7 +6,7 @@ import { CancelVisitDialog } from "./VisitEditText"
 
 // The Cancel visit dialog, with the choice Move has (docs/plans/2026-11-20-customer-messages-inventory.md row 8): "Cancel and text the customer" is the primary
 // and "Cancel without texting" sits under the caret, with one optional line. When the message would go by email (no mobile, or texts paused) the words say email;
-// a customer nobody can reach gets the plain Cancel visit. The confirm stays in the destructive colour. The catalog's actions only log; nothing is ever sent.
+// a customer nobody can reach gets the plain Cancel visit. For a job's only visit (`wholeJob`) the same dialog cancels the whole job. The confirm stays in the destructive colour. The catalog's actions only log; nothing is ever sent.
 
 const visit: Visit = {
   id: "v1", clientId: "c1", clientName: "Dana Reed", town: "Erie", kind: "repair", status: "scheduled", isPass: false, jobberUrl: "", jobId: "j1",
@@ -67,6 +67,28 @@ export const CannotBeReached: Story = {
     await expect(dialog.queryByLabelText(/A line for/)).toBeNull()
   },
 }
+
+/** The job's only visit: the same dialog cancels the whole job, so its plain button (nobody to tell) reads Cancel job; with someone to tell, the same two ways. */
+export const WholeJob: Story = {
+  args: { wholeJob: { jobId: "j1", held: 0 } },
+  play: async () => {
+    const dialog = within(await screen.findByRole("dialog"))
+    await expect(dialog.getByRole("button", { name: "Cancel and text the customer" })).toBeEnabled()
+    await expect(dialog.getByText(/\$145 will not be charged/)).toBeInTheDocument()
+  },
+}
+export const WholeJobPhone: Story = { ...WholeJob, globals: { viewport: { value: "phone", isRotated: false } } }
+/** The job holds a payment: it cannot be canceled, in the words Cancel job has always used, and there is only Keep it. */
+export const WholeJobHoldsPayment: Story = {
+  args: { wholeJob: { jobId: "j1", held: 145 } },
+  play: async () => {
+    const dialog = within(await screen.findByRole("dialog"))
+    await expect(dialog.getByText("This job has a payment. Refund it first.")).toBeInTheDocument()
+    await expect(dialog.queryByRole("button", { name: /^Cancel / })).toBeNull()
+    await expect(dialog.queryByLabelText(/A line for/)).toBeNull()
+  },
+}
+export const WholeJobHoldsPaymentPhone: Story = { ...WholeJobHoldsPayment, globals: { viewport: { value: "phone", isRotated: false } } }
 
 /** The same dialog on a phone: the buttons stack and stay 44 px tall. */
 export const Phone: Story = {

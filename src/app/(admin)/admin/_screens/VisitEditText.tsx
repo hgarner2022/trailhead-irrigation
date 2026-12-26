@@ -113,7 +113,14 @@ export function cancelTold(client: Pick<Client, "phone" | "email"> | undefined, 
 
 const NOTE_MAX = 140
 
-export function CancelVisitDialog({ visit, pass, client, contactHidden, actions, open, onOpenChange }: { visit: Visit; pass?: Pass; client?: Pick<Client, "id" | "phone" | "email">; contactHidden?: boolean; actions?: VisitActions } & Shown) {
+/** The job's only visit: the one dialog cancels the whole job (`jobs.cancel`), told or not the same way. `held` is the money the job holds, which refuses it. */
+export interface WholeJobCancel {
+  jobId: string
+  held: number
+  cancel?: (jobId: string, opts?: { notify?: boolean; note?: string }) => Promise<{ ok: true } | { ok: false; message: string }>
+}
+
+export function CancelVisitDialog({ visit, pass, client, contactHidden, actions, wholeJob, open, onOpenChange }: { visit: Visit; pass?: Pass; client?: Pick<Client, "id" | "phone" | "email">; contactHidden?: boolean; actions?: VisitActions; wholeJob?: WholeJobCancel } & Shown) {
   const day = dayOfVisit(visit)
   const what = `${visit.clientName}'s ${kindLabel(visit).toLowerCase()}${day ? ` on ${dayLabel(day)}` : ""}`
   const paused = useTextsPaused()
@@ -122,9 +129,12 @@ export function CancelVisitDialog({ visit, pass, client, contactHidden, actions,
   // The customer is told only by the button that says so: "Cancel and text the customer" (or email), or quietly from under the caret.
   const cancel = async (variant?: string) => {
     const notify = variant === "tell"
+    const opts = notify ? { notify: true, ...(note.trim() ? { note: note.trim() } : {}) } : undefined
+    if (wholeJob) return wholeJob.cancel ? wholeJob.cancel(wholeJob.jobId, opts) : { ok: true as const }
     if (!actions) return { ok: true as const }
-    return actions.cancel(visit.id, undefined, notify ? { notify: true, ...(note.trim() ? { note: note.trim() } : {}) } : undefined)
+    return actions.cancel(visit.id, undefined, opts)
   }
+  const wired = wholeJob ? Boolean(wholeJob.cancel) : Boolean(actions)
   const emailing = told === "email"
   return (
     <ConfirmDialog
@@ -132,12 +142,13 @@ export function CancelVisitDialog({ visit, pass, client, contactHidden, actions,
       size={told ? "md" : "sm"}
       title={`Cancel ${what}?`}
       message={cancelSentence(visit, pass)}
+      blocked={wholeJob && wholeJob.held > 0 ? "This job has a payment. Refund it first." : undefined}
       destructive
-      confirmLabel="Cancel visit"
+      confirmLabel={wholeJob ? "Cancel job" : "Cancel visit"}
       open={open}
       onOpenChange={onOpenChange}
-      onConfirm={actions ? cancel : undefined}
-      log={`cancel visit ${visit.id}`}
+      onConfirm={wired ? cancel : undefined}
+      log={wholeJob ? `cancel job ${wholeJob.jobId}` : `cancel visit ${visit.id}`}
       renderConfirm={
         told
           ? ({ confirm, pending }) => (
@@ -153,7 +164,7 @@ export function CancelVisitDialog({ visit, pass, client, contactHidden, actions,
           : undefined
       }
     >
-      {told && (
+      {told && !(wholeJob && wholeJob.held > 0) && (
         <>
           {emailing && <p data-slot="cancel-email-line" className="type-admin-body text-muted-foreground">{paused ? pausedLine(client) : `Goes by email to ${client?.email}.`}</p>}
           <FormRow label={emailing ? "A line for the email" : "A line for the text"} hint="Optional. It goes after what was and was not charged.">
