@@ -32,6 +32,8 @@ import { peopleProblems } from "./settings-people"
 import { Services } from "./settings-tabs/Services"
 import type { Apply } from "./settings-tabs/fields"
 import { changeWords, pendingLines } from "./settings-tabs/change-words"
+import { changesOfEntry, type ChangeEntry } from "./settings-tabs/change-entry"
+import { groupServices } from "./settings-services"
 
 // Where Ryan and Hannah set the rules the scheduler and the messages follow:
 // the people, the services, billing, the customer messages, the API keys, the company's own details (Company settings, Dec 18 2026) and the ZIP codes served (Service area) (step 6 took the Areas and
@@ -137,8 +139,10 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
   const lines = pendingLines(waiting)
   const unsaved = lines.length
   // The log holds what is saved, in words; the edits Save has not written yet are listed in the SaveBar instead.
-  const savedChanges = state.changes.filter((c, i) => i < baseline || c.field === "API keys").map(changeWords)
-  const shown: SettingsState = { ...state, changes: savedChanges }
+  const savedChanges = state.changes.filter((c, i) => i < baseline || c.field === "API keys")
+  // Each entry lists its own changes and no other entry's (`entryOfChange` reads the line; the row has no column for it).
+  const names = { people: state.settings.people.map((p) => p.name), services: [...state.services.map((s) => s.name), ...groupServices(state.services).map((g) => g.name)] }
+  const shownFor = (entry: ChangeEntry): SettingsState => ({ ...state, changes: changesOfEntry(savedChanges, entry, names).map(changeWords) })
   const problems = [...peopleProblems(state.settings), ...messageProblems(state.settings)]
   const discard = () => {
     setState(fresh())
@@ -214,37 +218,37 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
           </Button>
           <TabsContent value="people">
             <fieldset disabled={readOnly} className="min-w-0">
-              <People state={shown} apply={apply} timeOff={timeOff} places={places === "google" ? googlePlaces : fixturePlaces} />
+              <People state={shownFor("people")} apply={apply} timeOff={timeOff} places={places === "google" ? googlePlaces : fixturePlaces} />
             </fieldset>
           </TabsContent>
           <TabsContent value="services">
             <fieldset disabled={readOnly} className="min-w-0">
-              <Services state={shown} apply={apply} />
+              <Services state={shownFor("services")} apply={apply} />
             </fieldset>
           </TabsContent>
           <TabsContent value="billing">
             <fieldset disabled={readOnly} className="min-w-0">
-              <Billing state={shown} apply={apply} />
+              <Billing state={shownFor("billing")} apply={apply} />
             </fieldset>
           </TabsContent>
           <TabsContent value="messages">
             <fieldset disabled={readOnly} className="min-w-0">
-              <Messages state={shown} apply={apply} data={{ ...data, settings: state.settings }} />
+              <Messages state={shownFor("messages")} apply={apply} data={{ ...data, settings: state.settings }} />
             </fieldset>
           </TabsContent>
           <TabsContent value="company">
             <fieldset disabled={readOnly} className="min-w-0">
-              <Company state={shown} apply={apply} />
+              <Company state={shownFor("company")} apply={apply} />
             </fieldset>
           </TabsContent>
           <TabsContent value="serviceArea">
             <fieldset disabled={readOnly} className="min-w-0">
-              <ServiceArea state={shown} apply={apply} />
+              <ServiceArea state={shownFor("serviceArea")} apply={apply} />
             </fieldset>
           </TabsContent>
           <TabsContent value="keys">
             <fieldset disabled={readOnly} className="min-w-0">
-              <ApiKeys state={shown} apply={apply} onCreate={onCreate} onRevoke={onRevoke} />
+              <ApiKeys state={shownFor("keys")} apply={apply} onCreate={onCreate} onRevoke={onRevoke} />
             </fieldset>
           </TabsContent>
           {!readOnly && <SaveBar count={unsaved} lines={lines} problems={problems} pending={pending} message={message} failed={failed} onSave={save} onDiscard={discard} />}

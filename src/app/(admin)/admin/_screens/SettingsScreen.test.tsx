@@ -167,24 +167,45 @@ describe("SettingsScreen fields", () => {
 })
 
 describe("SettingsScreen change log words", () => {
-  it("words the API's raw window keys in the log, in the Services tab's words", () => {
+  it("words the API's raw window keys in the log, in the Services tab's words", async () => {
     const raw = [
       { id: "r1", at: "2026-11-10T16:00:00Z", who: "Hannah", field: "windows.blowout.opensOn", from: "2027-10-05", to: "2027-10-01" },
       { id: "r2", at: "2026-11-10T16:00:01Z", who: "Hannah", field: "windows.blowout.closesOn", from: "2027-11-15", to: "2027-11-01" },
       { id: "r3", at: "2026-11-10T16:00:02Z", who: "Hannah", field: "billing.dueDays", from: "14 days", to: "30 days" },
     ]
-    render(<SettingsScreen data={{ ...data, settingsChanges: raw }} today={TODAY} />)
+    render(<SettingsScreen data={{ ...data, settingsChanges: raw }} today={TODAY} defaultTab="services" />)
     expect(log().getByText("Fall blowout first bookable day")).toBeInTheDocument()
     expect(log().getByText("Fall blowout last bookable day")).toBeInTheDocument()
-    expect(log().getByText("Billing due days")).toBeInTheDocument()
     expect(document.querySelector('[data-slot="change-log"]')!.textContent).not.toMatch(/windows\.|opensOn|2027-/)
+    // each entry lists its own changes: the Billing line is under Billing, not here
+    expect(log().queryByText("Billing due days")).toBeNull()
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Billing" }))
+    expect(log().getByText("Billing due days")).toBeInTheDocument()
+    expect(log().queryByText("Fall blowout first bookable day")).toBeNull()
+  })
+
+  it("lists a People change under People and under no other entry", async () => {
+    const lines = [
+      { id: "p1", at: "2026-11-10T16:00:00Z", who: "Hannah", field: "Ryan Garner takes visits", from: "Yes", to: "No" },
+      { id: "s1", at: "2026-11-10T16:00:01Z", who: "Hannah", field: "Sprinkler repair visit price", from: "$140 an hour", to: "$145 an hour" },
+    ]
+    const user = userEvent.setup()
+    render(<SettingsScreen data={{ ...data, settingsChanges: lines }} today={TODAY} />)
+    expect(log().getByText("Ryan Garner takes visits")).toBeInTheDocument()
+    expect(log().queryByText("Sprinkler repair visit price")).toBeNull()
+    await user.click(screen.getByRole("tab", { name: "Services" }))
+    expect(log().getByText("Sprinkler repair visit price")).toBeInTheDocument()
+    expect(log().queryByText("Ryan Garner takes visits")).toBeNull()
+    await user.click(screen.getByRole("tab", { name: "Service area" }))
+    expect(document.querySelector('[data-slot="change-log"]')).toBeNull()
+    expect(screen.getByText("No changes yet")).toBeInTheDocument()
   })
 
   it("shows an unsaved change in the SaveBar, not as a line in the saved log, and moves it into the log after Save", async () => {
     const user = userEvent.setup()
     const save = vi.fn(async () => ({ ok: true as const, data: undefined }))
     render(<SettingsScreen data={data} today={TODAY} actions={{ save, createKey: vi.fn(), revokeKey: vi.fn() }} />)
-    const lines = data.settingsChanges.length
+    const lines = document.querySelectorAll('[data-slot="change-log"] li').length
     const field = screen.getByRole("spinbutton", { name: "Ryan Garner most repairs per day" })
     await user.clear(field)
     await user.type(field, "5{Enter}")
@@ -234,7 +255,7 @@ describe("SettingsScreen messages and keys on the list", () => {
     render(<SettingsScreen data={data} today={TODAY} />)
     for (const name of ["People", "Services", "Billing", "Messages", "API keys", "Company settings", "Service area"]) {
       await user.click(screen.getByRole("tab", { name }))
-      expect(document.querySelectorAll('[data-slot="change-log"]')).toHaveLength(1)
+      expect(screen.getAllByRole("heading", { name: "Changes" })).toHaveLength(1)
     }
   })
 })
