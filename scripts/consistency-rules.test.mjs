@@ -93,7 +93,7 @@ test("a file checked against its own allowance: equal passes, more fails, fewer 
     const runWith = (text, allow) => {
       writeFileSync(abs, text)
       const ctx = { problems: [], notes: [] }
-      checkConsistencyRules(abs, info, ctx, allow)
+      checkConsistencyRules(abs, info, ctx, { allow })
       return ctx.problems
     }
     assert.deepEqual(runWith(cls("rounded-md"), { [info.file]: { corners: 1 } }), [])
@@ -102,7 +102,7 @@ test("a file checked against its own allowance: equal passes, more fails, fewer 
     assert.match(runWith(cls("rounded-md"), {}).join(), /Probe\.tsx:1: corner rounded-md/)
     // a story and a test are exempt
     const ctx = { problems: [], notes: [] }
-    checkConsistencyRules(abs, { ...info, fixture: true }, ctx, {})
+    checkConsistencyRules(abs, { ...info, fixture: true }, ctx, { allow: {} })
     assert.deepEqual(ctx.problems, [])
     const stale = { problems: [], notes: [] }
     checkStaleConsistencyAllow(stale, { allow: { "src/components/blocks/NoSuchFileAnywhere.tsx": { corners: 1 } } })
@@ -129,6 +129,12 @@ function gate(files) {
     rmSync(root, { recursive: true, force: true })
   }
 }
+
+test("a test's fake tree is not held to the real list's counts: a clean file at a listed path passes there", () => {
+  const listed = Object.keys(CONSISTENCY_ALLOW).find((f) => f.startsWith("src/components/blocks/") && CONSISTENCY_ALLOW[f].corners)
+  const r = gate({ [listed.replace(/^src\//, "")]: cls("rounded-lg") })
+  assert.doesNotMatch(r.out, /CONSISTENCY_ALLOW says/)
+})
 
 test("the gate fails on each rule in a real walk, the website's pages included, and a story is exempt", () => {
   const r = gate({

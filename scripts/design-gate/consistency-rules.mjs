@@ -138,7 +138,8 @@ const seen = new Set()
 const tally = new Map()
 
 /** Runs the rules on one file: blocks/, ui/, sections/, every route group and the website's pages. */
-export function checkConsistencyRules(abs, { file, dirs, fixture, name, zone, marketing }, { problems }, allow = CONSISTENCY_ALLOW) {
+// `real` is false when the gate walks a test's fake tree (--dir): a fake file may sit at a listed path with none of the debt, so "fewer than listed" is only judged on the real tree.
+export function checkConsistencyRules(abs, { file, dirs, fixture, name, zone, marketing }, { problems }, { allow = CONSISTENCY_ALLOW, real = true } = {}) {
   if (fixture || !/\.tsx?$/.test(name) || zone === "emails" || !(zone || marketing)) return
   const rel = file.split("\\").join("/")
   seen.add(rel)
@@ -146,7 +147,7 @@ export function checkConsistencyRules(abs, { file, dirs, fixture, name, zone, ma
   for (const f of run(rel, readFileSync(abs, "utf8"), dirs)) byRule.get(f.rule).push(f.msg)
   for (const [rule, msgs] of byRule) {
     const allowed = allow[rel]?.[rule] ?? 0
-    problems.push(...judge(rel, rule, msgs, allowed))
+    if (real || msgs.length > allowed) problems.push(...judge(rel, rule, msgs, allowed))
     if (msgs.length && msgs.length === allowed) tally.set(rule, { files: (tally.get(rule)?.files ?? 0) + 1, count: (tally.get(rule)?.count ?? 0) + msgs.length })
   }
 }

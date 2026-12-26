@@ -41,7 +41,7 @@ for (const abs of walk(root)) {
     continue
   }
   checkFileSize(text, info, report)
-  checkConsistencyRules(abs, info, report)
+  checkConsistencyRules(abs, info, report, { real: !argv.includes("--dir") })
   if (marketing) checkServerImports(file, text, report)
   if (marketingCss && marketing) marketingCss.checkMarketingImports(file, text, report)
   if (marketingCss && zone === "ui" && !fixture && name.endsWith(".tsx")) marketingCss.recordUi(name.slice(0, -4), text)
