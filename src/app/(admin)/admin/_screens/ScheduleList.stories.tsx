@@ -8,6 +8,8 @@ import { VISITS_TODAY, noCardVisitId, passVisitId, visitsData } from "./visits-f
 
 // The panel is a dialog in a portal on the body, outside the story's canvas.
 const body = within(document.body)
+/** The same data with one visit on the fixtures' today: Mark complete is offered on the visit's day. */
+const onItsDay = (visitId: string): AdminData => ({ ...visitsData, visits: visitsData.visits.map((v) => (v.id === visitId ? { ...v, scheduledOn: VISITS_TODAY.slice(0, 10), startAt: VISITS_TODAY } : v)) })
 
 // Visits at 12:56 pm Mountain on Thursday, November 12, 2026: the pass visits of the fixture, a pass the office sold
 // with no card, and six one-off visits, one in each state. The header carries New job; a tech sees none. The panel stories open one visit over the list (a drawer on a laptop, a sheet on a phone).
@@ -173,12 +175,11 @@ export const PanelPassVisit: Story = { args: { defaultVisitId: passVisitId }, gl
 
 /** A visit on a pass the office sold with no card: Mark complete asks nothing about money; the next step offers the no-card choices, Pay later included. */
 export const PanelPassVisitNoCard: Story = {
-  args: { defaultVisitId: noCardVisitId },
+  args: { data: onItsDay(noCardVisitId), defaultVisitId: noCardVisitId },
   globals: wide,
   play: async ({ userEvent }) => {
-    // a visit whose day is ahead keeps Mark complete under More
-    await userEvent.click(await body.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Mark complete" }))
+    // the visit is today: Mark complete is offered on its day, never before it
+    await userEvent.click(await within(await body.findByRole("dialog")).findByRole("button", { name: "Mark complete" }))
     await expect(await body.findByText(/Nothing is charged/)).toBeInTheDocument()
   },
 }
@@ -264,12 +265,11 @@ export const PanelOwedPassWithCard: Story = {
 
 /** Mark complete on a pass visit with a card: nothing is charged; the charge is the next step's button. */
 export const PanelDonePassWithCard: Story = {
-  args: { data: { ...visitsData, visits: visitsData.visits.map((v) => (v.id === passVisitId ? { ...v, status: "scheduled" as const, completedOn: undefined, payments: [] } : v)) }, defaultVisitId: passVisitId },
+  args: { data: { ...visitsData, visits: visitsData.visits.map((v) => (v.id === passVisitId ? { ...v, status: "scheduled" as const, completedOn: undefined, payments: [], scheduledOn: VISITS_TODAY.slice(0, 10), startAt: VISITS_TODAY } : v)) }, defaultVisitId: passVisitId },
   globals: wide,
   play: async ({ userEvent }) => {
-    // a visit whose day is ahead keeps Mark complete under More
-    await userEvent.click(await body.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Mark complete" }))
+    // the visit is today: Mark complete is offered on its day, never before it
+    await userEvent.click(await within(await body.findByRole("dialog")).findByRole("button", { name: "Mark complete" }))
     await expect(await body.findByText(/Nothing is charged/)).toBeInTheDocument()
   },
 }

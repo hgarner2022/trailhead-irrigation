@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
-import { expect, within } from "storybook/test"
+import { expect, waitFor, within } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { UndoToastProvider } from "@/components/blocks/UndoToast"
 import type { AdminData } from "@/lib/admin/types"
@@ -35,11 +35,19 @@ const phone = { viewport: { value: "phone", isRotated: false } }
 /** Waiting on a quote: Add a line leads; the quote is opened from the aside. */
 export const NeedsAQuote: Story = { args: { jobId: quoteJobId }, globals: wide }
 export const NeedsAQuotePhone: Story = { args: { jobId: quoteJobId }, globals: phone }
-const moreItems = async (userEvent: { click: (el: Element) => Promise<void> }) => {
+const moreItems = async (userEvent: { click: (el: Element) => Promise<void>; keyboard: (keys: string) => Promise<void> }) => {
   const actions = document.querySelector<HTMLElement>('[data-slot="record-page-actions"]')!
   await userEvent.click(await within(actions).findByRole("button", { name: "More" }))
   await body.findByRole("menu")
-  return body.getAllByRole("menuitem").map((i) => i.textContent)
+  const items = body.getAllByRole("menuitem").map((i) => i.textContent)
+  // shut again: a story ends with nothing open over the page
+  await userEvent.keyboard("{Escape}")
+  await waitFor(() => expect(body.queryByRole("menu")).toBeNull())
+  return items
+}
+const openMore = async (userEvent: { click: (el: Element) => Promise<void> }) => {
+  const actions = document.querySelector<HTMLElement>('[data-slot="record-page-actions"]')!
+  await userEvent.click(await within(actions).findByRole("button", { name: "More" }))
 }
 /** One visit scheduled, before its day: the visit's own Move leads and Edit is beside it. Mark complete is not offered until the visit's day, and there is ONE cancel, Cancel job (the job has one visit), under More with Send a text, Add a line, New visit and Collect payment. */
 export const Scheduled: Story = {
@@ -71,8 +79,8 @@ export const CancelTheOneVisit: Story = {
   args: { jobId: "job-a" },
   globals: wide,
   play: async ({ userEvent }) => {
-    await moreItems(userEvent)
-    await userEvent.click(body.getByRole("menuitem", { name: "Cancel job" }))
+    await openMore(userEvent)
+    await userEvent.click(await body.findByRole("menuitem", { name: "Cancel job" }))
     const dialog = within(await body.findByRole("dialog"))
     await expect(dialog.getByRole("button", { name: /^Cancel and (text|email) the customer$/ })).toBeInTheDocument()
   },
@@ -148,10 +156,11 @@ export const TwoVisitsAhead: Story = {
   globals: wide,
   play: async ({ userEvent }) => {
     await expect(await moreItems(userEvent)).toContain("Cancel job")
-    await userEvent.keyboard("{Escape}")
     const open = (await body.findByRole("region", { name: "Visits" })).querySelector<HTMLElement>('[data-slot="trip-row"][data-open="true"]')!
     await userEvent.click(within(open).getByRole("button", { name: "More" }))
     await expect(await body.findByRole("menuitem", { name: "Cancel visit" })).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(body.queryByRole("menu")).toBeNull())
   },
 }
 export const TwoVisitsAheadPhone: Story = { ...TwoVisitsAhead, globals: phone }
