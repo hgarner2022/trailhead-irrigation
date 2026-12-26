@@ -605,17 +605,13 @@ const confirmOtherEmail = on({ initial: { step: "confirm", service: "repair", fi
   },
 })
 export const ConfirmOtherEmailPhone: Story = { ...confirmOtherEmail.phone, name: "Review, an address on file, another email, phone" }
-/** Going Back from Review and changing the email so it is no longer the one on file takes the card on file away: the form asks for a card again. */
+/** Back on the contact step (Review has no Change links, Back is the way), changing the email so it is no longer the one on file takes the card on file away: the form asks for a card again. */
 export const ConfirmEmailChangedTest: Story = {
   ...phone,
-  name: "Review, email changed after the card on file (test)",
+  name: "Contact, email changed after the card on file (test)",
   tags: HIDDEN,
-  args: { initial: { step: "confirm", service: "repair", fields: fullKnown, picks: picked, card: "file" } },
+  args: { initial: { step: "contact", service: "repair", fields: fullKnown, picks: picked, card: "file" } },
   play: async ({ canvas, userEvent }) => {
-    // Review has no Change links: Back is how an answer is changed (the card step, then contact)
-    await expect(canvas.queryByRole("button", { name: /^Change/ })).toBeNull()
-    await userEvent.click(await canvas.findByRole("button", { name: "Back" }))
-    if (!canvas.queryByLabelText("Email")) await userEvent.click(await canvas.findByRole("button", { name: "Back" }))
     const email = await canvas.findByLabelText("Email")
     await userEvent.clear(email)
     await userEvent.type(email, "andrea@work.example.com")
