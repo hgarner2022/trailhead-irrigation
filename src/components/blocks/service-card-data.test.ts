@@ -28,7 +28,8 @@ suite("a service card reads the catalogue row", () => {
 
   it.each(SINGLE.map((e) => [e.key, e] as const))("%s: the length is the row's slotMinutes", (_key, entry) => {
     const row = rowOf(entry)
-    expect(panelOf(entry).facts.length).toBe(lengthWords(row.slotMinutes))
+    // a service priced by the hour shows no length (its minutes still size the start times)
+    expect(panelOf(entry).facts.length).toBe(row.priceUnit === "hour" ? undefined : lengthWords(row.slotMinutes))
     expect(entry.minutes).toBe(row.slotMinutes)
   })
 
@@ -36,7 +37,7 @@ suite("a service card reads the catalogue row", () => {
     const row = rowOf(entry)
     // "From" only where the price moves with the zone count; the lowest price is the row's price for one zone; an hourly rate reads "an hour"
     const price = row.priceUnit === "hour" ? `${money(row.price!)} an hour` : `${entry.perZone ? "From " : ""}${money(serviceCost(row, 1)!)}`
-    expect(metaLine(entry)).toBe(`${price} · ${shortLength(row.slotMinutes)}`)
+    expect(metaLine(entry)).toBe(row.priceUnit === "hour" ? price : `${price} · ${shortLength(row.slotMinutes)}`)
   })
 
   it.each(SINGLE.map((e) => [e.key, e] as const))("%s: the price rule is the row's price, includedZones and extraZonePrice", (_key, entry) => {
@@ -107,11 +108,11 @@ suite("a change to a row reaches the card", () => {
     const model = await import("./service-card-model")
     const entry = (key: string) => catalogue.SERVICES.find((s) => s.key === key)!
 
-    expect(model.metaLine(entry("repair"))).toBe("$160 an hour · 1 hr 30 min")
+    expect(model.metaLine(entry("repair"))).toBe("$160 an hour")
     expect(model.panelOf(entry("repair"))).toEqual({
       lead: "Test visit.",
       items: [{ text: "First thing" }, { text: "Second thing and third thing" }],
-      facts: { length: "About 1 hour 30 minutes", rule: "$160 an hour" },
+      facts: { length: undefined, rule: "$160 an hour" },
     })
     expect(model.metaLine(entry("fall-blowout"))).toBe("From $99 · 45 min")
     expect(model.panelOf(entry("fall-blowout")).facts).toEqual({ length: "About 45 minutes", rule: "$99 up to 7 zones, then $12 a zone" })

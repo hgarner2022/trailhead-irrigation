@@ -130,7 +130,7 @@ export default async function WaterSavingsCalculatorPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/smart-controllers/water-savings-calculator" />
     </>
   )
 }

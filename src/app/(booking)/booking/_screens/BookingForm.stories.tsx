@@ -161,6 +161,8 @@ const services = on({ initial: { step: "service", fields: home } }, "Service", {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: /^Sprinkler repair/ })).toHaveAttribute("aria-pressed", "false")
     await expect(canvas.getByRole("button", { name: /^Spring turn-on/ })).toHaveTextContent("From $145 · 1 hr")
+    // a service priced by the hour shows no length
+    await expect(canvas.getByRole("button", { name: /^Sprinkler repair/ })).not.toHaveTextContent(/hr|min/)
     await expect(canvas.queryByRole("button", { name: /Details|Hide|Choose this service/ })).toBeNull()
     await expect(canvas.queryByText("Pick a service to continue.")).toBeNull()
     await expect(canvas.getByRole("button", { name: "Continue" })).toBeEnabled()
@@ -168,6 +170,25 @@ const services = on({ initial: { step: "service", fields: home } }, "Service", {
     await expect(canvas.queryByText(/Zones|Can we reach|Count the stations|Add a note/)).toBeNull()
   },
 })
+/** From a service page's own Book Online button (`/booking?service=spring-turn-on`): the service is chosen already, so the form goes from the address straight to Details and there is no Service step (Hannah, Dec 26 2026). */
+const fromServicePage = on({ serviceEntry: true, initial: { service: "spring-turn-on", fields: home } }, "From a service page, address")
+export const FromServicePagePhone: Story = fromServicePage.phone
+export const FromServicePageLaptop: Story = fromServicePage.laptop
+export const FromServicePageTest: Story = {
+  ...phone,
+  name: "From a service page, no Service step (test)",
+  tags: HIDDEN,
+  args: { serviceEntry: true, initial: { service: "spring-turn-on", fields: home } },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText("Step 1 of 6")).toBeInTheDocument()
+    await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument()
+    await expect(canvas.getByText("Step 2 of 6")).toBeInTheDocument()
+    await expect(priceBox().getByText("Spring turn-on")).toBeInTheDocument()
+    await userEvent.click(canvas.getByRole("button", { name: "Back" }))
+    await expect(await canvas.findByRole("heading", { level: 1, name: "Address" })).toBeInTheDocument()
+  },
+}
 export const ServicesPhone: Story = { ...services.phone, name: "Service, phone" }
 export const ServicesLaptop: Story = { ...services.laptop, name: "Service, laptop" }
 /** The repair card chosen and open: the catalogue's description, the length and the price. The step opens on it (its header takes the focus) and no orange ring is drawn round it: that ring is for the keyboard. */

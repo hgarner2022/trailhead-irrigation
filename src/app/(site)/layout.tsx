@@ -72,7 +72,7 @@ export default async function RootLayout({
   const { company, prices, reviewCount } = await loadSiteFacts()
   // Book Online in the header, the phone bar and the footer, through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
   const book = await loadBookLinks()
-  // On a service page the phone bar goes where that page's own button goes; nothing is handed down while the switch is off.
+  // On a service page the header's Book Online and the phone bar go where that page's own button goes; nothing is handed down while the switch is off.
   const pageHrefs = pageBookLinks(book)
   return (
     <html lang="en" className={fontClassName}>
@@ -87,7 +87,7 @@ export default async function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
-        <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} book={{ online: bookLink(book), turnOn: bookLink(book, "spring-turn-on") }} />
+        <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} book={{ online: bookLink(book), turnOn: bookLink(book, "spring-turn-on") }} {...(pageHrefs ? { pageHrefs } : {})} />
         {children}
         <StickyBar company={{ phoneTel: company.phoneTel }} bookHref={bookLink(book)} {...(pageHrefs ? { pageHrefs } : {})} />
         <Footer company={company} bookHref={bookLink(book)} />

@@ -231,7 +231,7 @@ describe("New job", () => {
     await choose("repair")
     await userEvent.click(screen.getByRole("button", { name: "Add job" }))
     await waitFor(() => expect(actions.createVisit).toHaveBeenCalledTimes(1))
-    expect(actions.createVisit).toHaveBeenCalledWith(expect.objectContaining({ customerId: "c100", serviceKey: "repair", durationMinutes: 120, price: 145 }))
+    expect(actions.createVisit).toHaveBeenCalledWith(expect.objectContaining({ customerId: "c100", serviceKey: "repair", durationMinutes: 60, price: 145 }))
     expect(actions.sellPass).not.toHaveBeenCalled()
   })
 

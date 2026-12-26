@@ -9,7 +9,7 @@ import { BOOK_LINKS_OFF } from "@/lib/booking-links"
 import { CITY_RACHIO } from "@/lib/rachio-data"
 import { SERVICE_LIST } from "@/lib/services"
 import { bookLinksOf } from "@/lib/booking/bookable-links"
-import { PAGE_BOOK_ENTRIES, pageBookLinks } from "./book-links"
+import { PAGE_BOOK_ENTRIES, PAGE_QUOTE_ENTRIES, pageBookLinks } from "./book-links"
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -30,7 +30,19 @@ describe("pageBookLinks (where the phone bar goes)", () => {
       "/season-pass": "/booking?service=season-pass&zones=6",
     })
     for (const c of CITY_RACHIO) expect(links[`/smart-controllers/${c.slug}`], c.slug).toBe("/booking?service=rachio-install")
-    for (const plain of ["/", "/pricing", "/services", "/about", "/water-efficiency", "/sprinkler-installation"]) expect(links[plain], plain).toBeUndefined()
+    for (const plain of ["/", "/pricing", "/services", "/about"]) expect(links[plain], plain).toBeUndefined()
+  })
+  it("on: a quote page's header, phone bar and strip open the form's request for that service; turned Off in Settings they keep the plain Book Online", () => {
+    const links = pageBookLinks(bookLinksOf(SERVICE_LIST, true))!
+    expect(links["/sprinkler-installation"]).toBe("/booking?service=install")
+    expect(links["/water-efficiency"]).toBe("/booking?service=water-efficiency")
+    const off = pageBookLinks(bookLinksOf(SERVICE_LIST.map((s) => (s.key === "install" ? { ...s, quoteOnly: false } : s)), true))!
+    expect(off["/sprinkler-installation"]).toBeUndefined()
+    for (const [path, key] of Object.entries(PAGE_QUOTE_ENTRIES)) {
+      const source = readFileSync(join(process.cwd(), "src/app/(site)", path, "page.tsx"), "utf8")
+      expect(source, path).toContain(`quoteLink(book, "${key}")`)
+      expect(source, path).toContain(`<CTAStrip page="${path}" />`)
+    }
   })
   it("falls back exactly as the page's own button does: a quoted service, and the Season Pass with no Stripe key", () => {
     const quoted = SERVICE_LIST.map((s) => (s.key === "repair" || s.key === "blowout" ? { ...s, quoteOnly: true } : s))
@@ -40,6 +52,16 @@ describe("pageBookLinks (where the phone bar goes)", () => {
     expect(links["/season-pass"]).toBe("/contact")
     vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
     expect(pageBookLinks(bookLinksOf(quoted, false))!["/season-pass"]).toBe("/season-pass/checkout?zones=6")
+  })
+  it("every page in the table closes with a strip that goes to the same service", () => {
+    for (const path of Object.keys(PAGE_BOOK_ENTRIES)) {
+      const own = join(process.cwd(), "src/app/(site)", path, "page.tsx")
+      const city = !existsSync(own)
+      const source = readFileSync(city ? join(process.cwd(), "src/app/(site)/smart-controllers/[city]/page.tsx") : own, "utf8")
+      expect(source, path).toContain(`<CTAStrip page="${city ? "/smart-controllers" : path}" />`)
+    }
+    // a page with no one service keeps the plain strip
+    for (const plain of ["page.tsx", "pricing/page.tsx", "services/[city]/page.tsx", "about/page.tsx"]) expect(readFileSync(join(process.cwd(), "src/app/(site)", plain), "utf8"), plain).toContain("<CTAStrip />")
   })
   it("every page in the table exists and its own button uses the same entry", () => {
     for (const [path, entry] of Object.entries(PAGE_BOOK_ENTRIES)) {
