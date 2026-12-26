@@ -11,7 +11,7 @@ import { FilterChip } from "./FilterChip"
 import { SegmentedControl } from "./SegmentedControl"
 import { TextLink } from "./TextLink"
 import type { JobPreference, UnscheduledJob } from "./scheduler-panels-types"
-import { NO_FILTERS, filterJobs, filterOptions, groupJobs, isFiltered, type GroupBy, type WorklistFilters, type WorklistGroup } from "./unscheduled-worklist-model"
+import { NO_FILTERS, filterJobs, filterOptions, groupJobs, isFiltered, type GroupBy, type WorklistFilters, withSeasonYears, type WorklistGroup } from "./unscheduled-worklist-model"
 
 // The Unscheduled list as a season's worklist (docs/plans/2026-12-15-season-scheduling-research.md; the design of Dec 15 2026). ONE implementation for the docked panel and the phone's sheet:
 // `UnscheduledPanel` pins `WorklistToolbar` (search, the Service, Town and Preference filters, Group by) under its heading and scrolls `WorklistBody` (the groups and their rows) below it.
@@ -36,7 +36,9 @@ const GROUPS = [
   { value: "town", label: "Town" },
 ] as const
 
-export function useWorklist(jobs: readonly UnscheduledJob[], options: WorklistOptions | undefined) {
+export function useWorklist(given: readonly UnscheduledJob[], options: WorklistOptions | undefined) {
+  // two seasons in one list: every Preference says its year, so the same words are never two headings
+  const jobs = useMemo(() => withSeasonYears(given), [given])
   const [groupBy, setGroupBy] = useState<GroupBy>(options?.defaultGroupBy ?? "preference")
   const [filters, setFilters] = useState<WorklistFilters>({ ...NO_FILTERS, ...options?.defaultFilters })
   /** the groups the person folded or opened by hand, by key; the rest follow their default */

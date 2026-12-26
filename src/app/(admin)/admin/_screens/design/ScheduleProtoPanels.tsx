@@ -13,7 +13,7 @@ import { dayLabel } from "@/lib/admin/calendar"
 import { shortDate } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
 import { personDay } from "./schedule-engine"
-import { mapDayOf, mapDayWords, mondayOf, visitsOf, weekDaysShown } from "./schedule-prototype-view"
+import { mapDayOf, mapDayWords, mondayOf, preferenceWeek, visitsOf, weekDaysShown } from "./schedule-prototype-view"
 import { daysInPreference } from "@/components/blocks/unscheduled-worklist-model"
 import type { JobPreference } from "@/components/blocks/scheduler-panels-types"
 import type { Proto } from "./use-schedule-prototype"
@@ -101,10 +101,17 @@ export function ScheduleProtoPanels({ p }: { p: Proto }) {
   const byWeek = p.view === "week"
   // A Preference with no day on screen offers the way to its first days, in the toolbar's own words ("Go to Apr 12": the Monday of its first week; on the Day view its first day). Below 1280 the list is a
   // sheet over the calendar, so it steps aside to show where the person asked to go.
+  const shownPeople = p.shown
+  const blocks = state.visits
   const weekOf = useCallback(
-    (pref: JobPreference) => (!onScreen || daysInPreference(onScreen.split("|"), pref).length ? null : { label: `Go to ${shortDate(byWeek ? mondayOf(pref.from) : pref.from)}`, go: () => (setDay(pref.from), wide || setPanel("unscheduled", false)) }),
+    (pref: JobPreference) => {
+      if (!onScreen || daysInPreference(onScreen.split("|"), pref).length) return null
+      // the week that really shows one of its days: never the week before a Preference that starts on a weekend nobody works
+      const to = byWeek ? preferenceWeek(pref, shownPeople, blocks) : { week: pref.from, day: pref.from }
+      return { label: `Go to ${shortDate(to.week)}`, go: () => (setDay(to.day), wide || setPanel("unscheduled", false)) }
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setPanel is made on every render and reads nothing that changes what it does here
-    [onScreen, byWeek, setDay, wide],
+    [onScreen, byWeek, setDay, wide, shownPeople, blocks],
   )
   const worklist = useMemo(() => ({ today, weekOf, onFiltered, defaultGroupBy: worklistInit?.groupBy, defaultFilters: worklistInit?.filters }), [today, weekOf, onFiltered, worklistInit])
   const mapDay = p.view === "week" && p.mapPick && weekDays.includes(p.mapPick) ? p.mapPick : mapDayOf(p.view, p.day, p.today)

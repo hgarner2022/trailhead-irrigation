@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { UnscheduledPanel } from "./UnscheduledPanel"
 import { SEASON_JOBS, SEASON_TODAY, seasonPreference } from "./unscheduled-season-fixture"
-import { NO_FILTERS, NO_PREFERENCE, daysInPreference, filterJobs, filterOptions, groupJobs, isFiltered } from "./unscheduled-worklist-model"
+import { NO_FILTERS, NO_PREFERENCE, daysInPreference, filterJobs, filterOptions, groupJobs, isFiltered, withSeasonYears } from "./unscheduled-worklist-model"
 
 const XL = "(min-width: 1280px)"
 function stub(wide: boolean) {
@@ -64,6 +64,35 @@ describe("the worklist model", () => {
   it("says which days on screen are inside a Preference", () => {
     expect(daysInPreference([EARLY.from, MID.from], EARLY)).toEqual([EARLY.from])
     expect(daysInPreference([SEASON_TODAY], EARLY)).toEqual([])
+  })
+})
+
+// A pass that carries on: next year's turn-on and blowout wait beside this year's (the owner's live list, Dec 26 2026: "Early May" twice, "Mid November" twice).
+const NEXT_YEAR = SEASON_JOBS.filter((j) => j.preference).slice(0, 2).map((j) => {
+  const next = (iso: string) => `${Number(iso.slice(0, 4)) + 1}${iso.slice(4)}`
+  return { ...j, id: `${j.id}-next`, preference: { ...j.preference!, from: next(j.preference!.from), to: next(j.preference!.to), opens: next(j.preference!.opens) } }
+})
+
+describe("two seasons in one list", () => {
+  it("names the year on every Preference, so one label is one group", () => {
+    const jobs = withSeasonYears([...SEASON_JOBS, ...NEXT_YEAR])
+    const labels = groupJobs(jobs, "preference", SEASON_TODAY).map((g) => g.label)
+    expect(new Set(labels).size).toBe(labels.length)
+    expect(labels).toEqual([NO_PREFERENCE, "Late April 2027", "Early May 2027", "Late May 2027", "Early October 2027", "Mid October 2027", "Early November 2027", "Late April 2028", "Early May 2028"])
+    // the filter offers the same words, one choice per group
+    expect(filterOptions(jobs).preference.map((x) => x.label)).toEqual(labels)
+    expect(filterJobs(jobs, { ...NO_FILTERS, preference: ["Early May 2028"] }).map((j) => j.id)).toEqual(["t-1-next"])
+  })
+  it("leaves a list of one season in the plain words, and never touches a job with no Preference", () => {
+    expect(withSeasonYears(SEASON_JOBS)).toBe(SEASON_JOBS)
+    expect(withSeasonYears([...SEASON_JOBS, ...NEXT_YEAR]).filter((j) => !j.preference)).toHaveLength(3)
+  })
+  it("draws each heading once in the panel", () => {
+    stub(true)
+    render(<UnscheduledPanel open onOpenChange={() => {}} jobs={[...SEASON_JOBS, ...NEXT_YEAR]} onSchedule={() => {}} worklist={{ today: SEASON_TODAY }} />)
+    expect(screen.getAllByRole("button", { name: /^Early May 2027/ })).toHaveLength(1)
+    expect(screen.getAllByRole("button", { name: /^Early May 2028/ })).toHaveLength(1)
+    expect(screen.queryByRole("button", { name: /^Early May ·/ })).toBeNull()
   })
 })
 
