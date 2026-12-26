@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { UnscheduledPanel } from "./UnscheduledPanel"
 import { SEASON_JOBS, SEASON_TODAY, seasonPreference } from "./unscheduled-season-fixture"
-import { NO_FILTERS, NO_PREFERENCE, daysInPreference, filterJobs, filterOptions, groupJobs, isFiltered } from "./unscheduled-worklist-model"
+import { NO_FILTERS, NO_PREFERENCE, daysInPreference, filterJobs, filterOptions, groupJobs, isFiltered, withSeasonYears } from "./unscheduled-worklist-model"
 
 const XL = "(min-width: 1280px)"
 function stub(wide: boolean) {
@@ -67,6 +67,48 @@ describe("the worklist model", () => {
   })
 })
 
+// A pass that carries on: next year's turn-on and blowout wait beside this year's (the owner's live list, Dec 26 2026: "Early May" twice, "Mid November" twice).
+const NEXT_YEAR = SEASON_JOBS.filter((j) => j.preference).slice(0, 2).map((j) => {
+  const next = (iso: string) => `${Number(iso.slice(0, 4)) + 1}${iso.slice(4)}`
+  return { ...j, id: `${j.id}-next`, preference: { ...j.preference!, from: next(j.preference!.from), to: next(j.preference!.to), opens: next(j.preference!.opens) } }
+})
+
+describe("two seasons in one list", () => {
+  it("names the year on every Preference, so one label is one group", () => {
+    const jobs = withSeasonYears([...SEASON_JOBS, ...NEXT_YEAR])
+    const labels = groupJobs(jobs, "preference", SEASON_TODAY).map((g) => g.label)
+    expect(new Set(labels).size).toBe(labels.length)
+    expect(labels).toEqual([NO_PREFERENCE, "Late April 2027", "Early May 2027", "Late May 2027", "Early October 2027", "Mid October 2027", "Early November 2027", "Late April 2028", "Early May 2028"])
+    // the filter offers the same words, one choice per group
+    expect(filterOptions(jobs).preference.map((x) => x.label)).toEqual(labels)
+    expect(filterJobs(jobs, { ...NO_FILTERS, preference: ["Early May 2028"] }).map((j) => j.id)).toEqual(["t-1-next"])
+  })
+  it("leaves a list of one season in the plain words, and never touches a job with no Preference", () => {
+    expect(withSeasonYears(SEASON_JOBS)).toBe(SEASON_JOBS)
+    expect(withSeasonYears([...SEASON_JOBS, ...NEXT_YEAR]).filter((j) => !j.preference)).toHaveLength(3)
+  })
+  it("draws each heading once in the panel", () => {
+    stub(true)
+    render(<UnscheduledPanel open onOpenChange={() => {}} jobs={[...SEASON_JOBS, ...NEXT_YEAR]} onSchedule={() => {}} worklist={{ today: SEASON_TODAY }} />)
+    expect(screen.getAllByRole("button", { name: /^Early May 2027/ })).toHaveLength(1)
+    expect(screen.getAllByRole("button", { name: /^Early May 2028/ })).toHaveLength(1)
+    expect(screen.queryByRole("button", { name: /^Early May ·/ })).toBeNull()
+  })
+})
+
+describe("folding", () => {
+  it("in December, months before the season, a long list keeps the next season open and folds the ones after it", () => {
+    const groups = groupJobs(SEASON_JOBS, "preference", "2026-12-26")
+    expect(groups.map((g) => g.far)).toEqual([false, false, false, false, true, true, true])
+  })
+  it("folds nothing in a list of twelve or fewer", () => {
+    const twelve = [...SEASON_JOBS.filter((j) => j.kind === "blowout"), ...SEASON_JOBS.filter((j) => j.kind === "turn-on").slice(0, 6)]
+    expect(twelve).toHaveLength(12)
+    expect(groupJobs(twelve, "preference", SEASON_TODAY).some((g) => g.far)).toBe(false)
+    expect(groupJobs([...twelve, SEASON_JOBS[10]!], "preference", SEASON_TODAY).some((g) => g.far)).toBe(true)
+  })
+})
+
 describe("UnscheduledPanel as a worklist", () => {
   const panel = (over: Partial<Parameters<typeof UnscheduledPanel>[0]> = {}) => render(<UnscheduledPanel open onOpenChange={() => {}} jobs={SEASON_JOBS} onSchedule={() => {}} worklist={{ today: SEASON_TODAY }} {...over} />)
 
@@ -121,11 +163,33 @@ describe("UnscheduledPanel as a worklist", () => {
   it("offers the way to a Preference's week on its heading only when the host gives one", async () => {
     stub(true)
     const go = vi.fn()
-    panel({ worklist: { today: SEASON_TODAY, weekOf: (p) => (p.label === "Early May" ? { label: "Go to Apr 26", go } : null) } })
-    const links = screen.getAllByRole("button", { name: /^Go to / })
+    panel({ worklist: { today: SEASON_TODAY, weekOf: (p) => (p.label === "Early May" ? { label: "Week of May 3", go } : null) } })
+    const links = screen.getAllByRole("button", { name: /^Week of / })
     expect(links).toHaveLength(1)
     await userEvent.click(links[0]!)
     expect(go).toHaveBeenCalledOnce()
+  })
+  it("says what the list is under its heading, and shows each customer with the street and town", () => {
+    stub(true)
+    panel()
+    expect(screen.getByText("Visits waiting for a day.")).toBeInTheDocument()
+    const row = screen.getByRole("button", { name: "Schedule Andrea Dalton" }).closest("li")!
+    expect(within(row as HTMLElement).getByText("480 Briggs St, Erie")).toBeInTheDocument()
+    expect(within(row as HTMLElement).getByText("Spring turn-on · 1 h")).toBeInTheDocument()
+  })
+  it("shows the street with its number when the host gives one, and the town alone when there is no street", () => {
+    stub(true)
+    const [a, b] = SEASON_JOBS
+    panel({ jobs: [{ ...a!, street: "Briggs St", address: "480 Briggs St" }, { ...b!, street: b!.customer }] })
+    expect(screen.getByText("480 Briggs St, Erie")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: `Schedule ${b!.customer}` }).closest("li")!.querySelector('[data-slot="row-where"]')).toHaveTextContent(/^Erie$/)
+  })
+  it("folds nothing in a short list, however far off its seasons are: every customer is on screen", () => {
+    stub(true)
+    const eight = [...SEASON_JOBS.filter((j) => j.preference).slice(0, 4), ...SEASON_JOBS.filter((j) => j.kind === "blowout").slice(0, 3), SEASON_JOBS.find((j) => !j.preference)!]
+    panel({ jobs: eight, worklist: { today: "2026-12-26" } })
+    expect(rows()).toHaveLength(8)
+    expect(document.querySelectorAll('[data-slot="worklist-group-head"] button[aria-expanded="false"]')).toHaveLength(0)
   })
   it("keeps a short list of one-off jobs plain: no controls and no heading", () => {
     stub(true)

@@ -359,8 +359,7 @@ test("a signed-in customer finds their address on file, books for it, and nothin
   await expect(page.getByRole("radio", { name: /58 Onfile Ct/ })).toBeChecked()
   expect(await page.content()).not.toContain("7788")
   await page.getByRole("button", { name: "Continue" }).click()
-  await expect(page.getByRole("heading", { level: 1, name: "Service" })).toBeVisible()
-  await page.getByRole("button", { name: "Continue" }).click()
+  // the address named the service (`?service=repair`), so the Service step is not asked
   await expect(page.getByRole("heading", { level: 1, name: "Details" })).toBeVisible()
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Day and time" })).toBeVisible()

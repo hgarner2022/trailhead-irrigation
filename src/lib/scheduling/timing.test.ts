@@ -66,4 +66,10 @@ describe("the month words follow the dates", () => {
     const timing = seasonTiming({ seasonPass: { recommendedFrom: "05-10", recommendedTo: "05-20" } })
     expect([preferenceWords("turn-on", "earlier", timing), preferenceWords("turn-on", "recommended", timing), preferenceWords("turn-on", "later", timing)]).toEqual(["Late April", "Mid May", "Late May"])
   })
+  it("a blowout whose bookable dates are November 1 to 30 reads Early, Mid and Late November: the recommended span (Oct 8 to 20) is outside those dates, so they are split in thirds", () => {
+    // Where "Mid November" on the live Unscheduled list came from (Dec 26 2026): Settings, Services, Fall blowout, Bookable from and to. The words are true to the saved dates.
+    const timing = seasonTiming({ services: [{ kind: "blowout", bookableFrom: "11-01", bookableTo: "11-30" }] })
+    expect([preferenceWords("blowout", "earlier", timing), preferenceWords("blowout", "recommended", timing), preferenceWords("blowout", "later", timing)]).toEqual(["Early November", "Mid November", "Late November"])
+    expect(preferenceRanges("blowout", "2027-11-01", "2027-11-30", timing).recommended).toEqual({ from: "2027-11-11", to: "2027-11-20" })
+  })
 })

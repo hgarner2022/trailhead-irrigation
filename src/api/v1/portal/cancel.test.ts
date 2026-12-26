@@ -131,7 +131,7 @@ describe("visits.cancelSelf: what is said about money", () => {
     await db.insert(s.charge).values({ id: "paid-spring", organizationId: job.organizationId, jobId: job.id, customerId: andrea, visitId: "p3-turn-on", amount: 120, method: "card_on_file", status: "succeeded", paidOn: "2027-04-25" })
     await callApi(me(andrea), visitsCancelSelf, { id: "p3-blowout" })
     const text = (await messagesOf("p3-blowout", "visit-cancelled"))[0]!
-    expect(text.body).toContain("Nothing was charged.")
+    expect(text.body).toContain("is canceled, and nothing was charged.")
     expect(text.body).not.toContain("$120")
     const alert = (await db.select().from(s.adminAlert)).find((a) => a.key.startsWith("p3-blowout:"))!
     expect(alert.message).not.toContain("payment")
@@ -160,7 +160,7 @@ describe("visits.cancelSelf: a one-off visit", () => {
     const texts = await messagesOf(v.id, "visit-cancelled")
     expect(texts).toHaveLength(1)
     expect(texts[0]).toMatchObject({ channel: "sms", to: "+19705550142", status: "queued" })
-    expect(texts[0]!.body).toMatch(/is canceled\. Nothing was charged\./)
+    expect(texts[0]!.body).toMatch(/is canceled, and nothing was charged\./)
     const alerts = (await db.select().from(s.adminAlert)).filter((a) => a.kind === "customer-changed" && a.key.startsWith(`${v.id}:`))
     expect(alerts).toHaveLength(1)
     expect(alerts[0]!.message).toMatch(/^Dana Tester canceled Repair, .+, Erie\. The day is free\.$/)
@@ -206,7 +206,7 @@ describe("visits.cancelSelf: a one-off visit", () => {
     expect(alert.message).toContain("The job has a payment.")
     const text = (await messagesOf(v.id, "visit-cancelled"))[0]!
     expect(text.body).toContain("$145")
-    expect(text.body).not.toContain("Nothing was charged")
+    expect(text.body).not.toMatch(/nothing was charged/i)
     // the customer's own account still shows the job, with its visit canceled
     const job = await callApi(me(dana), jobsGet, { id: v.jobId })
     expect(job.visits[0]).toMatchObject({ status: "cancelled", canceledOn: "2027-05-20" })

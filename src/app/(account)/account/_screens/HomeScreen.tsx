@@ -20,7 +20,7 @@ import { BOOK_LINKS_OFF, bookLink, offerLink, type BookLinks } from "@/lib/booki
 import { startOfPhrase } from "@/lib/portal/time-offers"
 import { openInvoices } from "./account-model"
 import { HomeOffers } from "./HomeOffers"
-import { homeOffers } from "./home-offers-model"
+import { homeOffers, passOfferFacts } from "./home-offers-model"
 import { rowOf } from "./VisitsScreen"
 import { VisitControls, type VisitActions } from "./VisitControls"
 
@@ -30,7 +30,7 @@ import { VisitControls, type VisitActions } from "./VisitControls"
 // Season Pass tab's, and a customer with no pass sees no pass on Home (the Season Pass tab explains it, once). On a laptop it is a 12-column grid, the visit and invoice seven columns and the card
 // five; one column on a phone. Spacing is the 8-point scale through `Stack` and `Grid`. Pure composition over the data the page loads; the server actions arrive through `VisitActions`.
 // With nothing coming up (Ryan, Nov 30 2026), Home advertises in place of the empty card: what Ryan offers now (`homeOffers`, season-aware, up to three whole-card links) with
-// Book a visit as the one filled button, then the Season Pass sell card for someone holding no pass, its button an outline. The empty card stays only when nothing is on offer. From `lg` a row of the latest visits fills the band under the top row (real rows, the Visits tab's; hidden on a phone).
+// Book a visit as the one filled button, then the Season Pass sell card for someone holding no pass, its button an outline and its one price the customer's own yard's when the account knows the zones (`passOfferFacts`). The empty card stays only when nothing is on offer. From `lg` a row of the latest visits fills the band under the top row (real rows, the Visits tab's; hidden on a phone).
 
 export interface HomeScreenProps extends VisitActions {
   customer: PortalCustomerType
@@ -70,6 +70,8 @@ export function HomeScreen({ company, timing, customer, jobs, today, pass, days 
   const start = next && !next.visit.window ? times?.[next.id] : undefined
   // nothing coming up: what Ryan offers now, and the pass sell card for someone holding none
   const offer = next ? null : homeOffers({ today, timing, catalogue, jobs, pass })
+  // the sell card prices the customer's own yard when the account knows its zones, and its button carries them into the booking
+  const yard = passOfferFacts(customer, today, timing)
   // While we are asking for a timing, the question card above says it; the visit card then names the visit and nothing else (no default timing as a headline, no repeated sentence).
   const asking = Boolean(ask) && next?.visit.kind === ask
   // wide screens only: the next few visits after the one above, then the latest past ones (the Visits tab holds them all)
@@ -138,7 +140,7 @@ export function HomeScreen({ company, timing, customer, jobs, today, pass, days 
             )}
           </Grid>
         </Stack>
-        {offer?.sellPass && <PassSellCard href={offerLink(book, "season-pass")} buttonVariant="outline" visits={passVisits} />}
+        {offer?.sellPass && <PassSellCard href={offerLink(book, "season-pass", yard.zones ?? undefined)} buttonVariant="outline" visits={passVisits} zones={yard.zones} firstName={yard.firstName} season={yard.season} />}
         {latest.length > 0 && (
           <section aria-labelledby="home-visits-heading" data-slot="home-visits" className="hidden lg:block">
             <Stack gap="md">

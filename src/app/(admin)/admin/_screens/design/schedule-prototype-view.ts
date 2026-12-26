@@ -24,6 +24,17 @@ export function weekDaysShown(week: string, people: readonly Person[], visits: r
   return Array.from({ length: 7 }, (_, i) => addDays(week, i)).filter((d, i) => i < 5 || people.some((p) => worksOn(p, d)) || visits.some((v) => v.day === d))
 }
 
+/**
+ * The week a Preference's "Go to" lands on: the first week whose columns hold one of its days. A Preference that starts on a weekend nobody works (May 1 2027 is a Saturday) starts on the calendar
+ * the Monday after, so the week before it, which shows none of its days, is never offered. `day` is the first of its days that week shows. A Preference with no day any week shows keeps its first day.
+ */
+export function preferenceWeek(pref: { from: string; to: string }, people: readonly Person[], visits: readonly GridBlock[]): { week: string; day: string } {
+  for (let week = mondayOf(pref.from), n = 0; week <= pref.to && n < 60; week = addDays(week, 7), n++) {
+    const day = weekDaysShown(week, people, visits).find((d) => d >= pref.from && d <= pref.to)
+    if (day) return { week, day }
+  }
+  return { week: mondayOf(pref.from), day: pref.from }
+}
 
 /** "Week of Nov 23", "Wednesday, November 25", "November 2026". */
 export function rangeWords(view: View, day: string): string {

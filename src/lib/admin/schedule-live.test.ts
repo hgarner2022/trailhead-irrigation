@@ -123,6 +123,21 @@ describe("an Unscheduled row's Preference", () => {
     expect(job!.preference).toEqual({ label: "July", from: "2027-07-01", to: "2027-07-31", opens: "2027-07-01" })
   })
 
+  it("of the same choice in two seasons has the same words and each season's own days, which is how the list tells them apart", () => {
+    const next = { ...pass, id: "pass-y", season: 2028, visits: [{ kind: "turn-on" as const, id: "u-next", window: "May", amount: 145 }] }
+    const second = { ...row("turn-on"), id: "u-next", passId: "pass-y" }
+    const [a, b] = scheduleWorldOf({ ...withVisits([row("turn-on"), second]), passes: [pass, next] }, TODAY).unscheduled
+    expect([a!.preference!.label, b!.preference!.label]).toEqual(["Late April", "Late April"])
+    expect([a!.preference!.opens, b!.preference!.opens]).toEqual(["2027-04-15", "2028-04-15"])
+  })
+
+  it("a row carries the street with its number for the list, beside the block's title without it", () => {
+    const w = world([row("turn-on")])
+    const [job] = w.unscheduled
+    expect(job!.address).toBe(w.meta[job!.id]!.address)
+    if (job!.address) expect(job!.address.endsWith(job!.street)).toBe(true)
+  })
+
   it("is absent for a one-off job", () => {
     expect(world([row("repair", false)]).unscheduled[0]!.preference).toBeUndefined()
   })

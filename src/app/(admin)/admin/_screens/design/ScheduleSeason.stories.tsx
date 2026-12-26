@@ -108,19 +108,96 @@ export const RowHovered: Story = {
     // the mark is the navy chip and line, never today's orange and tint
     await expect(document.querySelector('[data-slot="day-mark"]')).toHaveAttribute("title", `Preference: ${EARLY.label}`)
     // the week on screen holds days of the early Preference, so its heading offers no way to another week; the next Preference's does
-    await expect(p.queryByRole("button", { name: `Go to ${shortDate(OPENING_WEEK)}` })).toBeNull()
-    await expect(p.getAllByRole("button", { name: /^Go to / }).length).toBeGreaterThan(0)
+    await expect(p.queryByRole("button", { name: `Week of ${shortDate(OPENING_WEEK)}` })).toBeNull()
+    await expect(p.getAllByRole("button", { name: /^Week of / }).length).toBeGreaterThan(0)
   },
 }
-/** On a phone the sheet covers the calendar, so there is nothing to mark: a Preference's heading goes to its week and the sheet steps aside. */
+/** On a phone the sheet covers the calendar, so there is nothing to mark and no link to a week: every row's Schedule is the one action. */
 export const RowHoveredPhone: Story = {
   ...phone(RowHovered),
-  name: "A Preference's week, phone",
+  name: "No link to a week, phone",
   args: {},
   play: async () => {
     const p = await panel()
-    await userEvent.click((await p.findAllByRole("button", { name: /^Go to / }))[0]!)
-    await waitFor(() => expect(body().queryByRole("dialog", { name: /^Unscheduled/ })).toBeNull())
+    await expect(await p.findByRole("button", { name: "Schedule Marcus Bell" })).toBeInTheDocument()
+    await expect(p.queryByRole("button", { name: /^(Week of|Go to) / })).toBeNull()
+  },
+}
+
+/** A press on a group's link: the calendar goes to the first week that shows the Preference's days, and its title reads the link's own words. */
+export const WeekLink: Story = {
+  name: "A Preference's week, from its heading",
+  play: async () => {
+    const p = await panel()
+    const link = (await p.findAllByRole("button", { name: /^Week of / }))[0]!
+    const words = link.textContent!.trim()
+    await userEvent.click(link)
+    await waitFor(() => expect(document.querySelector('[data-slot="schedule-range"]')).toHaveTextContent(words))
+  },
+}
+
+/** What the owner saw on Dec 26 2026, as it reads now: eight visits months before their seasons, two seasons of the same pass. Every customer is on screen, each Preference says its year, nothing is folded. */
+const DECEMBER = "2026-12-26"
+const eightWaiting = () => {
+  const next = (iso: string) => `${Number(iso.slice(0, 4)) + 1}${iso.slice(4)}`
+  const pass = [SEASON_JOBS.find((j) => j.kind === "turn-on" && j.preference?.label === MID.label)!, ...SEASON_JOBS.filter((j) => j.kind === "blowout").slice(0, 2)]
+  const again = pass.map((j) => ({ ...j, id: `${j.id}-next`, preference: { ...j.preference!, from: next(j.preference!.from), to: next(j.preference!.to), opens: next(j.preference!.opens) } }))
+  const world = seasonWorld()
+  return { ...world, today: DECEMBER, now: { day: DECEMBER, minutes: 9 * 60 }, visits: [], unscheduled: [SEASON_JOBS.find((j) => !j.preference)!, ...pass, SEASON_JOBS.filter((j) => j.kind === "turn-on" && j.preference?.label === MID.label)[1]!, ...again] }
+}
+export const EightWaiting: Story = {
+  name: "Eight waiting in December, two seasons",
+  args: { world: eightWaiting(), day: DECEMBER },
+  play: async () => {
+    const p = await panel()
+    await expect(await p.findByRole("heading", { name: "Unscheduled (8)" })).toBeInTheDocument()
+    await expect(p.getByText("Visits waiting for a day.")).toBeInTheDocument()
+    await expect(rows()).toHaveLength(8)
+    const heads = [...document.querySelectorAll('[data-slot="worklist-group"]')].map((g) => g.getAttribute("aria-label"))
+    await expect(new Set(heads).size).toBe(heads.length)
+    await expect(heads.filter((h) => h?.startsWith(MID.label))).toEqual([`${MID.label} 2027`, `${MID.label} 2028`])
+  },
+}
+export const EightWaitingPhone: Story = phone(EightWaiting)
+
+/** Map on: from 1280 the map stands in the calendar's place at the calendar's size, the list beside it; the waiting visits are hollow pins. On a phone the map is its own sheet. */
+export const MapLarge: Story = {
+  name: "Map in the calendar's place",
+  args: { panels: { unscheduled: true, map: true }, day: OPENING_WEEK },
+  play: async () => {
+    await panel()
+    const stage = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-slot="schedule-map-stage"]')
+      if (!el) throw new Error("no map stage")
+      return el
+    })
+    await expect(within(stage).getByRole("heading", { name: /^Map, / })).toBeInTheDocument()
+    await expect(document.querySelector('[data-slot="time-grid"]')).toBeNull()
+    await expect(stage.getBoundingClientRect().width).toBeGreaterThan(600)
+    // no week is on screen, so no heading offers the way to one
+    await expect(body().queryByRole("button", { name: /^Week of / })).toBeNull()
+  },
+}
+/** Closing the map brings the calendar back, the list still beside it. */
+export const MapClosed: Story = {
+  name: "Map closed, the calendar is back",
+  args: MapLarge.args,
+  play: async () => {
+    const stage = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-slot="schedule-map-stage"]')
+      if (!el) throw new Error("no map stage")
+      return el
+    })
+    await userEvent.click(await within(stage).findByRole("button", { name: "Close panel" }))
+    await waitFor(() => expect(document.querySelector('[data-slot="time-grid"]')).not.toBeNull())
+    await expect(rows().length).toBeGreaterThan(0)
+  },
+}
+export const MapLargePhone: Story = {
+  ...phone(MapLarge),
+  args: { panels: { map: true }, day: OPENING_WEEK },
+  play: async () => {
+    await expect(await body().findByRole("dialog", { name: /^Map, / })).toBeInTheDocument()
   },
 }
 
