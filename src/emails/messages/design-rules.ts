@@ -1,16 +1,16 @@
 // The data behind Messages/Design rules: the anatomy of a Trailhead email, the ten rules with the page each comes from, the colours and sizes with their contrast computed
 // from the real values, and do's and don'ts. Pure, so a test can check the contrast claims instead of trusting the page.
-import { BODY, EMAIL_COLORS as C, HEAD, SIZES } from "../layout"
+import { BODY, EMAIL_COLORS as C, HEAD, LINES, SIZES } from "../layout"
 
 export const ANATOMY: { part: string; what: string }[] = [
   { part: "Preheader (hidden)", what: "One line of 40 to 90 characters that adds to the subject and the headline, then padding so no body text follows it in an inbox. Never the lead sentence." },
   { part: "Header", what: "The horizontal logo (190px wide) on a white band, linked to the site, with its name as alt text. Under it a 4px rule: a short orange segment (the sun) running into navy. Nothing else: no menu, no tagline." },
-  { part: "Headline", what: "One h1, 32px, Barlow Condensed with Arial Narrow standing in. It states the fact in a few words: \"Paid, thank you\", \"We're coming tomorrow\"." },
+  { part: "Headline", what: "One h1, 24px (22px on a phone), Barlow Condensed with Arial Narrow standing in. It states the fact in a few words: \"Paid, thank you\", \"We're coming tomorrow\"." },
   { part: "Greeting", what: "\"Hi Andrea,\" on its own line, from the first word of the stored first name; \"Hi there,\" with no usable name. None on the office's own emails." },
-  { part: "Lead", what: "One 18px sentence that says what happened, to which service, at which address. The sentence the office may edit on the day emails." },
-  { part: "Summary", what: "A quiet bordered block. At the top the one figure the email is about, in 28px tabular figures (what is owed, what was paid, the day and exact time). Under it the facts as label and value rows, then the money rows with amounts right-aligned and a ruled bold total." },
-  { part: "The one button", what: "Brand orange, white 16px bold label, 44px tall, 8px corners, left-aligned and full width on a phone. It says what happens: \"Pay $145\", \"Change this visit\", \"Open your Trailhead account\". One per email." },
-  { part: "Secondary links", what: "Text links under the button, 16px bold and underlined, one per line: calendar links, \"View the receipt\", \"See it in your account\". Never a second button." },
+  { part: "Lead", what: "One 16px sentence that says what happened, to which service, at which address. The sentence the office may edit on the day emails." },
+  { part: "Summary", what: "A quiet bordered block. At the top the one figure the email is about, in 20px tabular figures (what is owed, what was paid, the day and exact time). Under it the facts as label and value rows, then the money rows with amounts right-aligned and a ruled bold total." },
+  { part: "The one button", what: "Brand orange, white 15px bold label, 44px tall, 8px corners, left-aligned and full width on a phone. It says what happens: \"Pay $145\", \"Change this visit\", \"Open your Trailhead account\". One per email." },
+  { part: "Secondary links", what: "Text links under the button, 15px bold and underlined, one per line: calendar links, \"View the receipt\", \"See it in your account\". Never a second button." },
   { part: "Sign-off", what: "\"The Trailhead crew\" on every customer email. The purchase confirmation keeps the tagline. None on the office's own emails." },
   { part: "Footer", what: "Business name, address, phone, a link to your Trailhead account, and one sentence on why this arrived. A marketing email adds \"Unsubscribe\" to that sentence." },
 ]
@@ -30,7 +30,7 @@ export const RULES: Rule[] = [
   { rule: "Put the one figure first. A block at the top says what is owed, what was paid or when someone comes; the detail sits under it.", because: "Postmark's invoice template opens with a tinted Amount Due and Due By box above the button and the line items; Stripe and Jobber send a light email that points to one page for the rest.", source: "Postmark invoice template; docs.stripe.com/invoicing/hosted-invoice-page" },
   { rule: "Money is two columns: the name left, the amount right-aligned in tabular figures, a thin rule between rows and a ruled bold total.", because: "Postmark's receipt table is a description column and a right-aligned amount column with a bold ruled total row. Tabular figures keep the digits in line (a CSS feature, so a fallback is the right alignment alone).", source: "Postmark receipt template; tabular figures: (unverified in email clients)" },
   { rule: "The header is the brand and nothing else; the footer says why you got this and how to reach us.", because: "Stripe requires the legal name, a support address and email and a privacy URL on a receipt; Postmark's footers say why the person is getting the email. A marketing email adds the unsubscribe link and a postal address, and a promotion must not hide inside a transactional email.", source: "docs.stripe.com/receipts; Postmark best-practices guide; ftc.gov CAN-SPAM guide" },
-  { rule: "Body 16px at line height 1.5; labels and the footer 14px at the smallest; every text pair 4.5:1.", because: "Mailchimp sets 16px as the minimum body size; WCAG 2.2 asks 4.5:1 for normal text and 3:1 only for 24px text or 18.5px bold. The contrast table on this page is computed from our values.", source: "templates.mailchimp.com; w3.org WCAG 2.2 contrast minimum" },
+  { rule: "Body 15px at line height 1.5, never smaller on a phone; labels and the footer 13px at the smallest (Dec 26 2026: the first scale, 32, 28, 18, 16, 14, read as far too large in a real inbox); every text pair 4.5:1.", because: "Mailchimp names 16px as its minimum for a marketing email; the owner read our first scale as far too large in her own inbox, so body is one step under it and nothing is under 13px, the size below which iOS Mail enlarges text by itself. WCAG 2.2 asks 4.5:1 for normal text and 3:1 only for 24px text or 18.5px bold. The contrast table on this page is computed from our values.", source: "templates.mailchimp.com; w3.org WCAG 2.2 contrast minimum" },
   { rule: "Build it so it reads without sight or styles: lang, presentational tables, one h1, alt text, links that make sense alone, live text, a plain-text twin with the same content.", because: "Litmus and Email on Acid both ask for lang on the html tag, role=\"presentation\" on layout tables, a real heading order, alt on every image and link text that works out of context. Postmark asks for a plain-text part close to the HTML, with links on their own lines.", source: "Litmus accessible-email guides; emailonacid.com accessible emails; Postmark best-practices guide" },
   { rule: "Fonts and dark mode are extras. The email must read right in Helvetica or Arial on a light page; Barlow Condensed and the dark palette are added on top.", because: "caniemail reports web fonts in Apple Mail, iOS Gmail and Outlook.com but not Gmail on the desktop; Litmus lists fewer clients. Litmus asks for the color-scheme meta tag plus a prefers-color-scheme block, and warns that Gmail on iOS and Outlook on Windows invert without asking. No fetched page names Arial Narrow as a fallback for Barlow Condensed: that choice is ours and is unverified.", source: "caniemail.com @font-face and prefers-color-scheme; Litmus web-fonts and dark-mode guides" },
 ]
@@ -95,11 +95,11 @@ export const COLOURS: ColourRow[] = [
 ]
 
 export const TYPE: { role: string; size: number; line: number; weight: string; face: string }[] = [
-  { role: "Headline", size: SIZES.headline, line: 36, weight: "700", face: HEAD },
-  { role: "Key figure (summary)", size: SIZES.key, line: 34, weight: "700, tabular figures", face: BODY },
-  { role: "Lead", size: SIZES.lead, line: 28, weight: "400", face: BODY },
-  { role: "Body, links, button, table text", size: SIZES.body, line: 24, weight: "400; links, button and total 700", face: BODY },
-  { role: "Labels, small print, footer", size: SIZES.small, line: 21, weight: "400; business name 700", face: BODY },
+  { role: "Headline", size: SIZES.headline, line: LINES.headline, weight: "700", face: HEAD },
+  { role: "Key figure (summary)", size: SIZES.key, line: LINES.key, weight: "700, tabular figures", face: BODY },
+  { role: "Lead", size: SIZES.lead, line: LINES.lead, weight: "400", face: BODY },
+  { role: "Body, links, button, table text", size: SIZES.body, line: LINES.body, weight: "400; links, button and total 700", face: BODY },
+  { role: "Labels, small print, footer", size: SIZES.small, line: LINES.small, weight: "400; business name 700", face: BODY },
 ]
 
 export const SOURCES: string[] = [

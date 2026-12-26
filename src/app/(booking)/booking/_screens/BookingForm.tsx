@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
-import { BookingReview } from "@/components/blocks/BookingReview"
+import { BookingReceipt } from "@/components/blocks/BookingReceipt"
 import type { ContactChannel } from "@/components/blocks/ContactPreference"
 import { FlowShell } from "@/components/blocks/FlowShell"
 import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
@@ -36,7 +36,7 @@ import type { BookedVisitFacts, BookingFormProps } from "./booking-form-types"
 import { enterMovesOn, liveSend, useLiveBooking } from "./use-live-booking"
 import { useKnownProperty } from "./use-known-property"
 import { useStepHistory } from "./use-step-history"
-import { ACTIONS, CARD_NONE, CONFIRM_BOOK, CONFIRM_PASS, NO_EXTRAS, QUESTIONS, QUOTE_QUESTIONS, SEND_REQUEST, areaState, callbackMode, canContinue, cardWords, hasEntries, happensWords, problemList, reviewRows, stepTotal, stepsFor, townOf, type CardChoice, type Extras, type FormStep } from "./booking-form-model"
+import { ACTIONS, CARD_NONE, CONFIRM_BOOK, CONFIRM_PASS, NO_EXTRAS, QUESTIONS, QUOTE_QUESTIONS, SEND_REQUEST, areaState, callbackMode, canContinue, cardWords, hasEntries, happensWords, problemList, receiptOf, stepTotal, stepsFor, townOf, type CardChoice, type Extras, type FormStep } from "./booking-form-model"
 
 // The customer's booking form (docs/plans/2026-11-19-booking-form-design.md), one question per screen on the FlowShell, every heading a plain name: Address, Service, Day, Contact, Card, Review. The address is the
 // type-ahead (the ZIP decides the area; a repeat customer is recognised by it alone, with no sign-in and nothing personal shown), then the service: one card per service that opens in place and holds what is
@@ -78,7 +78,6 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const [card, setCard] = useState<CardChoice>(initial.card ?? (signedIn?.property.card ? "file" : null))
   // Agreement to the terms is pressing Continue on the contact step: the time and the version are recorded then, source "booking" (Hannah, Nov 23 2026).
   const [termsAt, setTermsAt] = useState<string | null>(initial.termsAt ?? null)
-  const [fromConfirm, setFromConfirm] = useState(false)
   // The live form makes the booking on the review step (a request for a quote on its contact step); a refusal stays there with its sentence.
   const live = useLiveBooking(Boolean(onBook), step === "done"), { savedCard, setSavedCard, answer, setAnswer, slotTaken, setSlotTaken } = live
   const [addressTyped, setAddressTyped] = useState(false)
@@ -112,12 +111,6 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
     setAttempted(false)
     history.push(to)
   }
-  // A Change link on the review step: the step opens with the answer in it, and Continue returns to the review (GOV.UK check answers). Changing the address or the service changes what comes after it, so those
-  // go on step by step.
-  const change = (to: FormStep) => {
-    setFromConfirm(to !== "address" && to !== "service" && to !== "quote-service")
-    go(to)
-  }
   useEffect(() => {
     onStep?.({ step, steps, quote, service, address: street, town, zones: fields.zones, firstName: fields.firstName, email: fields.email, pick, passPicks: plan ? heldPicks : {} })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -129,7 +122,6 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
     return () => void (document.title = before)
   }, [heading, at, total, done])
   useEffect(() => {
-    if (step === "confirm") setFromConfirm(false)
     // Back from Need a quote? lands on the bookable service step: the form is a booking again, so the counter and Continue follow the booking's steps.
     if (step === "service" && quote) setQuote(false)
     if (first.current) return void (first.current = false)
@@ -175,7 +167,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       return go("card")
     }
     if (step === "card") setCard(offered && !otherCard ? "file" : "saved")
-    go(fromConfirm ? "confirm" : steps[Math.min(at + 1, steps.length - 1)]!)
+    go(steps[Math.min(at + 1, steps.length - 1)]!)
   }
   const skipCard = () => {
     setCard("skipped")
@@ -252,7 +244,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       body = plan && <PreferenceGroups timing={timing} visits={askedPreferences(plan)} prefs={heldPrefs} onPref={(k, p) => setPrefs((prev) => ({ ...prev, [k]: p }))} />
       break
     case "card":
-      body = <BookingCard saved={card === "saved" && savedCard !== null} savedWords={savedCard ?? undefined} pass={service?.kind === "pass"} onSkip={skipCard} onFile={offered ?? undefined} other={otherCard} onOther={setOtherCard} prototype={prototype} slot={cardSlot?.({ email: fields.email, firstName: fields.firstName, lastName: fields.lastName, onSaved: (words) => { setCard("saved"); setSavedCard(words ?? null); go(fromConfirm ? "confirm" : steps[Math.min(at + 1, steps.length - 1)]!) } })} />
+      body = <BookingCard saved={card === "saved" && savedCard !== null} savedWords={savedCard ?? undefined} pass={service?.kind === "pass"} onSkip={skipCard} onFile={offered ?? undefined} other={otherCard} onOther={setOtherCard} prototype={prototype} slot={cardSlot?.({ email: fields.email, firstName: fields.firstName, lastName: fields.lastName, onSaved: (words) => { setCard("saved"); setSavedCard(words ?? null); go(steps[Math.min(at + 1, steps.length - 1)]!) } })} />
       break
     case "contact":
       body = (
@@ -269,7 +261,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       )
       break
     case "confirm":
-      body = service && <>{live.error && <p role="alert" data-slot="book-error" className="mb-4 text-base font-semibold text-destructive">{live.error}</p>}<BookingReview rows={reviewRows({ timing, service, fields, town, pick, plan, picks: heldPicks, prefs: heldPrefs, when, callback, channel, photos: photos.length, quote, extras, card: cardNow, cardOnFile: offered, cardSaved: savedCard, onFile: Boolean(property), skipped: skips, go: change })} happens={happensWords({ channel, phone: fields.phone, email: fields.email, quote, callback, pass: service.kind === "pass" })} /></>
+      body = service && <>{live.error && <p role="alert" data-slot="book-error" className="mb-4 text-base font-semibold text-destructive">{live.error}</p>}<BookingReceipt {...receiptOf({ timing, service, fields, town, pick, plan, picks: heldPicks, prefs: heldPrefs, when, callback, channel, photos: photos.length, quote, extras, card: cardNow, cardOnFile: offered, cardSaved: savedCard, onFile: Boolean(property) })} happens={happensWords({ channel, phone: fields.phone, email: fields.email, quote, callback, pass: service.kind === "pass" })} /></>
       break
     default:
       body = <BookingBooked service={service?.name ?? "Visit"} where={[street, town].filter(Boolean).join(", ")} channel={channel} phone={fields.phone} email={fields.email} pick={quote || callback ? undefined : pick} photos={photos.length} callback={callback} quote={quote} onOpenAccount={onOpenAccount} pass={bookedPass} card={(answer?.card ?? cardWords(cardNow, offered, savedCard)) || undefined} visits={onBook ? (answer?.visits ?? ([] as BookedVisitFacts[])) : undefined} />

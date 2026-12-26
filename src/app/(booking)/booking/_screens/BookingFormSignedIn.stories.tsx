@@ -52,12 +52,12 @@ const fromHome = on({ initial: { service: "spring-turn-on" } }, "2 From a Home s
 export const FromHomeCardPhone: Story = { ...fromHome.phone }
 export const FromHomeCardLaptop: Story = { ...fromHome.laptop }
 
-/** 3. Review: the address is marked On file and the card on file is named. Nothing of the account has a Change link. */
+/** 3. Review: the address is marked On file and the card on file is named with when it is charged. Nothing has a Change link. */
 const review = on({ initial: { service: "repair", step: "confirm", picks: { visit: { day: "2027-04-19", start: "10:30" } }, card: "file" } }, "3 Review", {
   play: async ({ canvas }) => {
     await expect(canvas.getByText("On file")).toBeInTheDocument()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
-    await expect(canvas.queryByRole("button", { name: /Change (address|contact|card)/ })).toBeNull()
+    await expect(canvas.queryByRole("button", { name: /^Change/ })).toBeNull()
     await expect(canvas.getByRole("button", { name: "Confirm and book" })).toBeInTheDocument()
   },
 })

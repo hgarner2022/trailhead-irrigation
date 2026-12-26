@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 import { bookingEntries, visitMinutes } from "@/lib/booking/pass-entry"
 import { passPlanFor } from "@/lib/booking/pass-visits"
 import { CATALOGUE, bookableOf } from "@/lib/booking/services"
-import { priceFor, priceWords, reviewRows, stepTotal, stepsFor, type FormStep } from "./booking-form-model"
-import { bookedPassOf, passReviewRows, visitCostWords } from "./booking-pass-model"
+import { priceFor, priceWords, receiptOf, stepTotal, stepsFor, type FormStep } from "./booking-form-model"
+import { bookedPassOf, passReceiptLines, visitCostWords } from "./booking-pass-model"
 
 const pass = CATALOGUE.find((s) => s.key === "season-pass")!
 const noop = () => {}
@@ -76,28 +76,21 @@ describe("the pass in the service list for a date", () => {
 describe("what the review step and the booked card say", () => {
   const plan = passPlanFor("2027-04-14")
   const picks = { "turn-on": { day: "2027-05-04", start: "10:30" } }
-  it("gives each visit its day (day and time) or its preference by name, and what it costs", () => {
-    const rows = passReviewRows(plan, picks, { "turn-on": "earlier", blowout: "later" }, noop, 8)
-    expect(rows.find((r) => r.label === "Spring turn-on")?.value).toEqual(["Tuesday, May 4 at 10:30 am", "$145"])
-    expect(rows.find((r) => r.label === "Fall blowout")?.value).toEqual(["Preference: Late season, early November", "$115"])
-    expect(rows.some((r) => /Renews|Total/.test(r.label))).toBe(false)
+  it("gives each visit a receipt line: what it costs, and under its name its day and time or its preference", () => {
+    const lines = passReceiptLines(plan, picks, { "turn-on": "earlier", blowout: "later" }, 8)
+    expect(lines).toEqual([
+      { name: "Spring turn-on", value: "$145", notes: ["Tuesday, May 4 at 10:30 am"] },
+      { name: "Fall blowout", value: "$115", notes: ["Preference: Late season, early November"] },
+    ])
   })
-  it("names the season when the pass starts next year, and a visit that belongs to next season by its year", () => {
-    expect(passReviewRows(passPlanFor("2027-11-20"), {}, {}, noop)[0]).toEqual({ label: "Season", value: "2028" })
-    const july = passReviewRows(passPlanFor("2027-07-14"), {}, {}, noop)
-    expect(july.map((r) => r.label)).toEqual(["Fall blowout", "Spring turn-on 2028"])
-    expect(july[0]!.value).toContain("Preference: Our recommended, mid October")
-    expect(july[1]!.value).toEqual(["Preference: Our recommended, early May"])
-    // the July add-on months away is a preference too, with a Change link
-    const january = passReviewRows(passPlanFor("2027-01-12", true), {}, {}, noop)
-    expect(january.find((r) => r.label === "Mid-season inspection")?.value).toContain("Preference: Our recommended, mid July")
-    expect(january.find((r) => r.label === "Mid-season inspection")?.onChange).toBeDefined()
-  })
-  it("sends the Change link to the step that asked", () => {
-    const seen: string[] = []
-    const rows = passReviewRows(plan, picks, {}, (s) => seen.push(s))
-    rows.forEach((r) => r.onChange?.())
-    expect(seen).toEqual(["day", "preference"])
+  it("names a visit that belongs to next season by its year; the turn-on the pass carries on to has its preference and no price", () => {
+    const july = passReceiptLines(passPlanFor("2027-07-14"), {}, {})
+    expect(july.map((l) => l.name)).toEqual(["Fall blowout", "Spring turn-on 2028"])
+    expect(july[0]!.notes).toEqual(["Preference: Our recommended, mid October"])
+    expect(july[1]).toEqual({ name: "Spring turn-on 2028", value: "", notes: ["Preference: Our recommended, early May"] })
+    // the July add-on months away is a preference too
+    const january = passReceiptLines(passPlanFor("2027-01-12", true), {}, {})
+    expect(january.find((l) => l.name === "Mid-season inspection")?.notes).toEqual(["Preference: Our recommended, mid July"])
   })
   it("puts every visit on the card, and only the visits with a day in the reminders", () => {
     const booked = bookedPassOf("Season Pass 2027", plan, picks, { blowout: "later" })
@@ -107,13 +100,14 @@ describe("what the review step and the booked card say", () => {
     ])
     expect(booked.exact).toEqual([{ kind: "turn-on", name: "Spring turn-on", day: "2027-05-04", start: "10:30" }])
   })
-  it("adds the pass's rows to the booking's rows and ends with the season total, as the checkout shows it", () => {
+  it("the receipt of a pass: its visits as the lines, ending with the season total, nothing due today and the card charged after each visit", () => {
     const fields = { zones: 8, access: "yes", accessNote: "", firstName: "A", lastName: "D", email: "a@b.co", phone: "9705550123", place: null, address: "", town: "Erie" } as never
-    const rows = reviewRows({ service: pass, fields, town: "Erie", pick: undefined, plan: passPlanFor("2027-07-14"), picks: {}, prefs: {}, when: "", callback: false, channel: "text", photos: 0, quote: false, go: noop })
-    expect(rows.some((r) => r.label === "Price")).toBe(false)
-    // July: this year's blowout only at 8 zones; next spring's turn-on is not in the pass
-    expect(rows.find((r) => r.label === "Season total")?.value).toBe("$115")
-    expect(rows.some((r) => r.label === "Day and time")).toBe(false)
-    expect(rows.map((r) => r.label)).toContain("Fall blowout")
+    const r = receiptOf({ service: pass, fields, town: "Erie", pick: undefined, plan: passPlanFor("2027-07-14"), picks: {}, prefs: {}, when: "", callback: false, channel: "text", photos: 0, quote: false, card: "saved" })
+    // July: this year's blowout only at 8 zones; next spring's turn-on is not sold here
+    expect(r.lines.map((l) => [l.name, l.value])).toEqual([["Fall blowout", "$115"], ["Spring turn-on 2028", ""], ["Season total", "$115"]])
+    expect(r.when).toBeUndefined()
+    expect(r.due).toEqual({ label: "Due today", value: "$0", note: ["Visa ending 4242", "Charged after each visit."] })
+    // a pass that starts next year names its season
+    expect(receiptOf({ service: pass, fields, town: "Erie", pick: undefined, plan: passPlanFor("2027-11-20"), picks: {}, prefs: {}, when: "", callback: false, channel: "text", photos: 0, quote: false }).facts[0]).toEqual({ label: "Season", value: ["2028"] })
   })
 })

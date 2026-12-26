@@ -11,6 +11,8 @@ import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
 import { passImageUrl } from "@/lib/messaging/tokens"
 import { filledLine } from "@/emails/format"
 import { channelOf, ryanSetsDayLine } from "@/lib/portal/channel-words"
+import { timingLine } from "@/lib/portal/preference-words"
+import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { kindName } from "./messages"
 import { loadPassRecord } from "./record"
 
@@ -93,11 +95,14 @@ export async function queuePurchaseConfirmation(db: Database, passId: string, or
   const lineRows = await db.select().from(s.lineItem).where(and(eq(s.lineItem.jobId, pass.jobId), isNull(s.lineItem.cancelledAt))).orderBy(asc(s.lineItem.createdAt), asc(s.lineItem.id))
   // A pass's lines are always written untaxed (`insertLines` with `untaxed`), so each visit's amount is its line's price; the rule is still read so a line the office later edits to taxable would show what is charged.
   const rule = await loadTaxRule(db, org)
+  const timing = await loadSeasonTiming(org, { database: () => db })
   const held = []
   for (const v of ordered) {
     const facts = v.scheduledOn ? await loadVisitFacts(db, v.id, origin) : null
     const moved = filled.find((c) => c.visitId === v.id)?.detail as { from?: string; to?: string } | undefined
-    held.push({ kind: v.kind, name: kindName(v.kind), amount: visitPrice(linesOfVisit(lineRows, v.id), rule), visit: facts, fallback: ryanSetsDayLine(channelOf(customer)), ...(moved?.from && v.scheduledOn ? { note: filledLine(moved.from, v.scheduledOn) } : {}) })
+    // A visit with no day says the preference it holds, in the words the Booked screen and the account use (`timingLine`, on the season dates Settings holds).
+    const preference = !v.scheduledOn && v.preference && (v.kind === "turn-on" || v.kind === "inspection" || v.kind === "blowout") ? timingLine(v.kind, v.preference, timing) : null
+    held.push({ kind: v.kind, name: kindName(v.kind), amount: visitPrice(linesOfVisit(lineRows, v.id), rule), visit: facts, fallback: ryanSetsDayLine(channelOf(customer)), ...(preference ? { preference } : {}), ...(moved?.from && v.scheduledOn ? { note: filledLine(moved.from, v.scheduledOn) } : {}) })
   }
   const lines = lineRows.map(emailLine)
   return queueMessage(db, {
