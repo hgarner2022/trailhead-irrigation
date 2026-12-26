@@ -54,7 +54,10 @@ describe("passes.sell", () => {
     const mail = await messages("c100")
     const confirmation = mail.find((m) => m.kind === "purchase-confirmation")!
     expect(confirmation).toMatchObject({ channel: "email", to: "andrea@example.com", status: "queued" })
-    expect(confirmation.body).toContain("Ryan sets the days that are missing")
+    // an office sale holds no day and no preference: each visit reads the account's "Not scheduled yet", and what happens next is said once, not once a visit
+    expect(confirmation.body).toContain("Your visits\nSpring turn-on: Not scheduled yet\nFall blowout: Not scheduled yet\n")
+    expect(confirmation.body.match(/Ryan sets the day and we email it to you\./g)).toHaveLength(1)
+    expect(confirmation.body).not.toContain("Ryan sets the days that are missing")
     expect(confirmation.body).toContain("by check, Venmo or cash at the visit")
     expect(confirmation.body).not.toContain("card ending")
     expect(confirmation.body).toMatch(/Spring turn-on[^\n]* {2,}\$\d+\n/)

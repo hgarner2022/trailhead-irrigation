@@ -39,7 +39,7 @@ export interface PurchaseConfirmationData extends Base {
   /** the signed URL of the pass card PNG */
   passImageUrl: string
   /** each visit on the pass: its charge, and its day with the window once it has one (else `fallback` says what happens) */
-  visits: { kind: "turn-on" | "inspection" | "blowout"; name: string; amount: number; visit: VisitFacts | null; fallback: string; /** said when the day picked at checkout filled up before the card was saved */ note?: string }[]
+  visits: { kind: "turn-on" | "inspection" | "blowout"; name: string; amount: number; visit: VisitFacts | null; fallback: string; /** a visit with no day that holds a timing preference: the preference in the account's words ("Our recommended, mid October", `timingLine`); absent on a row queued before Dec 26 2026 and for a visit with no preference */ preference?: string; /** said when the day picked at checkout filled up before the card was saved */ note?: string }[]
   /** what was sold, one row per line, cancelled lines left out; `amount` is the line's total in whole dollars. Absent for a pass with no lines. */
   lines?: EmailLine[]
   /** the last four of the card on file, or null */

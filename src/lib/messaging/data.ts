@@ -59,6 +59,8 @@ export async function loadVisitFacts(db: Database, visitId: string, origin: stri
     ...(minutes ? { minutes } : {}),
     // The person goes with the window (architecture section 4): Ryan names who is coming in the day-before text, not before it.
     who: told && row.personActive ? customerFacingFirstName(row.person) : null,
+    // The emails name whoever has the visit now, and "the Trailhead crew" when no one does (`whoIsComing`; the owner, Dec 26 2026). The texts still read `who`.
+    person: row.personActive ? customerFacingFirstName(row.person) : null,
     ...(row.gateCode ? { gateCode: row.gateCode } : {}),
     ...(row.contactName ? { contactName: row.contactName } : {}),
     address: row.address,

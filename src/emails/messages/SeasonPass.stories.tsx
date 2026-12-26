@@ -18,6 +18,10 @@ const phone = (id: string): Story => ({ args: { id, view: "phone" }, globals: { 
 
 export const PurchaseConfirmation = laptop("purchase-confirmation")
 export const PurchaseConfirmationOnAPhone = phone("purchase-confirmation")
+export const PurchaseConfirmationOneDay = laptop("purchase-confirmation-one-day")
+export const PurchaseConfirmationOneDayOnAPhone = phone("purchase-confirmation-one-day")
+export const PurchaseConfirmationPreferences = laptop("purchase-confirmation-preferences")
+export const PurchaseConfirmationPreferencesOnAPhone = phone("purchase-confirmation-preferences")
 export const PreferenceRequest = laptop("preference-request")
 export const PreferenceRequestOnAPhone = phone("preference-request")
 export const SeasonPassCanceled = laptop("cancelled")

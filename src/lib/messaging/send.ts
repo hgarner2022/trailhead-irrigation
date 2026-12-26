@@ -181,9 +181,10 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
       // "What we did" on the receipt and invoice emails, read now (`reportForMessage`); a row whose data already carries one keeps it, and a report that cannot be read never holds the email up
       const report = extras.data && !extras.data.report ? await reportForMessage(db, row).catch(() => null) : null
       if (report) extras.data = { ...extras.data, report }
-      const rendered = renderEmail(row.kind, extras.data, await savedTemplates(db, row.organizationId), await loadCompany(db, row.organizationId), emailBookPath())
+      const company = await loadCompany(db, row.organizationId)
+      const rendered = renderEmail(row.kind, extras.data, await savedTemplates(db, row.organizationId), company, emailBookPath())
       if (!(await takeForSending(db, row, now))) return "gone"
-      providerId = (await deps.email({ to: row.to, subject: rendered?.subject ?? row.subject ?? "A message from Trailhead", text: rendered?.text ?? row.body, html: rendered?.html, idempotencyKey: sendKey(row.id), ...(extras.headers ? { headers: extras.headers } : {}) })).id
+      providerId = (await deps.email({ fromName: company.name, to: row.to, subject: rendered?.subject ?? row.subject ?? "A message from Trailhead", text: rendered?.text ?? row.body, html: rendered?.html, idempotencyKey: sendKey(row.id), ...(extras.headers ? { headers: extras.headers } : {}) })).id
     }
   } catch (error) {
     // Practice mode (docs/PRACTICE_MODE.md): the guard in the sender stopped it before the provider. Kept as not sent, with the reason, and no email takes its place.

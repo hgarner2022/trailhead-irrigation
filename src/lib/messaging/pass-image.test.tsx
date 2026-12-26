@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
+import { PASS_IMAGE_SHOWN } from "@/emails/purchase-confirmation"
 import type { AdminData } from "@/lib/admin/types"
-import { PASS_IMAGE, passImageModel, renderPassImage } from "./pass-image"
+import { PASS_IMAGE, passImageModel, renderPassImage, renderPassImageJpeg } from "./pass-image"
 
 const pass = (snapshot as AdminData).passes.find((p) => p.status === "active" && p.visits.length >= 2)!
 
@@ -26,5 +27,17 @@ describe("the pass image", () => {
     const { mkdirSync, writeFileSync } = await import("node:fs")
     mkdirSync(".local-data/wiring/messages", { recursive: true })
     writeFileSync(".local-data/wiring/messages/pass-image.png", png)
+  }, 30_000)
+
+  it("goes into the email as a JPEG of the same size and a fraction of the weight, never scaled up at the width the email shows it", async () => {
+    const response = await renderPassImageJpeg(passImageModel(pass))
+    expect(response.headers.get("content-type")).toBe("image/jpeg")
+    const jpeg = Buffer.from(await response.arrayBuffer())
+    expect(jpeg.subarray(0, 2).toString("hex")).toBe("ffd8")
+    const meta = await (await import("sharp")).default(jpeg).metadata()
+    expect([meta.width, meta.height]).toEqual([PASS_IMAGE.width, PASS_IMAGE.height])
+    expect(PASS_IMAGE.width).toBeGreaterThanOrEqual(PASS_IMAGE_SHOWN.width * 2.5)
+    expect(PASS_IMAGE_SHOWN.width / PASS_IMAGE_SHOWN.height).toBe(PASS_IMAGE.width / PASS_IMAGE.height)
+    expect(jpeg.length).toBeLessThan(400_000)
   }, 30_000)
 })

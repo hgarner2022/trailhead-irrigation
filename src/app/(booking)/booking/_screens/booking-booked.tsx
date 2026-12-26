@@ -116,7 +116,8 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
   )
   const photoLine = photos > 0 && <p data-slot="done-photos" className="mt-4 text-base text-foreground">{`You added ${photoCount(photos)}.`}</p>
   if (pass && !quote && !callback) {
-    const sent = channel === "text" ? `We're texting your confirmation to ${phoneWords(phone)}.` : channel === "email" ? `We're emailing your confirmation to ${email}.` : `We're texting your confirmation to ${phoneWords(phone)} and emailing it to ${email}.`
+    // A pass whose visits all wait on a preference has no day to text: only the confirmation email goes (the owner, Dec 26 2026, was told a text was coming and none exists), so the line says the email alone.
+    const sent = pass.exact.length === 0 ? `We're emailing your confirmation to ${email}.` : channel === "text" ? `We're texting your confirmation to ${phoneWords(phone)}.` : channel === "email" ? `We're emailing your confirmation to ${email}.` : `We're texting your confirmation to ${phoneWords(phone)} and emailing it to ${email}.`
     return (
       <div>
         <h2 className="mb-5 type-title text-navy">{`Your ${pass.name} is reserved.`}</h2>

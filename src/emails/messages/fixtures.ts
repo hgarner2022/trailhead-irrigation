@@ -67,6 +67,18 @@ export const PURCHASE: PurchaseConfirmationData = {
     { kind: "blowout", name: "fall blowout", amount: 95, visit: BLOWOUT_VISIT, fallback: "" },
   ],
 }
+const waits = (kind: "turn-on" | "inspection" | "blowout", name: string, amount: number, preference: string): PurchaseConfirmationData["visits"][number] => ({ kind, name, amount, visit: null, fallback: "Ryan sets the day and we text it to you.", preference })
+/** A pass bought months ahead with the July inspection added: no visit has a day, each holds its preference (the owner's own purchase of Dec 26 2026). */
+export const PURCHASE_PREFERENCES: PurchaseConfirmationData = {
+  ...PURCHASE,
+  lines: [{ name: "Spring turn-on", amount: 145 }, { name: "Mid-season inspection", amount: 145 }, { name: "Fall blowout", amount: 95 }],
+  visits: [waits("turn-on", "spring turn-on", 145, "Our recommended, early May"), waits("inspection", "July inspection", 145, "Our recommended, mid July"), waits("blowout", "fall blowout", 95, "Our recommended, mid October")],
+}
+/** A pass bought as the turn-on opens: the turn-on on the day and time picked, the blowout on its preference. */
+export const PURCHASE_ONE_DAY: PurchaseConfirmationData = { ...PURCHASE, visits: [PURCHASE.visits[0]!, waits("blowout", "fall blowout", 95, "Our recommended, mid October")] }
+/** A booking nobody has yet: who is coming reads "The Trailhead crew". */
+export const BOOKING_NO_ONE: BookingConfirmationData = { ...BOOKING, visit: { ...REPAIR_VISIT, who: null, person: null } }
+
 /** The fall blowout of the pass, a visit with no day yet: the signed link opens that visit's page, where the timing choice is. */
 export const PREFERENCE_REQUEST: PreferenceRequestData = { ...base, kind: "blowout", address: STREET, chooseUrl: `${ORIGIN}/account/visits/v3?t=def` }
 export const CANCELLED: CancelledData = { ...base, season: 2027 }

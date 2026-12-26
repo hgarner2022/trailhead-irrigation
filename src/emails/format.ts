@@ -78,6 +78,8 @@ export interface VisitFacts {
   minutes?: number
   /** the first name of the person on the visit ("Ryan"); null while the visit has no one, and then the messages say nothing about who */
   who: string | null
+  /** the first name of the person who has the visit now, whether or not the day-before message exists; null when no one has it. The emails say who is coming from this (`whoIsComing`); absent on a row queued before Dec 26 2026 */
+  person?: string | null
   /** the property's gate code and on-site contact, when it has them; no template says them yet (step 3 writes them into the facts only) */
   gateCode?: string
   contactName?: string
@@ -105,8 +107,21 @@ export function noteLine(note: string | undefined): string {
   return plain ? (/[.!?]$/.test(plain) ? plain : `${plain}.`) : ""
 }
 
-/** Who is coming, as a sentence subject: the person's first name, else "Ryan and the crew" while the visit has no one. */
-export const whoIsComing = (v: Pick<VisitFacts, "who">) => v.who ?? "Ryan and the crew"
+/** "the Trailhead crew": who is coming when no one has the visit, in the words of the sign-off every customer email carries (never a second literal). */
+export const THE_CREW = `${SIGN_OFF.charAt(0).toLowerCase()}${SIGN_OFF.slice(1)}`
+
+/**
+ * Who is coming, for EVERY customer email (the owner, Dec 26 2026: "It should default to whoever on the schedule is in there, and if it's unassigned, then it should say the Trailhead crew.
+ * It may be Ryan, it may not be."): the first name of the person on the visit when someone has it, else "the Trailhead crew". Never a typed name. `person` is who has the visit now;
+ * a row queued before it was carried has only `who` (the name once the day-before message existed). Texts do not read this: they keep `who` and their own rule.
+ */
+export const whoIsComing = (v: Pick<VisitFacts, "who" | "person">) => v.person ?? v.who ?? THE_CREW
+
+/** The same at the start of a sentence: "Ryan", "The Trailhead crew". */
+export const whoIsComingFirst = (v: Pick<VisitFacts, "who" | "person">) => {
+  const who = whoIsComing(v)
+  return `${who.charAt(0).toUpperCase()}${who.slice(1)}`
+}
 
 
 /** What Ryan does at each visit, one plain line, as the done step and the confirmation say it. */
