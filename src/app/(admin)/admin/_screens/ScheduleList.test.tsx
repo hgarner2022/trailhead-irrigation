@@ -550,10 +550,10 @@ describe("New job", () => {
     await userEvent.click(await sheet.findByRole("button", { name: /Dana Reed/ }))
     await userEvent.selectOptions(sheet.getByLabelText("What are we doing?"), "repair")
     expect(sheet.getByRole("button", { name: "Add job" })).toBeEnabled()
-    expect(sheet.getByLabelText("Minutes")).toHaveValue("120")
+    expect(sheet.getByLabelText("Minutes")).toHaveValue("60")
     expect(sheet.getByLabelText("Price")).toHaveValue("145")
     await userEvent.click(sheet.getByRole("button", { name: "Add job" }))
-    expect(a.createVisit).toHaveBeenCalledWith(expect.objectContaining({ customerId: "cx", serviceKey: "repair", durationMinutes: 120, price: 145 }))
+    expect(a.createVisit).toHaveBeenCalledWith(expect.objectContaining({ customerId: "cx", serviceKey: "repair", durationMinutes: 60, price: 145 }))
     expect(vi.mocked(a.createVisit).mock.calls[0]![0]).not.toHaveProperty("scheduledOn")
   })
 

@@ -46,11 +46,10 @@ import { ACTIONS, CARD_NONE, CONFIRM_BOOK, CONFIRM_PASS, NO_EXTRAS, QUESTIONS, Q
 
 export type { Booked, BookedPassSummary, BookedPassVisit, BookingFormProps, BookingProgress, Requested } from "./booking-form-types"
 
-const PASS_KEY = "season-pass"
-const SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
+const PASS_KEY = "season-pass", SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)
 
-export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, onRequest, timing: givenTiming, cardSlot, photosOff = false, onEmail, onSlotTaken }: BookingFormProps) {
+export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-04-14", initial = {}, offersFor = defaultOffers, known = fixtureKnown, signedIn = null, passEntry, serviceEntry = false, places = fixturePlaces, prototype = false, onBooked, onPassBooked, onRequested, onOpenAccount, onStep, onBook, onBookPass, onRequest, timing: givenTiming, cardSlot, photosOff = false, onEmail, onSlotTaken }: BookingFormProps) {
   const company = useCompany(), area = useServiceArea()
   const [fields, dispatch] = useCheckoutState({ today, serviceArea: area, ...(signedIn ? signedInFields(signedIn) : {}), ...(passEntry?.zones ? { zones: passEntry.zones } : {}), ...initial.fields })
   const [quote, setQuote] = useState(initial.quote ?? Boolean(initial.service && quotableOf(catalogue).some((e) => e.key === initial.service))) // `?service=lights` is a request, never "Booked" with nothing sent
@@ -63,9 +62,10 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const service = [...lists.bookable, ...lists.quotable].find((e) => e.key === serviceKey) ?? null
   const plan = useMemo(() => (service?.kind === "pass" ? passPlanFor(today, fields.inspection, timing) : null), [service, today, fields.inspection, timing])
   // A signed-in customer starts at Service (after it when the service is chosen), never asked what the account holds (lib/booking/signed-in.ts); with no property on file the form opens on the address.
-  // From the website's Season Pass button the pass is chosen already, so the Service step is never asked (`passEntry`).
-  const skips: readonly FormStep[] = [...skippedSteps(Boolean(signedIn), service, quote, Boolean(signedIn?.property.card)), ...(passEntry ? (["service"] as const) : [])]
-  const [step, setStep] = useState<FormStep>(initial.step ?? (signedIn ? stepsFor(service, quote, plan, false, skips)[service && !passEntry ? 1 : 0]! : "address"))
+  // From the website's Season Pass button the pass is chosen already, so the Service step is never asked (`passEntry`); the same from a service's own Book Online or quote button (`serviceEntry`), while the form offers that service.
+  const entered = Boolean(passEntry) || (serviceEntry && [...lists.bookable, ...lists.quotable].some((e) => e.key === initial.service))
+  const skips: readonly FormStep[] = [...skippedSteps(Boolean(signedIn), service, quote, Boolean(signedIn?.property.card)), ...(entered ? (["service", "quote-service"] as const) : [])]
+  const [step, setStep] = useState<FormStep>(initial.step ?? (signedIn ? stepsFor(service, quote, plan, false, skips)[service && !entered ? 1 : 0]! : "address"))
   const [attempted, setAttempted] = useState(initial.attempted ?? false)
   const [presses, setPresses] = useState(initial.attempted ? 1 : 0)
   const [picks, setPicks] = useState<Record<string, DayTimePick>>(initial.picks ?? {})
@@ -257,7 +257,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       )
       break
     case "details":
-      body = quote || !service ? <QuoteDetails {...details} /> : <ServiceDetails service={service} plan={plan} addOn={service.kind === "pass" && <PassAddOn fields={fields} set={set} />} zones={fields.zones} onZones={(n) => set("zones", n)} access={fields.access} onAccess={(a) => set("access", a)} attempted={attempted} extras={extras} onExtras={setExtras} onFile={property ? { zones: property.zones !== null && fields.zones === property.zones, access: fields.access === accessOf(property) } : undefined} upsell={upsell(service.key)} {...details} />
+      body = quote || !service ? <QuoteDetails service={service?.name} {...details} /> : <ServiceDetails service={service} plan={plan} addOn={service.kind === "pass" && <PassAddOn fields={fields} set={set} />} zones={fields.zones} onZones={(n) => set("zones", n)} access={fields.access} onAccess={(a) => set("access", a)} attempted={attempted} extras={extras} onExtras={setExtras} onFile={property ? { zones: property.zones !== null && fields.zones === property.zones, access: fields.access === accessOf(property) } : undefined} upsell={upsell(service.key)} {...details} />
       break
     case "day":
       body = <CalendarGroups error={stepError ?? slotTaken ?? undefined} groups={groups} picks={heldPicks} onPick={(k, p) => (setSlotTaken(null), setPicks((prev) => ({ ...prev, [k]: p })))} note={when} onNote={setWhen} />

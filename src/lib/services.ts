@@ -105,7 +105,10 @@ const DESCRIPTION: Record<Exclude<ServiceKind, "other"> | "repair-large", string
 const REPAIR_HOURLY_PRICE = 145
 const WATER_EFFICIENCY_PRICE = 145
 const WATER_EFFICIENCY_DESCRIPTION = "A visit to look at your yard and what you want to improve."
-const REPAIR_SLOT_MINUTES = 120
+// A repair and a water efficiency visit are one hour on the schedule (the owner, Dec 26 2026; they were 120 and 90). Seed values only: a database that has rows keeps what Settings > Services holds.
+const REPAIR_SLOT_MINUTES = 60
+const WATER_EFFICIENCY_SLOT_MINUTES = 60
+const LARGE_REPAIR_SLOT_MINUTES = 120
 const BANDS = [
   { suffix: "8", minZones: 1, maxZones: 8, slotMinutes: 60 },
   { suffix: "12", minZones: 9, maxZones: 12, slotMinutes: 90 },
@@ -153,7 +156,7 @@ const RAW: ServiceDef[] = [
   { key: "consult", name: "Free consultation", description: DESCRIPTION.consult, kind: "consult", bookable: false, price: 0, slotMinutes: 30, quoteOnly: false },
   // Water efficiency and drip work is usually quoted (the owner, Nov 30 2026: "often a quote"), so the default is We quote; the $145 visit price stays on the row for the office (Hannah, Nov 22 2026:
   // "Water efficiency is 145"). It still shares kind `consult` with the free consultation: its own kind needs a `visit_kind` enum value, which is a migration.
-  { key: "water-efficiency", name: "Water efficiency and drip", description: WATER_EFFICIENCY_DESCRIPTION, kind: "consult", bookable: false, price: WATER_EFFICIENCY_PRICE, slotMinutes: 90, quoteOnly: true },
+  { key: "water-efficiency", name: "Water efficiency and drip", description: WATER_EFFICIENCY_DESCRIPTION, kind: "consult", bookable: false, price: WATER_EFFICIENCY_PRICE, slotMinutes: WATER_EFFICIENCY_SLOT_MINUTES, quoteOnly: true },
   {
     key: "rachio-install-8",
     name: "Rachio smart controller install, up to 8 zones",
@@ -181,7 +184,7 @@ const RAW: ServiceDef[] = [
   // Quoted, never booked online. (Hannah, Nov 20 2026, wanted the installation bookable as a design visit with no price; Settings > Services cannot yet show a bookable service with no price, so it stays
   // quoted until it can. The booking form reads this row: `bookingCatalogue({ install: "bookable" })` is what it looks like flipped.)
   { key: "install", name: "New sprinkler system installation", description: DESCRIPTION.install, kind: "install", bookable: false, slotMinutes: 120, quoteOnly: true },
-  { key: "repair-large", name: "Larger sprinkler repair", description: DESCRIPTION["repair-large"], kind: "repair", bookable: false, priceUnit: "hour", slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: true },
+  { key: "repair-large", name: "Larger sprinkler repair", description: DESCRIPTION["repair-large"], kind: "repair", bookable: false, priceUnit: "hour", slotMinutes: LARGE_REPAIR_SLOT_MINUTES, quoteOnly: true },
   // Not offered for the 2026 season (/pricing); listed so the catalogue is whole.
   { key: "aeration", name: "Core aeration", description: DESCRIPTION.aeration, kind: "aeration", bookable: false, slotMinutes: 60, quoteOnly: false },
   { key: "lights", name: "Christmas lights", description: DESCRIPTION.lights, kind: "lights", bookable: false, slotMinutes: 120, quoteOnly: true },

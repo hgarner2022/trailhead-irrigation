@@ -153,6 +153,8 @@ export function BookingClient({ services, today, stripeKey, initialService, init
       }}
       timing={timing}
       passEntry={passEntry && sellsPass ? { zones: initialZones } : undefined}
+      // a service's own Book Online button: that service is chosen already and the Service step is not asked (the form checks it is one it books today)
+      serviceEntry={Boolean(initialService)}
       photosOff={!photosOn}
       initial={{ ...(initialService ? { service: initialService } : {}), ...(initialZones ? { fields: { zones: initialZones } } : {}) }}
       cardSlot={({ email, firstName, lastName, onSaved }) =>

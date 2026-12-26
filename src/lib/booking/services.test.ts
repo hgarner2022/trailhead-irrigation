@@ -31,6 +31,17 @@ describe("the booking catalogue is the backend catalogue", () => {
     expect(quotableOf(bookingCatalogue(SERVICE_LIST, { repair: "quote" })).some((e) => e.key === "repair")).toBe(true)
     expect(bookableOf(bookingCatalogue(SERVICE_LIST, { aeration: "bookable" })).some((e) => e.key === "aeration")).toBe(true)
   })
+  it("shows a customer no length for a service priced by the hour, whichever service that is; the minutes still size the start times", () => {
+    const repair = SERVICES.find((e) => e.key === "repair")!
+    expect(repair.hourly).toBe(true)
+    expect(repair.length).toBeUndefined()
+    expect(repair.minutes).toBe(SERVICE_LIST.find((s) => s.key === "repair")!.slotMinutes)
+    // the rule is the row's price unit, not the service: a repair set to Fixed in Settings reads its length again, a blowout set to Hourly loses it
+    const flipped = bookingCatalogue(SERVICE_LIST.map((s) => (s.key === "repair" ? { ...s, priceUnit: "fixed" as const, slotMinutes: 60 } : s.key === "blowout" ? { ...s, priceUnit: "hour" as const } : s)))
+    expect(flipped.find((e) => e.key === "repair")!.length).toBe("About 1 hour")
+    expect(flipped.find((e) => e.key === "fall-blowout")!.length).toBeUndefined()
+    expect(SERVICES.find((e) => e.key === "spring-turn-on")!.length).toBe("About 1 hour")
+  })
   it("prices the turn-on and the blowout by the catalogue's own per-zone rule, the same per-zone price beyond 12", () => {
     const turnOn = SERVICES.find((e) => e.key === "spring-turn-on")!
     const amount = turnOn.amount as (z: number) => number

@@ -234,7 +234,7 @@ export const PeekTablet768FivePeopleDay: Story = {
   globals: { viewport: { value: "tablet", isRotated: false } },
   args: { world: teamWorld(5), hidden: [], view: "day", day: "2026-11-12" },
   play: async ({ canvasElement }) => {
-    const target = (await within(canvasElement).findAllByRole("button", { name: /^Cherry Ave, Repair, Firestone, 11:45 am to 1:45 pm/ }))[0]!
+    const target = (await within(canvasElement).findAllByRole("button", { name: /^Cherry Ave, Repair, Firestone, 11:45 am to 12:45 pm/ }))[0]!
     await userEvent.click(target)
     const content = await waitFor(() => { const c = document.querySelector<HTMLElement>('[data-slot="peek-anchor"]'); if (!c) throw new Error("no peek"); return c })
     await waitFor(() => expect(content.getBoundingClientRect().width).toBeGreaterThan(0))

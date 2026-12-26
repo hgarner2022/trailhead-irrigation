@@ -3,7 +3,7 @@ import { PageBanner } from "@/components/sections/PageBanner"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { WaterSavingsCalculator } from "@/components/sections/WaterSavingsCalculator"
 import { loadSiteFacts } from "@/lib/site/facts"
-import { bookLink } from "@/lib/booking-links"
+import { bookLink, quoteLink } from "@/lib/booking-links"
 import { loadBookLinks } from "@/lib/site/book-links"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
@@ -136,7 +136,7 @@ export default async function WaterEfficiencyPage() {
               headline="Quoted"
               sub="for your yard"
               points={["Drip conversions, rotary nozzles, layout evaluations and leak checks", "A price for your yard before any work starts"]}
-              cta={{ href: "/contact", label: "Request a quote" }}
+              cta={{ href: quoteLink(book, "water-efficiency"), label: "Request a quote" }}
               ctaOnPhone
             />
           </div>
@@ -201,7 +201,7 @@ export default async function WaterEfficiencyPage() {
         </div>
       </section>
 
-      <CTAStrip />
+      <CTAStrip page="/water-efficiency" />
     </>
   )
 }

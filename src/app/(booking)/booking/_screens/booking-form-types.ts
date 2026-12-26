@@ -211,6 +211,8 @@ export interface BookingFormProps {
   signedIn?: SignedIn | null
   /** the customer came from the website's Season Pass button (the calculator or the page): the pass is chosen already, so the Service step is skipped, and the zones are the calculator's (`?zones=`) when given */
   passEntry?: { zones?: number }
+  /** the customer came from one service's own Book Online button (`/booking?service=spring-turn-on`): `initial.service` is chosen already, so the Service step is skipped (Hannah, Dec 26 2026), for a service we quote too (the request names it on Details); a service the form does not offer today still opens the list */
+  serviceEntry?: boolean
   /** Storybook only: prototype helpers (the note that the card form is drawn, "Add 2 sample photos"). Off in the customer screen. */
   prototype?: boolean
   places?: PlaceProvider

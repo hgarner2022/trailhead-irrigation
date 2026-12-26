@@ -15,6 +15,8 @@ export interface BookLinks {
   readonly on: boolean
   /** booking keys whose Online value is "Book a day" (the Season Pass only while the form can sell it); empty while off */
   readonly bookable: readonly string[]
+  /** booking keys whose Online value is "We quote": the form takes a request for them ("Send to Ryan"); read only by `quoteLink` */
+  readonly quotable?: readonly string[]
 }
 
 /** The switch off: every link is today's. */
@@ -41,6 +43,15 @@ export function bookLink(links: BookLinks, entry?: BookEntry, options: { zones?:
   if (!entry) return BOOKING_PATH
   const key = keyOf(entry)
   return links.bookable.includes(key) ? bookHref(key, options.zones) : today
+}
+
+/**
+ * The link of a quote button on a service's own page ("Get an installation quote", "Request a quote"; Hannah, Dec 26 2026: it "should go to a request"). On, and while Settings >
+ * Services holds that service as We quote (or Book a day), it opens the booking form on that service: a request that ends "Send to Ryan" and lands in Requests, or the booking.
+ * Off, or for a service Settings has turned Off, it is today's /contact.
+ */
+export function quoteLink(links: BookLinks, key: BookingKey, today: BookToday = "/contact"): string {
+  return links.on && (links.bookable.includes(key) || Boolean(links.quotable?.includes(key))) ? bookHref(key) : today
 }
 
 /** The account's offer cards name their service on today's link too (`/book?service=repair`); with the switch on they are `bookLink`'s. */

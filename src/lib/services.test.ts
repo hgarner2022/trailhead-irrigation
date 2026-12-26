@@ -21,7 +21,10 @@ describe("SERVICES", () => {
     expect(serviceFor("turn-on", 12)!.slotMinutes).toBe(90)
     expect(serviceFor("turn-on", 13)!.slotMinutes).toBe(120)
     expect(SERVICES.blowout.slotMinutes).toBe(30)
-    expect(SERVICES.repair.slotMinutes).toBe(120)
+    expect(SERVICES.repair.slotMinutes).toBe(60)
+    // the owner, Dec 26 2026: a repair and a water efficiency visit are one hour; the larger repair we quote keeps two
+    expect(SERVICES["water-efficiency"]!.slotMinutes).toBe(60)
+    expect(SERVICES["repair-large"]!.slotMinutes).toBe(120)
     expect(SERVICES.consult.slotMinutes).toBe(30)
   })
 
