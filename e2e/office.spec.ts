@@ -21,6 +21,12 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await sheet.getByRole("button", { name: /^Day, / }).click()
   await sheet.getByRole("grid").getByRole("button", { name: new RegExp(`^${new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}(,|$)`) }).click()
   await sheet.getByRole("button", { name: "Add job" }).click()
+  // On a weekend the office is told Ryan does not work that day, nothing is made, and the second press books it.
+  if ([0, 6].includes(new Date(`${today}T12:00:00Z`).getUTCDay())) {
+    await expect(sheet.getByText("Ryan does not work that day. Book it anyway?")).toBeVisible()
+    expect(await sql("select id from customer where first_name = 'Walter' and last_name = 'Pemberton'")).toEqual([])
+    await sheet.getByRole("button", { name: "Add job" }).click()
+  }
 
   // Add job lands on the job's own page: its service as the title, who it is for under it, the visit scheduled and the line at $145.
   await orRecover(
@@ -322,7 +328,7 @@ test("A contact form post becomes a request, a quote the customer approves, and 
 
 // 12. The Schedule: each view opens; a drag moves the visit and texts no one (the server's warning, when there is one, asks "Move anyway?" first), and the toast's Notify the customer opens the ready message and Send queues it; the peek's Open job goes to the job.
 test("the Schedule opens its views, moves on a drag without texting, notifies from the toast and opens the job from the peek", async ({ page }) => {
-  // Kit's visit is today, or Monday when today is a Sunday (the people work Monday to Saturday), so the walk never skips
+  // Kit's visit is today, or Monday when today is a Sunday (Ryan works Monday to Friday, Tech Two Saturday too), so the walk never skips
   const today = workdayFromToday()
   const kit = CUSTOMERS.kit
   await page.goto(`/admin/schedule?view=day&day=${today}`)

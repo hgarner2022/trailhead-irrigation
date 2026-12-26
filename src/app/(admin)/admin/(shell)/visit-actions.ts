@@ -152,6 +152,8 @@ export interface NewVisitInput {
   personId?: string
   price?: number
   notes?: string
+  /** book a day that breaks a rule (the person saw the warning) */
+  confirm?: boolean
 }
 
 export const createVisit = async (input: NewVisitInput): Promise<ActionOutcome<{ id: string; jobId: string }>> =>
