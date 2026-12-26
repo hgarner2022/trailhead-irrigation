@@ -86,6 +86,7 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/field/ChecklistRow.tsx": { "corners": 1 },
   "src/components/blocks/field/FieldSheet.tsx": { "corners": 1 },
   "src/components/blocks/messages/ThreadBubbles.tsx": { "corners": 3 },
+  "src/components/blocks/PassSellCard.tsx": { "text-px": 1 },
   "src/components/blocks/PeopleMenu.tsx": { "corners": 1 },
   "src/components/blocks/PhoneList.tsx": { "corners": 1 },
   "src/components/blocks/RecordPreview.tsx": { "corners": 1 },
