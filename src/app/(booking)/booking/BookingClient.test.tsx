@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, render } from "@testing-library/react"
+import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { SERVICE_LIST } from "@/lib/services"
@@ -41,5 +42,12 @@ describe("the open days of the live form", () => {
     await pass(120)
     expect(m.loadOffers).toHaveBeenCalledTimes(1)
     expect(m.seen.at(-1)).toEqual([])
+  })
+
+  it("asks nothing while the server renders the page: a signed-in customer's town is known from the first render", () => {
+    renderToString(<BookingClient services={SERVICE_LIST} today="2027-04-21" />)
+    expect(m.loadOffers).not.toHaveBeenCalled()
+    // still being read, never "no day is open"
+    expect(m.seen.at(-1)).not.toEqual([])
   })
 })
