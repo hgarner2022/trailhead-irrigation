@@ -81,7 +81,30 @@ describe("Find a time in New job", () => {
     expect(screen.getByRole("button", { name: "Add job" })).toBeEnabled()
     await userEvent.click(screen.getByRole("button", { name: "Add job" }))
     await waitFor(() => expect(actions.createVisit).toHaveBeenCalledTimes(1))
-    expect(sent(actions)).toMatchObject({ scheduledOn: "2026-11-19", startTime: "09:00" })
+    // the server refuses such a place until it is told the office saw the problem
+    expect(sent(actions)).toMatchObject({ scheduledOn: "2026-11-19", startTime: "09:00", confirm: true })
+  })
+
+  it("a day picked by hand that breaks a rule is asked about in the server's words, and the next Add job books it; another day asks again", async () => {
+    const actions = open()
+    const refused = { ok: false as const, message: "Ryan does not work that day.", conflicts: ["Ryan does not work that day."] }
+    actions.createVisit.mockResolvedValueOnce(refused as never).mockResolvedValueOnce(refused as never)
+    await choose("repair")
+    await screen.findByText("+14 min driving")
+    await userEvent.click(screen.getByRole("button", { name: /^Day,/ }))
+    await pickDay(screen, userEvent, "2026-11-21")
+    await userEvent.click(screen.getByRole("button", { name: "Add job" }))
+    expect(await screen.findByText("Ryan does not work that day. Book it anyway?")).toBeInTheDocument()
+    expect(actions.createVisit.mock.calls[0]![0 as never]).not.toHaveProperty("confirm")
+    // another day, on the calendar still open: the question is gone and that day is asked about on its own
+    await pickDay(screen, userEvent, "2026-11-28")
+    expect(screen.queryByText(/Book it anyway\?/)).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "Add job" }))
+    expect(await screen.findByText("Ryan does not work that day. Book it anyway?")).toBeInTheDocument()
+    expect(actions.createVisit.mock.calls[1]![0 as never]).not.toHaveProperty("confirm")
+    await userEvent.click(screen.getByRole("button", { name: "Add job" }))
+    await waitFor(() => expect(actions.createVisit).toHaveBeenCalledTimes(3))
+    expect(actions.createVisit.mock.calls[2]![0 as never]).toMatchObject({ scheduledOn: "2026-11-28", confirm: true })
   })
 
   it("a day picked by hand lists that day's open starts from the server and what the day breaks, and a start picked there is sent", async () => {
