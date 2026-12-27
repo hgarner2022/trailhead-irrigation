@@ -8,6 +8,7 @@ import type { ServiceItem } from "@/lib/admin/types"
 import { PRICE_AT_VISIT, bookingCatalogue, lengthWords, shortLength, type ServiceEntry } from "@/lib/booking/services"
 import { priceRuleWords, type ServiceDef } from "@/lib/services"
 import { windowWords } from "@/lib/services-window"
+import { LEADING, serviceGroupId } from "./new-job-model"
 import { priceIsFixed, record, type Actor, type SettingsState } from "./settings-model"
 import { setGroupField, type ServiceGroup } from "./settings-services"
 
@@ -74,6 +75,19 @@ export function lengthLine(group: ServiceGroup): string {
   const minutes = group.rows.map((r) => r.slotMinutes)
   const [low, high] = [Math.min(...minutes), Math.max(...minutes)]
   return low === high ? shortLength(low) : `${shortLength(low)} to ${shortLength(high)}`
+}
+
+/**
+ * The list's order, the New job picker's own: Repair, Spring turn-on, Fall blowout, Mid-season inspection, then the rest by name. A
+ * service being added stays last, so its row does not move while its name is typed.
+ */
+export function listOrder(groups: readonly ServiceGroup[]): ServiceGroup[] {
+  const rank = (g: ServiceGroup) => {
+    if (g.rows.every(isNew)) return LEADING.length + 1
+    const at = LEADING.indexOf(serviceGroupId(g.rows[0]!.key))
+    return at === -1 ? LEADING.length : at
+  }
+  return [...groups].sort((a, b) => rank(a) - rank(b) || (rank(a) > LEADING.length ? 0 : a.name.localeCompare(b.name)))
 }
 
 /** The closed row's quiet line: the price in words, the length, and the dates when it has any. */

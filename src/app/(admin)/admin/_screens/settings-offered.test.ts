@@ -4,7 +4,7 @@ import type { AdminData, ServiceItem } from "@/lib/admin/types"
 import { SERVICE_LIST } from "@/lib/services"
 import { newServiceKey } from "../(shell)/settings-save"
 import type { Actor, SettingsState } from "./settings-model"
-import { addService, dropNewService, isNew, offeredChoices, offeredOf, setOffered, summaryLine } from "./settings-offered"
+import { addService, dropNewService, isNew, listOrder, offeredChoices, offeredOf, setOffered, summaryLine } from "./settings-offered"
 import { groupServices } from "./settings-services"
 import { pendingLines } from "./settings-tabs/change-words"
 
@@ -40,6 +40,17 @@ describe("where a service is offered", () => {
     expect(summaryLine(groupOf(state(), "turn-on-8"))).toMatch(/^\$145 up to 8 zones, then \$10 a zone · 1 hr to 2 hr/)
     expect(summaryLine(groupOf(state(), "repair"))).toMatch(/^\$145 an hour/)
     expect(summaryLine(groupOf(state(), "install"))).toMatch(/^Quoted/)
+  })
+})
+
+describe("the list's order", () => {
+  it("leads with repair, turn-on, blowout and inspection, then the rest by name, a service being added last", () => {
+    const groups = listOrder(groupServices(addService(state(), actor).services))
+    const names = groups.map((g) => g.name)
+    expect(names.slice(0, 4).map((n) => n.split(/[ ,]/)[0])).toEqual(["Sprinkler", "Spring", "Fall", "Mid-season"])
+    const rest = names.slice(4, -1)
+    expect(rest).toEqual([...rest].sort((a, b) => a.localeCompare(b)))
+    expect(groups.at(-1)!.rows.every(isNew)).toBe(true)
   })
 })
 
