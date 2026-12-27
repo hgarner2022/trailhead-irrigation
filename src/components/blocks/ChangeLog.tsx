@@ -1,4 +1,3 @@
-import { History } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { SettingsChange } from "@/lib/admin/types"
 import { TIME_ZONE, shortDate } from "@/lib/admin/format"
@@ -18,7 +17,7 @@ const clock = (iso: string) =>
 
 export function ChangeLog({ changes, className }: ChangeLogProps) {
   if (changes.length === 0) {
-    return <EmptyState className={className} icon={History} title="No changes yet" line="Every edit made here is listed with who made it." />
+    return <EmptyState className={className} size="sm" title="No changes yet" line="Every edit made here is listed with who made it." />
   }
   // Newest first; entries with the same time keep the order they were logged in, latest on top.
   const newestFirst = changes.map((change, i) => ({ change, i })).sort((a, b) => (a.change.at < b.change.at ? 1 : a.change.at > b.change.at ? -1 : b.i - a.i)).map((x) => x.change)
