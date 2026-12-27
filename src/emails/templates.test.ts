@@ -404,7 +404,7 @@ describe("wording per kind", () => {
   it("a marketing email's footer carries the signed link as Unsubscribe, in the HTML and in the plain text", () => {
     const url = `${origin}/unsubscribe?c=cus_1&token=abc`
     const linked = tipsEmail({ origin, firstName: "Andrea", accountUrl: `${origin}/account`, unsubscribeUrl: url })
-    expect(linked.html).toContain(`<a href="${url.replace(/&/g, "&amp;")}" style="color:#57534E;text-decoration:underline">Unsubscribe</a>`)
+    expect(linked.html).toContain(`<a href="${url.replace(/&/g, "&amp;")}" style="color:#475569;text-decoration:underline">Unsubscribe</a>`)
     expect(linked.text).toContain(`Unsubscribe: ${url}`)
     expect(linked.html).not.toContain("Reply to stop")
   })

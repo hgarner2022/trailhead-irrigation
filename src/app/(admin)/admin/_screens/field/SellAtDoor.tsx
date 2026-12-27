@@ -9,11 +9,11 @@ export function SellAtDoor({ onNewJob, onNewQuote }: { onNewJob?: () => void; on
   if (!onNewJob && !onNewQuote) return null
   return (
     <section aria-label="New job or New quote" data-slot="field-sell" className="grid grid-cols-2 gap-2">
-      <Button type="button" variant="outline" size="touch" onClick={onNewJob} className="w-full bg-card">
+      <Button type="button" variant="outline" onClick={onNewJob} className="w-full bg-card">
         <Plus className="size-4" aria-hidden />
         New job
       </Button>
-      <Button type="button" variant="outline" size="touch" onClick={onNewQuote} className="w-full bg-card">
+      <Button type="button" variant="outline" onClick={onNewQuote} className="w-full bg-card">
         <FilePlus2 className="size-4" aria-hidden />
         New quote
       </Button>

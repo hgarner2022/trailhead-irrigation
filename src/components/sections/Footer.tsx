@@ -51,7 +51,7 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
               <Link href="/" aria-label="Trailhead Lawn & Irrigation, home">
                 <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={200} height={150} className="h-24 w-auto" />
               </Link>
-              <p className="font-display text-2xl text-white">Go find your trail.</p>
+              <p className="type-site-sub text-white">Go find your trail.</p>
               <p className="text-sm text-white/70 max-w-xs">
                 Sprinkler turn-ons, repairs, blowouts and new systems across Northern Colorado. Locally owned and owner-operated.
               </p>

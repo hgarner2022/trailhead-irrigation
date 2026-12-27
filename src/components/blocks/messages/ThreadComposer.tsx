@@ -93,7 +93,7 @@ export function ThreadComposer({ first, draft, onDraft, firstText, onSend, block
         </p>
         <div className="flex items-center justify-between gap-3">
           {email ? <span /> : <p className="type-admin-meta text-muted-foreground">{countLine(count)}</p>}
-          <Button type="submit" size="field" disabled={!can}>
+          <Button type="submit" size="lg" disabled={!can}>
             {sendLabel}
           </Button>
         </div>

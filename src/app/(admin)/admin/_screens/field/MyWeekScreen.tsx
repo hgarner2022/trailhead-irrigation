@@ -60,7 +60,7 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, a
               <TodayVisitRow {...todayRowOf({ ...s, route: 0 }, areas)} window="" route={undefined} work="not-done" workLabel={s.notDone ?? "Not complete"} pills={{ work: true }} hidePerson edge={whose?.(s.id)?.edge ?? null} personLine={whose?.(s.id)?.name} onOpen={(id) => onOpen?.(id)} />
               {onPlace && (
                 <li className="bg-card px-4 py-2">
-                  <Button type="button" variant="outline" size="field" className="w-full text-navy" onClick={() => onPlace(s.id)}>
+                  <Button type="button" variant="outline" size="lg" className="w-full text-navy" onClick={() => onPlace(s.id)}>
                     {`Place ${s.firstName}`}
                   </Button>
                 </li>

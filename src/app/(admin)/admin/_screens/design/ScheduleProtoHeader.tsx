@@ -36,22 +36,22 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
         className="max-md:sr-only"
         primary={
           p.live?.readOnly ? undefined : (
-            <Button type="button" size="touch" onClick={() => p.onNewJob?.(view === "day" ? day : undefined)}>
+            <Button type="button" onClick={() => p.onNewJob?.(view === "day" ? day : undefined)}>
               New job
             </Button>
           )
         }
       />
       {!whole && <div data-slot="schedule-phone-date" className="flex items-center gap-1 md:hidden">
-        <Button type="button" variant="ghost" size="touch-icon" className="shrink-0" aria-label={`Previous ${UNIT[view]}`} onClick={() => p.setDay(shift(view, day, -1))}>
+        <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={`Previous ${UNIT[view]}`} onClick={() => p.setDay(shift(view, day, -1))}>
           <ChevronLeft className="size-5" aria-hidden />
         </Button>
-        <Button type="button" variant="ghost" size="touch-icon" className="shrink-0" aria-label={`Next ${UNIT[view]}`} onClick={() => p.setDay(shift(view, day, 1))}>
+        <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={`Next ${UNIT[view]}`} onClick={() => p.setDay(shift(view, day, 1))}>
           <ChevronRight className="size-5" aria-hidden />
         </Button>
         <p aria-live="polite" className="type-admin-title min-w-0 flex-1 truncate px-1 text-navy">{range}</p>
         {day !== p.today && (
-          <Button type="button" variant="outline" size="touch" className="shrink-0 px-4" onClick={() => p.setDay(p.today)}>
+          <Button type="button" variant="outline" className="shrink-0 px-4" onClick={() => p.setDay(p.today)}>
             Today
           </Button>
         )}
@@ -73,12 +73,12 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
         <PeopleMenu people={p.people} hidden={p.hidden} onToggle={p.togglePerson} compact quiet />
         <div className="flex items-center gap-x-1 gap-y-2 md:ml-auto md:gap-x-2">
           <div role="group" aria-label="Panels" data-slot="schedule-panel-toggles" className="flex items-stretch divide-x divide-border overflow-hidden rounded-lg border border-border bg-background">
-            <Button type="button" variant="ghost" size="adaptive" aria-label={`Unscheduled (${p.state.unscheduled.length})`} className={TOGGLE} aria-pressed={p.panels.unscheduled} onClick={() => p.togglePanel("unscheduled")}>
+            <Button type="button" variant="ghost" aria-label={`Unscheduled (${p.state.unscheduled.length})`} className={TOGGLE} aria-pressed={p.panels.unscheduled} onClick={() => p.togglePanel("unscheduled")}>
               <Inbox className="size-4 md:hidden" aria-hidden />
               <span aria-hidden className="tabular-nums md:hidden">{p.state.unscheduled.length}</span>
               <span aria-hidden className="tabular-nums max-md:hidden">{`Unscheduled (${p.state.unscheduled.length})`}</span>
             </Button>
-            <Button type="button" variant="ghost" size="adaptive" aria-label="Map" className={TOGGLE} aria-pressed={p.panels.map} onClick={() => p.togglePanel("map")}>
+            <Button type="button" variant="ghost" aria-label="Map" className={TOGGLE} aria-pressed={p.panels.map} onClick={() => p.togglePanel("map")}>
               <MapPin className="size-4 md:hidden" aria-hidden />
               <span className="max-md:hidden">Map</span>
             </Button>

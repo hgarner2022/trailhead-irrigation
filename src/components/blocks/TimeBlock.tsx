@@ -97,7 +97,7 @@ export function TimeBlock({ block: b, personIndex = 0, who, variant = "block", s
       )}
     >
       {!b.planned && <span aria-hidden data-slot="time-block-fill" className={cn("pointer-events-none absolute inset-0 transition-colors duration-(--motion-fast) motion-reduce:transition-none", b.done ? "bg-stone" : cn(s.tint, s.hover, hovered && s.hot))} />}
-      {!b.planned && <span aria-hidden data-slot="time-block-edge" className={cn("pointer-events-none absolute inset-y-0 left-0 w-[3px]", b.done ? "bg-muted/50" : s.dot)} />}
+      {!b.planned && <span aria-hidden data-slot="time-block-edge" className={cn("pointer-events-none absolute inset-y-0 left-0 w-[3px]", b.done ? "bg-muted-ink/50" : s.dot)} />}
       {conflict && <span aria-hidden data-slot="overlap-mark" className="pointer-events-none absolute right-0 top-0 z-[1] size-2 rounded-bl-sm bg-destructive" />}
       <button
         ref={handleRef}

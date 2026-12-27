@@ -105,22 +105,24 @@ The Appy.AI reference libraries (`ui/` and `pro-blocks/`) are not part of this r
 | `--primary-dark` | `#B45309` | Resting background of the primary button (Nov 12 2026, WCAG AA); hover for other orange elements |
 | `--primary-deep` | `#92400E` | Hover for buttons resting on primary-dark |
 | `--primary-light` | `#F59E0B` | Light accent variant |
-| `--navy` | `#2B3544` | Dark navy — headers, hero backgrounds (from logo badge) |
-| `--navy-light` | `#3D4F63` | Lighter navy for secondary text |
-| `--charcoal` | `#1E293B` | Darkest shade — footer, dark sections |
+| `--navy` | `#1E293B` | Dark slate: headers, hero backgrounds, the rail (the Slate theme, Dec 27 2026) |
+| `--navy-light` | `#334155` | Lighter slate for secondary text |
+| `--charcoal` | `#0F172A` | Darkest shade: footer, body ink |
 | `--white` | `#FFFFFF` | Backgrounds, text on dark |
-| `--cream` | `#FAFAF8` | Off-white section backgrounds |
-| `--stone` | `#F5F5F4` | Subtle background alternation |
-| `--border` | `#E7E5E4` | Borders, dividers |
-| `--muted` | `#78716C` | Secondary/muted text |
+| `--cream` | `#F8FAFC` | Off-white section backgrounds |
+| `--stone` | `#F1F5F9` | Subtle background alternation |
+| `--border` | `#E2E8F0` | Borders, dividers |
+| `--muted-ink` | `#64748B` | A grey mark (a done visit's edge, an off switch); `--muted` is a quiet surface (= stone), as in shadcn; grey text is `text-muted-foreground` |
 | `--success` | `#16A34A` | Green accents (lawn health, check marks) |
 
-App surfaces (admin dashboard, Season Pass checkout, customer pass page) follow `docs/DESIGN.md`; app tokens live in the same `@theme` block in `globals.css`.
+App surfaces (admin dashboard, Season Pass checkout, customer pass page) follow `docs/DESIGN.md`.
+
+**Where a value lives (Dec 27 2026, `docs/plans/2026-12-27-design-tokens-research.md`).** `src/app/tokens.css` has two layers: the THEME (plain variables under `:root`, shadcn's and tweakcn's names plus ours, each value typed once; a name that equals another points at it with `var()` in the `:root, [data-theme]` block) and the MAP (`@theme inline`, which only hands the theme to Tailwind and holds no value). To change a colour or the corner size, change the theme layer, never the map and never a component. **The theme is Slate with Outfit over Inter (Hannah, Dec 27 2026: "I like a slate outfit. It's the best, and I locked that one in"; she hates green, never propose it).** Colours that cannot read the tokens are copied in `src/lib/field/tokens.ts`, `src/emails/layout.ts`, `src/app/manifest.ts` and `src/lib/messaging/pass-image.tsx`: change them with the theme. `src/app/themes.test.ts` fails when the map holds a value, a hex is typed twice, or the theme drops below the contrast floors. **Type sizes came down a step the same day ("our font sizing is too big"):** the sizes are in that doc, section 7; do not raise a heading size without her. **Everything is a token (Hannah, Dec 27 2026: "I want everything to be tokenized. Fonts, sizing, everything."):** colour, the two fonts, the type ladder and the type roles, weights, letter spacing, the one `--radius`, five shadows, the one `--spacing` with the section padding and gutter, the control heights (`h-(--control)`, `-sm`, `-compact`, `-touch`, `-lg`, `-xl`; Button, Input and Select read them) (Button has five sizes and no more, `sm`, `default`, `lg`, `xl`, `icon`; 44 on a phone or a touch screen is the one `app-btn` rule in `app.css`, never a size or a typed `min-h-11`; a hand-made `<button>` fails the gate, rule `raw-button`) and motion all live in layer 1 of `tokens.css`, under Tailwind's and tweakcn's own names where one exists; `base.css` holds rules and no values. A new value goes into `tokens.css` first, never into a component or `base.css`, and gets a group on **Design system / Foundations** (Storybook; it reads `tokens.css` and draws every token, and its story test fails on a token with no group). Screens that still type a raw size, height or shadow are debt listed in that doc's section 5; moving them changes how they look, so each stage is shown to her first.
 
 ### Typography
-- **Headings**: Barlow Condensed (`font-display`); **body**: Source Sans 3. Both through `next/font` in `src/lib/fonts.ts`
-- **Marketing sizes**: Tailwind defaults (`text-sm` through `text-5xl`)
-- **Customer screens** (booking form, account, pay, quote, Season Pass checkout) set type by ROLE, never by size: `type-title` (36), `type-heading` (24, a section label), `type-option` (20), `type-body`, `type-item` and `type-value` (a line item's name and value), `type-label`, `type-meta`, `type-caption`, `type-figure` (the one total). They live at the top of `src/app/base.css`; the table is in `docs/DESIGN.md` "The customer type scale". A heading is never smaller than what is under it; every list of money is the `PriceLines` block (name regular at the left, value heavier at the right, tabular, one baseline) with `PriceTotal` for the total (Hannah, Nov 25 2026)
+- **Headings**: Outfit (`font-display`); **body**: Inter (the Slate theme, Hannah's pick Dec 27 2026). Both through `next/font` in `src/lib/fonts.ts`
+- **Marketing sizes**: headings by role: `type-site-title` (a page banner's h1, the closing strip), `type-site-heading` (every section h2, through `SectionHeader`), `type-site-lead`, `type-site-hero`; the ladder's top three steps are 40, 48, 56. Smaller text still uses `text-sm` to `text-xl`
+- **Customer screens** (booking form, account, pay, quote, Season Pass checkout) set type by ROLE, never by size: `type-title` (30), `type-heading` (20, a section label), `type-option` (18), `type-body`, `type-item` and `type-value` (a line item's name and value), `type-label`, `type-meta`, `type-caption`, `type-figure` (the one total). They live at the top of `src/app/base.css`; the table is in `docs/DESIGN.md` "The customer type scale". A heading is never smaller than what is under it; every list of money is the `PriceLines` block (name regular at the left, value heavier at the right, tabular, one baseline) with `PriceTotal` for the total (Hannah, Nov 25 2026)
 - Keep it simple — no more than 2 font weights on a page
 
 ### Spacing & Layout

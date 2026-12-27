@@ -26,14 +26,14 @@ export function FieldComponents() {
     <>
       <DsGroup title="Actions" line="One primary per screen, pinned, verb and object. Everything else is quiet.">
         <Spec name="Button" use="The admin's button at 48 (size field); the pinned bar's primary is the admin's filled orange. Primary, secondary (outline), destructive, quiet (ghost)." never="A second primary on a screen; a label that is not the effect." rn="Pressable with our Button styled from tokens.ts; android_ripple off; expo-haptics on press where the haptic map says.">
-          <State label="Primary"><Button size="field">Add line</Button></State>
-          <State label="Pressed"><Button size="field" className="brightness-90">Add line</Button></State>
-          <State label="Focused"><Button size="field" className="ring-2 ring-ring ring-offset-2">Add line</Button></State>
-          <State label="Disabled"><Button size="field" disabled>Add line</Button></State>
-          <State label="Secondary"><Button size="field" variant="outline">Not complete</Button></State>
-          <State label="Destructive"><Button size="field" variant="destructive">Cancel visit</Button></State>
-          <State label="Quiet"><Button size="field" variant="ghost">Cancel</Button></State>
-          <State label="Loading"><Button size="field" disabled aria-busy>Sending</Button></State>
+          <State label="Primary"><Button size="lg">Add line</Button></State>
+          <State label="Pressed"><Button size="lg" className="brightness-90">Add line</Button></State>
+          <State label="Focused"><Button size="lg" className="ring-2 ring-ring ring-offset-2">Add line</Button></State>
+          <State label="Disabled"><Button size="lg" disabled>Add line</Button></State>
+          <State label="Secondary"><Button size="lg" variant="outline">Not complete</Button></State>
+          <State label="Destructive"><Button size="lg" variant="destructive">Cancel visit</Button></State>
+          <State label="Quiet"><Button size="lg" variant="ghost">Cancel</Button></State>
+          <State label="Loading"><Button size="lg" disabled aria-busy>Sending</Button></State>
         </Spec>
         <Spec name="ActionBar" use="The one sticky bottom: On my way, Open visit, Mark complete, Collect, Charge $95. A quiet secondary beside it." never="Two filled buttons; a label that changes meaning mid-press." rn="Pinned View in the screen layout under SafeAreaView with the keyboard avoiding; Pressable for the buttons.">
           <State label="One primary" wide><ActionBar primary={{ label: "On my way" }} /></State>

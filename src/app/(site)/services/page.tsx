@@ -155,7 +155,7 @@ export default async function ServicesPage() {
                     href={service.href}
                     className="group grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-6 md:grid-cols-[1.1fr_1.4fr_auto_auto] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <h3 className="font-display text-2xl font-semibold text-navy group-hover:text-primary transition-colors">{service.label}</h3>
+                    <h3 className="type-site-card text-navy group-hover:text-primary transition-colors">{service.label}</h3>
                     <span className="row-span-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white md:order-last md:row-span-1">
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </span>

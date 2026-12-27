@@ -41,7 +41,7 @@ function useSave(onSave: () => Promise<SaveResult> | SaveResult | undefined) {
 function Footer({ pending, note, label }: { pending: boolean; note: { ok: boolean; text: string } | null; label: string }) {
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <Button type="submit" size="touch" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? "Saving" : label}
       </Button>
       {note && (

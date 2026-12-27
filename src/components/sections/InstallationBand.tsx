@@ -35,7 +35,7 @@ export function InstallationBand() {
               {FACTS.map((f) => (
                 <div key={f.label} className="border-l-2 border-primary pl-3">
                   <dt className="sr-only">{f.label}</dt>
-                  <dd className="font-display text-3xl font-bold leading-none">{f.value}</dd>
+                  <dd className="type-site-stat">{f.value}</dd>
                   <dd className="text-sm text-white/70 mt-1">{f.label}</dd>
                 </div>
               ))}

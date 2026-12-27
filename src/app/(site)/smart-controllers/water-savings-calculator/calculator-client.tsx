@@ -129,7 +129,7 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                     <Droplets className="h-4 w-4 text-primary" />
                     Gallons saved per year
                   </div>
-                  <p className="text-3xl md:text-4xl font-bold text-foreground">
+                  <p className="type-site-figure text-foreground">
                     {result.gallonsSaved.toLocaleString()}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
@@ -142,7 +142,7 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                     <DollarSign className="h-4 w-4 text-primary" />
                     Dollars saved per year
                   </div>
-                  <p className="text-3xl md:text-4xl font-bold text-foreground">
+                  <p className="type-site-figure text-foreground">
                     ${result.dollarsSaved}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">

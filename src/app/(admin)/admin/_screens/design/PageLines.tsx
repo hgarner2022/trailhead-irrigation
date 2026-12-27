@@ -40,7 +40,7 @@ export function PageLines({ lines: initial, paid = 0, rule, onChange }: PageLine
                 <span className="tabular-nums">{l.unitPrice > 0 ? money(l.quantity * l.unitPrice) : ""}</span>
               </RecordRowEnd>
               {!l.canceled && (
-                <Button type="button" variant="ghost" size="touch-sm" className="shrink-0" aria-label={`Edit ${l.name}`} onClick={() => setEditing(l)}>
+                <Button type="button" variant="ghost" size="sm" className="shrink-0" aria-label={`Edit ${l.name}`} onClick={() => setEditing(l)}>
                   Edit
                 </Button>
               )}

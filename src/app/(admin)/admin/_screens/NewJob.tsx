@@ -209,7 +209,7 @@ export function NewJobButton({ data, today, actions, customerId, onCreated, day,
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button type="button" variant={variant} className="min-h-11" onClick={() => setOpen(true)}>
+      <Button type="button" variant={variant} onClick={() => setOpen(true)}>
         {label}
       </Button>
       <NewJob data={data} today={today} open={open} onOpenChange={setOpen} customerId={customerId} actions={actions} onCreated={onCreated} day={day} />

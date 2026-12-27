@@ -36,7 +36,7 @@ export function PassUpsell({ on, onChange, prices, className }: PassUpsellProps)
             <Tick draw className="size-5 text-current" />
             {UPSELL_ADDED}
           </p>
-          <Button size="touch" type="button" variant="ghost" onClick={() => onChange(false)} className="px-2 text-base font-semibold text-primary-deep underline underline-offset-2 hover:bg-transparent">
+          <Button type="button" variant="ghost" onClick={() => onChange(false)} className="px-2 text-base font-semibold text-primary-deep underline underline-offset-2 hover:bg-transparent">
             {UPSELL_REMOVE}
           </Button>
         </div>

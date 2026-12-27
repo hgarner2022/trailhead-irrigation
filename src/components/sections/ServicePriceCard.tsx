@@ -74,7 +74,7 @@ export function ServicePriceCard({
       <CardContent className="flex flex-1 flex-col gap-4">
         <div>
           <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-foreground">{price}</span>
+            <span className="type-site-figure text-foreground">{price}</span>
             {priceUnit && (
               <span className="text-muted-foreground text-sm">{priceUnit}</span>
             )}

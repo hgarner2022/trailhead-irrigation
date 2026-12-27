@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { BLOG_POSTS, getBlogPost, getReadingTime } from "@/lib/blog"
@@ -198,7 +199,7 @@ export default async function BlogPostPage({
             <span aria-hidden="true">&middot;</span>
             <span>{readingTime} min read</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+          <h1 className="type-site-title text-foreground mb-4">
             {post.title}
           </h1>
           <div className="flex items-center gap-3">
@@ -255,7 +256,7 @@ export default async function BlogPostPage({
                 <h2
                   key={i}
                   id={slugify(text)}
-                  className="text-2xl font-bold text-foreground mt-6 mb-2 scroll-mt-24"
+                  className="type-site-sub text-foreground mt-6 mb-2 scroll-mt-24"
                 >
                   {text}
                 </h2>
@@ -323,7 +324,7 @@ export default async function BlogPostPage({
             <Separator className="my-12" />
             <div className="mb-12">
               <SectionHeader title="Related articles" align="left" className="mb-6" />
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Grid cols={{ base: 1, sm: 3 }} gap="md" align="stretch">
                 {relatedPosts.map((related) => (
                   <Link key={related.slug} href={`/blog/${related.slug}`}>
                     <Card className="h-full hover:shadow-md transition-shadow">
@@ -342,7 +343,7 @@ export default async function BlogPostPage({
                     </Card>
                   </Link>
                 ))}
-              </div>
+              </Grid>
             </div>
           </>
         )}

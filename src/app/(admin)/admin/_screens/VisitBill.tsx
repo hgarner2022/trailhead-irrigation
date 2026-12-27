@@ -23,7 +23,7 @@ export function BillSent({ invoice, actions }: { invoice: AdminInvoice; actions?
         {`, $${invoice.total.toLocaleString("en-US")}`}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <Button size="touch"
+        <Button
           type="button"
           variant="outline"
           disabled={pending}
@@ -48,7 +48,7 @@ export function SendBill({ jobId, actions }: { jobId: string; actions?: VisitAct
   const { pending, error, done, run } = useRunner()
   return (
     <div data-slot="send-bill">
-      <Button size="touch"
+      <Button
         type="button"
         variant="outline"
         disabled={pending}

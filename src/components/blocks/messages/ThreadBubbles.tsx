@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import { Fragment } from "react"
 import { TriangleAlert } from "lucide-react"
 import { statusWords, isTrouble } from "../MessageThread"
@@ -38,9 +39,9 @@ export function Bubble({ message, record }: BubbleProps) {
         <span>{inbound ? timeOf(message.at) : `${senderOf(message)} · ${timeOf(message.at)} · ${statusWords(message)}`}</span>
       </p>
       {record && !inbound && (
-        <button type="button" onClick={record.onOpen} className="-my-1 min-h-11 cursor-pointer rounded-lg px-1 type-admin-label text-navy underline-offset-2 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+        <Button type="button" variant="link" className="px-1 text-navy" onClick={record.onOpen}>
           {record.label}
-        </button>
+        </Button>
       )}
     </li>
   )

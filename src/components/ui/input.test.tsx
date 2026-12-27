@@ -18,11 +18,11 @@ describe("Input and Textarea font size", () => {
   })
   it("is at least 44 high on a phone and keeps a caller's own height (visual audit, Dec 26 2026)", () => {
     render(<Input label="Email" />)
-    expect(screen.getByLabelText("Email").className.split(" ")).toEqual(expect.arrayContaining(["h-10", "max-md:min-h-11"]))
+    expect(screen.getByLabelText("Email").className.split(" ")).toEqual(expect.arrayContaining(["h-(--control)", "max-md:min-h-(--control-touch)"]))
     render(<Input label="Search" className="h-12" />)
     const tall = screen.getByLabelText("Search").className.split(" ")
     // a minimum, never a second height: `h-12` must not be left fighting an `md:h-*`
-    expect(tall).toEqual(expect.arrayContaining(["h-12", "max-md:min-h-11"]))
+    expect(tall).toEqual(expect.arrayContaining(["h-12", "max-md:min-h-(--control-touch)"]))
     expect(tall.some((c) => /^md:h-/.test(c))).toBe(false)
   })
   it("the textarea follows the same rule", () => {

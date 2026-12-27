@@ -110,7 +110,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
-                <Button size="touch" variant="outline">Done</Button>
+                <Button variant="outline">Done</Button>
               </DialogClose>
             </DialogFooter>
           </div>
@@ -156,9 +156,9 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
                 </div>
                 <DialogFooter className="gap-2 border-t border-border px-4 py-4 sm:flex-wrap sm:px-6">
                   <DialogClose asChild>
-                    <Button size="touch" variant="outline">{moving && currentDay ? `Keep ${longDay(currentDay)}` : "Not now"}</Button>
+                    <Button variant="outline">{moving && currentDay ? `Keep ${longDay(currentDay)}` : "Not now"}</Button>
                   </DialogClose>
-                  <Button size="touch" onClick={submit} disabled={busy || (timed ? !slot.start : !chosen)}>
+                  <Button onClick={submit} disabled={busy || (timed ? !slot.start : !chosen)}>
                     {timed ? (slot.day && slot.start ? `${moving ? "Move it to" : "Book"} ${dayAtTime(slot.day, slot.start)}` : "Tap a time") : chosen ? (moving ? `Move it to ${longDayShort(chosen)}` : `Book ${longDayShort(chosen)}`) : "Pick a day"}
                   </Button>
                 </DialogFooter>

@@ -87,10 +87,10 @@ function Item({ item, onToggle, onNote, onPhoto, live, readOnly, photoUrl }: Ite
         </label>
         {!readOnly && (
           <>
-            <Button size="touch" type="button" variant="ghost" className="px-2 text-muted-foreground" aria-label={`Add a note to ${item.label}`} onClick={() => setNoting((n) => !n)}>
+            <Button type="button" variant="ghost" className="px-2 text-muted-foreground" aria-label={`Add a note to ${item.label}`} onClick={() => setNoting((n) => !n)}>
               <StickyNote className="size-4" aria-hidden />
             </Button>
-            <Button size="touch" type="button" variant="ghost" className="px-2 text-muted-foreground" aria-label={`Add a photo to ${item.label}`} onClick={() => (live ? input.current?.click() : onPhoto())}>
+            <Button type="button" variant="ghost" className="px-2 text-muted-foreground" aria-label={`Add a photo to ${item.label}`} onClick={() => (live ? input.current?.click() : onPhoto())}>
               <Camera className="size-4" aria-hidden />
             </Button>
             {live && <input ref={input} type="file" accept={PHOTO_ACCEPT} multiple capture="environment" onChange={pick} aria-label={`Pick photos for ${item.label}`} className="sr-only" tabIndex={-1} />}

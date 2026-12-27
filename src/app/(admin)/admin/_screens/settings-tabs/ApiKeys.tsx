@@ -103,7 +103,7 @@ function CreateKey({ onCreate }: { onCreate: OnCreateKey }) {
           {copied ? "Copied" : ""}
         </p>
         <div className="flex justify-end">
-          <Button size="touch" onClick={reset}>
+          <Button onClick={reset}>
             Done
           </Button>
         </div>

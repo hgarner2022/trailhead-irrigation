@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { seasonTiming, type SeasonTiming } from "@/lib/settings/season-windows"
 import { SelectField } from "@/components/blocks/SelectField"
 import { dayOf } from "@/lib/admin/calendar"
@@ -102,7 +103,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
     <>
       <fieldset>
         <legend className={LABEL}>Zones and the July inspection</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <Grid cols={{ base: 2 }} gap="snug" align="stretch">
           <SelectField aria-label="Zones" value={zones} onChange={(e) => setZones(Number(e.target.value))}>
             {ZONE_CHOICES.map((z) => (
               <option key={z} value={z}>
@@ -114,7 +115,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
             <input type="checkbox" checked={inspection} onChange={(e) => setInspection(e.target.checked)} className="size-4 accent-primary" />
             July inspection
           </label>
-        </div>
+        </Grid>
         <p data-slot="pass-prices" className="mt-2 text-sm text-muted-foreground">
           {priceLine(zones, inspection, todayDay, rates, timing)}
         </p>
@@ -156,7 +157,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
 
       <div>
         {!field && (
-          <Button type="button" className="min-h-11" disabled={pending || !ready} onClick={submit}>
+          <Button type="button" disabled={pending || !ready} onClick={submit}>
             Sell pass
           </Button>
         )}
@@ -167,7 +168,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
       </div>
       {field && (
         <div className="sticky bottom-0 -mx-4 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
-          <Button type="button" size="field" className="min-h-11" disabled={pending || !ready} onClick={submit}>
+          <Button type="button" size="lg" disabled={pending || !ready} onClick={submit}>
             Sell pass
           </Button>
         </div>

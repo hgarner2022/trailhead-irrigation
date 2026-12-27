@@ -87,7 +87,7 @@ export function MessageThreadScreen({ person, messages, today = "2026-11-12", on
         />
         </div>
       }
-      bar={<ThreadComposer first={person.firstName || phone} draft={draft} onDraft={setDraft} firstText={thread.length === 0} onSend={(t) => onSend?.(t)} blocked={blocked} replacement={known ? undefined : <Button type="button" variant="outline" size="field" className="w-full" onClick={onNewCustomer}>New customer</Button>} note={paused && person.email ? pausedLine(person) : undefined} offline={Boolean(offline)} autoFocus={focusComposer} />}
+      bar={<ThreadComposer first={person.firstName || phone} draft={draft} onDraft={setDraft} firstText={thread.length === 0} onSend={(t) => onSend?.(t)} blocked={blocked} replacement={known ? undefined : <Button type="button" variant="outline" size="lg" className="w-full" onClick={onNewCustomer}>New customer</Button>} note={paused && person.email ? pausedLine(person) : undefined} offline={Boolean(offline)} autoFocus={focusComposer} />}
     >
       <ThreadBody thread={thread} today={today} canOpenVisit={canOpenVisit} onOpenVisit={onOpenVisit} onOpenJob={onOpenJob} />
       <FieldSheet open={more} onOpenChange={setMore} title="More" cancel="Close">

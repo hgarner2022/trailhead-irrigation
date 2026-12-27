@@ -47,18 +47,18 @@ export function FieldSheet({ open, onOpenChange, title, description, primary, pr
             <div className="flex flex-col gap-1 border-t border-border bg-background px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
               {primaryNode}
               {primary && (
-                <Button size="field-primary" className="w-full" onClick={primary.onClick} disabled={primary.disabled}>
+                <Button size="lg" className="w-full" onClick={primary.onClick} disabled={primary.disabled}>
                   {primary.label}
                 </Button>
               )}
               {secondary && (
-                <Button size="field" variant="outline" className="w-full" onClick={secondary.onClick} disabled={secondary.disabled}>
+                <Button size="lg" variant="outline" className="w-full" onClick={secondary.onClick} disabled={secondary.disabled}>
                   {secondary.label}
                 </Button>
               )}
               {cancel && (
                 <Dialog.Close asChild>
-                  <Button size="field" variant="ghost" className="w-full text-navy">
+                  <Button size="lg" variant="ghost" className="w-full text-navy">
                     {cancel}
                   </Button>
                 </Dialog.Close>

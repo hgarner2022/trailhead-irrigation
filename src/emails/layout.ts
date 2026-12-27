@@ -6,18 +6,18 @@ import { ACCOUNT_NAME, SIGN_OFF, businessOf, type Company } from "./format"
 
 // email-colors:start
 export const EMAIL_COLORS = {
-  navy: "#2B3544",
-  charcoal: "#1E293B",
+  navy: "#1E293B",
+  charcoal: "#0F172A",
   primary: "#B45309",
   accent: "#D97706",
   primaryLight: "#F59E0B",
-  cream: "#FAFAF8",
-  stone: "#F5F5F4",
-  border: "#E7E5E4",
-  muted: "#78716C",
-  quiet: "#57534E",
+  cream: "#F8FAFC",
+  stone: "#F1F5F9",
+  border: "#E2E8F0",
+  muted: "#64748B",
+  quiet: "#475569",
   white: "#FFFFFF",
-  text: "#1E293B",
+  text: "#0F172A",
 }
 // email-colors:end
 

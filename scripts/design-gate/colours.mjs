@@ -3,7 +3,7 @@
 
 // ui/ files that predate DESIGN.md and still use palette colours for error
 // states. Remove a file here when it is migrated to tokens.
-export const LEGACY = new Set(["input.tsx", "textarea.tsx"])
+export const LEGACY = new Set([])
 
 const PREFIX = "bg|text|border|ring|fill|stroke|from|via|to|divide|outline|shadow|decoration|accent|caret|placeholder"
 const PALETTE =

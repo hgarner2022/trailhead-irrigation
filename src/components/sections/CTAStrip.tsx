@@ -29,10 +29,10 @@ export async function CTAStrip({ page }: { page?: string } = {}) {
         <div className="container-padding-x mx-auto max-w-7xl text-center">
           <div className="flex flex-col items-center gap-6">
             {/* Page-title size (same as PageBanner's h1), not bigger: Hannah picked this over the larger display size, Nov 5 2026. */}
-            <h2 id="cta-heading" className="font-display text-4xl md:text-5xl font-bold text-white">
+            <h2 id="cta-heading" className="type-site-title text-white">
               Go find your trail.
             </h2>
-            <p className="text-white/80 text-lg max-w-xl">
+            <p className="type-site-lead text-white/80 max-w-xl">
               Pick a time online and we&apos;ll take it from there. Repairs, turn-ons, blowouts and new systems, in Erie and across the Front Range.
             </p>
             <div className="flex flex-col items-center gap-4">

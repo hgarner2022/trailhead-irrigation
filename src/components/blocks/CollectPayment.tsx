@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useId, useState, type ReactNode } from "react"
 import { usePending } from "@/lib/client/use-pending"
 import { createPortal } from "react-dom"
@@ -173,7 +174,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
         <p role="status" className="font-display text-2xl text-navy">{result.title}</p>
         <p className="type-admin-body">{result.line}</p>
         {place(
-          <Button type="button" size="touch" className={cn(!slot && "self-start", look === "list" && "w-full")} onClick={onClose}>
+          <Button type="button" className={cn(!slot && "self-start", look === "list" && "w-full")} onClick={onClose}>
             {closeLabel}
           </Button>,
         )}
@@ -196,12 +197,12 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
         ))}
       </fieldset>
       {plan.anotherWay.length > 0 && !more && look !== "list" && (
-        <Button size="touch" type="button" variant="ghost" className="self-start text-muted-foreground" onClick={() => (setMore(true), setChoice("check"))}>
+        <Button type="button" variant="ghost" className="self-start text-muted-foreground" onClick={() => (setMore(true), setChoice("check"))}>
           Paid another way
         </Button>
       )}
       {handed && (
-        <div className="grid grid-cols-2 gap-3">
+        <Grid cols={{ base: 2 }} gap="snug" align="stretch">
           <FormRow label={picked.value === "check" ? "Check number" : picked.value === "venmo" ? "Venmo handle" : "Note"} hint="Optional.">
             <Input value={reference} onChange={(e) => setReference(e.target.value)} className="min-h-11" />
           </FormRow>
@@ -210,18 +211,18 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
               <Input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder={plan.needsAmount ? "$" : String(plan.amount)} className="min-h-11" />
             </FormRow>
           )}
-        </div>
+        </Grid>
       )}
       <p role="alert" className="type-admin-body text-destructive empty:hidden">
         {noSignal ? "Needs signal." : problem}
       </p>
       {place(
         <div className={cn("flex flex-wrap items-center gap-2", !slot && "w-full")}>
-          <Button size="touch" type="button" className="w-full sm:w-auto" disabled={busy || noSignal || (handed && plan.needsAmount && !Number(amount))} onClick={press}>
+          <Button type="button" className="w-full sm:w-auto" disabled={busy || noSignal || (handed && plan.needsAmount && !Number(amount))} onClick={press}>
             {buttonLabel ? buttonLabel(picked) : picked.button}
           </Button>
           {notNow && !plan.options.some((o) => o.value === "later") && (
-            <Button size="touch" type="button" variant={look === "list" ? "outline" : "ghost"} className={look === "list" ? "w-full" : "text-muted-foreground"} disabled={busy} onClick={onLater}>
+            <Button type="button" variant={look === "list" ? "outline" : "ghost"} className={look === "list" ? "w-full" : "text-muted-foreground"} disabled={busy} onClick={onLater}>
               Pay later
             </Button>
           )}

@@ -1,16 +1,15 @@
-import { Barlow_Condensed, Source_Sans_3 } from "next/font/google"
+import { Inter, Outfit } from "next/font/google"
 
-// Type pairing: a condensed display face for headings (trail-signage feel)
-// over a plain humanist sans for everything else. Both self-hosted by
-// next/font, so no third-party request and no layout shift. Every root layout
-// uses fontClassName so the two CSS variables exist wherever tokens.css reads them.
-const display = Barlow_Condensed({
+// Type pairing (the Slate theme, Hannah, Dec 27 2026): Outfit, a round geometric face, for headings over Inter for
+// everything else. Both self-hosted by next/font, so no third-party request and no layout shift. Every root layout
+// uses fontClassName so the two CSS variables exist wherever tokens.css reads them (--font-display, --font-sans).
+const display = Outfit({
   subsets: ["latin"],
   weight: ["600", "700"],
   variable: "--font-display-src",
   display: "swap",
 })
-const body = Source_Sans_3({
+const body = Inter({
   subsets: ["latin"],
   variable: "--font-body-src",
   display: "swap",

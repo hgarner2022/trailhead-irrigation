@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { cn } from "@/lib/utils"
 import { notFound } from "next/navigation"
@@ -79,7 +80,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
       <section className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
           <SectionHeader title="Available rebates" align="left" className="mb-8" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch">
             {city.rebates.map((rebate) => (
               <Card key={rebate.name} className="hover:shadow-md transition-shadow">
                 <CardHeader>
@@ -106,7 +107,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                 </CardContent>
               </Card>
             ))}
-          </div>
+          </Grid>
         </div>
       </section>
 

@@ -5,7 +5,7 @@ import { TopBar } from "./TopBar"
 
 const user = { initials: "HG", name: "Hannah" }
 const search = (
-  <Button variant="outline" aria-label="Search" className="min-h-11">
+  <Button variant="outline" aria-label="Search">
     Search
   </Button>
 )

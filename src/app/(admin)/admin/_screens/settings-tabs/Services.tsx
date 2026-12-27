@@ -212,7 +212,7 @@ function RemoveService({ group, apply, remove }: { group: ServiceGroup; apply: A
   const blocked = !fresh && Boolean(remove?.unsaved)
   return (
     <div className="space-y-1 border-t border-border pt-3">
-      <Button type="button" variant="ghost" size="adaptive-sm" className="-ml-2 text-destructive" disabled={blocked} onClick={() => setAsking(true)}>
+      <Button type="button" variant="ghost" size="sm" className="-ml-2 text-destructive" disabled={blocked} onClick={() => setAsking(true)}>
         Remove service
       </Button>
       {blocked && <p className="type-admin-meta text-muted-foreground">Save or discard your changes first.</p>}
@@ -247,7 +247,7 @@ export function Services({ state, apply, remove, readOnly = false, defaultOpen }
         title="Services"
         description="What you sell: the price, how long a visit takes, and where customers can get it."
         action={
-          <Button type="button" variant="outline" size="adaptive" disabled={readOnly} onClick={add}>
+          <Button type="button" variant="outline" disabled={readOnly} onClick={add}>
             Add a service
           </Button>
         }

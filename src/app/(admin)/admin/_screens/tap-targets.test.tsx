@@ -40,6 +40,7 @@ describe("44px tap targets below md", () => {
     render(<SettingsScreen data={data} today={TODAY} />)
     const buttons = screen.getAllByRole("button").filter((b) => b.getAttribute("aria-label")?.match(/^(Remove|Deactivate)/))
     expect(buttons.length).toBeGreaterThan(0)
-    for (const b of buttons) expect(b.className).toMatch(/(^| )h-11( |$)/)
+    // the 44 comes from the shared rule on every app button (`app-btn`, app.css: below md and on any touch screen), not from a size of its own
+    for (const b of buttons) expect(b.className).toMatch(/(^| )app-btn( |$)/)
   })
 })

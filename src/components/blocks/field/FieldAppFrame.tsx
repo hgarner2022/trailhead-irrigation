@@ -58,7 +58,7 @@ export function FieldAppFrame({ role, tab, atHome, onTab, messages, onCreate, ac
       <header data-slot="field-app-header" className="sticky top-0 z-30 border-b border-border bg-cream">
         <div className="flex min-h-16 items-center gap-2 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2">
           {home && (
-            <Button type="button" variant="outline" size="touch-icon" aria-label="More" onClick={() => setMoreOpen(true)} className={ICON_BUTTON}>
+            <Button type="button" variant="outline" size="icon" aria-label="More" onClick={() => setMoreOpen(true)} className={ICON_BUTTON}>
               <Menu className="size-5" aria-hidden />
             </Button>
           )}
@@ -67,7 +67,7 @@ export function FieldAppFrame({ role, tab, atHome, onTab, messages, onCreate, ac
           <div className="hidden flex-1 peer-empty:block" />
           <div ref={setActionsSlot} data-slot="field-app-actions" className="flex shrink-0 items-center gap-2 empty:hidden" />
           {home && activity && (
-            <Button type="button" variant="outline" size="touch-icon" aria-label={activity.count > 0 ? `Activity, ${activity.count} new` : "Activity"} onClick={activity.onOpen} className={cn(ICON_BUTTON, "relative")}>
+            <Button type="button" variant="outline" size="icon" aria-label={activity.count > 0 ? `Activity, ${activity.count} new` : "Activity"} onClick={activity.onOpen} className={cn(ICON_BUTTON, "relative")}>
               <Bell className="size-5" aria-hidden />
               {activity.count > 0 && (
                 <span data-slot="activity-count" aria-hidden className="absolute -top-1.5 -right-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-primary-dark px-1 type-admin-dense font-semibold leading-5 text-white tabular-nums">

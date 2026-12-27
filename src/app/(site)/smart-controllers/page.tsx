@@ -309,7 +309,7 @@ export default async function SmartControllersPage() {
                     className="group flex h-full items-start justify-between gap-3 rounded-lg border border-border bg-background p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="flex flex-col gap-1">
-                      <h3 className="font-display text-2xl font-semibold text-navy group-hover:text-primary transition-colors">{city.name}, CO</h3>
+                      <h3 className="type-site-card text-navy group-hover:text-primary transition-colors">{city.name}, CO</h3>
                       <p className="text-sm text-foreground">{programWords(city)}</p>
                       <p className="text-sm text-muted-foreground">
                         {est.isFree

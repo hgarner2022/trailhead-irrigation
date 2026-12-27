@@ -141,7 +141,7 @@ export default async function SeasonPassPage() {
               <h1 className="font-sans text-lg md:text-xl font-semibold text-white/95 leading-snug max-w-xl" style={{ letterSpacing: 0 }}>
                 Sprinkler Season Pass in Erie, CO: spring turn-on and fall blowout on one schedule we keep for you, with a July inspection if you want it.
               </h1>
-              <p className="order-first font-display text-5xl sm:text-6xl md:text-7xl font-bold leading-[0.95]">
+              <p className="order-first type-site-hero">
                 Less time in the yard.<br />More time on the trail.
               </p>
               <p className="text-base text-white/80 max-w-xl">
@@ -172,11 +172,11 @@ export default async function SeasonPassPage() {
                     <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary text-primary">
                       <Icon className="h-6 w-6" aria-hidden="true" />
                     </span>
-                    {v.key !== "inspection" && <span className="font-display text-4xl font-bold text-border">{v.key === "blowout" ? 2 : 1}</span>}
+                    {v.key !== "inspection" && <span className="type-site-stat text-border">{v.key === "blowout" ? 2 : 1}</span>}
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{v.key === "inspection" ? `${v.when} · Optional add-on` : v.when}</p>
-                    <h3 className="font-display text-2xl font-semibold text-navy mt-1">{v.name}</h3>
+                    <h3 className="type-site-card text-navy mt-1">{v.name}</h3>
                   </div>
                   <p className="text-sm text-muted-foreground leading-relaxed">{VISIT_DETAILS[i]}</p>
                   <p className="mt-auto text-sm font-semibold text-primary-dark tabular-nums">

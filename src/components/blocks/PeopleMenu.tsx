@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import { Check, ChevronDown, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -42,14 +43,14 @@ function List({ people, hidden, onToggle, me, onSet }: Pick<PeopleMenuProps, "pe
   return (
     <div className="flex min-h-0 flex-col gap-2">
       {me && onSet && (
-        <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" size="touch" onClick={() => onSet(people.filter((p) => p.id !== me).map((p) => p.id))}>
+        <Grid cols={{ base: 2 }} gap="sm" align="stretch">
+          <Button type="button" variant="outline" onClick={() => onSet(people.filter((p) => p.id !== me).map((p) => p.id))}>
             Me
           </Button>
-          <Button type="button" variant="outline" size="touch" onClick={() => onSet([])}>
+          <Button type="button" variant="outline" onClick={() => onSet([])}>
             Everyone
           </Button>
-        </div>
+        </Grid>
       )}
       {people.length >= SEARCH_FROM && <Input type="search" aria-label="Find a person" placeholder="Find a person" value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-11" />}
       <div role="group" aria-label="People shown" data-slot="people-list" className="max-h-[22rem] overflow-y-auto">
@@ -76,7 +77,7 @@ export function PeopleMenu({ people, hidden, onToggle, me, onSet, compact, quiet
   if (people.length < 2) return null
   const summary = peopleSummary(people, hidden)
   const trigger = (
-    <Button type="button" variant={quiet ? "ghost" : "outline"} size="adaptive" data-slot="people-menu" aria-haspopup="dialog" aria-expanded={open} aria-label={`People: ${summary}`} onClick={phone ? () => setOpen(true) : undefined} className={cn("justify-start gap-2", quiet && "md:px-3 aria-expanded:bg-stone", compact ? "max-md:min-w-11 max-md:justify-center max-md:gap-1 max-md:px-2" : "max-md:w-full", className)}>
+    <Button type="button" variant={quiet ? "ghost" : "outline"} data-slot="people-menu" aria-haspopup="dialog" aria-expanded={open} aria-label={`People: ${summary}`} onClick={phone ? () => setOpen(true) : undefined} className={cn("justify-start gap-2", quiet && "md:px-3 aria-expanded:bg-stone", compact ? "max-md:min-w-11 max-md:justify-center max-md:gap-1 max-md:px-2" : "max-md:w-full", className)}>
       <Users aria-hidden className="size-4 shrink-0" />
       {compact && <span aria-hidden className="type-admin-label tabular-nums md:hidden">{people.length - hidden.length}</span>}
       <span className={cn("min-w-0 truncate", compact && "max-md:hidden")}>
@@ -97,7 +98,7 @@ export function PeopleMenu({ people, hidden, onToggle, me, onSet, compact, quiet
             </SheetHeader>
             <List people={people} hidden={hidden} onToggle={onToggle} me={me} onSet={onSet} />
             <SheetFooter className="p-0">
-              <Button type="button" size="touch" onClick={() => setOpen(false)}>Done</Button>
+              <Button type="button" onClick={() => setOpen(false)}>Done</Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>

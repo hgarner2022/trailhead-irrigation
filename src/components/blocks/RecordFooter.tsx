@@ -88,7 +88,7 @@ export function RecordFooter({ primary, secondary, more = [], destructive, destr
       {(more.length > 0 || inMenu || (secondary?.length ?? 0) > 0 || Boolean(destructive)) && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="touch" type="button" variant="outline" aria-label="More" className={cn("shrink-0 px-3 sm:px-4", !deskMenu && "sm:hidden", alone && "max-sm:flex-1")}>
+            <Button type="button" variant="outline" aria-label="More" className={cn("shrink-0 px-3 sm:px-4", !deskMenu && "sm:hidden", alone && "max-sm:flex-1")}>
               {/* with no primary the phone's row would be a lone icon: the button says its name and takes the row */}
               <MoreHorizontal aria-hidden className={cn("size-5 sm:hidden", alone && "hidden")} />
               <span className={cn("sm:inline", !alone && "hidden")}>More</span>

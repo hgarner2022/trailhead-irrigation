@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -102,7 +103,7 @@ function EmailField({ id, value, onChange, required, className }: { id: string; 
     <div className={className}>
       <Input id={id} aria-label="Email" type="email" placeholder={required ? "Email, for the confirmation" : "Email"} value={value} onChange={(e) => onChange(e.target.value)} className="min-h-11" aria-invalid={problem ? true : undefined} />
       {suggestion && (
-        <Button size="touch" type="button" variant="ghost" className="mt-1 px-2 text-primary-dark underline underline-offset-2" onClick={() => onChange(suggestion)}>
+        <Button type="button" variant="ghost" className="mt-1 px-2 text-primary-dark underline underline-offset-2" onClick={() => onChange(suggestion)}>
           {`Did you mean ${suggestion}?`}
         </Button>
       )}
@@ -140,7 +141,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
               <span className="block text-muted-foreground">{[at.address, at.town].filter(Boolean).join(", ")}</span>
             </span>
             {!customerId && (
-              <Button size="touch" type="button" variant="ghost" onClick={() => onChange({ ...value, chosen: undefined, propertyId: undefined })}>
+              <Button type="button" variant="ghost" onClick={() => onChange({ ...value, chosen: undefined, propertyId: undefined })}>
                 Change
               </Button>
             )}
@@ -157,7 +158,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
           )}
         </>
       ) : isNew ? (
-        <div className="grid grid-cols-2 gap-3">
+        <Grid cols={{ base: 2 }} gap="snug" align="stretch">
           <Input aria-label="First name" placeholder="First name" value={person.firstName} onChange={(e) => setPerson({ firstName: e.target.value })} className="min-h-11" />
           <Input aria-label="Last name" placeholder="Last name" value={person.lastName} onChange={(e) => setPerson({ lastName: e.target.value })} className="min-h-11" />
           {/* Input wraps its element in a div, so the span goes on a wrapper of our own. */}
@@ -174,7 +175,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
           <div className="col-span-2">
             <Input aria-label="Access note" placeholder="Access note (gate code, dog)" value={person.access} onChange={(e) => setPerson({ access: e.target.value })} className="min-h-11" />
           </div>
-        </div>
+        </Grid>
       ) : (
         <>
           <Input aria-label="Find a customer" placeholder="Name, street or phone" value={query} onChange={(e) => onChange({ ...value, query: e.target.value })} className="min-h-11" />
@@ -196,7 +197,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
         </>
       )}
       {!customerId && (
-        <Button size="touch" type="button" variant="ghost" className="mt-1 px-2 text-primary-dark underline underline-offset-2" onClick={() => onChange({ ...value, isNew: !isNew })}>
+        <Button type="button" variant="ghost" className="mt-1 px-2 text-primary-dark underline underline-offset-2" onClick={() => onChange({ ...value, isNew: !isNew })}>
           {isNew ? "Find an existing customer" : "New customer"}
         </Button>
       )}

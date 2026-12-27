@@ -52,7 +52,7 @@ export function WalkJobsGrid({ rows, onOpen, onNew, tech = false }: { rows: Grid
   const out = rows.filter((r) => r.billingState === "bill-sent" || r.billingState === "overdue").length
   return (
     <div data-slot="jobs-grid-design">
-      <PageHeader title="Jobs" context={tech ? `${rows.length} jobs.` : `${rows.length} jobs. ${out} invoices out.`} primary={<Button size="touch" type="button" onClick={onNew}>New job</Button>} />
+      <PageHeader title="Jobs" context={tech ? `${rows.length} jobs.` : `${rows.length} jobs. ${out} invoices out.`} primary={<Button type="button" onClick={onNew}>New job</Button>} />
       <DataGrid
         columns={jobGridColumns}
         card={jobGridCard}
@@ -118,7 +118,7 @@ export function CustomersList({ onOpen, canSee }: { onOpen: (id: string) => void
   const data = useMemo<ListRow[]>(() => customerRows().filter((r) => !canSee || canSee(r.id)).map((r) => { const p = customerPage(r.id); const made = allRows().find((j) => j.id.startsWith("new-") && customerIdOf(j.name) === r.id); return { ...r, next: made?.next ?? r.next, status: p?.status ?? "active", dns: p?.doNotService } }), [canSee])
   return (
     <div data-slot="walkthrough-customers">
-      <PageHeader title="Customers" context={`${data.filter((r) => showArchived || r.status !== "archived").length} customers`} actions={<Button size="touch" type="button" variant={showArchived ? "default" : "outline"} aria-pressed={showArchived} onClick={() => setShowArchived((v) => !v)}>Show archived</Button>} />
+      <PageHeader title="Customers" context={`${data.filter((r) => showArchived || r.status !== "archived").length} customers`} actions={<Button type="button" variant={showArchived ? "default" : "outline"} aria-pressed={showArchived} onClick={() => setShowArchived((v) => !v)}>Show archived</Button>} />
       <DataGrid
         key={String(showArchived)}
         columns={customerColumns}

@@ -81,9 +81,9 @@ export function VisitPeek({ customer, service, when, length, who, address, job, 
       className={`visit-peek max-md:h-dvh max-md:rounded-none ${className ?? ""}`}
       footer={
         <>
-          {primary && <Button type="button" size="touch" onClick={onMarkDone}>Mark complete</Button>}
-          {onEdit && <Button type="button" size="touch" variant={primary ? "outline" : "default"} onClick={onEdit}>Edit</Button>}
-          <Button type="button" size="touch" variant="outline" onClick={onOpenJob}>Open job</Button>
+          {primary && <Button type="button" onClick={onMarkDone}>Mark complete</Button>}
+          {onEdit && <Button type="button" variant={primary ? "outline" : "default"} onClick={onEdit}>Edit</Button>}
+          <Button type="button" variant="outline" onClick={onOpenJob}>Open job</Button>
         </>
       }
     >

@@ -50,7 +50,7 @@ export function NewQuoteSheet({ data, open, onOpenChange, customerId, initial, o
       description="A customer and what it is for."
       footer={
         <div className="flex flex-col gap-2">
-          <Button size="touch"
+          <Button
             type="button"
             className="w-full sm:w-fit"
             disabled={Boolean(missing) || pending}

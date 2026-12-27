@@ -23,13 +23,13 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           aria-invalid={!!error}
           className={cn(
             // 44 high below md (a phone's tap height), as a minimum so a caller's own height (`h-12`, `h-9`) still works from md and is never undercut on a phone
-            "h-10 max-md:min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-base md:text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
-            error && "border-red-500 focus-visible:ring-red-500/50",
+            "h-(--control) max-md:min-h-(--control-touch) w-full rounded-lg border border-border bg-background px-3 py-2 text-base md:text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+            error && "border-destructive focus-visible:ring-destructive/50",
             className
           )}
           {...props}
         />
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {error && <p className="text-sm text-destructive">{error}</p>}
       </div>
     )
   }

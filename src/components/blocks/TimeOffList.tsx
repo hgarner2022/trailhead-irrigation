@@ -22,7 +22,7 @@ export function TimeOffList({ person, list, words, onRemove, none }: TimeOffList
       {mine.map((o) => (
         <li key={o.id} className="flex min-h-11 items-center justify-between gap-2 type-admin-body">
           <span>{words(o)}</span>
-          <Button type="button" variant="ghost" size="sm" className="min-h-11" aria-label={`Remove time off ${words(o)} for ${person.name}`} onClick={() => onRemove(o.id)}>
+          <Button type="button" variant="ghost" size="sm" aria-label={`Remove time off ${words(o)} for ${person.name}`} onClick={() => onRemove(o.id)}>
             Remove
           </Button>
         </li>

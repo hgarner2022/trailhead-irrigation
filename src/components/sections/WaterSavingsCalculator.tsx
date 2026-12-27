@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState, useMemo } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
@@ -169,7 +170,7 @@ export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_
           className="mb-10"
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <Grid cols={{ base: 1, lg: 2 }} gap="xl" align="stretch" className="max-w-5xl mx-auto">
           {/* ─── Inputs ─── */}
           <div className="flex flex-col gap-5">
             <SelectField
@@ -219,7 +220,7 @@ export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_
                     Your estimated savings*
                   </h3>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <Grid cols={{ base: 2 }} gap="md" align="stretch">
                     <ResultStat
                       label="Annual water savings"
                       value={`${results.totalSavingsGal.toLocaleString()} gal`}
@@ -242,9 +243,9 @@ export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_
                           ? `~${results.paybackMonths} months`
                           : "n/a"
                       }
-                      icon={<Calculator className="w-4 h-4 text-muted" />}
+                      icon={<Calculator className="w-4 h-4 text-muted-ink" />}
                     />
-                  </div>
+                  </Grid>
 
                   {/* Per-upgrade breakdown */}
                   <div className="border-t border-border pt-4 flex flex-col gap-3">
@@ -299,7 +300,7 @@ export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_
               )}
             </CardContent>
           </Card>
-        </div>
+        </Grid>
 
         {/* Disclaimer */}
         <p className="text-center text-white/40 text-xs mt-6 max-w-2xl mx-auto">

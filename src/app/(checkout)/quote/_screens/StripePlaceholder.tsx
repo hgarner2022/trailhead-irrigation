@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import { ChevronLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -52,10 +53,10 @@ export function StripePlaceholder({ mode, quote, onPay, onBack }: StripePlacehol
             <p className="text-sm font-medium text-foreground">Card information</p>
             <div className="grid gap-2" aria-hidden>
               <div className={BOX}>1234 1234 1234 1234</div>
-              <div className="grid grid-cols-2 gap-2">
+              <Grid cols={{ base: 2 }} gap="sm" align="stretch">
                 <div className={BOX}>MM / YY</div>
                 <div className={BOX}>CVC</div>
-              </div>
+              </Grid>
             </div>
           </div>
           {deposit ? (

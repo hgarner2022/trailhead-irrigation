@@ -78,7 +78,7 @@ export function PassSellCard({ href = "/season-pass", buttonVariant = "default",
               {" for both visits"}
             </p>
           </div>
-          <Button asChild size="touch" variant={buttonVariant} className="mt-6">
+          <Button asChild variant={buttonVariant} className="mt-6">
             <a href={href}>{PASS_SELL_BUTTON}</a>
           </Button>
         </div>

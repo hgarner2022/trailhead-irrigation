@@ -18,7 +18,7 @@ export function DataGridEmpty({ hasData, noMatchTitle, emptyTitle, emptyLine, on
     <EmptyState
       title={noMatchTitle}
       action={
-        <Button size="touch" variant="outline" onClick={onClear}>
+        <Button variant="outline" onClick={onClear}>
           Clear filters
         </Button>
       }

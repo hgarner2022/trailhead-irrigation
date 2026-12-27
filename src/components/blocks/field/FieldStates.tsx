@@ -24,7 +24,7 @@ export function FieldError({ title, line, onRetry, retryLabel = "Try again", cla
       <p className="type-admin-card text-navy">{title}</p>
       {line && <p className="type-admin-body text-foreground">{line}</p>}
       {onRetry && (
-        <Button size="field" variant="outline" onClick={onRetry}>
+        <Button size="lg" variant="outline" onClick={onRetry}>
           {retryLabel}
         </Button>
       )}

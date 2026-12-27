@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { SectionHeader } from "@/components/sections/SectionHeader"
@@ -112,7 +113,7 @@ export default async function PricingPage() {
             className="mb-12"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Grid cols={{ base: 1, md: 3 }} gap="lg" align="stretch">
             <ServicePriceCard
               title="Spring turn-on and system check"
               bookHref={bookLink(book, "spring-turn-on")}
@@ -166,7 +167,7 @@ export default async function PricingPage() {
                 label: "How a blowout works",
               }}
             />
-          </div>
+          </Grid>
 
           {/* The turn-on and the blowout on one schedule, the July inspection as
               an add-on. Same per-zone prices as the cards above, added up; the
@@ -177,7 +178,7 @@ export default async function PricingPage() {
           >
             <div className="flex flex-col gap-1">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">Season Pass</p>
-              <p className="font-display text-2xl md:text-3xl font-semibold text-navy">
+              <p className="type-site-heading text-navy">
                 Turn-on and blowout on one schedule, with your days picked when you reserve
               </p>
               <p className="text-sm text-muted-foreground">

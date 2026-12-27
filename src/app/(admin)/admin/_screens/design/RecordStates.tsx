@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -27,7 +28,7 @@ export function RecordNotFound({ section }: { section: Section }) {
       <EmptyState
         title="That page is not here."
         action={
-          <Button size="touch" variant="outline" asChild>
+          <Button variant="outline" asChild>
             <Link href={crumb.href}>{BACK[section]}</Link>
           </Button>
         }
@@ -55,11 +56,11 @@ export function RecordPageLoading() {
       <Skeleton className={`h-4 w-16 ${SHAPE}`} />
       <Skeleton className={`h-9 w-64 ${SHAPE}`} />
       <Skeleton className={`h-4 w-48 ${SHAPE}`} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Grid cols={{ base: 2, lg: 4 }} gap="snug" align="stretch">
         {[0, 1, 2, 3].map((n) => (
           <Skeleton key={n} className={`h-20 ${SHAPE}`} />
         ))}
-      </div>
+      </Grid>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-4">
           <CardShape rows={3} />

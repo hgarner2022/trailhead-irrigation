@@ -122,7 +122,7 @@ function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dra
       className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 px-4 py-2.5 max-xl:px-6 transition-colors duration-(--motion-fast) hover:bg-row-hover motion-reduce:transition-none", lit && "bg-stone hover:bg-stone")}
     >
       {dragWrap ? dragWrap(job, words) : words}
-      <Button type="button" size="adaptive-sm" variant="outline" className="max-xl:h-11" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
+      <Button type="button" size="sm" variant="outline" className="max-xl:h-11" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
         Schedule
       </Button>
       {job.suggestion && <span data-slot="suggestion" className="type-admin-meta col-span-2 mt-0.5 block tabular-nums text-muted-foreground">{job.suggestion}</span>}
@@ -134,7 +134,7 @@ export function WorklistBody({ w, ...row }: WorklistRowProps & { w: Worklist }) 
   if (w.shown.length === 0)
     return (
       <div role="status">
-        <EmptyState title="No visits match." className="py-8" action={<Button size="touch" variant="outline" onClick={w.clear}>Clear filters</Button>} />
+        <EmptyState title="No visits match." className="py-8" action={<Button variant="outline" onClick={w.clear}>Clear filters</Button>} />
       </div>
     )
   // one group that says nothing (a short list of one-off jobs) is a plain list
@@ -144,7 +144,7 @@ export function WorklistBody({ w, ...row }: WorklistRowProps & { w: Worklist }) 
       {w.filtered && (
         <div data-slot="worklist-count" className="flex items-center justify-between gap-3 py-1">
           <p role="status" className="type-admin-meta tabular-nums text-muted-foreground">{`${w.shown.length} of ${w.total}`}</p>
-          <Button type="button" variant="ghost" size="compact" className="-mr-2 text-primary-dark" onClick={w.clear}>Clear filters</Button>
+          <Button type="button" variant="ghost" size="sm" className="-mr-2 text-primary-dark" onClick={w.clear}>Clear filters</Button>
         </div>
       )}
       {w.groups.map((g) => {

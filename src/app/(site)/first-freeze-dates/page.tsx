@@ -215,7 +215,7 @@ export default async function FirstFreezeDatesPage() {
               <CardContent className="p-8 flex flex-col h-full">
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
                 <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-5xl font-bold text-navy leading-none">
+                  <span className="type-site-figure text-navy">
                     {medianLow} to {medianHigh}
                   </span>
                 </p>

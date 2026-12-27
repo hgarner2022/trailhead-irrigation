@@ -44,14 +44,14 @@ export function ContactActions({ directionsHref, callHref, onText, onDirections,
       <div data-slot="field-contact" className={cn("grid gap-2", items.length === 3 ? "grid-cols-3" : items.length === 2 ? "grid-cols-2" : "grid-cols-1", className)}>
         {items.map(({ label, name, icon: Icon, act }) =>
           live && label !== "Text" ? (
-            <Button key={label} asChild variant="outline" size="field" className="px-2">
+            <Button key={label} asChild variant="outline" size="lg" className="px-2">
               <a href={label === "Directions" ? directionsHref : callHref} aria-label={name} {...(label === "Directions" ? { target: "_blank", rel: "noreferrer" } : {})}>
                 <Icon className="size-4 shrink-0" aria-hidden />
                 {label}
               </a>
             </Button>
           ) : (
-            <Button key={label} type="button" variant="outline" size="field" className="px-2" aria-label={name} onClick={act}>
+            <Button key={label} type="button" variant="outline" size="lg" className="px-2" aria-label={name} onClick={act}>
               <Icon className="size-4 shrink-0" aria-hidden />
               {label}
             </Button>

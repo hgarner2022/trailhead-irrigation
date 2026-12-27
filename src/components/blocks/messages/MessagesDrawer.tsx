@@ -97,7 +97,7 @@ export function MessagesDrawer({ open, onOpenChange, thread: id, onThread, messa
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-end gap-2">
               {person.phone && (
-                <Button asChild variant="outline" size="touch">
+                <Button asChild variant="outline">
                   <a href={telHref(person.phone)} aria-label={`Call ${person.firstName || phone}`}>
                     <Phone className="size-4" aria-hidden />
                     Call
@@ -107,7 +107,7 @@ export function MessagesDrawer({ open, onOpenChange, thread: id, onThread, messa
               {actions.length > 0 && (
                 <DropdownMenu modal={false}>
                   <DropdownMenuTrigger asChild>
-                    <Button type="button" variant="outline" size="touch" aria-label="More">
+                    <Button type="button" variant="outline" aria-label="More">
                       <Ellipsis className="size-4" aria-hidden />
                       More
                     </Button>
@@ -147,7 +147,7 @@ export function MessagesDrawer({ open, onOpenChange, thread: id, onThread, messa
             sendLabel={compose?.sendLabel}
             canSend={compose?.canSend}
             email={compose?.sendLabel === "Send email"}
-            replacement={known ? undefined : <Button type="button" variant="outline" size="touch" onClick={() => onNewCustomer?.(person.phone ?? "")}>New customer</Button>}
+            replacement={known ? undefined : <Button type="button" variant="outline" onClick={() => onNewCustomer?.(person.phone ?? "")}>New customer</Button>}
             autoFocus={focusComposer}
           />
         )

@@ -11,7 +11,7 @@ export function UpdateRequired({ onUpdate }: { onUpdate?: () => void }) {
         <Download className="size-10 text-navy" aria-hidden />
         <h1 className="type-admin-title text-navy">Update the app</h1>
         <p className="type-admin-body">This version is too old to open your day.</p>
-        <Button size="field-primary" className="w-full" onClick={onUpdate}>
+        <Button size="lg" className="w-full" onClick={onUpdate}>
           Update
         </Button>
       </div>

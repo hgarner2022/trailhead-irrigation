@@ -44,19 +44,19 @@ export function AdminSystem() {
 
       <DsGroup title="Buttons" line="One filled primary per screen or footer. The rest are outlines, links or live under More.">
         <DsItem name="Primary" use="The next step. One only.">
-          <Button size="touch">Mark complete</Button>
+          <Button>Mark complete</Button>
         </DsItem>
         <DsItem name="Outline and ghost" use="A second action, and a quiet one.">
           <DsRow>
-            <Button size="touch" variant="outline">Move</Button>
-            <Button size="touch" variant="ghost">Edit</Button>
+            <Button variant="outline">Move</Button>
+            <Button variant="ghost">Edit</Button>
           </DsRow>
         </DsItem>
         <DsItem name="Destructive" use="Hard to take back. Always behind a ConfirmDialog.">
-          <Button size="touch" variant="destructive">Cancel visit</Button>
+          <Button variant="destructive">Cancel visit</Button>
         </DsItem>
         <DsItem name="Compact" use="A toolbar button on a grid: Columns, Export, Clear filters.">
-          <Button size="compact" variant="outline">Clear filters</Button>
+          <Button size="sm" variant="outline">Clear filters</Button>
         </DsItem>
       </DsGroup>
 

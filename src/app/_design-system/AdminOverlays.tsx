@@ -41,14 +41,14 @@ export function AdminOverlays() {
       <DsGroup title="Dialogs and panels" line="A button acts with Undo or opens one dialog. A record opens in a panel.">
         <DsItem name="ConfirmDialog" use="One question, one confirm, a way out. Destructive when it cannot be taken back; blocked when it cannot go ahead.">
           <DsRow>
-            <Button size="touch" variant="outline" onClick={() => setDialog("confirm")}>Open the confirm</Button>
-            <Button size="touch" variant="outline" onClick={() => setDialog("blocked")}>Open a blocked one</Button>
+            <Button variant="outline" onClick={() => setDialog("confirm")}>Open the confirm</Button>
+            <Button variant="outline" onClick={() => setDialog("blocked")}>Open a blocked one</Button>
           </DsRow>
           <ConfirmDialog open={dialog === "confirm"} onOpenChange={(o) => !o && setDialog(null)} title="Cancel Dana Reed's repair on Fri, Nov 20?" message="$145 will not be charged." confirmLabel="Cancel visit" destructive />
           <ConfirmDialog open={dialog === "blocked"} onOpenChange={(o) => !o && setDialog(null)} title="Cancel this job?" blocked="This job has a payment. Refund it first." confirmLabel="Cancel job" />
         </DsItem>
         <DsItem name="RecordPanel with RecordFooter" use="A record beside its list: header, facts, sections, and a footer with one primary, up to two outlines, More and one destructive.">
-          <Button size="touch" variant="outline" onClick={() => setPanel(true)}>Open the panel</Button>
+          <Button variant="outline" onClick={() => setPanel(true)}>Open the panel</Button>
           <RecordPanel
             open={panel}
             onOpenChange={setPanel}

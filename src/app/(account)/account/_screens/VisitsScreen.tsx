@@ -43,7 +43,7 @@ function Section({ id, title, rows, empty, times, bookHref }: { id: string; titl
           size="sm"
           title={empty}
           action={
-            <Button asChild variant="outline" className="min-h-11">
+            <Button asChild variant="outline">
               <a href={bookHref}>Book a visit</a>
             </Button>
           }

@@ -23,7 +23,7 @@ export function ReadState({ status, rows = 3 }: { status?: ReadStatus; rows?: nu
       <div role="alert" data-slot="read-error" className="flex flex-col items-start gap-2 type-admin-body text-destructive">
         <p>{status.error}</p>
         {status.onRetry && (
-          <Button type="button" variant="outline" size="touch" onClick={status.onRetry}>
+          <Button type="button" variant="outline" onClick={status.onRetry}>
             Try again
           </Button>
         )}

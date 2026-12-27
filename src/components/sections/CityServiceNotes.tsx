@@ -33,7 +33,7 @@ export function CityServiceNotes({ name, notes }: { name: string; notes: Record<
                 className="group flex h-full flex-col gap-2 rounded-lg border border-border bg-background p-6 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-display text-2xl font-semibold text-navy group-hover:text-primary transition-colors">{s.label}</h3>
+                  <h3 className="type-site-card text-navy group-hover:text-primary transition-colors">{s.label}</h3>
                   <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white">
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </span>

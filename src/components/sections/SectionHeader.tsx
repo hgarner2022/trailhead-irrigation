@@ -68,7 +68,7 @@ export function SectionHeader({
       {title && (
         <h2
           id={titleId}
-          className={cn("text-3xl md:text-4xl font-bold", dark ? "text-white" : "text-foreground")}
+          className={cn("type-site-heading", dark ? "text-white" : "text-foreground")}
         >
           {title}
         </h2>

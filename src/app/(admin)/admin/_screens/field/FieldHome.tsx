@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import { Sun } from "lucide-react"
 import { ActionBar, FieldEmpty, FieldHeader } from "@/components/blocks/field"
@@ -80,9 +81,9 @@ export function FieldHome({ role, title, day, now, money, team = [], needRows, c
                   {counts.late > 0 && <span className="font-medium text-warning-ink">{`, ${counts.late} late`}</span>}
                 </span>
               </p>
-              <button type="button" onClick={onSchedule} className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-border bg-background px-4 type-admin-label text-navy shadow-xs outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+              <Button type="button" variant="outline" className="shrink-0" onClick={onSchedule}>
                 View schedule
-              </button>
+              </Button>
             </div>
           </div>
         )}

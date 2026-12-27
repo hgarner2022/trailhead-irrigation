@@ -87,7 +87,7 @@ export function TodayVisits({ view, people: order, next, className }: TodayVisit
           line="Jobs with no day wait on the Schedule."
           className="py-8"
           action={
-            <Button size="touch" asChild variant="outline">
+            <Button asChild variant="outline">
               <Link href="/admin/schedule">Open Schedule</Link>
             </Button>
           }

@@ -33,12 +33,12 @@ export function AtAGlance({ headline, sub, points, cta, ctaOnPhone = false }: At
         <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
         {isPrice(headline) ? (
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
-            <span className="font-display text-6xl font-bold text-navy leading-none">{headline}</span>
+            <span className="type-site-figure text-navy">{headline}</span>
             <span className="text-muted-foreground">{sub}</span>
           </p>
         ) : (
           // A word in place of a price ("Quoted for your yard") reads as one calm phrase at heading size; the big display size is for a real price only (Hannah, Dec 26 2026).
-          <p data-slot="at-a-glance-words" className="mt-3 font-display text-3xl font-semibold text-navy leading-tight">
+          <p data-slot="at-a-glance-words" className="mt-3 type-site-heading text-navy">
             {headline} {sub}
           </p>
         )}

@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { cn } from "@/lib/utils"
 import { PageBanner } from "@/components/sections/PageBanner"
@@ -74,7 +75,7 @@ export default function WaterRebatesPage() {
             description="Pick your city for the rebates, who qualifies and how to apply."
             className="mb-10"
           />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch">
             {CITIES.map((city) => (
               <Link key={city.slug} href={`/water-rebates/${city.slug}`} className="block">
                 <Card className="overflow-hidden hover:shadow-md transition-shadow h-full">
@@ -95,7 +96,7 @@ export default function WaterRebatesPage() {
                 </Card>
               </Link>
             ))}
-          </div>
+          </Grid>
         </div>
       </section>
 

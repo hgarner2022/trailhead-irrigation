@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { InfoTip } from "@/components/blocks/InfoTip"
 import { channelWords, type ContactChannel } from "@/lib/portal/channel-words"
 import { cn } from "@/lib/utils"
@@ -28,7 +29,7 @@ export function ContactPreference({ value, onChange, name = "contact-preference"
         How should we reach you?
         <InfoTip label="About how we reach you">{CONTACT_TIP}</InfoTip>
       </p>
-      <div role="radiogroup" aria-label="How should we reach you?" className="grid grid-cols-3 gap-2">
+      <Grid role="radiogroup" aria-label="How should we reach you?" cols={{ base: 3 }} gap="sm" align="stretch">
         {CHOICES.map((c, i) => (
           <button
             key={c.value}
@@ -51,7 +52,7 @@ export function ContactPreference({ value, onChange, name = "contact-preference"
             {c.label}
           </button>
         ))}
-      </div>
+      </Grid>
     </div>
   )
 }

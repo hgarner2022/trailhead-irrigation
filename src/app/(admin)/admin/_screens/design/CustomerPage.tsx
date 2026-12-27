@@ -188,7 +188,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
             <p data-slot="archived-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-5 py-3 text-sm shadow-sm">
               <span>Archived {d.archivedOn ?? "Nov 14"}. New work brings them back.</span>
               {(!live || live.onUnarchive) && (
-                <Button size="touch" type="button" variant="outline" onClick={() => void unarchive()}>
+                <Button type="button" variant="outline" onClick={() => void unarchive()}>
                   Unarchive
                 </Button>
               )}
@@ -217,7 +217,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
           {d.jobs.length ? (
             <JobsTable rows={d.jobs} />
           ) : (
-            <EmptyState title="No jobs yet" line="Start with a repair, a spring turn-on or a Season Pass. The job and its days show here." action={<Button size="touch" asChild variant="outline"><Link href={`/admin/jobs?new=1&customer=${d.id}`}>New job</Link></Button>} />
+            <EmptyState title="No jobs yet" line="Start with a repair, a spring turn-on or a Season Pass. The job and its days show here." action={<Button asChild variant="outline"><Link href={`/admin/jobs?new=1&customer=${d.id}`}>New job</Link></Button>} />
           )}
         </SectionCard>
         {(unbuilt || live) && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />}

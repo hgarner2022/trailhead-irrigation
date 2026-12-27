@@ -149,7 +149,7 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut, read
             </div>
             <ul className="mt-1 flex flex-col">{(["email", "text"] as const).map(row)}</ul>
             {!readOnly && onOptOut && anyOn && (
-              <Button type="button" variant="outline" size="touch-sm" className="mt-2" disabled={optingOut} onClick={optOutByPhone}>
+              <Button type="button" variant="outline" size="sm" className="mt-2" disabled={optingOut} onClick={optOutByPhone}>
                 Record phone opt-out
               </Button>
             )}

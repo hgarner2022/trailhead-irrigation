@@ -124,7 +124,7 @@ export function PeopleList({ team, onPerson, onEveryone, filter, setFilter }: { 
         ))}
       </ul>
       {ranked.length > shown.length && (
-        <Button variant="outline" size="touch" onClick={onEveryone}>
+        <Button variant="outline" onClick={onEveryone}>
           Everyone
         </Button>
       )}

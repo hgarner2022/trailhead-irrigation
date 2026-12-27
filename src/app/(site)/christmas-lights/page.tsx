@@ -212,7 +212,7 @@ export default async function ChristmasLightsPage() {
             </p>
             <h1
               id="xmas-hero"
-              className="text-4xl md:text-6xl font-bold text-white leading-[1.05] mb-5"
+              className="type-site-title text-white mb-5"
             >
               Spend the holidays with your family, not on a ladder
             </h1>

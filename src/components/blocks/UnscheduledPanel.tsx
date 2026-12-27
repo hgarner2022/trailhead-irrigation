@@ -99,7 +99,7 @@ export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "olde
                 >
                   {dragProps && <GripVertical className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
                   {dragWrap ? dragWrap(job, words(job)) : words(job)}
-                  <Button type="button" size="touch-sm" variant="outline" className="shrink-0" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
+                  <Button type="button" size="sm" variant="outline" className="shrink-0" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
                     Schedule
                   </Button>
                 </li>
