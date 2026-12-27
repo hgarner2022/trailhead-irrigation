@@ -1,6 +1,7 @@
 "use client"
 
-import { useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
+import { cn } from "@/lib/utils"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { CalendarLegend } from "@/components/blocks/CalendarLegend"
 import { MonthGrid } from "@/components/blocks/MonthGrid"
@@ -17,6 +18,20 @@ import type { Proto } from "./use-schedule-prototype"
 
 export function ScheduleProtoCalendar({ p }: { p: Proto }) {
   const { state, view, day } = p
+  // The fade (`cal-fade`, a veil that lifts) is for a view the person changed to. The first draw has none: the calendar is at full strength at once, however slow the page is to wake
+  // (a veil that waits for its animation left the whole Schedule looking faded on open). A phone's own move to the Day view just after opening is part of opening.
+  const [seen, setSeen] = useState(view)
+  const [settled, setSettled] = useState(false)
+  const [changed, setChanged] = useState(false)
+  useEffect(() => {
+    const id = window.setTimeout(() => setSettled(true), 500)
+    return () => window.clearTimeout(id)
+  }, [])
+  if (seen !== view) {
+    setSeen(view)
+    if (settled) setChanged(true)
+  }
+  const fade = changed && "cal-fade"
   // hiding a person is a view: their stops and time off leave every view below, and the counts describe only the people shown
   const lockedFor = p.live?.lockedFor
   const lockedOf = <T extends { personId: string }>(bs: T[]): (T & { locked?: boolean })[] => (lockedFor ? bs.map((b) => (lockedFor(b.personId) ? { ...b, locked: true } : b)) : bs)
@@ -40,7 +55,7 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
       <>
       {!monthDays(visits, timeOff, p.shown).some((d) => d.day.startsWith(monthOf(day))) && <EmptyState size="sm" title="No visits yet." />}
       <MonthGrid
-        className="cal-fade relative"
+        className={cn(fade, "relative")}
         month={monthOf(day)}
         days={monthDays(visits, timeOff, p.shown)}
         people={p.shown}
@@ -57,7 +72,7 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
     <>
     <TimeGrid
       key={view}
-      className="cal-fade min-w-0"
+      className={cn(fade, "min-w-0")}
       people={p.shown}
       allPeople={p.people}
       personRow={false}
