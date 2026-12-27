@@ -1,3 +1,4 @@
+import { SplitAside } from "@/components/sections/SplitAside"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import Link from "next/link"
 import { Droplets, Clock, ShieldCheck, BadgeDollarSign, Snowflake } from "lucide-react"
@@ -44,7 +45,7 @@ export function CityLocalSign({ data }: { data: CityData }) {
   return (
     <section className="bg-background section-padding-y" aria-labelledby="sign-heading">
       <div className="container-padding-x mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16">
+        <SplitAside wide="second">
           <div className="flex flex-col gap-4 max-w-[60ch]">
             <SectionHeader
               tagline={`Watering in ${data.name}`}
@@ -72,7 +73,7 @@ export function CityLocalSign({ data }: { data: CityData }) {
             )}
           </div>
           <DefinitionList items={items} variant="plain" columns={2} />
-        </div>
+        </SplitAside>
       </div>
     </section>
   )

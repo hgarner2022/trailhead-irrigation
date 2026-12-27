@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { cn } from "@/lib/utils"
 import { optionClass, optionDetailClass } from "./option-styles"
 import type { TimingPreference } from "@/lib/admin/types"
@@ -38,7 +39,7 @@ export interface TimingChoiceProps {
 export function TimingChoice({ kind, labelledBy, label, value, onChange, plain, autofocus, className, timing }: TimingChoiceProps) {
   return (
     <div className={className}>
-      <div role="group" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : label} className="grid gap-3 sm:grid-cols-3">
+      <Grid role="group" aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : label} cols={{ sm: 3 }} gap="snug" align="stretch">
         {(plain ? PLAIN_ORDER : TIMING_PREFERENCES).map((preference) => {
           const pressed = value === preference
           return (
@@ -58,7 +59,7 @@ export function TimingChoice({ kind, labelledBy, label, value, onChange, plain, 
             </button>
           )
         })}
-      </div>
+      </Grid>
     </div>
   )
 }

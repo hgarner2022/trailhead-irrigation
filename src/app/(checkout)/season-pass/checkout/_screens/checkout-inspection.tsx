@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { timingMonthName, type SeasonTiming } from "@/lib/settings/season-windows"
 import { cn } from "@/lib/utils"
 import { optionClass } from "@/components/blocks/option-styles"
@@ -21,7 +22,7 @@ export function InspectionStep({ state, set }: StepProps) {
   const price = visitPrice(addOnOf(state.passVisits), state.zones)
   return (
     <>
-      <div role="group" aria-label="Mid-season inspection" className="grid gap-3 sm:grid-cols-2">
+      <Grid role="group" aria-label="Mid-season inspection" cols={{ sm: 2 }} gap="snug" align="stretch">
         {choices(state.timing).map((choice) => {
           const pressed = state.inspection === choice.value
           return (
@@ -41,7 +42,7 @@ export function InspectionStep({ state, set }: StepProps) {
             </button>
           )
         })}
-      </div>
+      </Grid>
       <Helper>In {timingMonthName("inspection", state.timing)} we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. You pay after the visit, like the others.</Helper>
     </>
   )

@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { optionClass } from "@/components/blocks/option-styles"
@@ -124,7 +125,7 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
       {picked && showAccess && (
         <div data-slot="checkout-access" className="mt-8">
           <p id="access-question" className="type-heading text-navy">Can we reach the controller and the water shut-off without you?</p>
-          <div role="group" aria-labelledby="access-question" aria-describedby={accessMissing ? ACCESS_PROBLEM_ID : undefined} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <Grid role="group" aria-labelledby="access-question" aria-describedby={accessMissing ? ACCESS_PROBLEM_ID : undefined} cols={{ sm: 2 }} gap="snug" align="stretch" className="mt-4">
             {ACCESS.map((choice, i) => {
               const pressed = state.access === choice.value
               return (
@@ -142,7 +143,7 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
                 </button>
               )
             })}
-          </div>
+          </Grid>
           {state.access === "yes" && (
             <Textarea
               name="accessNote"

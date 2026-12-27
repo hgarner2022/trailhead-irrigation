@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import type { ApiDocsModel, DocField, DocOperation } from "./api-docs-model"
@@ -56,10 +57,10 @@ function Operation({ op }: { op: DocOperation }) {
         <span className="font-mono text-base font-medium">{op.id}</span>
       </h3>
       <p className="mt-1 text-sm text-foreground">{op.summary}</p>
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <Grid cols={{ lg: 2 }} gap="md" align="stretch" className="mt-4">
         <Fields label="Input" fields={op.input} />
         <Fields label={`Output (${op.status})`} fields={op.output} />
-      </div>
+      </Grid>
       <pre className="mt-4 overflow-x-auto rounded-lg bg-charcoal p-3 text-xs leading-relaxed text-white" tabIndex={0} aria-label={`curl example for ${op.id}`}>
         <code>{op.curl}</code>
       </pre>

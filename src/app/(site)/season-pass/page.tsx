@@ -1,3 +1,4 @@
+import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -135,7 +136,7 @@ export default async function SeasonPassPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-charcoal/90 via-charcoal/70 to-charcoal/40" aria-hidden="true" />
         <div className="relative container-padding-x mx-auto max-w-7xl pt-20 pb-14 md:pt-28 md:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-center">
+          <SplitAside align="center">
             <div className="flex flex-col gap-5 text-white">
               <p className="order-first text-xs font-semibold uppercase tracking-widest text-primary-light">Season Pass</p>
               <h1 className="font-sans text-lg md:text-xl font-semibold text-white/95 leading-snug max-w-xl" style={{ letterSpacing: 0 }}>
@@ -149,7 +150,7 @@ export default async function SeasonPassPage() {
               </p>
             </div>
             <SeasonPassCalculator ctaHref={reserve} carryZones={carriesZones(reserve)} ctaLabel="Reserve my season" visits={p.passVisits} />
-          </div>
+          </SplitAside>
         </div>
       </section>
 
@@ -192,7 +193,7 @@ export default async function SeasonPassPage() {
       {/* Price table */}
       <section className="bg-navy text-white section-padding-y" aria-labelledby="table-heading">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16 items-start">
+          <SplitAside wide="second" align="start">
             <div className="flex flex-col gap-5">
               <SectionHeader
                 tagline="Pricing"
@@ -233,7 +234,7 @@ export default async function SeasonPassPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </SplitAside>
         </div>
       </section>
 

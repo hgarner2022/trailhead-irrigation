@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import Image from "next/image"
 import Link from "next/link"
 import { MessageSquareText, Phone } from "lucide-react"
@@ -92,14 +93,14 @@ function Open({ quote, onApprove, onDecline, pending, problem }: Pick<QuoteScree
           {problem}
         </p>
       ) : null}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <Grid cols={{ sm: 2 }} gap="snug" align="stretch" className="mt-6">
         <Button type="button" size="lg" className="w-full sm:order-2" onClick={onApprove} disabled={pending}>
           {approveLabel(quote)}
         </Button>
         <Button type="button" size="lg" variant="outline" className="w-full sm:order-1" onClick={onDecline} disabled={pending}>
           Decline
         </Button>
-      </div>
+      </Grid>
       <Reach quote={quote} />
     </>
   )

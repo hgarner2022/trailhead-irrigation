@@ -1,3 +1,4 @@
+import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
@@ -232,7 +233,7 @@ export default async function SmartControllersPage() {
       {/* Answer first: what you get on the left; the at-a-glance panel with the price, what is included and the one Book Online on the right */}
       <section aria-labelledby="controller-overview" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
+          <SplitAside>
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
                 tagline="Smart controller installation"
@@ -266,7 +267,7 @@ export default async function SmartControllersPage() {
               ]}
               cta={{ href: bookLink(book, "rachio-install"), label: "Book Online" }}
             />
-          </div>
+          </SplitAside>
         </div>
       </section>
 

@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils"
 
 type Count = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 12
 type Gap = "xs" | "sm" | "snug" | "md" | "lg" | "xl" | "2xl"
-type Responsive<T> = { base: T; sm?: T; md?: T; lg?: T }
+// `base` left out is a grid with no columns named below its first breakpoint (one column as wide as its content allows)
+type Responsive<T> = { base?: T; sm?: T; md?: T; lg?: T }
 
 const COLS: Record<Count, [string, string, string, string]> = {
   1: ["grid-cols-1", "sm:grid-cols-1", "md:grid-cols-1", "lg:grid-cols-1"],
@@ -38,8 +39,8 @@ const GAP: Record<Gap, string> = { xs: "gap-1", sm: "gap-2", snug: "gap-3", md: 
 const STACK: Record<Gap, string> = { xs: "space-y-1", sm: "space-y-2", snug: "space-y-3", md: "space-y-4", lg: "space-y-6", xl: "space-y-8", "2xl": "space-y-12" }
 
 const pick = <T extends string | number>(map: Record<T, [string, string, string, string]>, v: Responsive<T>) => {
-  const out = [map[v.base][0]]
-  let last = v.base
+  const out: string[] = v.base === undefined ? [] : [map[v.base][0]]
+  let last: T | undefined = v.base
   ;([["sm", 1], ["md", 2], ["lg", 3]] as const).forEach(([bp, i]) => {
     const at = v[bp]
     if (at !== undefined && at !== last) {

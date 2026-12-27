@@ -1,3 +1,4 @@
+import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
@@ -188,7 +189,7 @@ export default async function SprinklerBlowoutPage() {
       {/* Answer first: what the visit does on the left; the at-a-glance panel with price, season and the one Book Online on the right */}
       <section aria-labelledby="blowout-overview" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
+          <SplitAside>
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader tagline="Sprinkler blowout" taglineAsEyebrow title={season.title} titleId="blowout-overview" align="left" />
               <p className="text-muted-foreground mt-5 mb-4">
@@ -207,7 +208,7 @@ export default async function SprinklerBlowoutPage() {
               points={["Every zone blown clear with compressed air", `${dollars(p.blowout.extraZonePrice)} for each additional zone`]}
               cta={{ href: bookLink(book, "winterization"), label: "Book Online" }}
             />
-          </div>
+          </SplitAside>
         </div>
       </section>
 
