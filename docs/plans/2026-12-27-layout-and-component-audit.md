@@ -285,3 +285,5 @@ Hannah kept 12px on the scale. Done so far, each move producing the same classes
 - The gate rule `hand-grid` started at 162 and is at 99 in 52 files. The website stylesheet no longer skips `ui/grid.tsx`.
 
 What is left of the 99 needs a decision each: gaps off the scale (20 and 40 on the website's card grids, 2 and 10 in the admin), uneven templates (`1fr auto` money rows, `auto 1fr` key lists), grids whose classes are built with `cn()`, and page frames.
+
+**Spacing snapped to the scale (Hannah, Dec 27 2026: "Snap to the scale").** In column layouts 20 became 24 and 40 became 48 (14 spots: the website's card grids, the stacked gap of `SplitAside`, a few admin and blocks layouts). `SplitAside` keeps its 64 from `lg`, the website's one wide gap. `hand-grid` is at 81 in 45 files. A gap of 20 or 40 outside a column layout was not touched.

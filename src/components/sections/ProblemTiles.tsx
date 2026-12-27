@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
@@ -70,7 +71,7 @@ export function ProblemTiles({
           titleId="problems-heading"
           align="left"
         />
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <Grid as="ul" cols={{ base: 1, sm: 2, lg: 3 }} gap="lg" align="stretch">
           {TILES.map((tile) => (
             <li key={tile.title}>
               <Link
@@ -104,7 +105,7 @@ export function ProblemTiles({
               </Link>
             </li>
           ))}
-        </ul>
+        </Grid>
       </div>
     </section>
   )

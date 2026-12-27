@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import type { Company } from "@/lib/settings/company"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { Input } from "@/components/ui/input"
@@ -102,7 +103,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                     }
                   }}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <Grid cols={{ base: 1, sm: 2 }} gap="lg" align="stretch">
                     <Input name="name" label="Name" placeholder="Your name" required />
                     <Input
                       name="phone"
@@ -111,7 +112,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                       placeholder="(970) 555-0123"
                       required
                     />
-                  </div>
+                  </Grid>
                   <Input
                     name="email"
                     label="Email"

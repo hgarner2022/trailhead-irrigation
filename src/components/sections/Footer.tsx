@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { Separator } from "@/components/ui/separator"
 import Image from "next/image"
 import Link from "next/link"
@@ -45,7 +46,7 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
     <footer className="bg-charcoal text-white" role="contentinfo" aria-label="Site footer">
       <div className="container-padding-x mx-auto max-w-7xl section-padding-y">
         <div className="flex flex-col gap-12">
-          <div className="grid grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-5">
+          <Grid cols={{ base: 2, md: 3, lg: 5 }} gap="2xl" align="stretch">
             {/* Brand */}
             <div className="col-span-2 md:col-span-3 lg:col-span-2 flex flex-col gap-4">
               <Link href="/" aria-label="Trailhead Lawn & Irrigation, home">
@@ -74,7 +75,7 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
             <FooterLinks heading="Services" links={SERVICES} />
             <FooterLinks heading="Service areas" links={CITY_LINKS} />
             <FooterLinks heading="Company" links={companyLinks(bookHref)} account />
-          </div>
+          </Grid>
 
           <Separator className="bg-white/10" />
 

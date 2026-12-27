@@ -130,7 +130,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
         />
         {note("line1")}
       </div>
-      <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
+      <div className="grid gap-6 sm:grid-cols-[1fr_8rem]">
         <div className="grid gap-2">
           <Label htmlFor={`${id}-city`} className="text-sm text-muted-foreground">
             City

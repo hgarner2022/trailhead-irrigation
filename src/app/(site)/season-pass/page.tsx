@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import Image from "next/image"
@@ -164,7 +165,7 @@ export default async function SeasonPassPage() {
             titleId="visits-heading"
             align="left"
           />
-          <ol className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Grid as="ol" cols={{ base: 1, md: 3 }} gap="lg" align="stretch">
             {p.passVisits.map((v, i) => {
               const Icon = VISIT_ICONS[i]
               return (
@@ -186,7 +187,7 @@ export default async function SeasonPassPage() {
                 </li>
               )
             })}
-          </ol>
+          </Grid>
         </div>
       </section>
 

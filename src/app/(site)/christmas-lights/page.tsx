@@ -277,7 +277,7 @@ export default async function ChristmasLightsPage() {
           </div>
 
           <CheckList
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8"
             items={INCLUDED.map((item) => (
               <span key={item.title} className="flex flex-col gap-1">
                 <span className="font-bold text-foreground">{item.title}</span>

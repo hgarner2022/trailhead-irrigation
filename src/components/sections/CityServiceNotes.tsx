@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { SERVICES } from "@/lib/nav"
@@ -25,7 +26,7 @@ export function CityServiceNotes({ name, notes }: { name: string; notes: Record<
           description={`Here's what we do in ${name}, and what's worth knowing about each one here.`}
           align="left"
         />
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <Grid as="ul" cols={{ base: 1, sm: 2, lg: 3 }} gap="lg" align="stretch">
           {items.map((s) => (
             <li key={s.href}>
               <Link
@@ -42,7 +43,7 @@ export function CityServiceNotes({ name, notes }: { name: string; notes: Record<
               </Link>
             </li>
           ))}
-        </ul>
+        </Grid>
       </div>
     </section>
   )
