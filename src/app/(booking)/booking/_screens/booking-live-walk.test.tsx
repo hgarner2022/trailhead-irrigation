@@ -75,7 +75,7 @@ describe("the Booked screen of the live form", () => {
     const onBook = vi.fn(async (): Promise<BookResult> => ({ ok: true, card: "Mastercard ending 4444", visits: [visit] }))
     render(<BookingForm {...live({ onBook })} />)
     fireEvent.click(screen.getByRole("button", { name: CONFIRM_BOOK }))
-    await screen.findByRole("heading", { level: 1, name: "Booked" })
+    await screen.findByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })
     expect(screen.getByText(/A reminder by text and email: The Trailhead crew is coming tomorrow at 10:30 am\./)).toBeTruthy()
     expect(screen.getByText(/The Trailhead crew is coming\.$/)).toBeTruthy()
     expect(screen.queryByText(/Ryan is coming/)).toBeNull()
@@ -87,20 +87,20 @@ describe("the Booked screen of the live form", () => {
   it("names the person once the answer carries one, and has no calendar row when the answer has no links", async () => {
     render(<BookingForm {...live({ onBook: vi.fn(async (): Promise<BookResult> => ({ ok: true, card: null, visits: [{ ...visit, who: "Aaron" }] })) })} />)
     fireEvent.click(screen.getByRole("button", { name: CONFIRM_BOOK }))
-    await screen.findByRole("heading", { level: 1, name: "Booked" })
+    await screen.findByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })
     expect(screen.getByText(/Aaron is coming tomorrow at 10:30 am\./)).toBeTruthy()
     expect(screen.getByText(/Aaron is coming\.$/)).toBeTruthy()
     cleanup()
     render(<BookingForm {...live({ onBook: vi.fn(async (): Promise<BookResult> => ({ ok: true, card: null })) })} />)
     fireEvent.click(screen.getByRole("button", { name: CONFIRM_BOOK }))
-    await screen.findByRole("heading", { level: 1, name: "Booked" })
+    await screen.findByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })
     expect(screen.queryByText("Add to calendar")).toBeNull()
   })
 
   it("gives the account link 44px, as the account does", async () => {
     render(<BookingForm {...live()} />)
     fireEvent.click(screen.getByRole("button", { name: CONFIRM_BOOK }))
-    await screen.findByRole("heading", { level: 1, name: "Booked" })
+    await screen.findByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })
     expect(screen.getByRole("link", { name: "your Trailhead account" }).className).toContain("min-h-11")
   })
 
@@ -169,7 +169,7 @@ describe("the measurement", () => {
       />,
     )
     fireEvent.click(screen.getByRole("button", { name: CONFIRM_PASS }))
-    await screen.findByRole("heading", { level: 1, name: "Booked" })
+    await screen.findByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })
     expect(gtag.mock.calls.filter((c) => c[1] === "season_pass_purchase")).toEqual([["event", "season_pass_purchase", { transaction_id: "TH-2027-0012", value: 0, pass_total: 260, currency: "USD", zones: 8, inspection: false }]])
     expect(JSON.stringify(gtag.mock.calls)).not.toContain("andrea")
   })

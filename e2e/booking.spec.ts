@@ -49,10 +49,10 @@ test("a new customer books a repair at an exact time and the office sees it", as
   await expect(page.locator("[data-slot=receipt-charge]")).toHaveText("You pay by card, check, Venmo or cash.")
   await expect(page.getByRole("button", { name: /^Change/ })).toHaveCount(0)
   await page.getByRole("button", { name: "Confirm and book" }).click()
-  await page.getByRole("heading", { level: 1, name: "Booked" }).waitFor({ timeout: 8000 }).catch(() => undefined)
+  await page.getByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ }).waitFor({ timeout: 8000 }).catch(() => undefined)
   // a refusal stays on the review step with its sentence. The email is on example.com because the form checks the email has a mail server and a made-up .test name never would (practice mode sends nothing either way).
   expect(await page.locator("[data-slot=book-error]").allInnerTexts()).toEqual([])
-  await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })).toBeVisible()
 
   // The rows are the ones an office-made job has, with the time saved as chosen by the customer.
   const [row] = await sql<{ status: string; start_time: string; start_chosen_by: string; source: string; sold_on: string; address: string; first_name: string; email: string; lines: string }>(
@@ -100,7 +100,7 @@ test("a request for a quote is sent to Ryan and the office sees it in Requests, 
   await page.getByLabel("Email").fill(email)
   await page.getByLabel("Phone").fill("(303) 555-0189")
   await page.getByRole("button", { name: "Send to Ryan" }).click()
-  await expect(page.getByRole("heading", { level: 1, name: "Request sent" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Thanks. We've got your request." })).toBeVisible()
   await expect(page.getByText("Thanks. We've got your request.")).toBeVisible()
 
   const [saved] = await sql<{ id: string; source: string; service_name: string; words: string; customer_id: string | null }>("select id, source, service_name, words, customer_id from request where email = $1", [email])
@@ -187,7 +187,7 @@ test("a card saved on the card step is kept on the customer and nothing is charg
   await expect(page.locator("[data-slot=receipt-due]")).toHaveText("$0")
   await expect(page.locator("[data-slot=receipt-charge]")).toContainText("Charged after the visit.")
   await page.getByRole("button", { name: "Confirm and book" }).click()
-  await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByText("Mastercard ending 4444")).toBeVisible()
   const [visit] = await sql<{ first: string; told: boolean }>(
     `select split_part(p.name, ' ', 1) as first, exists (select 1 from message_log m where m.visit_id = v.id and m.kind = 'day-before') as told
@@ -224,9 +224,9 @@ test("a fall blowout, a service with no dates of its own, is offered and booked 
   await page.getByRole("button", { name: "Continue" }).click()
   await page.getByRole("button", { name: "Not now" }).click()
   await page.getByRole("button", { name: "Confirm and book" }).click()
-  await page.getByRole("heading", { level: 1, name: "Booked" }).waitFor({ timeout: 10_000 }).catch(() => undefined)
+  await page.getByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ }).waitFor({ timeout: 10_000 }).catch(() => undefined)
   expect(await page.locator("[data-slot=book-error]").allInnerTexts()).toEqual([])
-  await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })).toBeVisible()
 
   const [visit] = await sql<{ kind: string; status: string; month: number }>(
     "select v.kind::text, v.status::text, extract(month from v.scheduled_on)::int as month from visit v join customer c on c.id = v.customer_id where c.email = 'bea.blowout@example.com'",
@@ -244,7 +244,7 @@ test("a service we quote named in the address opens the request path and ends wi
   await page.getByRole("button", { name: "Continue" }).click()
   await fillContact(page, "Lia", "Lights", "lia.lights@example.com", "(303) 555-0193")
   await page.getByRole("button", { name: "Send to Ryan" }).click()
-  await expect(page.getByRole("heading", { level: 1, name: "Request sent" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Thanks. We've got your request." })).toBeVisible()
   const saved = await sql<{ service_key: string; customer_id: string | null }>("select service_key, customer_id from request where email = 'lia.lights@example.com'")
   expect(saved).toEqual([{ service_key: "lights", customer_id: null }])
 })
@@ -271,7 +271,7 @@ test("with no day open, Send to Ryan sends a request with what would suit the cu
     // no card step: nothing is charged until a day is set
     await expect(page.getByRole("heading", { level: 1, name: "Review" })).toBeVisible()
     await page.getByRole("button", { name: "Send to Ryan" }).click()
-    await expect(page.getByRole("heading", { level: 1, name: "Request sent" })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: "Thanks. We've got your request." })).toBeVisible()
     const saved = await sql<{ source: string; words: string; customer_id: string | null }>("select source, words, customer_id from request where email = 'fae.full@example.com'")
     expect(saved).toEqual([{ source: "booking-quote", words: "When would suit you? Any weekday morning", customer_id: null }])
     expect(await sql("select id from customer where email = 'fae.full@example.com'")).toEqual([])
@@ -311,7 +311,7 @@ test("a time taken before Book goes back to the day step with the sentence there
     await page.getByRole("button", { name: "Continue" }).click()
     await page.getByRole("button", { name: "Not now" }).click()
     await page.getByRole("button", { name: "Confirm and book" }).click()
-    await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible({ timeout: 10_000 })
+    await expect(page.getByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })).toBeVisible({ timeout: 10_000 })
     const [visit] = await sql<{ day: string }>("select v.scheduled_on::text as day from visit v join customer c on c.id = v.customer_id where c.email = 'tia.taken@example.com'")
     expect(visit?.day).not.toBe(held!.day)
   } finally {
@@ -372,7 +372,7 @@ test("a signed-in customer finds their address on file, books for it, and nothin
   await page.getByRole("button", { name: "Continue" }).click()
   await page.getByRole("button", { name: "Not now" }).click()
   await page.getByRole("button", { name: "Confirm and book" }).click()
-  await expect(page.getByRole("heading", { level: 1, name: "Booked" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })).toBeVisible()
 
   // the visit is on their own property, and no second customer or property was made
   const visits = await sql<{ customer_id: string; property_id: string }>("select v.customer_id, v.property_id from visit v join property p on p.id = v.property_id where p.address = '58 Onfile Ct'")
