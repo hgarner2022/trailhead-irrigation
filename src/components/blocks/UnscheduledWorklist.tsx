@@ -65,7 +65,7 @@ export function WorklistToolbar({ w }: { w: Worklist }) {
     <div data-slot="worklist-toolbar" className="flex flex-col gap-2">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input type="search" aria-label="Search by name or street" placeholder="Search by name or street" value={w.filters.query} onChange={(e) => set({ query: e.target.value })} className="h-11 pl-9 xl:h-9" />
+        <Input type="search" aria-label="Search by name or street" placeholder="Search by name or street" value={w.filters.query} onChange={(e) => set({ query: e.target.value })} className="h-(--control-touch) pl-9 xl:h-(--control-compact)" />
       </div>
       <div role="group" aria-label="Filters" className="flex flex-wrap gap-2 xl:flex-nowrap xl:gap-1.5">
         <FilterChip touch summary="count" label="Service" options={w.choices.service} chosen={w.filters.service} onChange={(service) => set({ service })} />
@@ -122,7 +122,7 @@ function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dra
       className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 px-4 py-2.5 max-xl:px-6 transition-colors duration-(--motion-fast) hover:bg-row-hover motion-reduce:transition-none", lit && "bg-stone hover:bg-stone")}
     >
       {dragWrap ? dragWrap(job, words) : words}
-      <Button type="button" size="sm" variant="outline" className="max-xl:h-11" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
+      <Button type="button" size="sm" variant="outline" className="max-xl:h-(--control-touch)" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
         Schedule
       </Button>
       {job.suggestion && <span data-slot="suggestion" className="type-admin-meta col-span-2 mt-0.5 block tabular-nums text-muted-foreground">{job.suggestion}</span>}

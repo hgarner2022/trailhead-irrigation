@@ -166,7 +166,7 @@ function PhoneToolbar<T extends RowData>({ table, search, filters, disabled }: P
       {search && column && (
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input type="search" aria-label={search.placeholder} placeholder={search.placeholder} disabled={disabled} value={String(column.getFilterValue() ?? "")} onChange={(event) => column.setFilterValue(event.target.value || undefined)} className="h-12 pl-9" />
+          <Input type="search" aria-label={search.placeholder} placeholder={search.placeholder} disabled={disabled} value={String(column.getFilterValue() ?? "")} onChange={(event) => column.setFilterValue(event.target.value || undefined)} className="h-(--control-touch) pl-9 md:h-(--control)" />
         </div>
       )}
       {filters.length > 0 && <PhoneFilterButton active={active} disabled={disabled} onClick={() => setOpen(true)} />}
