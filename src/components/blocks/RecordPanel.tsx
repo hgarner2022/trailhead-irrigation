@@ -19,7 +19,7 @@ export function RecordFacts({ rows, className, divided }: { rows: readonly Recor
     return (
       <dl data-slot="record-facts" data-divided="true" className={cn("divide-y divide-border type-admin-body", className)}>
         {rows.map(([term, value]) => (
-          <div key={term} className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-4 py-2.5 first:pt-0 last:pb-0">
+          <div key={term} className="grid grid-cols-[var(--label-col)_minmax(0,1fr)] gap-x-4 py-2.5 first:pt-0 last:pb-0">
             <dt className="text-muted-foreground">{term}</dt>
             <dd className="min-w-0 break-words font-medium">{value}</dd>
           </div>
@@ -27,7 +27,7 @@ export function RecordFacts({ rows, className, divided }: { rows: readonly Recor
       </dl>
     )
   return (
-    <dl data-slot="record-facts" className={cn("mt-2 grid grid-cols-[112px_minmax(0,1fr)] gap-x-4 gap-y-2 type-admin-body", className)}>
+    <dl data-slot="record-facts" className={cn("mt-2 grid grid-cols-[var(--label-col)_minmax(0,1fr)] gap-x-4 gap-y-2 type-admin-body", className)}>
       {rows.map(([term, value]) => (
         <div key={term} className="contents">
           <dt className="text-muted-foreground">{term}</dt>

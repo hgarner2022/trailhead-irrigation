@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { DsGroup, DsItem } from "./ds-kit"
 import { FIELD_COLOURS, FIELD_HAPTICS, FIELD_ICON, FIELD_MOTION, FIELD_PAIRS, FIELD_SIZES, FIELD_TYPE, contrast } from "@/lib/field/tokens"
 
@@ -14,7 +15,7 @@ export function FieldTokens() {
     <>
       <DsGroup title="Colour" line="One light theme, designed first for direct sun. Dark mode: yes, system-driven, from the same roles inverted by lightness, built after v1 (decision 6). Status is a dot and a word, never colour alone.">
         <DsItem name="Roles" use="Use the role, never the hex. Every pair below is tested in tokens.test.ts; 7 is the outdoor rule for what is read at the gate, 4.5 is AA.">
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-slot="field-swatches">
+          <Grid as="ul" cols={{ base: 2, sm: 3 }} gap="snug" align="stretch" data-slot="field-swatches">
             {Object.entries(FIELD_COLOURS).map(([name, hex]) => (
               <li key={name} className="flex items-center gap-3">
                 <span aria-hidden className={`size-10 shrink-0 rounded-lg border border-border ${SWATCH[name]}`} />
@@ -24,7 +25,7 @@ export function FieldTokens() {
                 </span>
               </li>
             ))}
-          </ul>
+          </Grid>
         </DsItem>
         <DsItem name="Contrast, as drawn" use="Ratio of each text colour on its ground. A pair under 7 never carries text read outdoors.">
           <table className="w-full text-left text-sm">
@@ -67,14 +68,14 @@ export function FieldTokens() {
       </DsGroup>
       <DsGroup title="Size, shape, motion, haptics, icons">
         <DsItem name="Sizes and radius" use="Every control is at least 48 pt (tested in the page's play function); that is the only size the field adds to the admin (the admin's `touch` is 44); type, radius and colour are the admin's own, one system across the office, the customer's screens and the field.">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
+          <Grid as="dl" cols={{ base: 2, sm: 3 }} gapX="lg" gapY="xs" align="stretch" className="text-sm">
             {Object.entries(FIELD_SIZES).map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 border-b border-border py-1">
                 <dt>{k}</dt>
                 <dd className="tabular-nums font-semibold">{v} pt</dd>
               </div>
             ))}
-          </dl>
+          </Grid>
           <p className="mt-3 text-sm text-muted-foreground">Spacing is the 4 pt grid; 16 between two controls. One corner radius, 8 (rounded-lg), circles for avatars and header buttons. Elevation: a sheet is a 1 px border and the system&apos;s shadow in the app; the web draws none.</p>
         </DsItem>
         <DsItem name="Motion" use="Short, ease-out, off under Reduce Motion.">

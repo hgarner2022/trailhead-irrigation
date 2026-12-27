@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 import Image from "next/image"
@@ -235,7 +236,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
           </div>
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Service areas</h3>
-            <ul className="grid grid-cols-2 gap-x-4">
+            <Grid as="ul" cols={{ base: 2 }} gapX="md" align="stretch">
               {CITY_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="block py-2.5 text-base font-medium text-foreground">
@@ -243,7 +244,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
                   </Link>
                 </li>
               ))}
-            </ul>
+            </Grid>
           </div>
           <ul className="flex flex-col border-t border-border pt-4">
             {[...PRIMARY_LINKS, { label: "Contact", href: "/contact" }].map((link) => (

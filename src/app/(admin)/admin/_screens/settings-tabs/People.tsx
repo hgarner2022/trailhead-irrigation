@@ -142,7 +142,7 @@ function PersonFacts({ person, apply, timeOff, places }: { person: Person; apply
       </FormRow>
       <details className="lg:col-span-2">
         <summary className="min-h-11 cursor-pointer type-admin-label text-foreground md:min-h-0">Advanced</summary>
-        <div className="mt-3 grid gap-x-8 gap-y-4 lg:grid-cols-2">
+        <Grid cols={{ lg: 2 }} gapX="xl" gapY="md" align="stretch" className="mt-3">
           <FormRow label="Jobber user" inline hint="Where their visits go while Jobber is the field display">
             <CommitInput label={`${name} Jobber user`} value={person.jobberUserId ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "jobberUserId", v, a))} />
           </FormRow>
@@ -152,7 +152,7 @@ function PersonFacts({ person, apply, timeOff, places }: { person: Person; apply
           <FormRow label="Schedule label" inline hint="What names their row on the Schedule. Blank, and they take no visits.">
             <CommitInput label={`${name} schedule label`} value={person.truck ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "truck", v, a))} />
           </FormRow>
-        </div>
+        </Grid>
       </details>
     </>
   )

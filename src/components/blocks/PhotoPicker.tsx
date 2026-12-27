@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import Image from "next/image"
 import { Camera, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -65,7 +66,7 @@ export function PhotoPicker({ photos, onAdd, onRemove, samples, max = 6, hint, c
         {photos.length > 0 ? `${photoCount(photos.length)} added.` : hint}
       </p>
       {photos.length > 0 && (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <Grid as="ul" cols={{ base: 2, sm: 3 }} gap="snug" align="stretch">
           {photos.map((p) => (
             <li key={p.name} className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-stone">
               <Image src={p.src} alt={p.name} fill unoptimized sizes="240px" className="object-cover" />
@@ -79,7 +80,7 @@ export function PhotoPicker({ photos, onAdd, onRemove, samples, max = 6, hint, c
               </button>
             </li>
           ))}
-        </ul>
+        </Grid>
       )}
     </div>
   )

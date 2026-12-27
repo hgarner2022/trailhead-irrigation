@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { DsGroup, DsItem } from "./ds-kit"
 
 // The screen map, the app icon draft and the build-readiness list of the Field app page. Every screen links to its story in the Admin / Tech view group; the icon is a described brief with one SVG sketch drawn from the logo's own
@@ -75,7 +76,7 @@ export function FieldMap() {
           </ol>
         </DsItem>
         <DsItem name="Screens" use="Click to open the story.">
-          <ul className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2" data-slot="field-screen-map">
+          <Grid as="ul" cols={{ sm: 2 }} gapX="lg" gapY="xs" align="stretch" className="text-sm" data-slot="field-screen-map">
             {SCREENS.map((s) => (
               <li key={s.id} className="flex justify-between gap-3 border-b border-border py-1">
                 <a href={story(s.id)} target="_top" className="font-semibold text-primary-dark underline underline-offset-2">
@@ -84,7 +85,7 @@ export function FieldMap() {
                 <span className="text-muted-foreground">{s.door}: {s.question}</span>
               </li>
             ))}
-          </ul>
+          </Grid>
         </DsItem>
       </DsGroup>
       <DsGroup title="App icon and name" line="A brief and one sketch, not a final asset.">

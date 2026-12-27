@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { cn } from "@/lib/utils"
 import { MailFrame } from "./MailFrame"
 import { byId } from "./catalog"
@@ -87,7 +88,7 @@ export function DesignRules() {
         </div>
       </section>
 
-      <section aria-labelledby="dos" className="grid gap-6 md:grid-cols-2">
+      <Grid aria-labelledby="dos" as="section" cols={{ md: 2 }} gap="lg" align="stretch">
         <div className="space-y-2">
           <h2 id="dos" className="font-display text-xl font-semibold text-navy">Do</h2>
           <ul className="list-disc space-y-1 pl-5">{DOS.map((d) => <li key={d}>{d}</li>)}</ul>
@@ -96,7 +97,7 @@ export function DesignRules() {
           <h2 className="font-display text-xl font-semibold text-navy">Don&apos;t</h2>
           <ul className="list-disc space-y-1 pl-5">{DONTS.map((d) => <li key={d}>{d}</li>)}</ul>
         </div>
-      </section>
+      </Grid>
 
       <section aria-labelledby="unverified" className="space-y-2">
         <h2 id="unverified" className="font-display text-xl font-semibold text-navy">What the research did not confirm</h2>

@@ -28,11 +28,11 @@ export const RULES = ["corners", "text-px", "customer-raw-size", "customer-offic
 /** file (as the gate names it, from the repo root) -> { rule: how many it may still have }. Dec 26 2026, the state of main when the rules landed. */
 export const CONSISTENCY_ALLOW = {
   "src/app/_design-system/FieldComponents.tsx": { "corners": 1 },
-  "src/app/_design-system/FieldMap.tsx": { "corners": 1, "hand-grid": 1 },
+  "src/app/_design-system/FieldMap.tsx": { "corners": 1 },
   "src/app/_flows/FlowFrame.tsx": { "corners": 2, "raw-button": 1 },
   "src/app/_flows/walkthrough/CustomerWalkthrough.tsx": { "corners": 4, "raw-button": 7 },
   "src/app/_flows/walkthrough/LiveScreens.tsx": { "corners": 1, "raw-button": 2 },
-  "src/app/_flows/walkthrough/PhoneInbox.tsx": { "corners": 2, "text-px": 2, "raw-button": 5, "hand-grid": 1 },
+  "src/app/_flows/walkthrough/PhoneInbox.tsx": { "corners": 2, "text-px": 2, "raw-button": 5 },
   "src/app/_flows/walkthrough/ReceiptViews.tsx": { "corners": 2, "hand-grid": 1 },
   "src/app/(account)/account/_screens/DetailsForms.tsx": { "customer-raw-size": 5 },
   "src/app/(account)/account/_screens/DetailsMarketing.tsx": { "customer-raw-size": 1 },
@@ -79,7 +79,7 @@ export const CONSISTENCY_ALLOW = {
   "src/app/(checkout)/season-pass/checkout/_screens/checkout-summary.tsx": { "customer-raw-size": 1 },
   "src/app/(checkout)/season-pass/checkout/_screens/CheckoutFlow.tsx": { "customer-raw-size": 3 },
   "src/components/blocks/AdminShell.tsx": { "corners": 1 },
-  "src/components/blocks/ApiDocs.tsx": { "corners": 1, "hand-grid": 3 },
+  "src/components/blocks/ApiDocs.tsx": { "corners": 1, "hand-grid": 2 },
   "src/components/blocks/BillingSection.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/BookedCard.tsx": { "text-px": 4 },
   "src/components/blocks/CalendarKeysHelp.tsx": { "corners": 1, "hand-grid": 1 },
@@ -96,7 +96,7 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/PeopleMenu.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/PhoneList.tsx": { "corners": 1, "raw-button": 2, "hand-grid": 1 },
   "src/components/blocks/RecordPreview.tsx": { "corners": 1 },
-  "src/components/blocks/SeasonLine.tsx": { "corners": 2, "hand-grid": 2 },
+  "src/components/blocks/SeasonLine.tsx": { "corners": 2, "hand-grid": 1 },
   "src/components/blocks/SegmentedControl.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/TextLink.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/TimeBlock.tsx": { "corners": 3, "raw-button": 1 },
@@ -143,11 +143,11 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/MoreMenu.tsx": { "raw-button": 3 },
   "src/components/blocks/PassActions.tsx": { "raw-button": 1 },
   "src/components/blocks/PassSeason.tsx": { "raw-button": 1 },
-  "src/components/blocks/PhotoPicker.tsx": { "raw-button": 1, "hand-grid": 2 },
+  "src/components/blocks/PhotoPicker.tsx": { "raw-button": 1 },
   "src/components/blocks/ReportList.tsx": { "raw-button": 1 },
   "src/components/blocks/ServiceCard.tsx": { "raw-button": 1 },
   "src/components/blocks/ServicePicker.tsx": { "raw-button": 1 },
-  "src/components/blocks/SettingsList.tsx": { "raw-button": 1, "hand-grid": 2 },
+  "src/components/blocks/SettingsList.tsx": { "raw-button": 1 },
   "src/components/blocks/SummaryBand.tsx": { "raw-button": 1, "hand-grid": 5 },
   "src/components/blocks/TimeField.tsx": { "raw-button": 1 },
   "src/components/blocks/TimeGridPhone.tsx": { "raw-button": 2 },
@@ -166,38 +166,30 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/field/QuickCreate.tsx": { "raw-button": 1 },
   "src/components/blocks/field/StopRow.tsx": { "raw-button": 1 },
   "src/components/blocks/messages/ConversationList.tsx": { "raw-button": 1 },
-  "src/components/sections/Header.tsx": { "raw-button": 3, "hand-grid": 3 },
+  "src/components/sections/Header.tsx": { "raw-button": 3, "hand-grid": 2 },
   "src/app/(account)/account/_screens/HomeOffers.tsx": { "hand-grid": 2 },
   "src/app/(admin)/admin/_screens/design/RecordStates.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/ApprovedJobParts.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/PriceChangeDialog.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/QuotesList.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/walkthrough/new-job-context.tsx": { "hand-grid": 1 },
-  "src/app/(admin)/admin/_screens/field/FieldHome.tsx": { "hand-grid": 1 },
-  "src/app/(admin)/admin/_screens/field/SellAtDoor.tsx": { "hand-grid": 1 },
-  "src/app/(admin)/admin/_screens/settings-tabs/People.tsx": { "hand-grid": 1 },
-  "src/app/(admin)/admin/_screens/settings-tabs/Services.tsx": { "hand-grid": 1 },
-  "src/app/(site)/christmas-lights/page.tsx": { "hand-grid": 5 },
+  "src/app/(site)/christmas-lights/page.tsx": { "hand-grid": 3 },
   "src/app/(site)/contact/contact-client.tsx": { "hand-grid": 4 },
   "src/app/(site)/season-pass/page.tsx": { "hand-grid": 2 },
   "src/app/(site)/services/page.tsx": { "hand-grid": 2 },
   "src/app/(site)/smart-controllers/page.tsx": { "hand-grid": 3 },
   "src/app/_design-system/FieldSpec.tsx": { "hand-grid": 1 },
-  "src/app/_design-system/FieldTokens.tsx": { "hand-grid": 5 },
+  "src/app/_design-system/FieldTokens.tsx": { "hand-grid": 1 },
   "src/app/_design-system/theme/Foundations.tsx": { "hand-grid": 2 },
   "src/components/blocks/AccessChoice.tsx": { "hand-grid": 1 },
   "src/components/blocks/AdminTabBar.tsx": { "hand-grid": 5 },
   "src/components/blocks/BookingReceipt.tsx": { "hand-grid": 1 },
   "src/components/blocks/CustomerLoading.tsx": { "hand-grid": 1 },
-  "src/components/blocks/FormRow.tsx": { "hand-grid": 1 },
   "src/components/blocks/LineItemList.tsx": { "hand-grid": 1 },
   "src/components/blocks/PassCard.tsx": { "hand-grid": 2 },
-  "src/components/blocks/Photos.tsx": { "hand-grid": 2 },
   "src/components/blocks/PriceLines.tsx": { "hand-grid": 1 },
   "src/components/blocks/RecordPage.tsx": { "hand-grid": 3 },
-  "src/components/blocks/RecordPanel.tsx": { "hand-grid": 2 },
   "src/components/blocks/TimeChips.tsx": { "hand-grid": 4 },
-  "src/components/blocks/VisitReport.tsx": { "hand-grid": 2 },
   "src/components/blocks/field/ActionBar.tsx": { "hand-grid": 2 },
   "src/components/blocks/field/ContactActions.tsx": { "hand-grid": 3 },
   "src/components/sections/CityServiceNotes.tsx": { "hand-grid": 3 },
@@ -207,9 +199,7 @@ export const CONSISTENCY_ALLOW = {
   "src/components/sections/ProblemTiles.tsx": { "hand-grid": 3 },
   "src/components/sections/SeasonPassSection.tsx": { "hand-grid": 2 },
   "src/components/sections/ServiceAreaMap.tsx": { "hand-grid": 2 },
-  "src/components/sections/ServiceAreaSection.tsx": { "hand-grid": 2 },
   "src/components/sections/SplitSection.tsx": { "hand-grid": 2 },
-  "src/components/sections/TrustStrip.tsx": { "hand-grid": 2 },
 }
 
 const SIDE = "(?:-(?:[trbl]|[tb][lr]|[se]{1,2}))?"
@@ -219,6 +209,8 @@ const RAW_SIZE = /(?<![\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl)\b/g
 const SITE_BIG = /(?<![\w-])text-[2-9]xl\b/g
 const RAW_BUTTON = /<button\b/g
 const HAND_GRID = /(?<![\w-])grid-cols-(?:\d+|\[[^\]\s]+\]|[a-z]+)/g
+// the shared layout pieces: the website's text-and-aside split, and the three blocks that draw a label beside its value on the `--label-col` token
+const LAYOUT_OWNERS = /components\/(sections\/SplitAside|blocks\/(RecordPanel|FormRow|SettingsList))\.tsx$/
 const OFFICE_ROLE = /(?<![\w-])type-admin-[a-z]+\b/g
 const CUSTOMER_GROUP = /^\((booking|checkout|account)\)$/
 const lineOf = (text, index) => text.slice(0, index).split("\n").length
@@ -234,7 +226,7 @@ function run(rel, text, dirs) {
   if (dirs.includes("(site)") || dirs.includes("sections")) for (const m of src.matchAll(SITE_BIG)) add("site-display-size", m, `typed size ${m[0]} on the website (use a type-site-* role)`)
   if (!dirs.includes("ui")) for (const m of src.matchAll(RAW_BUTTON)) add("raw-button", m, "a hand-made <button> (use the Button, or a block that owns this control)")
   // a shared layout component is where a column shape is allowed to be typed: it owns it
-  if (!dirs.includes("ui") && !/components\/sections\/SplitAside\.tsx$/.test(rel)) for (const m of src.matchAll(HAND_GRID)) add("hand-grid", m, `hand-typed columns ${m[0]} (use the Grid from ui/grid.tsx, or a block that owns this layout)`)
+  if (!dirs.includes("ui") && !LAYOUT_OWNERS.test(rel)) for (const m of src.matchAll(HAND_GRID)) add("hand-grid", m, `hand-typed columns ${m[0]} (use the Grid from ui/grid.tsx, or a block that owns this layout)`)
   if (customerGroup || CUSTOMER_BLOCK.test(rel)) for (const m of src.matchAll(OFFICE_ROLE)) add("customer-office-roles", m, `office role ${m[0]} on a customer screen (use the customer's type-* roles)`)
   return found
 }

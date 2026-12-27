@@ -36,7 +36,7 @@ export function FormRow({ label, children, htmlFor, hint, error, hideLabel, inli
       ? cloneElement(only as ReactElement<Record<string, unknown>>, { id, "aria-describedby": described, ...(error ? { "aria-invalid": true } : {}) })
       : children
   return (
-    <div data-slot="form-row" className={cn("flex min-w-0 flex-col gap-1", inline && "md:grid md:grid-cols-[112px_minmax(0,1fr)] md:items-start md:gap-x-3", className)}>
+    <div data-slot="form-row" className={cn("flex min-w-0 flex-col gap-1", inline && "md:grid md:grid-cols-[var(--label-col)_minmax(0,1fr)] md:items-start md:gap-x-3", className)}>
       <label htmlFor={id} className={cn("type-label text-foreground", inline && "md:pt-2.5", hideLabel && "sr-only")}>
         {label}
       </label>

@@ -35,7 +35,7 @@ describe.each([["a phone", false], ["a laptop", true]])("RecordPanel on %s", (_n
 describe("RecordFacts", () => {
   it("sets the label column at 112px", () => {
     render(<RecordFacts rows={[["Phone", "(970) 555-0142"]]} />)
-    expect(document.querySelector('[data-slot="record-facts"]')).toHaveClass("grid-cols-[112px_minmax(0,1fr)]")
+    expect(document.querySelector('[data-slot="record-facts"]')).toHaveClass("grid-cols-[var(--label-col)_minmax(0,1fr)]")
   })
 })
 

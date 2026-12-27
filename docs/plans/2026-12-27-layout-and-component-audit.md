@@ -273,3 +273,15 @@ Every `.tsx` block has a story. Problems only:
 - Block usage counts match imports by path; blocks under `field/` are imported through `field/index`, so their own counts read low.
 - Shape counts are per source line; a class string split over several lines counts once per line.
 - The tree had 161 uncommitted files; counts may move a little when that work lands.
+
+
+## Progress (Dec 27 2026, same day)
+
+Hannah kept 12px on the scale. Done so far, each move producing the same classes as before (measured on the real pages):
+
+- `Grid` gained 4px (`xs`), 12px (`snug`), the `md` breakpoint, a start at a breakpoint (no `base`), `gapX` / `gapY`, `gap="none"` and `as` (`ul`, `ol`, `dl`, `section`, `nav`).
+- `SplitAside` (`components/sections`) owns the service page's text beside a side card (11 pages).
+- `--label-col` (7rem) is the label column of `RecordPanel`, `FormRow` and `SettingsList`.
+- The gate rule `hand-grid` started at 162 and is at 99 in 52 files. The website stylesheet no longer skips `ui/grid.tsx`.
+
+What is left of the 99 needs a decision each: gaps off the scale (20 and 40 on the website's card grids, 2 and 10 in the admin), uneven templates (`1fr auto` money rows, `auto 1fr` key lists), grids whose classes are built with `cn()`, and page frames.

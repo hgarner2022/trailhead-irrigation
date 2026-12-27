@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { FaqList } from "@/components/sections/FaqList"
@@ -294,7 +295,7 @@ export default async function ChristmasLightsPage() {
         aria-labelledby="xmas-why"
         className="bg-navy relative overflow-hidden"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-2">
+        <Grid cols={{ base: 1, lg: 2 }} gap="none" align="stretch">
           {/* Text first in the DOM so a phone reads it before the photo; the photo leads from lg. */}
           <div className="flex items-center">
             <div className="container-padding-x mx-auto max-w-xl py-16 md:py-24 lg:py-28">
@@ -343,7 +344,7 @@ export default async function ChristmasLightsPage() {
               className="absolute inset-0 bg-navy/20 lg:bg-gradient-to-r lg:from-navy/60 lg:to-transparent"
             />
           </div>
-        </div>
+        </Grid>
       </section>
 
       {/* Reviews sit directly above the FAQ on every interior page. */}

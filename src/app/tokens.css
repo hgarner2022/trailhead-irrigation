@@ -72,6 +72,7 @@
   --gutter: 1rem;                        /* the page's side padding (`container-padding-x`) */
   --gutter-sm: 1.5rem;                   /* from 640 px */
   --gutter-lg: 2rem;                     /* from 1024 px */
+  --label-col: 7rem;                     /* 112: the label column of a label-and-value row (facts, form rows, settings) */
 
   /* CONTROL HEIGHTS: a button, a field and a select beside each other are the same height because they read the same name. */
   --control-sm: 2rem;                    /* 32: a small button in a dense row */
