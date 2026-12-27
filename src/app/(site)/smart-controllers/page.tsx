@@ -251,7 +251,7 @@ export default async function SmartControllersPage() {
               <p className="text-muted-foreground">
                 The price includes the controller and the installation, and Erie, Longmont, Louisville and
                 Lafayette each have a rebate or an install program that can bring it down. You can also{" "}
-                <Link href="/smart-controllers/water-savings-calculator" className="text-primary hover:underline font-medium">
+                <Link href="/smart-controllers/water-savings-calculator" className="text-primary hover:underline font-semibold">
                   estimate your water savings
                 </Link>
                 .
@@ -365,7 +365,7 @@ export default async function SmartControllersPage() {
                   { label: "Best for", key: "bestFor" as const },
                 ].map((row) => (
                   <tr key={row.label}>
-                    <th scope="row" className="p-4 font-medium text-foreground">{row.label}</th>
+                    <th scope="row" className="p-4 font-semibold text-foreground">{row.label}</th>
                     {COMPETITORS.map((c) => (
                       <td key={c.name + row.key} className={cn("p-4 text-muted-foreground", c.isHighlight && "text-foreground")}>
                         {c[row.key]}
@@ -413,7 +413,7 @@ export default async function SmartControllersPage() {
           <FaqList faqs={FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             For each program&apos;s amounts and forms, see{" "}
-            <Link href="/water-rebates" className="text-primary hover:underline font-medium">
+            <Link href="/water-rebates" className="text-primary hover:underline font-semibold">
               water rebates by city
             </Link>
             .

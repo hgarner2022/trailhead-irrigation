@@ -128,7 +128,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="service"
-                      className="text-sm font-medium text-foreground"
+                      className="text-sm font-semibold text-foreground"
                     >
                       Service needed
                     </label>
@@ -209,7 +209,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
 
               {/* Service Area Map */}
               <div className="flex flex-col gap-4">
-                <h3 className="text-lg font-semibold text-foreground">
+                <h3 className="type-site-card text-foreground">
                   Service area
                 </h3>
                 <div className="relative aspect-square rounded-lg overflow-hidden border border-border">
@@ -256,7 +256,7 @@ function ContactItem({
       <Icon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
       <div>
         <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-foreground font-medium">{children}</p>
+        <p className="text-foreground font-semibold">{children}</p>
       </div>
     </div>
   )

@@ -72,7 +72,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
           <span className="mx-2">/</span>
           <Link href="/water-rebates" className="hover:text-primary transition-colors">Water Rebates</Link>
           <span className="mx-2">/</span>
-          <span className="text-foreground font-medium">{city.name}</span>
+          <span className="text-foreground font-semibold">{city.name}</span>
         </nav>
       </div>
 
@@ -98,7 +98,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                   <CheckList size="sm" items={rebate.details} />
                   {rebate.brands && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
-                      <span className="text-xs text-muted-foreground font-medium">Approved brands:</span>
+                      <span className="text-xs text-muted-foreground font-semibold">Approved brands:</span>
                       {rebate.brands.map((brand) => (
                         <Badge key={brand} variant="secondary" className="text-xs">{brand}</Badge>
                       ))}
@@ -203,7 +203,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
 
           {/* Official city link */}
           <div className="text-center mt-8">
-            <a href={city.officialUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
+            <a href={city.officialUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold">
               Visit {city.officialLabel}
               <ExternalLink className="h-3 w-3 inline ml-1" />
             </a>

@@ -238,7 +238,7 @@ export default async function SpringTurnOnPage() {
           <FaqList faqs={TURN_ON_FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             For more on timing, read our{" "}
-            <Link href="/blog/spring-sprinkler-startup-colorado" className="text-primary hover:underline font-medium">
+            <Link href="/blog/spring-sprinkler-startup-colorado" className="text-primary hover:underline font-semibold">
               spring startup guide
             </Link>
             .

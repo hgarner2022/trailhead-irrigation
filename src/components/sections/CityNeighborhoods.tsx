@@ -46,7 +46,7 @@ function Body({ name, note, neighborhoods }: { name: string; note: string; neigh
       <ul className="flex flex-wrap gap-2" aria-label={`Neighborhoods in ${name}`}>
         {neighborhoods.map((n) => (
           <li key={n}>
-            <Badge variant="outline" className="bg-background text-sm font-medium px-3 py-1">
+            <Badge variant="outline" className="bg-background text-sm font-semibold px-3 py-1">
               {n}
             </Badge>
           </li>

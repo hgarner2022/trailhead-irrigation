@@ -222,7 +222,7 @@ export default async function SprinklerRepairPage() {
           <FaqList faqs={REPAIR_FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             For more on what to look for, read{" "}
-            <Link href="/blog/signs-irrigation-system-needs-repair" className="text-primary hover:underline font-medium">
+            <Link href="/blog/signs-irrigation-system-needs-repair" className="text-primary hover:underline font-semibold">
               seven signs your sprinkler system needs repair
             </Link>
             .

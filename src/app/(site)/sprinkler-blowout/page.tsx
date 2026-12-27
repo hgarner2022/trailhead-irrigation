@@ -260,11 +260,11 @@ export default async function SprinklerBlowoutPage() {
           <FaqList faqs={BLOWOUT_FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             For more on timing, see{" "}
-            <Link href="/first-freeze-dates" className="text-primary hover:underline font-medium">
+            <Link href="/first-freeze-dates" className="text-primary hover:underline font-semibold">
               first freeze dates by year
             </Link>{" "}
             for the six towns, or read our{" "}
-            <Link href="/blog/when-to-winterize-sprinklers-colorado" className="text-primary hover:underline font-medium">
+            <Link href="/blog/when-to-winterize-sprinklers-colorado" className="text-primary hover:underline font-semibold">
               winterization guide
             </Link>
             .

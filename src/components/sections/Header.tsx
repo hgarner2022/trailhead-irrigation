@@ -64,7 +64,7 @@ function Dropdown({
         aria-controls={id}
         onClick={() => setOpen(true)}
         className={cn(
-          "inline-flex items-center gap-1 px-3 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors border-b-2 border-transparent",
+          "inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors border-b-2 border-transparent",
           active && "border-primary text-primary"
         )}
       >
@@ -82,7 +82,7 @@ function DropdownLink({ link }: { link: { label: string; href: string } }) {
   return (
     <Link
       href={link.href}
-      className="block rounded-lg px-2 py-1.5 text-sm font-medium text-navy hover:bg-stone hover:text-primary transition-colors"
+      className="block rounded-lg px-2 py-1.5 text-sm font-semibold text-navy hover:bg-stone hover:text-primary transition-colors"
     >
       {link.label}
     </Link>
@@ -157,7 +157,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
                       href={link.href}
                       aria-current={isActive(pathname, link.href) ? "page" : undefined}
                       className={cn(
-                        "inline-block px-3 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors border-b-2 border-transparent",
+                        "inline-block px-3 py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors border-b-2 border-transparent",
                         isActive(pathname, link.href) && "border-primary text-primary"
                       )}
                     >
@@ -227,7 +227,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
             <ul className="flex flex-col">
               {SERVICES.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="block py-2.5 text-base font-medium text-foreground">
+                  <Link href={link.href} className="block py-2.5 text-base font-semibold text-foreground">
                     {link.label}
                   </Link>
                 </li>
@@ -239,7 +239,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
             <Grid as="ul" cols={{ base: 2 }} gapX="md" align="stretch">
               {CITY_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="block py-2.5 text-base font-medium text-foreground">
+                  <Link href={link.href} className="block py-2.5 text-base font-semibold text-foreground">
                     {link.label}
                   </Link>
                 </li>
@@ -249,7 +249,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
           <ul className="flex flex-col border-t border-border pt-4">
             {[...PRIMARY_LINKS, { label: "Contact", href: "/contact" }].map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="block py-2.5 text-base font-medium text-foreground">
+                <Link href={link.href} className="block py-2.5 text-base font-semibold text-foreground">
                   {link.label}
                 </Link>
               </li>

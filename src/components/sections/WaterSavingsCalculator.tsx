@@ -249,7 +249,7 @@ export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_
 
                   {/* Per-upgrade breakdown */}
                   <div className="border-t border-border pt-4 flex flex-col gap-3">
-                    <p className="text-sm font-medium text-foreground">
+                    <p className="text-sm font-semibold text-foreground">
                       Upgrade breakdown
                     </p>
                     {!hasSmartController && (
@@ -332,12 +332,12 @@ function SelectField({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-sm font-medium text-white/80">{label}</label>
+      <label className="text-sm font-semibold text-white/80">{label}</label>
       <div className="relative">
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full appearance-none bg-white text-foreground font-medium text-base md:text-sm rounded-lg pl-4 pr-10 py-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
+          className="w-full appearance-none bg-white text-foreground font-semibold text-base md:text-sm rounded-lg pl-4 pr-10 py-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
         >
           {options.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -384,7 +384,7 @@ function BreakdownRow({
 }) {
   return (
     <div className="flex flex-col gap-1 rounded-lg bg-cream p-3">
-      <span className="text-sm font-medium text-foreground">{label}</span>
+      <span className="text-sm font-semibold text-foreground">{label}</span>
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <span>Saves {gallons.toLocaleString()} gal/yr</span>
         <span>Saves ${Math.round(dollars)}/yr</span>

@@ -29,7 +29,7 @@ type AtAGlanceProps = {
 export function AtAGlance({ headline, sub, points, cta, ctaOnPhone = false }: AtAGlanceProps) {
   return (
     <Card className="bg-cream h-full">
-      <CardContent className="p-8 flex flex-col h-full">
+      <CardContent className="p-6 flex flex-col h-full">
         <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
         {isPrice(headline) ? (
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2">

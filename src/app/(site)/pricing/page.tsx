@@ -221,7 +221,7 @@ export default async function PricingPage() {
             </div>
             <div className="flex-1 w-full">
               <div className="bg-background rounded-lg border border-border p-6 md:p-8">
-                <h3 className="font-semibold text-foreground mb-4">Common repairs</h3>
+                <h3 className="type-site-card text-foreground mb-4">Common repairs</h3>
                 <CheckList
                   size="sm"
                   items={[

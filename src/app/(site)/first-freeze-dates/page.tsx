@@ -337,7 +337,7 @@ export default async function FirstFreezeDatesPage() {
           <FaqList faqs={FAQS} itemBg="cream" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             Ready to get on the schedule? See{" "}
-            <Link href="/sprinkler-blowout" className="text-primary hover:underline font-medium">
+            <Link href="/sprinkler-blowout" className="text-primary hover:underline font-semibold">
               sprinkler blowout and winterization
             </Link>
             .

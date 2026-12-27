@@ -53,13 +53,13 @@ export function SeasonPassCalculator({
           <span className="type-site-figure text-navy">${total}</span>
           <span className="text-sm text-muted-foreground">per season</span>
         </p>
-        <label className="mt-4 flex items-center gap-3 text-sm font-medium text-foreground">
+        <label className="mt-4 flex items-center gap-3 text-sm font-semibold text-foreground">
           How many zones?
           <select
             id="season-pass-zones"
             value={zones}
             onChange={(e) => setZones(Number(e.target.value))}
-            className="h-10 rounded-lg border border-border bg-background px-3 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
+            className="h-10 rounded-lg border border-border bg-background px-3 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
           >
             {ZONE_OPTIONS.map((z) => (
               <option key={z} value={z}>
@@ -76,7 +76,7 @@ export function SeasonPassCalculator({
             items={[
               ...passVisits(false, visits).map((v) => (
                 <span key={v.key}>
-                  <span className="font-medium text-foreground">{v.name}</span>
+                  <span className="font-semibold text-foreground">{v.name}</span>
                   <span className="text-muted-foreground tabular-nums"> &middot; ${visitPrice(v, zones)}</span>
                 </span>
               )),
