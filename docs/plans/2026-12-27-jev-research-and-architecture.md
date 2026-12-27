@@ -319,6 +319,20 @@ Recommended: **yes.** Keep the door, the cap and the log, which everything else 
 
 ---
 
+## 6a. Decisions taken (Dec 27 2026)
+
+Hannah asked Claude to decide these by best practice ("make the best judgment you can for the Jev questions"). She can overrule any of them.
+
+1. **AI never changes a customer's calendar directly.** Days, times and Recommended stay arithmetic. AI may only suggest a fact to the office; a person accepts it, then the rule reads it.
+2. **Stay on Claude now; the Jev service is tried next, in shadow only.** Hannah did mean the Jev product (her note of Dec 27), so step 6 moves up to right after step 1: bought direct from TypeSafe, never through BeatAPI or another reseller, and only once its business terms (retention, where data is processed) have been read and are acceptable. Until then nothing is sent to it.
+3. **Note and text words may go to Claude**, with names, phones, emails and addresses removed in code first and a test that checks the removal. Never to a reseller.
+4. **The monthly cap stays $5.** The app stops itself at the cap. Reviewed after the first month's report.
+5. **If the "move the Recommended mark" feature does not beat our rule in shadow, it is deleted.** The door, the cap and the log stay.
+
+Order of work from these: step 1 (log and shadow), step 6 (Jev service in shadow, after its terms are read), step 2 (keep or delete), then 3, 4, 5. Steps 4 and 5 change a screen or what a customer is offered, so each still gets a prototype and Hannah's review first.
+
+---
+
 ## 7. Open risks and unknowns
 
 **Could not find out**
