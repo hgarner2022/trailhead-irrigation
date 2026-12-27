@@ -34,7 +34,7 @@ import { ToastProvider } from "./Toast"
 import { MessagesButton } from "./MessagesButton"
 import { ProtoMessagesButton } from "./ProtoMessagesButton"
 import { MessagesProvider, type MessageActions } from "./messages-context"
-import { UndoToastProvider } from "./UndoToast"
+import { UndoToastProvider } from "./Toast"
 import { AdminAccountMenu } from "./AdminAccountMenu"
 import { TopBar } from "./TopBar"
 

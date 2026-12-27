@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { ToastBar } from "./UndoToast"
+import { ToastBar } from "./Toast"
 
 // What the screen says after a visit is moved or scheduled (docs/plans/2026-11-26-scheduler-review-research.md, point 3): the app's own UndoToast bar, at the bottom centre on a laptop and above
 // the tab bar on a phone, "Moved to Thu, Nov 26, 9:00 am" with Notify the customer and Undo. Each action is there only when its callback is: a move the Schedule dialog already told the customer

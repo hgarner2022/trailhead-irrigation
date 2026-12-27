@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
-import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import { UndoToastProvider } from "@/components/blocks/Toast"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { openRecordInAddress } from "@/lib/admin/record-url"
 import type { AdminData } from "@/lib/admin/types"

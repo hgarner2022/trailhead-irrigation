@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest"
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import { UndoToastProvider } from "@/components/blocks/Toast"
 import type { JobActions } from "./job-actions-types"
 import { JobsScreen } from "./JobsScreen"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
