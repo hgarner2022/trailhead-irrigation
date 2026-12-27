@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { EMAIL_TEMPLATES, renderEmail } from "./render"
 import { googleCalendarUrl, icsFile } from "./calendar"
-import { BODY, EMAIL_COLORS, HEAD, button, compose, greetingLine, paragraph } from "./layout"
+import { BODY, EMAIL_COLORS, HEAD, SIZES, button, compose, greetingLine, paragraph } from "./layout"
 import { capitalFirst, withoutGreeting } from "./editable"
 import { signInEmail } from "./sign-in"
 import { tipsEmail } from "./prototypes"
 import { SMS_TEMPLATES } from "@/sms/texts"
 import type { VisitFacts } from "./format"
+import { ryanSetsDayLine } from "@/lib/portal/channel-words"
 
 const origin = "https://www.trailheadirrigation.com"
 const base = { origin, firstName: "Andrea", accountUrl: `${origin}/account`, signInUrl: `${origin}/account/sign-in?email=andrea%40example.com` }
@@ -115,27 +116,72 @@ describe("wording per kind", () => {
     expect(subject).toBe("Your 2027 Season Pass is reserved")
     expect(html).toContain("Welcome to the 2027 season")
     expect(html.indexOf("/api/pass-image/p1?token=t")).toBeLessThan(html.indexOf("Wednesday, May 5 at 8:00 am"))
-    expect(html.indexOf("Add to Google Calendar")).toBeLessThan(html.indexOf("Open your Trailhead account"))
+    // one "Your visits" block: a line per visit, then where and who is coming; the calendar links come after the one button, as in the day emails
+    expect(html.match(/>Your visits</g)).toHaveLength(1)
+    expect(html.indexOf("Open your Trailhead account")).toBeLessThan(html.indexOf("Add to Google Calendar"))
     expect(html.indexOf("Wednesday, May 5 at 8:00 am")).toBeLessThan(html.indexOf(">Where<"))
+    expect(html.match(/Add to Google Calendar/g)).toHaveLength(1)
     expect(html).toContain("Add to Apple or Outlook calendar")
     expect(html).toContain("/api/visits/v1/calendar.ics?token=abc")
     expect(text).toContain("Spring turn-on: Wednesday, May 5 at 8:00 am")
-    expect(text).toContain("Where: 412 Ash St")
-    expect(text).toContain("Fall blowout: Ryan sets the day and we text it to you.")
-    expect(text).toContain("Ryan sets the days that are missing and we text them to you.")
+    expect(text).toContain("Where: 412 Ash St, Erie")
+    expect(text).toContain("Who is coming: The Trailhead crew")
+    // a visit with no day and no preference (a day nobody could pick) reads "Not scheduled yet", and what happens is said once under the list
+    expect(text).toContain("Fall blowout: Not scheduled yet\n")
+    expect(text.match(/Ryan sets the day and we text it to you\./g)).toHaveLength(1)
+    expect(text).toContain("Hi Andrea,\n\nYour Season Pass for Erie is reserved for 2027.\n")
+    expect(text).not.toMatch(/Ryan sets the days that are missing|What Ryan does|Ryan and the crew/)
     expect(text).not.toMatch(/days are set|reserved in July|on our way/)
     expect(text).toContain("You pay $0 today. We charge $145 after the spring turn-on and $95 after the fall blowout to the card ending 4242.")
     expect(html).toContain("/account/sign-in?email=andrea%40example.com")
     expect(html).toContain("Season Pass TH-2027-0014")
   })
-  it("purchase-confirmation with every visit dated says so, shows what Ryan does, and says when a day filled up", () => {
+  it("purchase-confirmation with every visit dated lists both in the one block, names each visit over its calendar links, and says when a day filled up", () => {
     const { html, text } = renderEmail("purchase-confirmation", TWO_DAYS)!
-    expect(text).toContain("Here are your days.")
-    expect(text).toContain("Fall blowout: Tuesday, October 5 at 8:00 am")
+    expect(text).toContain("Your visits\nSpring turn-on: Wednesday, May 5 at 8:00 am\nFall blowout: Tuesday, October 5 at 8:00 am\nWhere: 412 Ash St, Erie\nWho is coming: The Trailhead crew\n")
     expect(text).toContain("Your first choice, Friday, October 1, filled up, so we put it on Tuesday, October 5.")
-    expect(text).toContain("Ryan blows the water out of every line before the first hard freeze.")
+    expect(text).not.toMatch(/Ryan (turns|blows|runs)|schedule (it|each) about two weeks/)
+    expect(text).toContain("Spring turn-on\nAdd to Google Calendar: ")
+    expect(text).toContain("Fall blowout\nAdd to Google Calendar: ")
     expect(html.match(/Add to Google Calendar/g)).toHaveLength(2)
     expect(html.match(/Add to Apple or Outlook calendar/g)).toHaveLength(2)
+  })
+  it("purchase-confirmation says each waiting visit's preference in the account's words and when it is scheduled, once: never a box per visit saying the same sentence", () => {
+    const waiting = (kind: string, name: string, amount: number, preference: string) => ({ kind, name, amount, visit: null, fallback: "Ryan sets the day and we text it to you.", preference })
+    const all = { ...TWO_DAYS, visits: [waiting("turn-on", "spring turn-on", 145, "Our recommended, early May"), waiting("inspection", "July inspection", 145, "Our recommended, mid July"), waiting("blowout", "fall blowout", 105, "Late season, early November")] }
+    const { html, text } = renderEmail("purchase-confirmation", all)!
+    expect(text).toContain("Your visits\nSpring turn-on: Preference: Our recommended, early May\nJuly inspection: Preference: Our recommended, mid July\nFall blowout: Preference: Late season, early November\nWhere: 412 Ash St, Erie\nWe'll schedule each about two weeks before and tell you the day and time.\n")
+    expect(text).not.toMatch(/Ryan sets the day|Who is coming|Add to Google Calendar/)
+    expect(text.match(/about two weeks before/g)).toHaveLength(1)
+    expect(html.match(/class="sum"/g)).toHaveLength(1)
+    // one day picked and one preference: the day with its exact time and who is coming, the preference, and the sentence in the singular
+    const mixed = renderEmail("purchase-confirmation", { ...TWO_DAYS, visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit: { ...visit, person: "Aaron" }, fallback: "" }, waiting("blowout", "fall blowout", 95, "Our recommended, mid October")] })!
+    expect(mixed.text).toContain("Your visits\nSpring turn-on: Wednesday, May 5 at 8:00 am\nFall blowout: Preference: Our recommended, mid October\nWhere: 412 Ash St, Erie\nWho is coming: Aaron\nWe'll schedule it about two weeks before and tell you the day and time.\n")
+    expect(mixed.html.match(/Add to Google Calendar/g)).toHaveLength(1)
+  })
+  it("says who is coming by ONE rule in every customer email: the person who has the visit, else the Trailhead crew, never Ryan by default", () => {
+    for (const kind of ["booking-confirmation", "date-set", "date-moved", "date-confirm", "day-before"] as const) {
+      const nobody = renderEmail(kind, { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "repair", who: null, person: null } })!
+      expect(nobody.text, kind).toContain("Who is coming: The Trailhead crew")
+      expect(nobody.text, kind).not.toMatch(/Ryan and the crew|Who is coming: Ryan/)
+      // the person on the visit is named at once, before the day-before message exists (`who` is still null then)
+      const aaron = renderEmail(kind, { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "repair", who: null, person: "Aaron" } })!
+      expect(aaron.text, kind).toContain("Who is coming: Aaron")
+      // a row queued before `person` was carried reads the name it has
+      expect(renderEmail(kind, { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "repair", who: "Ryan" } })!.text, kind).toContain("Who is coming: Ryan")
+    }
+    expect(renderEmail("booking-confirmation", { ...base, serviceName: "sprinkler repair", visit: { ...visit, person: "Aaron" } })!.text).toContain("Hi Andrea,\n\nAaron will be there Wednesday, May 5 at 8:00 am.\n")
+    expect(renderEmail("day-before", { ...base, visit: { ...visit, person: null } })!.text).toContain("Hi Andrea,\n\nThe Trailhead crew is coming tomorrow at 8:00 am for your spring turn-on.")
+  })
+  it("the two-weeks-out email says what happens at the visit of whoever is coming, never a typed Ryan", () => {
+    const of = (v: Partial<VisitFacts>) => renderEmail("date-confirm", { ...base, visit: { ...visit, ...v } })!.text
+    expect(of({ person: null })).toContain("The Trailhead crew turns the water on, runs every zone and checks the heads.")
+    expect(of({ person: "Aaron" })).toContain("Aaron turns the water on, runs every zone and checks the heads.")
+    expect(of({ name: "fall blowout", person: null })).toContain("The Trailhead crew blows the water out of every line before the first hard freeze.")
+    expect(of({ name: "July inspection", person: null })).toContain("The Trailhead crew runs every zone and looks for coverage gaps, clogged nozzles and zones that run long, then adjusts what they find.")
+    expect(of({ person: null })).not.toMatch(/Ryan (turns|blows|runs)/)
+    expect(ryanSetsDayLine("text")).toBe("The Trailhead crew sets the day and we text it to you.")
+    expect(ryanSetsDayLine()).toBe("The Trailhead crew sets the day and we send it to you.")
   })
   it("purchase-confirmation shows what was sold as the money table: a line to a row, quantity when it is not one, and the season total", () => {
     const lines = [{ name: "Spring turn-on, 8 zones", amount: 145, quantity: 1, unitPrice: 145 }, { name: "fall blowout, 8 zones", amount: 95, quantity: 1, unitPrice: 95 }]
@@ -152,7 +198,7 @@ describe("wording per kind", () => {
     for (const part of [html, text]) {
       expect(part).toContain("Wednesday, May 5")
       expect(part).toContain("8:00 am")
-      expect(part).toContain("Ryan")
+      expect(part).toContain("Who is coming")
       expect(part).toContain("412 Ash St, Erie")
       expect(part).not.toMatch(/truck/i)
     }
@@ -201,13 +247,13 @@ describe("wording per kind", () => {
     expect(text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
     expect(text).not.toContain("/account/visits/v1?t=")
   })
-  it("day-before names who is coming when the visit has a person, and leaves the sentence out when it has none", () => {
+  it("day-before names who is coming when the visit has a person, and says the Trailhead crew when it has none", () => {
     const named = renderEmail("day-before", { ...base, visit: { ...visit, who: "Ryan" } })!
     expect(named.text).toContain("Hi Andrea,\n\nRyan is coming tomorrow at 8:00 am for your spring turn-on.")
     expect(named.text).not.toContain("A reminder that")
     expect(named.html).toContain("Ryan is coming tomorrow at 8:00 am for your spring turn-on.")
     const nobody = renderEmail("day-before", { ...base, visit: { ...visit, who: null } })!
-    expect(nobody.text).toContain("We're coming tomorrow at 8:00 am for your spring turn-on.")
+    expect(nobody.text).toContain("The Trailhead crew is coming tomorrow at 8:00 am for your spring turn-on.")
     expect(nobody.text).not.toMatch(/will be there|\.\s*\. |  /)
   })
   it("ignores a stored `crew` key in message data queued before the label went: nothing says a truck", () => {
@@ -250,7 +296,7 @@ describe("wording per kind", () => {
     // CP 3: "We remind you the day before" is true by text or by email
     expect(dayOnly.text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5. We remind you the day before.")
     expect(dayOnly.text).not.toContain("We text you a reminder")
-    expect(get("booking-confirmation").text).toContain("Ryan and the crew will be there Wednesday, May 5 at 8:00 am")
+    expect(get("booking-confirmation").text).toContain("The Trailhead crew will be there Wednesday, May 5 at 8:00 am")
     for (const label of ["Your visit", "Who is coming", "Where"]) expect(text).toContain(`${label}: `)
   })
   it("the receipt for a visit carries what was bought: where, who did it and when, the receipt number, each line, the totals, what was paid and one link to the account", () => {
@@ -463,16 +509,18 @@ describe("every email is on the one template", () => {
     expect(html.match(/class="cta"/g)).toHaveLength(1)
     expect(html.match(/border-radius:8px;background:/g)?.length).toBeGreaterThanOrEqual(1)
   })
-  it.each(kinds)("%s uses only the five sizes, the one font stacks and 16px body text", (k) => {
+  it.each(kinds)("%s uses only the five sizes, the one font stacks and 15px body text", (k) => {
     const { html: whole } = make(k)
     const html = whole.replace(/<style[\s\S]*?<\/style>/, "")
     const sizes = new Set([...html.matchAll(/font-size:(\d+)px/g)].map((m) => Number(m[1])))
     sizes.delete(1)
-    for (const size of sizes) expect([32, 28, 18, 16, 14]).toContain(size)
-    expect(sizes.has(16)).toBe(true)
+    // the owner, Dec 26 2026: "the font is way too large". A normal transactional scale: 24 headline, 20 key figure, 16 lead, 15 body, 13 labels; nothing read is under 13 and body is never under 15
+    for (const size of sizes) expect([24, 20, 16, 15, 13]).toContain(size)
+    expect(sizes.has(15)).toBe(true)
+    expect(SIZES).toEqual({ headline: 24, key: 20, lead: 16, body: 15, small: 13 })
     expect(html).toContain(BODY)
     expect(html).toContain(HEAD)
-    expect(html).not.toMatch(/font-size:(15|17|22|34)px/)
+    expect(html).not.toMatch(/font-size:(14|17|18|22|28|32|34)px/)
   })
   it.each(kinds)("%s ends with the business name, address, phone and a why line, in the HTML and in the text", (k) => {
     const { html, text } = make(k)

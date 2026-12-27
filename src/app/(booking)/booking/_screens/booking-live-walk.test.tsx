@@ -71,13 +71,13 @@ describe("the card step of the live form", () => {
 })
 
 describe("the Booked screen of the live form", () => {
-  it("says who is coming as the messages do (nobody is named before the day-before message), with the visit's own calendar links and the card the booking kept", async () => {
+  it("says who is coming as the emails do (the person on the visit, else the Trailhead crew), with the visit's own calendar links and the card the booking kept", async () => {
     const onBook = vi.fn(async (): Promise<BookResult> => ({ ok: true, card: "Mastercard ending 4444", visits: [visit] }))
     render(<BookingForm {...live({ onBook })} />)
     fireEvent.click(screen.getByRole("button", { name: CONFIRM_BOOK }))
     await screen.findByRole("heading", { level: 1, name: "Booked" })
-    expect(screen.getByText(/A reminder by text and email: We're coming tomorrow at 10:30 am\./)).toBeTruthy()
-    expect(screen.getByText(/We're coming\.$/)).toBeTruthy()
+    expect(screen.getByText(/A reminder by text and email: The Trailhead crew is coming tomorrow at 10:30 am\./)).toBeTruthy()
+    expect(screen.getByText(/The Trailhead crew is coming\.$/)).toBeTruthy()
     expect(screen.queryByText(/Ryan is coming/)).toBeNull()
     expect(screen.getByRole("link", { name: "Google" }).getAttribute("href")).toBe(visit.calendar.googleHref)
     expect(screen.getByRole("link", { name: "Apple or Outlook" }).getAttribute("href")).toBe(visit.calendar.icsHref)

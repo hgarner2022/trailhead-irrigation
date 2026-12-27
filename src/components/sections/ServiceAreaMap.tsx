@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { CITY_DATA } from "@/lib/city-data"
+import { cn } from "@/lib/utils"
+import { TAP_44 } from "@/components/sections/tap-target"
 
 // A drawn map of the six towns, every dot a link to that town's page.
 // Positions come from real coordinates projected onto the panel (see
@@ -50,12 +52,13 @@ export function ServiceAreaMap({
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-16 items-center">
           <div className="flex flex-col gap-5 max-w-[60ch]">
             <SectionHeader tagline="Service area" taglineAsEyebrow title={title} titleId="map-heading" description={description} align="left" />
-            <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            {/* On a phone the rows sit 44 apart (a 24 line and a 20 gap) and each name has a 44 tap height (TAP_44), so two rows' tap areas meet and never overlap */}
+            <ul className="flex flex-wrap gap-x-4 gap-y-5 md:gap-y-2">
               {CITY_DATA.filter((c) => c.slug !== current).map((c) => (
                 <li key={c.slug}>
                   <Link
                     href={`/services/${c.slug}`}
-                    className="text-sm font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary"
+                    className={cn(TAP_44, "max-md:after:-inset-x-2 text-sm font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary")}
                   >
                     {c.name}
                   </Link>
@@ -127,7 +130,8 @@ export function ServiceAreaMap({
                   key={c.slug}
                   href={`/services/${c.slug}`}
                   aria-current={isCurrent ? "page" : undefined}
-                  className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 group ${labelClass}`}
+                  // a dot over its name is 40 high: 2 more each way makes it 44 on a phone. A name beside its dot (Lafayette, 20 high) is left alone, because a taller area there would cover Louisville's dot; the list of names above the map is the 44 high way to every town.
+                  className={cn("absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 group", labelClass, labelClass === "flex-col" && "max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-0.5")}
                   style={{ left: `${p.x}%`, top: `${p.y}%` }}
                 >
                   <span

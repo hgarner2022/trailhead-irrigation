@@ -24,7 +24,8 @@ export function SeasonalPill({ className, onDark, turnOnHref }: { className?: st
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap",
+        // the chip is 28 high; below md an invisible ::after gives it a 44 tap height without changing the chip
+        "relative inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2",
         onDark
           ? "bg-white/15 text-white backdrop-blur-sm hover:bg-white/25"
           : "bg-stone text-foreground hover:bg-border/70",

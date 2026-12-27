@@ -1,4 +1,6 @@
 import { buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import { TAP_44 } from "@/components/sections/tap-target"
 import Link from "next/link"
 import { RidgeEdge } from "@/components/sections/RidgeEdge"
 import { loadSiteFacts } from "@/lib/site/facts"
@@ -39,7 +41,7 @@ export async function CTAStrip({ page }: { page?: string } = {}) {
               </Link>
               <a
                 href={company.phoneTel}
-                className="text-sm font-semibold text-white underline underline-offset-4 decoration-white/50 hover:decoration-white"
+                className={cn(TAP_44, "text-sm font-semibold text-white underline underline-offset-4 decoration-white/50 hover:decoration-white")}
               >
                 or call {company.phoneDisplay}
               </a>

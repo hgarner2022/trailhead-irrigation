@@ -1,13 +1,14 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { SelectField } from "@/components/blocks/SelectField"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { SERVICE_LIST } from "@/lib/services"
 import type { AdminData, ServiceItem, Town } from "@/lib/admin/types"
 import type { BestTimes } from "@/components/blocks/best-times"
-import { CustomerPicker, FIELD, LABEL, emptyChoice, type CustomerChoice } from "./CustomerPicker"
+import { CustomerPicker, LABEL, emptyChoice, type CustomerChoice } from "./CustomerPicker"
 import { NewJobPass, type NewPassInitial } from "./NewJobPass"
 import { NewJobService, servicePriceLine } from "./NewJobService"
 import { ChoiceRows } from "@/components/blocks/field"
@@ -134,10 +135,10 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
             <label htmlFor="nj-what" className={LABEL}>
               What are we doing?
             </label>
-            <select id="nj-what" value={what} onChange={(e) => {
+            <SelectField id="nj-what" value={what} onChange={(e) => {
                 setWhat(e.target.value)
                 setZones(null)
-              }} className={FIELD}>
+              }}>
               <option value="" disabled>
                 Choose one
               </option>
@@ -147,7 +148,7 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
                   {g.name}
                 </option>
               ))}
-            </select>
+            </SelectField>
               </>
             )}
             {isPass && (

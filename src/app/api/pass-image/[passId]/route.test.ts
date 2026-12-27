@@ -9,9 +9,9 @@ vi.mock("@/db", () => ({ db: () => holder.db }))
 // The card itself is drawn elsewhere (pass-image.test.tsx); here only which pass it was drawn for matters.
 vi.mock("@/lib/messaging/pass-image", async (original) => ({
   ...(await original<typeof import("@/lib/messaging/pass-image")>()),
-  renderPassImage: async (model: { number: string }) => {
+  renderPassImageJpeg: async (model: { number: string }) => {
     holder.rendered.push(model.number)
-    return new Response("png", { headers: { "content-type": "image/png" } })
+    return new Response("jpeg", { headers: { "content-type": "image/jpeg" } })
   },
 }))
 

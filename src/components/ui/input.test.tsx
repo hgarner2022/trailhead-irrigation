@@ -16,6 +16,15 @@ describe("Input and Textarea font size", () => {
     render(<Input label="Zones" className="w-24 text-navy" />)
     expect(screen.getByLabelText("Zones").className).toContain("text-base")
   })
+  it("is at least 44 high on a phone and keeps a caller's own height (visual audit, Dec 26 2026)", () => {
+    render(<Input label="Email" />)
+    expect(screen.getByLabelText("Email").className.split(" ")).toEqual(expect.arrayContaining(["h-10", "max-md:min-h-11"]))
+    render(<Input label="Search" className="h-12" />)
+    const tall = screen.getByLabelText("Search").className.split(" ")
+    // a minimum, never a second height: `h-12` must not be left fighting an `md:h-*`
+    expect(tall).toEqual(expect.arrayContaining(["h-12", "max-md:min-h-11"]))
+    expect(tall.some((c) => /^md:h-/.test(c))).toBe(false)
+  })
   it("the textarea follows the same rule", () => {
     render(<Textarea label="Access note" />)
     const area = screen.getByLabelText("Access note")

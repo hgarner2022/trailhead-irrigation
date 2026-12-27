@@ -7,6 +7,8 @@ import { PassReservedNotice } from "@/components/sections/PassReservedNotice"
 import { SeasonPassCalculator } from "@/components/sections/SeasonPassCalculator"
 import { FaqList, type FaqItem } from "@/components/sections/FaqList"
 import { CTAStrip } from "@/components/sections/CTAStrip"
+import { cn } from "@/lib/utils"
+import { TAP_44 } from "@/components/sections/tap-target"
 import { breadcrumbJsonLd, faqJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
@@ -201,7 +203,7 @@ export default async function SeasonPassPage() {
                 align="left"
                 tone="dark"
               />
-              <Link href="/pricing" className="inline-flex items-center gap-1 text-sm font-semibold text-primary-light hover:text-white transition-colors w-fit">
+              <Link href="/pricing" className={cn(TAP_44, "inline-flex items-center gap-1 text-sm font-semibold text-primary-light hover:text-white transition-colors w-fit")}>
                 All service pricing <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>

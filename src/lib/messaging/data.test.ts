@@ -48,6 +48,13 @@ describe("loadVisitFacts", () => {
   it("has no who when the visit has no person", async () => {
     const facts = await loadVisitFacts(db, "p4-blowout", origin, "2027-10-05")
     expect(facts).toMatchObject({ id: "p4-blowout", day: "2027-10-05", who: null })
+    expect(facts!.person).toBeUndefined()
+  })
+  it("carries the person who has the visit now for the emails, before the day-before message exists, while `who` still waits for it", async () => {
+    expect(await loadVisitFacts(db, "p4-turn-on", origin)).toMatchObject({ who: null, person: "Ryan" })
+    expect(await loadVisitFacts(db, "p4-turn-on", origin, undefined, { told: true })).toMatchObject({ who: "Ryan", person: "Ryan" })
+    const email = renderEmail("date-set", { ...baseData(origin, { firstName: "Andrea", email: "andrea@example.com" }), visit: (await loadVisitFacts(db, "p4-turn-on", origin))! })!
+    expect(email.text).toContain("Who is coming: Ryan")
   })
   it("is null while the visit has no day", async () => {
     expect(await loadVisitFacts(db, "p4-blowout", origin)).toBeNull()
@@ -82,13 +89,14 @@ describe("a person who is a label, not a name", () => {
     expect(dayBeforeText({ ...base, visit }, { optOut: false })).toBe(`Hello from Trailhead Lawn & Irrigation. We will see you tomorrow at 8:00 am for your fall blowout. Need to change it? Text Ryan at (970) 692-7270. Your Trailhead account: ${origin}/account`)
   })
 
-  it("names no one in the day-before email either, and says Ryan and the crew in the visit block", async () => {
+  it("names no one in the day-before email either, and says the Trailhead crew", async () => {
     await rename("Second truck")
     const visit = (await loadVisitFacts(db, "p4-turn-on", origin))!
     const email = renderEmail("day-before", { ...base, visit })!
-    expect(email.text).toContain("We're coming tomorrow")
+    expect(visit.person).toBeUndefined()
+    expect(email.text).toContain("The Trailhead crew is coming tomorrow")
     expect(email.text).not.toContain("Second")
-    expect(email.text).toContain("Who is coming: Ryan and the crew")
+    expect(email.text).toContain("Who is coming: The Trailhead crew")
   })
 
   it("knows whose name a text opens with before the customer is told who comes, and only a text says it", async () => {

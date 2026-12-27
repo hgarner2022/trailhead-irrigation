@@ -1,6 +1,7 @@
 "use client"
 
 import { dayOf } from "@/lib/admin/calendar"
+import { SelectField } from "@/components/blocks/SelectField"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -13,7 +14,7 @@ import type { AdminData, ServiceItem, Town } from "@/lib/admin/types"
 import type { BestTimes } from "@/components/blocks/best-times"
 import { routePeople } from "@/lib/admin/people"
 import { priceRuleWords, serviceCost } from "@/lib/services"
-import { FIELD, LABEL, choiceReady, newCustomerFrom, propertyIdFor, propertyOfChoice, type CustomerChoice } from "./CustomerPicker"
+import { LABEL, choiceReady, newCustomerFrom, propertyIdFor, propertyOfChoice, type CustomerChoice } from "./CustomerPicker"
 import type { NewVisitInput, VisitActions } from "./visit-actions-types"
 import { FORM_STATUS, useRunner } from "./use-runner"
 import { JobTimes, useJobTimes } from "./NewJobTimes"
@@ -178,14 +179,14 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
             <label htmlFor="nj-person" className={LABEL}>
               Who
             </label>
-            <select id="nj-person" value={personId} onChange={(e) => setPersonId(e.target.value)} className={FIELD}>
+            <SelectField id="nj-person" value={personId} onChange={(e) => setPersonId(e.target.value)}>
               <option value="">First on the schedule</option>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
                 </option>
               ))}
-            </select>
+            </SelectField>
           </div>
           <div>
             <label htmlFor="nj-price" className={LABEL}>
