@@ -224,7 +224,7 @@ export default async function SmartControllerCityPage({
           <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch" className="max-w-3xl mx-auto">
             <Card className="flex flex-col">
               <CardHeader>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-2">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   8 zones or fewer
                 </p>
                 <CardTitle className="type-site-card">Rachio 3, 8 zones</CardTitle>
@@ -276,7 +276,7 @@ export default async function SmartControllerCityPage({
 
             <Card className="flex flex-col border-primary/30">
               <CardHeader>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-2">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   9 to 16 zones
                 </p>
                 <CardTitle className="type-site-card">Rachio 3, 16 zones</CardTitle>
@@ -417,7 +417,7 @@ export default async function SmartControllerCityPage({
                   <p className="pt-2">
                     <Link
                       href="/smart-controllers/water-savings-calculator"
-                      className="text-primary font-semibold hover:underline"
+                      className="text-primary-dark font-semibold hover:underline"
                     >
                       Estimate your savings
                     </Link>

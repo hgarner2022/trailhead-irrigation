@@ -30,7 +30,7 @@ export function AtAGlance({ headline, sub, points, cta, ctaOnPhone = false }: At
   return (
     <Card className="bg-cream h-full">
       <CardContent className="p-8 flex flex-col h-full">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark">At a glance</p>
         {isPrice(headline) ? (
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
             <span className="type-site-figure text-navy">{headline}</span>

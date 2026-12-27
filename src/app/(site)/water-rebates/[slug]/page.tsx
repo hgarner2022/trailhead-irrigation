@@ -203,7 +203,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
 
           {/* Official city link */}
           <div className="text-center mt-8">
-            <a href={city.officialUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
+            <a href={city.officialUrl} target="_blank" rel="noopener noreferrer" className="text-primary-dark hover:underline font-medium">
               Visit {city.officialLabel}
               <ExternalLink className="h-3 w-3 inline ml-1" />
             </a>
