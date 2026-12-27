@@ -17,6 +17,7 @@ import { PassVisitRows } from "./PassVisitRows"
 import type { BookedTimes } from "@/lib/portal/booked-time"
 import type { TimingKind } from "@/lib/portal/preference-words"
 import { cardAction, chargeLine, earlierSeasons, passHeadline } from "./pass-page-model"
+import { PageContainer } from "@/components/ui/page-container"
 
 // The Season Pass tab: the customer's plan, and only the plan (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)"). The visits are the Visits tab's, with their money and
 // receipts; this page holds what the plan is. In order: whatever needs the customer now (a card that did not go through, a day to pick; a banner while we are asking for a
@@ -76,8 +77,8 @@ export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCan
   // Only a state that needs the customer is a headline; a pass that is simply on its way is told by the card and its plan lines.
   const needs = headline.action === "update-card" || headline.action === "book"
   return (
-    <main data-slot="pass-page" data-status={pass.status} className="mx-auto max-w-3xl space-y-6 container-padding-x py-8">
-      <h1 className="sr-only">Season Pass</h1>
+    <PageContainer as="main" width="text" data-slot="pass-page" data-status={pass.status} className="space-y-6 py-8">
+      <h1 className="type-title text-navy">Season Pass</h1>
 
       {needs && (
         <section
@@ -132,6 +133,6 @@ export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCan
           <EarlierSeasons passes={earlier} />
         </>
       )}
-    </main>
+    </PageContainer>
   )
 }

@@ -47,7 +47,7 @@ const dayBefore = (iso: string) => {
 function Trail({ lines }: { lines: { key: string; lead: string; text: string }[] }) {
   return (
     <section data-slot="done-next" aria-labelledby="done-next-heading" className="mt-10">
-      <h2 id="done-next-heading" className="type-caption text-primary-dark">
+      <h2 id="done-next-heading" className="type-heading text-navy">
         What happens next
       </h2>
       <ol className="mt-5 ml-1.5 border-l-2 border-navy/15">

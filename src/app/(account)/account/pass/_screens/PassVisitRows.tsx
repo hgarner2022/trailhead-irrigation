@@ -45,7 +45,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
           const preference = changeable ? preferenceOf(pass, visit.kind) : null
           const when = bookedWhen(visit, (visit.id ? times?.[visit.id] : undefined) ?? visit.startTime) ?? row.when
           return (
-            <li key={row.kind} data-slot="pass-visit-row" className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-3">
+            <li key={row.kind} data-slot="pass-visit-row" className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-4">
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-4">
                   <span className="type-item font-semibold text-foreground">{row.name}</span>
@@ -82,7 +82,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
         })}
       </ul>
       {asking && note && (
-        <p data-slot="schedule-note" className="text-sm text-muted-foreground">
+        <p data-slot="schedule-note" className="type-body text-muted-foreground">
           {TIMING_NEXT}
         </p>
       )}
