@@ -23,6 +23,7 @@ import { HomeOffers } from "./HomeOffers"
 import { homeOffers, passOfferFacts } from "./home-offers-model"
 import { rowOf } from "./VisitsScreen"
 import { VisitControls, type VisitActions } from "./VisitControls"
+import { PageContainer } from "@/components/ui/page-container"
 
 // Home: what is next, and the card (docs/plans/2026-11-19-customer-side-design.md, "Account structure (Nov 22 2026)"). In order: the invoice waiting to be paid on top (Hannah, Nov 20 2026:
 // what the customer must act on comes first), the quiet timing banner while we are asking for a preference, then the next visit with its exact time as the headline and Reschedule as the
@@ -78,8 +79,8 @@ export function HomeScreen({ company, timing, customer, jobs, today, pass, days 
   const latest = [...timeline.upcoming.slice(next ? 1 : 0), ...timeline.past].slice(0, 3)
   const model = next ? withBookedTime(visitPageOf(next.job, next.visit, customer, today, company, timing), start, { scheduled: next.visit.status === "scheduled", who: next.visit.personFirstName, told: next.visit.windowTold }) : null
   return (
-    <main data-slot="account-home" className="mx-auto max-w-5xl container-padding-x py-8 sm:py-12">
-      <h1 className="sr-only">Your Trailhead account</h1>
+    <PageContainer as="main" width="page" data-slot="account-home" className="py-8 sm:py-12">
+      <h1 className="mb-6 type-title text-navy">Your Trailhead account</h1>
       <Stack gap="xl">
         <Stack gap="lg">
           {(invoices.length > 0 || ask) && (
@@ -152,6 +153,6 @@ export function HomeScreen({ company, timing, customer, jobs, today, pass, days 
           </section>
         )}
       </Stack>
-    </main>
+    </PageContainer>
   )
 }

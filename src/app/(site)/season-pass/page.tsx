@@ -171,7 +171,7 @@ export default async function SeasonPassPage() {
               return (
                 <li key={v.key} className="flex flex-col gap-4 rounded-lg border border-border bg-cream p-6">
                   <div className="flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary text-primary">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary text-primary-dark">
                       <Icon className="h-6 w-6" aria-hidden="true" />
                     </span>
                     {v.key !== "inspection" && <span className="type-site-stat text-border">{v.key === "blowout" ? 2 : 1}</span>}

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, waitFor, within } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
-import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import { UndoToastProvider } from "@/components/blocks/Toast"
 import type { AdminData } from "@/lib/admin/types"
 import { JobScreen } from "./JobScreen"
 import { JOBS_TODAY, billedJobId, cancelledLineJobId, overdueJobId, ownedJobId, paidJobId, passJobId, quoteJobId } from "./jobs-fixture"

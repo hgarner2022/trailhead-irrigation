@@ -160,11 +160,11 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                   )}
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     By submitting this form, you agree to our{" "}
-                    <a href="/privacy" className="text-primary hover:underline">
+                    <a href="/privacy" className="text-primary-dark hover:underline">
                       Privacy Policy
                     </a>{" "}
                     and{" "}
-                    <a href="/terms" className="text-primary hover:underline">
+                    <a href="/terms" className="text-primary-dark hover:underline">
                       Terms and Conditions
                     </a>
                     , and consent to receive scheduling and service-related

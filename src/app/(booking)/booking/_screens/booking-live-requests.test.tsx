@@ -38,7 +38,7 @@ describe("a request for a quote from the live form", () => {
       serviceKey: "lights", serviceName: "Christmas lights", street: FIXTURE_HOME.line1, zip: FIXTURE_HOME.zip, city: FIXTURE_HOME.town, firstName: "Andrea", lastName: "Dalton", email: "andrea@example.org", phone: "(970) 555-0188", channel: "both", words: "The roofline, two stories.",
     } satisfies RequestSend)
     expect(props.onBook).not.toHaveBeenCalled()
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Request sent" })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Thanks. We've got your request." })).toBeTruthy())
     expect(screen.getByText(QUOTE_DONE)).toBeTruthy()
   })
 
@@ -57,7 +57,7 @@ describe("a request for a quote from the live form", () => {
     await waitFor(() => expect(props.onRequest).toHaveBeenCalledTimes(1))
     expect((props.onRequest as ReturnType<typeof vi.fn>).mock.calls[0]![0]).toMatchObject({ serviceKey: "lights", serviceName: "Christmas lights" })
     expect(props.onBook).not.toHaveBeenCalled()
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Request sent" })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Thanks. We've got your request." })).toBeTruthy())
   })
 
   it("keeps a refusal on the contact step as the host's sentence", async () => {
@@ -92,7 +92,7 @@ describe("no day open in the live form", () => {
     expect(sent.day).toBeUndefined()
     expect(sent.start).toBeUndefined()
     expect(props.onRequest).not.toHaveBeenCalled()
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Request sent" })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Thanks. We've got your request." })).toBeTruthy())
     expect(screen.getAllByText(DAYS_FULL).length).toBeGreaterThan(0)
   })
 
@@ -106,6 +106,6 @@ describe("no day open in the live form", () => {
     expect(sent.serviceKey).toBeUndefined()
     expect(props.onBookPass).not.toHaveBeenCalled()
     expect(props.onBook).not.toHaveBeenCalled()
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Request sent" })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Thanks. We've got your request." })).toBeTruthy())
   })
 })

@@ -8,7 +8,7 @@ import { TIME_ZONE } from "@/lib/admin/format"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { DayField } from "@/components/blocks/DayField"
-import { useUndoToast } from "@/components/blocks/UndoToast"
+import { useToast } from "@/components/blocks/Toast"
 import { MAX_ZONES, MIN_ZONES, SEASON_PASS_VISITS, passVisitsFrom, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 import type { AdminData } from "@/lib/admin/types"
 import { LABEL, choiceReady, newCustomerFrom, propertyIdFor, propertyOfChoice, type CustomerChoice } from "./CustomerPicker"
@@ -57,7 +57,8 @@ interface Props {
 }
 
 export function NewJobPass({ data, today, choice, actions, initial = {}, onDone, field }: Props) {
-  const toast = useUndoToast()
+  // A sale has no Undo (cancelling a pass is its own dialog), so its result is the plain toast: bottom centre, gone after four seconds (docs/DESIGN.md "Toast").
+  const toast = useToast()
   const todayDay = dayOf(today, TIME_ZONE)
   // The zones start at what the chosen customer's property says it has; whatever the office picks wins over that.
   const [picked, setZones] = useState<number | undefined>(initial.zones)

@@ -1,6 +1,6 @@
 "use client"
 
-import { Grid } from "@/components/ui/grid"
+import { PhotoFrame, PhotoGrid } from "./PhotoGrid"
 import { useId, useRef, useState, useTransition, type ChangeEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { TIME_ZONE, shortDate } from "@/lib/admin/format"
@@ -90,11 +90,11 @@ function Tile({ photo, audience, customerName, canShow, onShow, onRemove, onAsk 
   }
   return (
     <li data-slot="photo" data-photo-id={photo.id} className="flex min-w-0 flex-col gap-1.5">
-      <a href={photo.url} target="_blank" rel="noopener" aria-label={`Open photo, ${caption(photo, audience, customerName)}`} className="block overflow-hidden rounded-lg border border-border bg-stone">
+      <PhotoFrame ratio="square" href={photo.url} label={`Open photo, ${caption(photo, audience, customerName)}`}>
         {/* A plain img on purpose: the picture is behind a sign-in, and next/image's optimizer fetches without the visitor's cookie. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo.url} alt={`Photo added ${caption(photo, audience, customerName)}`} loading="lazy" className="aspect-square w-full object-cover" />
-      </a>
+        <img src={photo.url} alt={`Photo added ${caption(photo, audience, customerName)}`} loading="lazy" />
+      </PhotoFrame>
       <p className="text-xs text-muted-foreground">{caption(photo, audience, customerName)}</p>
       {staffOwn && (
         <label htmlFor={box} className="flex min-h-(--control-touch) cursor-pointer items-center gap-2 text-sm">
@@ -210,14 +210,14 @@ export function Photos({ photos, audience = "staff", configured = true, onAdd, o
               <p className="mt-2 text-sm text-muted-foreground">{PHOTO_WORDS.empty}</p>
             )
           ) : (
-            <Grid as="ul" cols={{ base: 2, md: 4 }} gap="snug" align="stretch" className="mt-3">
+            <PhotoGrid wide className="mt-3">
               {shown.map((p) => (
                 <Tile key={p.id} photo={p} audience={audience} customerName={customerName} canShow={canShow} onShow={onShow} onRemove={onRemove} onAsk={setAsked} />
               ))}
               {pending.map((item) => (
                 <PendingTile key={item.key} item={item} onRetry={retry} onDismiss={(key) => setPending((rows) => rows.filter((r) => r.key !== key))} />
               ))}
-            </Grid>
+            </PhotoGrid>
           )}
           {onAdd && (
             <>

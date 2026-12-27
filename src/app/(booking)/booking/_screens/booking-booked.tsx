@@ -15,7 +15,7 @@ import { longDay } from "@/lib/portal/words"
 import { CARD_NONE, PAY_AT_VISIT, phoneWords } from "./booking-form-model"
 import type { BookedVisitFacts } from "./booking-form-types"
 
-// The last screen: no Back and no Continue, because there is nothing to go back to. A booking shows the booked card with the exact time, "You added 2 photos", what happens next on a trail line,
+// The last screen: its title ("Your repair is booked.") is the page's h1; the shell's small label above it ("Booked", "Request sent") is a plain line. No Back and no Continue, because there is nothing to go back to. A booking shows the booked card with the exact time, "You added 2 photos", what happens next on a trail line,
 // Add to calendar, the way into your Trailhead account. A request (a service we quote, or a booking with no open day) has no card and no day: "Thanks. We've got your
 // request." and the contact the customer gave, never a time we do not know; a request for a quote adds Ryan's number as plain help. The words follow how the customer asked to be reached. Pure props.
 
@@ -47,7 +47,7 @@ const dayBefore = (iso: string) => {
 function Trail({ lines }: { lines: { key: string; lead: string; text: string }[] }) {
   return (
     <section data-slot="done-next" aria-labelledby="done-next-heading" className="mt-10">
-      <h2 id="done-next-heading" className="type-caption text-primary-dark">
+      <h2 id="done-next-heading" className="type-heading text-navy">
         What happens next
       </h2>
       <ol className="mt-5 ml-1.5 border-l-2 border-navy/15">
@@ -121,7 +121,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
     const sent = pass.exact.length === 0 ? `We're emailing your confirmation to ${email}.` : channel === "text" ? `We're texting your confirmation to ${phoneWords(phone)}.` : channel === "email" ? `We're emailing your confirmation to ${email}.` : `We're texting your confirmation to ${phoneWords(phone)} and emailing it to ${email}.`
     return (
       <div>
-        <h2 className="mb-5 type-title text-navy">{`Your ${pass.name} is reserved.`}</h2>
+        <h1 className="mb-5 type-title text-navy">{`Your ${pass.name} is reserved.`}</h1>
         <BookedCard service={pass.name} detail={pass.detail} where={where} status="Reserved" />
         <PassVisitsList lines={pass.lines} where={where} who={whoOf(pass.exact[0]?.kind)} />
         {photoLine}
@@ -143,7 +143,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
     const dest = channel === "email" ? email : channel === "text" ? phoneWords(phone) : `${phoneWords(phone)} and ${email}`
     return (
       <div>
-        <h2 className="type-title text-navy">{QUOTE_DONE}</h2>
+        <h1 className="type-title text-navy">{QUOTE_DONE}</h1>
         <p className="mt-3 text-base text-foreground">{`${service} at ${where}.`}</p>
         {photoLine}
         <p data-slot="done-contact" className="mt-4 text-base text-foreground">
@@ -164,7 +164,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
   const now = channel === "text" ? `We're texting your confirmation to ${phoneWords(phone)}.` : channel === "email" ? `We're emailing your confirmation to ${email}.` : `We're texting your confirmation to ${phoneWords(phone)} and emailing it to ${email}.`
   return (
     <div>
-      <h2 className="mb-5 type-title text-navy">{`Your ${service.toLowerCase()} is booked.`}</h2>
+      <h1 className="mb-5 type-title text-navy">{`Your ${service.toLowerCase()} is booked.`}</h1>
       <BookedCard service={service} day={longDay(pick.day)} time={clock12(pick.start)} where={where} who={whoOf()} />
       {photoLine}
       {cardLine}

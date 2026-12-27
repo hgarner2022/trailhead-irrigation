@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 // The last screen has no Back and no Continue. Plain surface, no photo. Pure props; the flow owns the answers.
 
 export interface FlowShellProps {
-  /** the question in the display face, the page's one h1 */
+  /** the question in the display face, the page's one h1 (on the last screen a small label, see `done`) */
   question: string
   step: number
   total: number
@@ -24,7 +24,7 @@ export interface FlowShellProps {
   busy?: boolean
   /** no Continue on this step: its own control moves the flow on (Stripe's card form saves the card and goes on), so the bar keeps only Back */
   hideNext?: boolean
-  /** the last screen: no button pair, no progress bar, the question as a small eyebrow */
+  /** the last screen: no button pair, no progress bar, the question as a small label (a paragraph, not a heading: the body brings the page's h1) */
   done?: boolean
   /** kept for the Season Pass days story; the column is 640px for every step now */
   wide?: boolean
@@ -35,7 +35,7 @@ export interface FlowShellProps {
   className?: string
 }
 
-const COLUMN = "mx-auto w-full max-w-[640px]"
+const COLUMN = "mx-auto w-full max-w-(--page-form)"
 
 export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, hideNext = false, done, homeHref = "/", onClose, className }: FlowShellProps) {
   const closeClass = "inline-flex min-h-(--control-touch) min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-base font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -73,9 +73,16 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
               </div>
             </div>
           )}
-          <h1 id="flow-heading" tabIndex={-1} className={cn("outline-none", done ? "type-caption text-primary-dark" : "type-title text-navy")}>
-            {question}
-          </h1>
+          {done ? (
+            // The last screen's own title ("Your repair is booked.") is the page's h1, in the body; this small label is a plain line that still takes the focus when the screen arrives.
+            <p id="flow-heading" data-slot="flow-label" tabIndex={-1} className="type-caption text-primary-dark outline-none">
+              {question}
+            </p>
+          ) : (
+            <h1 id="flow-heading" tabIndex={-1} className="type-title text-navy outline-none">
+              {question}
+            </h1>
+          )}
           <div className={cn("flex-1", done ? "mt-4" : "mt-8 pb-8")}>{children}</div>
           {!done && (
             <div

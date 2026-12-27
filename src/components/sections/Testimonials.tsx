@@ -65,7 +65,7 @@ export function Testimonials({
               href={GOOGLE_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(TAP_44, "text-sm font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary w-fit mx-auto")}
+              className={cn(TAP_44, "text-sm font-semibold text-primary-dark underline underline-offset-4 decoration-primary/40 hover:decoration-primary w-fit mx-auto")}
             >
               Read all of our reviews on Google
             </a>

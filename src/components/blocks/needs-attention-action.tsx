@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button"
 import type { Attention } from "@/lib/admin/types"
 import { NUMBER_ROW_KEY } from "@/lib/admin/undelivered"
 import { isJevRow } from "@/lib/admin/jev-row"
-import { useUndoToast } from "./UndoToast"
+import { useUndoToast } from "./Toast"
 
 // The two buttons on a Needs action row: the kind's one action, and Dismiss (docs/UX_PATTERNS.md: Home is an
 // inbox, so every row is clearable). `onAction` and `onDismiss` are server actions in the app (Home's page

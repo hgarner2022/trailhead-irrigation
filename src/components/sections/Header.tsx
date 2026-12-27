@@ -65,7 +65,7 @@ function Dropdown({
         onClick={() => setOpen(true)}
         className={cn(
           "inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors border-b-2 border-transparent",
-          active && "border-primary text-primary"
+          active && "border-primary text-primary-dark"
         )}
       >
         {label}
@@ -158,7 +158,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
                       aria-current={isActive(pathname, link.href) ? "page" : undefined}
                       className={cn(
                         "inline-block px-3 py-2 text-sm font-semibold text-foreground hover:text-primary transition-colors border-b-2 border-transparent",
-                        isActive(pathname, link.href) && "border-primary text-primary"
+                        isActive(pathname, link.href) && "border-primary text-primary-dark"
                       )}
                     >
                       {link.label}

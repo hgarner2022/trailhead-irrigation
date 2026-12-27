@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
-import { UndoToastProvider, useUndoToast } from "./UndoToast"
+import { UndoToastProvider, useUndoToast } from "./Toast"
 
 function Demo({ undo }: { undo: () => void }) {
   const toast = useUndoToast()

@@ -251,7 +251,7 @@ export default async function SmartControllersPage() {
               <p className="text-muted-foreground">
                 The price includes the controller and the installation, and Erie, Longmont, Louisville and
                 Lafayette each have a rebate or an install program that can bring it down. You can also{" "}
-                <Link href="/smart-controllers/water-savings-calculator" className="text-primary hover:underline font-semibold">
+                <Link href="/smart-controllers/water-savings-calculator" className="text-primary-dark hover:underline font-semibold">
                   estimate your water savings
                 </Link>
                 .
@@ -413,7 +413,7 @@ export default async function SmartControllersPage() {
           <FaqList faqs={FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             For each program&apos;s amounts and forms, see{" "}
-            <Link href="/water-rebates" className="text-primary hover:underline font-semibold">
+            <Link href="/water-rebates" className="text-primary-dark hover:underline font-semibold">
               water rebates by city
             </Link>
             .

@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { ChoiceRows, FieldSheet } from "@/components/blocks/field"
 import { DayCalendar } from "@/components/blocks/DayCalendar"
-import { useUndoToast } from "@/components/blocks/UndoToast"
+import { useUndoToast } from "@/components/blocks/Toast"
 import { Input } from "@/components/ui/input"
 import { SplitButton } from "@/components/blocks/SplitButton"
 import { OFFICE_STARTS } from "@/lib/booking/day-time"

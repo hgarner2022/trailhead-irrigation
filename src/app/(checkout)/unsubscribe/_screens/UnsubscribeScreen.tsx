@@ -37,7 +37,7 @@ export function UnsubscribeScreen({ onUnsubscribe }: { onUnsubscribe: () => Prom
     })
   return (
     <main data-slot="unsubscribe" className="flex min-h-dvh justify-center px-4 py-8 sm:py-12">
-      <Card className="h-fit w-full max-w-md">
+      <Card className="h-fit w-full max-w-(--page-form)">
         <CardContent className="space-y-5 p-5 pt-5 sm:p-8 sm:pt-8">
           <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-12 w-auto" priority />
           {done ? (

@@ -80,7 +80,7 @@ export function ServicePriceCard({
             )}
           </div>
           {perZoneNote && (
-            <p className="text-sm text-primary font-semibold mt-1">
+            <p className="text-sm text-primary-dark font-semibold mt-1">
               {perZoneNote}
             </p>
           )}
@@ -92,7 +92,7 @@ export function ServicePriceCard({
         {learnMoreLink && (
           <Link
             href={learnMoreLink.href}
-            className={cn(TAP_44, "text-sm text-primary hover:underline font-semibold mt-auto")}
+            className={cn(TAP_44, "text-sm text-primary-dark hover:underline font-semibold mt-auto")}
           >
             {learnMoreLink.label}
           </Link>

@@ -48,7 +48,6 @@ export const CONSISTENCY_ALLOW = {
   "src/app/(account)/account/pass/_screens/CancelPassDialog.tsx": { "customer-raw-size": 3 },
   "src/app/(account)/account/pass/_screens/EarlierSeasons.tsx": { "customer-raw-size": 3 },
   "src/app/(account)/account/pass/_screens/PassPageScreen.tsx": { "customer-raw-size": 1 },
-  "src/app/(account)/account/pass/_screens/PassVisitRows.tsx": { "customer-raw-size": 1 },
   "src/app/(account)/account/visits/[visitId]/page.tsx": { "customer-raw-size": 1 },
   "src/app/(admin)/admin/_screens/design/MessageDialog.tsx": { "corners": 2, "raw-button": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/QuoteDialogs.tsx": { "corners": 2 },
