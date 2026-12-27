@@ -68,7 +68,7 @@ export function BookingContact({ fields, set, channel, onChannel, attempted, wel
               {slip && (
                 <p data-slot="email-slip" className="mt-1 text-sm text-muted-foreground">
                   Did you mean{" "}
-                  <button type="button" onClick={() => set("email", slip)} className={cn(LINK, "inline-flex min-h-11 cursor-pointer items-center")}>
+                  <button type="button" onClick={() => set("email", slip)} className={cn(LINK, "inline-flex min-h-(--control-touch) cursor-pointer items-center")}>
                     {slip}
                   </button>
                   ?

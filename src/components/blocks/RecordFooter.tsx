@@ -41,7 +41,7 @@ export interface RecordFooterProps {
 }
 
 function Act({ action, variant, className }: { action: FooterAction; variant: "default" | "outline" | "ghost"; className?: string }) {
-  const cls = cn("min-h-11 px-4", className)
+  const cls = cn("min-h-(--control-touch) px-4", className)
   if (action.href && !action.disabled)
     return (
       <Button variant={variant} className={cls} asChild>
@@ -96,13 +96,13 @@ export function RecordFooter({ primary, secondary, more = [], destructive, destr
           </DropdownMenuTrigger>
           <DropdownMenuContent align={wide ? "start" : "end"}>
             {secondary?.slice(0, 2).map((a, i) => (
-              <DropdownMenuItem key={`s-${a.label}`} disabled={a.disabled} onSelect={a.onClick} asChild={Boolean(a.href && !a.disabled)} className={cn("min-h-11 sm:hidden", phoneSecondary && i === 0 && "hidden")}>
+              <DropdownMenuItem key={`s-${a.label}`} disabled={a.disabled} onSelect={a.onClick} asChild={Boolean(a.href && !a.disabled)} className={cn("min-h-(--control-touch) sm:hidden", phoneSecondary && i === 0 && "hidden")}>
                 {a.href && !a.disabled ? <Link href={a.href}>{a.label}</Link> : a.label}
               </DropdownMenuItem>
             ))}
             {more.map((a) =>
               a.href && !a.disabled ? (
-                <DropdownMenuItem key={a.label} asChild className="min-h-11">
+                <DropdownMenuItem key={a.label} asChild className="min-h-(--control-touch)">
                   {a.external ? (
                     <a href={a.href} target="_blank" rel="noreferrer">
                       {a.label}
@@ -113,13 +113,13 @@ export function RecordFooter({ primary, secondary, more = [], destructive, destr
                   )}
                 </DropdownMenuItem>
               ) : (
-                <DropdownMenuItem key={a.label} disabled={a.disabled} onSelect={a.onClick} className="min-h-11">
+                <DropdownMenuItem key={a.label} disabled={a.disabled} onSelect={a.onClick} className="min-h-(--control-touch)">
                   {a.label}
                 </DropdownMenuItem>
               ),
             )}
             {destructive && (
-              <DropdownMenuItem disabled={destructive.disabled} onSelect={destructive.onClick} className={cn("min-h-11 text-destructive focus:text-destructive", !inMenu && "sm:hidden")}>
+              <DropdownMenuItem disabled={destructive.disabled} onSelect={destructive.onClick} className={cn("min-h-(--control-touch) text-destructive focus:text-destructive", !inMenu && "sm:hidden")}>
                 {destructive.label}
               </DropdownMenuItem>
             )}

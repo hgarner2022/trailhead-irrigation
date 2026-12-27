@@ -31,7 +31,7 @@ export function BillSent({ invoice, actions }: { invoice: AdminInvoice; actions?
           Remind
         </Button>
         {invoice.payUrl && (
-          <a href={invoice.payUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-primary-dark underline underline-offset-2">
+          <a href={invoice.payUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-(--control-touch) items-center text-primary-dark underline underline-offset-2">
             Pay link
           </a>
         )}

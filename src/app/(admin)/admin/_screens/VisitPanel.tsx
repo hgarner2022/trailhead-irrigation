@@ -112,7 +112,7 @@ function JobBlock({ facts, today, onOpenVisit }: { facts: VisitFacts; today: str
         <RecordList>
           {siblings.map((v) => (
             <li key={v.id}>
-              <button type="button" onClick={() => onOpenVisit(v.id)} aria-current={v.id === visit.id ? "true" : undefined} className={`flex min-h-11 w-full items-center text-left ${RECORD_ROW}`}>
+              <button type="button" onClick={() => onOpenVisit(v.id)} aria-current={v.id === visit.id ? "true" : undefined} className={`flex min-h-(--control-touch) w-full items-center text-left ${RECORD_ROW}`}>
                 <RecordRowText title={kindLabel(v)} detail={dayOfVisit(v) ? dayLabel(dayOfVisit(v)!) : undefined} strong={v.id === visit.id} />
                 <RecordRowEnd>
                   <StatusPills job={visitJob(v, day, TIME_ZONE, pass?.cardFailedAt)} />

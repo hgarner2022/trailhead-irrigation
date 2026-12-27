@@ -63,7 +63,7 @@ function CreateKey({ onCreate }: { onCreate: OnCreateKey }) {
         }}
       >
         <FormRow label="Key name">
-          <Input className="min-h-11" value={name} onChange={(e) => setName(e.target.value)} placeholder="Appy agent" />
+          <Input className="min-h-(--control-touch)" value={name} onChange={(e) => setName(e.target.value)} placeholder="Appy agent" />
         </FormRow>
         <fieldset className="space-y-2">
           <legend className="mb-2 type-admin-label text-foreground">Scopes</legend>

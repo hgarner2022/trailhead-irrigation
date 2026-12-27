@@ -141,7 +141,7 @@ function PersonFacts({ person, apply, timeOff, places }: { person: Person; apply
         </Grid>
       </FormRow>
       <details className="lg:col-span-2">
-        <summary className="min-h-11 cursor-pointer type-admin-label text-foreground md:min-h-0">Advanced</summary>
+        <summary className="min-h-(--control-touch) cursor-pointer type-admin-label text-foreground md:min-h-0">Advanced</summary>
         <Grid cols={{ lg: 2 }} gapX="xl" gapY="md" align="stretch" className="mt-3">
           <FormRow label="Jobber user" inline hint="Where their visits go while Jobber is the field display">
             <CommitInput label={`${name} Jobber user`} value={person.jobberUserId ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "jobberUserId", v, a))} />

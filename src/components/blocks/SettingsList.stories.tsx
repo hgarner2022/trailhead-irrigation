@@ -17,10 +17,10 @@ const row = (id: string, name: string, email: string) => ({
   children: (
     <>
       <FormRow label="Name" inline>
-        <Input className="min-h-11" defaultValue={name} />
+        <Input className="min-h-(--control-touch)" defaultValue={name} />
       </FormRow>
       <FormRow label="Email" inline hint="How they sign in">
-        <Input className="min-h-11" defaultValue={email} />
+        <Input className="min-h-(--control-touch)" defaultValue={email} />
       </FormRow>
     </>
   ),

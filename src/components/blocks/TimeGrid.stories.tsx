@@ -90,7 +90,7 @@ function Playground(args: TimeGridProps) {
       />
       <p role="status" className="text-sm text-navy">
         {said.text}
-        {said.undo && <button type="button" onClick={said.undo} className="ml-2 inline-flex min-h-11 cursor-pointer items-center font-semibold text-primary-deep underline underline-offset-2">Undo</button>}
+        {said.undo && <button type="button" onClick={said.undo} className="ml-2 inline-flex min-h-(--control-touch) cursor-pointer items-center font-semibold text-primary-deep underline underline-offset-2">Undo</button>}
       </p>
     </div>
   )

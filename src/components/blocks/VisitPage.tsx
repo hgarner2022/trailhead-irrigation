@@ -94,7 +94,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
                       <Tick />
                       {r.words}
                     </span>
-                    <Link href={r.href} className="inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2">
+                    <Link href={r.href} className="inline-flex min-h-(--control-touch) items-center font-semibold text-primary-deep underline underline-offset-2">
                       Receipt
                     </Link>
                   </li>

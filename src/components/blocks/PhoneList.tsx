@@ -132,7 +132,7 @@ export function PhoneFilterSheet({ open, onOpenChange, filters, onFilter }: { op
                   const on = f.value.includes(o.value)
                   return (
                     <li key={o.value}>
-                      <button type="button" role="checkbox" aria-checked={on} onClick={() => onFilter(f.id, on ? f.value.filter((v) => v !== o.value) : [...f.value, o.value])} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 type-admin-body hover:bg-stone focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none">
+                      <button type="button" role="checkbox" aria-checked={on} onClick={() => onFilter(f.id, on ? f.value.filter((v) => v !== o.value) : [...f.value, o.value])} className="flex min-h-(--control-lg) w-full cursor-pointer items-center justify-between gap-3 px-4 type-admin-body hover:bg-stone focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none">
                         {o.label}
                         {on && <Check className="size-5 text-navy" aria-hidden />}
                       </button>

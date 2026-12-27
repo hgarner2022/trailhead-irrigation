@@ -93,8 +93,8 @@ export function AdminSystem() {
       <DsGroup title="Forms and errors" line="The error goes under its own field. Nothing saves while typing.">
         <DsItem name="FormRow" use="A label, a 44px control, a hint and the error.">
           <div className="max-w-sm space-y-4">
-            <FormRow label="Access note" hint="Gate code, dog, where the controller is." htmlFor="ds-a1"><Input id="ds-a1" className="min-h-11" /></FormRow>
-            <FormRow label="Check number" error="Use numbers only." htmlFor="ds-a2"><Input id="ds-a2" className="min-h-11" defaultValue="10x2" aria-invalid /></FormRow>
+            <FormRow label="Access note" hint="Gate code, dog, where the controller is." htmlFor="ds-a1"><Input id="ds-a1" className="min-h-(--control-touch)" /></FormRow>
+            <FormRow label="Check number" error="Use numbers only." htmlFor="ds-a2"><Input id="ds-a2" className="min-h-(--control-touch)" defaultValue="10x2" aria-invalid /></FormRow>
           </div>
         </DsItem>
       </DsGroup>

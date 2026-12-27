@@ -101,7 +101,7 @@ export function FieldAppFrame({ role, tab, atHome, onTab, messages, onCreate, ac
           <ul className="flex flex-col px-2">
             {more.rows.map(({ id, label, icon: Icon, count = 0, onSelect }) => (
               <li key={id}>
-                <button type="button" onClick={() => (setMoreOpen(false), onSelect())} className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left type-admin-body text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                <button type="button" onClick={() => (setMoreOpen(false), onSelect())} className="flex min-h-(--control-lg) w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left type-admin-body text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                   <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="min-w-0 flex-1 truncate">{label}</span>
                   {count > 0 && (
@@ -118,7 +118,7 @@ export function FieldAppFrame({ role, tab, atHome, onTab, messages, onCreate, ac
               <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy type-admin-dense font-semibold text-white">{user.initials}</span>
               <span className="min-w-0 truncate">{user.name}</span>
             </span>
-            <button type="button" onClick={() => (setMoreOpen(false), void more.onSignOut?.())} className="flex min-h-12 shrink-0 cursor-pointer items-center rounded-lg px-3 type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+            <button type="button" onClick={() => (setMoreOpen(false), void more.onSignOut?.())} className="flex min-h-(--control-lg) shrink-0 cursor-pointer items-center rounded-lg px-3 type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
               Sign out
             </button>
           </div>

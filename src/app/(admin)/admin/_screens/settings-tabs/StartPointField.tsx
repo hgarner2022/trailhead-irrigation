@@ -66,7 +66,7 @@ export function StartPointField({ name, value, provider, onCommit }: StartPointF
         <Button
           type="button"
           variant="ghost"
-          className="min-h-11 px-2 md:min-h-0"
+          className="min-h-(--control-touch) px-2 md:min-h-0"
           aria-label={`Clear ${name} start point`}
           onClick={() => {
             setText("")

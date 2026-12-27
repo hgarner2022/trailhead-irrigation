@@ -119,7 +119,7 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
           </FormRow>
         )}
         <FormRow label="Note" hint="Staff only">
-          <Input value={v.note} maxLength={NOTE_MAX} onChange={(e) => set("note", e.target.value)} className="min-h-11" />
+          <Input value={v.note} maxLength={NOTE_MAX} onChange={(e) => set("note", e.target.value)} className="min-h-(--control-touch)" />
         </FormRow>
         {inside.length > 0 && (
           <div data-slot="time-off-inside" role="status" className="rounded-lg border border-warning/40 bg-warning/14 px-3 py-2 type-admin-body text-warning-ink">

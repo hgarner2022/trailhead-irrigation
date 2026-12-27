@@ -72,14 +72,14 @@ function Cell({ item, audience, wide }: { item: SummaryItem; audience: Audience;
   )
   if (href) {
     return (
-      <Link href={href} data-slot="summary-cell" data-link className={cn(CELL, TARGET, "min-h-11", wide && WIDE)}>
+      <Link href={href} data-slot="summary-cell" data-link className={cn(CELL, TARGET, "min-h-(--control-touch)", wide && WIDE)}>
         {body}
       </Link>
     )
   }
   if (onClick) {
     return (
-      <button type="button" onClick={onClick} data-slot="summary-cell" data-link className={cn(CELL, TARGET, "min-h-11", wide && WIDE)}>
+      <button type="button" onClick={onClick} data-slot="summary-cell" data-link className={cn(CELL, TARGET, "min-h-(--control-touch)", wide && WIDE)}>
         {body}
       </button>
     )

@@ -119,7 +119,7 @@ export function MoveDialog({ visit, today, cutoffDays, actions, open, onOpenChan
       />
       {placed && (
         <FormRow label="A line for the text" hint="Optional. It goes after the new day.">
-          <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-11" />
+          <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-(--control-touch)" />
         </FormRow>
       )}
       {conflicts.length > 0 && (

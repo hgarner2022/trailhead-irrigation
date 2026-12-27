@@ -40,7 +40,7 @@ export function FieldHeader({ title, line, back, door, status, level = 1, crumbO
   const slot = bar?.mode === "bar" ? bar.title : null
   if (bar?.mode === "bar" && !slot) return null
   const backButton = back && (
-    <button type="button" onClick={back.onBack} data-kbd={kbd.shown || undefined} {...kbd.handlers} className="-ml-2 flex min-h-12 w-fit cursor-pointer items-center gap-0.5 rounded-lg px-2 type-admin-label text-navy outline-hidden hover:bg-stone data-[kbd]:ring-2 data-[kbd]:ring-ring data-[kbd]:ring-offset-2">
+    <button type="button" onClick={back.onBack} data-kbd={kbd.shown || undefined} {...kbd.handlers} className="-ml-2 flex min-h-(--control-lg) w-fit cursor-pointer items-center gap-0.5 rounded-lg px-2 type-admin-label text-navy outline-hidden hover:bg-stone data-[kbd]:ring-2 data-[kbd]:ring-ring data-[kbd]:ring-offset-2">
       <ChevronLeft className="size-5" aria-hidden />
       {back.label}
     </button>

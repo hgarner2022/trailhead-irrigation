@@ -34,7 +34,7 @@ export function FieldError({ title, line, onRetry, retryLabel = "Try again", cla
 
 export function OfflineBanner({ waiting = 0, className }: { waiting?: number; className?: string }) {
   return (
-    <div role="status" data-slot="field-offline" className={cn("flex min-h-12 items-center gap-3 bg-warning/14 px-4 py-2 type-admin-meta font-semibold text-warning-ink", className)}>
+    <div role="status" data-slot="field-offline" className={cn("flex min-h-(--control-lg) items-center gap-3 bg-warning/14 px-4 py-2 type-admin-meta font-semibold text-warning-ink", className)}>
       <CloudOff className="size-5 shrink-0" aria-hidden />
       <span>No signal{waiting > 0 ? `. ${waiting} waiting to send.` : "."}</span>
     </div>
@@ -45,7 +45,7 @@ export function FieldLoading({ label = "Loading" }: { label?: string }) {
   return (
     <div role="status" aria-busy aria-label={label} data-slot="field-loading" className="flex flex-col gap-3">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="min-h-12 animate-pulse rounded-lg border border-border bg-stone" />
+        <div key={i} className="min-h-(--control-lg) animate-pulse rounded-lg border border-border bg-stone" />
       ))}
     </div>
   )

@@ -82,7 +82,7 @@ function weeksOf(ym: string, yearless = false): (string | null)[][] {
   return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7))
 }
 
-const LINK = "inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2"
+const LINK = "inline-flex min-h-(--control-touch) items-center font-semibold text-primary-deep underline underline-offset-2"
 
 export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2, note = "", onNote, error, className, timed = true, current: yourDay = null, currentLabel = "Your day", free, anyTime = false, timesHint, density = "page", autoFocusDay = false, yearless = false, recommendedStart = null, recommendedDay = null, markBest = false, hidePastWeeks = false }: DayCalendarProps) {
   const Month = headingLevel === 2 ? "h2" : "h3"

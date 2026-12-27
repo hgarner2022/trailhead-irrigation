@@ -31,7 +31,7 @@ export function RowMore({ label, items }: { label: string; items: readonly (RowM
       <DropdownMenuContent align="end">
         {shown.map((item) =>
           item.href ? (
-            <DropdownMenuItem key={item.label} asChild className="min-h-11 md:min-h-9">
+            <DropdownMenuItem key={item.label} asChild className="min-h-(--control-touch) md:min-h-9">
               <a href={item.href} {...(item.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                 {item.label}
                 {item.external && (
@@ -43,7 +43,7 @@ export function RowMore({ label, items }: { label: string; items: readonly (RowM
               </a>
             </DropdownMenuItem>
           ) : (
-            <DropdownMenuItem key={item.label} variant={item.destructive ? "destructive" : "default"} className="min-h-11 md:min-h-9" onSelect={item.onSelect}>
+            <DropdownMenuItem key={item.label} variant={item.destructive ? "destructive" : "default"} className="min-h-(--control-touch) md:min-h-9" onSelect={item.onSelect}>
               {item.label}
             </DropdownMenuItem>
           ),

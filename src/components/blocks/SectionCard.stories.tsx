@@ -11,7 +11,7 @@ const meta = {
   args: {
     title: "Property",
     id: "property",
-    action: <button type="button" className="min-h-11 text-primary-dark underline-offset-2 hover:underline">Edit</button>,
+    action: <button type="button" className="min-h-(--control-touch) text-primary-dark underline-offset-2 hover:underline">Edit</button>,
     children: <RecordFacts divided rows={[["Gate code", "4417"], ["Must be home", "No"], ["Access note", "Side gate by the garage, dog is friendly."]]} />,
   },
 } satisfies Meta<typeof SectionCard>

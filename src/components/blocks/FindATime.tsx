@@ -166,7 +166,7 @@ export function FindATime({ state, openings = [], forced = [], sort, onSort, sel
             ))}
           </div>
           {chosen?.conflict && onForcedTicked && (
-            <div className="type-admin-label flex min-h-11 items-center gap-3 text-foreground">
+            <div className="type-admin-label flex min-h-(--control-touch) items-center gap-3 text-foreground">
               <span className="flex size-11 items-center justify-center">
                 <Checkbox checked={forcedTicked} onCheckedChange={(c) => onForcedTicked(c === true)} aria-labelledby="book-anyway-text" />
               </span>

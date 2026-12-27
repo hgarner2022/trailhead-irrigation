@@ -48,7 +48,7 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, a
         <>
           <FieldHeader title="Schedule" />
           {controls && <div className={cn(column, "pt-2")}>{controls}</div>}
-          {people && people.length > 1 && <div className={cn(column, "pt-3")}><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="min-h-12 w-full justify-start" /></div>}
+          {people && people.length > 1 && <div className={cn(column, "pt-3")}><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="min-h-(--control-lg) w-full justify-start" /></div>}
         </>
       }
     >

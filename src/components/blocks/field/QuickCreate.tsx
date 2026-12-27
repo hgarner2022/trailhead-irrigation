@@ -19,7 +19,7 @@ export function QuickCreate({ onPick, className }: { onPick: (kind: CreateKind) 
     <ul data-slot="field-quick-create" className={cn("flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border bg-card", className)}>
       {ROWS.map(({ id, label, icon: Icon }) => (
         <li key={id}>
-          <button type="button" onClick={() => onPick(id)} className={cn("min-h-12 flex w-full cursor-pointer items-center gap-4 px-4 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
+          <button type="button" onClick={() => onPick(id)} className={cn("min-h-(--control-lg) flex w-full cursor-pointer items-center gap-4 px-4 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
             <Icon className="size-7 text-navy" aria-hidden />
             <span className="type-admin-label text-navy">{label}</span>
           </button>

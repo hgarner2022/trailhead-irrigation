@@ -29,12 +29,12 @@ function FooterLinks({ heading, links, account }: { heading: string; links: { la
           <Link
             key={`${heading}-${link.label}`}
             href={link.href}
-            className="flex min-h-11 w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0"
+            className="flex min-h-(--control-touch) w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0"
           >
             {link.label}
           </Link>
         ))}
-        {account && <AccountLink className="flex min-h-11 w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0" />}
+        {account && <AccountLink className="flex min-h-(--control-touch) w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0" />}
       </nav>
     </div>
   )
@@ -57,11 +57,11 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
                 Sprinkler turn-ons, repairs, blowouts and new systems across Northern Colorado. Locally owned and owner-operated.
               </p>
               <div className="flex flex-col gap-0 md:gap-2.5 mt-2">
-                <a href={company.phoneTel} className="flex min-h-11 items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
+                <a href={company.phoneTel} className="flex min-h-(--control-touch) items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
                   <Phone className="h-4 w-4 shrink-0" />
                   {company.phoneDisplay}
                 </a>
-                <a href={`mailto:${company.email}`} className="flex min-h-11 items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
+                <a href={`mailto:${company.email}`} className="flex min-h-(--control-touch) items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
                   <Mail className="h-4 w-4 shrink-0" />
                   {company.email}
                 </a>
@@ -84,11 +84,11 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
               &copy; {new Date().getFullYear()} Trailhead Lawn & Irrigation LLC. All rights reserved.
             </p>
             <nav aria-label="Legal" className="flex items-center gap-4">
-              <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-primary-light transition-colors md:min-h-0">
+              <Link href="/privacy" className="inline-flex min-h-(--control-touch) items-center hover:text-primary-light transition-colors md:min-h-0">
                 Privacy Policy
               </Link>
               <span aria-hidden="true">&middot;</span>
-              <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-primary-light transition-colors md:min-h-0">
+              <Link href="/terms" className="inline-flex min-h-(--control-touch) items-center hover:text-primary-light transition-colors md:min-h-0">
                 Terms & Conditions
               </Link>
             </nav>

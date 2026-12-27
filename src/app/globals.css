@@ -19,7 +19,6 @@
 @source not "./(checkout)";
 @source not "./(account)";
 @source not "./(booking)";
-@source not "../components/ui/avatar.tsx";
 @source not "../components/ui/chart.tsx";
 @source not "../components/ui/checkbox.tsx";
 @source not "../components/ui/page-container.tsx";
@@ -30,8 +29,6 @@
 @source not "../components/ui/label.tsx";
 @source not "../components/ui/popover.tsx";
 @source not "../components/ui/resizable.tsx";
-@source not "../components/ui/scroll-area.tsx";
-@source not "../components/ui/select.tsx";
 @source not "../components/ui/sheet.tsx";
 @source not "../components/ui/sidebar.tsx";
 @source not "../components/ui/skeleton.tsx";

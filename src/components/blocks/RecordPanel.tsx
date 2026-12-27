@@ -48,7 +48,7 @@ export function RecordList({ children, className, ...rest }: { children: ReactNo
 }
 
 /** The classes of a row's clickable box: one gap, one vertical rhythm, 44px at least. */
-export const RECORD_ROW = "min-h-11 gap-3 py-1.5"
+export const RECORD_ROW = "min-h-(--control-touch) gap-3 py-1.5"
 
 /** The left of a row: a title over a detail, each on one line with an ellipsis. */
 export function RecordRowText({ title, detail, strong, wrap }: { title: string; detail?: string; strong?: boolean; wrap?: boolean }) {

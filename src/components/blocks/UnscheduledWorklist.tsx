@@ -154,7 +154,7 @@ export function WorklistBody({ w, ...row }: WorklistRowProps & { w: Worklist }) 
           <section key={g.key} data-slot="worklist-group" aria-label={g.label} className="-mx-4 border-t border-border first:border-t-0 max-xl:-mx-6">
             {!plain && (
               <div data-slot="worklist-group-head" className="sticky -top-3 z-10 flex items-center gap-2 border-b border-border bg-cream pl-2 pr-4 max-xl:-top-4 max-xl:pl-4 max-xl:pr-6">
-                <button type="button" aria-expanded={!folded} onClick={() => w.toggle(g)} className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-xl:min-h-11">
+                <button type="button" aria-expanded={!folded} onClick={() => w.toggle(g)} className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-xl:min-h-(--control-touch)">
                   <ChevronRight aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast) motion-reduce:transition-none", !folded && "rotate-90")} />
                   <span className="type-admin-label font-semibold text-navy">{g.label}</span>
                   <span aria-hidden className="type-admin-meta text-muted-foreground">·</span>

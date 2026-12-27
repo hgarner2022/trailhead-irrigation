@@ -77,7 +77,7 @@ export function MessageThreadScreen({ person, messages, today = "2026-11-12", on
         <FieldHeader
           title={person.name}
           back={onBack ? { label: backLabel, onBack } : undefined}
-          line={phone ? <a href={telHref(person.phone!)} className="-my-3.5 inline-flex min-h-12 items-center text-navy underline-offset-2 hover:underline">{phone}</a> : person.email}
+          line={phone ? <a href={telHref(person.phone!)} className="-my-3.5 inline-flex min-h-(--control-lg) items-center text-navy underline-offset-2 hover:underline">{phone}</a> : person.email}
           door={
             <div className="flex gap-2">
               {person.phone && <HeaderButton label={`Call ${person.firstName || phone}`} href={telHref(person.phone)}><Phone className="size-5" aria-hidden /></HeaderButton>}
@@ -93,7 +93,7 @@ export function MessageThreadScreen({ person, messages, today = "2026-11-12", on
       <FieldSheet open={more} onOpenChange={setMore} title="More" cancel="Close">
         <div className="flex flex-col pb-2">
           {actions.map((a) => (
-            <button key={a.label} type="button" onClick={() => (setMore(false), a.onSelect())} className="flex min-h-12 w-full cursor-pointer items-center rounded-lg px-3 text-left type-admin-body text-foreground outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+            <button key={a.label} type="button" onClick={() => (setMore(false), a.onSelect())} className="flex min-h-(--control-lg) w-full cursor-pointer items-center rounded-lg px-3 text-left type-admin-body text-foreground outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
               {a.label}
             </button>
           ))}

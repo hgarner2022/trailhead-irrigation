@@ -17,7 +17,7 @@ import { FORM_STATUS, useRunner } from "./use-runner"
 // nine fields in place. Save sends only what changed through `properties.update`; a refusal shows in the API's words under
 // the buttons. A tech (readOnly) sees no Edit, no gate code and no contact phone. Client component.
 
-const FIELD = "min-h-11"
+const FIELD = "min-h-(--control-touch)"
 
 interface Draft {
   zones: string

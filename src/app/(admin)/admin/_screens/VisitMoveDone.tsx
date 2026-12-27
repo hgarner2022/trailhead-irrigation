@@ -60,7 +60,7 @@ export function NotDoneDialog({ visit, actions, open, onOpenChange, onPickDay, o
           ))}
         </SelectField>
       </FormRow>
-      {draft.reason === "other" && <Input aria-label="What happened" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} placeholder="What happened" className="min-h-11" />}
+      {draft.reason === "other" && <Input aria-label="What happened" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} placeholder="What happened" className="min-h-(--control-touch)" />}
     </ConfirmDialog>
   )
 }

@@ -21,7 +21,7 @@ export function FieldChips({ items, value, onChange, label, className }: { items
   return (
     <div ref={row} role="group" aria-label={label} data-slot="field-chips" className={cn("-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1 [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]", className)}>
       {items.map((i) => (
-        <button key={i.value} type="button" aria-pressed={i.value === value} onClick={() => onChange(i.value)} className={cn("flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-lg border px-4 type-admin-label outline-hidden focus-visible:ring-2 focus-visible:ring-ring", i.value === value ? "border-navy bg-navy text-white" : "border-border bg-card text-navy hover:bg-stone")}>
+        <button key={i.value} type="button" aria-pressed={i.value === value} onClick={() => onChange(i.value)} className={cn("flex min-h-(--control-touch) shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-lg border px-4 type-admin-label outline-hidden focus-visible:ring-2 focus-visible:ring-ring", i.value === value ? "border-navy bg-navy text-white" : "border-border bg-card text-navy hover:bg-stone")}>
           {i.label}
           {i.count !== undefined && <span className="tabular-nums">{i.count}</span>}
         </button>

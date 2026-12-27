@@ -57,10 +57,10 @@ function EditLineDialog({ line, actions, open, onOpenChange }: { line: JobLine; 
     <ConfirmDialog slot="edit-line" title={`Edit ${line.name}`} confirmLabel="Save" open={open} onOpenChange={onOpenChange} onConfirm={save}>
       <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
         </FormRow>
       </Grid>
       <Button type="button" variant="ghost" className="self-start text-destructive hover:text-destructive" disabled={cancelling} onClick={cancel}>
@@ -106,15 +106,15 @@ function AddLineDialog({ jobId, services, actions, open, onOpenChange }: { jobId
       </FormRow>
       {!service && (
         <FormRow label="Name">
-          <Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-11" />
+          <Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-(--control-touch)" />
         </FormRow>
       )}
       <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
         </FormRow>
       </Grid>
     </ConfirmDialog>
@@ -157,7 +157,7 @@ export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, 
         <RecordList className={bare ? "mt-0" : undefined}>
           {lines.map((line) => (
             <li key={line.id}>
-              <div className={`flex min-h-11 items-center ${RECORD_ROW} ${line.cancelledAt ? "text-muted-foreground line-through" : ""}`}>
+              <div className={`flex min-h-(--control-touch) items-center ${RECORD_ROW} ${line.cancelledAt ? "text-muted-foreground line-through" : ""}`}>
                 <RecordRowText title={line.name} detail={lineSubline(line)} wrap />
                 <RecordRowEnd>
                   <span className="tabular-nums">{line.unitPrice > 0 ? money(line.quantity * line.unitPrice) : ""}</span>

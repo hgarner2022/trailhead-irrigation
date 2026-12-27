@@ -19,8 +19,8 @@ import type { BookedVisitFacts } from "./booking-form-types"
 // Add to calendar, the way into your Trailhead account. A request (a service we quote, or a booking with no open day) has no card and no day: "Thanks. We've got your
 // request." and the contact the customer gave, never a time we do not know; a request for a quote adds Ryan's number as plain help. The words follow how the customer asked to be reached. Pure props.
 
-// 44px tall, as every account link is (min-h-11)
-const LINK = "inline-flex min-h-11 items-center font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
+// 44px tall, as every account link is (min-h-(--control-touch))
+const LINK = "inline-flex min-h-(--control-touch) items-center font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
 
 /** Who is coming in the day-before reminder's own words (Settings › Messages, "{who} is coming tomorrow at {time}"): the first name of the person on the visit, else "The Trailhead crew" (`whoIsComingFirst`, the emails' rule). */
 const coming = (who: string | null, time: string | null, service?: string) => fillTemplate(`{who} is coming tomorrow at {time}${service ? " for your {service}" : ""}.`, { who: whoIsComingFirst({ who }), time, service })

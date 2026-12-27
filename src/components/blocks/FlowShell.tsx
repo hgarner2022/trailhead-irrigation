@@ -38,7 +38,7 @@ export interface FlowShellProps {
 const COLUMN = "mx-auto w-full max-w-[640px]"
 
 export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, hideNext = false, done, homeHref = "/", onClose, className }: FlowShellProps) {
-  const closeClass = "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-base font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+  const closeClass = "inline-flex min-h-(--control-touch) min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-base font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
   const close = (
     <>
       <X aria-hidden className="size-5" />
@@ -48,7 +48,7 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
   return (
     <div data-slot="flow-shell" data-step={step} className={cn("min-h-svh bg-stone text-foreground", className)}>
       <header className={cn(COLUMN, "flex items-center justify-between px-4 py-3 sm:px-0")}>
-        <a href={homeHref} aria-label="Trailhead Lawn & Irrigation, back to the website" className="inline-flex min-h-11 items-center">
+        <a href={homeHref} aria-label="Trailhead Lawn & Irrigation, back to the website" className="inline-flex min-h-(--control-touch) items-center">
           <Image src="/images/logo-badge.png" alt="" width={102} height={72} priority className="h-14 w-auto" />
         </a>
         {onClose ? (

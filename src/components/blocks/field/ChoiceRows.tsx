@@ -27,7 +27,7 @@ export interface ChoiceRowsProps {
   className?: string
 }
 
-const BASE = "relative flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border bg-background px-4 text-left outline-hidden transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 group-data-[kbd]/choices:focus-visible:ring-2 group-data-[kbd]/choices:focus-visible:ring-ring group-data-[kbd]/choices:focus-visible:ring-offset-2"
+const BASE = "relative flex min-h-(--control-lg) cursor-pointer items-center gap-3 rounded-lg border bg-background px-4 text-left outline-hidden transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 group-data-[kbd]/choices:focus-visible:ring-2 group-data-[kbd]/choices:focus-visible:ring-ring group-data-[kbd]/choices:focus-visible:ring-offset-2"
 
 export function ChoiceRows({ legend, options, value, onChange, grid = false, className }: ChoiceRowsProps) {
   const kbd = useKeyboardFocus()

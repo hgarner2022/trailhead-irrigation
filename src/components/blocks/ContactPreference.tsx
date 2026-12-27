@@ -47,7 +47,7 @@ export function ContactPreference({ value, onChange, name = "contact-preference"
               onChange(next.value)
               ;(e.currentTarget.parentElement?.children[CHOICES.indexOf(next)] as HTMLElement | undefined)?.focus()
             }}
-            className={cn(optionClass({ selected: value === c.value }), "flex min-h-11 items-center justify-center px-2 text-center type-label whitespace-nowrap")}
+            className={cn(optionClass({ selected: value === c.value }), "flex min-h-(--control-touch) items-center justify-center px-2 text-center type-label whitespace-nowrap")}
           >
             {c.label}
           </button>

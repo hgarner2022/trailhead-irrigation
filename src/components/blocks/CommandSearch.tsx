@@ -95,7 +95,7 @@ function SearchBox({ onSearch, onPick, delay, defaultQuery, action, order }: { o
             <CommandGroup key={kind} heading={heading}>
               {rows.map((hit) => (
                 <Fragment key={`${kind}-${hit.id}`}>
-                  <CommandItem value={`${kind}-${hit.id}`} onSelect={() => onPick(hit)} className="min-h-11">
+                  <CommandItem value={`${kind}-${hit.id}`} onSelect={() => onPick(hit)} className="min-h-(--control-touch)">
                     {hit.seeAll ? (
                       <span data-slot="search-see-all" className="min-w-0 truncate type-admin-label text-primary-dark">{hit.title}</span>
                     ) : (
@@ -111,7 +111,7 @@ function SearchBox({ onSearch, onPick, delay, defaultQuery, action, order }: { o
                   </CommandItem>
                   {/* the phone's Call is the row under the person (an option inside an option is not valid), one press: the phone's own dialer */}
                   {hit.callHref && (
-                    <CommandItem value={`${kind}-${hit.id}-call`} onSelect={() => window.location.assign(hit.callHref!)} className="min-h-11 pl-9">
+                    <CommandItem value={`${kind}-${hit.id}-call`} onSelect={() => window.location.assign(hit.callHref!)} className="min-h-(--control-touch) pl-9">
                       <Phone className="text-navy" aria-hidden />
                       <span className="font-medium text-navy">{`Call ${hit.title.split(" ")[0]}`}</span>
                     </CommandItem>
@@ -123,7 +123,7 @@ function SearchBox({ onSearch, onPick, delay, defaultQuery, action, order }: { o
         })}
         {action && (
           <CommandGroup>
-            <CommandItem value="search-action" onSelect={action.onSelect} className="min-h-12">
+            <CommandItem value="search-action" onSelect={action.onSelect} className="min-h-(--control-lg)">
               <UserPlus className="text-muted-foreground" aria-hidden />
               <span className="font-medium text-foreground">{action.label}</span>
             </CommandItem>

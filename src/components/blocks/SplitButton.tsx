@@ -50,7 +50,7 @@ export function SplitButton({ label, onClick, menu = [], menuLabel = "More ways"
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" side="bottom" avoidCollisions={false}>
           {menu.map((item) => (
-            <DropdownMenuItem key={item.label} disabled={item.disabled} onSelect={item.onSelect} className="min-h-11">
+            <DropdownMenuItem key={item.label} disabled={item.disabled} onSelect={item.onSelect} className="min-h-(--control-touch)">
               {item.label}
             </DropdownMenuItem>
           ))}

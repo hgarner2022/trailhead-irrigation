@@ -70,7 +70,9 @@ describe("everything is a token", () => {
     const ui = (f: string) => readFileSync(join(process.cwd(), "src/components/ui", f), "utf8")
     expect(ui("button.tsx")).not.toMatch(/["\s:](?:h|w)-(?:8|9|10|11|12|14)["\s]/)
     expect(ui("input.tsx")).toContain("h-(--control)")
-    expect(ui("select.tsx")).toContain("data-[size=default]:h-(--control)")
+    // the one select is the native `blocks/SelectField` (the Radix ui/select had no user and was removed, Dec 27 2026)
+    expect(readFileSync(join(process.cwd(), "src/components/blocks/SelectField.tsx"), "utf8")).toContain("min-h-(--control-touch)")
+    for (const f of ["command.tsx", "sheet.tsx", "table.tsx", "tabs.tsx"]) expect(ui(f)).toMatch(/h-\(--control/)
     // one corner on every button size: the variant base sets it, no size overrides it
     expect(ui("button.tsx").split("size: {")[1].split("defaultVariants")[0]).not.toMatch(/"[^"\n]*rounded-/)
   })

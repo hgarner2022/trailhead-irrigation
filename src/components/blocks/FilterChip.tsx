@@ -65,7 +65,7 @@ export function FilterChip({ label, options, chosen, onChange, onClear, disabled
               // Radix closes the menu after a select; this one stays open so several values can be changed in one visit
               onSelect={(event) => event.preventDefault()}
               onCheckedChange={(checked) => onChange(checked ? [...chosen, option.value] : chosen.filter((v) => v !== option.value))}
-              className={cn(touch && "max-xl:min-h-11")}
+              className={cn(touch && "max-xl:min-h-(--control-touch)")}
             >
               {option.label}
               {option.count !== undefined && <span aria-hidden className="ml-auto pl-6 tabular-nums text-muted-foreground">{option.count}</span>}

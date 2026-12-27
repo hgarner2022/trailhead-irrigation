@@ -14,6 +14,8 @@
 //                       (five sizes); what is left on the list is rows, chips, calendar days and tabs, which are their own blocks.
 //   hand-grid           a column layout typed by hand (`grid-cols-*`) outside components/ui (Dec 27 2026): columns go through the shared
 //                       Grid (ui/grid.tsx: cols, gap, span) or a block that owns the shape.
+//   typed-touch-height  `min-h-11` or `min-h-12` typed by hand (Dec 27 2026): a touch target is `min-h-(--control-touch)` (44) or
+//                       `min-h-(--control-lg)` (48), so the height is the token. No debt: none were left when the rule landed.
 //   customer-office-roles  an office role (type-admin-*) is never written on a customer screen or in a customer block.
 //
 // The debt that existed when a rule landed is in CONSISTENCY_ALLOW as a COUNT per file and rule. The list only shrinks: a file with more
@@ -23,7 +25,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { stripComments } from "./admin-rules.mjs"
 import { CUSTOMER_BLOCK } from "./pattern-rules.mjs"
 
-export const RULES = ["corners", "text-px", "customer-raw-size", "customer-office-roles", "site-display-size", "raw-button", "hand-grid"]
+export const RULES = ["corners", "text-px", "customer-raw-size", "customer-office-roles", "site-display-size", "raw-button", "hand-grid", "typed-touch-height"]
 
 /** file (as the gate names it, from the repo root) -> { rule: how many it may still have }. Dec 26 2026, the state of main when the rules landed. */
 export const CONSISTENCY_ALLOW = {
@@ -205,6 +207,7 @@ const RAW_BUTTON = /<button\b/g
 const HAND_GRID = /(?<![\w-])grid-cols-(?:\d+|\[[^\]\s]+\]|[a-z]+)/g
 // the shared layout pieces: the website's text-and-aside split, and the three blocks that draw a label beside its value on the `--label-col` token
 const LAYOUT_OWNERS = /components\/(sections\/SplitAside|blocks\/(RecordPanel|FormRow|SettingsList))\.tsx$/
+const TOUCH_HEIGHT = /(?<![\w-])min-h-1[12](?![\w.-])/g
 const OFFICE_ROLE = /(?<![\w-])type-admin-[a-z]+\b/g
 const CUSTOMER_GROUP = /^\((booking|checkout|account)\)$/
 const lineOf = (text, index) => text.slice(0, index).split("\n").length
@@ -221,6 +224,7 @@ function run(rel, text, dirs) {
   if (!dirs.includes("ui")) for (const m of src.matchAll(RAW_BUTTON)) add("raw-button", m, "a hand-made <button> (use the Button, or a block that owns this control)")
   // a shared layout component is where a column shape is allowed to be typed: it owns it
   if (!dirs.includes("ui") && !LAYOUT_OWNERS.test(rel)) for (const m of src.matchAll(HAND_GRID)) add("hand-grid", m, `hand-typed columns ${m[0]} (use the Grid from ui/grid.tsx, or a block that owns this layout)`)
+  for (const m of src.matchAll(TOUCH_HEIGHT)) add("typed-touch-height", m, `typed height ${m[0]} (use min-h-(--control-touch) or min-h-(--control-lg))`)
   if (customerGroup || CUSTOMER_BLOCK.test(rel)) for (const m of src.matchAll(OFFICE_ROLE)) add("customer-office-roles", m, `office role ${m[0]} on a customer screen (use the customer's type-* roles)`)
   return found
 }

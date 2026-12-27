@@ -152,7 +152,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
       <Tabs value={tab} onValueChange={(v) => setTab(v as QuoteTab)}>
         <TabsList variant="line" aria-label="Status" className="h-11! w-full max-w-full justify-start overflow-x-auto border-b border-border p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {QUOTE_TABS.map((value) => (
-            <TabsTrigger key={value} value={value} aria-controls={undefined} className="min-h-11 flex-none px-3 after:bottom-0! data-[state=active]:font-semibold">
+            <TabsTrigger key={value} value={value} aria-controls={undefined} className="min-h-(--control-touch) flex-none px-3 after:bottom-0! data-[state=active]:font-semibold">
               {TAB_WORDS[value]}
               <span className="tabular-nums text-muted-foreground">{counts[value]}</span>
             </TabsTrigger>

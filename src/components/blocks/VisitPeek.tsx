@@ -62,7 +62,7 @@ export function VisitPeek({ customer, service, when, length, who, address, job, 
   const where = (
     <>
       {address}
-      <TextLink href={directions} target="_blank" touch="inline" weight="medium" aria-label={`Directions to ${address}`} data-slot="peek-directions" className="max-md:mt-1 max-md:flex max-md:min-h-11 max-md:w-fit max-md:items-center md:ml-3">
+      <TextLink href={directions} target="_blank" touch="inline" weight="medium" aria-label={`Directions to ${address}`} data-slot="peek-directions" className="max-md:mt-1 max-md:flex max-md:min-h-(--control-touch) max-md:w-fit max-md:items-center md:ml-3">
         Directions
       </TextLink>
     </>

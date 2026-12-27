@@ -48,12 +48,12 @@ export function DateRangeField({ presets, value, onChange, min, max, label = "Da
         <DropdownMenuContent align="start" className="min-w-48">
           <DropdownMenuRadioGroup value={value.key} onValueChange={pick}>
             {presets.map((p) => (
-              <DropdownMenuRadioItem key={p.key} value={p.key} className="min-h-11 md:min-h-9">
+              <DropdownMenuRadioItem key={p.key} value={p.key} className="min-h-(--control-touch) md:min-h-9">
                 {p.label}
               </DropdownMenuRadioItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuRadioItem value={CUSTOM_RANGE} className="min-h-11 md:min-h-9">
+            <DropdownMenuRadioItem value={CUSTOM_RANGE} className="min-h-(--control-touch) md:min-h-9">
               Custom range
             </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>

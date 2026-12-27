@@ -34,7 +34,7 @@ export function PageLines({ lines: initial, paid = 0, rule, onChange }: PageLine
       {rule.editable ? (
         <RecordList data-slot="page-lines">
           {lines.map((l) => (
-            <li key={l.id} data-slot="page-line" data-canceled={l.canceled || undefined} className={cn("flex min-h-11 items-center", RECORD_ROW, l.canceled && "text-muted-foreground line-through")}>
+            <li key={l.id} data-slot="page-line" data-canceled={l.canceled || undefined} className={cn("flex min-h-(--control-touch) items-center", RECORD_ROW, l.canceled && "text-muted-foreground line-through")}>
               <RecordRowText title={l.name} detail={l.canceled ? "canceled" : lineDetail(l)} />
               <RecordRowEnd>
                 <span className="tabular-nums">{l.unitPrice > 0 ? money(l.quantity * l.unitPrice) : ""}</span>

@@ -140,7 +140,7 @@ export function YardForm({ property, onSave }: { property: Property; onSave?: (i
         <Input id={id("gate")} label="Gate code" value={gateCode} onChange={(e) => setGateCode(e.target.value)} />
       </Grid>
       {/* the whole row is the label, so the tap target is 44px tall, not the 16px box */}
-      <Label htmlFor={id("home")} data-slot="must-be-home" className="flex min-h-11 w-full cursor-pointer items-center gap-3 text-base">
+      <Label htmlFor={id("home")} data-slot="must-be-home" className="flex min-h-(--control-touch) w-full cursor-pointer items-center gap-3 text-base">
         <Checkbox id={id("home")} checked={mustBeHome} onCheckedChange={(v) => setMustBeHome(v === true)} />
         Tell Ryan someone needs to be home
       </Label>

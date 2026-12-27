@@ -117,7 +117,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
         <div className="container-padding-x mx-auto max-w-7xl">
           <div className="flex items-center justify-between gap-4 h-16 md:h-20">
-            <Link href="/" className="inline-flex min-h-11 shrink-0 items-center" aria-label="Trailhead Lawn & Irrigation, home">
+            <Link href="/" className="inline-flex min-h-(--control-touch) shrink-0 items-center" aria-label="Trailhead Lawn & Irrigation, home">
               <Image
                 src="/images/logo-horizontal-trim.png"
                 alt="Trailhead Lawn & Irrigation"

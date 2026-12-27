@@ -87,7 +87,7 @@ export function TimeBlock({ block: b, personIndex = 0, who, variant = "block", s
         !chip && !touch && "active:scale-[1.02] active:shadow-md motion-reduce:active:scale-100",
         b.planned && "border border-dotted border-navy/60",
         b.done && "text-navy-light",
-        chip && (touch ? "min-h-11" : "min-h-6"),
+        chip && (touch ? "min-h-(--control-touch)" : "min-h-6"),
         (hovered || undefined) && "z-10 -translate-y-px shadow-sm",
         !chip && "hover:z-10 hover:-translate-y-px hover:shadow-sm",
         selected && "z-10 ring-2 ring-navy ring-offset-1 ring-offset-background",

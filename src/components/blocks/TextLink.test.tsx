@@ -35,8 +35,8 @@ describe("TextLink", () => {
         <TextLink href="/b" touch="inline">In a sentence</TextLink>
       </>,
     )
-    expect(screen.getByRole("link", { name: "Alone" }).className).toContain("min-h-11")
-    expect(screen.getByRole("link", { name: "In a sentence" }).className).not.toContain("min-h-11")
+    expect(screen.getByRole("link", { name: "Alone" }).className).toContain("min-h-(--control-touch)")
+    expect(screen.getByRole("link", { name: "In a sentence" }).className).not.toContain("min-h-(--control-touch)")
   })
 
   it("draws the shared solid focus ring, orange text and the underline rule", () => {

@@ -26,7 +26,7 @@ function Words({ body, onLink }: { body: string; onLink: (url: string) => void }
     <>
       {body.split(URL_RE).map((p, i) =>
         i % 2 === 1 ? (
-          <button key={i} type="button" onClick={() => onLink(p)} className="-my-3 inline-block min-h-11 py-3 text-left font-medium text-[#0a66c2] underline underline-offset-2">
+          <button key={i} type="button" onClick={() => onLink(p)} className="-my-3 inline-block min-h-(--control-touch) py-3 text-left font-medium text-[#0a66c2] underline underline-offset-2">
             {shortLink(p)}
           </button>
         ) : (
@@ -97,7 +97,7 @@ export function PhoneInbox({ texts, onLink, onUnsubscribe }: { texts: FlowText[]
       </div>
       <Grid aria-label="Messages or Mail" as="nav" cols={{ base: 2 }} gap="none" align="stretch" className="sticky bottom-0 border-t border-border bg-stone/90 text-sm">
         {(["messages", "mail"] as const).map((k) => (
-          <button key={k} type="button" aria-pressed={tab === k} onClick={() => (setTab(k), setOpen(null))} className={cn("min-h-12 font-medium", tab === k ? "text-[#0a66c2]" : "text-muted-foreground")}>
+          <button key={k} type="button" aria-pressed={tab === k} onClick={() => (setTab(k), setOpen(null))} className={cn("min-h-(--control-lg) font-medium", tab === k ? "text-[#0a66c2]" : "text-muted-foreground")}>
             {k === "messages" ? "Messages" : "Mail"}
           </button>
         ))}

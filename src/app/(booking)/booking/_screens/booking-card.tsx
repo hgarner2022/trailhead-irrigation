@@ -12,7 +12,7 @@ import { CARD_SAVED, cardCharged } from "./booking-form-model"
 // so the card on file (`onFile`, its brand and last four) is offered here, after the contact step, and only when the email typed there is the one on file; "Use a different card" puts the form back, and
 // "Use the card on file" brings the card back. Without a match this step is the same as for a new customer. Pure props, client component.
 
-const BOX = "flex min-h-12 items-center rounded-lg border border-border bg-background px-4 text-base text-muted-foreground"
+const BOX = "flex min-h-(--control-lg) items-center rounded-lg border border-border bg-background px-4 text-base text-muted-foreground"
 
 export interface BookingCardProps {
   /** the card is already kept: its words instead of the form */
@@ -34,7 +34,7 @@ export interface BookingCardProps {
 }
 
 /** A text action beside the form ("Use a different card", "Not now"): the button set's `link` variant, underlined, 44px tall. */
-const TEXT_ACTION = "h-auto min-h-11 px-0 text-base font-semibold text-primary-deep underline underline-offset-2"
+const TEXT_ACTION = "h-auto min-h-(--control-touch) px-0 text-base font-semibold text-primary-deep underline underline-offset-2"
 
 export function BookingCard({ saved, savedWords, pass, onSkip, onFile, other = false, onOther, prototype = false, slot }: BookingCardProps) {
   const useFile = Boolean(onFile) && !other

@@ -71,7 +71,7 @@ export interface CollectPaymentProps {
 const RADIO = "flex min-h-14 items-start gap-3 px-3 py-2 type-admin-body has-[:disabled]:cursor-not-allowed has-[:disabled]:border-dashed"
 
 // the phone's list look: a light row, the chosen one tinted with a primary border; the chosen row says what pressing the button does ONCE (the effect, in the customer's own channel), the others say nothing under their name
-const LIST_ROW = "flex min-h-12 items-start gap-3 rounded-lg border px-3 py-3 type-admin-body has-[:disabled]:cursor-not-allowed has-[:disabled]:border-dashed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+const LIST_ROW = "flex min-h-(--control-lg) items-start gap-3 rounded-lg border px-3 py-3 type-admin-body has-[:disabled]:cursor-not-allowed has-[:disabled]:border-dashed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
 
 function Choice({ option, checked, disabled, onPick, effect, list }: { option: PayOption; checked: boolean; disabled: boolean; onPick: () => void; effect?: ReactNode; list?: boolean }) {
   const title = useId()
@@ -134,7 +134,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
   const ask = confirmFor?.(picked, reference) ?? null
   const boxLabel = ask?.reportOption?.label ?? (!ask && reportLabel && picked.value === "invoice" ? reportLabel : null)
   const reportBox = boxLabel && (
-    <span className="flex min-h-11 items-center gap-3 font-medium">
+    <span className="flex min-h-(--control-touch) items-center gap-3 font-medium">
       <input id="collect-report" type="checkbox" checked={report} onChange={(e) => setReport(e.target.checked)} aria-labelledby="collect-report-l" className={cn("size-5 shrink-0 cursor-pointer", look === "list" ? "accent-primary" : "accent-white")} />
       <span id="collect-report-l" className="cursor-pointer" onClick={() => setReport((r) => !r)}>{boxLabel}</span>
     </span>
@@ -204,11 +204,11 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
       {handed && (
         <Grid cols={{ base: 2 }} gap="snug" align="stretch">
           <FormRow label={picked.value === "check" ? "Check number" : picked.value === "venmo" ? "Venmo handle" : "Note"} hint="Optional.">
-            <Input value={reference} onChange={(e) => setReference(e.target.value)} className="min-h-11" />
+            <Input value={reference} onChange={(e) => setReference(e.target.value)} className="min-h-(--control-touch)" />
           </FormRow>
           {(plan.needsAmount || partial) && (
             <FormRow label="Amount received">
-              <Input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder={plan.needsAmount ? "$" : String(plan.amount)} className="min-h-11" />
+              <Input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))} placeholder={plan.needsAmount ? "$" : String(plan.amount)} className="min-h-(--control-touch)" />
             </FormRow>
           )}
         </Grid>

@@ -80,13 +80,13 @@ export function ThreadComposer({ first, draft, onDraft, firstText, onSend, block
     else onDraft("")
   }
   return (
-    <Bar className="[&_textarea]:min-h-11">
+    <Bar className="[&_textarea]:min-h-(--control-touch)">
       <form data-slot="thread-composer" className="flex flex-col gap-1" onSubmit={(e) => (e.preventDefault(), void send())}>
         {notice && <p className="type-admin-meta text-warning">{notice}</p>}
         {note && <p className="type-admin-meta text-muted-foreground">{note}</p>}
         <div className="flex flex-col gap-0.5">
           {!email && <span className="type-admin-meta text-muted-foreground">{textOpening(company, texter)}</span>}
-          <Textarea ref={box} rows={1} maxLength={MAX_WORDS} value={draft} onChange={(e) => onDraft(e.target.value)} placeholder={placeholderOf(email ? "email" : "text", first)} aria-label={email ? placeholderOf("email", first) : `Text to ${first}`} className="max-h-28 min-h-11 resize-none overflow-y-auto py-2.5 leading-6" />
+          <Textarea ref={box} rows={1} maxLength={MAX_WORDS} value={draft} onChange={(e) => onDraft(e.target.value)} placeholder={placeholderOf(email ? "email" : "text", first)} aria-label={email ? placeholderOf("email", first) : `Text to ${first}`} className="max-h-28 min-h-(--control-touch) resize-none overflow-y-auto py-2.5 leading-6" />
         </div>
         <p role="alert" className="type-admin-meta text-destructive empty:hidden">
           {problem}

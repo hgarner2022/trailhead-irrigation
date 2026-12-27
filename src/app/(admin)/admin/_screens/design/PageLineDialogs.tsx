@@ -31,10 +31,10 @@ export function EditLineDialog({ line, onClose, onChange }: { line: PageLine; on
     >
       <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-(--control-touch)" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-(--control-touch)" />
         </FormRow>
       </Grid>
       <Button type="button" variant="ghost" className="self-start text-destructive hover:text-destructive" onClick={() => (onChange({ type: "cancel", id: line.id }), onClose())}>
@@ -71,15 +71,15 @@ export function AddLineDialog({ onClose, onChange }: { onClose: () => void; onCh
       </FormRow>
       {!service && (
         <FormRow label="Name">
-          <Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-11" />
+          <Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-(--control-touch)" />
         </FormRow>
       )}
       <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-(--control-touch)" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-(--control-touch)" />
         </FormRow>
       </Grid>
     </ConfirmDialog>

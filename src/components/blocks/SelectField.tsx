@@ -22,9 +22,9 @@ export const SelectField = forwardRef<HTMLSelectElement, SelectFieldProps>(funct
       data-slot="select-field"
       aria-invalid={invalid || undefined}
       className={cn(
-        "min-h-11 w-full cursor-pointer rounded-lg border bg-background px-3 text-base text-foreground md:text-sm disabled:cursor-not-allowed disabled:opacity-50",
+        "min-h-(--control-touch) w-full cursor-pointer rounded-lg border bg-background px-3 text-base text-foreground md:text-sm disabled:cursor-not-allowed disabled:opacity-50",
         invalid ? "border-destructive" : "border-input",
-        density === "compact" && "px-2 md:min-h-9",
+        density === "compact" && "px-2 md:min-h-(--control-compact)",
         focusRingClass,
         className,
       )}

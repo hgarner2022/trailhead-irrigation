@@ -16,7 +16,7 @@ import type { TimeGridProps } from "./time-grid-types"
 // then the chosen day for the chosen people on the same clock at 88 px an hour so a 30 minute visit is still a 44 px target. No drag, no hover
 // plus: a tap opens the visit (`onSelect`; its peek has Edit), and a swipe across the day goes to the next or the last. Every control is 44 px. Pure props.
 
-const CHIP = "type-admin-body flex min-h-11 shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border px-3 transition-colors duration-(--motion-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+const CHIP = "type-admin-body flex min-h-(--control-touch) shrink-0 cursor-pointer flex-col items-center justify-center rounded-lg border px-3 transition-colors duration-(--motion-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
 
 export function TimeGridPhone(props: TimeGridProps) {
   const { people, columns, selectedId, hoverId } = props

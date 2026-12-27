@@ -175,3 +175,11 @@ test("hand-grid: columns typed by hand fail everywhere but components/ui", () =>
   assert.doesNotMatch(check(UI, "grid.tsx", cls("grid grid-cols-2")).join(), /hand-grid/)
   assert.doesNotMatch(check(BLOCKS, "Thing.tsx", `export const C = () => <Grid cols={{ base: 2 }} gap="md" />\n`).join(), /hand-grid/)
 })
+
+test("typed-touch-height: min-h-11 and min-h-12 are the control tokens, everywhere", () => {
+  for (const dirs of [ADMIN, ACCOUNT, BLOCKS, UI]) {
+    assert.match(check(dirs, "Thing.tsx", cls("flex min-h-11 items-center")).join(), /typed-touch-height: .*min-h-11/)
+    assert.match(check(dirs, "Thing.tsx", cls("max-md:min-h-12")).join(), /typed-touch-height/)
+    assert.doesNotMatch(check(dirs, "Thing.tsx", cls("min-h-(--control-touch) min-h-110")).join(), /typed-touch-height/)
+  }
+})

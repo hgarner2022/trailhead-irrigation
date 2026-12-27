@@ -64,7 +64,7 @@ export function EditDialog({ visit, people, actions, open, onOpenChange }: { vis
         </FormRow>
       </Grid>
       <FormRow label="Access note">
-        <Input value={access} onChange={(e) => setAccess(e.target.value)} placeholder="Gate code, dog, where the controller is" className="min-h-11" />
+        <Input value={access} onChange={(e) => setAccess(e.target.value)} placeholder="Gate code, dog, where the controller is" className="min-h-(--control-touch)" />
       </FormRow>
     </ConfirmDialog>
   )
@@ -169,7 +169,7 @@ export function CancelVisitDialog({ visit, pass, client, contactHidden, actions,
         <>
           {emailing && <p data-slot="cancel-email-line" className="type-admin-body text-muted-foreground">{paused ? pausedLine(client) : `Goes by email to ${client?.email}.`}</p>}
           <FormRow label={emailing ? "A line for the email" : "A line for the text"} hint="Optional. It goes after what was and was not charged.">
-            <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-11" />
+            <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-(--control-touch)" />
           </FormRow>
         </>
       )}

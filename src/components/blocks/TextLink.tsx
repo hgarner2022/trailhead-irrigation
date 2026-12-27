@@ -7,7 +7,7 @@ import { focusRingClass } from "./option-styles"
 // copy of the focus ring and its own underline offset. A text link is orange (`text-primary-dark`, the AA orange), underlined on hover, and shows the shared keyboard focus ring.
 //
 // Three things differ from one use to the next and each is a prop, nothing else is:
-//  - `touch`: "lone" (the default) is a link or button that stands alone on its line or in a cell (Edit, Remind, a phone number): a 44px row (`min-h-11`) so a phone can hit it. "inline" is a link inside a
+//  - `touch`: "lone" (the default) is a link or button that stands alone on its line or in a cell (Edit, Remind, a phone number): a 44px row (`min-h-(--control-touch)`) so a phone can hit it. "inline" is a link inside a
 //    sentence or a label, which takes the line it is on (a 44px box would break the sentence).
 //  - `underline`: "hover" (the default for a lone link) or "always" (the default for an inline one: a link inside a sentence has to read as a link without a pointer, which axe also requires). A name in a grid cell or a fact row is alone in its cell, so it says `underline="hover"`.
 //  - `tone`: "primary", or "destructive" for the one link that undoes money (Refund).
@@ -36,7 +36,7 @@ export function textLinkClass({ touch = "lone", underline = touch === "inline" ?
     weight === "semibold" && "font-semibold",
     icon
       ? "inline-flex size-11 items-center justify-center hover:bg-row-hover"
-      : cn("underline-offset-2", underline === "always" ? "underline decoration-primary/40 hover:decoration-current" : "hover:underline", touch === "lone" && "inline-flex min-h-11 min-w-11 items-center justify-center gap-1"),
+      : cn("underline-offset-2", underline === "always" ? "underline decoration-primary/40 hover:decoration-current" : "hover:underline", touch === "lone" && "inline-flex min-h-(--control-touch) min-w-11 items-center justify-center gap-1"),
     className,
   )
 }
