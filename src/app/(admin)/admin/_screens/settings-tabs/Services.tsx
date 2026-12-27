@@ -14,7 +14,7 @@ import { PRICE_UNITS, PRICE_UNIT_WORDS, type PriceUnit } from "@/lib/services"
 import { canBeHourly, hasZoneRule, priceIsFixed, setServiceField, type ServiceField, type SettingsState } from "../settings-model"
 import { checklistOf, setChecklist } from "../settings-checklist"
 import { bandWords, groupServices, renameGroup, setGroupField, type ServiceGroup } from "../settings-services"
-import { NO_PRICE, OFFERED_HINTS, OFFERED_STATUS, OFFERED_WORDS, PRICE_AT_VISIT, addService, customerLength, customerView, dropNewService, isNew, nextNewKey, offeredChoices, offeredOf, priceLine, setOffered, summaryLine, type Offered } from "../settings-offered"
+import { NO_PRICE, OFFERED_HINTS, OFFERED_STATUS, OFFERED_WORDS, PRICE_AT_VISIT, addService, customerLength, customerView, dropNewService, isNew, listOrder, nextNewKey, offeredChoices, offeredOf, priceLine, setOffered, summaryLine, type Offered } from "../settings-offered"
 import { ChecklistEditor } from "./ChecklistEditor"
 import { MonthDayField } from "./MonthDayField"
 import { SeasonPassGroup } from "./SeasonPassGroup"
@@ -236,7 +236,7 @@ function RemoveService({ group, apply, remove }: { group: ServiceGroup; apply: A
 
 export function Services({ state, apply, remove, readOnly = false, defaultOpen }: { state: SettingsState; apply: Apply; remove?: ServicesRemove; /** a tech opens and reads every service and changes nothing */ readOnly?: boolean; /** the service open on first render (its first row's key); the catalog's */ defaultOpen?: string }) {
   const [openId, setOpenId] = useState<string | null>(defaultOpen ?? null)
-  const groups = groupServices(state.services)
+  const groups = listOrder(groupServices(state.services))
   const add = () => {
     setOpenId(nextNewKey(state.services))
     apply(addService)
