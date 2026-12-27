@@ -218,6 +218,17 @@ describe("PassCard at full size", () => {
   })
 })
 
+describe("PassCard lettering", () => {
+  it("has no text under 12px at any size: no arbitrary pixel size is written on the card", () => {
+    for (const el of [<PassCard key="a" pass={pass} />, <PassCard key="b" pass={fresh} />, <PassCard key="c" pass={cancelled} size="thumb" />]) {
+      const { container, unmount } = render(el)
+      const sized = [...container.querySelectorAll("[class]")].filter((n) => /text-\[\d/.test(n.getAttribute("class") ?? ""))
+      expect(sized).toHaveLength(0)
+      unmount()
+    }
+  })
+})
+
 describe("PassCard as a thumbnail", () => {
   it("shows the first name and the year only", () => {
     render(<PassCard pass={pass} size="thumb" />)

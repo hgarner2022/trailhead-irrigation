@@ -89,7 +89,7 @@ Every colour the app uses is a token in `src/app/tokens.css`, inside its `@theme
 | `--font-display` | Barlow Condensed, then Arial Narrow, Impact | Page titles, section titles, big numbers in stat tiles and the pass card |
 | `--radius` | `0.5rem` | The one corner radius, the same as Tailwind's `rounded-lg` |
 
-Both faces are self hosted through `next/font` in `src/lib/fonts.ts`, which sets `--font-body-src` and `--font-display-src`. Storybook imports `globals.css` so stories render in the brand faces. There is no radius scale; `rounded-lg` is the radius for everything except circles. `--radius` is informational; `rounded-lg` resolves to Tailwind's own `--radius-lg`, which is the same 0.5rem. Never paste shadcn's base layer (`* { @apply border-border outline-ring/50 }`) into globals.css; it would change every bare border on the marketing site. Add primitives with `npx shadcn@latest add` only.
+Both faces are self hosted through `next/font` in `src/lib/fonts.ts`, which sets `--font-body-src` and `--font-display-src`. Storybook imports `globals.css` so stories render in the brand faces. There is no radius scale; `rounded-lg` is the radius for everything except circles, every `Button` size and every primitive in `ui/` included (Dec 26 2026: the small buttons, menu rows, tabs and the badge were 6 and 4, the `xl` button 12; the gate rule `corners` holds it). The four that keep a smaller corner on purpose are the 16px checkbox (8 would draw a circle, which reads as a radio), the chart legend's swatch, the tooltip's arrow tip and the resize grip. `--radius` is informational; `rounded-lg` resolves to Tailwind's own `--radius-lg`, which is the same 0.5rem. Never paste shadcn's base layer (`* { @apply border-border outline-ring/50 }`) into globals.css; it would change every bare border on the marketing site. Add primitives with `npx shadcn@latest add` only.
 
 ### The customer type scale (Nov 25 2026)
 
@@ -150,7 +150,7 @@ Below `md` (a phone) the `default`, `sm` and `compact` heights are raised to 44 
 | `adaptive` | 44 below `md`, 40 from `md` | A button in a laptop form that must still be hit on a phone (Save, Discard) |
 | `adaptive-sm` | 44 below `md`, 32 from `md` | The small one of the same (Preview, a field's help) |
 | `lg` | 48 | A step in a customer flow (16px text) |
-| `xl` | 56 | Marketing only (`rounded-xl`) |
+| `xl` | 56 | Marketing only |
 | `field` | 48, the admin's text | Any control in the field app: the admin's own size with a larger hit area (see "Field app") |
 | `field-primary` | 48, the admin's text | The field app's one primary, the admin's filled orange button, full width and pinned at the bottom |
 
@@ -337,6 +337,7 @@ Retired Nov 26 to 30: `StepProblems` and `ErrorSummary` (now `StepField` and `Fo
 | Eight columns | A `GridColumnDef<...>[]` over eight fails |
 | New-block stories | Each new block's stories file has `Default`, `Empty` and `Phone` |
 | Pattern rules (`pattern-rules.mjs`, on blocks and every app group) | `summary-box`, `optional-label`, `nothing-here`, `preferred`, `customer-words`, `admin-text-size`, `admin-type-roles` and `roles-only`; see "Patterns". Its debt list is `PATTERN_ALLOW` and only shrinks |
+| Consistency rules (`consistency-rules.mjs`, on blocks, ui, sections, every route group and the website's pages; Dec 26 2026, visual audit batch C) | `corners`: the one corner is `rounded-lg`; `rounded-full` for a circle or a chip, `rounded-none` and `rounded-[inherit]` for an edge; every other corner class fails, with a side or a variant in front too. `text-px`: no arbitrary text size (`text-[11px]`), so nothing is under 12px. `customer-raw-size`: the (account), (booking) and (checkout) groups set type by role, never `text-sm`. `customer-office-roles`: no `type-admin-*` on a customer screen or in a customer block (a shared block takes the customer's roles through a prop, as `SummaryBand audience="customer"` does). The debt is `CONSISTENCY_ALLOW`, a COUNT per file and rule: more than the count fails, fewer fails until the count is lowered, a file not listed is allowed none. Tests: `scripts/consistency-rules.test.mjs` |
 
 A screen that still fails a rule is named in `ALLOW` in that file with the date and the step of the build order that removes it. The list only shrinks: when a step lands, its entries go.
 

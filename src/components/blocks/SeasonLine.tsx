@@ -180,7 +180,7 @@ export function SeasonLine(props: SeasonLineProps) {
       </div>
       <div className="grid grid-cols-8 pt-1.5">
         {SEASON_MONTHS.map((month, i) => (
-          <div key={month} data-slot="season-month" className="relative text-center font-display text-[11px] uppercase tracking-normal text-muted-foreground @sm:text-xs @sm:tracking-wide">
+          <div key={month} data-slot="season-month" className="relative text-center font-display text-xs uppercase tracking-normal text-muted-foreground @sm:tracking-wide">
             <span aria-hidden className="absolute left-0 -top-1.5 h-1.5 w-px bg-border" />
             {i === SEASON_MONTHS.length - 1 && <span aria-hidden className="absolute right-0 -top-1.5 h-1.5 w-px bg-border" />}
             {monthShort(month)}

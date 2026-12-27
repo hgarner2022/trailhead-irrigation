@@ -38,6 +38,12 @@ describe("VisitPage photos", () => {
 })
 
 describe("VisitPage", () => {
+  it("is a customer screen: no office type role anywhere on it", () => {
+    render(<VisitPage model={base} {...slots} />)
+    expect(screen.getByText("When")).toHaveClass("type-meta")
+    expect(document.querySelector("[class*='type-admin-']")).toBeNull()
+  })
+
   it("before the cut-off: the summary band with the day and where, the time promise, what is included, the price, the buttons and the last minute to change it", () => {
     render(<VisitPage model={base} {...slots} />)
     expect(screen.getByRole("heading", { level: 1, name: "Spring turn-on" })).toBeInTheDocument()

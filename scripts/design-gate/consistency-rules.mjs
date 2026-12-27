@@ -1,0 +1,163 @@
+// The visual consistency rules (the Dec 26 2026 audit, batch C; docs/DESIGN.md, "Type and radius"). They read class names, so a drift the
+// eye would only catch on a screen fails here first. Stories and tests are exempt; the email frames (src/emails) are not read.
+//
+//   corners             one corner: rounded-lg (8px). rounded-full is for circles and chips, rounded-none and rounded-[inherit] for an edge
+//                       that must stay square or follow its parent. Every other corner class (rounded, -xs, -sm, -md, -xl, -2xl, -3xl,
+//                       -[4px]) fails, with a side (rounded-t-xl) or a variant (md:rounded-md) in front too.
+//   text-px             no arbitrary text size (text-[11px], text-[0.8rem]): a Tailwind size on the website, a type role in the app.
+//                       Nothing is under 12px. (The admin route group has had this as admin-text-size; this is everywhere else.)
+//   customer-raw-size   on the customer's screens (the (account), (booking) and (checkout) route groups) type is set by role
+//                       (type-title ... type-caption), never by text-xs, text-sm, text-base or larger.
+//   customer-office-roles  an office role (type-admin-*) is never written on a customer screen or in a customer block.
+//
+// The debt that existed when a rule landed is in CONSISTENCY_ALLOW as a COUNT per file and rule. The list only shrinks: a file with more
+// than its count fails, a file with fewer fails until the count is lowered (or the entry deleted at zero), and a file that is not listed is
+// allowed none.
+import { existsSync, readFileSync } from "node:fs"
+import { stripComments } from "./admin-rules.mjs"
+import { CUSTOMER_BLOCK } from "./pattern-rules.mjs"
+
+export const RULES = ["corners", "text-px", "customer-raw-size", "customer-office-roles"]
+
+/** file (as the gate names it, from the repo root) -> { rule: how many it may still have }. Dec 26 2026, the state of main when the rules landed. */
+export const CONSISTENCY_ALLOW = {
+  "src/app/_design-system/FieldComponents.tsx": { "corners": 1 },
+  "src/app/_design-system/FieldMap.tsx": { "corners": 1 },
+  "src/app/_flows/FlowFrame.tsx": { "corners": 2 },
+  "src/app/_flows/walkthrough/CustomerWalkthrough.tsx": { "corners": 4 },
+  "src/app/_flows/walkthrough/LiveScreens.tsx": { "corners": 1 },
+  "src/app/_flows/walkthrough/PhoneInbox.tsx": { "corners": 2, "text-px": 2 },
+  "src/app/_flows/walkthrough/ReceiptViews.tsx": { "corners": 2 },
+  "src/app/(account)/account/_screens/DetailsForms.tsx": { "customer-raw-size": 5 },
+  "src/app/(account)/account/_screens/DetailsMarketing.tsx": { "customer-raw-size": 1 },
+  "src/app/(account)/account/_screens/DetailsScreen.tsx": { "customer-raw-size": 8 },
+  "src/app/(account)/account/_screens/HomeScreen.tsx": { "customer-raw-size": 1 },
+  "src/app/(account)/account/_screens/MarketingSwitches.tsx": { "customer-raw-size": 2 },
+  "src/app/(account)/account/_screens/ReceiptScreen.tsx": { "customer-raw-size": 16 },
+  "src/app/(account)/account/_screens/VisitControls.tsx": { "customer-raw-size": 1 },
+  "src/app/(account)/account/_screens/VisitsScreen.tsx": { "customer-raw-size": 1 },
+  "src/app/(account)/account/pass/_screens/AddToCalendar.tsx": { "customer-raw-size": 1 },
+  "src/app/(account)/account/pass/_screens/CancelPassDialog.tsx": { "customer-raw-size": 3 },
+  "src/app/(account)/account/pass/_screens/EarlierSeasons.tsx": { "customer-raw-size": 3 },
+  "src/app/(account)/account/pass/_screens/PassPageScreen.tsx": { "customer-raw-size": 1 },
+  "src/app/(account)/account/pass/_screens/PassVisitRows.tsx": { "customer-raw-size": 1 },
+  "src/app/(account)/account/visits/[visitId]/page.tsx": { "customer-raw-size": 1 },
+  "src/app/(admin)/admin/_screens/design/MessageDialog.tsx": { "corners": 2 },
+  "src/app/(admin)/admin/_screens/design/quotes/QuoteDialogs.tsx": { "corners": 2 },
+  "src/app/(admin)/admin/_screens/design/ReminderDialog.tsx": { "corners": 2 },
+  "src/app/(admin)/admin/_screens/design/walkthrough/WalkPhone.tsx": { "corners": 1 },
+  "src/app/(admin)/admin/_screens/field/field-frame.tsx": { "corners": 1 },
+  "src/app/(admin)/admin/_screens/settings-tabs/Billing.tsx": { "corners": 1 },
+  "src/app/(admin)/admin/_screens/SettingsScreen.tsx": { "corners": 1 },
+  "src/app/(admin)/admin/_screens/TodayVisits.tsx": { "corners": 1 },
+  "src/app/(booking)/booking/_screens/booking-address.tsx": { "customer-raw-size": 1 },
+  "src/app/(booking)/booking/_screens/booking-booked.tsx": { "customer-raw-size": 8 },
+  "src/app/(booking)/booking/_screens/booking-card.tsx": { "corners": 1, "customer-raw-size": 6 },
+  "src/app/(booking)/booking/_screens/booking-contact.tsx": { "customer-raw-size": 3 },
+  "src/app/(booking)/booking/_screens/booking-details.tsx": { "customer-raw-size": 3 },
+  "src/app/(booking)/booking/_screens/booking-pass-visits.tsx": { "customer-raw-size": 1 },
+  "src/app/(booking)/booking/_screens/booking-preference.tsx": { "customer-raw-size": 1 },
+  "src/app/(booking)/booking/_screens/BookingForm.tsx": { "customer-raw-size": 4 },
+  "src/app/(checkout)/pay/[invoiceId]/_screens/PayForm.tsx": { "customer-raw-size": 1 },
+  "src/app/(checkout)/pay/[invoiceId]/_screens/PayScreen.tsx": { "customer-raw-size": 6 },
+  "src/app/(checkout)/pay/[invoiceId]/_screens/StripeCardPage.tsx": { "corners": 2, "customer-raw-size": 9 },
+  "src/app/(checkout)/quote/_screens/QuoteScreen.tsx": { "customer-raw-size": 10 },
+  "src/app/(checkout)/quote/_screens/StripePlaceholder.tsx": { "corners": 2, "customer-raw-size": 9 },
+  "src/app/(checkout)/season-pass/checkout/_screens/checkout-address-typed.tsx": { "customer-raw-size": 5 },
+  "src/app/(checkout)/season-pass/checkout/_screens/checkout-address.tsx": { "customer-raw-size": 5 },
+  "src/app/(checkout)/season-pass/checkout/_screens/checkout-consent.tsx": { "customer-raw-size": 1 },
+  "src/app/(checkout)/season-pass/checkout/_screens/checkout-days-step.tsx": { "customer-raw-size": 4 },
+  "src/app/(checkout)/season-pass/checkout/_screens/checkout-done.tsx": { "customer-raw-size": 3 },
+  "src/app/(checkout)/season-pass/checkout/_screens/checkout-inspection.tsx": { "customer-raw-size": 1 },
+  "src/app/(checkout)/season-pass/checkout/_screens/checkout-steps.tsx": { "customer-raw-size": 8 },
+  "src/app/(checkout)/season-pass/checkout/_screens/checkout-summary.tsx": { "customer-raw-size": 1 },
+  "src/app/(checkout)/season-pass/checkout/_screens/CheckoutFlow.tsx": { "customer-raw-size": 3 },
+  "src/components/blocks/AdminShell.tsx": { "corners": 1 },
+  "src/components/blocks/ApiDocs.tsx": { "corners": 1 },
+  "src/components/blocks/BillingSection.tsx": { "corners": 1 },
+  "src/components/blocks/BookedCard.tsx": { "text-px": 4 },
+  "src/components/blocks/CalendarKeysHelp.tsx": { "corners": 1 },
+  "src/components/blocks/CalendarLegend.tsx": { "corners": 4 },
+  "src/components/blocks/DataGrid.tsx": { "corners": 1 },
+  "src/components/blocks/day-map-markers.ts": { "corners": 1 },
+  "src/components/blocks/DayAgenda.tsx": { "corners": 1 },
+  "src/components/blocks/DayCalendar.tsx": { "corners": 1 },
+  "src/components/blocks/DoNotServiceTag.tsx": { "corners": 1 },
+  "src/components/blocks/field/ChecklistRow.tsx": { "corners": 1 },
+  "src/components/blocks/field/FieldSheet.tsx": { "corners": 1 },
+  "src/components/blocks/messages/ThreadBubbles.tsx": { "corners": 3 },
+  "src/components/blocks/PassSellCard.tsx": { "text-px": 1 },
+  "src/components/blocks/PeopleMenu.tsx": { "corners": 1 },
+  "src/components/blocks/PhoneList.tsx": { "corners": 1 },
+  "src/components/blocks/RecordPreview.tsx": { "corners": 1 },
+  "src/components/blocks/SeasonLine.tsx": { "corners": 2 },
+  "src/components/blocks/SegmentedControl.tsx": { "corners": 1 },
+  "src/components/blocks/TextLink.tsx": { "corners": 1 },
+  "src/components/blocks/TimeBlock.tsx": { "corners": 3 },
+  "src/components/blocks/TimeGrid.tsx": { "corners": 1 },
+  "src/components/blocks/TimeGridColumn.tsx": { "corners": 4 },
+  "src/components/blocks/TimeGridHeader.tsx": { "corners": 4 },
+  "src/components/blocks/TimeOffBand.tsx": { "corners": 2 },
+  "src/components/blocks/TripRow.tsx": { "corners": 1 },
+  "src/components/blocks/UnscheduledPanel.tsx": { "corners": 1 },
+  "src/components/blocks/UnscheduledWorklist.tsx": { "corners": 1 },
+  "src/components/ui/chart.tsx": { "corners": 2 },
+  "src/components/ui/checkbox.tsx": { "corners": 1 },
+  "src/components/ui/resizable.tsx": { "corners": 1 },
+  "src/components/ui/tooltip.tsx": { "corners": 1 },
+}
+
+const SIDE = "(?:-(?:[trbl]|[tb][lr]|[se]{1,2}))?"
+const CORNER = new RegExp(`(?<![\\w-])rounded${SIDE}-(?!lg\\b|full\\b|none\\b|\\[inherit\\])(?:[a-z0-9]+|\\[[^\\]\\s]+\\])(?![\\w-])|(?<=["'\`\\s:])rounded(?=["'\`\\s])`, "g")
+const TEXT_PX = /(?<![\w-])text-\[\d+(?:\.\d+)?(?:px|rem|em)\]/g
+const RAW_SIZE = /(?<![\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl)\b/g
+const OFFICE_ROLE = /(?<![\w-])type-admin-[a-z]+\b/g
+const CUSTOMER_GROUP = /^\((booking|checkout|account)\)$/
+const lineOf = (text, index) => text.slice(0, index).split("\n").length
+
+function run(rel, text, dirs) {
+  const src = stripComments(text)
+  const found = []
+  const add = (rule, m, what) => found.push({ rule, msg: `${rel}:${lineOf(src, m.index)}: ${what}` })
+  const customerGroup = dirs.some((d) => CUSTOMER_GROUP.test(d))
+  for (const m of src.matchAll(CORNER)) add("corners", m, `corner ${m[0]} (the one corner is rounded-lg; rounded-full for a circle or a chip)`)
+  if (!dirs.includes("(admin)")) for (const m of src.matchAll(TEXT_PX)) add("text-px", m, `arbitrary text size ${m[0]} (use a type role or a Tailwind size, never under 12px)`)
+  if (customerGroup) for (const m of src.matchAll(RAW_SIZE)) add("customer-raw-size", m, `raw size ${m[0]} on a customer screen (use a type-* role)`)
+  if (customerGroup || CUSTOMER_BLOCK.test(rel)) for (const m of src.matchAll(OFFICE_ROLE)) add("customer-office-roles", m, `office role ${m[0]} on a customer screen (use the customer's type-* roles)`)
+  return found
+}
+
+/** What a file's count means against its allowance: the problems to report (none when the two are equal). Pure, for the tests. */
+export function judge(rel, rule, msgs, allowed) {
+  if (msgs.length === allowed) return []
+  if (msgs.length > allowed) return allowed === 0 ? msgs : [`${rel}: ${rule}: ${msgs.length} found, ${allowed} allowed (CONSISTENCY_ALLOW only shrinks; fix the new one)`, ...msgs]
+  return [`${rel}: ${rule}: ${msgs.length} found, CONSISTENCY_ALLOW says ${allowed}; ${msgs.length === 0 ? "delete the entry" : `lower it to ${msgs.length}`}`]
+}
+
+const seen = new Set()
+const tally = new Map()
+
+/** Runs the rules on one file: blocks/, ui/, sections/, every route group and the website's pages. */
+// `real` is false when the gate walks a test's fake tree (--dir): a fake file may sit at a listed path with none of the debt, so "fewer than listed" is only judged on the real tree.
+export function checkConsistencyRules(abs, { file, dirs, fixture, name, zone, marketing }, { problems }, { allow = CONSISTENCY_ALLOW, real = true } = {}) {
+  if (fixture || !/\.tsx?$/.test(name) || zone === "emails" || !(zone || marketing)) return
+  const rel = file.split("\\").join("/")
+  seen.add(rel)
+  const byRule = new Map(RULES.map((r) => [r, []]))
+  for (const f of run(rel, readFileSync(abs, "utf8"), dirs)) byRule.get(f.rule).push(f.msg)
+  for (const [rule, msgs] of byRule) {
+    const allowed = allow[rel]?.[rule] ?? 0
+    if (real || msgs.length > allowed) problems.push(...judge(rel, rule, msgs, allowed))
+    if (msgs.length && msgs.length === allowed) tally.set(rule, { files: (tally.get(rule)?.files ?? 0) + 1, count: (tally.get(rule)?.count ?? 0) + msgs.length })
+  }
+}
+
+/** After the walk: one note per rule with what is still allowed; with `gone` (the real tree, not a test's fake one) an entry whose file is gone fails until it is deleted. */
+export function checkStaleConsistencyAllow({ problems, notes }, { allow = CONSISTENCY_ALLOW, gone = true } = {}) {
+  for (const [rule, { files, count }] of tally) notes.push(`${rule}: ${count} allowed in ${files} files (CONSISTENCY_ALLOW, only shrinks)`)
+  if (gone) for (const rel of Object.keys(allow)) if (!seen.has(rel) && !existsSync(rel)) problems.push(`${rel}: CONSISTENCY_ALLOW names a file that is gone; delete the entry`)
+}
+
+/** For the tests and the allow-list's first fill: the rules over one text, as if it lived at `rel` under `dirs`. */
+export const consistencyProblems = (rel, text, dirs) => run(rel, text, dirs).map((f) => `${f.rule}: ${f.msg}`)
+export const consistencyCounts = (rel, text, dirs) => run(rel, text, dirs).reduce((acc, f) => ({ ...acc, [f.rule]: (acc[f.rule] ?? 0) + 1 }), {})

@@ -362,6 +362,9 @@ test("the Schedule opens its views, moves on a drag without texting, notifies fr
   const state = async () => ({
     person: (await sql<{ person_id: string }>("select person_id from visit where id = $1", [VISIT_IDS.kitToday]))[0]?.person_id,
     messages: (await sql("select id from message_log where customer_id = $1", [kit.id])).length,
+    // the message Notify queues (its key is its own) and the visit's day-before message, counted apart
+    notified: (await sql("select id from message_log where customer_id = $1 and key like 'notify-%'", [kit.id])).length,
+    dayBefore: (await sql("select id from message_log where customer_id = $1 and kind = 'day-before'", [kit.id])).length,
     moved: (await sql<{ texted: string }>("select detail->>'texted' as texted from event where visit_id = $1 and kind = 'visit.moved'", [VISIT_IDS.kitToday])).map((r) => r.texted),
   })
 
@@ -381,8 +384,15 @@ test("the Schedule opens its views, moves on a drag without texting, notifies fr
   const notify = page.getByRole("dialog", { name: /^Notify / })
   await expect(notify).toBeVisible()
   await expect(notify.getByRole("textbox")).toHaveValue(/\/l\/[a-z0-9]{8}$/)
+  const runStarted = () => today !== dayFromToday(0) && new Date() >= new Date(`${dayFromToday(0)}T15:00:00Z`)
+  const before = runStarted()
   await notify.getByRole("button", { name: "Send" }).click()
-  await expect.poll(async () => (await state()).messages).toBe(1)
+  await expect.poll(async () => (await state()).notified).toBe(1)
+  // Told on a Sunday the visit is Monday: once the day's customer-hour run has started (15:00 UTC), the day-before message goes with it, once (day-before.ts). Any other day, or before the hour, Notify queues its own message and nothing else.
+  // (a Send pressed in the very second the hour turns may fall on either side of it, so the count is then read as it stands)
+  const dayBeforeDue = before === runStarted() ? (before ? 1 : 0) : (await state()).dayBefore
+  await expect.poll(async () => (await state()).dayBefore).toBe(dayBeforeDue)
+  expect((await state()).messages).toBe(1 + dayBeforeDue)
 
   // a click on the block opens its peek, and Open job goes to the job's page
   await page.getByRole("button", { name: label }).click()

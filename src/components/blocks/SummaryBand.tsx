@@ -29,12 +29,19 @@ export interface SummaryItem {
 // as it has cells: the last of an odd count takes the phone's whole second row, and a laptop gets as many columns as cells up to four.
 const LG_COLS: Record<number, string> = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3" }
 
-export function SummaryBand({ items, className }: { items: readonly SummaryItem[]; className?: string }) {
+/** The type roles of a cell: the office's by default; the customer's own on a customer screen (the account's visit page), where an office role never shows (visual audit, Dec 26 2026). */
+const ROLES = {
+  staff: { label: "type-admin-meta", value: "type-admin-card sm:type-heading", sub: "type-admin-body" },
+  customer: { label: "type-meta", value: "type-option sm:type-heading", sub: "type-meta" },
+} as const
+type Audience = keyof typeof ROLES
+
+export function SummaryBand({ items, audience = "staff", className }: { items: readonly SummaryItem[]; audience?: Audience; className?: string }) {
   const odd = items.length % 2 === 1
   return (
     <div data-slot="summary-band" role="group" aria-label="Summary" className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-sm", LG_COLS[items.length] ?? "lg:grid-cols-4", className)}>
       {items.map((item, i) => (
-        <Cell key={item.label} item={item} wide={odd && i === items.length - 1} />
+        <Cell key={item.label} item={item} audience={audience} wide={odd && i === items.length - 1} />
       ))}
     </div>
   )
@@ -45,8 +52,9 @@ const CELL = "relative flex min-w-0 flex-col items-start gap-0.5 bg-card px-3 py
 const WIDE = "col-span-2 lg:col-span-1"
 const TARGET = "group text-left transition-colors hover:bg-row-hover focus-visible:bg-row-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
 
-function Cell({ item, wide }: { item: SummaryItem; wide?: boolean }) {
+function Cell({ item, audience, wide }: { item: SummaryItem; audience: Audience; wide?: boolean }) {
   const { icon: Icon, href, onClick } = item
+  const role = ROLES[audience]
   const body = (
     <>
       {Icon && (
@@ -55,9 +63,9 @@ function Cell({ item, wide }: { item: SummaryItem; wide?: boolean }) {
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <p className="type-admin-meta text-muted-foreground">{item.label}</p>
-        <p className={cn("type-admin-card sm:type-heading mt-0 break-words sm:mt-1", item.tone === "alert" ? "text-destructive" : "text-navy", (href || onClick) && "group-hover:underline group-focus-visible:underline")}>{item.value}</p>
-        {item.sub && <p className={cn("mt-0.5 break-words type-admin-body", item.tone === "alert" ? "font-medium text-destructive" : cn("text-muted-foreground", !item.subOnPhone && "hidden sm:block"))}>{item.sub}</p>}
+        <p className={cn(role.label, "text-muted-foreground")}>{item.label}</p>
+        <p className={cn(role.value, "mt-0 break-words sm:mt-1", item.tone === "alert" ? "text-destructive" : "text-navy", (href || onClick) && "group-hover:underline group-focus-visible:underline")}>{item.value}</p>
+        {item.sub && <p className={cn("mt-0.5 break-words", role.sub, item.tone === "alert" ? "font-medium text-destructive" : cn("text-muted-foreground", !item.subOnPhone && "hidden sm:block"))}>{item.sub}</p>}
       </div>
       {(href || onClick) && <ChevronRight aria-hidden className="absolute right-2 top-2.5 size-4 shrink-0 text-muted-foreground opacity-40 sm:static sm:mt-1 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
     </>
