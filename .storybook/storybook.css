@@ -12,4 +12,7 @@
   .app-btn {
     min-height: var(--control-touch);
   }
+  .app-btn-icon {
+    min-width: var(--control-touch);
+  }
 }

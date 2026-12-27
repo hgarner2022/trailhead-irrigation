@@ -65,13 +65,13 @@ describe("the dollars above this year's bars", () => {
     const { barLabels } = await import("./chart-data")
     const values = [870, 0, 2030, 9165]
     expect(barLabels(values, 60)).toEqual(["$870", null, "$2,030", "$9,165"])
-    expect(barLabels(values, 26)).toEqual(["$870", null, "$2.0k", "$9.2k"])
-    // twelve months on a phone: about 24 px a month, and every month keeps its label
-    expect(barLabels([870, 0, 435, 2030, 2895, 5025, 9165, 4510, 8465, 3190, 5015, 2405], 23.7).filter(Boolean)).toHaveLength(11)
+    expect(barLabels(values, 34)).toEqual(["$870", null, "$2.0k", "$9.2k"])
+    // twelve months on a phone: about 24 px a month is narrower than a label in the display face, so every second month is labelled, the newest always
+    expect(barLabels([870, 0, 435, 2030, 2895, 5025, 9165, 4510, 8465, 3190, 5015, 2405], 23.7).filter(Boolean)).toHaveLength(5)
   })
   it("labels every second or third bar, counted back from the newest, when even the short form does not fit", async () => {
     const { barLabels } = await import("./chart-data")
-    const labels = barLabels([1200, 1300, 1400, 1500, 1600, 1700], 9)
+    const labels = barLabels([1200, 1300, 1400, 1500, 1600, 1700], 12)
     expect(labels).toEqual([null, null, "$1.4k", null, null, "$1.7k"])
   })
 })

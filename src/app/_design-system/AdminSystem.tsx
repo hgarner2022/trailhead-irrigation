@@ -56,7 +56,7 @@ export function AdminSystem() {
           <Button variant="destructive">Cancel visit</Button>
         </DsItem>
         <DsItem name="Compact" use="A toolbar button on a grid: Columns, Export, Clear filters.">
-          <Button size="sm" variant="outline">Clear filters</Button>
+          <Button className="h-(--control-compact) px-3" variant="outline">Clear filters</Button>
         </DsItem>
       </DsGroup>
 

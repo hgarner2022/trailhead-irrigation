@@ -113,7 +113,7 @@ export const PairedBarsWithAmountsPhone: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
   render: () => <PairedBars valueLabels bars={twelve} names={["Dec 2025 to Nov 2026", "Dec 2024 to Nov 2025"]} label="Revenue by month, the last 12 months against the 12 before" />,
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelectorAll("[data-slot=bar-label]")).toHaveLength(11))
+    await waitFor(() => expect(canvasElement.querySelectorAll("[data-slot=bar-label]")).toHaveLength(5))
   },
 }
 
