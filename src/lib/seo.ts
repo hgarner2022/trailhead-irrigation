@@ -174,9 +174,9 @@ const servicesFor = (p: Prices): ServiceDef[] => [
     serviceType: "Sprinkler Repair",
     url: `${SITE_URL}/sprinkler-repair`,
     priceSpecification: {
-      price: String(p.repair.visit),
+      price: String(p.repair.hourly),
       priceCurrency: "USD",
-      description: `${dollars(p.repair.visit)} per hour plus parts`,
+      description: `${dollars(p.repair.hourly)} per hour plus parts`,
     },
   },
   {
