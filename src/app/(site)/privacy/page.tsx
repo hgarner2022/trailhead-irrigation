@@ -145,8 +145,8 @@ export default async function PrivacyPage() {
           <ul className="list-disc pl-6 flex flex-col gap-2">
             <li><strong className="text-foreground">Trailhead Lawn &amp; Irrigation LLC</strong></li>
             <li>{company.addressLine}</li>
-            <li>Phone: <a href={company.phoneTel} className="text-primary hover:underline">{company.phoneDisplay}</a></li>
-            <li>Email: <a href={`mailto:${company.email}`} className="text-primary hover:underline">{company.email}</a></li>
+            <li>Phone: <a href={company.phoneTel} className="text-primary-dark hover:underline">{company.phoneDisplay}</a></li>
+            <li>Email: <a href={`mailto:${company.email}`} className="text-primary-dark hover:underline">{company.email}</a></li>
           </ul>
         </div>
       </section>

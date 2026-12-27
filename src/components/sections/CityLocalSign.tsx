@@ -60,7 +60,7 @@ export function CityLocalSign({ data }: { data: CityData }) {
               {data.waterProviderPhone && (
                 <>
                   {" "}&middot;{" "}
-                  <a href={`tel:${data.waterProviderPhone.replace(/[^0-9]/g, "")}`} className="text-primary hover:underline">
+                  <a href={`tel:${data.waterProviderPhone.replace(/[^0-9]/g, "")}`} className="text-primary-dark hover:underline">
                     {data.waterProviderPhone}
                   </a>
                 </>

@@ -58,7 +58,7 @@ export function ServiceAreaMap({
                 <li key={c.slug}>
                   <Link
                     href={`/services/${c.slug}`}
-                    className={cn(TAP_44, "max-md:after:-inset-x-2 text-sm font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary")}
+                    className={cn(TAP_44, "max-md:after:-inset-x-2 text-sm font-semibold text-primary-dark underline underline-offset-4 decoration-primary/40 hover:decoration-primary")}
                   >
                     {c.name}
                   </Link>

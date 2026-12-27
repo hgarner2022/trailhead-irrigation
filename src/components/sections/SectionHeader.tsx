@@ -56,7 +56,7 @@ export function SectionHeader({
       )}
     >
       {tagline && taglineAsEyebrow && (
-        <p className={cn("text-xs font-semibold uppercase tracking-widest", dark ? "text-primary-light" : "text-primary")}>
+        <p className={cn("text-xs font-semibold uppercase tracking-widest", dark ? "text-primary-light" : "text-primary-dark")}>
           {tagline}
         </p>
       )}

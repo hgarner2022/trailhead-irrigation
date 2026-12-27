@@ -229,7 +229,7 @@ export default async function SprinklerTuneUpPage() {
           <FaqList faqs={FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             For the turn-on and the blowout on one schedule, see the{" "}
-            <Link href="/season-pass" className="text-primary hover:underline font-medium">
+            <Link href="/season-pass" className="text-primary-dark hover:underline font-medium">
               Season Pass
             </Link>
             .
