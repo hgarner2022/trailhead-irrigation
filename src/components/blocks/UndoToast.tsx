@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 // The one confirmation a routine action gets (docs/UX_PATTERNS.md): it has already happened, so the page says
 // what happened and offers Undo for ten seconds. Undo runs the reverse through the same handler. Only Cancel
 // this visit and Cancel the pass ask first. An action with no reverse (a pass sold: cancelling it is its own
-// dialog) shows the same toast with no Undo. `useUndoToast()` is a no-op outside the provider (a bare screen in
+// dialog) is not this toast: its result is the plain `Toast` (bottom centre, four seconds). `useUndoToast()` is a no-op outside the provider (a bare screen in
 // a test), so a screen never needs the shell to render. The toast is portalled to the body, above the side panel's
 // scrim (z-60 over its z-50), sits at the TOP of the screen so it never covers a record panel footer (the next step after Mark complete is a footer button), marked live and given pointer events, so it stays clickable and read out while a panel is
 // open. Client component.
