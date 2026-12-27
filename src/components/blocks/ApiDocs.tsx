@@ -79,7 +79,7 @@ export function ApiDocs({ model, className }: ApiDocsProps) {
       <header className="max-w-3xl">
         <h1 className="font-display text-4xl font-semibold text-navy">{model.title}</h1>
         <p className="mt-3 text-base text-foreground">{model.description}</p>
-        <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+        <Grid as="dl" cols={{ sm: 2 }} gap="snug" align="stretch" className="mt-5 text-sm">
           <div className="rounded-lg border border-border bg-card p-3">
             <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Base URL</dt>
             <dd className="mt-1 break-all font-mono text-navy">{model.baseUrl}</dd>
@@ -92,7 +92,7 @@ export function ApiDocs({ model, className }: ApiDocsProps) {
             <dd className="mt-1 break-all font-mono text-navy">{model.mcpUrl}</dd>
             <dd className="mt-1 text-muted-foreground">Send the same API key as a bearer token. Every operation below is a tool, named by its operation id.</dd>
           </div>
-        </dl>
+        </Grid>
       </header>
       <div className="mt-8 grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav aria-label="Resources" className="lg:sticky lg:top-6 lg:self-start">

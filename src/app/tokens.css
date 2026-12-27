@@ -75,6 +75,9 @@
   --page-form: 40rem;                    /* 640: a customer page that is one form or one card (booking, pay, quote, a receipt) */
   --page-text: 48rem;                    /* 768: a customer page that is read (visits, details, the Season Pass) */
   --page: 64rem;                         /* 1024: a customer page with two columns (the account's Home) */
+  --page-wide: 72rem;                    /* 1152: an office record page (job, customer, invoice, quote) */
+  --page-phone: 26.875rem;               /* 430: the team phone app's column, and its sheets and bars */
+  --label-col: 7rem;                     /* 112: the label column of a label-and-value row (facts, form rows, settings) */
 
   /* CONTROL HEIGHTS: a button, a field and a select beside each other are the same height because they read the same name. */
   --control-sm: 2rem;                    /* 32: a small button in a dense row */

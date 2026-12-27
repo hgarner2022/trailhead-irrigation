@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import Link from "next/link"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { SplitSection } from "@/components/sections/SplitSection"
@@ -35,7 +36,7 @@ export function ServiceAreaSection() {
               description="Same prices in every city, and each city has its own page with its watering rules and rebates."
               align="left"
             />
-            <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <Grid as="ul" cols={{ base: 2, sm: 3 }} gap="snug" align="stretch">
               {CITY_DATA.map((city) => (
                 <li key={city.slug}>
                   <Link
@@ -50,7 +51,7 @@ export function ServiceAreaSection() {
                   </Link>
                 </li>
               ))}
-            </ul>
+            </Grid>
         </SplitSection>
       </div>
     </section>

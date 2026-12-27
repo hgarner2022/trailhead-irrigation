@@ -15,7 +15,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
   return (
     <html lang="en" className={fontClassName}>
       <body className="font-sans antialiased bg-cream text-foreground">
-        <main data-slot="global-error" className="mx-auto max-w-xl container-padding-x py-16">
+        <main data-slot="global-error" className="mx-auto w-full max-w-(--page-form) container-padding-x py-16">
           <CustomerError onRetry={reset} />
         </main>
       </body>

@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import { Sun } from "lucide-react"
@@ -96,14 +97,14 @@ export function FieldHome({ role, title, day, now, money, team = [], needRows, c
         </section>
       )}
       {role === "admin" && rest.length > 0 && (
-        <dl data-slot="field-home-money" className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-card px-4 py-3">
+        <Grid data-slot="field-home-money" as="dl" cols={{ base: 3 }} gap="sm" align="stretch" className="rounded-lg border border-border bg-card px-4 py-3">
           {rest.map((m) => (
             <div key={m.label} className="flex flex-col">
               <dt className="type-admin-meta text-muted-foreground">{m.label}</dt>
               <dd className="type-admin-label text-foreground tabular-nums">{m.value}</dd>
             </div>
           ))}
-        </dl>
+        </Grid>
       )}
       {role === "admin" && team.length > 0 && <PeopleList team={team} onPerson={(id) => onPerson?.(id)} onEveryone={() => onEveryone?.()} filter={filter} setFilter={setFilter} />}
       <NeedsLines rows={needRows} role={role} onNeeds={onNeeds} />

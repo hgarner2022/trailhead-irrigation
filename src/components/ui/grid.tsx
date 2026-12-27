@@ -36,6 +36,8 @@ const SPAN: Record<Count | "full", [string, string, string, string]> = {
   full: ["col-span-full", "sm:col-span-full", "md:col-span-full", "lg:col-span-full"],
 }
 const GAP: Record<Gap, string> = { xs: "gap-1", sm: "gap-2", snug: "gap-3", md: "gap-4", lg: "gap-6", xl: "gap-8", "2xl": "gap-12" }
+const GAP_X: Record<Gap, string> = { xs: "gap-x-1", sm: "gap-x-2", snug: "gap-x-3", md: "gap-x-4", lg: "gap-x-6", xl: "gap-x-8", "2xl": "gap-x-12" }
+const GAP_Y: Record<Gap, string> = { xs: "gap-y-1", sm: "gap-y-2", snug: "gap-y-3", md: "gap-y-4", lg: "gap-y-6", xl: "gap-y-8", "2xl": "gap-y-12" }
 const STACK: Record<Gap, string> = { xs: "space-y-1", sm: "space-y-2", snug: "space-y-3", md: "space-y-4", lg: "space-y-6", xl: "space-y-8", "2xl": "space-y-12" }
 
 const pick = <T extends string | number>(map: Record<T, [string, string, string, string]>, v: Responsive<T>) => {
@@ -51,16 +53,30 @@ const pick = <T extends string | number>(map: Record<T, [string, string, string,
   return out
 }
 
-export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
+type GridTag = "div" | "ul" | "ol" | "dl" | "section" | "nav"
+
+export interface GridProps extends React.HTMLAttributes<HTMLElement> {
   /** columns at each breakpoint; `base` is the phone */
   cols?: Responsive<Count>
-  gap?: Gap
+  /** one gap for rows and columns; `none` for cells that touch */
+  gap?: Gap | "none"
+  /** the gap between columns and between rows, when they differ (give both, or one with the other left at none) */
+  gapX?: Gap
+  gapY?: Gap
   /** `start` keeps a short column from stretching to its neighbour's height */
   align?: "start" | "stretch"
+  /** a list of like things is a list: `ul`, `ol`, `dl`; a region `section` or `nav` */
+  as?: GridTag
 }
 
-function Grid({ className, cols = { base: 1 }, gap = "lg", align = "start", ...props }: GridProps) {
-  return <div data-slot="grid" className={cn("grid", pick(COLS, cols), GAP[gap], align === "start" ? "items-start" : "items-stretch", className)} {...props} />
+function Grid({ className, cols = { base: 1 }, gap, gapX, gapY, align = "start", as: Tag = "div", ...props }: GridProps) {
+  const both = gap ?? (gapX || gapY ? "none" : "lg")
+  // createElement, because one props type cannot be every list and region element's at once
+  return React.createElement(Tag, {
+    "data-slot": "grid",
+    className: cn("grid", pick(COLS, cols), both === "none" ? "" : GAP[both], gapX && GAP_X[gapX], gapY && GAP_Y[gapY], align === "start" ? "items-start" : "items-stretch", className),
+    ...props,
+  })
 }
 
 export interface GridColProps extends React.HTMLAttributes<HTMLDivElement> {

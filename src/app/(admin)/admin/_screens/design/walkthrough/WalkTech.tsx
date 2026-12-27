@@ -36,7 +36,7 @@ export function TechView({ step, who = "tech" }: { step: TechKey; who?: Who }) {
 
 function Frame({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
   return (
-    <div data-slot="walk-tech" className={wide ? "mx-auto w-full max-w-6xl" : "mx-auto w-full max-w-xl"}>
+    <div data-slot="walk-tech" className={wide ? "mx-auto w-full max-w-(--page-wide)" : "mx-auto w-full max-w-xl"}>
       {children}
     </div>
   )

@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -300,7 +301,7 @@ export default async function SmartControllersPage() {
             description="Every city runs its own program. Pick yours for the amounts, who qualifies and what the controller costs you after the rebate."
             align="left"
           />
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <Grid as="ul" cols={{ base: 1, sm: 2, lg: 3 }} gap="lg" align="stretch">
             {CITY_RACHIO.map((city) => {
               const est = estimateNetCost(city, 8, p.rachio)
               return (
@@ -327,7 +328,7 @@ export default async function SmartControllersPage() {
                 </li>
               )
             })}
-          </ul>
+          </Grid>
         </div>
       </section>
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 import type { FlowText } from "../FlowFrame"
@@ -94,13 +95,13 @@ export function PhoneInbox({ texts, onLink, onUnsubscribe }: { texts: FlowText[]
           </ul>
         )}
       </div>
-      <nav aria-label="Messages or Mail" className="sticky bottom-0 grid grid-cols-2 border-t border-border bg-stone/90 text-sm">
+      <Grid aria-label="Messages or Mail" as="nav" cols={{ base: 2 }} gap="none" align="stretch" className="sticky bottom-0 border-t border-border bg-stone/90 text-sm">
         {(["messages", "mail"] as const).map((k) => (
           <button key={k} type="button" aria-pressed={tab === k} onClick={() => (setTab(k), setOpen(null))} className={cn("min-h-12 font-medium", tab === k ? "text-[#0a66c2]" : "text-muted-foreground")}>
             {k === "messages" ? "Messages" : "Mail"}
           </button>
         ))}
-      </nav>
+      </Grid>
     </div>
   )
 }

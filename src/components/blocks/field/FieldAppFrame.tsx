@@ -54,7 +54,7 @@ export function FieldAppFrame({ role, tab, atHome, onTab, messages, onCreate, ac
   const bar = useMemo(() => ({ mode: "bar" as const, title: titleSlot, actions: actionsSlot, primary: null, ownCreate: true, field: true, controls: controlsSlot }), [titleSlot, actionsSlot, controlsSlot])
   const home = atHome ?? tab === "home"
   return (
-    <div data-slot="field-app" data-role={role} className="mx-auto min-h-dvh w-full max-w-[430px] bg-cream text-foreground shadow-[0_0_0_1px_var(--border)] [--admin-tabbar-h:calc(3.5rem+env(safe-area-inset-bottom))]">
+    <div data-slot="field-app" data-role={role} className="mx-auto min-h-dvh w-full max-w-(--page-phone) bg-cream text-foreground shadow-[0_0_0_1px_var(--border)] [--admin-tabbar-h:calc(3.5rem+env(safe-area-inset-bottom))]">
       <header data-slot="field-app-header" className="sticky top-0 z-30 border-b border-border bg-cream">
         <div className="flex min-h-16 items-center gap-2 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-2">
           {home && (
@@ -89,11 +89,11 @@ export function FieldAppFrame({ role, tab, atHome, onTab, messages, onCreate, ac
         </UndoToastProvider>
       </AdminBarContext.Provider>
       {/* the "+" sits in a reserved strip (the pinned bar's own height and look), so the list ends above it and no row's text or action is ever under it at any scroll position; a screen with its own pinned bar has the "+" in that bar's row instead */}
-      {onCreate && <div aria-hidden data-slot="field-fab-strip" className="fixed inset-x-0 bottom-[var(--admin-tabbar-h)] z-30 mx-auto h-[4.5rem] max-w-[430px] border-t border-border bg-background before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-cream before:via-cream/80 before:to-transparent [[data-slot=field-app]:has([data-slot=field-action-bar])_&]:hidden" />}
+      {onCreate && <div aria-hidden data-slot="field-fab-strip" className="fixed inset-x-0 bottom-[var(--admin-tabbar-h)] z-30 mx-auto h-[4.5rem] max-w-(--page-phone) border-t border-border bg-background before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-cream before:via-cream/80 before:to-transparent [[data-slot=field-app]:has([data-slot=field-action-bar])_&]:hidden" />}
       {onCreate && <FloatingCreate onClick={onCreate} />}
       <FieldTabBar role={role} active={tab} messages={messages} onSelect={onTab} />
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
-        <SheetContent side="bottom" data-slot="more-sheet" tabIndex={-1} onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())} className="mx-auto max-w-[430px] gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))] outline-hidden">
+        <SheetContent side="bottom" data-slot="more-sheet" tabIndex={-1} onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())} className="mx-auto max-w-(--page-phone) gap-0 rounded-t-lg pb-[calc(0.75rem+env(safe-area-inset-bottom))] outline-hidden">
           <SheetHeader className="px-4 pt-4 pb-2">
             <SheetTitle className="type-admin-card text-navy">More</SheetTitle>
             <SheetDescription className="sr-only">Who is signed in, notification settings and Sign out.</SheetDescription>

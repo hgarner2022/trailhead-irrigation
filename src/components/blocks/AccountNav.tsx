@@ -45,7 +45,7 @@ export function AccountNav({ firstName, current, isStaff = false, onSignOut, cla
   const here = placeOf(current ?? route ?? "")
   return (
     <header data-slot="account-nav" className={cn("border-b border-border bg-background", className)}>
-      <div className="mx-auto flex max-w-5xl flex-wrap items-end gap-x-8 gap-y-0 container-padding-x pt-2">
+      <div className="mx-auto flex max-w-(--page) flex-wrap items-end gap-x-8 gap-y-0 container-padding-x pt-2">
         <Link href="/account" className="flex min-h-11 items-center gap-3 self-center pb-2" aria-label="Trailhead Lawn & Irrigation, your account">
           <Image src="/images/logo-badge.png" alt="" width={51} height={36} className="h-9 w-auto" />
         </Link>

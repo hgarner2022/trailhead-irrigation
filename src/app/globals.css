@@ -22,12 +22,12 @@
 @source not "../components/ui/avatar.tsx";
 @source not "../components/ui/chart.tsx";
 @source not "../components/ui/checkbox.tsx";
+@source not "../components/ui/page-container.tsx";
 @source not "../components/ui/hover-card.tsx";
 @source not "../components/ui/command.tsx";
 @source not "../components/ui/dialog.tsx";
 @source not "../components/ui/dropdown-menu.tsx";
 @source not "../components/ui/label.tsx";
-@source not "../components/ui/page-container.tsx";
 @source not "../components/ui/popover.tsx";
 @source not "../components/ui/resizable.tsx";
 @source not "../components/ui/scroll-area.tsx";

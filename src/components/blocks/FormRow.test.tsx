@@ -50,7 +50,7 @@ describe("FormRow", () => {
       </FormRow>,
     )
     const row = document.querySelector('[data-slot="form-row"]')!
-    expect(row.className).toContain("md:grid-cols-[112px_minmax(0,1fr)]")
+    expect(row.className).toContain("md:grid-cols-[var(--label-col)_minmax(0,1fr)]")
     expect(screen.getByText("From and to").className).toContain("md:col-start-2")
     expect(screen.getByRole("alert").className).toContain("md:col-start-2")
     expect(screen.getByLabelText("Hours")).toBeInTheDocument()

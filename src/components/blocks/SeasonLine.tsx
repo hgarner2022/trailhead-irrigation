@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { cn } from "@/lib/utils"
 import type { Pass, PassVisit, TimingPreference } from "@/lib/admin/types"
 import { monthName, monthShort, preferenceLabel, preferenceOf, writtenDate } from "@/lib/admin/format"
@@ -178,7 +179,7 @@ export function SeasonLine(props: SeasonLineProps) {
         </div>
         <span aria-hidden className={cn("absolute top-5 -bottom-1 z-0 w-px bg-primary", align === "end" && "-translate-x-px")} style={markerStyle} />
       </div>
-      <div className="grid grid-cols-8 pt-1.5">
+      <Grid cols={{ base: 8 }} gap="none" align="stretch" className="pt-1.5">
         {SEASON_MONTHS.map((month, i) => (
           <div key={month} data-slot="season-month" className="relative text-center font-display text-xs uppercase tracking-normal text-muted-foreground @sm:tracking-wide">
             <span aria-hidden className="absolute left-0 -top-1.5 h-1.5 w-px bg-border" />
@@ -186,7 +187,7 @@ export function SeasonLine(props: SeasonLineProps) {
             {monthShort(month)}
           </div>
         ))}
-      </div>
+      </Grid>
       {caption && <figcaption className="mt-3 text-sm text-muted-foreground">{caption}</figcaption>}
     </figure>
   )

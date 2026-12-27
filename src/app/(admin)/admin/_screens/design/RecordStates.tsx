@@ -20,7 +20,7 @@ const BACK: Record<Section, string> = { jobs: "Back to Jobs", customers: "Back t
 export function RecordNotFound({ section }: { section: Section }) {
   const crumb = listCrumb(section)
   return (
-    <article data-slot="record-not-found" className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6">
+    <article data-slot="record-not-found" className="mx-auto flex w-full max-w-(--page-wide) flex-col gap-4 px-4 py-4 sm:px-6">
       <TextLink href={crumb.href} className="-ml-1 flex w-fit gap-0 px-1 type-admin-body">
         <span aria-hidden>‹&nbsp;</span>
         {crumb.label}
@@ -52,7 +52,7 @@ function CardShape({ rows }: { rows: number }) {
 
 export function RecordPageLoading() {
   return (
-    <div data-slot="record-page-loading" role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6">
+    <div data-slot="record-page-loading" role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full max-w-(--page-wide) flex-col gap-4 px-4 py-4 sm:px-6">
       <Skeleton className={`h-4 w-16 ${SHAPE}`} />
       <Skeleton className={`h-9 w-64 ${SHAPE}`} />
       <Skeleton className={`h-4 w-48 ${SHAPE}`} />

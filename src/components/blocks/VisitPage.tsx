@@ -1,3 +1,4 @@
+import { PageContainer } from "@/components/ui/page-container"
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { Home } from "lucide-react"
@@ -46,7 +47,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
   // the card holds what is included, the price and the receipts; with none of them it is not drawn at all (an empty white card under the band was "too much going on")
   const hasDetails = Boolean(m.mustBeHome || m.included || m.priceLine || m.receipts.length > 0)
   return (
-    <main data-slot="account-visit" className="mx-auto max-w-3xl space-y-6 container-padding-x py-8 sm:py-12">
+    <PageContainer as="main" width="text" data-slot="account-visit" className="space-y-6 py-8 sm:py-12">
       {topSlot}
       {m.invoice && <InvoiceBanner jobName={m.service} total={m.invoice.total} dueOn={m.invoice.dueOn} status={m.invoice.status} payHref={m.invoice.payHref} />}
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
@@ -144,7 +145,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
           </Button>
         </section>
       )}
-    </main>
+    </PageContainer>
   )
 }
 

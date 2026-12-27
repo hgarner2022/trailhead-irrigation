@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useId, useRef, useState, useTransition, type ChangeEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { TIME_ZONE, shortDate } from "@/lib/admin/format"
@@ -209,14 +210,14 @@ export function Photos({ photos, audience = "staff", configured = true, onAdd, o
               <p className="mt-2 text-sm text-muted-foreground">{PHOTO_WORDS.empty}</p>
             )
           ) : (
-            <ul className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Grid as="ul" cols={{ base: 2, md: 4 }} gap="snug" align="stretch" className="mt-3">
               {shown.map((p) => (
                 <Tile key={p.id} photo={p} audience={audience} customerName={customerName} canShow={canShow} onShow={onShow} onRemove={onRemove} onAsk={setAsked} />
               ))}
               {pending.map((item) => (
                 <PendingTile key={item.key} item={item} onRetry={retry} onDismiss={(key) => setPending((rows) => rows.filter((r) => r.key !== key))} />
               ))}
-            </ul>
+            </Grid>
           )}
           {onAdd && (
             <>

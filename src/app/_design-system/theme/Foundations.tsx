@@ -17,7 +17,7 @@ const WEIGHTS = names((n) => /^font-weight-/.test(n))
 const TRACKING = names((n) => /^tracking-/.test(n))
 const SHADOWS = names((n) => /^shadow/.test(n))
 const CONTROLS = names((n) => /^control/.test(n))
-const SPACE = names((n) => /^(spacing|section-y|gutter|page)/.test(n))
+const SPACE = names((n) => /^(spacing|section-y|gutter|label-col|page)/.test(n))
 const MOTION = names((n) => /^motion-/.test(n))
 const SHAPE = ["radius"]
 const NOT_COLOUR = new Set([...SIZES, ...ROLES, ...FONTS, ...WEIGHTS, ...TRACKING, ...SHADOWS, ...CONTROLS, ...SPACE, ...MOTION, ...SHAPE])
@@ -156,7 +156,7 @@ export function Foundations() {
       </DsGroup>
 
       <DsGroup title="Spacing" line="One unit. Every padding, gap, width and height utility is a multiple of it: p-4 is four units.">
-        <DsItem name="The unit and the page rhythm" use="spacing, the section padding, the page gutter and the customer page widths">
+        <DsItem name="The unit and the page rhythm" use="spacing, the section padding and the page gutter">
           <List>
             {SPACE.map((n) => (
               <Row key={n} name={n}>

@@ -273,3 +273,19 @@ Every `.tsx` block has a story. Problems only:
 - Block usage counts match imports by path; blocks under `field/` are imported through `field/index`, so their own counts read low.
 - Shape counts are per source line; a class string split over several lines counts once per line.
 - The tree had 161 uncommitted files; counts may move a little when that work lands.
+
+
+## Progress (Dec 27 2026, same day)
+
+Hannah kept 12px on the scale. Done so far, each move producing the same classes as before (measured on the real pages):
+
+- `Grid` gained 4px (`xs`), 12px (`snug`), the `md` breakpoint, a start at a breakpoint (no `base`), `gapX` / `gapY`, `gap="none"` and `as` (`ul`, `ol`, `dl`, `section`, `nav`).
+- `SplitAside` (`components/sections`) owns the service page's text beside a side card (11 pages).
+- `--label-col` (7rem) is the label column of `RecordPanel`, `FormRow` and `SettingsList`.
+- The gate rule `hand-grid` started at 162 and is at 99 in 52 files. The website stylesheet no longer skips `ui/grid.tsx`.
+
+What is left of the 99 needs a decision each: gaps off the scale (20 and 40 on the website's card grids, 2 and 10 in the admin), uneven templates (`1fr auto` money rows, `auto 1fr` key lists), grids whose classes are built with `cn()`, and page frames.
+
+**Spacing snapped to the scale (Hannah, Dec 27 2026: "Snap to the scale").** In column layouts 20 became 24 and 40 became 48 (14 spots: the website's card grids, the stacked gap of `SplitAside`, a few admin and blocks layouts). `SplitAside` keeps its 64 from `lg`, the website's one wide gap. `hand-grid` is at 81 in 45 files. A gap of 20 or 40 outside a column layout was not touched.
+
+**Page widths (Hannah, Dec 27 2026: "Page widths").** One frame, `PageContainer` (`ui/page-container.tsx`, from PR 426, taken as it is so there is one): `--page-form` 640, `--page-text` 768, `--page` 1024. Added here: `--page-wide` 1152 (an office record page; `RecordPage` and its loading states) and `--page-phone` 430 (the team phone app's column, sheets and bars; eight typed `max-w-[430px]`). Moved: the account header and the customer visit page (same widths as before), the Season Pass checkout column (672 to 640, the booking form's width), the admin error and not-found pages and the global error page (576 to 640). PR 426 owns the account, pay, quote and unsubscribe pages. Not moved: prototype walkthrough frames, toasts, `ApiDocs`.

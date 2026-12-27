@@ -14,5 +14,5 @@ export interface SplitAsideProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 export function SplitAside({ wide = "first", align = "stretch", className, ...props }: SplitAsideProps) {
-  return <div data-slot="split-aside" className={cn("grid grid-cols-1 gap-10 lg:gap-16", WIDE[wide], ALIGN[align], className)} {...props} />
+  return <div data-slot="split-aside" className={cn("grid grid-cols-1 gap-12 lg:gap-16", WIDE[wide], ALIGN[align], className)} {...props} />
 }
