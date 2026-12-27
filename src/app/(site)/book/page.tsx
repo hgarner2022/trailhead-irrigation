@@ -100,7 +100,7 @@ export default async function BookPage() {
                 </p>
                 <Link
                   href="/aeration"
-                  className={cn(buttonVariants(), "mt-1")}
+                  className={cn(buttonVariants(), "mt-1 max-md:h-11")}
                 >
                   Book core aeration
                 </Link>

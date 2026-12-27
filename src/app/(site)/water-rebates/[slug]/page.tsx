@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { cn } from "@/lib/utils"
 import { notFound } from "next/navigation"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { CTAStrip } from "@/components/sections/CTAStrip"
@@ -166,7 +167,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                 href={SLOW_THE_FLOW.signupUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-md:h-11 max-md:text-sm")}
               >
                 Sign up at Resource Central
                 <ExternalLink className="h-4 w-4 ml-1" />
@@ -189,7 +190,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                     href={program.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                    className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-md:h-11 max-md:text-sm")}
                   >
                     Learn more
                     <ExternalLink className="h-4 w-4 ml-1" />

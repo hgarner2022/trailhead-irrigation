@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { cn } from "@/lib/utils"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
 import { CTAStrip } from "@/components/sections/CTAStrip"
@@ -229,7 +230,7 @@ export default async function SprinklerInstallationPage() {
           />
           <DefinitionList items={LOCAL} variant="card" itemBg="cream" columns={2} />
           <div>
-            <Link href="/water-rebates" className={buttonVariants({ variant: "outline" })}>
+            <Link href="/water-rebates" className={cn(buttonVariants({ variant: "outline" }), "max-md:h-11")}>
               Check local rebates
             </Link>
           </div>

@@ -17,7 +17,6 @@ import { DoNotServiceLine } from "@/components/blocks/DoNotServiceTag"
 
 /** The towns a property can be in (the database's six) */
 export const TOWNS: readonly Town[] = TOWN_NAMES
-export const FIELD = "min-h-11 w-full rounded-lg border border-input bg-background px-3 type-admin-body"
 export const LABEL = "mb-1 block type-admin-label text-foreground"
 const digits = (s: string | undefined) => (s ?? "").replace(/\D/g, "")
 
