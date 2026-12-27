@@ -177,7 +177,7 @@ export default async function PricingPage() {
             className="group mt-6 flex flex-col gap-4 rounded-lg border-2 border-primary bg-cream p-6 md:flex-row md:items-center md:justify-between transition-colors hover:bg-primary/5"
           >
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary">Season Pass</p>
+              <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark">Season Pass</p>
               <p className="type-site-heading text-navy">
                 Turn-on and blowout on one schedule, with your days picked when you reserve
               </p>

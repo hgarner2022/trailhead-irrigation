@@ -141,7 +141,7 @@ function Cell({ y }: { y?: { firstFrost: string | null; hardFreeze: string | nul
   const november = parts(y.hardFreeze).m >= 11
   return (
     <td className="px-4 py-3 align-top">
-      <span className={cn("block text-sm font-semibold", november ? "text-primary" : "text-foreground")}>{short(y.hardFreeze)}</span>
+      <span className={cn("block text-sm font-semibold", november ? "text-primary-dark" : "text-foreground")}>{short(y.hardFreeze)}</span>
       {y.firstFrost && <span className="block text-xs text-muted-foreground mt-0.5">Frost {short(y.firstFrost)}</span>}
     </td>
   )
@@ -214,7 +214,7 @@ export default async function FirstFreezeDatesPage() {
 
             <Card className="bg-cream h-full">
               <CardContent className="p-8 flex flex-col h-full">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">At a glance</p>
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark">At a glance</p>
                 <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
                   <span className="type-site-figure text-navy">
                     {medianLow} to {medianHigh}
@@ -337,7 +337,7 @@ export default async function FirstFreezeDatesPage() {
           <FaqList faqs={FAQS} itemBg="cream" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             Ready to get on the schedule? See{" "}
-            <Link href="/sprinkler-blowout" className="text-primary hover:underline font-medium">
+            <Link href="/sprinkler-blowout" className="text-primary-dark hover:underline font-medium">
               sprinkler blowout and winterization
             </Link>
             .

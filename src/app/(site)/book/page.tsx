@@ -47,11 +47,11 @@ export default async function BookPage() {
           <JobberEmbed />
           <p className="text-xs text-muted-foreground leading-relaxed text-center">
             By booking, you agree to our{" "}
-            <Link href="/privacy" className="text-primary hover:underline">
+            <Link href="/privacy" className="text-primary-dark hover:underline">
               Privacy Policy
             </Link>{" "}
             and{" "}
-            <Link href="/terms" className="text-primary hover:underline">
+            <Link href="/terms" className="text-primary-dark hover:underline">
               Terms and Conditions
             </Link>
             , including the cancellation policy, and consent to receive

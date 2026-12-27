@@ -42,7 +42,7 @@ export default async function TermsPage() {
           </p>
 
           <p>
-            These Terms &amp; Conditions (&quot;Terms&quot;) govern the services provided by Trailhead Lawn &amp; Irrigation LLC (&quot;Trailhead,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) to the customer (&quot;you&quot; or &quot;your&quot;). By booking, scheduling, or accepting service from Trailhead, you agree to these Terms. If you do not agree, please do not book service. These Terms work together with our <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.
+            These Terms &amp; Conditions (&quot;Terms&quot;) govern the services provided by Trailhead Lawn &amp; Irrigation LLC (&quot;Trailhead,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) to the customer (&quot;you&quot; or &quot;your&quot;). By booking, scheduling, or accepting service from Trailhead, you agree to these Terms. If you do not agree, please do not book service. These Terms work together with our <Link href="/privacy" className="text-primary-dark hover:underline">Privacy Policy</Link>.
           </p>
 
           <h2 className="type-site-sub text-foreground mt-6">1. Our services</h2>
@@ -156,7 +156,7 @@ export default async function TermsPage() {
 
           <h2 className="type-site-sub text-foreground mt-6">16. Severability and entire agreement</h2>
           <p>
-            If any provision of these Terms is found unenforceable, the remaining provisions will remain in full force and effect. These Terms, together with any written service agreement, invoice, or quote we provide and our <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>, form the complete agreement between you and Trailhead with respect to our services.
+            If any provision of these Terms is found unenforceable, the remaining provisions will remain in full force and effect. These Terms, together with any written service agreement, invoice, or quote we provide and our <Link href="/privacy" className="text-primary-dark hover:underline">Privacy Policy</Link>, form the complete agreement between you and Trailhead with respect to our services.
           </p>
 
           <h2 id="season-pass" className="type-site-sub text-foreground mt-6">17. Season Pass</h2>
@@ -183,8 +183,8 @@ export default async function TermsPage() {
           <ul className="list-disc pl-6 flex flex-col gap-2">
             <li><strong className="text-foreground">Trailhead Lawn &amp; Irrigation LLC</strong></li>
             <li>{company.addressLine}</li>
-            <li>Phone: <a href={company.phoneTel} className="text-primary hover:underline">{company.phoneDisplay}</a></li>
-            <li>Email: <a href={`mailto:${company.email}`} className="text-primary hover:underline">{company.email}</a></li>
+            <li>Phone: <a href={company.phoneTel} className="text-primary-dark hover:underline">{company.phoneDisplay}</a></li>
+            <li>Email: <a href={`mailto:${company.email}`} className="text-primary-dark hover:underline">{company.email}</a></li>
           </ul>
         </div>
       </section>

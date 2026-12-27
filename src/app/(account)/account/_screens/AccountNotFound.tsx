@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/blocks/EmptyState"
 import { Button } from "@/components/ui/button"
 import { TextRyan } from "@/components/blocks/TextRyan"
 import { useCompany } from "@/components/blocks/company-context"
+import { PageContainer } from "@/components/ui/page-container"
 
 // What /account/* says when a visit (or receipt) cannot be opened (UX audit row 3): the account header comes from the account layout around it, this is the body. The way on is
 // the customer's visits, or Ryan. Pure render; a client component for the company's first name (`useCompany`).
@@ -15,7 +16,7 @@ export const ACCOUNT_NOT_FOUND_LINE = accountNotFoundLine("Ryan")
 export function AccountNotFound() {
   const company = useCompany()
   return (
-    <main data-slot="account-not-found" className="mx-auto max-w-xl container-padding-x py-10">
+    <PageContainer as="main" width="form" data-slot="account-not-found" className="py-10">
       <EmptyState
         scene="compass"
         size="page"
@@ -31,6 +32,6 @@ export function AccountNotFound() {
           </div>
         }
       />
-    </main>
+    </PageContainer>
   )
 }

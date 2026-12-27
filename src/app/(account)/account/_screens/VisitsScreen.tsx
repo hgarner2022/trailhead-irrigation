@@ -8,6 +8,7 @@ import { portalTimeline, type TimelineRow } from "@/lib/portal/timeline"
 import { rowDayWithTime, type BookedTimes } from "@/lib/portal/booked-time"
 import { BOOK_LINKS_OFF, bookLink, type BookLinks } from "@/lib/booking-links"
 import { cn } from "@/lib/utils"
+import { PageContainer } from "@/components/ui/page-container"
 
 // Visits: the one timeline (docs/plans/2026-11-18-customer-portal-v2-design.md, section 3). "Coming up" then "Past", one row per visit with its day, what it is, the Season Pass
 // label, the street when there are two properties, the money word and one pill; every row opens the visit page. A customer with two properties gets a street filter
@@ -76,8 +77,8 @@ export function VisitsScreen({ customer, jobs, today, timing, street, times, boo
   const upcoming = all.upcoming.filter(keep)
   const past = all.past.filter(keep)
   return (
-    <main data-slot="account-visits" className="mx-auto max-w-3xl space-y-8 container-padding-x py-8">
-      <h1 className="sr-only">Visits</h1>
+    <PageContainer as="main" width="text" data-slot="account-visits" className="space-y-8 py-8">
+      <h1 className="type-title text-navy">Visits</h1>
       {all.streets.length > 1 && <StreetFilter streets={all.streets} street={street} />}
       {all.upcoming.length + all.past.length === 0 ? (
         <EmptyState
@@ -97,6 +98,6 @@ export function VisitsScreen({ customer, jobs, today, timing, street, times, boo
           {past.length > 0 && <Section id="visits-past" title="Past" rows={past} empty="" bookHref={bookLink(book)} />}
         </>
       )}
-    </main>
+    </PageContainer>
   )
 }

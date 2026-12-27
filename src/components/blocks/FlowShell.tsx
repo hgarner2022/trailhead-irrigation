@@ -35,7 +35,7 @@ export interface FlowShellProps {
   className?: string
 }
 
-const COLUMN = "mx-auto w-full max-w-[640px]"
+const COLUMN = "mx-auto w-full max-w-(--page-form)"
 
 export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, hideNext = false, done, homeHref = "/", onClose, className }: FlowShellProps) {
   const closeClass = "inline-flex min-h-(--control-touch) min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-base font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

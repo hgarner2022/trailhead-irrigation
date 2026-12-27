@@ -7,6 +7,7 @@ import { fullDay, METHOD_PHRASE } from "@/lib/portal/words"
 import { PrintButton } from "./PrintButton"
 import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
 import { usd } from "@/lib/portal/words"
+import { PageContainer } from "@/components/ui/page-container"
 
 // The printable receipt for one payment, built from the payment row: who paid, for what, how and when. It is the receipt for a check, Venmo or cash
 // payment, which has no card receipt; a card payment's page also links the card receipt. "What we did" (the visit's checklist and the photos shared with the customer) sits under the
@@ -16,7 +17,7 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
   const how = METHOD_PHRASE[receipt.method] ?? receipt.method
   const isCheck = receipt.method === "check"
   return (
-    <main data-slot="account-receipt" className="mx-auto max-w-xl space-y-4 container-padding-x py-8 print:max-w-none print:p-0">
+    <PageContainer as="main" width="form" data-slot="account-receipt" className="space-y-4 py-8 print:max-w-none print:p-0">
       <Card className="print:border-0 print:shadow-none">
         <CardContent className="space-y-5 p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4">
@@ -70,6 +71,6 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
           </a>
         )}
       </div>
-    </main>
+    </PageContainer>
   )
 }

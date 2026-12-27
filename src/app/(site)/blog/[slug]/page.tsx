@@ -106,7 +106,7 @@ function renderInlineFormatting(text: string, book: BookLinks) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:underline font-medium"
+            className="text-primary-dark hover:underline font-medium"
           >
             {label}
           </a>
@@ -116,7 +116,7 @@ function renderInlineFormatting(text: string, book: BookLinks) {
         <Link
           key={i}
           href={href}
-          className="text-primary hover:underline font-medium"
+          className="text-primary-dark hover:underline font-medium"
         >
           {label}
         </Link>
