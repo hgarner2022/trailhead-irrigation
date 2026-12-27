@@ -6,7 +6,7 @@ const meta = {
   title: "Blocks/BookedCard",
   component: BookedCard,
   parameters: { layout: "padded" },
-  args: { service: "Sprinkler repair", day: "Tuesday, April 20", time: "10:30 am", where: "123 Briggs St, Erie" },
+  args: { service: "Sprinkler repair", day: "Tuesday, April 20", time: "10:30 am", where: "123 Briggs St, Erie", who: "Ryan" },
   decorators: [(Story) => <div className="max-w-md"><Story /></div>],
 } satisfies Meta<typeof BookedCard>
 export default meta

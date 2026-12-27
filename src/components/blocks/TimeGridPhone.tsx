@@ -42,7 +42,8 @@ export function TimeGridPhone(props: TimeGridProps) {
 
   return (
     <div data-slot="time-grid" data-form="phone" className={cn("min-w-0", props.className)}>
-      <div role="group" aria-label="Day" className={cn("-mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-2", columns.length === 1 && "hidden")}>
+      {/* `relative`: the strip must be the containing block of today's `sr-only` words. They are absolutely positioned, and without it they escaped the strip's own scroll and, once today's chip sat past the right edge (a Friday or a Saturday at 375), made the whole page 412 wide (visual audit, Dec 26 2026). */}
+      <div role="group" aria-label="Day" className={cn("relative -mx-1 flex snap-x gap-1.5 overflow-x-auto px-1 pb-2", columns.length === 1 && "hidden")}>
         {columns.map((c, i) => (
           <button key={c.day} type="button" aria-pressed={i === dayIndex} onClick={() => setDayIndex(i)} className={cn(CHIP, "min-w-16 snap-start", i === dayIndex ? "border-navy bg-navy text-white" : cn("border-transparent", c.today ? "text-primary-dark" : "text-navy"))}>
             <span className="font-semibold">{c.label}</span>

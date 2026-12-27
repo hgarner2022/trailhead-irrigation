@@ -116,7 +116,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
         <div className="container-padding-x mx-auto max-w-7xl">
           <div className="flex items-center justify-between gap-4 h-16 md:h-20">
-            <Link href="/" className="shrink-0" aria-label="Trailhead Lawn & Irrigation, home">
+            <Link href="/" className="inline-flex min-h-11 shrink-0 items-center" aria-label="Trailhead Lawn & Irrigation, home">
               <Image
                 src="/images/logo-horizontal-trim.png"
                 alt="Trailhead Lawn & Irrigation"
@@ -181,7 +181,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="inline-flex items-center justify-center h-10 w-10 rounded-lg hover:bg-stone"
+                className="-mr-0.5 inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-stone"
                 aria-label="Open menu"
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-menu"
@@ -207,7 +207,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="inline-flex items-center justify-center h-10 w-10 rounded-lg hover:bg-stone"
+            className="-mr-0.5 inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-stone"
             aria-label="Close menu"
           >
             <X className="h-6 w-6" />

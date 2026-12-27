@@ -1,4 +1,4 @@
-import { longDay, whenText, whoIsComing } from "./format"
+import { longDay, whenText, whoIsComingFirst } from "./format"
 import { calendarLinks, visitAsk, visitSummary } from "./date-messages"
 import { button, compose, customerDoc, summary } from "./layout"
 import type { AdminAlertData, BookingConfirmationData, NotClosedCrewData, RenderedEmail } from "./types"
@@ -11,7 +11,7 @@ export function bookingConfirmationEmail(d: BookingConfirmationData): RenderedEm
     // CP 3 (inventory section 3): "We remind you the day before" is true by either channel; the text promise was not.
     preheader: v.startTime ? "Add it to your calendar below." : "We remind you the day before. Add it to your calendar below.",
     title: `Your ${v.name} is booked`,
-    lead: `${whoIsComing(v)} will be there ${whenText(v.day, v.startTime)}.${v.startTime ? "" : " We remind you the day before."}`,
+    lead: `${whoIsComingFirst(v)} will be there ${whenText(v.day, v.startTime)}.${v.startTime ? "" : " We remind you the day before."}`,
     parts: [visitSummary(v), ask, action, calendarLinks(v, d.company)],
     why: "You are getting this because you booked a visit with Trailhead.",
   })

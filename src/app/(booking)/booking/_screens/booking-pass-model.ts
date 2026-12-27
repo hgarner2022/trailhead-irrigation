@@ -1,8 +1,8 @@
-// What the booking form says about a Season Pass bought on a date, pure (docs/plans/2026-11-20-season-pass-booking-research.md): the review step's rows, one per visit, and the lines of the booked card.
+// What the booking form says about a Season Pass bought on a date, pure (docs/plans/2026-11-20-season-pass-booking-research.md): the review receipt's lines, one per visit, and the lines of the booked card.
 // A visit that is open now (or within a month) shows its exact day and time (the customer taps both); a visit that is months away shows its preference and, on the booked
 // card, when it is scheduled; the July inspection months away is "Not scheduled yet" (`waitingDay`). A preference is named "Our recommended", "Early season" or "Late season" with its month, in the
 // account's own words (`timingLine`; Hannah, Nov 23 2026). Each visit row says what it costs, and the review ends with the season total, as the checkout shows it (journeys audit finding 5).
-import type { ReviewRow } from "@/components/blocks/BookingReview"
+import type { PriceLine } from "@/components/blocks/PriceLines"
 import type { BookedVisitLine } from "@/components/blocks/BookedCard"
 import type { TimingPreference } from "@/lib/admin/types"
 import { dayAtTime, type DayTimePick } from "@/lib/booking/day-time"
@@ -13,7 +13,6 @@ import { SEASON_PASS_VISITS, visitPrice, type SeasonPassVisit } from "@/lib/seas
 import { timingLine } from "@/lib/portal/preference-words"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { longDay } from "@/lib/portal/words"
-import type { FormStep } from "./booking-form-model"
 import type { BookedPassSummary } from "./booking-form-types"
 
 export const VISIT_NAMES: Record<PlanKind, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }
@@ -40,19 +39,17 @@ export const choiceStatement = (kind: PlanKind, preference: TimingPreference, ti
 const waitingWords = (kind: PlanKind, prefs: Prefs, timing?: SeasonTiming) => choiceStatement(kind, prefs[kind] ?? "recommended", timing)
 
 /**
- * The review step's rows for a pass: the season when it starts next year, and one row per visit with its exact day and time, or its preference, and what it costs (a Change link goes to the step
- * that asked). The preference a visit booked exactly keeps for the seasons after is not said here: it starts as the part of the window of the day picked and is changed in the account.
+ * The review receipt's lines for a pass: one per visit with what it costs and, under its name, its exact day and time or its preference. The turn-on the pass carries into next season has its
+ * preference and no price: it is not sold here. The preference a visit booked exactly keeps for the seasons after is not said: it is changed in the account.
  */
-export function passReviewRows(plan: PassPlan, picks: Picks, _prefs: Prefs, go: (step: FormStep) => void, zones = 8, rates?: Rates, timing?: SeasonTiming): ReviewRow[] {
-  const visits = plan.visits.map((v): ReviewRow => {
-    if (v.mode === "exact") {
-      const p = picks[v.kind]
-      return { label: visitName(v), value: [p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "No day yet.", visitCostWords(v.kind, zones, rates)], onChange: () => go("day") }
-    }
-    return { label: visitName(v), value: [waitingWords(v.kind, _prefs, timing), visitCostWords(v.kind, zones, rates)], onChange: () => go("preference") }
+export function passReceiptLines(plan: PassPlan, picks: Picks, prefs: Prefs, zones = 8, rates?: Rates, timing?: SeasonTiming): PriceLine[] {
+  const visits = plan.visits.map((v): PriceLine => {
+    const p = picks[v.kind]
+    const when = v.mode === "exact" ? (p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "No day yet.") : waitingWords(v.kind, prefs, timing)
+    return { name: visitName(v), value: visitCostWords(v.kind, zones, rates), notes: [when] }
   })
-  const renewal = plan.renewal.map((v): ReviewRow => ({ label: visitName(v), value: [waitingWords(v.kind, _prefs, timing)], onChange: () => go("preference") }))
-  return [...(plan.startsNextSeason ? [{ label: "Season", value: String(plan.season) }] : []), ...visits, ...renewal]
+  const renewal = plan.renewal.map((v): PriceLine => ({ name: visitName(v), value: "", notes: [waitingWords(v.kind, prefs, timing)] }))
+  return [...visits, ...renewal]
 }
 
 /** What a Season Pass bought in the form holds, for the host (`onPassBooked`): each visit open now with the day and time picked, every other with its timing preference. */

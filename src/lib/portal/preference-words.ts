@@ -35,13 +35,16 @@ export const timingLine = (kind: PreferenceKind, preference: TimingPreference, t
   return `${TIMING_LABEL[preference]}, ${month.charAt(0).toLowerCase()}${month.slice(1)}`
 }
 
+/** What a visit with no day and no preference reads, on the account and in the Season Pass confirmation. */
+export const NOT_SCHEDULED = "Not scheduled yet"
+
 /**
  * What a visit with no day reads (Hannah, Nov 22 2026: a visit months away takes only a preference, and we schedule it about two weeks before and tell the customer). A Season Pass visit
  * reads its preference in her words and the one sentence she allowed; any other waiting visit says it is not scheduled and that we will tell the customer, by their channel, when it is. Never a prompt to pick a day.
  */
 export function waitingDay(kind: string, preference: TimingPreference | null | undefined, channel?: ContactChannel | null, timing?: SeasonTiming): { heading: string; detail: string } {
   if (preference && (kind === "turn-on" || kind === "blowout" || kind === "inspection")) return { heading: timingLine(kind, preference, timing), detail: SCHEDULE_NOTE }
-  return { heading: "Not scheduled yet", detail: dayLaterLine(channel) }
+  return { heading: NOT_SCHEDULED, detail: dayLaterLine(channel) }
 }
 
 /** What is asked, as a heading: "When would you like your fall blowout?" */

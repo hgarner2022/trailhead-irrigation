@@ -92,12 +92,12 @@ One frame in `src/emails/layout.ts`; an email supplies words and picks parts and
 | Part | Rule |
 |---|---|
 | Frame | One column, 600px, white card on #F5F5F4, the logo on its white plate (`logo-email.png`) over a 4px orange rule, a cream footer |
-| Type | One web-safe stack (Helvetica Neue, Helvetica, Arial). Four sizes only: 28 the heading, 18 the lead, 16 everything you read, 14 labels, small print and the footer. Secondary text is #57534E |
+| Type | One web-safe stack (Helvetica Neue, Helvetica, Arial). Five sizes only (`SIZES` in `layout.ts`; the owner, Dec 26 2026: "the font is way too large"): 24 the heading (22 on a phone), 20 the key figure of a summary, 16 the lead, 15 everything you read, 13 labels, small print and the footer. Body text is never under 15px. Secondary text is #57534E |
 | Heading | One `h1`, the fact in a few words; never the customer's name |
 | Greeting | "Hi Andrea," on its own line under the heading, from the first word of the stored first name; "Hi there," when there is no usable name. No greeting on staff emails or the sign-in link. Never "Hi, Andrea," and never a greeting inside the lead. A saved sentence in Settings that opens with "Hi {firstName}," loses that opening at send time |
-| Lead | One sentence, 18px: what happened, to which service, at which address |
+| Lead | One sentence, 16px: what happened, to which service, at which address |
 | Facts and money | Fact rows have a 112px label; the money table ends in a bold Total under a navy rule; Subtotal and Sales tax are quiet |
-| Button | One per email: filled orange-dark, 52px tall, 16px bold white. A second action is a text link under it, one per line |
+| Button | One per email: filled orange-dark, 44px tall, 15px bold white. A second action is a text link under it, one per line |
 | Preheader | 20 to 100 characters that add to the subject and the heading; never the lead; the frame pads it |
 | Footer | Business name, address, phone, one why-you-got-this sentence, on every email. Customer emails end "The Trailhead crew" above it |
 | Plain text | Written with the HTML: greeting, lead, facts, the links on their own lines, sign-off, address, phone, the why line |

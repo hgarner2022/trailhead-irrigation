@@ -1,6 +1,7 @@
 "use client"
 
 import { seasonTiming, type SeasonTiming } from "@/lib/settings/season-windows"
+import { SelectField } from "@/components/blocks/SelectField"
 import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { useState } from "react"
@@ -9,7 +10,7 @@ import { DayField } from "@/components/blocks/DayField"
 import { useUndoToast } from "@/components/blocks/UndoToast"
 import { MAX_ZONES, MIN_ZONES, SEASON_PASS_VISITS, passVisitsFrom, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 import type { AdminData } from "@/lib/admin/types"
-import { FIELD, LABEL, choiceReady, newCustomerFrom, propertyIdFor, propertyOfChoice, type CustomerChoice } from "./CustomerPicker"
+import { LABEL, choiceReady, newCustomerFrom, propertyIdFor, propertyOfChoice, type CustomerChoice } from "./CustomerPicker"
 import type { NewPassInput, VisitActions } from "./visit-actions-types"
 import { FORM_STATUS, useRunner } from "./use-runner"
 
@@ -102,13 +103,13 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
       <fieldset>
         <legend className={LABEL}>Zones and the July inspection</legend>
         <div className="grid grid-cols-2 gap-3">
-          <select aria-label="Zones" value={zones} onChange={(e) => setZones(Number(e.target.value))} className={FIELD}>
+          <SelectField aria-label="Zones" value={zones} onChange={(e) => setZones(Number(e.target.value))}>
             {ZONE_CHOICES.map((z) => (
               <option key={z} value={z}>
                 {`${z} zones`}
               </option>
             ))}
-          </select>
+          </SelectField>
           <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-input px-3 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/10">
             <input type="checkbox" checked={inspection} onChange={(e) => setInspection(e.target.checked)} className="size-4 accent-primary" />
             July inspection

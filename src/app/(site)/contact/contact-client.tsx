@@ -134,7 +134,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                     <select
                       id="service"
                       name="service"
-                      className="h-10 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-10 md:text-sm"
                       required
                     >
                       <option value="">Select a service...</option>

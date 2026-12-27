@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import { CheckList } from "@/components/sections/CheckList"
 import { cn } from "@/lib/utils"
+import { TAP_44 } from "@/components/sections/tap-target"
 
 type ServicePriceCardProps = {
   title: string
@@ -91,7 +92,7 @@ export function ServicePriceCard({
         {learnMoreLink && (
           <Link
             href={learnMoreLink.href}
-            className="text-sm text-primary hover:underline font-medium mt-auto"
+            className={cn(TAP_44, "text-sm text-primary hover:underline font-medium mt-auto")}
           >
             {learnMoreLink.label}
           </Link>
@@ -100,7 +101,8 @@ export function ServicePriceCard({
           href={bookHref}
           className={cn(
             buttonVariants({ size: "sm" }),
-            "w-full",
+            // 44 high with 14 text on a phone (it is the card's one action); the small 32 button from md
+            "w-full max-md:h-11 max-md:text-sm",
             !learnMoreLink && "mt-auto"
           )}
         >

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { cn } from "@/lib/utils"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
@@ -127,7 +128,7 @@ export default function WaterRebatesPage() {
                 href={SLOW_THE_FLOW.signupUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonVariants({ size: "sm" })}
+                className={cn(buttonVariants({ size: "sm" }), "max-md:h-11 max-md:text-sm")}
               >
                 Sign up at Resource Central
                 <ExternalLink className="h-4 w-4 ml-1" />
@@ -136,7 +137,7 @@ export default function WaterRebatesPage() {
                 href={SLOW_THE_FLOW.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-md:h-11 max-md:text-sm")}
               >
                 Learn more
                 <ExternalLink className="h-4 w-4 ml-1" />

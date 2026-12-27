@@ -12,7 +12,7 @@ import { BookingForm } from "./BookingForm"
 //    four; Review marks the address "On file". The office sees: a booking linked to the existing customer and property, no duplicate, nothing to check.
 // 2. DIFFERENT EMAIL, a new person at a known property. The customer sees: the same "On file" address and the same prefilled yard facts, but nothing fills in on the contact step and no card is offered:
 //    the card step asks for a card as for a new customer. The office sees: the booking at the same property with the note "Email differs from the one on file" (Admin / Requests, "New, address on file, another email").
-// 3. NEW ADDRESS. The customer sees: no mark, nothing filled in, "New" on Review. The office sees: a new customer and a new property.
+// 3. NEW ADDRESS. The customer sees: no mark, nothing filled in, no mark on Review. The office sees: a new customer and a new property.
 //
 // Never shown back, in any of them: a gate code, an access note, a card number beyond its brand and last four, or anything personal before the email is confirmed. Nothing is sent.
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
@@ -149,10 +149,10 @@ const newDetails = on({ initial: { step: "details", service: "spring-turn-on", f
 })
 export const NewAddressDetailsPhone: Story = { ...newDetails.phone }
 export const NewAddressDetailsLaptop: Story = { ...newDetails.laptop }
-/** 3c. Review: the address reads New. The office sees a new customer and a new property. */
+/** 3c. Review: the address has no mark (only a known address says On file). The office sees a new customer and a new property. */
 const newReview = on({ initial: { step: "confirm", service: "repair", fields: { ...fresh, access: "yes", email: SAME, firstName: "Andrea", lastName: "Dalton", phone: "(970) 555-0123" }, picks: picked, card: "saved" } }, "New address, 3 Review", {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("New")).toBeInTheDocument()
+    await expect(canvas.queryByText("New")).toBeNull()
     await expect(canvas.queryByText("On file")).toBeNull()
   },
 })

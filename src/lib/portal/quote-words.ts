@@ -34,7 +34,7 @@ export const quoteText = (f: QuoteFacts, company?: Company) => openText(`your qu
 /** Sent only when Ryan presses Remind. */
 export const quoteReminderText = (f: QuoteFacts, company?: Company) => openText(`a reminder about your quote for ${OF(f)}, ${f.total}. Approve or decline here: ${f.link}`, company)
 
-export const quoteApprovedText = (f: QuoteFacts & { depositPaid?: boolean }, company?: Company) => openText(`you approved your quote for ${OF(f)}, ${f.total}.${f.depositPaid && f.deposit ? ` We received your ${f.deposit} deposit.` : ""} ${ryanSetsDayLine("text")}`, company)
+export const quoteApprovedText = (f: QuoteFacts & { depositPaid?: boolean }, company?: Company) => openText(`you approved your quote for ${OF(f)}, ${f.total}.${f.depositPaid && f.deposit ? ` We received your ${f.deposit} deposit.` : ""} ${ryanSetsDayLine("text", "Ryan")}`, company)
 
 export const quoteDeclinedText = (f: QuoteFacts, company?: Company) => openText(`you declined your quote for ${OF(f)}, ${f.total}.`, company)
 

@@ -258,7 +258,12 @@ describe("bookings.passDays and the season dates Settings holds", () => {
     expect((await eventsOf(db, { kind: "job.sold", jobId: sold.jobId }))[0]!.detail).toMatchObject({ source: "website", name: "Season Pass", renewalTurnOn: "later" })
     // no day, so no date text; the purchase confirmation still goes
     const [job] = await db.select().from(s.job).where(eq(s.job.id, sold.jobId))
-    expect((await db.select().from(s.messageLog).where(eq(s.messageLog.customerId, job!.customerId))).map((m) => m.kind)).toEqual(["purchase-confirmation"])
+    const sent = await db.select().from(s.messageLog).where(eq(s.messageLog.customerId, job!.customerId))
+    expect(sent.map((m) => `${m.kind}:${m.channel}`)).toEqual(["purchase-confirmation:email"])
+    // the email says the Preference the customer chose, in the account's words, and when it is scheduled, once; never "Ryan sets the day"
+    expect(sent[0]!.body).toMatch(/Your visits\nFall blowout: Preference: Early season, [a-z]+ October\n/)
+    expect(sent[0]!.body.match(/We'll schedule it about two weeks before and tell you the day and time\./g)).toHaveLength(1)
+    expect(sent[0]!.body).not.toMatch(/Ryan sets the day|Who is coming/)
 
     // Settings › Services › Season Pass timing saved to 45 days: the same blowout is now booked on a day and exact time.
     const [org] = await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, ORG))

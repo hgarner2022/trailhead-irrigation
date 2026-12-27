@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { BLOG_POSTS, getBlogPost, getReadingTime } from "@/lib/blog"
 import { buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import { TAP_44 } from "@/components/sections/tap-target"
 import { Separator } from "@/components/ui/separator"
 import { Card, CardContent } from "@/components/ui/card"
 import Link from "next/link"
@@ -177,7 +179,7 @@ export default async function BlogPostPage({
         {/* Back link */}
         <Link
           href="/blog"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
+          className={cn(TAP_44, "inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8")}
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Blog
@@ -356,13 +358,13 @@ export default async function BlogPostPage({
           <div className="flex gap-3">
             <Link
               href={bookLink(book)}
-              className={buttonVariants()}
+              className={cn(buttonVariants(), "max-md:h-11")}
             >
               Book Online
             </Link>
             <a
               href={company.phoneTel}
-              className={buttonVariants({ variant: "outline" })}
+              className={cn(buttonVariants({ variant: "outline" }), "max-md:h-11")}
             >
               Call {company.phoneDisplay}
             </a>

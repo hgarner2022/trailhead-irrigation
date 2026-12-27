@@ -91,7 +91,12 @@ describe("a different email at an address on file", () => {
     expect(emails[0]!.text).toContain(street)
     expect(emails[0]!.text).toContain("Need to change it? Text Ryan at (303) 555-0000.")
     expect(texts[0]!.body).toMatch(/^Hey, this is Ryan with Trailhead Lawn & Irrigation\. Your repair is confirmed for .* Need to change it\? Text Ryan at \(303\) 555-0000\. Reply STOP to opt out\.$/)
-    const all = JSON.stringify([emails, texts, (await toBooker(out.visitId)).map((q) => q.payload)])
+    // Everything handed to the providers and kept in the queue, less the random text that is the booker's own: their visit's id, the queue items' ids (the once-only keys) and the calendar link's
+    // signature. A random id holds any four digits about once in a thousand, which failed this test by chance against the gate code and the card (Dec 26 2026); with those out, no other id may be left.
+    const items = await toBooker(out.visitId)
+    const all = [out.visitId, ...items.map((q) => q.id)].reduce((text, id) => text.split(id).join("(own id)"), JSON.stringify([emails, texts, items.map((q) => q.payload)])).replace(/token=[\w-]+/g, "token=(signed)")
+    expect(all).toContain("/api/visits/(own id)/calendar.ics?token=(signed)")
+    expect(all).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/)
     for (const theirs of ["Olga", "Oldowner", "olga", "555-0111", "5550111", "4477", "4242", "/account", first.visitId, customerId]) expect(all, theirs).not.toContain(theirs)
     // the customer on file is told as before, and the booker's messages are in nobody's story
     expect(await messagesOf(out.visitId)).toEqual(["booking-confirmation:email", "date-set:sms"])

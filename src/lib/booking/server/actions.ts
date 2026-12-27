@@ -43,15 +43,14 @@ export function refusal(error: unknown, company?: Company): Extract<BookResult, 
 }
 
 /**
- * A booked visit as the Booked screen shows it, read the way the messages read it (`loadVisitFacts`): who is coming only once the day-before message for that day exists (so never at
- * booking: the screen says "We're coming"), and the calendar links the date emails carry (Google's link and the signed .ics, which needs no sign-in). Null on any trouble: the screen then has no
+ * A booked visit as the Booked screen shows it, read the way the messages read it (`loadVisitFacts`): who is coming by the emails' rule (the person who has the visit now, `person`; the screen says "The Trailhead crew" when there is none), and the calendar links the date emails carry (Google's link and the signed .ics, which needs no sign-in). Null on any trouble: the screen then has no
  * calendar row.
  */
 async function bookedVisit(ctx: Ctx, visitId: string, kind: string): Promise<BookedVisitFacts | null> {
   try {
     const facts = await loadVisitFacts(ctx.db, visitId, readAppUrl())
     if (!facts) return null
-    return { kind, who: facts.who ?? null, calendar: calendarLinks(facts, await loadCompany(ctx.db, ctx.organizationId)) }
+    return { kind, who: facts.person ?? facts.who ?? null, calendar: calendarLinks(facts, await loadCompany(ctx.db, ctx.organizationId)) }
   } catch {
     return null
   }

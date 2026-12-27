@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { cn } from "@/lib/utils"
+import { TAP_44 } from "@/components/sections/tap-target"
 
 export type FaqItem = {
   question: string
@@ -44,7 +45,7 @@ export function FaqList({ faqs, itemBg = "cream", className }: FaqListProps) {
             {faq.relatedLink && (
               <Link
                 href={faq.relatedLink.href}
-                className="text-sm text-primary hover:underline font-medium w-fit"
+                className={cn(TAP_44, "text-sm text-primary hover:underline font-medium w-fit")}
               >
                 {faq.relatedLink.label}
               </Link>

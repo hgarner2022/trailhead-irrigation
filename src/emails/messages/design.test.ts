@@ -28,7 +28,7 @@ describe.each(withEmail)("the email of $name", (m) => {
 
   it("uses only the five sizes", () => {
     const sizes = new Set([...body.matchAll(/font-size:(\d+)px/g)].map((x) => Number(x[1])).filter((n) => n > 1))
-    for (const n of sizes) expect([32, 28, 18, 16, 14]).toContain(n)
+    for (const n of sizes) expect([24, 20, 16, 15, 13]).toContain(n)
   })
 
   it("keeps money in tabular figures when it shows any", () => {

@@ -78,7 +78,7 @@ export interface VisitFacts {
   minutes?: number
   /** the first name of the person on the visit ("Ryan"); null while the visit has no one, and then the messages say nothing about who */
   who: string | null
-  /** the first name a text about this visit opens with ("Hey, this is Ryan with ..."): the person on the visit whether or not `who` may be said yet; absent in older rows, which read `who` */
+  /** the first name of the person who has the visit now, whether or not `who` may be said yet (the day-before message): a text about this visit opens with it ("Hey, this is Ryan with ...") and the emails say who is coming from it (`whoIsComing`); absent when no one has the visit and in older rows, which read `who` */
   person?: string | null
   /** the property's gate code and on-site contact, when it has them; no template says them yet (step 3 writes them into the facts only) */
   gateCode?: string
@@ -107,16 +107,33 @@ export function noteLine(note: string | undefined): string {
   return plain ? (/[.!?]$/.test(plain) ? plain : `${plain}.`) : ""
 }
 
-/** Who is coming, as a sentence subject: the person's first name, else "Ryan and the crew" while the visit has no one. */
-export const whoIsComing = (v: Pick<VisitFacts, "who">) => v.who ?? "Ryan and the crew"
+/** "the Trailhead crew": who is coming when no one has the visit, in the words of the sign-off every customer email carries (never a second literal). */
+export const THE_CREW = `${SIGN_OFF.charAt(0).toLowerCase()}${SIGN_OFF.slice(1)}`
+
+/**
+ * Who is coming, for EVERY customer email (the owner, Dec 26 2026: "It should default to whoever on the schedule is in there, and if it's unassigned, then it should say the Trailhead crew.
+ * It may be Ryan, it may not be."): the first name of the person on the visit when someone has it, else "the Trailhead crew". Never a typed name. `person` is who has the visit now;
+ * a row queued before it was carried has only `who` (the name once the day-before message existed). Texts do not read this: they keep `who` and their own rule.
+ */
+export const whoIsComing = (v: Partial<Pick<VisitFacts, "who" | "person">>) => v.person ?? v.who ?? THE_CREW
+
+/** The same at the start of a sentence: "Ryan", "The Trailhead crew". */
+export const whoIsComingFirst = (v: Partial<Pick<VisitFacts, "who" | "person">>) => {
+  const who = whoIsComing(v)
+  return `${who.charAt(0).toUpperCase()}${who.slice(1)}`
+}
 
 
-/** What Ryan does at each visit, one plain line, as the done step and the confirmation say it. */
-export const RYAN_DOES = {
-  "turn-on": "Ryan turns the water on, runs every zone and checks the heads.",
-  inspection: "Ryan runs every zone and looks for coverage gaps, clogged nozzles and zones that run long, then adjusts what he finds.",
-  blowout: "Ryan blows the water out of every line before the first hard freeze.",
-} as const
+/**
+ * What happens at each visit, one plain line, said of whoever is coming (`whoIsComingFirst`: the person on the visit, else "The Trailhead crew"; the owner, Dec 26 2026: never a
+ * typed "Ryan"). The crew is the default for a caller that holds no visit.
+ */
+export const visitDoes = (kind: "turn-on" | "inspection" | "blowout", who: string = whoIsComingFirst({})) =>
+  kind === "turn-on"
+    ? `${who} turns the water on, runs every zone and checks the heads.`
+    : kind === "inspection"
+      ? `${who} runs every zone and looks for coverage gaps, clogged nozzles and zones that run long, then adjusts what they find.`
+      : `${who} blows the water out of every line before the first hard freeze.`
 
 const andList = (items: string[]) => (items.length <= 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`)
 
