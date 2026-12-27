@@ -5,6 +5,7 @@ import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { googlePlaces } from "@/lib/places/google"
 import { bookingCatalogue } from "@/lib/booking/services"
 import type { ServiceDef } from "@/lib/services"
+import { CardLoading } from "./_screens/card-loading"
 import { StripeCard } from "@/app/(checkout)/season-pass/checkout/_screens/StripeCard"
 import { BookingForm } from "./_screens/BookingForm"
 import type { BookingProgress, BookRequest, PassBookRequest, RequestSend } from "./_screens/booking-form-types"
@@ -66,7 +67,7 @@ function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName
     const sessionId = sessionRef.current
     void (sessionId ? savedBookingCard({ clientKey, sessionId }).catch(() => null) : Promise.resolve(null)).then(onSaved)
   }, [clientKey, sessionRef, onSaved])
-  return secret ? <StripeCard publishableKey={stripeKey} clientSecret={secret} onComplete={saved} /> : <></>
+  return secret ? <StripeCard publishableKey={stripeKey} clientSecret={secret} onComplete={saved} /> : <CardLoading />
 }
 
 /** The photos picked on Details, sent under the booking's grant: each straight to the private store, then written by `bookings.addPhoto`. */

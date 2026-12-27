@@ -10,7 +10,7 @@ const BAND_SUFFIX = /,\s*(?:up to \d+|\d+ to \d+) zones$/i
 /** The most zones the sheet takes, as the Season Pass and the services' own rules do. */
 export const MAX_SHEET_ZONES = 16
 /** Keys of the four services the office books most, in the order they lead the picker. */
-const LEADING = ["repair", "turn-on", "blowout", "inspection"]
+export const LEADING = ["repair", "turn-on", "blowout", "inspection"]
 
 export interface ServiceGroup {
   /** the band key without its size: "turn-on", "repair", "rachio-install" */
