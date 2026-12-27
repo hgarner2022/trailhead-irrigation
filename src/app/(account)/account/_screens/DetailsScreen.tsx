@@ -7,6 +7,7 @@ import { SCHEDULE_NOTE_EACH } from "@/lib/booking/pass-words"
 import { TIMING_KEPT } from "@/lib/portal/preference-words"
 import { ContactForm, PreferencesForm, YardForm, type SaveResult, type TimingPreferences } from "./DetailsForms"
 import { DetailsMarketing } from "./DetailsMarketing"
+import { PageContainer } from "@/components/ui/page-container"
 
 // Details: the name and mobile (editable), the email (shown, with how to change it), Preferences (for a Season Pass holder: the timing they want for the spring turn-on and the fall blowout, kept for
 // every season; Hannah, Nov 22 2026), each service address with the yard facts the customer knows best (editable), and the card on file with Update your card. Sign out is in the account menu, once. The email is not editable here: a sign-in link must only ever go to an address on record,
@@ -45,8 +46,8 @@ const RECOMMENDED: TimingPreferences = { "turn-on": "recommended", blowout: "rec
 export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, timing, preferences = RECOMMENDED, onSavePreferences, onSaveContact, onSaveYard, onEmailOffers, onUpdateCard }: DetailsScreenProps) {
   const card = customer.card
   return (
-    <main data-slot="account-details" className="mx-auto max-w-3xl space-y-6 container-padding-x py-8">
-      <h1 className="sr-only">Details</h1>
+    <PageContainer as="main" width="text" data-slot="account-details" className="space-y-6 py-8">
+      <h1 className="type-title text-navy">Details</h1>
 
       <Card>
         <CardHeader>
@@ -117,6 +118,6 @@ export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, tim
       </Card>
 
       {onEmailOffers && <DetailsMarketing key={String(customer.emailOffers)} on={customer.emailOffers} onChange={onEmailOffers} />}
-    </main>
+    </PageContainer>
   )
 }

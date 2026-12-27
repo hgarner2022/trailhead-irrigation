@@ -102,7 +102,7 @@ export function ServiceCard({ entry, index = 0, selected, onToggle }: ServiceCar
         </span>
         <span className="min-w-0 flex-1">
           <span className="block type-option text-balance">{entry.name}</span>
-          {meta && <span className={cn("svc-fade mt-1 block text-sm leading-5 whitespace-nowrap tabular-nums", optionDetailClass(selected))}>{meta}</span>}
+          {meta && <span className={cn("svc-fade mt-1 block type-meta whitespace-nowrap tabular-nums", optionDetailClass(selected))}>{meta}</span>}
         </span>
       </button>
       <div ref={panel} id={`${id}-panel`} role="region" aria-label={entry.name} aria-hidden={!selected} inert={!selected} data-slot="service-panel" data-open={selected || undefined} className="svc-panel">

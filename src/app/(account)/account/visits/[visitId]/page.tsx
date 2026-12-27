@@ -84,7 +84,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
     <>
       <VisitScreen timing={timing} book={await loadAccountBookLinks(here.organizationId)} company={company} customer={customer} job={job} visitId={visitId} today={today} offers={offers} calendar={calendar} photos={photos} onRescheduleTime={onRescheduleTime} onHold={onHold} onCancel={onCancel} />
       {byLink && (
-        <p className="mx-auto max-w-3xl container-padding-x pb-8 text-base">
+        <p className="mx-auto max-w-(--page-text) container-padding-x pb-8 text-base">
           <Link href="/account" className="font-semibold text-primary-deep underline underline-offset-2">
             See your Trailhead account
           </Link>
