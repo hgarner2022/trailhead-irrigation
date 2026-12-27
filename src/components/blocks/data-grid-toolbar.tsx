@@ -45,6 +45,9 @@ interface ToolbarProps<T extends RowData> {
 
 // Radix closes the menu after a select; these menus stay open so several
 // columns can be changed in one visit.
+/** A toolbar button is the height and text size of the search box beside it (36, 14), not the small button's 32 and 12. */
+const TOOL = "h-(--control-compact) type-admin-label"
+
 const keepOpen = (event: Event, then?: () => void) => {
   event.preventDefault()
   then?.()
@@ -95,7 +98,7 @@ function ColumnsMenu<T extends RowData>({ table, nameId, disabled }: Pick<Toolba
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={disabled}>
+        <Button variant="outline" size="sm" className={TOOL} disabled={disabled}>
           <SlidersHorizontal className="size-3.5" aria-hidden />
           Columns
         </Button>
@@ -146,7 +149,7 @@ function ExportButton<T extends RowData>({ table, exportName, disabled }: Pick<T
     downloadCsv(exportName, rowsToCsv(header, records))
   }
   return (
-    <Button variant="outline" size="sm" disabled={disabled || rows.length === 0} onClick={save}>
+    <Button variant="outline" size="sm" className={TOOL} disabled={disabled || rows.length === 0} onClick={save}>
       <Download className="size-3.5" aria-hidden />
       Export {rows.length} {rows.length === 1 ? "row" : "rows"}
     </Button>
@@ -187,7 +190,7 @@ export function DataGridToolbar<T extends RowData>({ table, nameId, search, filt
         <GridFilterChip key={filter.column} table={table} filter={filter} disabled={disabled} />
       ))}
       {anyActive && (
-        <Button variant="ghost" size="sm" onClick={clear} disabled={disabled}>
+        <Button variant="ghost" size="sm" className={TOOL} onClick={clear} disabled={disabled}>
           Clear filters
         </Button>
       )}

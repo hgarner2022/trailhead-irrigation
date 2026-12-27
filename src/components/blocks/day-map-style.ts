@@ -1,11 +1,12 @@
 import type { Person } from "@/lib/admin/types"
+import { FIELD_COLOURS } from "@/lib/field/tokens"
 import { personClass, readTokenColour, routesOf, shadeOf, type Stop } from "./day-map-helpers"
 
 // The pure-ish parts of DayMap kept out of its file: the tile style (OpenFreeMap, or a blank one when the tiles cannot load), whether WebGL is there, and the GeoJSON for the shaded patches and the route lines.
 
 export const STYLE = "https://tiles.openfreemap.org/styles/positron"
 /** Used when the tiles cannot be fetched: a plain background, so the pins and lines still draw. */
-const BLANK_STYLE = { version: 8 as const, sources: {}, layers: [{ id: "background", type: "background" as const, paint: { "background-color": "#f5f5f4" } }] }
+const BLANK_STYLE = { version: 8 as const, sources: {}, layers: [{ id: "background", type: "background" as const, paint: { "background-color": FIELD_COLOURS.stone } }] }
 const STYLE_WAIT_MS = 4000
 export async function styleOrBlank(): Promise<string | typeof BLANK_STYLE> {
   try {
