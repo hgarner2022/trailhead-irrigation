@@ -17,7 +17,7 @@ const WEIGHTS = names((n) => /^font-weight-/.test(n))
 const TRACKING = names((n) => /^tracking-/.test(n))
 const SHADOWS = names((n) => /^shadow/.test(n))
 const CONTROLS = names((n) => /^control/.test(n))
-const SPACE = names((n) => /^(spacing|section-y|gutter|label-col)/.test(n))
+const SPACE = names((n) => /^(spacing|section-y|gutter|label-col|page)/.test(n))
 const MOTION = names((n) => /^motion-/.test(n))
 const SHAPE = ["radius"]
 const NOT_COLOUR = new Set([...SIZES, ...ROLES, ...FONTS, ...WEIGHTS, ...TRACKING, ...SHADOWS, ...CONTROLS, ...SPACE, ...MOTION, ...SHAPE])

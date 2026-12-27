@@ -26,7 +26,7 @@ const NEXT: Partial<Record<string, TripState>> = { "On my way": "active", "Mark 
 function Strip({ stage, onReset }: { stage: TripState; onReset: () => void }) {
   const at = STEPS.findIndex(([, s]) => s.includes(stage))
   return (
-    <nav aria-label="Flow" data-slot="flow-strip" className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm shadow-sm">
+    <nav aria-label="Flow" data-slot="flow-strip" className="mx-auto mb-4 flex max-w-(--page-wide) flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm shadow-sm">
       <span className="font-semibold text-navy">Visit 1</span>
       <ol className="flex flex-1 flex-wrap items-center gap-2">
         {STEPS.map(([name], i) => (
