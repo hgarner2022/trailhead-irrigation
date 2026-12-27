@@ -33,4 +33,11 @@ describe("FlowShell", () => {
     rerender(<FlowShell question="Booked" step={6} total={6} done>body</FlowShell>)
     expect(screen.queryByRole("button")).toBeNull()
   })
+  it("on the last screen the small label is a plain line, not a heading: the body brings the page's h1", () => {
+    render(<FlowShell question="Booked" step={6} total={6} done><h1>Your repair is booked.</h1></FlowShell>)
+    expect(screen.getAllByRole("heading")).toHaveLength(1)
+    expect(screen.getByRole("heading", { level: 1, name: "Your repair is booked." })).toBeInTheDocument()
+    expect(screen.getByText("Booked").tagName).toBe("P")
+    expect(screen.getByText("Booked")).toHaveAttribute("id", "flow-heading")
+  })
 })
