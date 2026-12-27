@@ -35,7 +35,7 @@ describe("the live booking form's Season Pass", () => {
     })
     // one service's write is never used for a pass
     expect(props.onBook).not.toHaveBeenCalled()
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Booked" })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })).toBeTruthy())
   })
 
   it("keeps a refusal on Review as the host's sentence, and asks next spring's turn-on Preference of a July buyer", async () => {

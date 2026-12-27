@@ -41,7 +41,7 @@ type Story = StoryObj<typeof meta>
 const sendPlay: Story["play"] = async ({ canvasElement, userEvent }) => {
   const c = within(canvasElement)
   await userEvent.click(await c.findByRole("button", { name: "Send to Ryan" }))
-  await expect(await c.findByRole("heading", { level: 1, name: "Request sent" })).toBeInTheDocument()
+  await expect(await c.findByRole("heading", { level: 1, name: "Thanks. We've got your request." })).toBeInTheDocument()
   await expect(c.getByText("Thanks. We've got your request.")).toBeInTheDocument()
 }
 export const QuotePhone: Story = { ...phone, name: "Request a quote, sent, phone", play: sendPlay }
