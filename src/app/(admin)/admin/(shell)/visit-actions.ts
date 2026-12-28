@@ -18,7 +18,10 @@ import { weekdayOf } from "@/api/v1/shared"
 import { paidTotal } from "@/lib/money/words"
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { MoveOptions, NewPassInput, NotifyPreview, SoldPass } from "@/app/(admin)/admin/_screens/visit-actions-types"
-import { act, nothing, type ActionOutcome } from "./act"
+import { act, failure, nothing, type ActionOutcome } from "./act"
+import type { Ctx } from "@/api/core/context"
+import { ctxFromSession } from "@/lib/admin/api-ctx"
+import { requireAdmin } from "@/lib/auth/guard"
 
 // The server actions of the visit panel, the customer panel and New visit. Each one runs a handler through
 // `callApi` as the signed-in person, an admin or a tech (see act.ts: the API decides what a tech's press may do). A routine action answers with what the screen needs to offer
@@ -48,15 +51,28 @@ export const moveVisitTo = async (visitId: string, day: string, time: string | n
     return { day: v.scheduledOn, personId: v.personId, startTime: v.startTime, notified: notify }
   })
 
+/**
+ * A read asked from a screen: guarded and answered like `act`, but it refreshes nothing and drains nothing, because nothing changed. Through `act` each of these
+ * re-rendered the whole admin page before the write that follows it (a drag on the Schedule is a check, then the move), and the page was rendered twice or more for one press.
+ */
+async function quietRead<T>(run: (ctx: Ctx) => Promise<T>): Promise<ActionOutcome<T>> {
+  await requireAdmin("tech")
+  try {
+    return { ok: true, data: await run(await ctxFromSession()) }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
 /** What putting the visit on this person's day breaks, in `schedule.check`'s words (hard problems first). Only reads. */
 export const checkMove = async (visitId: string, to: { day: string; personId: string; start: string | null; minutes?: number }): Promise<ActionOutcome<string[]>> =>
-  act(async (ctx) => {
+  quietRead(async (ctx) => {
     const out = await callApi(ctx, scheduleCheck, { visitId, personId: to.personId, day: to.day, ...(to.start ? { start: to.start } : {}), ...(to.minutes ? { durationMinutes: to.minutes } : {}) } as never)
     return [...out.hard, ...out.soft].map((c) => c.words)
   })
 
 /** The message Notify the customer would send, already written; only reads. */
-export const notifyPreview = async (visitId: string): Promise<ActionOutcome<NotifyPreview>> => act((ctx) => callApi(ctx, visitsNotifyPreview, { id: visitId }))
+export const notifyPreview = async (visitId: string): Promise<ActionOutcome<NotifyPreview>> => quietRead((ctx) => callApi(ctx, visitsNotifyPreview, { id: visitId }))
 
 /** Send the moved-visit message, with the words as the person edited them. */
 export const notifyMove = async (visitId: string, text?: string): Promise<ActionOutcome<{ channel: "sms" | "email" }>> => act((ctx) => callApi(ctx, visitsNotifyMove, { id: visitId, ...(text ? { text } : {}) }))
