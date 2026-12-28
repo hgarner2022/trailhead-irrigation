@@ -88,7 +88,10 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const { property, welcomeName, offered, otherCard, setOtherCard, prefillOnce } = useKnownProperty({ place: fields.place, email: fields.email, known: signedIn ? () => signedIn.property : account ? (p) => knownFromAccount(account, p) ?? known(p) : known, perAddress: Boolean(account), other: initial.other, contactStep: step === "contact" && !quote, fields, setField: (f, v) => set(f, v), onEmail })
   const cardNow: CardChoice = card === "file" && !offered ? null : card
   const first = useRef(true)
-  const groups = useMemo(() => dayGroups({ service, plan, today, town, zones: fields.zones, offersFor, timing }), [service, plan, today, town, fields.zones, offersFor, timing])
+  const street = fields.place?.line1 ?? fields.address
+  // The street goes with the ask only after the address step: a half-typed one is never looked up.
+  const askStreet = step === "address" ? undefined : street
+  const groups = useMemo(() => dayGroups({ service, plan, today, town, street: askStreet, zones: fields.zones, offersFor, timing }), [service, plan, today, town, askStreet, fields.zones, offersFor, timing])
   const heldPicks = heldPicksOf(groups, picks)
   const heldPrefs = heldPrefsOf(plan, heldPicks, prefs, timing)
   const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs, area }
@@ -102,7 +105,6 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const termsHere = (step === "contact" && !quote) || (step === "confirm" && Boolean(signedIn) && service?.kind === "pass")
   const total = stepTotal(steps)
   const pick = heldPicks.visit
-  const street = fields.place?.line1 ?? fields.address
   const problems = attempted && !valid ? problemList(step, answers) : []
   const dirty = hasEntries({ service, fields, when, photos: photos.length, signedIn: Boolean(signedIn || (account && (fields.place ? isOnFilePlace(fields.place) : !fields.address.trim()))) })
   // One browser-history entry per step: the phone's Back button goes to the previous step and never out of the form.

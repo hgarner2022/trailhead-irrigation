@@ -9,6 +9,7 @@ import { loadOpenDays } from "./offers"
 import { routePeople } from "@/api/v1/people/handlers"
 import { today } from "@/api/v1/shared"
 import type { Town } from "@/lib/admin/types"
+import type { LatLng } from "../order"
 import { loadBookingLimits } from "@/lib/settings/server/booking-limits"
 import { SLOT_REFUSAL } from "./book-time"
 
@@ -30,6 +31,8 @@ export interface HoldRequest {
   kind: "turn-on" | "inspection" | "blowout" | "repair" | "install" | "water-efficiency" | string
   serviceKey?: string
   town: Town
+  /** the customer's own point (`streetPoint`), so a hold is checked as the offer and the booking are */
+  point?: LatLng | null
   zones?: number
   /** a pass for a later season starts on January 1 of it */
   season?: number
@@ -73,7 +76,7 @@ export async function holdSlots(ctx: Ctx, bookingKey: string, slots: HoldRequest
 
   const resolved: { req: HoldRequest; personId: string; minutes: number; kind: string }[] = []
   for (const req of slots) {
-    const { inputs, open } = await loadOpenDays(db, { organizationId, kind: req.kind, serviceKey: req.serviceKey, town: req.town, zones: req.zones, season: req.season, seasonWindow: true, today: today(ctx), noticeFrom: noticeFrom(ctx), holder, now }, 120)
+    const { inputs, open } = await loadOpenDays(db, { organizationId, kind: req.kind, serviceKey: req.serviceKey, town: req.town, point: req.point, zones: req.zones, season: req.season, seasonWindow: true, today: today(ctx), noticeFrom: noticeFrom(ctx), holder, now }, 120)
     const slot = open.find((o) => o.day === req.day)?.slots.find((x) => x.start === req.start && (!req.personId || x.personId === req.personId))
     if (!slot) throw new ApiError("unprocessable", SLOT_REFUSAL)
     resolved.push({ req, personId: slot.personId, minutes: inputs.service.minutes, kind: req.kind })

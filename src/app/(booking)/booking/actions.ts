@@ -22,13 +22,13 @@ const closed = () => !bookingFormEnabled()
 const ctx = async () => ctxForCheckout(undefined, { clientIp: clientIpFrom(await headers()) })
 
 /** The open days and exact times for one service at this address; null when they could not be read (the form asks again). */
-export async function loadOffers(q: { serviceKey: string; zones?: number; town: string; from?: string; until?: string }): Promise<DayTimeOffer[] | null> {
+export async function loadOffers(q: { serviceKey: string; zones?: number; town: string; street?: string; from?: string; until?: string }): Promise<DayTimeOffer[] | null> {
   if (closed()) return []
   return bookingOffers(await ctx(), q)
 }
 
 /** Holds the tapped time while the customer finishes booking. */
-export async function holdSlot(q: { clientKey: string; serviceKey: string; zones?: number; town: string; day: string; start: string }): Promise<boolean> {
+export async function holdSlot(q: { clientKey: string; serviceKey: string; zones?: number; town: string; street?: string; day: string; start: string }): Promise<boolean> {
   if (closed()) return false
   return holdBookingSlot(await ctx(), q)
 }
@@ -64,13 +64,13 @@ export async function createRequest(request: RequestSend, clientKey: string, wit
 type PassKind = "turn-on" | "inspection" | "blowout"
 
 /** The open days and exact times for one visit of a Season Pass bought today. */
-export async function loadPassOffers(q: { kind: PassKind; zones: number; town: string }): Promise<DayTimeOffer[] | null> {
+export async function loadPassOffers(q: { kind: PassKind; zones: number; town: string; street?: string }): Promise<DayTimeOffer[] | null> {
   if (closed()) return []
   return passOffers(await ctx(), q)
 }
 
 /** Holds the times tapped for a Season Pass's visits while the customer finishes. */
-export async function holdPassSlots(q: { clientKey: string; zones: number; town: string; slots: { kind: PassKind; day: string; start: string }[] }): Promise<boolean> {
+export async function holdPassSlots(q: { clientKey: string; zones: number; town: string; street?: string; slots: { kind: PassKind; day: string; start: string }[] }): Promise<boolean> {
   if (closed()) return false
   return holdPass(await ctx(), q)
 }

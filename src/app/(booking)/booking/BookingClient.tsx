@@ -93,12 +93,12 @@ export function BookingClient({ services, today, stripeKey, initialService, init
   const offersFor: OffersFor = useCallback(
     (_key, _minutes, town, from, until, ask) => {
       if (!ask || !town) return []
-      const id = `${ask.pass ? "pass:" : ""}${ask.serviceKey}|${ask.zones}|${town}|${from ?? ""}|${until ?? ""}`
+      const id = `${ask.pass ? "pass:" : ""}${ask.serviceKey}|${ask.zones}|${town}|${ask.street ?? ""}|${from ?? ""}|${until ?? ""}`
       if (offers[id] && !stale.current.has(id)) return offers[id]
       if (inBrowser && !asked.current.has(id)) {
         asked.current.add(id)
         // a pass visit's days are the server's own: it decides the window from the season dates Settings holds
-        const load = () => (ask.pass ? loadPassOffers({ kind: ask.pass, zones: ask.zones, town }) : loadOffers({ serviceKey: ask.serviceKey, zones: ask.zones, town, from, until })).catch(() => null)
+        const load = () => (ask.pass ? loadPassOffers({ kind: ask.pass, zones: ask.zones, town, street: ask.street }) : loadOffers({ serviceKey: ask.serviceKey, zones: ask.zones, town, street: ask.street, from, until })).catch(() => null)
         // Days that could not be read are asked for again, never shown as "no day is open": that would turn a booking into a request.
         const read = async (tries = 0): Promise<void> => {
           const list = await load()
@@ -121,16 +121,17 @@ export function BookingClient({ services, today, stripeKey, initialService, init
   const onStep = useCallback(
     (info: BookingProgress) => {
       const { pick, service, town } = info
+      const street = info.address || undefined
       if (info.step === "day" || info.step === "done" || !service || !town) return
       if (service.kind === "pass") {
         // every time tapped for the pass's visits is held together, and renewed together
         const slots = Object.entries(info.passPicks).flatMap(([kind, p]) => (p.day && p.start ? [{ kind: kind as "turn-on" | "inspection" | "blowout", day: p.day, start: p.start }] : []))
-        if (slots.length) void holdPassSlots({ clientKey: clientKey.current, zones: info.zones, town, slots })
+        if (slots.length) void holdPassSlots({ clientKey: clientKey.current, zones: info.zones, town, street, slots })
         return
       }
       if (!pick?.day || !pick.start) return
       held.current = `${pick.day}|${pick.start}`
-      void holdSlot({ clientKey: clientKey.current, serviceKey: service.serviceKeys[0] ?? service.key, zones: service.perZone ? info.zones : undefined, town, day: pick.day, start: pick.start })
+      void holdSlot({ clientKey: clientKey.current, serviceKey: service.serviceKeys[0] ?? service.key, zones: service.perZone ? info.zones : undefined, town, street, day: pick.day, start: pick.start })
     },
     [],
   )

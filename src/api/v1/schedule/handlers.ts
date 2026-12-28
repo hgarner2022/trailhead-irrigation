@@ -8,11 +8,12 @@ import { defineHandler } from "../../core/handler"
 import { addDays, Day, Id, Town, today, VisitKind } from "../shared"
 import { assertHoldOpen } from "@/lib/booking/server/flag"
 import { holderOf, holdSlots } from "@/lib/scheduling/server/holds"
+import { streetPoint } from "@/lib/scheduling/server/street-point"
 import { bookingLimitRange } from "@/lib/settings/booking-limits"
 import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
 import { firstBookableDay } from "@/lib/settings/scheduling"
 import { loadSchedulingRules } from "@/lib/settings/server/scheduling"
-import { AnyOfferOut, noticeFrom, readsWhy } from "./offers"
+import { AnyOfferOut, noticeFrom, readsWhy, StreetInput } from "./offers"
 import { customerOffers } from "@/lib/scheduling/customer-view"
 import { lowestScore } from "@/lib/scheduling/offer"
 import { timeText } from "@/emails/format"
@@ -129,7 +130,7 @@ export const scheduleSlots = defineHandler({
   scope: "read",
   checkout: true,
   summary: "Open days for a service, zone count and town, from tomorrow (for a customer, from the first day the saved notice allows), per person, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): they work the weekday, have a gap of the service's length inside their hours after the drive cushion to the visits already booked and the busy time on their Jobber calendar, and are under their count for the kind. `starts` is that person's open start times (every half hour); `remaining` is how many.",
-  input: z.object({ service: z.string().min(1).describe("A service key, e.g. `turn-on-8`."), zones: z.coerce.number().int().min(1).max(16).optional(), town: Town, from: Day.optional(), days: z.coerce.number().int().min(1).max(60).default(14) }),
+  input: z.object({ service: z.string().min(1).describe("A service key, e.g. `turn-on-8`."), zones: z.coerce.number().int().min(1).max(16).optional(), town: Town, street: StreetInput, from: Day.optional(), days: z.coerce.number().int().min(1).max(60).default(14) }),
   output: z.object({ data: z.array(SlotDay) }),
   async run(ctx, input) {
     const [service] = await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, input.service)))
@@ -146,7 +147,8 @@ export const scheduleSlots = defineHandler({
       throw new ApiError("unprocessable", `${service.name} days are ${windowWords(service)}; none of ${first} to ${last} fall in it`)
     // The one offer rule: each open day in the range, per person who has a gap of the service's length, with that person's open starts. Asked exactly as `bookings.create` asks it (counted from
     // today, the caller's own holds free, the season's window), so a day offered here is a day a booking takes.
-    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: input.town, zones: input.zones, today: today(ctx), noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now, seasonWindow: true }, 120)
+    const point = await streetPoint(ctx.db, ctx.organizationId, { street: input.street, town: input.town })
+    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: input.town, point, zones: input.zones, today: today(ctx), noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now, seasonWindow: true }, 120)
     const names = new Map((await routePeople(ctx)).map((p) => [p.id, p.name]))
     // a tech reads only their own open starts (who else is free is their schedule)
     const inRange = open.filter((o) => o.day >= first && o.day <= last).map((o) => ({ ...o, slots: o.slots.filter((x) => canSeePerson(ctx, x.personId)) })).filter((o) => o.slots.length > 0)
@@ -208,6 +210,7 @@ export const scheduleHold = defineHandler({
   summary: "Hold the start times a customer tapped for the few minutes it takes to finish booking (`expiresAt` says until when), so nobody else is offered them (a Season Pass holds both visits' times in one call: every slot or none). Each slot must be open by the one offer rule. A second call with the same bookingKey renews the slots it names (up to a longest time from the first call) and lets go of the ones it leaves out; a hold that has run out is simply gone. A caller holds only a few slots at once; past that the call answers rate_limited. Booking the slot (visits.pick, bookings.create) uses the hold up.",
   input: z.object({
     bookingKey: z.string().min(8).max(64).describe("The booking's own name, made by the caller and kept for the whole booking; a repeat call with it renews."),
+    street: StreetInput,
     purpose: z.enum(["booking", "season-pass"]).default("booking").describe("What the hold is for. `booking` (the default) is the booking form's and is open to the anonymous caller only while that form is on; `season-pass` is the Season Pass checkout's (turn-on, inspection and blowout only) and is open to it only while the checkout is on."),
     slots: z.array(z.object({
       kind: VisitKind,
@@ -225,7 +228,8 @@ export const scheduleHold = defineHandler({
     // The anonymous caller holds only for a purpose whose own flag is on: the booking form's holds follow APP_BOOKING_FORM, the Season Pass checkout's follow SEASON_PASS_CHECKOUT.
     assertHoldOpen(ctx, input.purpose)
     if (input.purpose === "season-pass" && input.slots.some((x) => x.kind !== "turn-on" && x.kind !== "inspection" && x.kind !== "blowout")) throw new ApiError("invalid", "A Season Pass hold is for the pass's own visits.")
-    const holds = await holdSlots(ctx, input.bookingKey, input.slots.map((x) => ({ kind: x.kind, serviceKey: x.service, town: x.town, zones: x.zones, season: x.season, day: x.day, start: x.start, personId: x.personId })))
+    const points = await Promise.all(input.slots.map((x) => streetPoint(ctx.db, ctx.organizationId, { street: input.street, town: x.town })))
+    const holds = await holdSlots(ctx, input.bookingKey, input.slots.map((x, i) => ({ point: points[i], kind: x.kind, serviceKey: x.service, town: x.town, zones: x.zones, season: x.season, day: x.day, start: x.start, personId: x.personId })))
     // who holds the slot is a schedule: a customer, a one-visit link and the public checkout read the day, the start and when it runs out, not the person
     return { expiresAt: holds.map((h) => h.expiresAt).sort()[0]!, holds: readsWhy(ctx) ? holds : holds.map((h) => ({ day: h.day, start: h.start, expiresAt: h.expiresAt })) }
   },

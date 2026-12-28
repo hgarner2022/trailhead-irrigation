@@ -13,7 +13,9 @@ import { bookedTimeColumns, hasBookedTime, SLOT_REFUSAL } from "@/lib/scheduling
 import { loadOpenDays } from "@/lib/scheduling/server/offers"
 import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
 import type { Ctx } from "@/api/core/context"
+import type { LatLng } from "@/lib/scheduling/order"
 import type { Town } from "@/lib/scheduling/types"
+import { recommendedRecord } from "@/lib/scheduling/recommended-record"
 import { openSlots, personFor, type Slot } from "./area-days"
 
 export interface ChosenDayInput {
@@ -47,25 +49,37 @@ async function knownPersonId(db: Database, organizationId: string, id: string): 
 /** Who is asking: the caller's holds are theirs to book over (`loadOpenDays` treats every other caller's hold as busy) and are used up once the time is booked. */
 export type ChosenDayCaller = Pick<Ctx, "principal" | "clientIp" | "now" | "organizationId">
 
+/** Where the yard is, when the caller knows: the point of its street and its zone count, so a time is checked exactly as it was offered. */
+export interface ChosenDayPlace {
+  point?: LatLng | null
+  zones?: number
+}
+
 /**
  * Whether the day AND the start the customer tapped is still an open slot of that person (the one offer rule), the caller's own hold on it counting as free.
  * A person the organization does not know is `null` (the day is not stored, as before); a time that is open is the person's id; one that is not is `false`.
  */
-async function openFor(db: Database, organizationId: string, caller: ChosenDayCaller | undefined, kind: string, chosen: ChosenDayInput, town: string, season: number, today: string, visitId?: string): Promise<string | null | false> {
+async function openFor(db: Database, organizationId: string, caller: ChosenDayCaller | undefined, kind: string, chosen: ChosenDayInput, town: string, season: number, today: string, visitId?: string, place: ChosenDayPlace = {}, seen?: (days: OpenDays) => void): Promise<string | null | false> {
   // a named person is checked as before; with none named, the slot open at that day and start names its own person
   const named = chosen.personId ? await knownPersonId(db, organizationId, chosen.personId) : undefined
   if (chosen.personId && !named) return null
-  const { open } = await loadOpenDays(db, { organizationId, kind, town: town as Town, ...(visitId ? { visitId } : {}), season, today, noticeFrom: caller ? noticeFrom(caller) : null, ...(caller ? { holder: holderOf(caller), now: caller.now } : {}) })
+  const { open } = await loadOpenDays(db, { organizationId, kind, town: town as Town, point: place.point, zones: place.zones, ...(visitId ? { visitId } : {}), season, today, noticeFrom: caller ? noticeFrom(caller) : null, ...(caller ? { holder: holderOf(caller), now: caller.now } : {}) })
+  seen?.(open)
   const slot = open.find((o) => o.day === chosen.day)?.slots.find((x) => x.start === chosen.start && (named === undefined || x.personId === named))
   return slot ? slot.personId : false
 }
+
+type OpenDays = Awaited<ReturnType<typeof loadOpenDays>>["open"]
 
 /**
  * Refuses, before anything is sold, a day the customer picked that is not an open time any more (another caller booked or holds it): the app's own sentence for it, so the screen sends the
  * customer back to pick again. The caller's own hold on a time does not count against it. A person the organization does not know is left to `holdChosenDays` (that visit waits for the scheduler).
  */
-export async function assertChosenDaysOpen(db: Database, organizationId: string, caller: ChosenDayCaller, days: ChosenDayInput[], town: string, season: number, today: string): Promise<void> {
-  for (const chosen of days) if ((await openFor(db, organizationId, caller, chosen.kind, chosen, town, season, today)) === false) throw new ApiError("unprocessable", SLOT_REFUSAL)
+export async function assertChosenDaysOpen(db: Database, organizationId: string, caller: ChosenDayCaller, days: ChosenDayInput[], town: string, season: number, today: string, place: ChosenDayPlace = {}): Promise<Partial<Record<ChosenDayInput["kind"], OpenDays>>> {
+  // the open days read for each visit are answered, so a caller can say what was recommended without asking again
+  const read: Partial<Record<ChosenDayInput["kind"], OpenDays>> = {}
+  for (const chosen of days) if ((await openFor(db, organizationId, caller, chosen.kind, chosen, town, season, today, undefined, place, (open) => (read[chosen.kind] = open))) === false) throw new ApiError("unprocessable", SLOT_REFUSAL)
+  return read
 }
 
 /**
@@ -75,14 +89,14 @@ export async function assertChosenDaysOpen(db: Database, organizationId: string,
  * time is on the visit. With `strict` a time that is not open any more is refused with the app's own sentence (`passes.create`: the customer picks again); otherwise it is not stored
  * and that visit waits for the scheduler, as is a day with a person the organization does not know.
  */
-export async function holdChosenDays(db: Database, jobId: string, days: ChosenDayInput[], town: string, season: number, today: string, opts: { caller?: ChosenDayCaller; strict?: boolean } = {}): Promise<number> {
+export async function holdChosenDays(db: Database, jobId: string, days: ChosenDayInput[], town: string, season: number, today: string, opts: { caller?: ChosenDayCaller; strict?: boolean } & ChosenDayPlace = {}): Promise<number> {
   const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, jobId))
   // Every day is checked before any is written, so a refusal leaves no visit half booked.
   const planned: { visitId: string; personId: string; chosen: ChosenDayInput }[] = []
   for (const v of visits) {
     const chosen = days.find((d) => d.kind === v.kind)
     if (!chosen) continue
-    const personId = await openFor(db, v.organizationId, opts.caller, v.kind, chosen, town, season, today, v.id)
+    const personId = await openFor(db, v.organizationId, opts.caller, v.kind, chosen, town, season, today, v.id, opts)
     if (personId === false && opts.strict) throw new ApiError("unprocessable", SLOT_REFUSAL)
     if (personId) planned.push({ visitId: v.id, personId, chosen })
   }
@@ -123,12 +137,15 @@ export function nextOpen(slots: Slot[], chosenDay: string): Slot | undefined {
   return days[0] ? personFor(slots, days[0]) : undefined
 }
 
+/** What was recommended for each visit kind when its time was picked (`bookings.createPass`). */
+export type Recommended = Record<string, { day: string; start: string } | null>
+
 /**
  * Turns the held days into scheduled visits once the pass is active: each goes to its chosen person and day, or, when that filled up
  * since, on the next open day. The touched days are ordered. A visit with no held day stays for the scheduler; one that is
  * already scheduled is left alone, so the webhook and the page both calling this changes nothing the second time.
  */
-export async function scheduleChosenDays(db: Database, jobId: string, town: string, season: number, today: string, now = new Date()): Promise<ShiftedDay[]> {
+export async function scheduleChosenDays(db: Database, jobId: string, town: string, season: number, today: string, now = new Date(), recommended?: Recommended): Promise<ShiftedDay[]> {
   const visits = await db.select().from(s.visit).where(and(eq(s.visit.jobId, jobId), eq(s.visit.status, "unscheduled")))
   const shifted: ShiftedDay[] = []
   const touched = new Map<string, { personId: string; day: string }>()
@@ -140,7 +157,7 @@ export async function scheduleChosenDays(db: Database, jobId: string, town: stri
       touched.set(`${v.personId}|${v.scheduledOn}`, { personId: v.personId, day: v.scheduledOn })
       await emitEvent(db, v.organizationId, "visit.scheduled", { visitId: v.id, ...who(v.personId), scheduledOn: v.scheduledOn, from: null }, {
         about: "visit", aboutId: v.id, customerId: v.customerId, jobId: v.jobId, visitId: v.id, who: "system", at: now,
-        detail: { name: visitName(v.kind), day: v.scheduledOn, from: null, personId: v.personId },
+        detail: { name: visitName(v.kind), day: v.scheduledOn, from: null, personId: v.personId, ...(recommended && v.kind in recommended ? recommendedRecord(recommended[v.kind] ?? null, { day: v.scheduledOn, start: v.startTime }) : {}) },
       })
       continue
     }
