@@ -38,7 +38,7 @@ export function PreferenceGroups({ visits, prefs, onPref, timing }: { visits: re
       {visits.map((v) => (
         <Group key={v.kind} visit={v} value={prefs[v.kind] ?? "recommended"} onChange={(p) => onPref(v.kind, p)} single={visits.length === 1} timing={timing} />
       ))}
-      <p data-slot="preference-note" className="text-base text-foreground">
+      <p data-slot="preference-note" className="type-body text-foreground">
         {visits.length === 1 ? SCHEDULE_NOTE : SCHEDULE_NOTE_EACH}
       </p>
     </div>

@@ -98,7 +98,7 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
       {typed.open ? (
         <>
           {!typed.asked && (
-            <p data-slot="address-cant-find" role="status" className="mb-4 text-base text-foreground">
+            <p data-slot="address-cant-find" role="status" className="mb-4 type-body text-foreground">
               {CANT_FIND}
             </p>
           )}
@@ -118,7 +118,7 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
         />
       )}
       {typed.open && state.place && !serviceability(state.place, area).ok && (
-        <p id="address-outside" role="alert" className="mt-3 text-sm text-destructive">
+        <p id="address-outside" role="alert" className="mt-3 type-meta text-destructive">
           {addressProblem({ ...state, serviceArea: area }, false)}
         </p>
       )}
@@ -139,7 +139,7 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
                   className={cn(optionClass({ selected: pressed }), "flex min-h-20 flex-col items-start justify-center px-4 py-3 text-left")}
                 >
                   <span className="type-option">{choice.name}</span>
-                  <span className={cn("mt-1.5 text-sm", pressed ? "text-white/80" : "text-muted-foreground")}>{choice.detail}</span>
+                  <span className={cn("mt-1.5 type-meta", pressed ? "text-white/80" : "text-muted-foreground")}>{choice.detail}</span>
                 </button>
               )
             })}
@@ -156,7 +156,7 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
             />
           )}
           {accessMissing && (
-            <p id={ACCESS_PROBLEM_ID} className="mt-3 text-sm text-destructive">
+            <p id={ACCESS_PROBLEM_ID} className="mt-3 type-meta text-destructive">
               {ACCESS_PROBLEM}
             </p>
           )}

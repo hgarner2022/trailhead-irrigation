@@ -47,7 +47,7 @@ export function useReveal<T extends HTMLElement>(duration: number, enabled = tru
 }
 
 export function Helper({ children }: { children: ReactNode }) {
-  return <p className="mt-6 text-base text-muted-foreground">{children}</p>
+  return <p className="mt-6 type-body text-muted-foreground">{children}</p>
 }
 
 /** `summary` replaces the Season Pass price block under the chips: the booking flow shows one service's price and says when it is charged. */
@@ -78,12 +78,12 @@ export function ZonesStep({ state, set, summary }: StepProps & { summary?: React
       <p data-slot="checkout-price" className="mt-10 type-figure text-navy">
         {formatMoney(priceOnSale(state.zones, state.inspection, state.today, state.passVisits, state.timing))}
       </p>
-      <p className="mt-2 text-base text-muted-foreground">per season, paid after each visit</p>
-      <p className="mt-1 text-sm text-muted-foreground tabular-nums">
+      <p className="mt-2 type-body text-muted-foreground">per season, paid after each visit</p>
+      <p className="mt-1 type-meta text-muted-foreground tabular-nums">
         {visitsOnSale(state.inspection, state.today, state.passVisits, state.timing).map((visit) => `${VISIT_SHORT[visit.key]} ${formatMoney(visitPrice(visit, state.zones))}`).join(" · ")}
       </p>
       {!visitsOnSale(state.inspection, state.today, state.passVisits, state.timing).some((v) => v.key === "turn-on") && (
-        <p data-slot="checkout-season-note" className="mt-3 text-sm text-muted-foreground">{TURN_ON_PASSED}</p>
+        <p data-slot="checkout-season-note" className="mt-3 type-meta text-muted-foreground">{TURN_ON_PASSED}</p>
       )}
         </>
       )}
@@ -114,7 +114,7 @@ export function ContactStep({ state, set, attempted }: StepProps & { attempted: 
         const slip = field.key === "email" && !shown ? emailSuggestion(state.email) : null
         return (
           <div key={field.key} className="grid gap-2">
-            <Label htmlFor={inputId} className="text-sm text-muted-foreground">
+            <Label htmlFor={inputId} className="leading-5 text-muted-foreground">
               {field.label}
             </Label>
             <Input
@@ -132,12 +132,12 @@ export function ContactStep({ state, set, attempted }: StepProps & { attempted: 
               className={cn(FIELD, shown && "border-destructive")}
             />
             {shown && (
-              <p id={`${inputId}-note`} className="text-sm text-destructive">
+              <p id={`${inputId}-note`} className="type-meta text-destructive">
                 {problem}
               </p>
             )}
             {slip && (
-              <p data-slot="email-slip" className="text-sm text-muted-foreground">
+              <p data-slot="email-slip" className="type-meta text-muted-foreground">
                 Did you mean{" "}
                 <button type="button" onClick={() => set("email", slip)} className={LINK}>
                   {slip}

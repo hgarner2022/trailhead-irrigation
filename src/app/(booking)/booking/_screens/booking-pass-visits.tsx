@@ -23,7 +23,7 @@ export function PassVisitsList({ lines, where, who }: { lines: readonly BookedVi
           {note}
         </p>
       ))}
-      <p className="mt-4 text-base text-foreground">{lines.some((v) => !v.note) ? `${where}. ${whoIsComingFirst({ who })} is coming.` : `${where}.`}</p>
+      <p className="mt-4 type-body text-foreground">{lines.some((v) => !v.note) ? `${where}. ${whoIsComingFirst({ who })} is coming.` : `${where}.`}</p>
     </section>
   )
 }

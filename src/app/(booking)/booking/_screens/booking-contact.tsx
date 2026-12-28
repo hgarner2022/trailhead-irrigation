@@ -62,12 +62,12 @@ export function BookingContact({ fields, set, channel, onChannel, attempted, wel
                 />
               </FormRow>
               {field.key === "email" && welcome && !slip && (
-                <p data-slot="welcome-back" className="mt-1 text-sm text-foreground">
+                <p data-slot="welcome-back" className="mt-1 type-meta text-foreground">
                   {`Welcome back, ${welcome}.`}
                 </p>
               )}
               {slip && (
-                <p data-slot="email-slip" className="mt-1 text-sm text-muted-foreground">
+                <p data-slot="email-slip" className="mt-1 type-meta text-muted-foreground">
                   Did you mean{" "}
                   <button type="button" onClick={() => set("email", slip)} className={cn(LINK, "inline-flex min-h-(--control-touch) cursor-pointer items-center")}>
                     {slip}

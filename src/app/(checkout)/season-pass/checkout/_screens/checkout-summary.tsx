@@ -27,7 +27,7 @@ export function OrderSummary({ state }: { state: Pick<CheckoutFields, "zones" | 
     <section data-slot="checkout-summary" aria-label="Your pass" className="rounded-lg border border-border bg-background p-5 shadow-sm">
       <PriceLines className="border-t-0" lines={visits.map((visit) => ({ name: visit.name, value: formatMoney(visitPrice(visit, state.zones)), notes: [whenLine(visit.key, state, state.timing)] }))} />
       <PriceTotal label="Season total" valueSlot="checkout-summary-total" value={formatMoney(priceOnSale(state.zones, state.inspection, state.today, state.passVisits, state.timing))} />
-      <p className="mt-3 text-base text-muted-foreground">$0 today. We charge the card after each visit.</p>
+      <p className="mt-3 type-body text-muted-foreground">$0 today. We charge the card after each visit.</p>
     </section>
   )
 }

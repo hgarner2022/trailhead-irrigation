@@ -23,7 +23,7 @@ export function DaysStep({ state, offers: loaded, set, attempted = false }: Step
   const exact = exactKindsOf(state.inspection, state.today, timing)
   if (loaded === null)
     return (
-      <p role="status" data-slot="days-loading" className="text-base text-muted-foreground">
+      <p role="status" data-slot="days-loading" className="type-body text-muted-foreground">
         Finding the open days in your town.
       </p>
     )
@@ -40,7 +40,7 @@ export function DaysStep({ state, offers: loaded, set, attempted = false }: Step
             <section key={kind} aria-labelledby={labelId} data-slot="days-group" data-kind={kind} data-mode="preference" className="min-w-0">
               <h2 id={labelId} className="type-heading text-navy">{heading}</h2>
               <TimingChoice plain kind={kind} labelledBy={labelId} className="mt-4" value={state[field] ?? "recommended"} onChange={(value: TimingPreference) => set(field, value)} timing={timing} />
-              <p className="mt-3 text-base text-muted-foreground">{SCHEDULE_NOTE}</p>
+              <p className="mt-3 type-body text-muted-foreground">{SCHEDULE_NOTE}</p>
             </section>
           )
         }
@@ -52,7 +52,7 @@ export function DaysStep({ state, offers: loaded, set, attempted = false }: Step
           <section key={kind} aria-label={heading} data-slot="days-group" data-kind={kind} data-mode="exact" className="min-w-0">
             <h2 className="type-heading text-navy">{heading}</h2>
             {list.length === 0 ? (
-              <p className="mt-3 text-base text-muted-foreground">We don&apos;t have an open day to show yet. {ryanSetsDayLine()}</p>
+              <p className="mt-3 type-body text-muted-foreground">We don&apos;t have an open day to show yet. {ryanSetsDayLine()}</p>
             ) : (
               <DayCalendar
                 className="mt-4"
@@ -73,7 +73,7 @@ export function DaysStep({ state, offers: loaded, set, attempted = false }: Step
           </section>
         )
       })}
-      <p className="text-base text-muted-foreground">Change it later from your Trailhead account.</p>
+      <p className="type-body text-muted-foreground">Change it later from your Trailhead account.</p>
     </div>
   )
 }

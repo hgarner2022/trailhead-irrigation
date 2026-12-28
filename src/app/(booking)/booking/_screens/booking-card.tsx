@@ -12,7 +12,7 @@ import { CARD_SAVED, cardCharged } from "./booking-form-model"
 // so the card on file (`onFile`, its brand and last four) is offered here, after the contact step, and only when the email typed there is the one on file; "Use a different card" puts the form back, and
 // "Use the card on file" brings the card back. Without a match this step is the same as for a new customer. Pure props, client component.
 
-const BOX = "flex min-h-(--control-lg) items-center rounded-lg border border-border bg-background px-4 text-base text-muted-foreground"
+const BOX = "flex min-h-(--control-lg) items-center rounded-lg border border-border bg-background px-4 type-body text-muted-foreground"
 
 export interface BookingCardProps {
   /** the card is already kept: its words instead of the form */
@@ -44,7 +44,7 @@ export function BookingCard({ saved, savedWords, pass, onSkip, onFile, other = f
         <p data-slot="card-on-file" className="flex items-center gap-3 rounded-lg border-2 border-navy bg-background px-4 py-4 type-body text-foreground">
           <Tick className="size-5" />
           <span>
-            <span className="block text-sm text-muted-foreground">{CARD_ON_FILE_WORDS.use}</span>
+            <span className="block type-meta text-muted-foreground">{CARD_ON_FILE_WORDS.use}</span>
             {onFile}
           </span>
         </p>
@@ -57,7 +57,7 @@ export function BookingCard({ saved, savedWords, pass, onSkip, onFile, other = f
         <div data-slot="card-form">{slot}</div>
       ) : (
         <div data-slot="card-form" className="space-y-3">
-          <p className="text-sm font-medium text-foreground">Card information</p>
+          <p className="type-label text-foreground">Card information</p>
           <div className="grid gap-2" aria-hidden>
             <div className={BOX}>1234 1234 1234 1234</div>
             <Grid cols={{ base: 2 }} gap="sm" align="stretch">
@@ -66,7 +66,7 @@ export function BookingCard({ saved, savedWords, pass, onSkip, onFile, other = f
             </Grid>
           </div>
           {prototype && (
-            <p data-slot="card-drawn" className="rounded-md border border-dashed border-border bg-stone px-3 py-2 text-sm text-muted-foreground">
+            <p data-slot="card-drawn" className="rounded-md border border-dashed border-border bg-stone px-3 py-2 type-meta text-muted-foreground">
               Stripe&apos;s card form is drawn here. No card is entered.
             </p>
           )}
@@ -77,7 +77,7 @@ export function BookingCard({ saved, savedWords, pass, onSkip, onFile, other = f
           {other ? CARD_ON_FILE_WORDS.use : CARD_ON_FILE_WORDS.other}
         </Button>
       )}
-      <p data-slot="card-charged" className="text-base text-foreground">
+      <p data-slot="card-charged" className="type-body text-foreground">
         {cardCharged(pass)}
       </p>
       {!pass && !saved && !useFile && (

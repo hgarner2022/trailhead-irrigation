@@ -25,7 +25,7 @@ export interface TermsLineProps {
 export function TermsLine({ terms = "booking" }: TermsLineProps) {
   const pass = terms === "season-pass"
   return (
-    <p data-slot="booking-terms" className="basis-full text-sm text-muted-foreground">
+    <p data-slot="booking-terms" className="basis-full type-meta text-muted-foreground">
       {"By continuing, you agree to the "}
       {pass ? <TermsLink href="/terms#season-pass">Season Pass terms</TermsLink> : <TermsLink href="/terms#booking">booking terms</TermsLink>}
       {" and the "}

@@ -103,7 +103,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
   }
   const note = (field: keyof typeof problems) =>
     problems[field] && (
-      <p id={`${id}-${field}-note`} className="text-sm text-destructive">
+      <p id={`${id}-${field}-note`} className="type-meta text-destructive">
         {problems[field]}
       </p>
     )
@@ -111,7 +111,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
   return (
     <div data-slot="typed-address" className="grid gap-5">
       <div className="grid gap-2">
-        <Label htmlFor={`${id}-line1`} className="text-sm text-muted-foreground">
+        <Label htmlFor={`${id}-line1`} className="leading-5 text-muted-foreground">
           Street address
         </Label>
         <Input
@@ -132,7 +132,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
       </div>
       <div className="grid gap-6 sm:grid-cols-[1fr_8rem]">
         <div className="grid gap-2">
-          <Label htmlFor={`${id}-city`} className="text-sm text-muted-foreground">
+          <Label htmlFor={`${id}-city`} className="leading-5 text-muted-foreground">
             City
           </Label>
           <Input
@@ -151,7 +151,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
           {note("city")}
         </div>
         <div className="grid gap-2">
-          <Label htmlFor={`${id}-zip`} className="text-sm text-muted-foreground">
+          <Label htmlFor={`${id}-zip`} className="leading-5 text-muted-foreground">
             ZIP
           </Label>
           <Input
