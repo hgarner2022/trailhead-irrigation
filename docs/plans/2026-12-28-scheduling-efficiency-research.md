@@ -153,7 +153,7 @@ Choices I made for you:
 
 1. **Times like 9:45: yes**, only in blowout season and only if the efficiency report shows full days losing room.
 2. **How hard Recommended steers: keep it** (one day of waiting equals 6 minutes of driving) until a season of real days is measured.
-3. **Fewer times by town in the rush ("town days"): not built.** The question was not clear as asked ("I don't know what town days are"), and the recommendation was already "not yet". Explained to her in plain words the same day; raise it again only with a picture and only if the report shows the rush needs it.
+3. **Fewer times by town in the rush ("town days"): not built.** The question was not clear as asked ("I don't know what town days are"), and the recommendation was already "not yet". Explained to her in plain words the same day (in the rush, a customer in Erie would be offered only the days we already work in Erie), and she agreed with the recommendation: not built, customers keep seeing every open time with the best one marked Recommended. Raise it again only with a picture and only if the report shows the rush needs it.
 4. **A card on the Mapbox account: yes**, before spring. Hers to add; then `MAPBOX_MATRIX_STOP_ELEMENTS` goes to 80,000.
 5. **An assistant suggests facts from customer notes, a person accepts: yes**, after steps 1 to 4.
 
