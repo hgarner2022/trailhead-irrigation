@@ -50,4 +50,11 @@ describe("loadJevReport", () => {
     expect(chosen).toEqual({ a: { day: "2027-05-05", start: "11:00", personId: RYAN }, b: { day: "2027-05-04", start: "09:30", personId: RYAN }, c: null, d: null })
     expect(await loadJevReport(db, "another-org", NOW)).toMatchObject({ questions: 0, spentUsd: 0 })
   })
+  it("counts a waiting visit once, as its newest asking", async () => {
+    const [asked] = visits
+    await db.insert(s.jevSuggestion).values([row({ runId: "again", visitId: asked!.id, createdAt: at("2027-04-22T18:00:00Z") })])
+    const out = await loadJevReport(db, ORG, NOW)
+    expect(out.rows.map((r) => r.runId)).not.toContain("a")
+    expect(out).toMatchObject({ questions: 4, differed: 0, agreed: 4 })
+  })
 })

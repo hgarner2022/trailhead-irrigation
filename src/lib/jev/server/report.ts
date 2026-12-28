@@ -23,10 +23,14 @@ const booked = (v: { scheduledOn: string | null; startTime: string | null; perso
 
 export async function loadJevReport(db: Database, organizationId: string, now: Date, days = 90) {
   const since = new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
-  const stored = await db
+  const all = await db
     .select()
     .from(s.jevSuggestion)
     .where(and(eq(s.jevSuggestion.organizationId, organizationId), gte(s.jevSuggestion.createdAt, since)))
+    .orderBy(asc(s.jevSuggestion.createdAt))
+  // Unscheduled is asked again every time the list is opened, so a waiting visit has many rows. It counts once, as its newest asking.
+  const newest = new Map(all.flatMap((r) => (r.question === "day" && r.visitId ? [[r.visitId, r.id] as const] : [])))
+  const stored = all.filter((r) => r.question !== "day" || !r.visitId || newest.get(r.visitId) === r.id)
 
   const visitFields = { id: s.visit.id, propertyId: s.visit.propertyId, scheduledOn: s.visit.scheduledOn, startTime: s.visit.startTime, personId: s.visit.personId, createdAt: s.visit.createdAt }
   const visitIds = stored.flatMap((r) => r.visitId ?? [])
