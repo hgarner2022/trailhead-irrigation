@@ -223,7 +223,7 @@ export default async function SeasonPassPage() {
                 <tbody className="tabular-nums">
                   {seasonPassTable(p.passVisits).map((row) => (
                     <tr key={row.zones} className="border-t border-border">
-                      <th scope="row" className="px-4 py-3 font-medium text-foreground text-left">
+                      <th scope="row" className="px-4 py-3 font-semibold text-foreground text-left">
                         {row.zones === 6 ? "Up to 6" : row.zones}
                       </th>
                       <td className="px-4 py-3">${row.turnOn}</td>

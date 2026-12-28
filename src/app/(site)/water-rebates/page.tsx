@@ -61,7 +61,7 @@ export default function WaterRebatesPage() {
           <p className="text-lg text-muted-foreground leading-relaxed">
             Erie, Longmont and Lafayette pay rebates on smart controllers, high-efficiency nozzles and drip conversions. Resource Central runs a free sprinkler evaluation program across the area and has offered free Rachio installs in Louisville and Lafayette. Every program is first-come, first-served while the money lasts.
           </p>
-          <p className="text-lg text-foreground font-medium mt-4">
+          <p className="text-lg text-foreground font-semibold mt-4">
             We do the irrigation work and give you the receipts, and you apply for the rebate through your city.
           </p>
         </div>

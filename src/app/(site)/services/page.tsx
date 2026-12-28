@@ -168,7 +168,7 @@ export default async function ServicesPage() {
           </ul>
           <p className="text-sm text-muted-foreground">
             For the turn-on and the blowout on one schedule, see the{" "}
-            <Link href="/season-pass" className="text-primary-dark hover:underline font-medium">
+            <Link href="/season-pass" className="text-primary-dark hover:underline font-semibold">
               Season Pass
             </Link>
             .

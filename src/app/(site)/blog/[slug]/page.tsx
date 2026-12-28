@@ -106,7 +106,7 @@ function renderInlineFormatting(text: string, book: BookLinks) {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary-dark hover:underline font-medium"
+            className="text-primary-dark hover:underline font-semibold"
           >
             {label}
           </a>
@@ -116,7 +116,7 @@ function renderInlineFormatting(text: string, book: BookLinks) {
         <Link
           key={i}
           href={href}
-          className="text-primary-dark hover:underline font-medium"
+          className="text-primary-dark hover:underline font-semibold"
         >
           {label}
         </Link>
@@ -336,7 +336,7 @@ export default async function BlogPostPage({
                             year: "numeric",
                           })}
                         </p>
-                        <p className="text-sm font-medium text-foreground leading-snug">
+                        <p className="text-sm font-semibold text-foreground leading-snug">
                           {related.title}
                         </p>
                       </CardContent>

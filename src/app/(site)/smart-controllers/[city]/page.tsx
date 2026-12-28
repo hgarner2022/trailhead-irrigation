@@ -234,7 +234,7 @@ export default async function SmartControllerCityPage({
                   {est8.isFree ? (
                     <>
                       <span className="type-site-figure text-foreground">Free path</span>
-                      <p className="text-sm text-success font-medium mt-1">
+                      <p className="text-sm text-success font-semibold mt-1">
                         through Resource Central (limited slots)
                       </p>
                     </>
@@ -265,7 +265,7 @@ export default async function SmartControllerCityPage({
                           ${est8.net}
                         </span>
                       </div>
-                      <p className="text-sm text-success font-medium mt-1">
+                      <p className="text-sm text-success font-semibold mt-1">
                         Estimated after ${est8.rebates} {program.name} rebate
                       </p>
                     </>
@@ -286,7 +286,7 @@ export default async function SmartControllerCityPage({
                   {est16.isFree ? (
                     <>
                       <span className="type-site-figure text-foreground">Free path</span>
-                      <p className="text-sm text-success font-medium mt-1">
+                      <p className="text-sm text-success font-semibold mt-1">
                         through Resource Central (limited slots)
                       </p>
                     </>
@@ -317,7 +317,7 @@ export default async function SmartControllerCityPage({
                           ${est16.net}
                         </span>
                       </div>
-                      <p className="text-sm text-success font-medium mt-1">
+                      <p className="text-sm text-success font-semibold mt-1">
                         Estimated after ${est16.rebates} {program.name} rebate
                       </p>
                     </>
@@ -453,7 +453,7 @@ export default async function SmartControllerCityPage({
               {program.bonusCondition && (
                 <Card className="mt-6 border-primary/30 bg-primary/5">
                   <CardContent className="p-6">
-                    <p className="text-foreground font-medium mb-2">
+                    <p className="text-foreground font-semibold mb-2">
                       Bonus rebate available
                     </p>
                     <p className="text-muted-foreground leading-relaxed">
