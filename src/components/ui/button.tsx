@@ -23,7 +23,8 @@ const buttonVariants = cva(
         sm: "h-(--control-sm) px-3 text-xs",
         lg: "h-(--control-lg) px-6 text-base",
         xl: "h-(--control-xl) px-8 text-lg",
-        icon: "h-(--control) w-(--control) max-md:w-(--control-touch)",
+        // `app-btn-icon`: where the app raises a button to 44 high (a phone, any touch screen) an icon button is 44 wide too, so it stays square (app.css)
+        icon: "app-btn-icon h-(--control) w-(--control) max-md:w-(--control-touch)",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

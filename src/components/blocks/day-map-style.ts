@@ -5,7 +5,7 @@ import { personClass, readTokenColour, routesOf, shadeOf, type Stop } from "./da
 
 export const STYLE = "https://tiles.openfreemap.org/styles/positron"
 /** Used when the tiles cannot be fetched: a plain background, so the pins and lines still draw. */
-const BLANK_STYLE = { version: 8 as const, sources: {}, layers: [{ id: "background", type: "background" as const, paint: { "background-color": "#f5f5f4" } }] }
+const BLANK_STYLE = { version: 8 as const, sources: {}, layers: [{ id: "background", type: "background" as const, paint: { "background-color": "#F1F5F9" } }] }
 const STYLE_WAIT_MS = 4000
 export async function styleOrBlank(): Promise<string | typeof BLANK_STYLE> {
   try {

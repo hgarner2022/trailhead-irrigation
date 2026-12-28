@@ -108,12 +108,12 @@ export const PairedBarsWithAmounts: Story = {
   },
 }
 
-/** On a phone the labels are a step smaller and every month keeps one; where whole dollars do not fit a month, all of them take the short form ("$9.2k"), as on the Reports home. */
+/** On a phone the labels are a step smaller and take the short form ("$9.2k"); a month is narrower than a label in the display face, so every second month is labelled, the newest always (Dec 27 2026, measured in Outfit). */
 export const PairedBarsWithAmountsPhone: Story = {
   globals: { viewport: { value: "phone", isRotated: false } },
   render: () => <PairedBars valueLabels bars={twelve} names={["Dec 2025 to Nov 2026", "Dec 2024 to Nov 2025"]} label="Revenue by month, the last 12 months against the 12 before" />,
   play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelectorAll("[data-slot=bar-label]")).toHaveLength(11))
+    await waitFor(() => expect(canvasElement.querySelectorAll("[data-slot=bar-label]")).toHaveLength(5))
   },
 }
 

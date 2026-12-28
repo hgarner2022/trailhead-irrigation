@@ -39,7 +39,7 @@ export function DateRangeField({ presets, value, onChange, min, max, label = "Da
     <div data-slot="date-range" className={cn("flex flex-wrap items-center gap-x-3 gap-y-2", className)}>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="outline" size="sm" aria-label={`${label}, ${name}, ${rangeWords(value.range)}`}>
+          <Button type="button" variant="outline" className="h-(--control-compact) px-3" aria-label={`${label}, ${name}, ${rangeWords(value.range)}`}>
             <CalendarDays aria-hidden className="size-4 text-muted-foreground" />
             {name}
             <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />

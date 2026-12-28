@@ -144,7 +144,7 @@ export function WorklistBody({ w, ...row }: WorklistRowProps & { w: Worklist }) 
       {w.filtered && (
         <div data-slot="worklist-count" className="flex items-center justify-between gap-3 py-1">
           <p role="status" className="type-admin-meta tabular-nums text-muted-foreground">{`${w.shown.length} of ${w.total}`}</p>
-          <Button type="button" variant="ghost" size="sm" className="-mr-2 text-primary-dark" onClick={w.clear}>Clear filters</Button>
+          <Button type="button" variant="ghost" className="-mr-2 h-(--control-compact) px-3 text-primary-dark" onClick={w.clear}>Clear filters</Button>
         </div>
       )}
       {w.groups.map((g) => {
