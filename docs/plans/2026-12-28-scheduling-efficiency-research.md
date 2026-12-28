@@ -158,3 +158,15 @@ Choices I made for you:
 5. **An assistant suggests facts from customer notes, a person accepts: yes**, after steps 1 to 4.
 
 She chose to start with steps 1 to 3.
+
+## Step 1, the live check (Dec 28 2026, read in the live admin, nothing changed)
+
+| What | Found | To do |
+|---|---|---|
+| Real road times (Mapbox) | Answering. New job for an Erie customer listed times with "+3 min driving" and no "Drive times are estimates." line (`FindATime` draws that line only when the answer is an estimate). Home has no Mapbox warning row. One search only | The card on the Mapbox account before spring (decision 4) |
+| Ryan's start point | Empty, so every empty day is costed from the centre of Erie | The owner fills it in Settings, People |
+| Ryan's week | Monday to Friday, 9:00 am to 5:00 pm. Most per day: 8 turn-ons, 5 inspections, 10 blowouts, 4 repairs | See the next row |
+| Blowouts per day | 30 minutes each. With the 10 minute least gap and starts only on the half hour, two blowouts in a row start an hour apart, so one person fits 8 from 9 to 5 and the saved limit of 10 is never reached (our rule: `gap`, `GRID_MINUTES`). Starts every 15 minutes would fit 11, every 10 minutes 12 | This makes decision 1 (times like 9:45) worth more than the table above says: it is the difference between 8 and 11 blowouts a day, before any driving |
+| Visit lengths | Repair 2 hr and Water efficiency 1 hr 30 min (the owner decided 60 minutes for both on Dec 26; the live rows were never changed). Blowout 30 min, turn-on 1 to 2 hr, inspection 1 hr 30 min | The owner sets the two lengths in Settings, Services |
+| Blowout dates | Nov 1 to Nov 30 on live (the seed is Oct 1 to Nov 15) | The owner's, already on her list |
+| Homes with no map point | Not readable from the admin | Counted when step 2 is built |
