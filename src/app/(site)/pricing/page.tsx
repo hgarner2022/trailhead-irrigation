@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { SectionHeader } from "@/components/sections/SectionHeader"
@@ -112,7 +113,7 @@ export default async function PricingPage() {
             className="mb-12"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <Grid cols={{ base: 1, md: 3 }} gap="lg" align="stretch">
             <ServicePriceCard
               title="Spring turn-on and system check"
               bookHref={bookLink(book, "spring-turn-on")}
@@ -166,7 +167,7 @@ export default async function PricingPage() {
                 label: "How a blowout works",
               }}
             />
-          </div>
+          </Grid>
 
           {/* The turn-on and the blowout on one schedule, the July inspection as
               an add-on. Same per-zone prices as the cards above, added up; the
@@ -176,8 +177,8 @@ export default async function PricingPage() {
             className="group mt-6 flex flex-col gap-4 rounded-lg border-2 border-primary bg-cream p-6 md:flex-row md:items-center md:justify-between transition-colors hover:bg-primary/5"
           >
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary">Season Pass</p>
-              <p className="font-display text-2xl md:text-3xl font-semibold text-navy">
+              <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark">Season Pass</p>
+              <p className="type-site-heading text-navy">
                 Turn-on and blowout on one schedule, with your days picked when you reserve
               </p>
               <p className="text-sm text-muted-foreground">
@@ -220,7 +221,7 @@ export default async function PricingPage() {
             </div>
             <div className="flex-1 w-full">
               <div className="bg-background rounded-lg border border-border p-6 md:p-8">
-                <h3 className="font-semibold text-foreground mb-4">Common repairs</h3>
+                <h3 className="type-site-card text-foreground mb-4">Common repairs</h3>
                 <CheckList
                   size="sm"
                   items={[

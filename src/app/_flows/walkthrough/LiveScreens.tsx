@@ -23,7 +23,7 @@ const STATES: { key: SignInState | "sent"; label: string }[] = [
 function Strip({ label, note, onBack, children }: { label: string; note?: string; onBack: () => void; children?: ReactNode }) {
   return (
     <div data-slot="live-screen-strip" className="sticky top-0 z-30 flex flex-wrap items-center gap-x-3 gap-y-1 bg-navy px-4 py-2 text-sm text-white">
-      <button type="button" onClick={onBack} className="min-h-11 rounded-sm font-medium underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+      <button type="button" onClick={onBack} className="min-h-(--control-touch) rounded-sm font-medium underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
         ‹ Your account
       </button>
       <span className="min-w-0 flex-1 text-white/80">{label}{note ? `. ${note}` : ""}</span>
@@ -41,7 +41,7 @@ function SignIn({ onBack, onNotice }: { onBack: () => void; onNotice: (m: string
       <Strip label="Sign in, the live screen" onBack={onBack}>
         <div role="group" aria-label="State of the screen" className="flex w-full flex-wrap gap-1">
           {STATES.map((s) => (
-            <button key={s.key} type="button" aria-pressed={state === s.key} onClick={() => setState(s.key as SignInState)} className="min-h-11 rounded-full border border-white/40 px-3 text-xs font-medium aria-pressed:bg-white aria-pressed:text-navy">
+            <button key={s.key} type="button" aria-pressed={state === s.key} onClick={() => setState(s.key as SignInState)} className="min-h-(--control-touch) rounded-full border border-white/40 px-3 text-xs font-medium aria-pressed:bg-white aria-pressed:text-navy">
               {s.label}
             </button>
           ))}

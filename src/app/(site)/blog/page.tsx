@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -78,7 +79,7 @@ function FeaturedCard({ post }: { post: BlogPost }) {
           </time>
         </div>
 
-        <h2 className="text-2xl md:text-3xl font-bold text-white leading-tight max-w-3xl">
+        <h2 className="type-site-heading text-white max-w-3xl">
           {post.title}
         </h2>
 
@@ -159,11 +160,11 @@ export default function BlogPage() {
             {featured && <FeaturedCard post={featured} />}
 
             {rest.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Grid cols={{ base: 1, md: 2, lg: 3 }} gap="lg" align="stretch">
                 {rest.map((post) => (
                   <StandardCard key={post.slug} post={post} />
                 ))}
-              </div>
+              </Grid>
             )}
           </div>
         </div>

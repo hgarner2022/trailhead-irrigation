@@ -80,6 +80,6 @@ describe("Book a job in the field", () => {
   it("the buttons are 48 points", async () => {
     render(<BookJob open onOpenChange={() => undefined} customerId="andrea" role="tech" onOpenJob={() => undefined} actions={mk() as unknown as VisitActions} />)
     await pickRepair()
-    expect(screen.getByRole("button", { name: /^Book/ }).className).toContain("h-12")
+    expect(screen.getByRole("button", { name: /^Book/ }).className).toContain("h-(--control-lg)")
   })
 })

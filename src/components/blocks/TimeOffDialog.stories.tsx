@@ -13,7 +13,7 @@ function Harness(args: TimeOffDialogProps) {
   const [open, setOpen] = useState(true)
   return (
     <div className="p-6">
-      <Button variant="outline" className="min-h-11" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         Time off
       </Button>
       <TimeOffDialog {...args} open={open} onOpenChange={setOpen} />

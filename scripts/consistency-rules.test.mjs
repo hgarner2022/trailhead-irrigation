@@ -150,3 +150,36 @@ test("the gate fails on each rule in a real walk, the website's pages included, 
   const ok = gate({ "components/sections/AreaMap.stories.tsx": cls("rounded-md text-[10px]") })
   assert.doesNotMatch(ok.out, /corner rounded-md|arbitrary text size/)
 })
+
+test("site-display-size: text-2xl and larger is a role on the website (sections and the (site) pages), and only there", () => {
+  for (const dirs of [SITE, SECTIONS]) {
+    assert.match(check(dirs, "Thing.tsx", cls("font-display text-3xl font-bold")).join(), /site-display-size: .*text-3xl/)
+    assert.match(check(dirs, "Thing.tsx", cls("text-2xl md:text-4xl")).join(), /site-display-size/)
+    assert.doesNotMatch(check(dirs, "Thing.tsx", cls("type-site-heading text-navy text-sm text-xl")).join(), /site-display-size/)
+  }
+  for (const dirs of [ADMIN, BLOCKS, UI]) assert.doesNotMatch(check(dirs, "Thing.tsx", cls("text-3xl")).join(), /site-display-size/)
+})
+
+test("raw-button: a hand-made <button> fails everywhere but components/ui", () => {
+  const raw = `export const C = () => <button type="button">Go</button>\n`
+  for (const dirs of [ADMIN, ACCOUNT, BLOCKS, SECTIONS, SITE]) assert.match(check(dirs, "Thing.tsx", raw).join(), /raw-button/)
+  assert.doesNotMatch(check(UI, "button.tsx", raw).join(), /raw-button/)
+  assert.doesNotMatch(check(BLOCKS, "Thing.tsx", `export const C = () => <Button>Go</Button>\n`).join(), /raw-button/)
+})
+
+test("hand-grid: columns typed by hand fail everywhere but components/ui", () => {
+  for (const dirs of [ADMIN, ACCOUNT, BLOCKS, SECTIONS, SITE]) {
+    assert.match(check(dirs, "Thing.tsx", cls("grid grid-cols-2 gap-4")).join(), /hand-grid: .*grid-cols-2/)
+    assert.match(check(dirs, "Thing.tsx", cls("grid lg:grid-cols-[1.1fr_0.9fr]")).join(), /hand-grid/)
+  }
+  assert.doesNotMatch(check(UI, "grid.tsx", cls("grid grid-cols-2")).join(), /hand-grid/)
+  assert.doesNotMatch(check(BLOCKS, "Thing.tsx", `export const C = () => <Grid cols={{ base: 2 }} gap="md" />\n`).join(), /hand-grid/)
+})
+
+test("typed-touch-height: min-h-11 and min-h-12 are the control tokens, everywhere", () => {
+  for (const dirs of [ADMIN, ACCOUNT, BLOCKS, UI]) {
+    assert.match(check(dirs, "Thing.tsx", cls("flex min-h-11 items-center")).join(), /typed-touch-height: .*min-h-11/)
+    assert.match(check(dirs, "Thing.tsx", cls("max-md:min-h-12")).join(), /typed-touch-height/)
+    assert.doesNotMatch(check(dirs, "Thing.tsx", cls("min-h-(--control-touch) min-h-110")).join(), /typed-touch-height/)
+  }
+})

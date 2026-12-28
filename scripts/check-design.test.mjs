@@ -60,14 +60,13 @@ test("a block with no story fails", () => {
   assert.match(r.out, /components\/blocks\/Orphan\.tsx: no story/)
 })
 
-test("a legacy ui file with a palette colour passes with a legacy line", () => {
+test("no ui file is legacy any more: a palette colour in Input fails like anywhere else (Dec 27 2026)", () => {
   const r = run({
     "components/ui/input.tsx": `export const Input = () => <input className="border-red-500" />\n`,
     "components/ui/input.stories.tsx": STORY,
   })
-  assert.equal(r.status, 0, r.out)
-  assert.match(r.out, /components\/ui\/input\.tsx: legacy, migrate when touched/)
-  assert.match(r.out, /design gates: ok/)
+  assert.equal(r.status, 1, r.out)
+  assert.match(r.out, /components\/ui\/input\.tsx.*border-red-500/)
 })
 
 test("tokens only, with a story that uses hex for its background, passes", () => {

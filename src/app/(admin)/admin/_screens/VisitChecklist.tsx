@@ -92,7 +92,7 @@ function VisitChecklistFor({ visitId, actions, bare, tech = false, send, photoUr
     const body = (
       <div className="flex flex-col items-start gap-2">
         <p role="alert" className="type-admin-body text-destructive">{failed}</p>
-        <Button type="button" size="touch" variant="outline" onClick={load}>Try again</Button>
+        <Button type="button" variant="outline" onClick={load}>Try again</Button>
       </div>
     )
     if (bare)

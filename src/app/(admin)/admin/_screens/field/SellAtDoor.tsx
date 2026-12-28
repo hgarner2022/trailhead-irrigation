@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { FilePlus2, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -8,15 +9,15 @@ import { Button } from "@/components/ui/button"
 export function SellAtDoor({ onNewJob, onNewQuote }: { onNewJob?: () => void; onNewQuote?: () => void }) {
   if (!onNewJob && !onNewQuote) return null
   return (
-    <section aria-label="New job or New quote" data-slot="field-sell" className="grid grid-cols-2 gap-2">
-      <Button type="button" variant="outline" size="touch" onClick={onNewJob} className="w-full bg-card">
+    <Grid aria-label="New job or New quote" data-slot="field-sell" as="section" cols={{ base: 2 }} gap="sm" align="stretch">
+      <Button type="button" variant="outline" onClick={onNewJob} className="w-full bg-card">
         <Plus className="size-4" aria-hidden />
         New job
       </Button>
-      <Button type="button" variant="outline" size="touch" onClick={onNewQuote} className="w-full bg-card">
+      <Button type="button" variant="outline" onClick={onNewQuote} className="w-full bg-card">
         <FilePlus2 className="size-4" aria-hidden />
         New quote
       </Button>
-    </section>
+    </Grid>
   )
 }

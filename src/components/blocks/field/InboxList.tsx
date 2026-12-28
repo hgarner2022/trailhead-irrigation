@@ -25,7 +25,7 @@ export function InboxList({ items, onOpen, className }: { items: InboxItem[]; on
         const Icon = ICON[i.kind] ?? Bell
         return (
           <li key={i.id}>
-            <button type="button" onClick={() => onOpen?.(i.id)} className={cn("min-h-12 flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
+            <button type="button" onClick={() => onOpen?.(i.id)} className={cn("min-h-(--control-lg) flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
               <Icon className="size-6 shrink-0 text-navy" aria-hidden />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className={cn("type-admin-label text-navy", !i.unread && "font-normal")}>{i.title}</span>

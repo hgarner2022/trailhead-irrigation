@@ -75,7 +75,7 @@ export function JobsScreen({ data, today, defaultJobId, defaultVisitId, readOnly
           actions={
             <>
               {out > 0 && (
-                <Button size="touch" type="button" variant="outline" aria-pressed={billsOn} onClick={toggleBills}>
+                <Button type="button" variant="outline" aria-pressed={billsOn} onClick={toggleBills}>
                   {billsChip(out)}
                 </Button>
               )}

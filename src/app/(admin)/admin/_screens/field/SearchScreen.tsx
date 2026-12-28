@@ -53,7 +53,7 @@ export function SearchScreen({ recent, chips, onSearch, onOpenHit, onOpenRecent,
         <>
           <div role="group" aria-label="Lists" data-slot="search-chips" className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)]">
             {chips.map((c) => (
-              <button key={c.id} type="button" onClick={() => onList(c.id)} className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-lg border border-border bg-card px-4 type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+              <button key={c.id} type="button" onClick={() => onList(c.id)} className="flex min-h-(--control-touch) shrink-0 cursor-pointer items-center rounded-lg border border-border bg-card px-4 type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
                 {c.label}
               </button>
             ))}

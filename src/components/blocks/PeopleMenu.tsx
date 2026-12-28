@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import { Check, ChevronDown, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -17,7 +18,7 @@ import { useMedia } from "./use-media"
 // column, stops, pins and rows off the screen and nothing else. The last person shown cannot be turned off. With one person nothing is drawn. On a phone the list is a bottom sheet with 44px
 // rows and a Done button. The host holds the set and keeps it in this browser. Pure render.
 
-const ROW = "type-admin-body flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-md px-2.5 text-left text-foreground transition-colors duration-(--motion-fast) hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none aria-disabled:cursor-not-allowed"
+const ROW = "type-admin-body flex min-h-(--control-touch) w-full cursor-pointer items-center gap-3 rounded-md px-2.5 text-left text-foreground transition-colors duration-(--motion-fast) hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none aria-disabled:cursor-not-allowed"
 
 export interface PeopleMenuProps {
   /** everyone on the schedule, in colour order */
@@ -42,16 +43,16 @@ function List({ people, hidden, onToggle, me, onSet }: Pick<PeopleMenuProps, "pe
   return (
     <div className="flex min-h-0 flex-col gap-2">
       {me && onSet && (
-        <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" size="touch" onClick={() => onSet(people.filter((p) => p.id !== me).map((p) => p.id))}>
+        <Grid cols={{ base: 2 }} gap="sm" align="stretch">
+          <Button type="button" variant="outline" onClick={() => onSet(people.filter((p) => p.id !== me).map((p) => p.id))}>
             Me
           </Button>
-          <Button type="button" variant="outline" size="touch" onClick={() => onSet([])}>
+          <Button type="button" variant="outline" onClick={() => onSet([])}>
             Everyone
           </Button>
-        </div>
+        </Grid>
       )}
-      {people.length >= SEARCH_FROM && <Input type="search" aria-label="Find a person" placeholder="Find a person" value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-11" />}
+      {people.length >= SEARCH_FROM && <Input type="search" aria-label="Find a person" placeholder="Find a person" value={query} onChange={(e) => setQuery(e.target.value)} className="min-h-(--control-touch)" />}
       <div role="group" aria-label="People shown" data-slot="people-list" className="max-h-[22rem] overflow-y-auto">
         {rows.map((p) => {
           const on = !hidden.includes(p.id)
@@ -76,7 +77,7 @@ export function PeopleMenu({ people, hidden, onToggle, me, onSet, compact, quiet
   if (people.length < 2) return null
   const summary = peopleSummary(people, hidden)
   const trigger = (
-    <Button type="button" variant={quiet ? "ghost" : "outline"} size="adaptive" data-slot="people-menu" aria-haspopup="dialog" aria-expanded={open} aria-label={`People: ${summary}`} onClick={phone ? () => setOpen(true) : undefined} className={cn("justify-start gap-2", quiet && "md:px-3 aria-expanded:bg-stone", compact ? "max-md:min-w-11 max-md:justify-center max-md:gap-1 max-md:px-2" : "max-md:w-full", className)}>
+    <Button type="button" variant={quiet ? "ghost" : "outline"} data-slot="people-menu" aria-haspopup="dialog" aria-expanded={open} aria-label={`People: ${summary}`} onClick={phone ? () => setOpen(true) : undefined} className={cn("justify-start gap-2", quiet && "md:px-3 aria-expanded:bg-stone", compact ? "max-md:min-w-11 max-md:justify-center max-md:gap-1 max-md:px-2" : "max-md:w-full", className)}>
       <Users aria-hidden className="size-4 shrink-0" />
       {compact && <span aria-hidden className="type-admin-label tabular-nums md:hidden">{people.length - hidden.length}</span>}
       <span className={cn("min-w-0 truncate", compact && "max-md:hidden")}>
@@ -97,7 +98,7 @@ export function PeopleMenu({ people, hidden, onToggle, me, onSet, compact, quiet
             </SheetHeader>
             <List people={people} hidden={hidden} onToggle={onToggle} me={me} onSet={onSet} />
             <SheetFooter className="p-0">
-              <Button type="button" size="touch" onClick={() => setOpen(false)}>Done</Button>
+              <Button type="button" onClick={() => setOpen(false)}>Done</Button>
             </SheetFooter>
           </SheetContent>
         </Sheet>

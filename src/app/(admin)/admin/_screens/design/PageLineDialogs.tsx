@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,15 +29,15 @@ export function EditLineDialog({ line, onClose, onChange }: { line: PageLine; on
       onOpenChange={(o) => !o && onClose()}
       onConfirm={async () => (onChange({ type: "update", id: line.id, quantity: Number(quantity) || 1, unitPrice: Number(price) || 0 }), { ok: true })}
     >
-      <div className="grid grid-cols-2 gap-3">
+      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-(--control-touch)" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-(--control-touch)" />
         </FormRow>
-      </div>
-      <Button size="touch" type="button" variant="ghost" className="self-start text-destructive hover:text-destructive" onClick={() => (onChange({ type: "cancel", id: line.id }), onClose())}>
+      </Grid>
+      <Button type="button" variant="ghost" className="self-start text-destructive hover:text-destructive" onClick={() => (onChange({ type: "cancel", id: line.id }), onClose())}>
         Cancel line
       </Button>
     </ConfirmDialog>
@@ -70,17 +71,17 @@ export function AddLineDialog({ onClose, onChange }: { onClose: () => void; onCh
       </FormRow>
       {!service && (
         <FormRow label="Name">
-          <Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-11" />
+          <Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-(--control-touch)" />
         </FormRow>
       )}
-      <div className="grid grid-cols-2 gap-3">
+      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(digits(e.target.value))} className="min-h-(--control-touch)" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-11" />
+          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(digits(e.target.value))} className="min-h-(--control-touch)" />
         </FormRow>
-      </div>
+      </Grid>
     </ConfirmDialog>
   )
 }

@@ -9,7 +9,7 @@ const meta = {
   title: "Blocks/FormRow",
   component: FormRow,
   parameters: { layout: "padded" },
-  args: { label: "Access note", hint: "Gate code, dog, where the controller is", children: <Input className="min-h-11" /> },
+  args: { label: "Access note", hint: "Gate code, dog, where the controller is", children: <Input className="min-h-(--control-touch)" /> },
   globals: LAPTOP,
   decorators: [(Story) => <div className="max-w-sm"><Story /></div>],
 } satisfies Meta<typeof FormRow>
@@ -21,7 +21,7 @@ export const Default: Story = {}
 
 /** A row that has nothing to say under its control, and one that is wrong. */
 export const Empty: Story = {
-  args: { label: "Check number", hint: undefined, error: "Use numbers only.", children: <Input className="min-h-11" defaultValue="10x2" /> },
+  args: { label: "Check number", hint: undefined, error: "Use numbers only.", children: <Input className="min-h-(--control-touch)" defaultValue="10x2" /> },
 }
 
 export const Phone: Story = { globals: PHONE }

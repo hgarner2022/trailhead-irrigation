@@ -39,7 +39,7 @@ export function BookingAddress({ properties, onOther, known, outside, ...step }:
       {outside && (
         <p data-slot="address-help" className="mt-4 text-base text-muted-foreground">
           {`Not sure? Call ${company.contactName} at `}
-          <a href={company.phoneTel} className="inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2">
+          <a href={company.phoneTel} className="inline-flex min-h-(--control-touch) items-center font-semibold text-primary-deep underline underline-offset-2">
             {company.phoneDisplay}
           </a>
           .

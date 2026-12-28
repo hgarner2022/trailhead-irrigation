@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { FormRow } from "@/components/blocks/FormRow"
@@ -41,7 +42,7 @@ export function EditDialog({ visit, people, actions, open, onOpenChange }: { vis
   }
   return (
     <ConfirmDialog slot="visit-edit" title="Edit" message="Minutes, who and the access note. Notes are added in Notes and history." confirmLabel="Save" open={open} onOpenChange={onOpenChange} onConfirm={save}>
-      <div className="grid grid-cols-2 gap-3">
+      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Minutes">
           <SelectField value={minutes} onChange={(e) => setMinutes(e.target.value)}>
             {Array.from({ length: 32 }, (_, i) => (i + 1) * 15).map((m) => (
@@ -61,9 +62,9 @@ export function EditDialog({ visit, people, actions, open, onOpenChange }: { vis
             ))}
           </SelectField>
         </FormRow>
-      </div>
+      </Grid>
       <FormRow label="Access note">
-        <Input value={access} onChange={(e) => setAccess(e.target.value)} placeholder="Gate code, dog, where the controller is" className="min-h-11" />
+        <Input value={access} onChange={(e) => setAccess(e.target.value)} placeholder="Gate code, dog, where the controller is" className="min-h-(--control-touch)" />
       </FormRow>
     </ConfirmDialog>
   )
@@ -168,7 +169,7 @@ export function CancelVisitDialog({ visit, pass, client, contactHidden, actions,
         <>
           {emailing && <p data-slot="cancel-email-line" className="type-admin-body text-muted-foreground">{paused ? pausedLine(client) : `Goes by email to ${client?.email}.`}</p>}
           <FormRow label={emailing ? "A line for the email" : "A line for the text"} hint="Optional. It goes after what was and was not charged.">
-            <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-11" />
+            <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-(--control-touch)" />
           </FormRow>
         </>
       )}

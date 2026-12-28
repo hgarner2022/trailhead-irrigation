@@ -18,29 +18,13 @@ const buttonVariants = cva(
       },
       size: {
         // every size has the one corner, rounded-lg, from the base class (visual audit, Dec 26 2026); no size names a corner
-        // below md (a phone) every button is at least 44 high; from md the heights below are the whole story (docs/DESIGN.md, "Button sizes")
-        default: "h-10 px-5 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-12 px-6 text-base",
-        xl: "h-14 px-8 text-lg",
-        icon: "h-10 w-10",
-        // The app's other heights, so no screen types `min-h-11` or `h-9` on a Button (docs/DESIGN.md, "Button sizes").
-        /** 36: a toolbar button (Columns, Export, Clear filters) */
-        compact: "h-9 px-3 text-sm",
-        /** 44: anything a phone or a tablet must hit (a page's primary, a footer, a dialog's buttons) */
-        touch: "h-11 px-5 py-2",
-        /** 44 with `sm`'s 12px text: a small button that must still be 44 high (Edit on a line, Remove on a photo) */
-        "touch-sm": "h-11 px-3 text-xs",
-        /** 44 x 44: an icon-only button that must be 44 */
-        "touch-icon": "h-11 w-11",
-        /** 44 below `md`, the default 40 from `md`: a laptop form's button that must still be hit on a phone (Save, Discard) */
-        adaptive: "h-11 px-5 py-2 md:h-10",
-        /** 44 below `md`, `sm`'s 32 from `md` (Preview, a field's help) */
-        "adaptive-sm": "h-11 px-3 text-xs md:h-8",
-        /** 48, the admin's text size: any control in the field app (one system; only the hit area is larger, docs/DESIGN.md, "Field app") */
-        field: "h-12 px-5",
-        /** 48, the admin's text size: the field app's one primary (the filled orange button), full width and pinned above the shell's bar */
-        "field-primary": "h-12 px-5",
+        // five sizes and no more (Dec 27 2026). Below md, and on any touch screen, every app button is at least 44 high (`app-btn`, app.css); with a mouse the heights below are the whole story (docs/DESIGN.md, "Button sizes")
+        default: "h-(--control) px-5 py-2",
+        sm: "h-(--control-sm) px-3 text-xs",
+        lg: "h-(--control-lg) px-6 text-base",
+        xl: "h-(--control-xl) px-8 text-lg",
+        // `app-btn-icon`: where the app raises a button to 44 high (a phone, any touch screen) an icon button is 44 wide too, so it stays square (app.css)
+        icon: "app-btn-icon h-(--control) w-(--control) max-md:w-(--control-touch)",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

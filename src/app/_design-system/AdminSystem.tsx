@@ -44,19 +44,19 @@ export function AdminSystem() {
 
       <DsGroup title="Buttons" line="One filled primary per screen or footer. The rest are outlines, links or live under More.">
         <DsItem name="Primary" use="The next step. One only.">
-          <Button size="touch">Mark complete</Button>
+          <Button>Mark complete</Button>
         </DsItem>
         <DsItem name="Outline and ghost" use="A second action, and a quiet one.">
           <DsRow>
-            <Button size="touch" variant="outline">Move</Button>
-            <Button size="touch" variant="ghost">Edit</Button>
+            <Button variant="outline">Move</Button>
+            <Button variant="ghost">Edit</Button>
           </DsRow>
         </DsItem>
         <DsItem name="Destructive" use="Hard to take back. Always behind a ConfirmDialog.">
-          <Button size="touch" variant="destructive">Cancel visit</Button>
+          <Button variant="destructive">Cancel visit</Button>
         </DsItem>
         <DsItem name="Compact" use="A toolbar button on a grid: Columns, Export, Clear filters.">
-          <Button size="compact" variant="outline">Clear filters</Button>
+          <Button className="h-(--control-compact) px-3" variant="outline">Clear filters</Button>
         </DsItem>
       </DsGroup>
 
@@ -93,8 +93,8 @@ export function AdminSystem() {
       <DsGroup title="Forms and errors" line="The error goes under its own field. Nothing saves while typing.">
         <DsItem name="FormRow" use="A label, a 44px control, a hint and the error.">
           <div className="max-w-sm space-y-4">
-            <FormRow label="Access note" hint="Gate code, dog, where the controller is." htmlFor="ds-a1"><Input id="ds-a1" className="min-h-11" /></FormRow>
-            <FormRow label="Check number" error="Use numbers only." htmlFor="ds-a2"><Input id="ds-a2" className="min-h-11" defaultValue="10x2" aria-invalid /></FormRow>
+            <FormRow label="Access note" hint="Gate code, dog, where the controller is." htmlFor="ds-a1"><Input id="ds-a1" className="min-h-(--control-touch)" /></FormRow>
+            <FormRow label="Check number" error="Use numbers only." htmlFor="ds-a2"><Input id="ds-a2" className="min-h-(--control-touch)" defaultValue="10x2" aria-invalid /></FormRow>
           </div>
         </DsItem>
       </DsGroup>

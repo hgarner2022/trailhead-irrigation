@@ -13,7 +13,7 @@ function Harness(args: ScheduleToastProps) {
   const [open, setOpen] = useState(true)
   return (
     <div className="min-h-64 p-6">
-      <Button variant="outline" className="min-h-11" onClick={() => setOpen(true)}>
+      <Button variant="outline" onClick={() => setOpen(true)}>
         Move the visit
       </Button>
       {open && <ScheduleToast {...args} onClose={() => setOpen(false)} />}

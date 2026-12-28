@@ -1,5 +1,6 @@
 "use client"
 
+import { PhotoFrame, PhotoGrid } from "./PhotoGrid"
 import { useId, useRef, useState, useTransition, type ChangeEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { TIME_ZONE, shortDate } from "@/lib/admin/format"
@@ -89,20 +90,20 @@ function Tile({ photo, audience, customerName, canShow, onShow, onRemove, onAsk 
   }
   return (
     <li data-slot="photo" data-photo-id={photo.id} className="flex min-w-0 flex-col gap-1.5">
-      <a href={photo.url} target="_blank" rel="noopener" aria-label={`Open photo, ${caption(photo, audience, customerName)}`} className="block overflow-hidden rounded-lg border border-border bg-stone">
+      <PhotoFrame ratio="square" href={photo.url} label={`Open photo, ${caption(photo, audience, customerName)}`}>
         {/* A plain img on purpose: the picture is behind a sign-in, and next/image's optimizer fetches without the visitor's cookie. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={photo.url} alt={`Photo added ${caption(photo, audience, customerName)}`} loading="lazy" className="aspect-square w-full object-cover" />
-      </a>
+        <img src={photo.url} alt={`Photo added ${caption(photo, audience, customerName)}`} loading="lazy" />
+      </PhotoFrame>
       <p className="text-xs text-muted-foreground">{caption(photo, audience, customerName)}</p>
       {staffOwn && (
-        <label htmlFor={box} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+        <label htmlFor={box} className="flex min-h-(--control-touch) cursor-pointer items-center gap-2 text-sm">
           <input id={box} type="checkbox" checked={shown} onChange={(e) => void toggle(e.target.checked)} aria-labelledby={`${box}-text`} className="size-5 shrink-0 accent-primary" />
           <span id={`${box}-text`}>Show to customer</span>
         </label>
       )}
       {photo.canRemove && onRemove && (
-        <Button type="button" variant="ghost" size="touch-sm" className="self-start px-2 text-muted-foreground" onClick={() => onAsk(photo)}>
+        <Button type="button" variant="ghost" size="sm" className="self-start px-2 text-muted-foreground" onClick={() => onAsk(photo)}>
           Remove
         </Button>
       )}
@@ -132,11 +133,11 @@ function PendingTile({ item, onRetry, onDismiss }: { item: PendingPhoto; onRetry
       {failed && (
         <div className="flex gap-1">
           {item.file && item.message === PHOTO_WORDS.uploadFailed && (
-            <Button type="button" variant="outline" size="touch-sm" onClick={() => onRetry(item)}>
+            <Button type="button" variant="outline" size="sm" onClick={() => onRetry(item)}>
               Try again
             </Button>
           )}
-          <Button type="button" variant="ghost" size="touch-sm" className="px-2" onClick={() => onDismiss(item.key)}>
+          <Button type="button" variant="ghost" size="sm" className="px-2" onClick={() => onDismiss(item.key)}>
             Dismiss
           </Button>
         </div>
@@ -209,19 +210,19 @@ export function Photos({ photos, audience = "staff", configured = true, onAdd, o
               <p className="mt-2 text-sm text-muted-foreground">{PHOTO_WORDS.empty}</p>
             )
           ) : (
-            <ul className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <PhotoGrid wide className="mt-3">
               {shown.map((p) => (
                 <Tile key={p.id} photo={p} audience={audience} customerName={customerName} canShow={canShow} onShow={onShow} onRemove={onRemove} onAsk={setAsked} />
               ))}
               {pending.map((item) => (
                 <PendingTile key={item.key} item={item} onRetry={retry} onDismiss={(key) => setPending((rows) => rows.filter((r) => r.key !== key))} />
               ))}
-            </ul>
+            </PhotoGrid>
           )}
           {onAdd && (
             <>
               <input ref={input} type="file" accept={PHOTO_ACCEPT} multiple {...(camera ? { capture: "environment" as const } : {})} onChange={onPick} aria-label="Pick photos" className="sr-only" tabIndex={-1} />
-              <Button size="touch" type="button" variant="outline" className="mt-3" onClick={() => input.current?.click()}>
+              <Button type="button" variant="outline" className="mt-3" onClick={() => input.current?.click()}>
                 Add photo
               </Button>
             </>

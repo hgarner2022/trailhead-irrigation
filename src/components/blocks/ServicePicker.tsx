@@ -71,7 +71,7 @@ export function ServicePicker({ entries, value, onChange, mode = "book", onReque
     <div data-slot="service-picker" className={cn("space-y-6", className)}>
       <fieldset className="min-w-0">
         <legend className="sr-only">Services</legend>
-        <ul className="grid gap-2">
+        <ul className="grid gap-3">
           {entries.map((e, i) =>
             mode === "book" ? (
               <ServiceCard key={e.key} entry={e} index={i} selected={value === e.key} onToggle={() => onChange(value === e.key ? null : e.key)} />

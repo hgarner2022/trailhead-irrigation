@@ -18,7 +18,7 @@ describe("SelectField", () => {
   it("is 44px high with 16px text on a phone and the shared focus ring", () => {
     render(<SelectField aria-label="Town"><option>Erie</option></SelectField>)
     const cls = screen.getByRole("combobox").className
-    expect(cls).toContain("min-h-11")
+    expect(cls).toContain("min-h-(--control-touch)")
     expect(cls).toContain("text-base")
     expect(cls).toContain("md:text-sm")
     expect(cls).toContain("focus-visible:ring-ring")
@@ -27,7 +27,7 @@ describe("SelectField", () => {
   it("is 36px from md up when compact, and marks a problem", () => {
     render(<SelectField aria-label="Role" density="compact" invalid><option>Tech</option></SelectField>)
     const select = screen.getByRole("combobox")
-    expect(select.className).toContain("md:min-h-9")
+    expect(select.className).toContain("md:min-h-(--control-compact)")
     expect(select.className).toContain("border-destructive")
     expect(select).toHaveAttribute("aria-invalid", "true")
   })

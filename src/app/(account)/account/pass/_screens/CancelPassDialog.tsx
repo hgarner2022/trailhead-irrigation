@@ -64,7 +64,7 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
-                <Button size="touch" variant="outline">Back to my pass</Button>
+                <Button variant="outline">Back to my pass</Button>
               </DialogClose>
             </DialogFooter>
           </>
@@ -76,9 +76,9 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
-                <Button size="touch" variant="outline">Keep my pass</Button>
+                <Button variant="outline">Keep my pass</Button>
               </DialogClose>
-              <Button onClick={confirm} disabled={pending} variant="destructive" size="touch">
+              <Button onClick={confirm} disabled={pending} variant="destructive">
                 Cancel my pass
               </Button>
             </DialogFooter>

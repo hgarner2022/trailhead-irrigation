@@ -51,7 +51,7 @@ export function SplitSection({
   return (
     <div
       className={cn(
-        "grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16",
+        "grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16",
         align === "center" ? "items-center" : "items-start",
         className
       )}

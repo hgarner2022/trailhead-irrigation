@@ -65,7 +65,7 @@ export function WorklistToolbar({ w }: { w: Worklist }) {
     <div data-slot="worklist-toolbar" className="flex flex-col gap-2">
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-        <Input type="search" aria-label="Search by name or street" placeholder="Search by name or street" value={w.filters.query} onChange={(e) => set({ query: e.target.value })} className="h-11 pl-9 xl:h-9" />
+        <Input type="search" aria-label="Search by name or street" placeholder="Search by name or street" value={w.filters.query} onChange={(e) => set({ query: e.target.value })} className="h-(--control-touch) pl-9 xl:h-(--control-compact)" />
       </div>
       <div role="group" aria-label="Filters" className="flex flex-wrap gap-2 xl:flex-nowrap xl:gap-1.5">
         <FilterChip touch summary="count" label="Service" options={w.choices.service} chosen={w.filters.service} onChange={(service) => set({ service })} />
@@ -122,7 +122,7 @@ function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dra
       className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 px-4 py-2.5 max-xl:px-6 transition-colors duration-(--motion-fast) hover:bg-row-hover motion-reduce:transition-none", lit && "bg-stone hover:bg-stone")}
     >
       {dragWrap ? dragWrap(job, words) : words}
-      <Button type="button" size="adaptive-sm" variant="outline" className="max-xl:h-11" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
+      <Button type="button" size="sm" variant="outline" className="max-xl:h-(--control-touch)" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
         Schedule
       </Button>
       {job.suggestion && <span data-slot="suggestion" className="type-admin-meta col-span-2 mt-0.5 block tabular-nums text-muted-foreground">{job.suggestion}</span>}
@@ -134,7 +134,7 @@ export function WorklistBody({ w, ...row }: WorklistRowProps & { w: Worklist }) 
   if (w.shown.length === 0)
     return (
       <div role="status">
-        <EmptyState title="No visits match." className="py-8" action={<Button size="touch" variant="outline" onClick={w.clear}>Clear filters</Button>} />
+        <EmptyState title="No visits match." className="py-8" action={<Button variant="outline" onClick={w.clear}>Clear filters</Button>} />
       </div>
     )
   // one group that says nothing (a short list of one-off jobs) is a plain list
@@ -144,7 +144,7 @@ export function WorklistBody({ w, ...row }: WorklistRowProps & { w: Worklist }) 
       {w.filtered && (
         <div data-slot="worklist-count" className="flex items-center justify-between gap-3 py-1">
           <p role="status" className="type-admin-meta tabular-nums text-muted-foreground">{`${w.shown.length} of ${w.total}`}</p>
-          <Button type="button" variant="ghost" size="compact" className="-mr-2 text-primary-dark" onClick={w.clear}>Clear filters</Button>
+          <Button type="button" variant="ghost" className="-mr-2 h-(--control-compact) px-3 text-primary-dark" onClick={w.clear}>Clear filters</Button>
         </div>
       )}
       {w.groups.map((g) => {
@@ -154,7 +154,7 @@ export function WorklistBody({ w, ...row }: WorklistRowProps & { w: Worklist }) 
           <section key={g.key} data-slot="worklist-group" aria-label={g.label} className="-mx-4 border-t border-border first:border-t-0 max-xl:-mx-6">
             {!plain && (
               <div data-slot="worklist-group-head" className="sticky -top-3 z-10 flex items-center gap-2 border-b border-border bg-cream pl-2 pr-4 max-xl:-top-4 max-xl:pl-4 max-xl:pr-6">
-                <button type="button" aria-expanded={!folded} onClick={() => w.toggle(g)} className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-xl:min-h-11">
+                <button type="button" aria-expanded={!folded} onClick={() => w.toggle(g)} className="flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-xl:min-h-(--control-touch)">
                   <ChevronRight aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-fast) motion-reduce:transition-none", !folded && "rotate-90")} />
                   <span className="type-admin-label font-semibold text-navy">{g.label}</span>
                   <span aria-hidden className="type-admin-meta text-muted-foreground">·</span>

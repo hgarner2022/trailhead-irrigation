@@ -1,3 +1,4 @@
+import { PhotoFrame, PhotoGrid } from "./PhotoGrid"
 import { Tick } from "./Tick"
 import { checkedItems, hasReport, type VisitReportData } from "@/emails/visit-report"
 import { cn } from "@/lib/utils"
@@ -35,15 +36,17 @@ export function VisitReport({ report, id = "visit-report", className }: VisitRep
         </ul>
       )}
       {report.photos.length > 0 && (
-        <ul aria-label="Photos from the visit" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <PhotoGrid aria-label="Photos from the visit">
           {report.photos.map((p, n) => (
             <li key={p.url}>
+              <PhotoFrame>
               {/* a private address on our own serving route, so next/image's optimiser has nothing to fetch */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url} alt={`Photo ${n + 1} of ${report.photos.length} from the visit`} className="aspect-[4/3] w-full rounded-lg border border-border object-cover" />
+              <img src={p.url} alt={`Photo ${n + 1} of ${report.photos.length} from the visit`} />
+            </PhotoFrame>
             </li>
           ))}
-        </ul>
+        </PhotoGrid>
       )}
     </section>
   )

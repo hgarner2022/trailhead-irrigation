@@ -61,7 +61,7 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref: giv
     // Once it said Canceled, closing it refreshes the page so the visit reads Canceled behind it.
     <Dialog onOpenChange={(open) => { if (!open && done) router.refresh() }}>
       <DialogTrigger asChild>
-        <Button variant="link" className={className ?? "h-auto min-h-11 px-0 py-2 text-destructive"}>
+        <Button variant="link" className={className ?? "h-auto px-0 py-2 text-destructive"}>
           Cancel visit
         </Button>
       </DialogTrigger>
@@ -80,7 +80,7 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref: giv
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
-                <Button size="touch" variant="outline">Done</Button>
+                <Button variant="outline">Done</Button>
               </DialogClose>
             </DialogFooter>
           </>
@@ -103,9 +103,9 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref: giv
             )}
             <DialogFooter>
               <DialogClose asChild>
-                <Button size="touch" variant="outline">Keep my visit</Button>
+                <Button variant="outline">Keep my visit</Button>
               </DialogClose>
-              <Button onClick={confirm} disabled={busy} variant="destructive" size="touch">
+              <Button onClick={confirm} disabled={busy} variant="destructive">
                 Cancel visit
               </Button>
             </DialogFooter>

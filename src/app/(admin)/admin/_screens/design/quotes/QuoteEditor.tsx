@@ -73,7 +73,7 @@ export function QuoteEditor({ quote, onPrice, onCancelLine, onRestoreLine, onEdi
       </div>
       <DepositControl total={total} draft={draft} amount={result.amount} problem={result.problem} onChange={onDeposit} />
       <div data-slot="quote-editor-footer" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-4">
-        <Button size="touch" type="button" className={cn("w-full sm:w-auto", !sendOnPhone && "max-sm:hidden")} disabled={Boolean(missing)} aria-describedby={missing ? MISSING_ID : undefined} onClick={onSend}>
+        <Button type="button" className={cn("w-full sm:w-auto", !sendOnPhone && "max-sm:hidden")} disabled={Boolean(missing)} aria-describedby={missing ? MISSING_ID : undefined} onClick={onSend}>
           Send a quote
         </Button>
         {missing && (
@@ -111,7 +111,7 @@ function LineRow({ line, onPrice, onCancel, onRestore, onEdit, focusFirst }: { l
   return (
     <li data-canceled={line.canceled ? "true" : undefined} className={cn("flex flex-col gap-1 sm:flex-row sm:items-start", RECORD_ROW)}>
       {/* On a phone the row's name is a tap target for the office's line editor (name, description, quantity), as Edit does. From sm up it is the plain text it always was: the click is ignored there and the cursor stays an arrow. */}
-      <span onClick={() => !line.canceled && onPhone() && onEdit(line.id)} className={cn("block min-h-11 min-w-0 flex-1 text-left sm:min-h-0 sm:pt-2.5", !line.canceled && "max-sm:cursor-pointer")}>
+      <span onClick={() => !line.canceled && onPhone() && onEdit(line.id)} className={cn("block min-h-(--control-touch) min-w-0 flex-1 text-left sm:min-h-0 sm:pt-2.5", !line.canceled && "max-sm:cursor-pointer")}>
         <span className={cn("block font-medium", line.canceled && "text-muted-foreground line-through")}>{line.name}</span>
         {line.description && <span className={cn("block text-muted-foreground", line.canceled && "line-through")}>{line.description}</span>}
       </span>
@@ -119,7 +119,7 @@ function LineRow({ line, onPrice, onCancel, onRestore, onEdit, focusFirst }: { l
         <span className="flex flex-wrap items-center justify-end gap-x-2">
           {many && <span className={cn("tabular-nums text-muted-foreground", line.canceled && "line-through")}>{line.quantity} ×</span>}
           {/* a phone reads the price as text and taps it to open the office's editor; the box below is from sm up */}
-          <button type="button" disabled={line.canceled} aria-label={`Edit price for ${line.name}`} onClick={() => onEdit(line.id)} className={cn("min-h-11 min-w-16 cursor-pointer text-right tabular-nums sm:hidden", !line.amount && "text-muted-foreground", line.canceled && "line-through")}>
+          <button type="button" disabled={line.canceled} aria-label={`Edit price for ${line.name}`} onClick={() => onEdit(line.id)} className={cn("min-h-(--control-touch) min-w-16 cursor-pointer text-right tabular-nums sm:hidden", !line.amount && "text-muted-foreground", line.canceled && "line-through")}>
             {line.amount ? money(line.amount) : "Add price"}
           </button>
           <span className="relative max-sm:hidden">

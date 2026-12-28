@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from "vitest"
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import { UndoToastProvider } from "@/components/blocks/Toast"
 import type { AdminData } from "@/lib/admin/types"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { PhotoActions } from "./action-types"

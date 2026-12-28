@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { ToastProvider } from "@/components/blocks/Toast"
-import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import { UndoToastProvider } from "@/components/blocks/Toast"
 import { customerStatusOf } from "@/lib/customers/status"
 import { CustomerPage } from "../CustomerPage"
 import { AS_OF } from "../customer-fixtures"

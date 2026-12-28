@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest"
 import { render, renderHook } from "@testing-library/react"
-import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import { UndoToastProvider } from "@/components/blocks/Toast"
 import { CustomersScreen } from "./CustomersScreen"
 import { HomeScreen } from "./HomeScreen"
 import { ScheduleScreen } from "./ScheduleScreen"

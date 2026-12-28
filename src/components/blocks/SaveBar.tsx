@@ -48,10 +48,10 @@ export function SaveBar({ count, lines = [], problems = [], pending = false, mes
         </p>
         {count > 0 && (
           <div className="flex gap-2">
-            <Button size="adaptive" variant="outline" onClick={onDiscard} disabled={pending}>
+            <Button variant="outline" onClick={onDiscard} disabled={pending}>
               Discard
             </Button>
-            <Button size="adaptive" onClick={onSave} disabled={pending || problems.length > 0}>
+            <Button onClick={onSave} disabled={pending || problems.length > 0}>
               Save
             </Button>
           </div>

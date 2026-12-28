@@ -114,7 +114,7 @@ function rawView(f: Flow): JobPageData {
 function Strip({ stage, onReset, embedded }: { stage: Stage; onReset: () => void; embedded?: boolean }) {
   const at = stage === "canceled" ? -1 : STEPS.findIndex(([, s]) => s.includes(stage))
   return (
-    <nav aria-label="Flow" data-slot="flow-strip" className="mx-auto mb-4 flex max-w-6xl flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm shadow-sm">
+    <nav aria-label="Flow" data-slot="flow-strip" className="mx-auto mb-4 flex max-w-(--page-wide) flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm shadow-sm">
       <span className="font-semibold text-navy">Flow</span>
       <ol className="flex flex-1 flex-wrap items-center gap-2">
         {STEPS.map(([name], i) => (
@@ -124,7 +124,7 @@ function Strip({ stage, onReset, embedded }: { stage: Stage; onReset: () => void
         ))}
         {stage === "canceled" && <li className="rounded-full bg-stone px-3 py-1 font-medium">Canceled</li>}
       </ol>
-      {!embedded && <Button size="touch" type="button" variant="outline" onClick={onReset}>Start over</Button>}
+      {!embedded && <Button type="button" variant="outline" onClick={onReset}>Start over</Button>}
     </nav>
   )
 }

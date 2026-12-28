@@ -117,7 +117,7 @@ export function FindATime({ state, openings = [], forced = [], sort, onSort, sel
     <section data-slot="find-a-time" data-state={state} aria-label={oneDay ? "Times that day" : bare ? "Best times" : "Find a time"} className={cn("@container flex flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-3">
         {!bare && (
-          <Button type="button" variant="outline" size="touch" disabled={state === "no-address" || state === "searching"} onClick={onFind}>
+          <Button type="button" variant="outline" disabled={state === "no-address" || state === "searching"} onClick={onFind}>
             <Search className="size-4" aria-hidden />
             Find a time
           </Button>
@@ -166,7 +166,7 @@ export function FindATime({ state, openings = [], forced = [], sort, onSort, sel
             ))}
           </div>
           {chosen?.conflict && onForcedTicked && (
-            <div className="type-admin-label flex min-h-11 items-center gap-3 text-foreground">
+            <div className="type-admin-label flex min-h-(--control-touch) items-center gap-3 text-foreground">
               <span className="flex size-11 items-center justify-center">
                 <Checkbox checked={forcedTicked} onCheckedChange={(c) => onForcedTicked(c === true)} aria-labelledby="book-anyway-text" />
               </span>

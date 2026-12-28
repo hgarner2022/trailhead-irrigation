@@ -49,7 +49,7 @@ export function ServiceAreaMap({
   return (
     <section className={bg === "cream" ? "bg-cream section-padding-y" : "bg-background section-padding-y"} aria-labelledby="map-heading">
       <div className="container-padding-x mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-10 lg:gap-16 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-12 lg:gap-16 items-center">
           <div className="flex flex-col gap-5 max-w-[60ch]">
             <SectionHeader tagline="Service area" taglineAsEyebrow title={title} titleId="map-heading" description={description} align="left" />
             {/* On a phone the rows sit 44 apart (a 24 line and a 20 gap) and each name has a 44 tap height (TAP_44), so two rows' tap areas meet and never overlap */}
@@ -58,7 +58,7 @@ export function ServiceAreaMap({
                 <li key={c.slug}>
                   <Link
                     href={`/services/${c.slug}`}
-                    className={cn(TAP_44, "max-md:after:-inset-x-2 text-sm font-semibold text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary")}
+                    className={cn(TAP_44, "max-md:after:-inset-x-2 text-sm font-semibold text-primary-dark underline underline-offset-4 decoration-primary/40 hover:decoration-primary")}
                   >
                     {c.name}
                   </Link>

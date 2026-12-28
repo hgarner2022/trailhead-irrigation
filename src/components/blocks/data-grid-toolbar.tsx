@@ -95,7 +95,7 @@ function ColumnsMenu<T extends RowData>({ table, nameId, disabled }: Pick<Toolba
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="compact" disabled={disabled}>
+        <Button variant="outline" className="h-(--control-compact) px-3" disabled={disabled}>
           <SlidersHorizontal className="size-3.5" aria-hidden />
           Columns
         </Button>
@@ -146,7 +146,7 @@ function ExportButton<T extends RowData>({ table, exportName, disabled }: Pick<T
     downloadCsv(exportName, rowsToCsv(header, records))
   }
   return (
-    <Button variant="outline" size="compact" disabled={disabled || rows.length === 0} onClick={save}>
+    <Button variant="outline" className="h-(--control-compact) px-3" disabled={disabled || rows.length === 0} onClick={save}>
       <Download className="size-3.5" aria-hidden />
       Export {rows.length} {rows.length === 1 ? "row" : "rows"}
     </Button>
@@ -166,7 +166,7 @@ function PhoneToolbar<T extends RowData>({ table, search, filters, disabled }: P
       {search && column && (
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input type="search" aria-label={search.placeholder} placeholder={search.placeholder} disabled={disabled} value={String(column.getFilterValue() ?? "")} onChange={(event) => column.setFilterValue(event.target.value || undefined)} className="h-12 pl-9" />
+          <Input type="search" aria-label={search.placeholder} placeholder={search.placeholder} disabled={disabled} value={String(column.getFilterValue() ?? "")} onChange={(event) => column.setFilterValue(event.target.value || undefined)} className="h-(--control-touch) pl-9 md:h-(--control)" />
         </div>
       )}
       {filters.length > 0 && <PhoneFilterButton active={active} disabled={disabled} onClick={() => setOpen(true)} />}
@@ -187,7 +187,7 @@ export function DataGridToolbar<T extends RowData>({ table, nameId, search, filt
         <GridFilterChip key={filter.column} table={table} filter={filter} disabled={disabled} />
       ))}
       {anyActive && (
-        <Button variant="ghost" size="compact" onClick={clear} disabled={disabled}>
+        <Button variant="ghost" className="h-(--control-compact) px-3" onClick={clear} disabled={disabled}>
           Clear filters
         </Button>
       )}

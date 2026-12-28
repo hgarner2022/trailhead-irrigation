@@ -20,7 +20,7 @@ export function CalendarLegend({ defaultOpen = true, className }: { defaultOpen?
   const [open, setOpen] = useState(defaultOpen)
   return (
     <div data-slot="calendar-legend" className={cn("type-admin-dense text-muted-foreground", className)}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-md px-1 font-semibold text-navy-light hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="inline-flex min-h-(--control-touch) cursor-pointer items-center gap-1 rounded-md px-1 font-semibold text-navy-light hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         Legend
         <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-(--motion-fast) motion-reduce:transition-none", open && "rotate-180")} />
       </button>

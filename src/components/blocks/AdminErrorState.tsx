@@ -18,7 +18,7 @@ export function AdminErrorState({ kind, onRetry }: AdminErrorStateProps) {
         <EmptyState
           title="This page could not load."
           action={
-            <Button size="touch" variant="outline" onClick={onRetry}>
+            <Button variant="outline" onClick={onRetry}>
               Try again
             </Button>
           }
@@ -31,7 +31,7 @@ export function AdminErrorState({ kind, onRetry }: AdminErrorStateProps) {
       <EmptyState
         title="That page is not here."
         action={
-          <Button size="touch" variant="outline" asChild>
+          <Button variant="outline" asChild>
             <Link href="/admin">Back to Home</Link>
           </Button>
         }

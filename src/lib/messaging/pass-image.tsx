@@ -39,7 +39,7 @@ async function artDataUri(): Promise<string> {
   return `data:image/png;base64,${png.toString("base64")}`
 }
 
-const NAVY = "#2B3544"
+const NAVY = "#1E293B"
 const LIGHT = "#F59E0B"
 
 /** The pass card as Satori markup (inline styles only; no Tailwind): artwork, a soft paper wash top left, name and season, the band of visits. */

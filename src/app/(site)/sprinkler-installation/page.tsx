@@ -1,3 +1,4 @@
+import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import { cn } from "@/lib/utils"
 import { PageBanner } from "@/components/sections/PageBanner"
@@ -166,7 +167,7 @@ export default async function SprinklerInstallationPage() {
       {/* Answer first: what you get on the left; the at-a-glance panel with the price range, season and the quote action on the right */}
       <section aria-labelledby="install-overview" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
+          <SplitAside>
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
                 tagline="New system installation"
@@ -191,7 +192,7 @@ export default async function SprinklerInstallationPage() {
               cta={{ href: quoteLink(book, "install"), label: "Get an installation quote" }}
               ctaOnPhone
             />
-          </div>
+          </SplitAside>
         </div>
       </section>
 

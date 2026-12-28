@@ -77,9 +77,9 @@ function Item({ item, onToggle, onNote, onPhoto, live, readOnly, photoUrl }: Ite
   const photoIds = item.photoIds ?? []
   return (
     <li data-slot="checklist-item" data-done={item.done} className="py-3 first:pt-0 last:pb-0">
-      <div className="flex min-h-11 items-center gap-3">
+      <div className="flex min-h-(--control-touch) items-center gap-3">
         {/* the tick box and its words are one label, so the 20px box has the whole 44 high line as its tap area */}
-        <label className={cn("flex min-h-11 min-w-0 flex-1 items-center gap-3", !readOnly && "cursor-pointer")}>
+        <label className={cn("flex min-h-(--control-touch) min-w-0 flex-1 items-center gap-3", !readOnly && "cursor-pointer")}>
           <input type="checkbox" checked={item.done} disabled={readOnly} onChange={onToggle} aria-labelledby={`${id}-l`} className="size-5 shrink-0 accent-primary" />
           <span id={`${id}-l`} className={cn("min-w-0 flex-1 type-admin-label", item.done && "text-muted-foreground line-through")}>
             {item.label}
@@ -87,10 +87,10 @@ function Item({ item, onToggle, onNote, onPhoto, live, readOnly, photoUrl }: Ite
         </label>
         {!readOnly && (
           <>
-            <Button size="touch" type="button" variant="ghost" className="px-2 text-muted-foreground" aria-label={`Add a note to ${item.label}`} onClick={() => setNoting((n) => !n)}>
+            <Button type="button" variant="ghost" className="px-2 text-muted-foreground" aria-label={`Add a note to ${item.label}`} onClick={() => setNoting((n) => !n)}>
               <StickyNote className="size-4" aria-hidden />
             </Button>
-            <Button size="touch" type="button" variant="ghost" className="px-2 text-muted-foreground" aria-label={`Add a photo to ${item.label}`} onClick={() => (live ? input.current?.click() : onPhoto())}>
+            <Button type="button" variant="ghost" className="px-2 text-muted-foreground" aria-label={`Add a photo to ${item.label}`} onClick={() => (live ? input.current?.click() : onPhoto())}>
               <Camera className="size-4" aria-hidden />
             </Button>
             {live && <input ref={input} type="file" accept={PHOTO_ACCEPT} multiple capture="environment" onChange={pick} aria-label={`Pick photos for ${item.label}`} className="sr-only" tabIndex={-1} />}

@@ -72,12 +72,12 @@ export function ConfirmDialog({ title, message, blocked, children, confirmLabel,
         </p>
         {actions === "confirm" && (
           <DialogFooter>
-            <Button size="touch" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
               {dismissLabel ?? (destructive || blocked ? "Keep it" : "Cancel")}
             </Button>
             {!blocked && renderConfirm && renderConfirm({ confirm, pending: pending || Boolean(confirmDisabled) })}
             {!blocked && !renderConfirm && confirmLabel && (
-              <Button size="touch" variant={destructive ? "destructive" : "default"} onClick={() => confirm()} disabled={pending || confirmDisabled}>
+              <Button variant={destructive ? "destructive" : "default"} onClick={() => confirm()} disabled={pending || confirmDisabled}>
                 {confirmLabel}
               </Button>
             )}

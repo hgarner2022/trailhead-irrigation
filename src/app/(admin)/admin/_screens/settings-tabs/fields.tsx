@@ -102,7 +102,7 @@ export function SecretInput({ saved, label, onCommit, id, "aria-describedby": de
         />
       </div>
       {saved && (
-        <Button type="button" variant="ghost" size="adaptive-sm" aria-label={`Remove ${label}`} onClick={() => onCommit("")}>
+        <Button type="button" variant="ghost" size="sm" aria-label={`Remove ${label}`} onClick={() => onCommit("")}>
           Remove
         </Button>
       )}
@@ -152,7 +152,7 @@ export function ConfirmButton({ label, title, description, confirm, onConfirm }:
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button variant="ghost" size="adaptive-sm" aria-label={label} onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="sm" aria-label={label} onClick={() => setOpen(true)}>
         {label.split(" ")[0]}
       </Button>
       <ConfirmDialog

@@ -48,7 +48,7 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, a
         <>
           <FieldHeader title="Schedule" />
           {controls && <div className={cn(column, "pt-2")}>{controls}</div>}
-          {people && people.length > 1 && <div className={cn(column, "pt-3")}><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="min-h-12 w-full justify-start" /></div>}
+          {people && people.length > 1 && <div className={cn(column, "pt-3")}><PeopleMenu people={people} hidden={hidden} onToggle={(id) => onToggle?.(id)} me={me} onSet={onSet} className="min-h-(--control-lg) w-full justify-start" /></div>}
         </>
       }
     >
@@ -60,7 +60,7 @@ export function MyWeekScreen({ days, people, hidden = [], me, onToggle, onSet, a
               <TodayVisitRow {...todayRowOf({ ...s, route: 0 }, areas)} window="" route={undefined} work="not-done" workLabel={s.notDone ?? "Not complete"} pills={{ work: true }} hidePerson edge={whose?.(s.id)?.edge ?? null} personLine={whose?.(s.id)?.name} onOpen={(id) => onOpen?.(id)} />
               {onPlace && (
                 <li className="bg-card px-4 py-2">
-                  <Button type="button" variant="outline" size="field" className="w-full text-navy" onClick={() => onPlace(s.id)}>
+                  <Button type="button" variant="outline" size="lg" className="w-full text-navy" onClick={() => onPlace(s.id)}>
                     {`Place ${s.firstName}`}
                   </Button>
                 </li>

@@ -32,7 +32,7 @@ export interface TimeChipsProps {
 }
 
 // The chip is the one option (optionClass, option-styles.ts): navy when chosen, the ring from the hidden radio before it (`peer`), no mark of its own; only its layout is here.
-const CHIP = "flex min-h-11 min-w-0 flex-col items-center justify-center px-2 py-2 text-center"
+const CHIP = "flex min-h-(--control-touch) min-w-0 flex-col items-center justify-center px-2 py-2 text-center"
 const chip = (selected: boolean) => cn(optionClass({ selected, focus: "peer" }), CHIP)
 
 export function TimeChips({ options, value, onChange, anyTime = false, legend, hideLegend = false, hint, density = "page", error, className, recommendedStart = null }: TimeChipsProps) {

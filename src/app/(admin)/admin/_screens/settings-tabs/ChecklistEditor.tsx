@@ -22,7 +22,7 @@ export function ChecklistEditor({ name, items, onChange }: { name: string; items
   }
   const full = items.length >= MAX_ITEMS
   if (items.length === 0 && !adding)
-    return <EmptyState size="sm" title="No checklist yet." action={<Button type="button" variant="outline" size="touch" onClick={() => setAdding(true)}>Add item</Button>} />
+    return <EmptyState size="sm" title="No checklist yet." action={<Button type="button" variant="outline" onClick={() => setAdding(true)}>Add item</Button>} />
   return (
     <div className="w-full space-y-2">
       <ol className="space-y-1">
@@ -31,13 +31,13 @@ export function ChecklistEditor({ name, items, onChange }: { name: string; items
             <div className="min-w-0 flex-1">
               <CommitInput label={`${name} checklist item ${i + 1}`} value={label} onCommit={(v) => onChange(renameItem(items, i, v))} />
             </div>
-            <Button type="button" variant="ghost" size="touch" className="px-2" aria-label={`Move ${label} up`} disabled={i === 0} onClick={() => onChange(moveItem(items, i, -1))}>
+            <Button type="button" variant="ghost" className="px-2" aria-label={`Move ${label} up`} disabled={i === 0} onClick={() => onChange(moveItem(items, i, -1))}>
               <ArrowUp className="size-4" aria-hidden />
             </Button>
-            <Button type="button" variant="ghost" size="touch" className="px-2" aria-label={`Move ${label} down`} disabled={i === items.length - 1} onClick={() => onChange(moveItem(items, i, 1))}>
+            <Button type="button" variant="ghost" className="px-2" aria-label={`Move ${label} down`} disabled={i === items.length - 1} onClick={() => onChange(moveItem(items, i, 1))}>
               <ArrowDown className="size-4" aria-hidden />
             </Button>
-            <Button type="button" variant="ghost" size="touch" className="px-2" aria-label={`Remove ${label}`} onClick={() => onChange(removeItem(items, i))}>
+            <Button type="button" variant="ghost" className="px-2" aria-label={`Remove ${label}`} onClick={() => onChange(removeItem(items, i))}>
               <X className="size-4" aria-hidden />
             </Button>
           </li>
@@ -60,7 +60,7 @@ export function ChecklistEditor({ name, items, onChange }: { name: string; items
               }}
             />
           </div>
-          <Button type="button" variant="outline" size="touch" disabled={!draft.trim()} onClick={add}>
+          <Button type="button" variant="outline" disabled={!draft.trim()} onClick={add}>
             Add item
           </Button>
         </div>

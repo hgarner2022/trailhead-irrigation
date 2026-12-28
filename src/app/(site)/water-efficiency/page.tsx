@@ -1,3 +1,4 @@
+import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { CTAStrip } from "@/components/sections/CTAStrip"
@@ -113,7 +114,7 @@ export default async function WaterEfficiencyPage() {
       {/* Answer first: what the work is on the left; the at-a-glance panel with how it is priced and the one quote action on the right */}
       <section aria-labelledby="efficiency-overview" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
+          <SplitAside>
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
                 tagline="Water efficiency and drip"
@@ -139,7 +140,7 @@ export default async function WaterEfficiencyPage() {
               cta={{ href: quoteLink(book, "water-efficiency"), label: "Request a quote" }}
               ctaOnPhone
             />
-          </div>
+          </SplitAside>
         </div>
       </section>
 

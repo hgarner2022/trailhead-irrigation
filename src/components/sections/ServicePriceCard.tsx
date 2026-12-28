@@ -74,13 +74,13 @@ export function ServicePriceCard({
       <CardContent className="flex flex-1 flex-col gap-4">
         <div>
           <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-foreground">{price}</span>
+            <span className="type-site-figure text-foreground">{price}</span>
             {priceUnit && (
               <span className="text-muted-foreground text-sm">{priceUnit}</span>
             )}
           </div>
           {perZoneNote && (
-            <p className="text-sm text-primary font-medium mt-1">
+            <p className="text-sm text-primary-dark font-semibold mt-1">
               {perZoneNote}
             </p>
           )}
@@ -92,7 +92,7 @@ export function ServicePriceCard({
         {learnMoreLink && (
           <Link
             href={learnMoreLink.href}
-            className={cn(TAP_44, "text-sm text-primary hover:underline font-medium mt-auto")}
+            className={cn(TAP_44, "text-sm text-primary-dark hover:underline font-semibold mt-auto")}
           >
             {learnMoreLink.label}
           </Link>

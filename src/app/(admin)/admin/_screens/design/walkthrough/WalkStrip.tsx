@@ -30,7 +30,7 @@ export function Strip({ stack, onJump, onStartOver, owner }: { stack: Route[]; o
           )
         })}
       </ol>
-      <Button size="touch" type="button" variant="outline" onClick={onStartOver}>Start over</Button>
+      <Button type="button" variant="outline" onClick={onStartOver}>Start over</Button>
     </nav>
   )
 }

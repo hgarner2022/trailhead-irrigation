@@ -45,8 +45,8 @@ export function AccountNav({ firstName, current, isStaff = false, onSignOut, cla
   const here = placeOf(current ?? route ?? "")
   return (
     <header data-slot="account-nav" className={cn("border-b border-border bg-background", className)}>
-      <div className="mx-auto flex max-w-5xl flex-wrap items-end gap-x-8 gap-y-0 container-padding-x pt-2">
-        <Link href="/account" className="flex min-h-11 items-center gap-3 self-center pb-2" aria-label="Trailhead Lawn & Irrigation, your account">
+      <div className="mx-auto flex max-w-(--page) flex-wrap items-end gap-x-8 gap-y-0 container-padding-x pt-2">
+        <Link href="/account" className="flex min-h-(--control-touch) items-center gap-3 self-center pb-2" aria-label="Trailhead Lawn & Irrigation, your account">
           <Image src="/images/logo-badge.png" alt="" width={51} height={36} className="h-9 w-auto" />
         </Link>
         {firstName ? (
@@ -57,7 +57,7 @@ export function AccountNav({ firstName, current, isStaff = false, onSignOut, cla
                   key={p.href}
                   href={p.href}
                   aria-current={here === p.href ? "page" : undefined}
-                  className={cn("-mb-px inline-flex min-h-11 items-center justify-center whitespace-nowrap border-b-2 px-2.5 py-2 text-base font-semibold sm:px-4", here === p.href ? "border-primary-dark text-navy" : "border-transparent text-navy-light hover:text-navy")}
+                  className={cn("-mb-px inline-flex min-h-(--control-touch) items-center justify-center whitespace-nowrap border-b-2 px-2.5 py-2 text-base font-semibold sm:px-4", here === p.href ? "border-primary-dark text-navy" : "border-transparent text-navy-light hover:text-navy")}
                 >
                   {p.label}
                 </Link>
@@ -66,7 +66,7 @@ export function AccountNav({ firstName, current, isStaff = false, onSignOut, cla
             <AccountMenu firstName={firstName} isStaff={isStaff} onSignOut={onSignOut} className="order-2 ml-auto self-center pb-2 sm:order-none" />
           </>
         ) : (
-          <Link href="/account/sign-in" className="ml-auto inline-flex min-h-11 items-center text-base font-semibold text-navy-light hover:text-navy">
+          <Link href="/account/sign-in" className="ml-auto inline-flex min-h-(--control-touch) items-center text-base font-semibold text-navy-light hover:text-navy">
             Sign in
           </Link>
         )}

@@ -44,7 +44,7 @@ export interface MapPanelProps {
   className?: string
 }
 
-const CHIP = "type-admin-label inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 transition-colors duration-(--motion-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none xl:min-h-9"
+const CHIP = "type-admin-label inline-flex min-h-(--control-touch) cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 transition-colors duration-(--motion-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none xl:min-h-9"
 
 export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost, day, days, dayValue, onDayChange, hoverId, onHover, selectedId, onSelect, driving, peopleMenu = true, large, className }: MapPanelProps) {
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())

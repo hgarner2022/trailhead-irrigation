@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
@@ -70,7 +71,7 @@ export function ProblemTiles({
           titleId="problems-heading"
           align="left"
         />
-        <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <Grid as="ul" cols={{ base: 1, sm: 2, lg: 3 }} gap="lg" align="stretch">
           {TILES.map((tile) => (
             <li key={tile.title}>
               <Link
@@ -89,7 +90,7 @@ export function ProblemTiles({
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-5">
                   <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-display text-2xl font-semibold text-navy group-hover:text-primary transition-colors">
+                    <h3 className="type-site-card text-navy group-hover:text-primary transition-colors">
                       {tile.title}
                     </h3>
                     <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white">
@@ -104,7 +105,7 @@ export function ProblemTiles({
               </Link>
             </li>
           ))}
-        </ul>
+        </Grid>
       </div>
     </section>
   )

@@ -21,7 +21,7 @@ describe("Button", () => {
     expect(link.tagName).toBe("A")
     expect(link).toHaveAttribute("href", "/x")
     expect(link).toHaveAttribute("data-slot", "button")
-    expect(link).toHaveClass("border", "border-border", "h-8")
+    expect(link).toHaveClass("border", "border-border", "h-(--control-sm)")
     expect(document.querySelector("button")).toBeNull()
   })
 })

@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import Image from "next/image"
 import { FormRow } from "@/components/blocks/FormRow"
@@ -42,17 +43,17 @@ export function AppSignIn({ step = "email", email: initial = "", onSend, onCode,
             <FormRow label="Code">
               <Input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" className="h-14 tracking-widest type-admin-figure md:type-admin-figure" />
             </FormRow>
-            <Button size="field-primary" className="w-full" disabled={code.length !== 6} onClick={() => onCode?.(code)}>
+            <Button size="lg" className="w-full" disabled={code.length !== 6} onClick={() => onCode?.(code)}>
               Sign in
             </Button>
-            <div className="grid grid-cols-2 gap-3">
-              <Button size="field" variant="outline" onClick={onResend}>
+            <Grid cols={{ base: 2 }} gap="snug" align="stretch">
+              <Button size="lg" variant="outline" onClick={onResend}>
                 Send it again
               </Button>
-              <Button size="field" variant="outline" onClick={onDifferent}>
+              <Button size="lg" variant="outline" onClick={onDifferent}>
                 Different email
               </Button>
-            </div>
+            </Grid>
           </>
         ) : (
           <>
@@ -68,7 +69,7 @@ export function AppSignIn({ step = "email", email: initial = "", onSend, onCode,
             <FormRow label="Work email">
               <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" className="h-12" />
             </FormRow>
-            <Button size="field-primary" className="w-full" disabled={!email.includes("@")} onClick={() => onSend?.(email)}>
+            <Button size="lg" className="w-full" disabled={!email.includes("@")} onClick={() => onSend?.(email)}>
               Send link
             </Button>
           </>

@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { useId } from "react"
 import { cn } from "@/lib/utils"
@@ -27,7 +28,7 @@ export function PreferencePicker({ timing, kind, value, onChange, legend = false
   return (
     <fieldset data-slot="preference-picker" data-kind={kind} className={cn("min-w-0 space-y-2", className)}>
       <legend className={legend ? "mb-2 text-base font-semibold text-foreground" : "sr-only"}>{TIMING_TITLE[kind]}</legend>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <Grid cols={{ sm: 3 }} gap="snug" align="stretch">
         {TIMING_CHOICES.map((choice) => {
           const checked = value === choice
           return (
@@ -42,7 +43,7 @@ export function PreferencePicker({ timing, kind, value, onChange, legend = false
             </label>
           )
         })}
-      </div>
+      </Grid>
     </fieldset>
   )
 }

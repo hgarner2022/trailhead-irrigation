@@ -64,7 +64,7 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
         <div className="flex flex-col items-center gap-2">
           <EmptyState title={emptyTitle} line={emptyLine} size="sm" className="w-full rounded-lg border border-border bg-background" />
           {(query || filters.some((f) => f.value.length > 0)) && (
-            <Button type="button" variant="outline" size="touch" className="h-12" onClick={() => (onQuery(""), filters.forEach((f) => onFilter?.(f.id, [])))}>
+            <Button type="button" variant="outline" className="h-12" onClick={() => (onQuery(""), filters.forEach((f) => onFilter?.(f.id, [])))}>
               Clear filters
             </Button>
           )}
@@ -88,9 +88,9 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
               </button>
               {r.action && (
                 <div className="border-t border-border px-4 py-1">
-                  <button type="button" disabled={r.action.disabled} onClick={r.action.onPress} className="min-h-12 cursor-pointer type-admin-label text-primary-dark outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:text-muted-foreground">
+                  <Button type="button" variant="link" className="px-0 text-primary-dark" disabled={r.action.disabled} onClick={r.action.onPress}>
                     {r.action.label}
-                  </button>
+                  </Button>
                 </div>
               )}
             </li>
@@ -132,7 +132,7 @@ export function PhoneFilterSheet({ open, onOpenChange, filters, onFilter }: { op
                   const on = f.value.includes(o.value)
                   return (
                     <li key={o.value}>
-                      <button type="button" role="checkbox" aria-checked={on} onClick={() => onFilter(f.id, on ? f.value.filter((v) => v !== o.value) : [...f.value, o.value])} className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 type-admin-body hover:bg-stone focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none">
+                      <button type="button" role="checkbox" aria-checked={on} onClick={() => onFilter(f.id, on ? f.value.filter((v) => v !== o.value) : [...f.value, o.value])} className="flex min-h-(--control-lg) w-full cursor-pointer items-center justify-between gap-3 px-4 type-admin-body hover:bg-stone focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none">
                         {o.label}
                         {on && <Check className="size-5 text-navy" aria-hidden />}
                       </button>

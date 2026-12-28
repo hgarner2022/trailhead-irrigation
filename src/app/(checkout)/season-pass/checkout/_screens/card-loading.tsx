@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
@@ -9,10 +10,10 @@ export function CardLoading({ className }: { className?: string }) {
   return (
     <div data-slot="card-loading" aria-busy="true" aria-hidden className={cn("space-y-3 rounded-lg bg-background p-4 shadow-sm", className)}>
       <Skeleton className="h-11 w-full bg-border" />
-      <div className="grid grid-cols-2 gap-3">
+      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <Skeleton className="h-11 bg-border" />
         <Skeleton className="h-11 bg-border" />
-      </div>
+      </Grid>
       <Skeleton className="h-11 w-full bg-border" />
     </div>
   )

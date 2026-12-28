@@ -85,8 +85,8 @@ export function CustomerWalkthrough() {
                         <div className="mt-2 mb-3 rounded-lg border border-border bg-card p-4">
                           <p data-slot="step-line" className="text-base text-foreground">{STEP_COPY[s.key].line}</p>
                           <div className="mt-4 flex gap-2">
-                            <button type="button" disabled={at <= 0} onClick={() => tell("back")} className="min-h-11 flex-1 rounded-lg border border-input bg-background text-base font-medium text-foreground disabled:opacity-40">‹ Back</button>
-                            <button type="button" disabled={at >= STEPS.length - 1} onClick={() => tell("next")} className="min-h-11 flex-[2] rounded-lg bg-primary-dark text-lg font-semibold text-white disabled:opacity-40">Next ›</button>
+                            <button type="button" disabled={at <= 0} onClick={() => tell("back")} className="min-h-(--control-touch) flex-1 rounded-lg border border-input bg-background text-base font-medium text-foreground disabled:opacity-40">‹ Back</button>
+                            <button type="button" disabled={at >= STEPS.length - 1} onClick={() => tell("next")} className="min-h-(--control-touch) flex-[2] rounded-lg bg-primary-dark text-lg font-semibold text-white disabled:opacity-40">Next ›</button>
                           </div>
                           {choices && (
                             <div data-slot="prototype-control" role="group" aria-label="Prototype only" className="mt-4 border-t border-border pt-3">
@@ -127,7 +127,7 @@ export function CustomerWalkthrough() {
             </div>
           ))}
         </section>
-        <button type="button" onClick={() => (setStep("signin"), setSit({}), setRun((n) => n + 1))} className="mt-4 min-h-11 rounded-lg px-3 text-base font-medium text-primary-dark underline underline-offset-2">Start over</button>
+        <button type="button" onClick={() => (setStep("signin"), setSit({}), setRun((n) => n + 1))} className="mt-4 min-h-(--control-touch) rounded-lg px-3 text-base font-medium text-primary-dark underline underline-offset-2">Start over</button>
       </nav>
       <div style={{ width: w * scale, height: h * scale }} className="sticky top-4 shrink-0">
         <div data-mode={mode} style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: "top left" }} className={cn("shadow-2xl", phone ? "rounded-[52px] bg-navy p-3" : "overflow-hidden rounded-xl border border-border bg-white")}>

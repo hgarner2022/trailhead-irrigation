@@ -83,7 +83,7 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
             checked={v.allDay}
             onCheckedChange={(c) => set("allDay", c)}
             data-slot="switch"
-            className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-transparent outline-none transition-colors before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] focus-visible:ring-2 focus-visible:ring-primary/50 data-[state=checked]:bg-primary-dark data-[state=unchecked]:bg-muted"
+            className="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-transparent outline-none transition-colors before:absolute before:-inset-y-2.5 before:inset-x-0 before:content-[''] focus-visible:ring-2 focus-visible:ring-primary/50 data-[state=checked]:bg-primary-dark data-[state=unchecked]:bg-muted-ink"
           >
             <Switch.Thumb className="pointer-events-none block size-5 rounded-full bg-background shadow-sm transition-transform data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0.5" />
           </Switch.Root>
@@ -119,14 +119,14 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
           </FormRow>
         )}
         <FormRow label="Note" hint="Staff only">
-          <Input value={v.note} maxLength={NOTE_MAX} onChange={(e) => set("note", e.target.value)} className="min-h-11" />
+          <Input value={v.note} maxLength={NOTE_MAX} onChange={(e) => set("note", e.target.value)} className="min-h-(--control-touch)" />
         </FormRow>
         {inside.length > 0 && (
           <div data-slot="time-off-inside" role="status" className="rounded-lg border border-warning/40 bg-warning/14 px-3 py-2 type-admin-body text-warning-ink">
             <p className="font-medium">{`${inside.length} ${inside.length === 1 ? "visit is" : "visits are"} inside this time. ${inside.length === 1 ? "It stays" : "They stay"} where ${inside.length === 1 ? "it is" : "they are"}.`}</p>
             <p>{inside.map((x) => x.label).join(", ")}</p>
             {onMoveThem && (
-              <Button type="button" size="touch-sm" variant="ghost" className="-ml-3 font-semibold text-warning-ink hover:bg-warning/14 hover:text-warning-ink" onClick={onMoveThem}>
+              <Button type="button" size="sm" variant="ghost" className="-ml-3 font-semibold text-warning-ink hover:bg-warning/14 hover:text-warning-ink" onClick={onMoveThem}>
                 Move them
               </Button>
             )}
@@ -138,7 +138,7 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
           <Button
             type="button"
             variant="ghost"
-            size="touch"
+           
             className="text-destructive hover:bg-destructive/10 hover:text-destructive sm:mr-auto"
             onClick={async () => {
               await onRemove()
@@ -148,10 +148,10 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
             Remove
           </Button>
         )}
-        <Button type="button" variant="outline" size="touch" onClick={onDone}>
+        <Button type="button" variant="outline" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="button" size="touch" onClick={save}>
+        <Button type="button" onClick={save}>
           {mode === "edit" ? "Save" : "Add time off"}
         </Button>
       </DialogFooter>

@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { Bell, CalendarDays, Home, Menu, MessageSquare, Plus, Search, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { DsGroup, DsPage } from "./ds-kit"
@@ -141,7 +142,7 @@ export function FieldWhole({ live = true }: { live?: boolean }) {
       groups={["The two people", "The two bars", "Screen map", "Ryan's day, screen by screen", "A tech's day, screen by screen", "States"]}
     >
       <DsGroup title="The two people" line="Ryan answers for everyone and for his own stops. A tech answers only for his own stops. Every screen serves one of these jobs.">
-        <div className="grid gap-8 lg:grid-cols-2">
+        <Grid cols={{ lg: 2 }} gap="xl" align="stretch">
           <div>
             <h3 className="font-sans text-base font-semibold text-foreground">Ryan (admin)</h3>
             <Jobs rows={RYAN_JOBS} />
@@ -150,7 +151,7 @@ export function FieldWhole({ live = true }: { live?: boolean }) {
             <h3 className="font-sans text-base font-semibold text-foreground">A tech</h3>
             <Jobs rows={TECH_JOBS} />
           </div>
-        </div>
+        </Grid>
       </DsGroup>
       <DsGroup title="The two bars" line="Every tab is an icon and a label, one active style, no tab drawn as a button. The same four tabs for both roles, in Jobber's order (Dec 3 2026); the round + is at the bottom right, More and the bell are on Home.">
         <div className="flex flex-wrap gap-8">

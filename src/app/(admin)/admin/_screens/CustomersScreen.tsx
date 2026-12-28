@@ -112,7 +112,7 @@ export function CustomersScreen({ data, today, defaultSelectedId, defaultJobId, 
           actions={
             <>
               {/* pressed is the outline with the stone fill, never a second filled button beside New job */}
-              <Button size="touch" type="button" variant="outline" className={cn(showArchived && "bg-stone")} aria-pressed={showArchived} onClick={() => setShowArchived((v) => !v)}>
+              <Button type="button" variant="outline" className={cn(showArchived && "bg-stone")} aria-pressed={showArchived} onClick={() => setShowArchived((v) => !v)}>
                 Show archived
               </Button>
               {!readOnly && <NewJobButton data={data} today={today} actions={visitActions} />}

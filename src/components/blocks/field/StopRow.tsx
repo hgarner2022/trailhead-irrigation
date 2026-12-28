@@ -34,7 +34,7 @@ function Body({ time, street, line, done, state }: FieldStopRowProps) {
 
 export function FieldStopRow(props: FieldStopRowProps) {
   const { onOpen, readOnly, name } = props
-  const cls = "min-h-12 flex w-full items-center gap-3 px-4 py-3 text-left"
+  const cls = "min-h-(--control-lg) flex w-full items-center gap-3 px-4 py-3 text-left"
   if (readOnly) return <div className={cls}><Body {...props} /></div>
   return (
     <button type="button" aria-label={name} onClick={onOpen} className={cn(cls, "cursor-pointer hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>

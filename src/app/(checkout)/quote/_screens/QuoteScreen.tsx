@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import Image from "next/image"
 import Link from "next/link"
 import { MessageSquareText, Phone } from "lucide-react"
@@ -92,14 +93,14 @@ function Open({ quote, onApprove, onDecline, pending, problem }: Pick<QuoteScree
           {problem}
         </p>
       ) : null}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <Grid cols={{ sm: 2 }} gap="snug" align="stretch" className="mt-6">
         <Button type="button" size="lg" className="w-full sm:order-2" onClick={onApprove} disabled={pending}>
           {approveLabel(quote)}
         </Button>
         <Button type="button" size="lg" variant="outline" className="w-full sm:order-1" onClick={onDecline} disabled={pending}>
           Decline
         </Button>
-      </div>
+      </Grid>
       <Reach quote={quote} />
     </>
   )
@@ -184,7 +185,7 @@ export function QuoteScreen({ quote, status, depositPaid, cardSaved, onApprove, 
   const name = useCompany().contactName
   return (
     <main data-slot="quote-screen" data-status={status} className="flex min-h-dvh justify-center px-4 py-8 sm:py-12">
-      <Card className="h-fit w-full max-w-md">
+      <Card className="h-fit w-full max-w-(--page-form)">
         <CardContent className="p-5 pt-5 sm:p-8 sm:pt-8">
           <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-12 w-auto" priority />
           <h1 className="mt-5 type-title text-navy">{HEADLINE[status]}</h1>

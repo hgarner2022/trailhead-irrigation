@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { NeedsAttention, type NeedsAttentionProps } from "@/components/blocks/NeedsAttention"
@@ -74,7 +75,7 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
           className="mb-6"
         />
 
-        <div className="grid gap-6 lg:grid-cols-5">
+        <Grid cols={{ lg: 5 }} gap="lg" align="stretch">
           <Card className="lg:col-span-3 lg:col-start-1 lg:row-start-1">
             <CardHeader>
               <SectionHeading level={2}>Today&rsquo;s jobs</SectionHeading>
@@ -93,7 +94,7 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
               <NeedsAttention items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} />
             </CardContent>
           </Card>
-        </div>
+        </Grid>
       </RecordHost>
     </div>
   )

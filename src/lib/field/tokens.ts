@@ -4,13 +4,13 @@
 /** The colour roles the field uses, by the web's own token names (`--color-<name>`); light mode is the designed theme. */
 export const FIELD_COLOURS = {
   background: "#FFFFFF",
-  cream: "#FAFAF8",
-  stone: "#F5F5F4",
-  foreground: "#1E293B",
-  navy: "#2B3544",
-  "navy-light": "#3D4F63",
-  border: "#E7E5E4",
-  "muted-foreground": "#756E69",
+  cream: "#F8FAFC",
+  stone: "#F1F5F9",
+  foreground: "#0F172A",
+  navy: "#1E293B",
+  "navy-light": "#334155",
+  border: "#E2E8F0",
+  "muted-foreground": "#5B6676",
   primary: "#D97706",
   "primary-dark": "#B45309",
   positive: "#15803D",
@@ -55,13 +55,13 @@ export function contrast(a: string, b: string): number {
 
 /** The type roles are the ADMIN's (one system, three surfaces, Dec 1 2026): the field app sets type by `type-admin-*` and nothing else. The list is what the Design system page shows, with the iOS text style each scales with. */
 export const FIELD_TYPE = [
-  { role: "title", cls: "type-admin-title", css: "--type-admin-title", size: 28, weight: 600, face: "display", ios: "Title 1 (28)", use: "A screen's title" },
-  { role: "card", cls: "type-admin-card", css: "--type-admin-card", size: 20, weight: 600, face: "display", ios: "Title 3 (20)", use: "A card's title, a street on the next-visit card" },
+  { role: "title", cls: "type-admin-title", css: "--type-admin-title", size: 24, weight: 600, face: "display", ios: "Title 1 (28)", use: "A screen's title" },
+  { role: "card", cls: "type-admin-card", css: "--type-admin-card", size: 18, weight: 600, face: "display", ios: "Title 3 (20)", use: "A card's title, a street on the next-visit card" },
   { role: "body", cls: "type-admin-body", css: "--type-admin-body", size: 14, weight: 400, face: "body", ios: "Subheadline (15), scaled", use: "Sentences, a facts value" },
   { role: "label", cls: "type-admin-label", css: "--type-admin-body", size: 14, weight: 500, face: "body", ios: "Subheadline medium", use: "Row names" },
   { role: "meta", cls: "type-admin-meta", css: "--type-admin-meta", size: 13, weight: 400, face: "body", ios: "Footnote (13)", use: "A quiet second line" },
   { role: "caption", cls: "type-admin-caption", css: "--type-admin-caption", size: 12, weight: 600, face: "body", ios: "Caption 1 (12)", use: "An overline; never a sentence" },
-  { role: "figure", cls: "type-admin-figure", css: "--type-admin-figure", size: 36, weight: 600, face: "display", ios: "Custom, scaled with Title 1", use: "An amount" },
+  { role: "figure", cls: "type-admin-figure", css: "--type-admin-figure", size: 30, weight: 600, face: "display", ios: "Custom, scaled with Title 1", use: "An amount" },
 ] as const
 
 /** The only size the field adds: a hit area of 48 points (the admin's `touch` is 44), made with padding, never with larger type. The radius is the admin's. */

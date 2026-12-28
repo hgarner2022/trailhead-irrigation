@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import { useId, useRef, useState, type KeyboardEvent } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { FormRow } from "@/components/blocks/FormRow"
@@ -81,7 +82,7 @@ function weeksOf(ym: string, yearless = false): (string | null)[][] {
   return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7))
 }
 
-const LINK = "inline-flex min-h-11 items-center font-semibold text-primary-deep underline underline-offset-2"
+const LINK = "inline-flex min-h-(--control-touch) items-center font-semibold text-primary-deep underline underline-offset-2"
 
 export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2, note = "", onNote, error, className, timed = true, current: yourDay = null, currentLabel = "Your day", free, anyTime = false, timesHint, density = "page", autoFocusDay = false, yearless = false, recommendedStart = null, recommendedDay = null, markBest = false, hidePastWeeks = false }: DayCalendarProps) {
   const Month = headingLevel === 2 ? "h2" : "h3"
@@ -159,13 +160,13 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
     <div data-slot="day-calendar" className={cn(sheet ? "space-y-5" : "space-y-8", className)}>
       <div>
         <div className="flex items-center justify-between gap-2">
-          <button type="button" aria-label="Previous month" disabled={month <= first} onClick={() => setMonth(shiftMonth(month, -1))} className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-border text-navy disabled:cursor-not-allowed disabled:opacity-40">
+          <Button type="button" variant="outline" size="icon" className="text-navy" aria-label="Previous month" disabled={month <= first} onClick={() => setMonth(shiftMonth(month, -1))}>
             <ChevronLeft aria-hidden className="size-5" />
-          </button>
+          </Button>
           <Month id={`${id}-month`} aria-live="polite" className={cn("text-navy", sheet ? "type-option" : "type-heading")}>{monthWords}</Month>
-          <button type="button" aria-label="Next month" disabled={month >= last} onClick={() => setMonth(shiftMonth(month, 1))} className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-border text-navy disabled:cursor-not-allowed disabled:opacity-40">
+          <Button type="button" variant="outline" size="icon" className="text-navy" aria-label="Next month" disabled={month >= last} onClick={() => setMonth(shiftMonth(month, 1))}>
             <ChevronRight aria-hidden className="size-5" />
-          </button>
+          </Button>
         </div>
         <table ref={grid} role="grid" aria-label={`${legend}, ${monthWords}`} className="mt-3 w-full table-fixed border-separate border-spacing-y-1 max-[420px]:-mx-3 max-[420px]:w-[calc(100%+1.5rem)]">
           {!yearless && (

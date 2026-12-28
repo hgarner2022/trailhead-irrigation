@@ -43,7 +43,7 @@ function JobsPlaceholder() {
       <PageHeader title="Jobs" context="14 jobs" primary={<NewJob />} />
       <ul className="divide-y divide-border rounded-lg border border-border bg-card text-sm">
         {["Andrea Reyes, Spring turn-on", "Marcus Webb, Repair", "Dana Ortiz, Season Pass"].map((n) => (
-          <li key={n} className="flex min-h-11 items-center px-4">
+          <li key={n} className="flex min-h-(--control-touch) items-center px-4">
             {n}
           </li>
         ))}

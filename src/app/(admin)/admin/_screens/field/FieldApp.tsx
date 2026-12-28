@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react"
 import { attentionLabel } from "@/components/blocks/needs-attention-action"
 import { useToast } from "@/components/blocks/Toast"
-import { useUndoToast } from "@/components/blocks/UndoToast"
+import { useUndoToast } from "@/components/blocks/Toast"
 import type { Attention } from "@/lib/admin/types"
 import { CopyDialog } from "../design/CustomerDialogs"
 import { cardLinkCopy } from "../design/confirm-copy"

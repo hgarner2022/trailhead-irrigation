@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useDismissToast } from "@/components/blocks/UndoToast"
+import { useDismissToast } from "@/components/blocks/Toast"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { CollectPayment } from "@/components/blocks/CollectPayment"
 import { RecordFooter } from "@/components/blocks/RecordFooter"

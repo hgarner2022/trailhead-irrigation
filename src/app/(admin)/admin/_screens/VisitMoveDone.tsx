@@ -5,7 +5,7 @@ import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { FormRow } from "@/components/blocks/FormRow"
 import { Input } from "@/components/ui/input"
 import { EMPTY_NOT_DONE, NOT_DONE_WORDS, notDoneEffects, notDoneReady, type NotDoneDraft } from "@/lib/admin/not-done-flow"
-import { useUndoToast } from "@/components/blocks/UndoToast"
+import { useUndoToast } from "@/components/blocks/Toast"
 import { NOT_DONE_LABEL, NOT_DONE_REASONS, type NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { Visit } from "@/lib/admin/types"
 import type { VisitActions, Where } from "./visit-actions-types"
@@ -60,7 +60,7 @@ export function NotDoneDialog({ visit, actions, open, onOpenChange, onPickDay, o
           ))}
         </SelectField>
       </FormRow>
-      {draft.reason === "other" && <Input aria-label="What happened" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} placeholder="What happened" className="min-h-11" />}
+      {draft.reason === "other" && <Input aria-label="What happened" value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} placeholder="What happened" className="min-h-(--control-touch)" />}
     </ConfirmDialog>
   )
 }

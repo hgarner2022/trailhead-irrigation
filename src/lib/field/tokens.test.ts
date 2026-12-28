@@ -1,25 +1,22 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
+import { resolveTheme, themeLayer } from "@/lib/theme-tokens"
 import { FIELD_COLOURS, FIELD_PAIRS, FIELD_TYPE, contrast } from "./tokens"
 
 // The field tokens may not drift from the web's CSS, and every colour pair must keep its contrast (docs/DESIGN.md, "Field app").
 const css = (file: string) => readFileSync(join(process.cwd(), "src/app", file), "utf8")
-const tokens = css("tokens.css")
-const base = css("base.css")
+// the theme layer of tokens.css as final values (a name that points at another is followed)
+const tokens = resolveTheme(themeLayer(css("tokens.css")))
 
 describe("field tokens", () => {
-  it("every colour equals the web's --color token", () => {
+  it("every colour equals the web's token", () => {
     for (const [name, hex] of Object.entries(FIELD_COLOURS)) {
-      const m = tokens.match(new RegExp(`--color-${name}:\\s*(#[0-9A-Fa-f]{6})`))
-      expect(m?.[1]?.toUpperCase(), name).toBe(hex.toUpperCase())
+      expect(tokens[name]?.toUpperCase(), name).toBe(hex.toUpperCase())
     }
   })
-  it("every type role equals base.css", () => {
-    for (const t of FIELD_TYPE) {
-      const m = base.match(new RegExp(`${t.css}:\\s*([0-9.]+)rem`))
-      expect(Number(m?.[1]) * 16, t.role).toBe(t.size)
-    }
+  it("every type role equals the web's token", () => {
+    for (const t of FIELD_TYPE) expect(parseFloat(tokens[t.css.slice(2)]) * 16, t.role).toBe(t.size)
   })
   it("every pair keeps its contrast", () => {
     for (const p of FIELD_PAIRS) expect(contrast(FIELD_COLOURS[p.fg], FIELD_COLOURS[p.bg]), `${p.fg} on ${p.bg}`).toBeGreaterThanOrEqual(p.min)

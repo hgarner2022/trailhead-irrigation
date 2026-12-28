@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -54,15 +55,15 @@ function EditLineDialog({ line, actions, open, onOpenChange }: { line: JobLine; 
   }
   return (
     <ConfirmDialog slot="edit-line" title={`Edit ${line.name}`} confirmLabel="Save" open={open} onOpenChange={onOpenChange} onConfirm={save}>
-      <div className="grid grid-cols-2 gap-3">
+      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
         </FormRow>
-      </div>
-      <Button size="touch" type="button" variant="ghost" className="self-start text-destructive hover:text-destructive" disabled={cancelling} onClick={cancel}>
+      </Grid>
+      <Button type="button" variant="ghost" className="self-start text-destructive hover:text-destructive" disabled={cancelling} onClick={cancel}>
         Cancel line
       </Button>
       <p role="alert" className={`${FORM_STATUS} text-destructive`}>
@@ -105,17 +106,17 @@ function AddLineDialog({ jobId, services, actions, open, onOpenChange }: { jobId
       </FormRow>
       {!service && (
         <FormRow label="Name">
-          <Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-11" />
+          <Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-(--control-touch)" />
         </FormRow>
       )}
-      <div className="grid grid-cols-2 gap-3">
+      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
         </FormRow>
         <FormRow label="Price each">
-          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
         </FormRow>
-      </div>
+      </Grid>
     </ConfirmDialog>
   )
 }
@@ -156,13 +157,13 @@ export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, 
         <RecordList className={bare ? "mt-0" : undefined}>
           {lines.map((line) => (
             <li key={line.id}>
-              <div className={`flex min-h-11 items-center ${RECORD_ROW} ${line.cancelledAt ? "text-muted-foreground line-through" : ""}`}>
+              <div className={`flex min-h-(--control-touch) items-center ${RECORD_ROW} ${line.cancelledAt ? "text-muted-foreground line-through" : ""}`}>
                 <RecordRowText title={line.name} detail={lineSubline(line)} wrap />
                 <RecordRowEnd>
                   <span className="tabular-nums">{line.unitPrice > 0 ? money(line.quantity * line.unitPrice) : ""}</span>
                 </RecordRowEnd>
                 {editable && !line.cancelledAt && (
-                  <Button type="button" variant="ghost" size="touch-sm" className="shrink-0 no-underline" aria-label={`Edit ${line.name}`} onClick={() => setEditing(line.id)}>
+                  <Button type="button" variant="ghost" size="sm" className="shrink-0 no-underline" aria-label={`Edit ${line.name}`} onClick={() => setEditing(line.id)}>
                     Edit
                   </Button>
                 )}
@@ -183,7 +184,7 @@ export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, 
         <span className="tabular-nums"><TotalWords total={total} lines={lines} /></span>
       </p>
       {editable && !adding && !addInFooter && (
-        <Button size="touch" type="button" variant="outline" className="mt-3" onClick={() => setAdding(true)}>
+        <Button type="button" variant="outline" className="mt-3" onClick={() => setAdding(true)}>
           Add a line
         </Button>
       )}

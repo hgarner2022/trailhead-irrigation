@@ -174,7 +174,7 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
       <div data-slot="crew-options" className="flex flex-col gap-3">
         {others.length > 0 && (
           <div className="flex flex-col gap-1">
-            <div className="flex min-h-11 items-center gap-3 font-medium">
+            <div className="flex min-h-(--control-touch) items-center gap-3 font-medium">
               <input id="crew-text-box" type="checkbox" checked={crew} aria-labelledby="crew-text-label" onChange={(e) => (setCrew(e.target.checked), emit(day, people, at, { crewText: e.target.checked }))} className="size-5 shrink-0 cursor-pointer accent-primary" />
               <span id="crew-text-label" className="cursor-pointer" onClick={() => (setCrew(!crew), emit(day, people, at, { crewText: !crew }))}>{`Text ${others.map((o) => o.split(" ")[0] === "Tech" ? o : o.split(" ")[0]).join(" and ")} that it's assigned`}</span>
             </div>
@@ -182,7 +182,7 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
           </div>
         )}
         {(!best || names.length > 1) && <FormRow label="Instructions for the crew" hint={`Optional. ${instructions.length} of ${CREW_LINE_MAX}. In the text to the crew and on the visit.`}>
-          <Input value={instructions} maxLength={CREW_LINE_MAX} onChange={(e) => (setInstructions(e.target.value), emit(day, people, at, { instructions: e.target.value }))} className="min-h-11" />
+          <Input value={instructions} maxLength={CREW_LINE_MAX} onChange={(e) => (setInstructions(e.target.value), emit(day, people, at, { instructions: e.target.value }))} className="min-h-(--control-touch)" />
         </FormRow>}
       </div>
 
@@ -212,7 +212,7 @@ function PersonAndTimes({ names, day, people, setPeople, stops, starts, recommen
           {names.map((p) => {
             const on = people.includes(p)
             return (
-              <button key={p} type="button" role="checkbox" aria-checked={on} onClick={() => setPeople(on ? (people.length > 1 ? people.filter((x) => x !== p) : people) : [...people, p])} className={cn(optionClass({ selected: on, focus: "selfKbd" }), "min-h-11 px-3 font-medium")}>
+              <button key={p} type="button" role="checkbox" aria-checked={on} onClick={() => setPeople(on ? (people.length > 1 ? people.filter((x) => x !== p) : people) : [...people, p])} className={cn(optionClass({ selected: on, focus: "selfKbd" }), "min-h-(--control-touch) px-3 font-medium")}>
                 {p}
               </button>
             )

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 // The way to a person when a visit is inside 24 hours, or when none of the offered days fits (docs/plans/2026-11-18-customer-portal-v2-design.md, section 4): Text Ryan
 // opens the customer's own messages with the visit named in it (no ids; the text lands in the two-way thread by phone number), Call Ryan dials, and one line says why
-// a change this close goes through him. Both are 44px targets (size="touch"). Text Ryan goes to the
+// a change this close goes through him. Both are 44px targets (). Text Ryan goes to the
 // number Trailhead texts from (`Company.textPhone`), Call Ryan to the company's phone; both and the first name come from `useCompany`.
 
 export interface TextRyanProps {
@@ -30,13 +30,13 @@ export function TextRyan({ textHref, message, why = true, quiet = false, classNa
   return (
     <div data-slot="text-ryan" className={cn("space-y-3", className)}>
       <div className="flex flex-wrap gap-3">
-        <Button asChild size="touch" variant={quiet ? "outline" : "default"}>
+        <Button asChild variant={quiet ? "outline" : "default"}>
           <a href={href}>
             <MessageSquareText aria-hidden className="size-4" />
             {textName(company)}
           </a>
         </Button>
-        <Button asChild size="touch" variant="outline">
+        <Button asChild variant="outline">
           <a href={company.phoneTel}>
             <Phone aria-hidden className="size-4" />
             {callName(company)}

@@ -38,7 +38,7 @@ export function MessageDialog({ facts, onClose, onSend, initialBody = "", from }
       <div className="flex flex-col gap-3 text-sm">
         <div role="radiogroup" aria-label="Channel" className={cn("flex flex-wrap gap-2", optionGroup)} data-kbd={kbd.shown || undefined} {...kbd.handlers}>
           {([["text", `Text to ${facts.phone}`], ["email", `Email to ${facts.email ?? "the customer"}`]] as const).map(([c, label]) => (
-            <button key={c} type="button" role="radio" aria-checked={channel === c} onClick={() => setChannel(c)} className={cn(optionClass({ selected: channel === c, focus: "selfKbd" }), "min-h-11 px-3 font-medium")}>{label}</button>
+            <button key={c} type="button" role="radio" aria-checked={channel === c} onClick={() => setChannel(c)} className={cn(optionClass({ selected: channel === c, focus: "selfKbd" }), "min-h-(--control-touch) px-3 font-medium")}>{label}</button>
           ))}
         </div>
         <FormRow label="Message">

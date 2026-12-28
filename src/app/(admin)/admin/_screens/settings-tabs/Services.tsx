@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -46,7 +47,7 @@ function Group({ title, line, children }: { title: string; line?: string; childr
     <fieldset data-slot="settings-group" className="min-w-0 space-y-3 border-t border-border pt-4 first:border-t-0 first:pt-0">
       <legend className="float-left w-full type-admin-section text-navy">{title}</legend>
       {line && <p className="clear-both type-admin-meta text-muted-foreground">{line}</p>}
-      <div className="clear-both grid gap-x-8 gap-y-4 lg:grid-cols-2">{children}</div>
+      <Grid cols={{ lg: 2 }} gapX="xl" gapY="md" align="stretch" className="clear-both">{children}</Grid>
     </fieldset>
   )
 }
@@ -212,7 +213,7 @@ function RemoveService({ group, apply, remove }: { group: ServiceGroup; apply: A
   const blocked = !fresh && Boolean(remove?.unsaved)
   return (
     <div className="space-y-1 border-t border-border pt-3">
-      <Button type="button" variant="ghost" size="adaptive-sm" className="-ml-2 text-destructive" disabled={blocked} onClick={() => setAsking(true)}>
+      <Button type="button" variant="ghost" size="sm" className="-ml-2 text-destructive" disabled={blocked} onClick={() => setAsking(true)}>
         Remove service
       </Button>
       {blocked && <p className="type-admin-meta text-muted-foreground">Save or discard your changes first.</p>}
@@ -247,7 +248,7 @@ export function Services({ state, apply, remove, readOnly = false, defaultOpen }
         title="Services"
         description="What you sell: the price, how long a visit takes, and where customers can get it."
         action={
-          <Button type="button" variant="outline" size="adaptive" disabled={readOnly} onClick={add}>
+          <Button type="button" variant="outline" disabled={readOnly} onClick={add}>
             Add a service
           </Button>
         }

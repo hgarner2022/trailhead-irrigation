@@ -26,14 +26,14 @@ export function FieldComponents() {
     <>
       <DsGroup title="Actions" line="One primary per screen, pinned, verb and object. Everything else is quiet.">
         <Spec name="Button" use="The admin's button at 48 (size field); the pinned bar's primary is the admin's filled orange. Primary, secondary (outline), destructive, quiet (ghost)." never="A second primary on a screen; a label that is not the effect." rn="Pressable with our Button styled from tokens.ts; android_ripple off; expo-haptics on press where the haptic map says.">
-          <State label="Primary"><Button size="field">Add line</Button></State>
-          <State label="Pressed"><Button size="field" className="brightness-90">Add line</Button></State>
-          <State label="Focused"><Button size="field" className="ring-2 ring-ring ring-offset-2">Add line</Button></State>
-          <State label="Disabled"><Button size="field" disabled>Add line</Button></State>
-          <State label="Secondary"><Button size="field" variant="outline">Not complete</Button></State>
-          <State label="Destructive"><Button size="field" variant="destructive">Cancel visit</Button></State>
-          <State label="Quiet"><Button size="field" variant="ghost">Cancel</Button></State>
-          <State label="Loading"><Button size="field" disabled aria-busy>Sending</Button></State>
+          <State label="Primary"><Button size="lg">Add line</Button></State>
+          <State label="Pressed"><Button size="lg" className="brightness-90">Add line</Button></State>
+          <State label="Focused"><Button size="lg" className="ring-2 ring-ring ring-offset-2">Add line</Button></State>
+          <State label="Disabled"><Button size="lg" disabled>Add line</Button></State>
+          <State label="Secondary"><Button size="lg" variant="outline">Not complete</Button></State>
+          <State label="Destructive"><Button size="lg" variant="destructive">Cancel visit</Button></State>
+          <State label="Quiet"><Button size="lg" variant="ghost">Cancel</Button></State>
+          <State label="Loading"><Button size="lg" disabled aria-busy>Sending</Button></State>
         </Spec>
         <Spec name="ActionBar" use="The one sticky bottom: On my way, Open visit, Mark complete, Collect, Charge $95. A quiet secondary beside it." never="Two filled buttons; a label that changes meaning mid-press." rn="Pinned View in the screen layout under SafeAreaView with the keyboard avoiding; Pressable for the buttons.">
           <State label="One primary" wide><ActionBar primary={{ label: "On my way" }} /></State>
@@ -56,7 +56,7 @@ export function FieldComponents() {
           <State label="Done" wide><ChecklistRow label="Find the leak" checked onChange={() => undefined} /></State>
         </Spec>
         <Spec name="Avatar / PeopleMenu" use="Whose schedule: the admin's one People button (a summary, a bottom sheet with Me and Everyone, a checkbox list, search from 8 people, Done), for an admin only." never="A row of pills (it does not scale); shown to a tech." rn="A Pressable opening a native sheet with a list; the avatar is a View with initials.">
-          <State label="Menu" wide><PeopleMenu people={PEOPLE} hidden={[]} onToggle={() => undefined} me="me" onSet={() => undefined} className="min-h-12" /></State>
+          <State label="Menu" wide><PeopleMenu people={PEOPLE} hidden={[]} onToggle={() => undefined} me="me" onSet={() => undefined} className="min-h-(--control-lg)" /></State>
           <State label="Avatar"><HeaderButton label="Ryan Garner">RG</HeaderButton></State>
         </Spec>
       </DsGroup>
@@ -78,7 +78,7 @@ export function FieldComponents() {
         <Spec name="DayCalendar + TimeChips" use="The one day picker of the product, inside a sheet; times are chips." never="A native date picker wheel for a booking (it hides open days)." rn="A custom View grid (no native equivalent); TimeChips are Pressable chips. Built once, shared with the web's logic in src/lib/booking." built>
           <State label="See the Book a job story" wide>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Storybook's own address, not a page of this app */}
-            <a className="inline-flex min-h-12 items-center text-sm font-semibold underline" href="/?path=/story/admin-tech-view-app--book-a-job" target="_top">Admin / Tech view / App, Book a job</a></State>
+            <a className="inline-flex min-h-(--control-lg) items-center text-sm font-semibold underline" href="/?path=/story/admin-tech-view-app--book-a-job" target="_top">Admin / Tech view / App, Book a job</a></State>
         </Spec>
         <Spec name="PhotoStrip + camera" use="Photos of a visit; Add photo is the first tile and opens the camera." never="Upload with no queue; asking for the camera at launch." rn="FlatList horizontal; expo-image-picker (camera) after the in-context permission; the upload goes to the outbox.">
           <State label="With photos" wide><PhotoStrip photos={[{ id: "1", url: PHOTO, alt: "Visit photo" }]} /></State>

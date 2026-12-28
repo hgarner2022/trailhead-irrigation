@@ -87,7 +87,7 @@ export function CustomerCard({ customer, phone, email, address, channel, title =
               </li>
             )}
             {address && address.length > 0 && (
-              <li data-slot="customer-address" className={`${ROW} min-h-11 items-start py-2.5 font-medium`}>
+              <li data-slot="customer-address" className={`${ROW} min-h-(--control-touch) items-start py-2.5 font-medium`}>
                 <MapPin className={`${ICON} mt-0.5`} aria-hidden />
                 <span>
                   {address.map((line) => (

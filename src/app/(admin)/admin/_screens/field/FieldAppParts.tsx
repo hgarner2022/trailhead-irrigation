@@ -59,7 +59,7 @@ export function ScheduleControls({ day, picked, onPick, people, hidden, onHidden
   return (
     <div className="mt-1 flex flex-col gap-1.5">
       {slot ? createPortal(strip, slot) : strip}
-      {people && <PeopleMenu people={people} hidden={hidden} me="me" onToggle={(id: string) => onHidden(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id])} onSet={onHidden} className="min-h-11 w-full justify-start" />}
+      {people && <PeopleMenu people={people} hidden={hidden} me="me" onToggle={(id: string) => onHidden(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id])} onSet={onHidden} className="min-h-(--control-touch) w-full justify-start" />}
     </div>
   )
 }

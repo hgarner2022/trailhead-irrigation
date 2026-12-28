@@ -69,7 +69,7 @@ export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, no
               <p data-slot="agenda-person" className="mb-1.5 flex flex-wrap items-baseline gap-x-2 px-0.5">
                 <span aria-hidden className={cn("size-2 shrink-0 self-center rounded-full", s.dot)} />
                 {personPress?.may(p.id) ? (
-                  <button type="button" aria-label={`Time off for ${p.name}`} onClick={() => personPress.open(p.id, day)} className="type-admin-section -my-1.5 inline-flex min-h-11 cursor-pointer items-center rounded-sm text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{p.first}</button>
+                  <button type="button" aria-label={`Time off for ${p.name}`} onClick={() => personPress.open(p.id, day)} className="type-admin-section -my-1.5 inline-flex min-h-(--control-touch) cursor-pointer items-center rounded-sm text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{p.first}</button>
                 ) : (
                   <span className="type-admin-section text-navy">{p.first}</span>
                 )}
@@ -103,7 +103,7 @@ export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, no
                         </li>
                       ) : (
                         <li data-slot="agenda-row" data-id={it.block.id} data-conflict={conflict ? "true" : undefined} className={cn("relative", line, it.block.done && "bg-stone/60 text-navy-light", selectedId === it.block.id && "bg-navy/5 ring-2 ring-inset ring-navy")}>
-                          <span aria-hidden className={cn("pointer-events-none absolute inset-y-0 left-0 w-[3px]", it.block.done ? "bg-muted/50" : s.dot)} />
+                          <span aria-hidden className={cn("pointer-events-none absolute inset-y-0 left-0 w-[3px]", it.block.done ? "bg-muted-ink/50" : s.dot)} />
                           <button type="button" data-slot="time-block-button" aria-label={`${it.number ? `Stop ${it.number}, ` : ""}${blockLabel(it.block, conflict, p.name)}`} aria-pressed={selectedId === it.block.id || undefined} onClick={() => onSelect?.(it.block.id)} className="flex min-h-14 w-full items-start gap-3 py-2.5 pl-4 pr-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                             <span aria-hidden className="type-admin-body w-[4.75rem] shrink-0 tabular-nums text-navy-light">
                               {it.number ? <span className="mr-1.5 text-muted-foreground">{it.number}</span> : null}

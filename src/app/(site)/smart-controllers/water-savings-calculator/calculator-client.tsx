@@ -71,7 +71,7 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                 htmlFor="sqft-input"
                 className="font-semibold text-foreground flex items-center gap-2 mb-2"
               >
-                <Layers className="h-4 w-4 text-primary" />
+                <Layers className="h-4 w-4 text-primary-dark" />
                 Approximate lawn size (sq ft)
               </label>
 
@@ -118,7 +118,7 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                 <div className="rounded-full bg-primary/10 p-2">
                   <Sparkles className="h-5 w-5 text-primary" />
                 </div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark">
                   Your estimated savings with a Rachio 3
                 </p>
               </div>
@@ -126,10 +126,10 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                 <div className="rounded-lg bg-background p-5 border border-border">
                   <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
-                    <Droplets className="h-4 w-4 text-primary" />
+                    <Droplets className="h-4 w-4 text-primary-dark" />
                     Gallons saved per year
                   </div>
-                  <p className="text-3xl md:text-4xl font-bold text-foreground">
+                  <p className="type-site-figure text-foreground">
                     {result.gallonsSaved.toLocaleString()}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
@@ -139,10 +139,10 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
 
                 <div className="rounded-lg bg-background p-5 border border-border">
                   <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
-                    <DollarSign className="h-4 w-4 text-primary" />
+                    <DollarSign className="h-4 w-4 text-primary-dark" />
                     Dollars saved per year
                   </div>
-                  <p className="text-3xl md:text-4xl font-bold text-foreground">
+                  <p className="type-site-figure text-foreground">
                     ${result.dollarsSaved}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
@@ -152,7 +152,7 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
               </div>
 
               <div className="mt-6 rounded-lg bg-primary/5 border border-primary/20 p-5">
-                <p className="text-sm font-semibold uppercase tracking-wider text-primary mb-1">
+                <p className="text-sm font-semibold uppercase tracking-wider text-primary-dark mb-1">
                   Installed price
                 </p>
                 <p className="text-foreground leading-relaxed">

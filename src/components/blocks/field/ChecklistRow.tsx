@@ -15,7 +15,7 @@ export interface ChecklistRowProps {
 
 export function ChecklistRow({ label, checked, onChange }: ChecklistRowProps) {
   return (
-    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)} className={cn("min-h-12 flex w-full cursor-pointer items-center gap-3 px-5 py-2 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
+    <button type="button" role="checkbox" aria-checked={checked} onClick={() => onChange(!checked)} className={cn("min-h-(--control-lg) flex w-full cursor-pointer items-center gap-3 px-5 py-2 text-left hover:bg-stone", FIELD_FOCUS, "focus-visible:ring-inset")}>
       <span aria-hidden className={cn("flex size-6 shrink-0 items-center justify-center rounded-md border-2", checked ? "border-navy bg-navy text-white" : "border-navy bg-background")}>
         {checked && <Check className="size-4" />}
       </span>

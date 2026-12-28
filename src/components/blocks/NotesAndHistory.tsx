@@ -4,7 +4,7 @@ import { useId, useState, useTransition, type FormEvent } from "react"
 import { EmptyState } from "./EmptyState"
 import { FormRow } from "./FormRow"
 import { SectionHeading } from "./SectionHeading"
-import { useUndoToast } from "./UndoToast"
+import { useUndoToast } from "./Toast"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { TIME_ZONE, shortDate } from "@/lib/admin/format"
@@ -99,7 +99,7 @@ export function NotesAndHistory({ lines, onAddNote, now, bare, className }: Note
         <FormRow label="Add a note">
           <Textarea value={text} maxLength={NOTE_MAX} rows={3} onChange={(e) => setText(e.target.value)} />
         </FormRow>
-        <Button size="touch" type="submit" variant="outline" className="mt-2" disabled={pending || !text.trim()}>
+        <Button type="submit" variant="outline" className="mt-2" disabled={pending || !text.trim()}>
           {pending ? "Adding" : "Add note"}
         </Button>
         <p role="alert" className="mt-1 type-admin-body text-destructive empty:hidden">

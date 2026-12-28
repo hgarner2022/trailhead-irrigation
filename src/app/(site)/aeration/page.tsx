@@ -166,11 +166,11 @@ export default function AerationPage() {
               <p className="text-muted-foreground text-sm leading-relaxed">
                 The notes below are still a good guide if you&apos;re thinking
                 about your lawn. For your sprinklers,{" "}
-                <Link href="/sprinkler-blowout" className="text-primary hover:underline font-medium">
+                <Link href="/sprinkler-blowout" className="text-primary-dark hover:underline font-semibold">
                   see the fall blowout
                 </Link>
                 . For anything else,{" "}
-                <Link href="/contact" className="text-primary hover:underline font-medium">
+                <Link href="/contact" className="text-primary-dark hover:underline font-semibold">
                   get in touch
                 </Link>
                 .

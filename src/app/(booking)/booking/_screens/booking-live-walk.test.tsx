@@ -101,12 +101,12 @@ describe("the Booked screen of the live form", () => {
     render(<BookingForm {...live()} />)
     fireEvent.click(screen.getByRole("button", { name: CONFIRM_BOOK }))
     await screen.findByRole("heading", { level: 1, name: /is (booked|reserved)\.$/ })
-    expect(screen.getByRole("link", { name: "your Trailhead account" }).className).toContain("min-h-11")
+    expect(screen.getByRole("link", { name: "your Trailhead account" }).className).toContain("min-h-(--control-touch)")
   })
 
   it("gives Ryan's number 44px on Request sent", () => {
     render(<BookingForm {...live({ initial: { step: "done", service: "lights", quote: true, fields } })} />)
-    expect(screen.getByRole("link", { name: "(970) 692-7270" }).className).toContain("min-h-11")
+    expect(screen.getByRole("link", { name: "(970) 692-7270" }).className).toContain("min-h-(--control-touch)")
   })
 })
 

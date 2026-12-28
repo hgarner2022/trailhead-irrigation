@@ -13,7 +13,7 @@ function Earlier({ area, customer }: { area: PassArea; customer: string }) {
   if (!area.earlier.length) return null
   return (
     <details className="text-sm">
-      <summary className="min-h-11 cursor-pointer content-center font-medium text-muted-foreground">Earlier seasons ({area.earlier.length})</summary>
+      <summary className="min-h-(--control-touch) cursor-pointer content-center font-medium text-muted-foreground">Earlier seasons ({area.earlier.length})</summary>
       <ul className="flex flex-col gap-1 pb-1">
         {area.earlier.map((e) => (
           <li key={e.number} className="flex flex-wrap items-center justify-between gap-x-3">

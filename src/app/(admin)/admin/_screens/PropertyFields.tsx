@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { useState } from "react"
 import { FormRow } from "@/components/blocks/FormRow"
@@ -16,7 +17,7 @@ import { FORM_STATUS, useRunner } from "./use-runner"
 // nine fields in place. Save sends only what changed through `properties.update`; a refusal shows in the API's words under
 // the buttons. A tech (readOnly) sees no Edit, no gate code and no contact phone. Client component.
 
-const FIELD = "min-h-11"
+const FIELD = "min-h-(--control-touch)"
 
 interface Draft {
   zones: string
@@ -87,28 +88,28 @@ export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: 
         save()
       }}
     >
-      <div className="grid grid-cols-2 gap-3">
+      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Zones">
           <Input type="number" inputMode="numeric" min={1} max={16} value={draft.zones} onChange={(e) => set("zones", e.target.value)} className={FIELD} />
         </FormRow>
         {text("controller", "Controller", "Rachio 3 in the garage")}
-      </div>
+      </Grid>
       {text("backflowLocation", "Backflow", "North side of the house")}
       {text("gateCode", "Gate code")}
       <FormRow label="Must be home" htmlFor="property-must-be-home">
         <input id="property-must-be-home" type="checkbox" checked={draft.mustBeHome} onChange={(e) => set("mustBeHome", e.target.checked)} className="size-11 accent-primary md:size-5" />
       </FormRow>
       {area("accessNote", "Access note", "Gate code, dog, where the controller is")}
-      <div className="grid grid-cols-2 gap-3">
+      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         {text("contactName", "Contact name")}
         {text("contactPhone", "Contact phone", undefined, "tel")}
-      </div>
+      </Grid>
       {area("notes", "Property notes", "Anything about the yard that is always true")}
       <div className="flex flex-wrap gap-3">
-        <Button size="touch" type="submit" variant="outline" disabled={pending}>
+        <Button type="submit" variant="outline" disabled={pending}>
           Save
         </Button>
-        <Button size="touch" type="button" variant="ghost" disabled={pending} onClick={onCancel}>
+        <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>
           Cancel
         </Button>
       </div>

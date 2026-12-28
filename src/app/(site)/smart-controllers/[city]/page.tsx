@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { cn } from "@/lib/utils"
 import { notFound } from "next/navigation"
@@ -220,26 +221,26 @@ export default async function SmartControllerCityPage({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+          <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch" className="max-w-3xl mx-auto">
             <Card className="flex flex-col">
               <CardHeader>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-2">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   8 zones or fewer
                 </p>
-                <CardTitle className="text-2xl">Rachio 3, 8 zones</CardTitle>
+                <CardTitle className="type-site-card">Rachio 3, 8 zones</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-1 flex-col gap-4">
                 <div>
                   {est8.isFree ? (
                     <>
-                      <span className="text-4xl font-bold text-foreground">Free path</span>
-                      <p className="text-sm text-success font-medium mt-1">
+                      <span className="type-site-figure text-foreground">Free path</span>
+                      <p className="text-sm text-success font-semibold mt-1">
                         through Resource Central (limited slots)
                       </p>
                     </>
                   ) : est8.isUnknown ? (
                     <>
-                      <span className="text-4xl font-bold text-foreground">${est8.gross}</span>
+                      <span className="type-site-figure text-foreground">${est8.gross}</span>
                       <p className="text-sm text-muted-foreground mt-1">
                         Trailhead installed price · {program.name} rebate amount varies
                       </p>
@@ -247,7 +248,7 @@ export default async function SmartControllerCityPage({
                   ) : program.rebateType === "none" ? (
                     <>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-4xl font-bold text-foreground">${est8.gross}</span>
+                        <span className="type-site-figure text-foreground">${est8.gross}</span>
                         <span className="text-muted-foreground text-sm">installed</span>
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">
@@ -260,11 +261,11 @@ export default async function SmartControllerCityPage({
                         <span className="text-muted-foreground text-sm line-through">
                           ${est8.gross}
                         </span>
-                        <span className="text-4xl font-bold text-foreground">
+                        <span className="type-site-figure text-foreground">
                           ${est8.net}
                         </span>
                       </div>
-                      <p className="text-sm text-success font-medium mt-1">
+                      <p className="text-sm text-success font-semibold mt-1">
                         Estimated after ${est8.rebates} {program.name} rebate
                       </p>
                     </>
@@ -275,23 +276,23 @@ export default async function SmartControllerCityPage({
 
             <Card className="flex flex-col border-primary/30">
               <CardHeader>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-2">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   9 to 16 zones
                 </p>
-                <CardTitle className="text-2xl">Rachio 3, 16 zones</CardTitle>
+                <CardTitle className="type-site-card">Rachio 3, 16 zones</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-1 flex-col gap-4">
                 <div>
                   {est16.isFree ? (
                     <>
-                      <span className="text-4xl font-bold text-foreground">Free path</span>
-                      <p className="text-sm text-success font-medium mt-1">
+                      <span className="type-site-figure text-foreground">Free path</span>
+                      <p className="text-sm text-success font-semibold mt-1">
                         through Resource Central (limited slots)
                       </p>
                     </>
                   ) : est16.isUnknown ? (
                     <>
-                      <span className="text-4xl font-bold text-foreground">${est16.gross}</span>
+                      <span className="type-site-figure text-foreground">${est16.gross}</span>
                       <p className="text-sm text-muted-foreground mt-1">
                         Trailhead installed price · {program.name} rebate amount varies
                       </p>
@@ -299,7 +300,7 @@ export default async function SmartControllerCityPage({
                   ) : program.rebateType === "none" ? (
                     <>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-4xl font-bold text-foreground">${est16.gross}</span>
+                        <span className="type-site-figure text-foreground">${est16.gross}</span>
                         <span className="text-muted-foreground text-sm">installed</span>
                       </div>
                       <p className="text-sm text-muted-foreground mt-1">
@@ -312,11 +313,11 @@ export default async function SmartControllerCityPage({
                         <span className="text-muted-foreground text-sm line-through">
                           ${est16.gross}
                         </span>
-                        <span className="text-4xl font-bold text-foreground">
+                        <span className="type-site-figure text-foreground">
                           ${est16.net}
                         </span>
                       </div>
-                      <p className="text-sm text-success font-medium mt-1">
+                      <p className="text-sm text-success font-semibold mt-1">
                         Estimated after ${est16.rebates} {program.name} rebate
                       </p>
                     </>
@@ -324,7 +325,7 @@ export default async function SmartControllerCityPage({
                 </div>
               </CardContent>
             </Card>
-          </div>
+          </Grid>
 
           <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
             <Link href={bookLink(book, "rachio-install")} className={buttonVariants({ size: "lg" })}>
@@ -402,7 +403,7 @@ export default async function SmartControllerCityPage({
               <SectionHeader title={`Why a Rachio is worth it in ${program.name}`} align="left" className="mb-6" />
               <Card className="mb-6">
                 <CardContent className="p-5">
-                  <p className="text-3xl font-bold text-foreground">Up to 15,000 gallons a year</p>
+                  <p className="type-site-figure text-foreground">Up to 15,000 gallons a year</p>
                   <p className="text-sm text-muted-foreground mt-1">
                     What an average home can save by replacing a clock-based controller with a WaterSense labeled one (EPA WaterSense)
                   </p>
@@ -416,7 +417,7 @@ export default async function SmartControllerCityPage({
                   <p className="pt-2">
                     <Link
                       href="/smart-controllers/water-savings-calculator"
-                      className="text-primary font-semibold hover:underline"
+                      className="text-primary-dark font-semibold hover:underline"
                     >
                       Estimate your savings
                     </Link>
@@ -452,7 +453,7 @@ export default async function SmartControllerCityPage({
               {program.bonusCondition && (
                 <Card className="mt-6 border-primary/30 bg-primary/5">
                   <CardContent className="p-6">
-                    <p className="text-foreground font-medium mb-2">
+                    <p className="text-foreground font-semibold mb-2">
                       Bonus rebate available
                     </p>
                     <p className="text-muted-foreground leading-relaxed">

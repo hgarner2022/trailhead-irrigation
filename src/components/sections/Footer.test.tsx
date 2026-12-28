@@ -13,7 +13,7 @@ describe("Footer tap targets", () => {
       const links = screen.getByRole("navigation", { name: heading }).querySelectorAll("a")
       expect(links.length).toBeGreaterThan(0)
       for (const l of links) {
-        expect(l.className).toContain("min-h-11")
+        expect(l.className).toContain("min-h-(--control-touch)")
         expect(l.className).toContain("md:min-h-0")
       }
     }
@@ -22,7 +22,7 @@ describe("Footer tap targets", () => {
     render(<Footer company={DEFAULT_COMPANY_DETAILS} />)
     for (const name of [/\(970\) 692-7270/, /ryan@trailheadirrigation\.com/, "Privacy Policy", "Terms & Conditions"]) {
       const link = screen.getByRole("link", { name })
-      expect(link.className).toContain("min-h-11")
+      expect(link.className).toContain("min-h-(--control-touch)")
       expect(link.className).toContain("md:min-h-0")
     }
   })
@@ -30,7 +30,7 @@ describe("Footer tap targets", () => {
     render(<Footer company={DEFAULT_COMPANY_DETAILS} />)
     const link = within(screen.getByRole("navigation", { name: "Company" })).getByRole("link", { name: "Sign in" })
     expect(link).toHaveAttribute("href", "/account/sign-in")
-    expect(link.className).toContain("min-h-11")
+    expect(link.className).toContain("min-h-(--control-touch)")
     expect(link.className).toContain("md:min-h-0")
     expect(readFileSync(join(__dirname, "Header.tsx"), "utf8")).not.toContain("AccountLink")
   })

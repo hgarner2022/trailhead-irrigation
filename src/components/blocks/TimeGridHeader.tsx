@@ -45,7 +45,7 @@ export function PersonSubRow({ people, colourOf, day, press, touch }: { people: 
         )
         const base = "type-admin-dense @container flex min-w-0 flex-1 items-center justify-center rounded-sm px-0.5 pb-1.5 leading-none text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         return press?.may(p.id) && day ? (
-          <button key={p.id} type="button" aria-label={`Time off for ${p.name}`} title={p.name} onClick={() => press.open(p.id, day)} className={cn(base, "cursor-pointer pt-1.5 hover:bg-stone", touch && "min-h-11 py-0")}>
+          <button key={p.id} type="button" aria-label={`Time off for ${p.name}`} title={p.name} onClick={() => press.open(p.id, day)} className={cn(base, "cursor-pointer pt-1.5 hover:bg-stone", touch && "min-h-(--control-touch) py-0")}>
             {inner}
           </button>
         ) : (

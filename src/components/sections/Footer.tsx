@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { Separator } from "@/components/ui/separator"
 import Image from "next/image"
 import Link from "next/link"
@@ -28,12 +29,12 @@ function FooterLinks({ heading, links, account }: { heading: string; links: { la
           <Link
             key={`${heading}-${link.label}`}
             href={link.href}
-            className="flex min-h-11 w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0"
+            className="flex min-h-(--control-touch) w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0"
           >
             {link.label}
           </Link>
         ))}
-        {account && <AccountLink className="flex min-h-11 w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0" />}
+        {account && <AccountLink className="flex min-h-(--control-touch) w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0" />}
       </nav>
     </div>
   )
@@ -45,22 +46,22 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
     <footer className="bg-charcoal text-white" role="contentinfo" aria-label="Site footer">
       <div className="container-padding-x mx-auto max-w-7xl section-padding-y">
         <div className="flex flex-col gap-12">
-          <div className="grid grid-cols-2 gap-10 md:grid-cols-3 lg:grid-cols-5">
+          <Grid cols={{ base: 2, md: 3, lg: 5 }} gap="2xl" align="stretch">
             {/* Brand */}
             <div className="col-span-2 md:col-span-3 lg:col-span-2 flex flex-col gap-4">
               <Link href="/" aria-label="Trailhead Lawn & Irrigation, home">
                 <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={200} height={150} className="h-24 w-auto" />
               </Link>
-              <p className="font-display text-2xl text-white">Go find your trail.</p>
+              <p className="type-site-sub text-white">Go find your trail.</p>
               <p className="text-sm text-white/70 max-w-xs">
                 Sprinkler turn-ons, repairs, blowouts and new systems across Northern Colorado. Locally owned and owner-operated.
               </p>
               <div className="flex flex-col gap-0 md:gap-2.5 mt-2">
-                <a href={company.phoneTel} className="flex min-h-11 items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
+                <a href={company.phoneTel} className="flex min-h-(--control-touch) items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
                   <Phone className="h-4 w-4 shrink-0" />
                   {company.phoneDisplay}
                 </a>
-                <a href={`mailto:${company.email}`} className="flex min-h-11 items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
+                <a href={`mailto:${company.email}`} className="flex min-h-(--control-touch) items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
                   <Mail className="h-4 w-4 shrink-0" />
                   {company.email}
                 </a>
@@ -74,7 +75,7 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
             <FooterLinks heading="Services" links={SERVICES} />
             <FooterLinks heading="Service areas" links={CITY_LINKS} />
             <FooterLinks heading="Company" links={companyLinks(bookHref)} account />
-          </div>
+          </Grid>
 
           <Separator className="bg-white/10" />
 
@@ -83,11 +84,11 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
               &copy; {new Date().getFullYear()} Trailhead Lawn & Irrigation LLC. All rights reserved.
             </p>
             <nav aria-label="Legal" className="flex items-center gap-4">
-              <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-primary-light transition-colors md:min-h-0">
+              <Link href="/privacy" className="inline-flex min-h-(--control-touch) items-center hover:text-primary-light transition-colors md:min-h-0">
                 Privacy Policy
               </Link>
               <span aria-hidden="true">&middot;</span>
-              <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-primary-light transition-colors md:min-h-0">
+              <Link href="/terms" className="inline-flex min-h-(--control-touch) items-center hover:text-primary-light transition-colors md:min-h-0">
                 Terms & Conditions
               </Link>
             </nav>

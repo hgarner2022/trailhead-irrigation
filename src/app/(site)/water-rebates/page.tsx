@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { cn } from "@/lib/utils"
 import { PageBanner } from "@/components/sections/PageBanner"
@@ -60,7 +61,7 @@ export default function WaterRebatesPage() {
           <p className="text-lg text-muted-foreground leading-relaxed">
             Erie, Longmont and Lafayette pay rebates on smart controllers, high-efficiency nozzles and drip conversions. Resource Central runs a free sprinkler evaluation program across the area and has offered free Rachio installs in Louisville and Lafayette. Every program is first-come, first-served while the money lasts.
           </p>
-          <p className="text-lg text-foreground font-medium mt-4">
+          <p className="text-lg text-foreground font-semibold mt-4">
             We do the irrigation work and give you the receipts, and you apply for the rebate through your city.
           </p>
         </div>
@@ -74,7 +75,7 @@ export default function WaterRebatesPage() {
             description="Pick your city for the rebates, who qualifies and how to apply."
             className="mb-10"
           />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch">
             {CITIES.map((city) => (
               <Link key={city.slug} href={`/water-rebates/${city.slug}`} className="block">
                 <Card className="overflow-hidden hover:shadow-md transition-shadow h-full">
@@ -95,7 +96,7 @@ export default function WaterRebatesPage() {
                 </Card>
               </Link>
             ))}
-          </div>
+          </Grid>
         </div>
       </section>
 

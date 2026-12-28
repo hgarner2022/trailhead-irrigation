@@ -1,3 +1,4 @@
+import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { CTAStrip } from "@/components/sections/CTAStrip"
@@ -145,7 +146,7 @@ export default async function SprinklerTuneUpPage() {
       {/* Answer first: what the visit does on the left; the at-a-glance panel with the price, what is included and the one Book Online on the right */}
       <section aria-labelledby="tune-up-overview" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
+          <SplitAside>
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
                 tagline="Mid-season inspection and tune-up"
@@ -174,7 +175,7 @@ export default async function SprinklerTuneUpPage() {
               ]}
               cta={{ href: bookLink(book, "inspection"), label: "Book Online" }}
             />
-          </div>
+          </SplitAside>
         </div>
       </section>
 
@@ -228,7 +229,7 @@ export default async function SprinklerTuneUpPage() {
           <FaqList faqs={FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             For the turn-on and the blowout on one schedule, see the{" "}
-            <Link href="/season-pass" className="text-primary hover:underline font-medium">
+            <Link href="/season-pass" className="text-primary-dark hover:underline font-semibold">
               Season Pass
             </Link>
             .

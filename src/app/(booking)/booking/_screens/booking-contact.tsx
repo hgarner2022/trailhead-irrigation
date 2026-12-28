@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useId, useState } from "react"
 import { ContactPreference, type ContactChannel } from "@/components/blocks/ContactPreference"
 import { FormRow } from "@/components/blocks/FormRow"
@@ -39,7 +40,7 @@ export function BookingContact({ fields, set, channel, onChannel, attempted, wel
   const [touched, setTouched] = useState<Set<string>>(() => new Set())
   return (
     <div data-slot="booking-contact" className="space-y-8">
-      <div className="grid grid-cols-2 gap-x-3 gap-y-5">
+      <Grid cols={{ base: 2 }} gapX="snug" gapY="lg" align="stretch">
         {FIELDS.map((field, i) => {
           const problem = contactProblem(field.key, fields[field.key])
           const shown = problem !== null && (attempted || touched.has(field.key))
@@ -67,7 +68,7 @@ export function BookingContact({ fields, set, channel, onChannel, attempted, wel
               {slip && (
                 <p data-slot="email-slip" className="mt-1 text-sm text-muted-foreground">
                   Did you mean{" "}
-                  <button type="button" onClick={() => set("email", slip)} className={cn(LINK, "inline-flex min-h-11 cursor-pointer items-center")}>
+                  <button type="button" onClick={() => set("email", slip)} className={cn(LINK, "inline-flex min-h-(--control-touch) cursor-pointer items-center")}>
                     {slip}
                   </button>
                   ?
@@ -76,7 +77,7 @@ export function BookingContact({ fields, set, channel, onChannel, attempted, wel
             </div>
           )
         })}
-      </div>
+      </Grid>
       <ContactPreference value={channel} onChange={onChannel} name={`${id}-preference`} />
     </div>
   )

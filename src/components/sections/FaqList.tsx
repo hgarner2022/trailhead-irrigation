@@ -32,7 +32,7 @@ export function FaqList({ faqs, itemBg = "cream", className }: FaqListProps) {
             itemBgClass
           )}
         >
-          <summary className="flex cursor-pointer items-center justify-between p-5 font-medium text-foreground">
+          <summary className="flex cursor-pointer items-center justify-between p-5 font-semibold text-foreground">
             {faq.question}
             <span className="ml-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180">
               &#9662;
@@ -45,7 +45,7 @@ export function FaqList({ faqs, itemBg = "cream", className }: FaqListProps) {
             {faq.relatedLink && (
               <Link
                 href={faq.relatedLink.href}
-                className={cn(TAP_44, "text-sm text-primary hover:underline font-medium w-fit")}
+                className={cn(TAP_44, "text-sm text-primary-dark hover:underline font-semibold w-fit")}
               >
                 {faq.relatedLink.label}
               </Link>

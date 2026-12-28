@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { useCompany } from "@/components/blocks/company-context"
 import { saveFailedLine } from "@/lib/settings/company"
@@ -41,7 +42,7 @@ function useSave(onSave: () => Promise<SaveResult> | SaveResult | undefined) {
 function Footer({ pending, note, label }: { pending: boolean; note: { ok: boolean; text: string } | null; label: string }) {
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <Button type="submit" size="touch" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? "Saving" : label}
       </Button>
       {note && (
@@ -67,10 +68,10 @@ export function ContactForm({ customer, onSave }: { customer: Pick<PortalCustome
         save()
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <Grid cols={{ sm: 2 }} gap="md" align="stretch">
         <Input label="First name" value={firstName} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" required />
         <Input label="Last name" value={lastName} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" />
-      </div>
+      </Grid>
       <Input label="Mobile" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
       <Footer pending={pending} note={note} label="Save your details" />
     </form>
@@ -122,7 +123,7 @@ export function YardForm({ property, onSave }: { property: Property; onSave?: (i
         save()
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <Grid cols={{ sm: 2 }} gap="md" align="stretch">
         <Input id={id("zones")} label="Zones" type="number" min={1} max={16} inputMode="numeric" value={zones} onChange={(e) => setZones(e.target.value)} />
         <div className="space-y-1.5">
           <Input id={id("controller")} label="Controller" value={controller} onChange={(e) => setController(e.target.value)} aria-describedby={id("controller-hint")} />
@@ -137,17 +138,17 @@ export function YardForm({ property, onSave }: { property: Property; onSave?: (i
           </p>
         </div>
         <Input id={id("gate")} label="Gate code" value={gateCode} onChange={(e) => setGateCode(e.target.value)} />
-      </div>
+      </Grid>
       {/* the whole row is the label, so the tap target is 44px tall, not the 16px box */}
-      <Label htmlFor={id("home")} data-slot="must-be-home" className="flex min-h-11 w-full cursor-pointer items-center gap-3 text-base">
+      <Label htmlFor={id("home")} data-slot="must-be-home" className="flex min-h-(--control-touch) w-full cursor-pointer items-center gap-3 text-base">
         <Checkbox id={id("home")} checked={mustBeHome} onCheckedChange={(v) => setMustBeHome(v === true)} />
         Tell Ryan someone needs to be home
       </Label>
       <Textarea id={id("note")} label="Access note" rows={3} value={accessNote} onChange={(e) => setAccessNote(e.target.value)} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <Grid cols={{ sm: 2 }} gap="md" align="stretch">
         <Input id={id("contact")} label="On-site contact" value={contactName} onChange={(e) => setContactName(e.target.value)} />
         <Input id={id("contact-phone")} label="Contact phone" type="tel" value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
-      </div>
+      </Grid>
       <Footer pending={pending} note={note} label="Save yard notes" />
     </form>
   )

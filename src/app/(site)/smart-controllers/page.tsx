@@ -1,3 +1,5 @@
+import { Grid } from "@/components/ui/grid"
+import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
@@ -232,7 +234,7 @@ export default async function SmartControllersPage() {
       {/* Answer first: what you get on the left; the at-a-glance panel with the price, what is included and the one Book Online on the right */}
       <section aria-labelledby="controller-overview" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-stretch">
+          <SplitAside>
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
                 tagline="Smart controller installation"
@@ -249,7 +251,7 @@ export default async function SmartControllersPage() {
               <p className="text-muted-foreground">
                 The price includes the controller and the installation, and Erie, Longmont, Louisville and
                 Lafayette each have a rebate or an install program that can bring it down. You can also{" "}
-                <Link href="/smart-controllers/water-savings-calculator" className="text-primary hover:underline font-medium">
+                <Link href="/smart-controllers/water-savings-calculator" className="text-primary-dark hover:underline font-semibold">
                   estimate your water savings
                 </Link>
                 .
@@ -266,7 +268,7 @@ export default async function SmartControllersPage() {
               ]}
               cta={{ href: bookLink(book, "rachio-install"), label: "Book Online" }}
             />
-          </div>
+          </SplitAside>
         </div>
       </section>
 
@@ -299,7 +301,7 @@ export default async function SmartControllersPage() {
             description="Every city runs its own program. Pick yours for the amounts, who qualifies and what the controller costs you after the rebate."
             align="left"
           />
-          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <Grid as="ul" cols={{ base: 1, sm: 2, lg: 3 }} gap="lg" align="stretch">
             {CITY_RACHIO.map((city) => {
               const est = estimateNetCost(city, 8, p.rachio)
               return (
@@ -309,7 +311,7 @@ export default async function SmartControllersPage() {
                     className="group flex h-full items-start justify-between gap-3 rounded-lg border border-border bg-background p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="flex flex-col gap-1">
-                      <h3 className="font-display text-2xl font-semibold text-navy group-hover:text-primary transition-colors">{city.name}, CO</h3>
+                      <h3 className="type-site-card text-navy group-hover:text-primary transition-colors">{city.name}, CO</h3>
                       <p className="text-sm text-foreground">{programWords(city)}</p>
                       <p className="text-sm text-muted-foreground">
                         {est.isFree
@@ -326,7 +328,7 @@ export default async function SmartControllersPage() {
                 </li>
               )
             })}
-          </ul>
+          </Grid>
         </div>
       </section>
 
@@ -363,7 +365,7 @@ export default async function SmartControllersPage() {
                   { label: "Best for", key: "bestFor" as const },
                 ].map((row) => (
                   <tr key={row.label}>
-                    <th scope="row" className="p-4 font-medium text-foreground">{row.label}</th>
+                    <th scope="row" className="p-4 font-semibold text-foreground">{row.label}</th>
                     {COMPETITORS.map((c) => (
                       <td key={c.name + row.key} className={cn("p-4 text-muted-foreground", c.isHighlight && "text-foreground")}>
                         {c[row.key]}
@@ -411,7 +413,7 @@ export default async function SmartControllersPage() {
           <FaqList faqs={FAQS} itemBg="background" />
           <p className="text-sm text-muted-foreground text-center mt-8">
             For each program&apos;s amounts and forms, see{" "}
-            <Link href="/water-rebates" className="text-primary hover:underline font-medium">
+            <Link href="/water-rebates" className="text-primary-dark hover:underline font-semibold">
               water rebates by city
             </Link>
             .

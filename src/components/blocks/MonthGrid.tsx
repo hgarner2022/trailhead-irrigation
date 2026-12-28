@@ -1,5 +1,6 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
 import { useRef, useState, type KeyboardEvent } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { weekdayName } from "@/lib/admin/calendar"
@@ -56,9 +57,9 @@ export function MonthGrid({ month, days, people, today, selectedDay, onOpenDay, 
   return (
     <div data-slot="month-grid" className={cn("min-w-0", className)}>
       <div className={cn("mb-2 flex items-center justify-between gap-2", !phoneHead && "max-md:hidden", !head && "hidden")}>
-        <button type="button" aria-label="Previous month" onClick={() => onMonthChange?.(shiftMonth(month, -1))} className="flex size-11 cursor-pointer items-center justify-center rounded-lg text-navy-light transition-colors duration-(--motion-fast) hover:bg-stone hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"><ChevronLeft aria-hidden className="size-5" /></button>
+        <Button type="button" variant="ghost" size="icon" className="text-navy-light" aria-label="Previous month" onClick={() => onMonthChange?.(shiftMonth(month, -1))}><ChevronLeft aria-hidden className="size-5" /></Button>
         <h2 aria-live="polite" className="type-admin-card text-navy">{monthTitle(month)}</h2>
-        <button type="button" aria-label="Next month" onClick={() => onMonthChange?.(shiftMonth(month, 1))} className="flex size-11 cursor-pointer items-center justify-center rounded-lg text-navy-light transition-colors duration-(--motion-fast) hover:bg-stone hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"><ChevronRight aria-hidden className="size-5" /></button>
+        <Button type="button" variant="ghost" size="icon" className="text-navy-light" aria-label="Next month" onClick={() => onMonthChange?.(shiftMonth(month, 1))}><ChevronRight aria-hidden className="size-5" /></Button>
       </div>
       <div ref={grid} role="grid" aria-label={monthTitle(month)} className="overflow-hidden rounded-lg border border-border bg-border">
         <div role="row" className="grid grid-cols-7 gap-px">

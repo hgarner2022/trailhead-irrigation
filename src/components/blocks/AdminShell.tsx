@@ -34,7 +34,7 @@ import { ToastProvider } from "./Toast"
 import { MessagesButton } from "./MessagesButton"
 import { ProtoMessagesButton } from "./ProtoMessagesButton"
 import { MessagesProvider, type MessageActions } from "./messages-context"
-import { UndoToastProvider } from "./UndoToast"
+import { UndoToastProvider } from "./Toast"
 import { AdminAccountMenu } from "./AdminAccountMenu"
 import { TopBar } from "./TopBar"
 
@@ -125,7 +125,7 @@ const MARK = "/images/logo-badge-trim.png"
 /** The quiet Search button in the top bar: the same box Cmd or Ctrl+K opens, for anyone without the keys. */
 function SearchButton({ onClick, className, iconOnly = false }: { onClick: () => void; className?: string; iconOnly?: boolean }) {
   return (
-    <Button type="button" variant="outline" size={iconOnly ? "touch-icon" : "touch"} aria-label="Search" onClick={onClick} className={cn("shrink-0 text-muted-foreground", className)}>
+    <Button type="button" variant="outline" size={iconOnly ? "icon" : "default"} aria-label="Search" onClick={onClick} className={cn("shrink-0 text-muted-foreground", className)}>
       <Search className="size-4" aria-hidden />
       {!iconOnly && (
         <>
@@ -272,7 +272,7 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
           search={
             <>
               {create && (
-                <Button type="button" variant="outline" size="touch-icon" aria-label={create.label} onClick={create.onClick} className="shrink-0 text-navy">
+                <Button type="button" variant="outline" size="icon" aria-label={create.label} onClick={create.onClick} className="shrink-0 text-navy">
                   <Plus className="size-5" aria-hidden />
                 </Button>
               )}

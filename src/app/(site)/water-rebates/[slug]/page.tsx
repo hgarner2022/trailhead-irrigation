@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { cn } from "@/lib/utils"
 import { notFound } from "next/navigation"
@@ -71,7 +72,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
           <span className="mx-2">/</span>
           <Link href="/water-rebates" className="hover:text-primary transition-colors">Water Rebates</Link>
           <span className="mx-2">/</span>
-          <span className="text-foreground font-medium">{city.name}</span>
+          <span className="text-foreground font-semibold">{city.name}</span>
         </nav>
       </div>
 
@@ -79,7 +80,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
       <section className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
           <SectionHeader title="Available rebates" align="left" className="mb-8" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch">
             {city.rebates.map((rebate) => (
               <Card key={rebate.name} className="hover:shadow-md transition-shadow">
                 <CardHeader>
@@ -97,7 +98,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                   <CheckList size="sm" items={rebate.details} />
                   {rebate.brands && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
-                      <span className="text-xs text-muted-foreground font-medium">Approved brands:</span>
+                      <span className="text-xs text-muted-foreground font-semibold">Approved brands:</span>
                       {rebate.brands.map((brand) => (
                         <Badge key={brand} variant="secondary" className="text-xs">{brand}</Badge>
                       ))}
@@ -106,7 +107,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                 </CardContent>
               </Card>
             ))}
-          </div>
+          </Grid>
         </div>
       </section>
 
@@ -202,7 +203,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
 
           {/* Official city link */}
           <div className="text-center mt-8">
-            <a href={city.officialUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">
+            <a href={city.officialUrl} target="_blank" rel="noopener noreferrer" className="text-primary-dark hover:underline font-semibold">
               Visit {city.officialLabel}
               <ExternalLink className="h-3 w-3 inline ml-1" />
             </a>

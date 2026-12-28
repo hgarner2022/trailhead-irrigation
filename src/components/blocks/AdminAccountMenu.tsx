@@ -27,7 +27,7 @@ export interface AdminAccountMenuProps {
   extras?: { id: string; label: string; icon: LucideIcon; onSelect: () => void }[]
 }
 
-const ITEM = "min-h-11 cursor-pointer text-base"
+const ITEM = "min-h-(--control-touch) cursor-pointer text-base"
 
 export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, onSignOut, placement = "bar", compact = false, className, extras = [] }: AdminAccountMenuProps) {
   const rail = placement === "rail"
@@ -37,7 +37,7 @@ export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, on
         <DropdownMenuTrigger
           aria-label={`Account, ${user.name}`}
           className={cn(
-            "flex min-h-11 items-center gap-2 rounded-lg px-1.5 outline-hidden focus-visible:ring-2",
+            "flex min-h-(--control-touch) items-center gap-2 rounded-lg px-1.5 outline-hidden focus-visible:ring-2",
             rail
               ? "w-full text-white ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
               : "text-navy hover:bg-stone focus-visible:ring-ring",

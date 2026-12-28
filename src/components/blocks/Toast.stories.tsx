@@ -22,3 +22,6 @@ export const Default: Story = {}
 /** The same on a phone: it spans the width minus the gutters and clears the home bar. */
 export const Phone: Story = { globals: { viewport: { value: "phone", isRotated: false } }, args: { children: <Demo message="Charged $145 to the Visa ending 4242" /> } }
 export const Laptop: Story = { globals: { viewport: { value: "laptop", isRotated: false } } }
+
+/** A long sentence wraps inside the bar on a laptop and a phone; it never runs past the bar's edge. */
+export const LongMessage: Story = { args: { seconds: 60, children: <Demo message="2 visits are inside this time. They stay where they are. Cassie, Erie, and Andrea Dalton, 480 Briggs St, Erie, on Monday." /> } }

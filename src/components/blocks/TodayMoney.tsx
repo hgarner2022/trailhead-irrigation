@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import Link from "next/link"
 import { CalendarDays } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -28,12 +29,12 @@ export function TodayMoney({ figures, scheduleHref, className }: TodayMoneyProps
       <h2 id="today-money" className="sr-only">
         Today&rsquo;s money
       </h2>
-      <div className="grid flex-1 grid-cols-2 gap-4 lg:grid-cols-4">
+      <Grid cols={{ base: 2, lg: 4 }} gap="md" align="stretch" className="flex-1">
         {figures.map((figure) => (
           <StatTile key={figure.label} label={figure.label} value={figure.value} />
         ))}
-      </div>
-      <Button size="touch" asChild variant="outline" className="w-full lg:h-auto lg:w-auto lg:self-stretch lg:px-6">
+      </Grid>
+      <Button asChild variant="outline" className="w-full lg:h-auto lg:w-auto lg:self-stretch lg:px-6">
         <Link href={scheduleHref}>
           <CalendarDays className="size-4" aria-hidden />
           View schedule

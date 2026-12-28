@@ -2,11 +2,12 @@ import Link from "next/link"
 import { UserRound } from "lucide-react"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { Button } from "@/components/ui/button"
+import { PageContainer } from "@/components/ui/page-container"
 
 /** What an admin who opens a customer page sees: the pages read one customer's own account, so there is nothing to show without one. */
 export function NotACustomer() {
   return (
-    <main className="mx-auto max-w-xl container-padding-x py-10">
+    <PageContainer as="main" width="form" className="py-10">
       <EmptyState
         icon={UserRound}
         title="This page is for customers"
@@ -17,6 +18,6 @@ export function NotACustomer() {
           </Button>
         }
       />
-    </main>
+    </PageContainer>
   )
 }

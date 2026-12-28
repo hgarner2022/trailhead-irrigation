@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { FaqList } from "@/components/sections/FaqList"
@@ -212,7 +213,7 @@ export default async function ChristmasLightsPage() {
             </p>
             <h1
               id="xmas-hero"
-              className="text-4xl md:text-6xl font-bold text-white leading-[1.05] mb-5"
+              className="type-site-title text-white mb-5"
             >
               Spend the holidays with your family, not on a ladder
             </h1>
@@ -276,7 +277,7 @@ export default async function ChristmasLightsPage() {
           </div>
 
           <CheckList
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-8"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-8"
             items={INCLUDED.map((item) => (
               <span key={item.title} className="flex flex-col gap-1">
                 <span className="font-bold text-foreground">{item.title}</span>
@@ -294,7 +295,7 @@ export default async function ChristmasLightsPage() {
         aria-labelledby="xmas-why"
         className="bg-navy relative overflow-hidden"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-2">
+        <Grid cols={{ base: 1, lg: 2 }} gap="none" align="stretch">
           {/* Text first in the DOM so a phone reads it before the photo; the photo leads from lg. */}
           <div className="flex items-center">
             <div className="container-padding-x mx-auto max-w-xl py-16 md:py-24 lg:py-28">
@@ -343,7 +344,7 @@ export default async function ChristmasLightsPage() {
               className="absolute inset-0 bg-navy/20 lg:bg-gradient-to-r lg:from-navy/60 lg:to-transparent"
             />
           </div>
-        </div>
+        </Grid>
       </section>
 
       {/* Reviews sit directly above the FAQ on every interior page. */}

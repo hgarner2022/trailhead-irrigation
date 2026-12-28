@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { SectionHeader } from "@/components/sections/SectionHeader"
@@ -75,13 +76,13 @@ export default async function AboutPage() {
       <section className="bg-cream section-padding-y" aria-labelledby="about-trust">
         <div className="container-padding-x mx-auto max-w-5xl">
           <h2 id="about-trust" className="sr-only">Why homeowners choose Trailhead</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch">
             <div className="flex gap-4 rounded-lg border border-border bg-background p-6">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-primary text-primary">
                 <Droplets className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h3 className="font-display text-2xl font-semibold text-navy">Over ten years of irrigation work</h3>
+                <h3 className="type-site-card text-navy">Over ten years of irrigation work</h3>
                 <p className="mt-1 text-muted-foreground">Hundreds of Front Range yards, through freeze-thaw winters, drought stages and heavy clay.</p>
               </div>
             </div>
@@ -90,11 +91,11 @@ export default async function AboutPage() {
                 <Shield className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h3 className="font-display text-2xl font-semibold text-navy">Licensed and insured</h3>
+                <h3 className="type-site-card text-navy">Licensed and insured</h3>
                 <p className="mt-1 text-muted-foreground">A licensed and insured Colorado sprinkler contractor, with a certificate of insurance available on request.</p>
               </div>
             </div>
-          </div>
+          </Grid>
         </div>
       </section>
 

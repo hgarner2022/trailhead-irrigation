@@ -1,3 +1,5 @@
+import { Grid } from "@/components/ui/grid"
+import { SplitAside } from "@/components/sections/SplitAside"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -135,13 +137,13 @@ export default async function SeasonPassPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-charcoal/90 via-charcoal/70 to-charcoal/40" aria-hidden="true" />
         <div className="relative container-padding-x mx-auto max-w-7xl pt-20 pb-14 md:pt-28 md:pb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-10 lg:gap-16 items-center">
+          <SplitAside align="center">
             <div className="flex flex-col gap-5 text-white">
               <p className="order-first text-xs font-semibold uppercase tracking-widest text-primary-light">Season Pass</p>
               <h1 className="font-sans text-lg md:text-xl font-semibold text-white/95 leading-snug max-w-xl" style={{ letterSpacing: 0 }}>
                 Sprinkler Season Pass in Erie, CO: spring turn-on and fall blowout on one schedule we keep for you, with a July inspection if you want it.
               </h1>
-              <p className="order-first font-display text-5xl sm:text-6xl md:text-7xl font-bold leading-[0.95]">
+              <p className="order-first type-site-hero">
                 Less time in the yard.<br />More time on the trail.
               </p>
               <p className="text-base text-white/80 max-w-xl">
@@ -149,7 +151,7 @@ export default async function SeasonPassPage() {
               </p>
             </div>
             <SeasonPassCalculator ctaHref={reserve} carryZones={carriesZones(reserve)} ctaLabel="Reserve my season" visits={p.passVisits} />
-          </div>
+          </SplitAside>
         </div>
       </section>
 
@@ -163,20 +165,20 @@ export default async function SeasonPassPage() {
             titleId="visits-heading"
             align="left"
           />
-          <ol className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Grid as="ol" cols={{ base: 1, md: 3 }} gap="lg" align="stretch">
             {p.passVisits.map((v, i) => {
               const Icon = VISIT_ICONS[i]
               return (
                 <li key={v.key} className="flex flex-col gap-4 rounded-lg border border-border bg-cream p-6">
                   <div className="flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary text-primary">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-primary text-primary-dark">
                       <Icon className="h-6 w-6" aria-hidden="true" />
                     </span>
-                    {v.key !== "inspection" && <span className="font-display text-4xl font-bold text-border">{v.key === "blowout" ? 2 : 1}</span>}
+                    {v.key !== "inspection" && <span className="type-site-stat text-border">{v.key === "blowout" ? 2 : 1}</span>}
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{v.key === "inspection" ? `${v.when} · Optional add-on` : v.when}</p>
-                    <h3 className="font-display text-2xl font-semibold text-navy mt-1">{v.name}</h3>
+                    <h3 className="type-site-card text-navy mt-1">{v.name}</h3>
                   </div>
                   <p className="text-sm text-muted-foreground leading-relaxed">{VISIT_DETAILS[i]}</p>
                   <p className="mt-auto text-sm font-semibold text-primary-dark tabular-nums">
@@ -185,14 +187,14 @@ export default async function SeasonPassPage() {
                 </li>
               )
             })}
-          </ol>
+          </Grid>
         </div>
       </section>
 
       {/* Price table */}
       <section className="bg-navy text-white section-padding-y" aria-labelledby="table-heading">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16 items-start">
+          <SplitAside wide="second" align="start">
             <div className="flex flex-col gap-5">
               <SectionHeader
                 tagline="Pricing"
@@ -221,7 +223,7 @@ export default async function SeasonPassPage() {
                 <tbody className="tabular-nums">
                   {seasonPassTable(p.passVisits).map((row) => (
                     <tr key={row.zones} className="border-t border-border">
-                      <th scope="row" className="px-4 py-3 font-medium text-foreground text-left">
+                      <th scope="row" className="px-4 py-3 font-semibold text-foreground text-left">
                         {row.zones === 6 ? "Up to 6" : row.zones}
                       </th>
                       <td className="px-4 py-3">${row.turnOn}</td>
@@ -233,7 +235,7 @@ export default async function SeasonPassPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </SplitAside>
         </div>
       </section>
 

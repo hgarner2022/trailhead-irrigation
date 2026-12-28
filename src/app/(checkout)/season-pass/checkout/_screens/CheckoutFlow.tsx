@@ -76,7 +76,7 @@ export interface CheckoutFlowProps {
 
 const BACKDROP = "/images/trail-mountain-meadow.jpg"
 const LOGO = "/images/logo-badge.png"
-const COLUMN = "mx-auto w-full max-w-2xl container-padding-x"
+const COLUMN = "mx-auto w-full max-w-(--page-form) container-padding-x"
 /** The reserved moment gets the long rise; a step change gets a short one; the first question opens still. */
 const REVEAL_MS = { step: 300, done: 600 }
 

@@ -1,72 +1,304 @@
-/* Design tokens (docs/DESIGN.md). Imported by globals.css for the site and by
-   .storybook/storybook.css for stories, so the block lives here once. */
-@theme inline {
-  --color-primary: #D97706;
-  --color-primary-dark: #B45309;
-  --color-primary-deep: #92400E;         /* hover for buttons that rest on primary-dark */
-  --color-primary-light: #F59E0B;
-  --color-navy: #2B3544;
-  --color-navy-light: #3D4F63;
-  --color-charcoal: #1E293B;
-  --color-cream: #FAFAF8;
-  --color-stone: #F5F5F4;
-  --color-border: #E7E5E4;
-  --color-muted: #78716C;
-  --color-success: #16A34A;
+/* Design tokens: EVERYTHING the look is made of, in one file (docs/DESIGN.md "Tokens"; the why is
+   docs/plans/2026-12-27-design-tokens-research.md). Colour, fonts, type sizes, weights, letter spacing, corners,
+   shadows, spacing, control heights and motion. If a value is not here, it is not part of the design.
 
-  --color-background: #FFFFFF;
-  --color-foreground: #1E293B;
-  --color-muted-foreground: #756E69;     /* labels and helper text; 4.59:1 on stone, 4.8 on cream, 5.0 on white */
-  --color-card: #FFFFFF;
-  --color-card-foreground: #1E293B;
+   The shape is tweakcn's and shadcn/ui's: ONE value per thing, and everything else derived from it or pointing at it.
+   One --radius (every corner is a step from it), one --spacing (every padding, gap and size is a multiple of it), one
+   --tracking-normal, one ladder of text sizes, one set of shadows, two fonts.
 
-  /* Type: condensed display face for headings, humanist sans for body.
-     The *-src variables are set by next/font in src/lib/fonts.ts. */
-  --font-sans: var(--font-body-src), "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-display: var(--font-display-src), "Arial Narrow", Impact, sans-serif;
+   LAYER 1, THE THEME: the two blocks below. The VALUES block (`:root`) types each value once. The POINTERS block
+   (`:root, [data-theme]`) holds every name that is another name's value (`--card: var(--background)`), so nothing is
+   typed twice. Names are shadcn's, tweakcn's and Tailwind's own wherever they have one (--primary, --radius,
+   --spacing, --text-sm, --shadow-md, --font-sans), so a tweakcn theme drops in; the rest are Trailhead's.
+   The theme is Slate with Outfit over Inter (Hannah, Dec 27 2026). Another theme would be the values block with
+   other values under `[data-theme="name"]`.
 
-  /* App tokens (admin dashboard, checkout, pass page). Mapped onto the brand
-     palette above; shadcn primitives reference these names. Documented in
-     docs/DESIGN.md. */
-  --color-secondary: #F5F5F4;            /* = stone */
-  --color-secondary-foreground: #1E293B;
-  --color-accent: #F5F5F4;
-  --color-accent-foreground: #1E293B;
-  --color-popover: #FFFFFF;
-  --color-popover-foreground: #1E293B;
-  --color-destructive: #B91C1C;
-  --color-destructive-foreground: #FFFFFF;
-  --color-warning: #A16207;              /* gold, a different hue from the brand orange: waiting on a person (Unpaid, Needs a day, Invoice sent); never the brand */
-  --color-warning-ink: #854D0E;          /* ink for 12px text on the warning tint (bg-warning/14): 5.70 over white, 5.49 over cream, 5.24 over stone */
-  --color-positive: #15803D;             /* readable green, about 5:1 on white; used as text */
-  --color-positive-deep: #166534;        /* ink for text on the positive tint; 6.2:1 on bg-positive/10 */
-  --color-input: #E7E5E4;                /* = border */
-  --color-ring: #B45309;                 /* = primary-dark: the one focus ring (`ring-ring`), 5.0:1 on white and 4.7:1 on cream, over the 3:1 WCAG 1.4.11 asks; the old ring-primary/50 was 1.75:1 */
+   LAYER 2, THE MAP: the `@theme inline` block. It hands layer 1 to Tailwind for the names Tailwind does not already
+   read (colours, the display font, the corner steps), so `bg-primary` compiles to `background-color: var(--primary)`.
+   No value is ever written in it. Tailwind reads --spacing, --text-*, --font-weight-*, --shadow-* and --tracking-*
+   from layer 1 by itself, because those are its own names.
 
-  --color-sidebar: #2B3544;              /* navy rail */
-  --color-sidebar-foreground: #FAFAF8;
-  --color-sidebar-primary: #B45309;      /* = primary-dark; white text on it passes AA */
-  --color-sidebar-primary-foreground: #FFFFFF;
-  --color-sidebar-accent: #3D4F63;       /* = navy-light */
-  --color-sidebar-accent-foreground: #FFFFFF;
-  --color-sidebar-border: #3D4F63;
-  --color-sidebar-ring: #F59E0B;
-  --color-sidebar-muted: #A8B3C2;        /* quiet second lines in the rail: 5.9:1 on the navy */
+   Components use the utilities (`bg-card`, `text-sm`, `rounded-lg`, `shadow-sm`, `p-4`, `h-(--control)`) and the type
+   roles (`type-title`, `type-admin-body`); nothing in a component names a hex, a pixel size or a duration.
+   src/app/themes.test.ts holds this file to its shape. */
+:root {
+  /* Brand: the Slate theme (Hannah, Dec 27 2026). The orange is the logo's own; the dark is a blue slate. */
+  --primary: #D97706;                    /* orange: accents and highlights */
+  --primary-dark: #B45309;               /* the resting primary button; white on it passes AA */
+  --primary-deep: #92400E;               /* hover for buttons that rest on primary-dark */
+  --primary-light: #F59E0B;
+  --primary-foreground: #FFFFFF;         /* text on primary-dark */
+  --navy: #1E293B;                       /* the dark brand surface and the display ink */
+  --navy-light: #334155;
+  --charcoal: #0F172A;                   /* the darkest shade: footer, body ink */
 
-  --color-chart-1: #D97706;              /* this year */
-  --color-chart-2: #2B3544;              /* last year */
-  --color-chart-3: #16A34A;
-  --color-chart-4: #78716C;
-  --color-chart-5: #F59E0B;
+  /* Surfaces and ink */
+  --background: #FFFFFF;
+  --cream: #F8FAFC;                      /* off-white section background */
+  --stone: #F1F5F9;                      /* subtle background alternation */
+  --muted-foreground: #5B6676;           /* labels and helper text; 4.5:1 or better on stone, cream and white */
+  --muted-ink: #64748B;                  /* mid grey as a mark: a done visit's edge, an off switch, a quiet icon */
+  --border: #E2E8F0;
+
+  /* Status */
+  --success: #16A34A;                    /* green marks (check marks, lawn health) */
+  --positive: #15803D;                   /* readable green, about 5:1 on white; used as text */
+  --positive-deep: #166534;              /* ink for text on the positive tint; 6.2:1 on bg-positive/10 */
+  --warning: #A16207;                    /* gold, a different hue from the brand orange: waiting on a person (Unpaid, Needs a day, Invoice sent); never the brand */
+  --warning-ink: #854D0E;                /* ink for 12px text on the warning tint (bg-warning/14): 5.70 over white, 5.49 over cream, 5.24 over stone */
+  --destructive: #B91C1C;
+  --destructive-foreground: #FFFFFF;
+
+  /* The admin rail */
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-muted: #94A3B8;              /* quiet second lines in the rail: over 5:1 on the navy */
 
   /* The fourth and fifth person on the Schedule (the first three are primary, navy and positive; `PERSON_CLASSES`). Each is 5:1 or better on white as an
      edge or a dot, and navy text on its 14 percent tint is over 9:1. A sixth person wraps. */
-  --color-person-4: #0369A1;             /* lake blue */
-  --color-person-5: #7E22CE;             /* plum */
+  --person-4: #0369A1;                   /* lake blue */
+  --person-5: #7E22CE;                   /* plum */
 
-  --color-row-hover: #FAFAF8;            /* = cream */
-  --color-row-selected: #FEF3C7;         /* pale amber tint */
+  /* Tables */
+  --row-selected: #FEF3C7;               /* pale amber tint */
 
-  --radius: 0.5rem;                      /* rounded-lg everywhere */
+  /* SHAPE: one number. Every corner is a step from it (the map below), so a theme changes all of them together. */
+  --radius: 0.5rem;                      /* rounded-lg, the corner of cards, photos and buttons */
+
+  /* SPACE: one unit. Every padding, margin, gap, width and height utility is a multiple of it (p-4 is 4 units). */
+  --spacing: 0.25rem;
+  --section-y: 4rem;                     /* a marketing section's top and bottom padding (`section-padding-y`) */
+  --section-y-wide: 6rem;                /* the same from 768 px */
+  --gutter: 1rem;                        /* the page's side padding (`container-padding-x`) */
+  --gutter-sm: 1.5rem;                   /* from 640 px */
+  --gutter-lg: 2rem;                     /* from 1024 px */
+  --page-form: 40rem;                    /* 640: a customer page that is one form or one card (booking, pay, quote, a receipt) */
+  --page-text: 48rem;                    /* 768: a customer page that is read (visits, details, the Season Pass) */
+  --page: 64rem;                         /* 1024: a customer page with two columns (the account's Home) */
+  --page-wide: 72rem;                    /* 1152: an office record page (job, customer, invoice, quote) */
+  --page-phone: 26.875rem;               /* 430: the team phone app's column, and its sheets and bars */
+  --label-col: 7rem;                     /* 112: the label column of a label-and-value row (facts, form rows, settings) */
+
+  /* CONTROL HEIGHTS: a button, a field and a select beside each other are the same height because they read the same name. */
+  --control-sm: 2rem;                    /* 32: a small button in a dense row */
+  --control-compact: 2.25rem;            /* 36: the admin's compact button, a select */
+  --control: 2.5rem;                     /* 40: the standard button and field on a laptop */
+  --control-touch: 2.75rem;              /* 44: the least anything pressed on a phone may be */
+  --control-lg: 3rem;                    /* 48: a flow's main button, the phone app's buttons */
+  --control-xl: 3.5rem;                  /* 56: the hero's button */
+
+  /* TYPE SIZES: one ladder. Tailwind's `text-*` utilities and the type roles below both read it. */
+  --text-xs: 0.75rem;                    /* 12 */
+  --text-sm: 0.875rem;                   /* 14 */
+  --text-base: 1rem;                     /* 16 */
+  --text-lg: 1.125rem;                   /* 18 */
+  --text-xl: 1.25rem;                    /* 20 */
+  --text-2xl: 1.5rem;                    /* 24 */
+  --text-3xl: 1.875rem;                  /* 30 */
+  --text-4xl: 2.25rem;                   /* 36 */
+  --text-5xl: 2.5rem;                    /* 40 */
+  --text-6xl: 3rem;                      /* 48 */
+  --text-7xl: 3.5rem;                    /* 56 */
+  /* one admin size that sits between steps of the ladder */
+  --type-admin-meta: 0.8125rem;          /* 13: a quiet second line */
+
+  /* the team phone app is one step larger than the desktop admin (base.css, `[data-field-type]`): body 17, quiet 15, nothing under 13 */
+  --type-field-body: 1.0625rem;          /* 17 */
+  --type-field-meta: 0.9375rem;          /* 15 */
+  --type-field-caption: 0.8125rem;       /* 13 */
+  --type-site-hero: 7vw;                 /* the homepage tagline on a phone: follows the screen so each sentence stays on one line */
+
+  /* WEIGHTS */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* LETTER SPACING: one base; Tailwind's tracking-tight, tracking-wide and the rest are steps from it (the pointers). */
+  --tracking-normal: 0em;
+  --tracking-display: -0.01em;            /* the display face, on every heading and title role */
+  --tracking-caps: 0.06em;               /* the small capitals of a caption role */
+
+  /* SHADOWS: five levels. Resting control (xs), card (sm), raised card (md), menu or popover (lg), dialog or sheet (xl). */
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-sheet: 0 -12px 40px -12px rgb(30 41 59 / 0.35);   /* a bottom sheet rising over the phone app */
+
+  /* MOTION (the rules are in base.css): a press answers in press, a state settles in fast, something opens in base, an icon draws in draw, all on one easing. */
+  --motion-press: 100ms;
+  --motion-fast: 160ms;
+  --motion-base: 220ms;
+  --motion-draw: 520ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  /* the booking form's service card, the one large surface that opens under the finger (base.css says why it has its own set) */
+  --motion-card-step: 160ms;
+  --motion-card-fill: 450ms;
+  --motion-card-open: 650ms;
+  --motion-card-close: 400ms;
+  --motion-card-line: 420ms;
+  --motion-card-stagger: 60ms;
+  --motion-card-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* THE POINTERS: names that are another name's value. They are declared again inside any `data-theme` scope, because a
+   pointer is resolved where it is declared: without this a theme set on a part of a page would keep the page's card,
+   ring and rail. */
+:root, [data-theme] {
+  /* Surfaces and ink */
+  --foreground: var(--charcoal);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--stone);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--stone);
+  --accent-foreground: var(--foreground);
+  --muted: var(--stone);                 /* a quiet SURFACE, as in shadcn and tweakcn (until Dec 27 2026 this name held the grey that is now muted-ink) */
+  --input: var(--border);
+  --ring: var(--primary-dark);           /* the one focus ring (`ring-ring`), 5.0:1 on white and 4.7:1 on cream, over the 3:1 WCAG 1.4.11 asks */
+
+  /* The admin rail */
+  --sidebar: var(--navy);
+  --sidebar-foreground: var(--cream);
+  --sidebar-primary: var(--primary-dark);
+  --sidebar-accent: var(--navy-light);
+  --sidebar-border: var(--navy-light);
+  --sidebar-ring: var(--primary-light);
+
+  /* Charts */
+  --chart-1: var(--primary);             /* this year */
+  --chart-2: var(--navy);                /* last year */
+  --chart-3: var(--success);
+  --chart-4: var(--muted-ink);
+  --chart-5: var(--primary-light);
+
+  /* Tables */
+  --row-hover: var(--cream);
+
+  /* FONTS: two faces, each with one job. Outfit (round, friendly) names things; Inter says things.
+     The *-src variables are the loaded fonts (next/font in src/lib/fonts.ts; Storybook's preview-head.html). */
+  --font-display: var(--font-display-src), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-body-src), "Segoe UI", Helvetica, Arial, sans-serif;
+
+  /* TYPE ROLES, the customer screens (base.css has the utilities and the rules) */
+  --type-title: var(--text-3xl);         /* 30: the page's one h1 */
+  --type-heading: var(--text-xl);        /* 20: a section, a card, a dialog, the question over a set of options */
+  --type-option: var(--text-lg);         /* 18: the name on something to choose */
+  --type-body: var(--text-base);         /* 16: sentences, line items, values, inputs */
+  --type-meta: var(--text-sm);           /* 14: field labels, quiet second lines */
+  --type-caption: var(--text-xs);        /* 12: overlines and short statuses */
+  --type-figure: var(--text-3xl);        /* 30: the one total */
+
+  /* TYPE ROLES, the marketing site (base.css has the utilities). Each has a phone size and a size from 768 px. */
+  --type-site-hero-mid: var(--text-5xl);     /* 40: the homepage tagline from 640 px */
+  --type-site-hero-wide: var(--text-7xl);    /* 56 from 768 px */
+  --type-site-title: var(--text-3xl);        /* 30: a page banner's h1 */
+  --type-site-title-wide: var(--text-4xl);   /* 36 from 768 px */
+  --type-site-heading: var(--text-2xl);      /* 24: a section's h2, on every section */
+  --type-site-heading-wide: var(--text-3xl); /* 30 from 768 px */
+  --type-site-sub: var(--text-xl);           /* 20: a heading inside an article or a legal page */
+  --type-site-card: var(--text-lg);          /* 18: the title of a card or a tile */
+  --type-site-card-wide: var(--text-xl);     /* 20 from 768 px */
+  --type-site-figure: var(--text-4xl);       /* 36: a price or the one big number of a card */
+  --type-site-stat: var(--text-2xl);         /* 24: a step number, a small stat */
+  --type-site-stat-wide: var(--text-3xl);    /* 30 from 768 px */
+  --type-site-lead: var(--text-base);        /* 16: the sentence under a title or a heading */
+  --type-site-lead-wide: var(--text-lg);     /* 18 from 768 px */
+
+  /* TYPE ROLES, the admin: the same idea one step denser (meta 13 is in the values block) */
+  --type-admin-title: var(--text-2xl);   /* 24: the one h1 of a list page and of a record page */
+  --type-admin-card: var(--text-lg);     /* 18: the title of a card, a Settings entry, an empty state */
+  --type-admin-section: var(--text-base);/* 16: a part inside a card or a panel */
+  --type-admin-body: var(--text-sm);     /* 14: sentences, cells, facts, labels */
+  --type-admin-caption: var(--text-xs);  /* 12: an overline or a short status */
+  --type-admin-dense: var(--text-xs);    /* 12: a visit on the calendar, an hour, a count; a name and a time, never a sentence */
+  --type-admin-figure: var(--text-3xl);  /* 30: the number on a stat tile */
+
+  /* Letter spacing steps (tweakcn's rule) */
+  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+
+  /* the plain `shadow` class is the card's */
+  --shadow: var(--shadow-sm);
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-light: var(--primary-light);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-navy: var(--navy);
+  --color-navy-light: var(--navy-light);
+  --color-charcoal: var(--charcoal);
+  --color-cream: var(--cream);
+  --color-stone: var(--stone);
+  --color-border: var(--border);
+  --color-success: var(--success);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted-ink: var(--muted-ink);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-positive: var(--positive);
+  --color-positive-deep: var(--positive-deep);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-muted: var(--sidebar-muted);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-person-4: var(--person-4);
+  --color-person-5: var(--person-5);
+
+  --color-row-hover: var(--row-hover);
+  --color-row-selected: var(--row-selected);
+
+  /* the display face is ours, so it needs a utility (`font-display`); `font-sans` is Tailwind's own and reads layer 1 */
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+
+  /* Corners, each a step from --radius. At 0.5rem these are Tailwind's own sizes (2, 4, 6, 8, 12, 16, 24, 32 px). */
+  --radius-xs: calc(var(--radius) * 0.25);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2);
+  --radius-3xl: calc(var(--radius) * 3);
+  --radius-4xl: calc(var(--radius) * 4);
+}

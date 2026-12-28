@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, screen } from "storybook/test"
-import { UndoToastProvider } from "@/components/blocks/UndoToast"
+import { UndoToastProvider } from "@/components/blocks/Toast"
 import { BookJob, type BookJobProps } from "./BookJob"
 import { EMPTY_PERSON, type CustomerChoice } from "../CustomerPicker"
 

@@ -1,7 +1,9 @@
 "use client"
 
 import type { ReactNode } from "react"
+// the title and the line under it are Radix's own parts, so they keep the phone app's type roles (the shared SheetTitle sets its own size)
 import { Dialog } from "radix-ui"
+import { Sheet, SheetClose, SheetContent } from "@/components/ui/sheet"
 import { Button } from "@/components/ui/button"
 import type { BarAction } from "./ActionBar"
 
@@ -27,16 +29,18 @@ export interface FieldSheetProps {
 
 export function FieldSheet({ open, onOpenChange, title, description, primary, primaryNode, secondary, cancel = "Cancel", children }: FieldSheetProps) {
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/30 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
-        <Dialog.Content
-          data-slot="field-sheet"
-          tabIndex={-1}
-          // the sheet itself takes the focus when it opens: its first row or its primary never opens with a ring round it (the ring is for the keyboard)
-          onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())}
-          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full max-w-[430px] flex-col rounded-t-xl bg-background shadow-[0_-12px_40px_-12px_rgb(30_41_59/0.35)] outline-hidden data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=open]:duration-300"
-        >
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      {/* the shared bottom sheet (ui/sheet), with the phone app's own width, veil and shadow: one sheet implementation, Dec 27 2026 */}
+      <SheetContent
+        side="bottom"
+        showCloseButton={false}
+        data-slot="field-sheet"
+        tabIndex={-1}
+        // the sheet itself takes the focus when it opens: its first row or its primary never opens with a ring round it (the ring is for the keyboard)
+        onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())}
+        overlayClassName="bg-navy/30"
+        className="mx-auto max-h-[88dvh] w-full max-w-(--page-phone) gap-0 rounded-t-xl border-t-0 shadow-(--shadow-sheet) outline-hidden"
+      >
           <div aria-hidden className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-border" />
           <div className="flex flex-col gap-1 px-4 pt-3 pb-3 text-left">
             <Dialog.Title className="type-admin-card text-navy">{title}</Dialog.Title>
@@ -47,26 +51,25 @@ export function FieldSheet({ open, onOpenChange, title, description, primary, pr
             <div className="flex flex-col gap-1 border-t border-border bg-background px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
               {primaryNode}
               {primary && (
-                <Button size="field-primary" className="w-full" onClick={primary.onClick} disabled={primary.disabled}>
+                <Button size="lg" className="w-full" onClick={primary.onClick} disabled={primary.disabled}>
                   {primary.label}
                 </Button>
               )}
               {secondary && (
-                <Button size="field" variant="outline" className="w-full" onClick={secondary.onClick} disabled={secondary.disabled}>
+                <Button size="lg" variant="outline" className="w-full" onClick={secondary.onClick} disabled={secondary.disabled}>
                   {secondary.label}
                 </Button>
               )}
               {cancel && (
-                <Dialog.Close asChild>
-                  <Button size="field" variant="ghost" className="w-full text-navy">
+                <SheetClose asChild>
+                  <Button size="lg" variant="ghost" className="w-full text-navy">
                     {cancel}
                   </Button>
-                </Dialog.Close>
+                </SheetClose>
               )}
             </div>
           )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+      </SheetContent>
+    </Sheet>
   )
 }

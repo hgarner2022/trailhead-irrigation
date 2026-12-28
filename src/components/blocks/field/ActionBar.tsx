@@ -30,11 +30,11 @@ export function ActionBar({ primary, secondary, note, className }: ActionBarProp
         {note && <p className="type-admin-meta text-muted-foreground">{note}</p>}
         <div className={cn("grid gap-2", secondary ? "grid-cols-[1fr_2fr]" : "grid-cols-1")}>
           {secondary && (
-            <Button size="field-primary" variant="outline" className="w-full" onClick={secondary.onClick} disabled={secondary.disabled}>
+            <Button size="lg" variant="outline" className="w-full" onClick={secondary.onClick} disabled={secondary.disabled}>
               {secondary.label}
             </Button>
           )}
-          <Button size="field-primary" className="w-full" onClick={primary.onClick} disabled={primary.disabled}>
+          <Button size="lg" className="w-full" onClick={primary.onClick} disabled={primary.disabled}>
             {primary.label}
           </Button>
         </div>
@@ -47,7 +47,7 @@ export function ActionBar({ primary, secondary, note, className }: ActionBarProp
 export function PinnedBar({ children, className }: { children: ReactNode; className?: string }) {
   const { bar } = useFieldColumn()
   return (
-    <div data-slot="field-action-bar" className={cn("border-t border-border bg-background py-3 [&_[data-slot=record-footer-slot]>div]:w-full [&_a]:min-h-12 [&_button]:min-h-12", className)}>
+    <div data-slot="field-action-bar" className={cn("border-t border-border bg-background py-3 [&_[data-slot=record-footer-slot]>div]:w-full [&_a]:min-h-(--control-lg) [&_button]:min-h-(--control-lg)", className)}>
       <div className={cn(bar, FAB_ROOM)}>{children}</div>
     </div>
   )

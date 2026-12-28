@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { Star, MapPin, ShieldCheck, Map } from "lucide-react"
 
 // The four things a stranger checks before calling a contractor. Static,
@@ -15,7 +16,7 @@ export function TrustStrip() {
   return (
     <section className="bg-cream border-b border-border" aria-label="Why homeowners choose Trailhead">
       <div className="container-padding-x mx-auto max-w-7xl">
-        <ul className="grid grid-cols-2 lg:grid-cols-4">
+        <Grid as="ul" cols={{ base: 2, lg: 4 }} gap="none" align="stretch">
           {ITEMS.map((item, i) => (
             <li
               key={item.value}
@@ -23,12 +24,12 @@ export function TrustStrip() {
             >
               <item.icon className="h-5 w-5 text-primary shrink-0 mt-1" aria-hidden="true" />
               <div>
-                <p className="font-display text-xl md:text-2xl font-semibold text-navy leading-none">{item.value}</p>
+                <p className="type-site-card text-navy leading-none">{item.value}</p>
                 <p className="text-sm text-muted-foreground mt-1">{item.label}</p>
               </div>
             </li>
           ))}
-        </ul>
+        </Grid>
       </div>
     </section>
   )

@@ -1,9 +1,11 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
+import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import { Sun } from "lucide-react"
 import { ActionBar, FieldEmpty, FieldHeader } from "@/components/blocks/field"
-import { useUndoToast } from "@/components/blocks/UndoToast"
+import { useUndoToast } from "@/components/blocks/Toast"
 import type { Attention } from "@/lib/admin/types"
 import { type MyDay } from "./field-model"
 import { FieldShell } from "./FieldShell"
@@ -80,9 +82,9 @@ export function FieldHome({ role, title, day, now, money, team = [], needRows, c
                   {counts.late > 0 && <span className="font-medium text-warning-ink">{`, ${counts.late} late`}</span>}
                 </span>
               </p>
-              <button type="button" onClick={onSchedule} className="flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-border bg-background px-4 type-admin-label text-navy shadow-xs outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+              <Button type="button" variant="outline" className="shrink-0" onClick={onSchedule}>
                 View schedule
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -95,14 +97,14 @@ export function FieldHome({ role, title, day, now, money, team = [], needRows, c
         </section>
       )}
       {role === "admin" && rest.length > 0 && (
-        <dl data-slot="field-home-money" className="grid grid-cols-3 gap-2 rounded-lg border border-border bg-card px-4 py-3">
+        <Grid data-slot="field-home-money" as="dl" cols={{ base: 3 }} gap="sm" align="stretch" className="rounded-lg border border-border bg-card px-4 py-3">
           {rest.map((m) => (
             <div key={m.label} className="flex flex-col">
               <dt className="type-admin-meta text-muted-foreground">{m.label}</dt>
               <dd className="type-admin-label text-foreground tabular-nums">{m.value}</dd>
             </div>
           ))}
-        </dl>
+        </Grid>
       )}
       {role === "admin" && team.length > 0 && <PeopleList team={team} onPerson={(id) => onPerson?.(id)} onEveryone={() => onEveryone?.()} filter={filter} setFilter={setFilter} />}
       <NeedsLines rows={needRows} role={role} onNeeds={onNeeds} />

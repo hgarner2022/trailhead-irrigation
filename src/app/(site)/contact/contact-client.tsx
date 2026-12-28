@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import type { Company } from "@/lib/settings/company"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { Input } from "@/components/ui/input"
@@ -102,7 +103,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                     }
                   }}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <Grid cols={{ base: 1, sm: 2 }} gap="lg" align="stretch">
                     <Input name="name" label="Name" placeholder="Your name" required />
                     <Input
                       name="phone"
@@ -111,7 +112,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                       placeholder="(970) 555-0123"
                       required
                     />
-                  </div>
+                  </Grid>
                   <Input
                     name="email"
                     label="Email"
@@ -127,7 +128,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="service"
-                      className="text-sm font-medium text-foreground"
+                      className="text-sm font-semibold text-foreground"
                     >
                       Service needed
                     </label>
@@ -159,11 +160,11 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                   )}
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     By submitting this form, you agree to our{" "}
-                    <a href="/privacy" className="text-primary hover:underline">
+                    <a href="/privacy" className="text-primary-dark hover:underline">
                       Privacy Policy
                     </a>{" "}
                     and{" "}
-                    <a href="/terms" className="text-primary hover:underline">
+                    <a href="/terms" className="text-primary-dark hover:underline">
                       Terms and Conditions
                     </a>
                     , and consent to receive scheduling and service-related
@@ -208,7 +209,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
 
               {/* Service Area Map */}
               <div className="flex flex-col gap-4">
-                <h3 className="text-lg font-semibold text-foreground">
+                <h3 className="type-site-card text-foreground">
                   Service area
                 </h3>
                 <div className="relative aspect-square rounded-lg overflow-hidden border border-border">
@@ -255,7 +256,7 @@ function ContactItem({
       <Icon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
       <div>
         <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-foreground font-medium">{children}</p>
+        <p className="text-foreground font-semibold">{children}</p>
       </div>
     </div>
   )

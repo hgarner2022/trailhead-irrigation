@@ -53,7 +53,7 @@ export function DayField({ label, value, start = "", onChange, from, to, timed =
           aria-controls={panel}
           aria-label={`${label}, ${words}`}
           onClick={() => setOpen(!open)}
-          className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 text-left text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
+          className="flex min-h-(--control-touch) w-full cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 text-left text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
         >
           <CalendarDays aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <span className={cn("min-w-0 flex-1 truncate", !value && "text-muted-foreground")}>{words}</span>
@@ -75,7 +75,7 @@ export function DayField({ label, value, start = "", onChange, from, to, timed =
             onChange={(next) => onChange(next.day ?? "", next.day !== value ? start : (next.start ?? ""))}
           />
           {clearable && value && (
-            <Button size="touch" type="button" variant="ghost" className="mt-2 px-0 font-semibold text-primary-deep underline underline-offset-2 hover:bg-transparent" onClick={() => onChange("", "")}>
+            <Button type="button" variant="ghost" className="mt-2 px-0 font-semibold text-primary-deep underline underline-offset-2 hover:bg-transparent" onClick={() => onChange("", "")}>
               Clear the day
             </Button>
           )}
@@ -126,7 +126,7 @@ export function DayPopoverField({ id, label, value, onChange, from, to, yearless
           id={id}
           type="button"
           aria-label={`${label}, ${words}`}
-          className={cn("flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 text-left text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9 md:text-sm", className)}
+          className={cn("flex min-h-(--control-touch) w-full cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 text-left text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9 md:text-sm", className)}
         >
           <CalendarDays aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           <span className={cn("min-w-0 flex-1 truncate", !value && "text-muted-foreground")}>{words}</span>
@@ -136,7 +136,7 @@ export function DayPopoverField({ id, label, value, onChange, from, to, yearless
       <PopoverContent align="start" aria-label={label} data-slot="day-popover" className="max-h-[min(80svh,var(--radix-popover-content-available-height))] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto p-3 data-[state=closed]:animate-none data-[state=open]:animate-none">
         <DayCalendar offers={[]} free={range} timed={false} yearless={yearless} density="sheet" headingLevel={3} legend={label} value={{ day: iso || null, start: null }} onChange={(next) => next.day && set(next.day)} />
         {clearable && value && (
-          <Button size="touch" type="button" variant="ghost" className="mt-2 px-0 font-semibold text-primary-deep underline underline-offset-2 hover:bg-transparent" onClick={() => set(null)}>
+          <Button type="button" variant="ghost" className="mt-2 px-0 font-semibold text-primary-deep underline underline-offset-2 hover:bg-transparent" onClick={() => set(null)}>
             Clear the day
           </Button>
         )}

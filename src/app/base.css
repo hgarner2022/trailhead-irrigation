@@ -2,39 +2,39 @@
    (.storybook/storybook.css), so the two never drift. */
 /* Section spacing utilities matching pro-blocks patterns */
 .section-padding-y {
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: var(--section-y);
+  padding-bottom: var(--section-y);
 }
 
 @media (min-width: 768px) {
   .section-padding-y {
-    padding-top: 6rem;
-    padding-bottom: 6rem;
+    padding-top: var(--section-y-wide);
+    padding-bottom: var(--section-y-wide);
   }
 }
 
 .container-padding-x {
-  padding-left: 1rem;
-  padding-right: 1rem;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
 }
 
 @media (min-width: 640px) {
   .container-padding-x {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    padding-left: var(--gutter-sm);
+    padding-right: var(--gutter-sm);
   }
 }
 
 @media (min-width: 1024px) {
   .container-padding-x {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: var(--gutter-lg);
+    padding-right: var(--gutter-lg);
   }
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+  background: var(--background);
+  color: var(--foreground);
   font-family: var(--font-sans);
 }
 
@@ -42,7 +42,7 @@ body {
    out with `font-sans` (the hero's keyword H1 does). */
 h1, h2, h3 {
   font-family: var(--font-display);
-  letter-spacing: 0.01em;
+  letter-spacing: var(--tracking-display);
   line-height: 1.05;
   text-wrap: balance;
 }
@@ -50,8 +50,8 @@ h1, h2, h3 {
 /* TYPE, one scale for every customer screen (the booking form, the account, the pay and quote pages, the Season Pass
    checkout), named by role. Nothing on those screens sets a display size or a money style of its own (Hannah, Nov 25
    2026: "Price is smaller than the line items... make sure everything is sized").
-   Two faces, each with one job. Barlow Condensed (the display face) NAMES things: the page, a section, an option, and
-   the one total a bill exists to state. Source Sans 3 (the body face) SAYS things: sentences, line items and their
+   Two faces, each with one job. Outfit (the display face) NAMES things: the page, a section, an option, and
+   the one total a bill exists to state. Inter (the body face) SAYS things: sentences, line items and their
    prices, labels, buttons.
    Six sizes, each a clear step from the next: 36 title and total, 24 heading, 20 option, 16 body, 14 meta, 12 caption.
    The rules the scale keeps:
@@ -66,52 +66,50 @@ h1, h2, h3 {
    A button's type is set once in src/components/ui/button.tsx (body face, medium, 16px in a flow's lg button, 14px
    elsewhere). The pass card (PassCard) is artwork with its own lettering, like the logo, and none of it is under 12px
    (Dec 26 2026); BookedCard still has 10 and 11 and is on the gate's list until its screen is redone. */
-:root {
-  --type-title: 2.25rem;    /* 36: the page's one h1 */
-  --type-heading: 1.5rem;   /* 24: a section, a card, a dialog, the question over a set of options */
-  --type-option: 1.25rem;   /* 20: the name on something to choose */
-  --type-body: 1rem;        /* 16: sentences, line items, values, inputs */
-  --type-meta: 0.875rem;    /* 14: field labels, quiet second lines */
-  --type-caption: 0.75rem;  /* 12: overlines and short statuses */
-  --type-figure: 2.25rem;   /* 36: the one total */
-}
-@utility type-title { font-family: var(--font-display); font-size: var(--type-title); font-weight: 600; line-height: 1.05; letter-spacing: 0.01em; text-wrap: balance; }
-@utility type-heading { font-family: var(--font-display); font-size: var(--type-heading); font-weight: 600; line-height: 1.15; letter-spacing: 0.01em; text-wrap: balance; }
-@utility type-option { font-family: var(--font-display); font-size: var(--type-option); font-weight: 600; line-height: 1.15; letter-spacing: 0.01em; }
-@utility type-body { font-family: var(--font-sans); font-size: var(--type-body); font-weight: 400; line-height: 1.5; }
-@utility type-item { font-family: var(--font-sans); font-size: var(--type-body); font-weight: 400; line-height: 1.4; }
-@utility type-value { font-family: var(--font-sans); font-size: var(--type-body); font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-@utility type-label { font-family: var(--font-sans); font-size: var(--type-meta); font-weight: 500; line-height: 1.4; }
-@utility type-meta { font-family: var(--font-sans); font-size: var(--type-meta); font-weight: 400; line-height: 1.4; }
-@utility type-caption { font-family: var(--font-sans); font-size: var(--type-caption); font-weight: 600; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; }
-@utility type-figure { font-family: var(--font-display); font-size: var(--type-figure); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* the sizes are tokens: tokens.css, "TYPE ROLES" */
+@utility type-title { font-family: var(--font-display); font-size: var(--type-title); font-weight: var(--font-weight-semibold); line-height: 1.05; letter-spacing: var(--tracking-display); text-wrap: balance; }
+@utility type-heading { font-family: var(--font-display); font-size: var(--type-heading); font-weight: var(--font-weight-semibold); line-height: 1.15; letter-spacing: var(--tracking-display); text-wrap: balance; }
+@utility type-option { font-family: var(--font-display); font-size: var(--type-option); font-weight: var(--font-weight-semibold); line-height: 1.15; letter-spacing: var(--tracking-display); }
+@utility type-body { font-family: var(--font-sans); font-size: var(--type-body); font-weight: var(--font-weight-normal); line-height: 1.5; }
+@utility type-item { font-family: var(--font-sans); font-size: var(--type-body); font-weight: var(--font-weight-normal); line-height: 1.4; }
+@utility type-value { font-family: var(--font-sans); font-size: var(--type-body); font-weight: var(--font-weight-semibold); line-height: 1.4; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+@utility type-label { font-family: var(--font-sans); font-size: var(--type-meta); font-weight: var(--font-weight-medium); line-height: 1.4; }
+@utility type-meta { font-family: var(--font-sans); font-size: var(--type-meta); font-weight: var(--font-weight-normal); line-height: 1.4; }
+@utility type-caption { font-family: var(--font-sans); font-size: var(--type-caption); font-weight: var(--font-weight-semibold); line-height: 1.3; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+@utility type-figure { font-family: var(--font-display); font-size: var(--type-figure); font-weight: var(--font-weight-semibold); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* The h1, h2, h3 rule above is unlayered, so it outranks a utility: these keep a role the same on a heading tag as on any other. */
 :is(h1, h2, h3):is(.type-heading, .type-option) { line-height: 1.15; }
 :is(h1, h2, h3):is(.type-body, .type-item, .type-value, .type-label, .type-meta, .type-caption) { font-family: var(--font-sans); letter-spacing: normal; line-height: 1.4; }
-:is(h1, h2, h3).type-caption { letter-spacing: 0.06em; line-height: 1.3; }
+:is(h1, h2, h3).type-caption { letter-spacing: var(--tracking-caps); line-height: 1.3; }
+
+/* MARKETING TYPE: the site's headings by role, as the app's are. A page banner's h1 is type-site-title, every section's
+   h2 (SectionHeader, the closing strip) is type-site-heading, the sentence under either is type-site-lead. Sizes are
+   tokens (tokens.css, "TYPE ROLES, the marketing site"); each steps up once at 768 px. */
+@utility type-site-hero { font-family: var(--font-display); font-size: var(--type-site-hero); font-weight: var(--font-weight-bold); line-height: 1.02; letter-spacing: var(--tracking-display); @media (min-width: 40rem) { font-size: var(--type-site-hero-mid); } @media (min-width: 48rem) { font-size: var(--type-site-hero-wide); } }
+@utility type-site-title { font-family: var(--font-display); font-size: var(--type-site-title); font-weight: var(--font-weight-bold); line-height: 1.1; letter-spacing: var(--tracking-display); @media (min-width: 48rem) { font-size: var(--type-site-title-wide); } }
+@utility type-site-heading { font-family: var(--font-display); font-size: var(--type-site-heading); font-weight: var(--font-weight-bold); line-height: 1.15; letter-spacing: var(--tracking-display); @media (min-width: 48rem) { font-size: var(--type-site-heading-wide); } }
+@utility type-site-sub { font-family: var(--font-display); font-size: var(--type-site-sub); font-weight: var(--font-weight-bold); line-height: 1.2; letter-spacing: var(--tracking-display); }
+@utility type-site-card { font-family: var(--font-display); font-size: var(--type-site-card); font-weight: var(--font-weight-semibold); line-height: 1.2; letter-spacing: var(--tracking-display); @media (min-width: 48rem) { font-size: var(--type-site-card-wide); } }
+@utility type-site-figure { font-family: var(--font-display); font-size: var(--type-site-figure); font-weight: var(--font-weight-bold); line-height: 1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
+@utility type-site-stat { font-family: var(--font-display); font-size: var(--type-site-stat); font-weight: var(--font-weight-bold); line-height: 1; letter-spacing: var(--tracking-display); @media (min-width: 48rem) { font-size: var(--type-site-stat-wide); } }
+@utility type-site-lead { font-family: var(--font-sans); font-size: var(--type-site-lead); font-weight: var(--font-weight-normal); line-height: 1.55; @media (min-width: 48rem) { font-size: var(--type-site-lead-wide); } }
+:is(h1, h2, h3).type-site-title { line-height: 1.1; }
+:is(h1, h2, h3).type-site-heading { line-height: 1.15; }
+:is(h1, h2, h3):is(.type-site-sub, .type-site-card) { line-height: 1.2; }
 
 /* ADMIN TYPE, the same idea one step denser: the admin is a laptop tool, so its body is 14 (docs/DESIGN.md, "The admin
-   type scale"). Display face (Barlow Condensed) names things and is always 600; the body face says things.
+   type scale"). Display face (Outfit) names things and is always 600; the body face says things.
    Heading (24, a panel's or a dialog's title) is the customer's own type-heading; the rest is here:
-   28 page title, 20 card title, 16 section, 14 body and label, 13 meta, 12 caption, 36 figure. */
-:root {
-  --type-admin-title: 1.75rem;    /* 28: the one h1 of a list page and of a record page */
-  --type-admin-card: 1.25rem;     /* 20: the title of a card, a Settings entry, an empty state */
-  --type-admin-section: 1rem;     /* 16: a part inside a card or a panel */
-  --type-admin-body: 0.875rem;    /* 14: sentences, cells, facts, labels */
-  --type-admin-meta: 0.8125rem;   /* 13: a quiet second line */
-  --type-admin-caption: 0.75rem;  /* 12: an overline or a short status */
-  --type-admin-dense: 0.75rem;    /* 12: a visit on the calendar, an hour, a count; a name and a time, never a sentence */
-  --type-admin-figure: 2.25rem;   /* 36: the number on a stat tile */
-}
+   24 page title, 18 card title, 16 section, 14 body and label, 13 meta, 12 caption, 30 figure. */
+/* the sizes are tokens: tokens.css, "TYPE ROLES" */
 /* The phone app is one step larger than the desktop (Dec 2 2026): body 17, quiet 15, nothing under 13. Set while a field screen is mounted (`useFieldType`), below 768 px only. */
 @media (max-width: 767px) {
   :root[data-field-type] {
-    --type-admin-body: 1.0625rem;
-    --type-admin-section: 1.125rem;
-    --type-admin-meta: 0.9375rem;
-    --type-admin-caption: 0.8125rem;
-    --type-admin-dense: 0.8125rem;
+    --type-admin-body: var(--type-field-body);
+    --type-admin-section: var(--text-lg);
+    --type-admin-meta: var(--type-field-meta);
+    --type-admin-caption: var(--type-field-caption);
+    --type-admin-dense: var(--type-field-caption);
   }
   /* the undo line rises above the pinned action bar (3.7 rem tab bar + about 5 rem bar) */
   :root[data-field-type] [data-slot="undo-toast"][data-placement="bottom"] {
@@ -144,8 +142,8 @@ h1, h2, h3 {
   }
   /* no small targets pressed together: every button is 44 at least, a split button is two buttons with 8 px between */
   :root[data-field-type] [data-slot="button"] {
-    min-height: 2.75rem;
-    min-width: 2.75rem;
+    min-height: var(--control-touch);
+    min-width: var(--control-touch);
   }
   :root[data-field-type] [data-slot="split-button"] {
     gap: 0.5rem;
@@ -159,50 +157,37 @@ h1, h2, h3 {
     border-radius: var(--radius-lg);
   }
 }
-@utility type-admin-title { font-family: var(--font-display); font-size: var(--type-admin-title); font-weight: 600; line-height: 1.1; letter-spacing: 0.01em; text-wrap: balance; }
-@utility type-admin-card { font-family: var(--font-display); font-size: var(--type-admin-card); font-weight: 600; line-height: 1.2; letter-spacing: 0.01em; }
-@utility type-admin-section { font-family: var(--font-sans); font-size: var(--type-admin-section); font-weight: 600; line-height: 1.4; }
-@utility type-admin-body { font-family: var(--font-sans); font-size: var(--type-admin-body); font-weight: 400; line-height: 1.5; }
-@utility type-admin-label { font-family: var(--font-sans); font-size: var(--type-admin-body); font-weight: 500; line-height: 1.4; }
-@utility type-admin-meta { font-family: var(--font-sans); font-size: var(--type-admin-meta); font-weight: 400; line-height: 1.4; }
-@utility type-admin-dense { font-family: var(--font-sans); font-size: var(--type-admin-dense); font-weight: 400; line-height: 1.3; }
-@utility type-admin-caption { font-family: var(--font-sans); font-size: var(--type-admin-caption); font-weight: 600; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; }
-@utility type-admin-figure { font-family: var(--font-display); font-size: var(--type-admin-figure); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@utility type-admin-title { font-family: var(--font-display); font-size: var(--type-admin-title); font-weight: var(--font-weight-semibold); line-height: 1.1; letter-spacing: var(--tracking-display); text-wrap: balance; }
+@utility type-admin-card { font-family: var(--font-display); font-size: var(--type-admin-card); font-weight: var(--font-weight-semibold); line-height: 1.2; letter-spacing: var(--tracking-display); }
+@utility type-admin-section { font-family: var(--font-sans); font-size: var(--type-admin-section); font-weight: var(--font-weight-semibold); line-height: 1.4; }
+@utility type-admin-body { font-family: var(--font-sans); font-size: var(--type-admin-body); font-weight: var(--font-weight-normal); line-height: 1.5; }
+@utility type-admin-label { font-family: var(--font-sans); font-size: var(--type-admin-body); font-weight: var(--font-weight-medium); line-height: 1.4; }
+@utility type-admin-meta { font-family: var(--font-sans); font-size: var(--type-admin-meta); font-weight: var(--font-weight-normal); line-height: 1.4; }
+@utility type-admin-dense { font-family: var(--font-sans); font-size: var(--type-admin-dense); font-weight: var(--font-weight-normal); line-height: 1.3; }
+@utility type-admin-caption { font-family: var(--font-sans); font-size: var(--type-admin-caption); font-weight: var(--font-weight-semibold); line-height: 1.3; letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+@utility type-admin-figure { font-family: var(--font-display); font-size: var(--type-admin-figure); font-weight: var(--font-weight-semibold); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* a heading tag keeps the global h1, h2, h3 face and line height unless the role says otherwise */
 :is(h1, h2, h3).type-admin-title { line-height: 1.1; }
 :is(h1, h2, h3).type-admin-card { line-height: 1.2; }
 :is(h1, h2, h3).type-admin-figure { line-height: 1; }
 :is(h1, h2, h3):is(.type-admin-section, .type-admin-body, .type-admin-label, .type-admin-meta, .type-admin-dense, .type-admin-caption) { font-family: var(--font-sans); letter-spacing: normal; line-height: 1.4; }
-:is(h1, h2, h3).type-admin-caption { letter-spacing: 0.06em; line-height: 1.3; }
+:is(h1, h2, h3).type-admin-caption { letter-spacing: var(--tracking-caps); line-height: 1.3; }
 
 /* MOTION, one set for every customer screen (and nothing else defines a duration or an easing): a press answers in
    --motion-press, a state settles in --motion-fast, something opens in --motion-base, an icon draws in --motion-draw,
    all on one easing. Everything plays once, in answer to a press or on first appearance; nothing loops; and under
    prefers-reduced-motion each rule below is off and the state is simply shown. */
-:root {
-  --motion-press: 100ms;
-  --motion-fast: 160ms;
-  --motion-base: 220ms;
-  --motion-draw: 520ms;
-  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
-  /* A service card choosing and opening (the booking form's Service step). It is the one large surface that grows
-     under the finger, so it has its own, longer set and the shared tokens above stay as they are for the calendar,
-     the option chips and the dialogs. The order is choose, fill, open, read: the card gives under the press, the header
-     cross-fades to navy and the card rises on its shadow over card-fill, the height starts one card-step later and takes card-open on a symmetric
-     ease (the shared ease covers most of its distance in its first third, which read as a snap on a panel this
-     tall), and the lines come in from the second step, one card-stagger apart. Closing is card-close: leaving is
-     quicker than arriving. Sources: Material 3 motion (medium 250 to 400ms for a component that expands, long 450
-     to 600ms only for large areas; exits shorter than entrances), NN/g "Executing UX Animations: Duration and Motion
-     Characteristics" (100 to 500ms, ease-out or ease-in-out, never linear), Apple HIG Motion (brief, in answer to
-     the person's action, off under Reduce Motion). */
-  --motion-card-step: 160ms;
-  --motion-card-fill: 450ms;
-  --motion-card-open: 650ms;
-  --motion-card-close: 400ms;
-  --motion-card-line: 420ms;
-  --motion-card-stagger: 60ms;
-  --motion-card-ease: cubic-bezier(0.4, 0, 0.2, 1);
-}
+/* the durations and easings are tokens: tokens.css, "MOTION" */
+/* A service card choosing and opening (the booking form's Service step). It is the one large surface that grows
+   under the finger, so it has its own, longer set and the shared tokens above stay as they are for the calendar,
+   the option chips and the dialogs. The order is choose, fill, open, read: the card gives under the press, the header
+   cross-fades to navy and the card rises on its shadow over card-fill, the height starts one card-step later and takes card-open on a symmetric
+   ease (the shared ease covers most of its distance in its first third, which read as a snap on a panel this
+   tall), and the lines come in from the second step, one card-stagger apart. Closing is card-close: leaving is
+   quicker than arriving. Sources: Material 3 motion (medium 250 to 400ms for a component that expands, long 450
+   to 600ms only for large areas; exits shorter than entrances), NN/g "Executing UX Animations: Duration and Motion
+   Characteristics" (100 to 500ms, ease-out or ease-in-out, never linear), Apple HIG Motion (brief, in answer to
+   the person's action, off under Reduce Motion). */
 
 /* The chosen day or time in the booking calendar settles in: one short scale, once, nothing loops.
    Under prefers-reduced-motion it simply is chosen. */

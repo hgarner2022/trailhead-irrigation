@@ -38,7 +38,7 @@ export function TimeOffBand({ label, personIndex = 0, wholeDay, onOpen, openHint
           data-slot="time-off-open"
           onClick={onOpen}
           aria-label={`Time off${openHint ? `, ${openHint}` : ""}: ${label}`}
-          className={cn("type-admin-dense pointer-events-auto m-1 inline-flex max-w-[calc(100%-0.5rem)] cursor-pointer items-center rounded-sm bg-background/85 px-1.5 text-left font-semibold text-navy-light underline-offset-2 hover:text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", touch ? "min-h-11" : "min-h-6")}
+          className={cn("type-admin-dense pointer-events-auto m-1 inline-flex max-w-[calc(100%-0.5rem)] cursor-pointer items-center rounded-sm bg-background/85 px-1.5 text-left font-semibold text-navy-light underline-offset-2 hover:text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", touch ? "min-h-(--control-touch)" : "min-h-6")}
         >
           <span className="line-clamp-2 break-words">{label}</span>
         </button>

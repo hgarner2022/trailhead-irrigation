@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -19,7 +20,7 @@ const BACK: Record<Section, string> = { jobs: "Back to Jobs", customers: "Back t
 export function RecordNotFound({ section }: { section: Section }) {
   const crumb = listCrumb(section)
   return (
-    <article data-slot="record-not-found" className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6">
+    <article data-slot="record-not-found" className="mx-auto flex w-full max-w-(--page-wide) flex-col gap-4 px-4 py-4 sm:px-6">
       <TextLink href={crumb.href} className="-ml-1 flex w-fit gap-0 px-1 type-admin-body">
         <span aria-hidden>‹&nbsp;</span>
         {crumb.label}
@@ -27,7 +28,7 @@ export function RecordNotFound({ section }: { section: Section }) {
       <EmptyState
         title="That page is not here."
         action={
-          <Button size="touch" variant="outline" asChild>
+          <Button variant="outline" asChild>
             <Link href={crumb.href}>{BACK[section]}</Link>
           </Button>
         }
@@ -51,15 +52,15 @@ function CardShape({ rows }: { rows: number }) {
 
 export function RecordPageLoading() {
   return (
-    <div data-slot="record-page-loading" role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6">
+    <div data-slot="record-page-loading" role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full max-w-(--page-wide) flex-col gap-4 px-4 py-4 sm:px-6">
       <Skeleton className={`h-4 w-16 ${SHAPE}`} />
       <Skeleton className={`h-9 w-64 ${SHAPE}`} />
       <Skeleton className={`h-4 w-48 ${SHAPE}`} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Grid cols={{ base: 2, lg: 4 }} gap="snug" align="stretch">
         {[0, 1, 2, 3].map((n) => (
           <Skeleton key={n} className={`h-20 ${SHAPE}`} />
         ))}
-      </div>
+      </Grid>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-4">
           <CardShape rows={3} />

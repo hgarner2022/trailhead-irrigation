@@ -39,7 +39,7 @@ describe("AccountNav", () => {
     expect(trigger).toHaveAttribute("aria-haspopup", "menu")
     // the menu is the last thing in the header's row and pushes itself to the right edge of the same column the page content sits in
     expect(trigger.closest("[data-slot=account-menu]")).toHaveClass("ml-auto")
-    expect(document.querySelector("[data-slot=account-nav] > div")).toHaveClass("max-w-5xl")
+    expect(document.querySelector("[data-slot=account-nav] > div")).toHaveClass("max-w-(--page)")
     await userEvent.click(trigger)
     expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Sign out"])
     await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }))

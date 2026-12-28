@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
 import { SectionHeader } from "@/components/sections/SectionHeader"
@@ -31,15 +32,15 @@ export function InstallationBand() {
               align="left"
               tone="dark"
             />
-            <dl className="grid grid-cols-2 gap-5">
+            <Grid as="dl" cols={{ base: 2 }} gap="lg" align="stretch">
               {FACTS.map((f) => (
                 <div key={f.label} className="border-l-2 border-primary pl-3">
                   <dt className="sr-only">{f.label}</dt>
-                  <dd className="font-display text-3xl font-bold leading-none">{f.value}</dd>
+                  <dd className="type-site-stat">{f.value}</dd>
                   <dd className="text-sm text-white/70 mt-1">{f.label}</dd>
                 </div>
               ))}
-            </dl>
+            </Grid>
             <div>
               <Link href="/sprinkler-installation" className={buttonVariants({ size: "lg" })}>
                 See installation pricing

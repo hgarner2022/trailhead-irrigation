@@ -24,7 +24,7 @@ export function HomeOffers({ offers, wide, quiet = false, book = BOOK_LINKS_OFF 
           ))}
         </ul>
         <div>
-          <Button asChild size="touch" variant={quiet ? "outline" : "default"}>
+          <Button asChild variant={quiet ? "outline" : "default"}>
             <a href={bookLink(book)}>Book a visit</a>
           </Button>
         </div>

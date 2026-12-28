@@ -10,14 +10,14 @@ import { DetailsScreen } from "./DetailsScreen"
 import { VisitsScreen } from "./VisitsScreen"
 import { VisitScreen } from "./VisitScreen"
 
-// UX audit rows 15 and 16: every link and control a customer taps on the account pages is 44px tall (`min-h-11`, or the `py-3` of an inline link in a sentence), and the
+// UX audit rows 15 and 16: every link and control a customer taps on the account pages is 44px tall (`min-h-(--control-touch)`, or the `py-3` of an inline link in a sentence), and the
 // marketing footer's links are 44px below md. A phone has no hover, so the box of the tap is the only target.
 const pass = snapshot.passes[0] as Pass
 beforeAll(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} })
 })
 
-const tall = (el: HTMLElement) => /\bmin-h-11\b/.test(el.className)
+const tall = (el: HTMLElement) => /(^| )min-h-\(--control-touch\)( |$)/.test(el.className)
 
 describe("44px tap targets on the account", () => {
   it("the header: the logo, every place and the signed-out Sign in link", () => {

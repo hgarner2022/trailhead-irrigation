@@ -1,5 +1,6 @@
 "use client"
 
+import { PhotoFrame, PhotoGrid } from "./PhotoGrid"
 import Image from "next/image"
 import { Camera, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -50,13 +51,13 @@ export function PhotoPicker({ photos, onAdd, onRemove, samples, max = 6, hint, c
             }}
             className="peer sr-only"
           />
-          <span className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 text-base font-medium text-foreground transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 hover:bg-stone">
+          <span className="inline-flex min-h-(--control-touch) cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 text-base font-medium text-foreground transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 hover:bg-stone">
             <Camera aria-hidden className="size-5 text-navy" />
             Add photos
           </span>
         </label>
         {samples && samples.length > 0 && (
-          <Button size="touch" type="button" variant="outline" className="text-base" onClick={() => onAdd(fresh(samples))}>
+          <Button type="button" variant="outline" className="text-base" onClick={() => onAdd(fresh(samples))}>
             {`Add ${samples.length} sample photos`}
           </Button>
         )}
@@ -65,9 +66,10 @@ export function PhotoPicker({ photos, onAdd, onRemove, samples, max = 6, hint, c
         {photos.length > 0 ? `${photoCount(photos.length)} added.` : hint}
       </p>
       {photos.length > 0 && (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <PhotoGrid>
           {photos.map((p) => (
-            <li key={p.name} className="relative aspect-[4/3] overflow-hidden rounded-lg border border-border bg-stone">
+            <li key={p.name}>
+              <PhotoFrame>
               <Image src={p.src} alt={p.name} fill unoptimized sizes="240px" className="object-cover" />
               <button
                 type="button"
@@ -77,9 +79,10 @@ export function PhotoPicker({ photos, onAdd, onRemove, samples, max = 6, hint, c
               >
                 <X aria-hidden className="size-5" />
               </button>
+            </PhotoFrame>
             </li>
           ))}
-        </ul>
+        </PhotoGrid>
       )}
     </div>
   )

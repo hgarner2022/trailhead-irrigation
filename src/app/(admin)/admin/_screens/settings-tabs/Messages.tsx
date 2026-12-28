@@ -28,7 +28,7 @@ function Preview({ message, data }: { message: MessageTemplate; data: AdminData 
   const preview = previewMessage(message, data)
   return (
     <>
-      <Button variant="outline" size="adaptive-sm" aria-label={`Preview ${messageName(message)}`} onClick={() => setOpen(true)}>
+      <Button variant="outline" size="sm" aria-label={`Preview ${messageName(message)}`} onClick={() => setOpen(true)}>
         Preview
       </Button>
       <ConfirmDialog
@@ -42,7 +42,7 @@ function Preview({ message, data }: { message: MessageTemplate; data: AdminData 
         {preview.subject && <p className="type-admin-label text-foreground">{preview.subject}</p>}
         <p className="whitespace-pre-line break-words rounded-lg bg-stone p-4 type-admin-body text-foreground">{preview.text}</p>
         <div className="flex justify-end">
-          <Button size="touch" variant="outline" onClick={() => setOpen(false)}>
+          <Button variant="outline" onClick={() => setOpen(false)}>
             Close
           </Button>
         </div>

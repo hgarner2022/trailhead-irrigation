@@ -29,7 +29,7 @@ import { NewJobQuote } from "./NewJobQuote"
 export { findCustomers } from "./CustomerPicker"
 
 /** 48-point hit areas for the field app: padding on the admin's own controls, never bigger type. */
-const FIELD_HIT = "[&_input:not([type=checkbox]):not([type=radio])]:min-h-12 [&_select]:min-h-12 [&_button]:min-h-12 [&_summary]:min-h-12 [&_label:has(input)]:min-h-12"
+const FIELD_HIT = "[&_input:not([type=checkbox]):not([type=radio])]:min-h-(--control-lg) [&_select]:min-h-(--control-lg) [&_button]:min-h-(--control-lg) [&_summary]:min-h-(--control-lg) [&_label:has(input)]:min-h-(--control-lg)"
 
 export const SEASON_PASS = "season-pass"
 /** How long the new job's panel waits for the screen's data to hold the job before it opens anyway. */
@@ -209,7 +209,7 @@ export function NewJobButton({ data, today, actions, customerId, onCreated, day,
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Button type="button" variant={variant} className="min-h-11" onClick={() => setOpen(true)}>
+      <Button type="button" variant={variant} onClick={() => setOpen(true)}>
         {label}
       </Button>
       <NewJob data={data} today={today} open={open} onOpenChange={setOpen} customerId={customerId} actions={actions} onCreated={onCreated} day={day} />

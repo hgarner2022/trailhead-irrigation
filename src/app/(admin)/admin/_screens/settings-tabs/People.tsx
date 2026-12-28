@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -47,7 +48,7 @@ function TimeOffRow({ person, t }: { person: Person; t: PeopleTimeOff }) {
     <FormRow className="lg:col-span-2" label="Time off" inline htmlFor={`${person.id}-time-off-add`} hint="Days off and hours blocked. The Schedule draws them and offers nothing in them.">
       <div className="flex flex-col items-start gap-1">
         <TimeOffList person={person} list={t.list} words={t.words} onRemove={t.onRemove} none="None" />
-        <Button id={`${person.id}-time-off-add`} type="button" variant="outline" className="min-h-11" aria-label={`Add time off for ${person.name}`} onClick={() => setOpen(true)}>
+        <Button id={`${person.id}-time-off-add`} type="button" variant="outline" aria-label={`Add time off for ${person.name}`} onClick={() => setOpen(true)}>
           <Plus className="size-4" aria-hidden />
           Add time off
         </Button>
@@ -120,7 +121,7 @@ function PersonFacts({ person, apply, timeOff, places }: { person: Person; apply
       </FormRow>
       {timeOff && <TimeOffRow person={person} t={timeOff} />}
       <FormRow label="Most per day, by kind" inline className="lg:col-span-2" htmlFor={`${person.id}-most-turn-on`} hint="The most of each kind in one day. 0 means this person takes none of that kind.">
-        <div className="grid max-w-md grid-cols-2 gap-3 sm:grid-cols-4">
+        <Grid cols={{ base: 2, sm: 4 }} gap="snug" align="stretch" className="max-w-md">
           {PER_DAY.map((kind) => (
             <div key={kind} className="min-w-0 space-y-1">
               <span aria-hidden className="block type-admin-meta text-muted-foreground">
@@ -137,11 +138,11 @@ function PersonFacts({ person, apply, timeOff, places }: { person: Person; apply
               />
             </div>
           ))}
-        </div>
+        </Grid>
       </FormRow>
       <details className="lg:col-span-2">
-        <summary className="min-h-11 cursor-pointer type-admin-label text-foreground md:min-h-0">Advanced</summary>
-        <div className="mt-3 grid gap-x-8 gap-y-4 lg:grid-cols-2">
+        <summary className="min-h-(--control-touch) cursor-pointer type-admin-label text-foreground md:min-h-0">Advanced</summary>
+        <Grid cols={{ lg: 2 }} gapX="xl" gapY="md" align="stretch" className="mt-3">
           <FormRow label="Jobber user" inline hint="Where their visits go while Jobber is the field display">
             <CommitInput label={`${name} Jobber user`} value={person.jobberUserId ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "jobberUserId", v, a))} />
           </FormRow>
@@ -151,7 +152,7 @@ function PersonFacts({ person, apply, timeOff, places }: { person: Person; apply
           <FormRow label="Schedule label" inline hint="What names their row on the Schedule. Blank, and they take no visits.">
             <CommitInput label={`${name} schedule label`} value={person.truck ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "truck", v, a))} />
           </FormRow>
-        </div>
+        </Grid>
       </details>
     </>
   )

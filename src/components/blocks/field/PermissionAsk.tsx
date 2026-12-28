@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import { Bell, Camera, CreditCard, MapPin, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -30,14 +31,14 @@ export function PermissionAsk({ kind, title, line, onAllow, onLater, className }
         </h2>
         <p className="type-admin-body text-foreground">{line}</p>
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Button size="field" variant="outline" onClick={onLater}>
+      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
+        <Button size="lg" variant="outline" onClick={onLater}>
           Not now
         </Button>
-        <Button size="field" onClick={onAllow}>
+        <Button size="lg" onClick={onAllow}>
           Allow
         </Button>
-      </div>
+      </Grid>
     </section>
   )
 }

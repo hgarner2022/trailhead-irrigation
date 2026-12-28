@@ -126,9 +126,9 @@ export function EditDetailsDialog({ d, dns, dnsField = true, onClose, onDone, on
       return { ok: true }
     }}>
       <div className="flex flex-col gap-3">
-        <FormRow label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-11" /></FormRow>
-        <FormRow label="Phone"><Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className="min-h-11" /></FormRow>
-        <FormRow label="Email"><Input value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" className="min-h-11" /></FormRow>
+        <FormRow label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-(--control-touch)" /></FormRow>
+        <FormRow label="Phone"><Input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" className="min-h-(--control-touch)" /></FormRow>
+        <FormRow label="Email"><Input value={email} onChange={(e) => setEmail(e.target.value)} inputMode="email" className="min-h-(--control-touch)" /></FormRow>
         {!onSave && (
           <FormRow label="Contact by">
             <SelectField value={channel} onChange={(e) => setChannel(e.target.value as "text" | "email")}>
@@ -137,7 +137,7 @@ export function EditDetailsDialog({ d, dns, dnsField = true, onClose, onDone, on
             </SelectField>
           </FormRow>
         )}
-        {dnsField && <div className="flex min-h-11 items-center gap-3 text-sm font-medium">
+        {dnsField && <div className="flex min-h-(--control-touch) items-center gap-3 text-sm font-medium">
           <input id="dns-box" type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} aria-labelledby="dns-box-l" className="size-5 shrink-0 cursor-pointer accent-primary" />
           <span id="dns-box-l" className="cursor-pointer" onClick={() => setMark((m) => !m)}>Do not service this customer</span>
         </div>}

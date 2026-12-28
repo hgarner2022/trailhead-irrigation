@@ -1,12 +1,13 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { dayOf } from "@/lib/admin/calendar"
 import { SelectField } from "@/components/blocks/SelectField"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { channelOf, sentLine, type ContactChannel } from "@/lib/portal/channel-words"
-import { useUndoToast } from "@/components/blocks/UndoToast"
+import { useUndoToast } from "@/components/blocks/Toast"
 import { DayField } from "@/components/blocks/DayField"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -147,7 +148,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
         <div data-slot="recommended-day" className="flex flex-col gap-2">
           <p className={LABEL}>Day</p>
           <p className="rounded-lg border border-navy bg-navy/[0.07] px-4 py-3 type-admin-label text-navy">{dayWords(day, time)}</p>
-          <Button type="button" variant="outline" size="field" className="w-full text-navy" onClick={() => setOtherDays(true)}>
+          <Button type="button" variant="outline" size="lg" className="w-full text-navy" onClick={() => setOtherDays(true)}>
             Other days
           </Button>
         </div>
@@ -162,18 +163,18 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
           <label htmlFor="nj-zones" className={LABEL}>
             Zones
           </label>
-          <Input id="nj-zones" type="number" min={1} max={16} inputMode="numeric" value={shownZones} onChange={(e) => onZones(e.target.value)} className="min-h-11" />
+          <Input id="nj-zones" type="number" min={1} max={16} inputMode="numeric" value={shownZones} onChange={(e) => onZones(e.target.value)} className="min-h-(--control-touch)" />
         </div>
       )}
 
       <details className="rounded-lg border border-border p-3">
-        <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">More details</summary>
-        <div className="mt-2 grid grid-cols-2 gap-3">
+        <summary className="min-h-(--control-touch) cursor-pointer py-2 text-sm font-medium">More details</summary>
+        <Grid cols={{ base: 2 }} gap="snug" align="stretch" className="mt-2">
           <div>
             <label htmlFor="nj-minutes" className={LABEL}>
               Minutes
             </label>
-            <Input id="nj-minutes" inputMode="numeric" value={shownMinutes} onChange={(e) => setMinutes(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+            <Input id="nj-minutes" inputMode="numeric" value={shownMinutes} onChange={(e) => setMinutes(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
           </div>
           <div>
             <label htmlFor="nj-person" className={LABEL}>
@@ -192,7 +193,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
             <label htmlFor="nj-price" className={LABEL}>
               Price
             </label>
-            <Input id="nj-price" inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-11" />
+            <Input id="nj-price" inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
           </div>
           <div className="col-span-2">
             <label htmlFor="nj-notes" className={LABEL}>
@@ -200,19 +201,19 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
             </label>
             <Textarea id="nj-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} />
           </div>
-        </div>
+        </Grid>
       </details>
 
       <div>
         {!field && (
           <div data-slot="new-job-actions" className="flex flex-wrap gap-2">
             {!quoteFirst && (
-              <Button type="button" className="min-h-11" disabled={pending || !ready || t.needsTick} onClick={() => submit()}>
+              <Button type="button" disabled={pending || !ready || t.needsTick} onClick={() => submit()}>
                 Add job
               </Button>
             )}
             {quotes && (
-              <Button type="button" variant={quoteFirst ? "default" : "outline"} className="min-h-11" disabled={pending || !ready} onClick={() => onNewQuote?.()}>
+              <Button type="button" variant={quoteFirst ? "default" : "outline"} disabled={pending || !ready} onClick={() => onNewQuote?.()}>
                 New quote
               </Button>
             )}
@@ -231,12 +232,12 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
       </div>
       {field && <div data-slot="new-job-actions" className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         {!quoteFirst && (
-          <Button type="button" size={field ? "field" : undefined} className={field ? "min-h-12 w-full" : "min-h-11"} disabled={pending || !ready || t.needsTick} onClick={() => submit()}>
+          <Button type="button" size={field ? "lg" : undefined} className={field ? "min-h-(--control-lg) w-full" : ""} disabled={pending || !ready || t.needsTick} onClick={() => submit()}>
             {field && first ? (day ? `Book and text ${first}` : `Book ${first}, no day yet`) : "Add job"}
           </Button>
         )}
         {quotes && (
-          <Button type="button" size={field ? "field" : undefined} variant={quoteFirst ? "default" : "outline"} className={field ? "min-h-12 w-full" : "min-h-11"} disabled={pending || !ready} onClick={() => onNewQuote?.()}>
+          <Button type="button" size={field ? "lg" : undefined} variant={quoteFirst ? "default" : "outline"} className={field ? "min-h-(--control-lg) w-full" : ""} disabled={pending || !ready} onClick={() => onNewQuote?.()}>
             New quote
           </Button>
         )}

@@ -55,7 +55,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
             data-slot="admin-more"
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-2 type-admin-dense font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+              "flex min-h-(--control-touch) w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-2 type-admin-dense font-medium leading-tight outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               active ? "border-sidebar-primary bg-sidebar-primary text-sidebar-primary-foreground" : "border-sidebar-foreground/50 text-sidebar-foreground",
             )}
           >
@@ -87,7 +87,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
                       href={href}
                       aria-current={here ? "page" : undefined}
                       onClick={(e) => (setOpen(false), onNavigate && (e.preventDefault(), onNavigate(id)))}
-                      className={cn("flex min-h-12 items-center gap-3 rounded-lg px-3 text-base text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring", here && "bg-stone font-semibold text-navy")}
+                      className={cn("flex min-h-(--control-lg) items-center gap-3 rounded-lg px-3 text-base text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring", here && "bg-stone font-semibold text-navy")}
                     >
                       <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                       <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -103,7 +103,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
               })}
               {extras.map(({ id, label, icon: Icon, onSelect }) => (
                 <li key={id}>
-                  <button type="button" onClick={() => (setOpen(false), onSelect())} className="flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-base text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                  <button type="button" onClick={() => (setOpen(false), onSelect())} className="flex min-h-(--control-lg) w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-base text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                     <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{label}</span>
                   </button>
@@ -114,7 +114,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
           {account && (
             <div data-slot="more-account" className="mx-4 mt-2 flex items-center justify-between gap-3 border-t border-border pt-2">
               <span className="min-w-0 truncate type-admin-body text-muted-foreground">{account.name}</span>
-              <button type="button" onClick={() => (setOpen(false), void account.onSignOut?.())} className="flex min-h-12 shrink-0 cursor-pointer items-center rounded-lg px-3 type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" onClick={() => (setOpen(false), void account.onSignOut?.())} className="flex min-h-(--control-lg) shrink-0 cursor-pointer items-center rounded-lg px-3 type-admin-label text-navy outline-hidden hover:bg-stone focus-visible:ring-2 focus-visible:ring-ring">
                 Sign out
               </button>
             </div>

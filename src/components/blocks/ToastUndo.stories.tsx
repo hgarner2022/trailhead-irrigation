@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { RecordFooter } from "./RecordFooter"
-import { UndoToastProvider, useUndoToast } from "./UndoToast"
+import { UndoToastProvider, useUndoToast } from "./Toast"
 
 // The confirmation of a routine action: it has happened, and Undo is there for ten seconds.
 

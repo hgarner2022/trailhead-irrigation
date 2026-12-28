@@ -34,7 +34,7 @@ const hidden = (el: Element): boolean => {
   return false
 }
 
-/** A short description of each control with no accessible name ("button.flex.min-h-12"), empty when every control is named. */
+/** A short description of each control with no accessible name ("button.flex.min-h-(--control-lg)"), empty when every control is named. */
 export function unnamedControls(root: ParentNode): string[] {
   return [...root.querySelectorAll(CONTROLS)].filter((el) => !hidden(el) && nameOf(el) === "").map((el) => `${el.tagName.toLowerCase()}${el.getAttribute("role") ? `[role=${el.getAttribute("role")}]` : ""}${typeof el.className === "string" && el.className ? "." + el.className.split(/\s+/).slice(0, 3).join(".") : ""}`)
 }

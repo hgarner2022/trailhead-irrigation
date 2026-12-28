@@ -5,7 +5,7 @@ import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { FormRow } from "@/components/blocks/FormRow"
 import { SplitButton } from "@/components/blocks/SplitButton"
-import { useUndoToast } from "@/components/blocks/UndoToast"
+import { useUndoToast } from "@/components/blocks/Toast"
 import { Input } from "@/components/ui/input"
 import { OFFICE_STARTS } from "@/lib/booking/day-time"
 import { withinCutoffOn } from "@/lib/portal/change-day"
@@ -119,7 +119,7 @@ export function MoveDialog({ visit, today, cutoffDays, actions, open, onOpenChan
       />
       {placed && (
         <FormRow label="A line for the text" hint="Optional. It goes after the new day.">
-          <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-11" />
+          <Input value={note} maxLength={NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Rain on Tuesday" className="min-h-(--control-touch)" />
         </FormRow>
       )}
       {conflicts.length > 0 && (

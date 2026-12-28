@@ -144,7 +144,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
 
   return (
     <div data-slot="quotes-list" className="flex flex-col gap-4">
-      <PageHeader title="Quotes" context={rows.length ? `${t.waiting.count} waiting, ${money(t.waiting.total)}.` : "No quotes yet."} primary={onNewQuote ? <Button size="touch" type="button" onClick={onNewQuote}>New quote</Button> : undefined} />
+      <PageHeader title="Quotes" context={rows.length ? `${t.waiting.count} waiting, ${money(t.waiting.total)}.` : "No quotes yet."} primary={onNewQuote ? <Button type="button" onClick={onNewQuote}>New quote</Button> : undefined} />
       <SummaryBand
         items={band}
         className={band.length === 5 ? "lg:grid-cols-5 [&>:last-child:nth-child(odd)]:col-span-2 lg:[&>:last-child:nth-child(odd)]:col-span-1" : undefined}
@@ -152,7 +152,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
       <Tabs value={tab} onValueChange={(v) => setTab(v as QuoteTab)}>
         <TabsList variant="line" aria-label="Status" className="h-11! w-full max-w-full justify-start overflow-x-auto border-b border-border p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {QUOTE_TABS.map((value) => (
-            <TabsTrigger key={value} value={value} aria-controls={undefined} className="min-h-11 flex-none px-3 after:bottom-0! data-[state=active]:font-semibold">
+            <TabsTrigger key={value} value={value} aria-controls={undefined} className="min-h-(--control-touch) flex-none px-3 after:bottom-0! data-[state=active]:font-semibold">
               {TAB_WORDS[value]}
               <span className="tabular-nums text-muted-foreground">{counts[value]}</span>
             </TabsTrigger>
