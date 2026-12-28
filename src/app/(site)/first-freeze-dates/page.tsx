@@ -9,19 +9,19 @@ import { SectionHeader } from "@/components/sections/SectionHeader"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { Card, CardContent } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
-import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { pickReviews } from "@/lib/reviews"
 import { FREEZE_STATIONS, FREEZE_DATA_GENERATED, type FreezeStation } from "@/lib/freeze-data"
 import { cn } from "@/lib/utils"
 import { bookLink } from "@/lib/booking-links"
 import { loadBookLinks } from "@/lib/site/book-links"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "First Freeze Dates Near Erie, CO, by Year",
   description:
-    "When the first frost and first hard freeze arrived near Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield each fall, from NOAA station records. Updated every year for sprinkler blowout timing.",
+    "First frost and first hard freeze dates by year near Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, from NOAA station records.",
   alternates: { canonical: `${siteConfig.url}/first-freeze-dates` },
-}
+})
 
 /**
  * First freeze dates by year for the six towns, from NOAA GHCN-Daily station

@@ -11,7 +11,7 @@ import { FaqList, type FaqItem } from "@/components/sections/FaqList"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { cn } from "@/lib/utils"
 import { TAP_44 } from "@/components/sections/tap-target"
-import { breadcrumbJsonLd, faqJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
+import { breadcrumbJsonLd, faqJsonLd, siteConfig, reviewsJsonLd, withShare } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
 import { seasonPassTable } from "@/lib/season-pass"
@@ -24,11 +24,11 @@ export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = (await loadSiteFacts()).prices
-  return {
+  return withShare({
     title: "Sprinkler Season Pass: Turn-On and Blowout, Erie CO",
-    description: `Spring turn-on and fall blowout on one schedule, from $${p.seasonPassFrom} for up to 6 zones, with a July inspection if you want it. You pick your days when you reserve. You pay after each visit.`,
+    description: `Spring turn-on and fall blowout on one schedule, from $${p.seasonPassFrom} for up to 6 zones, with a July inspection if you want it. You pick your days when you reserve.`,
     alternates: { canonical: `${siteConfig.url}/season-pass` },
-  }
+  })
 }
 
 const VISIT_ICONS = [Sun, Search, Snowflake]

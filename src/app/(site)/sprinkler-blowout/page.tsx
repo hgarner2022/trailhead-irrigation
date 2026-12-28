@@ -9,7 +9,7 @@ import { SectionHeader } from "@/components/sections/SectionHeader"
 import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
 import Link from "next/link"
-import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
@@ -58,12 +58,12 @@ const SEASON_COPY = {
   },
 } as const
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Sprinkler Blowout & Winterization in Erie, CO",
   description:
     "Sprinkler blowout and winterization in Erie, CO and across the Northern Colorado Front Range. Every zone cleared with compressed air. Book online.",
   alternates: { canonical: `${siteConfig.url}/sprinkler-blowout` },
-}
+})
 
 /**
  * Blowout / winterization landing page, on the service page template

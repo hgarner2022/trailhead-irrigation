@@ -10,7 +10,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
 import { Sun, Search, Snowflake } from "lucide-react"
-import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
 import { Testimonials } from "@/components/sections/Testimonials"
@@ -18,11 +18,15 @@ import { pickReviews } from "@/lib/reviews"
 import { bookLink } from "@/lib/booking-links"
 import { loadBookLinks } from "@/lib/site/book-links"
 
-export const metadata: Metadata = {
-  title: "Sprinkler Pricing in Erie, CO",
-  description:
-    "Sprinkler pricing for repairs, spring turn-ons, fall blowouts and new systems in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, CO.",
-  alternates: { canonical: `${siteConfig.url}/pricing` },
+// The description states the three prices people look up, read from the service rows Settings edits. The installation range is kept out of it (and out of
+// Google's snippet, see `data-nosnippet` below): under a link that says only "Pricing" it read as the price of everything (Hannah, Dec 28 2026).
+export async function generateMetadata(): Promise<Metadata> {
+  const p = (await loadSiteFacts()).prices
+  return withShare({
+    title: "Sprinkler Pricing in Erie, CO",
+    description: `Spring turn-on ${dollars(p.turnOn.price)} up to ${p.turnOn.includedZones} zones. Fall blowout ${dollars(p.blowout.price)} up to ${p.blowout.includedZones} zones. Sprinkler repair ${dollars(p.repair.hourly)} an hour, plus parts. Book online.`,
+    alternates: { canonical: `${siteConfig.url}/pricing` },
+  })
 }
 
 // Every price on the page is read from the service rows Settings edits (`loadSiteFacts`); revalidated daily.
@@ -52,6 +56,7 @@ const pricingFaqs = (p: Prices) => [
     question: "Do you install new irrigation systems?",
     answer:
       "Yes. Most installs run $3,000 to $6,000. We walk the yard, then give you a layout and a price before anyone digs.",
+    noSnippet: true,
   },
   {
     question: "What areas do you serve?",
@@ -248,7 +253,7 @@ export default async function PricingPage() {
           ════════════════════════════════════════════ */}
       <section className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-4xl text-center">
-          <div className="bg-cream rounded-lg border border-border p-8 md:p-12">
+          <div data-nosnippet className="bg-cream rounded-lg border border-border p-8 md:p-12">
             <SectionHeader
               tagline="New installations"
               taglineAsEyebrow

@@ -7,17 +7,17 @@ import { SectionHeader } from "@/components/sections/SectionHeader"
 import { JobberEmbed } from "@/components/sections/JobberEmbed"
 import { JOBBER_FORMS, AERATION_BOOKING_OPEN } from "@/lib/jobber"
 import Link from "next/link"
-import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
+import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd, withShare } from "@/lib/seo"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Core Aeration in Erie, CO",
   description:
     "Core aeration for Front Range clay soil, $125 up to 5,000 sq ft and $160 up to 10,000. It opens up compacted soil so water, air and nutrients reach the roots.",
   alternates: { canonical: `${siteConfig.url}/aeration` },
-}
+})
 
 /**
  * Core aeration landing page.

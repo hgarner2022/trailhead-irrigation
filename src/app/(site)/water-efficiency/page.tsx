@@ -9,7 +9,7 @@ import { loadBookLinks } from "@/lib/site/book-links"
 import { FaqList } from "@/components/sections/FaqList"
 import { DefinitionList } from "@/components/sections/DefinitionList"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
-import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
+import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd, withShare } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
@@ -17,12 +17,12 @@ import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { recentReviews } from "@/lib/reviews"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Water Efficiency Upgrades and Drip Irrigation in Erie, CO",
   description:
-    "Drip zone conversions, rotary nozzle retrofits, layout evaluations and leak checks for sprinkler systems in Erie, Longmont, Louisville and Lafayette, CO. Request a quote.",
+    "Drip zone conversions, rotary nozzle retrofits, layout evaluations and leak checks in Erie, Longmont, Louisville and Lafayette, CO. Request a quote.",
   alternates: { canonical: `${siteConfig.url}/water-efficiency` },
-}
+})
 
 /**
  * Water efficiency and drip, on the service page template (docs/SERVICE_PAGE_TEMPLATE.md), rebuilt Dec 15 2026 (Hannah: "match the

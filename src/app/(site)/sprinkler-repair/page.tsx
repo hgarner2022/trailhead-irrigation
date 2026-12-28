@@ -10,7 +10,7 @@ import { SectionHeader } from "@/components/sections/SectionHeader"
 import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { Testimonials } from "@/components/sections/Testimonials"
-import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { reviewsFor } from "@/lib/reviews"
 import { StepList } from "@/components/sections/StepList"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
@@ -23,11 +23,11 @@ export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = (await loadSiteFacts()).prices
-  return {
+  return withShare({
     title: "Sprinkler Repair in Erie, CO",
-    description: `Sprinkler repair in Erie, CO. We come out, diagnose the problem and take care of small fixes where we can, at ${dollars(p.repair.hourly)} an hour plus parts. Heads, valves, lines, controllers and wiring.`,
+    description: `Sprinkler repair in Erie, CO. We come out, diagnose the problem and take care of small fixes where we can, at ${dollars(p.repair.hourly)} an hour plus parts.`,
     alternates: { canonical: `${siteConfig.url}/sprinkler-repair` },
-  }
+  })
 }
 
 /**

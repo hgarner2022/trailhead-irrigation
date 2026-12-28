@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
-import { breadcrumbJsonLd, faqJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
+import { breadcrumbJsonLd, faqJsonLd, siteConfig, reviewsJsonLd, withShare } from "@/lib/seo"
 import { FaqList } from "@/components/sections/FaqList"
 import { CITIES, SLOW_THE_FLOW } from "@/lib/rebate-data"
 import { SectionHeader } from "@/components/sections/SectionHeader"
@@ -25,11 +25,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const city = CITIES.find((c) => c.slug === slug)
   if (!city) return {}
-  return {
+  return withShare({
     title: `${city.name} Water Efficiency Rebates`,
     description: `Water efficiency rebates for ${city.name}, ${city.state}, on smart controllers, nozzles and drip conversions, with the amounts, who qualifies and how to apply.`,
     alternates: { canonical: `${siteConfig.url}/water-rebates/${city.slug}` },
-  }
+  })
 }
 
 const REBATE_REVIEWS = reviewsFor("smart-controller", 3)

@@ -11,7 +11,7 @@ import { PageBanner } from "@/components/sections/PageBanner"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { StepList } from "@/components/sections/StepList"
-import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { reviewsFor } from "@/lib/reviews"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
@@ -23,11 +23,11 @@ export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = (await loadSiteFacts()).prices
-  return {
+  return withShare({
     title: "Sprinkler Inspection and Tune-Up in Erie, CO",
-    description: `Mid-season sprinkler inspection and tune-up in Erie, CO: ${dollars(p.inspection.price)} up to ${p.inspection.includedZones} zones. We run every zone, adjust the heads, check for leaks and walk you through what we found.`,
+    description: `Sprinkler inspection and tune-up in Erie, CO: ${dollars(p.inspection.price)} up to ${p.inspection.includedZones} zones. We run every zone, adjust the heads, check for leaks and walk you through what we found.`,
     alternates: { canonical: `${siteConfig.url}/sprinkler-tune-up` },
-  }
+  })
 }
 
 /**

@@ -1,15 +1,15 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { PageBanner } from "@/components/sections/PageBanner"
-import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { loadSiteFacts } from "@/lib/site/facts"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Terms & Conditions",
   description:
     "Terms & Conditions for Trailhead Lawn & Irrigation LLC services in Erie, Longmont, Louisville, Lafayette, Firestone, and Weld County, CO.",
   alternates: { canonical: `${siteConfig.url}/terms` },
-}
+})
 
 const EFFECTIVE_DATE = "June 12, 2026"
 
