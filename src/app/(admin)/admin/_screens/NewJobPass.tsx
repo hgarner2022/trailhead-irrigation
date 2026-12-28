@@ -130,7 +130,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
             <DayField key={v.key} label={NAMES[v.key]} value={days[v.key] ?? ""} onChange={(d) => setDays({ ...days, [v.key]: d })} from={todayDay} clearable empty="Unscheduled" />
           ))}
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">A day is given to a person like a move. A day that is not open moves to the next open one, and the confirmation says so.</p>
+        <p className="mt-1 text-sm text-muted-foreground">If the day you pick is full, the visit goes on the next open day. The confirmation shows the day.</p>
       </fieldset>
 
       <fieldset>
