@@ -7,7 +7,7 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { SplitButton } from "@/components/blocks/SplitButton"
 import { useUndoToast } from "@/components/blocks/Toast"
 import { Input } from "@/components/ui/input"
-import { OFFICE_STARTS } from "@/lib/booking/day-time"
+import { OFFICE_STARTS, withStarts } from "@/lib/booking/day-time"
 import { withinCutoffOn } from "@/lib/portal/change-day"
 import type { Visit } from "@/lib/admin/types"
 import type { VisitActions } from "./visit-actions-types"
@@ -106,7 +106,7 @@ export function MoveDialog({ visit, today, cutoffDays, actions, open, onOpenChan
       {target?.personName && <p className="text-sm text-muted-foreground">{`With ${target.personName}.`}</p>}
       <DayCalendar
         offers={[]}
-        free={{ from: today, timesFor: () => OFFICE_STARTS }}
+        free={{ from: today, timesFor: () => withStarts(OFFICE_STARTS, startTime, target?.time) }}
         anyTime
         density="sheet"
         headingLevel={3}

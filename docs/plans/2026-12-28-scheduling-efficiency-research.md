@@ -114,7 +114,7 @@ Sizes are rough working days and do not count your review. "Screen" means you wo
 | 2 | Offer and check times from the customer's street, not the town. Look it up on the server, store nothing before booking. Straight line first; add Mapbox with remembered answers so the allowance lasts. Count successes and failures | Same booking screens. Recommended falls on days that are truly close by | 2 to 3 days | No |
 | 3 | Record what was recommended and what was taken | Nothing yet | 1 day | No |
 | 4 | An efficiency page for the office: the measures above, by week | A new report | 2 to 3 days | Yes |
-| 5 | Starts every 15 minutes, only after step 2 and only if step 4 shows full days losing room | Times like 9:45 | 1 day | No new screen, but see decision 1 |
+| 5 | Starts every 15 minutes, only after step 2 and only if step 4 shows full days losing room. **Built Dec 28 2026** for fall blowouts, a setting (`settings.startEvery`), ahead of step 4. The saved Most per day for blowouts still caps the day (10 gives 10 of the 11 that fit 9 to 5) | Times like 9:45 | 1 day | No new screen, but see decision 1 |
 | 6 | For the rush: in Unscheduled, show which day is already in a town, and offer it on the row. Suggest only | "Erie already on Tuesday" | 2 days | Yes |
 | 7 | "Check tomorrow": flags tight gaps and backtracking and suggests an order. Changes nothing | A note on tomorrow | 2 to 3 days | Yes |
 | 8 | Suggest facts from customer notes, a person accepts | A suggestion with Accept | 3 to 4 days | Yes |

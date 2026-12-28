@@ -8,7 +8,7 @@ import { closedDaysBetween, firstBookableDay } from "@/lib/settings/scheduling"
 import { loadSchedulingRules } from "@/lib/settings/server/scheduling"
 import { spansOfTimeOff } from "../time-off"
 import { loadTimeOff, spanOf } from "./time-off"
-import type { Town } from "@/lib/admin/types"
+import type { Town, VisitKind } from "@/lib/admin/types"
 import { addDays } from "../calendar"
 import { buildDrive, estimateDriveTimes, pruneLoci, type DriveTimes } from "../drive-times"
 import { driveTimesFor } from "./mapbox"
@@ -184,7 +184,8 @@ export async function loadOfferInputs(db: Database, req: OfferRequest): Promise<
   return {
     today,
     ...(req.noticeFrom ? { firstDay: firstBookableDay(rules.notice, req.noticeFrom) } : {}),
-    service: { minutes, kind: req.kind, bookableFrom, bookableTo },
+    // the saved step between start times of this kind: every offer, hold, booking and check reads its starts from here, so a time offered is a time taken
+    service: { minutes, kind: req.kind, bookableFrom, bookableTo, grid: rules.startEvery[req.kind as VisitKind] },
     property: place,
     drive: times?.drive,
     // "Drive times are estimates." shows only when NO asked pair came from Mapbox: the customer pairs are road times, a stop to the next stop is always the estimate
