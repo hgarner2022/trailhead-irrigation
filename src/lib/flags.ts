@@ -45,5 +45,14 @@ export function bookingLinksEnabled(): boolean {
  * asks Jev and no model is called. It also needs ANTHROPIC_API_KEY (`jevAvailable`, src/lib/jev/door.ts). Read per request.
  */
 export function jevEnabled(): boolean {
-  return process.env.APP_JEV === "on"
+  return jevMode() !== "off"
+}
+
+/**
+ * Jev's three positions (docs/JEV.md): `on` shows its choice to the office; `shadow` asks it and logs what it would have chosen (`jev_suggestion`) and shows nothing, so the screens are
+ * exactly as they are with it off; anything else is `off`.
+ */
+export function jevMode(): "off" | "shadow" | "on" {
+  const value = process.env.APP_JEV
+  return value === "on" || value === "shadow" ? value : "off"
 }

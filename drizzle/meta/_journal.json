@@ -288,6 +288,13 @@
       "when": 1798054600867,
       "tag": "0040_short_link",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798471800951,
+      "tag": "0041_jev_suggestion",
+      "breakpoints": true
     }
   ]
 }

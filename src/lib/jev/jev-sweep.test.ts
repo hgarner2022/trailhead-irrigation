@@ -28,7 +28,7 @@ describe("every model call goes through one guarded door", () => {
     const jev = source.filter((f) => /^src\/(lib|api\/v1)\/jev\//.test(f.path))
     const called = jev.flatMap((f) => [...f.text.matchAll(/callApi\(ctx, (\w+)/g)].map((m) => m[1]))
     expect([...new Set(called)].sort()).toEqual(["scheduleCheck", "scheduleFindTime", "scheduleSuggest"])
-    const writers = jev.filter((f) => f.path !== "src/lib/jev/spend.ts" && /\.(insert|update|delete)\(|queueMessage|recordEvent|messaging|stripe/.test(f.text))
+    const writers = jev.filter((f) => !["src/lib/jev/spend.ts", "src/lib/jev/log.ts"].includes(f.path) && /\.(insert|update|delete)\(|queueMessage|recordEvent|messaging|stripe/.test(f.text))
     expect(writers.map((f) => f.path)).toEqual([])
   })
 })

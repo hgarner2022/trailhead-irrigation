@@ -7,7 +7,7 @@ Design: `docs/plans/2026-11-25-scheduler-design.md` section 4, as corrected by t
 
 | Name | What it does |
 |---|---|
-| `APP_JEV` | `on` turns Jev on. Anything else is off: nothing asks Jev and no model is called |
+| `APP_JEV` | `on` turns Jev on. `shadow` asks it and logs what it would have chosen, and shows nothing. Anything else is off: nothing asks Jev and no model is called |
 | `ANTHROPIC_API_KEY` | The key. Without it Jev is off, whatever the switch says. Server only |
 | `JEV_MODEL` | Another model than `claude-opus-5-6`, by its exact name. Read in one place (`jevModel`, `src/lib/jev/limits.ts`) |
 | `JEV_MONTHLY_USD` | A hard ceiling in dollars over the setting below; empty is no ceiling of its own |
@@ -28,6 +28,20 @@ If Jev is slow, down, over its cap or wrong, the engine's own mark stays and not
 `jev.pickTime` and `jev.pickDays` (`src/api/v1/jev/handlers.ts`) are called only by `POST /api/admin/jev`. They are not in the API's registry, so the OpenAPI document, the MCP tools and the routes are the
 same with Jev on or off. Jev's tools are `schedule.findTime`, `schedule.suggest` and `schedule.check`, each run as the person who asked, so a tech's Jev sees the tech's own schedule.
 A choice counts only when a tool returned that time in this run, the visit still has no day, it is clear of every other row's recommended time, and `schedule.check` finds no problem at all with it.
+
+## The log and shadow mode
+
+Step 1 of `docs/plans/2026-12-27-jev-research-and-architecture.md`. Every question, in `shadow` and in `on`, writes `jev_suggestion` rows (`logSuggestions`, `src/lib/jev/log.ts`; migration 0041): one for a New job
+question, one for each visit asked about on Unscheduled. A row holds our rule's time, Jev's time only when it chose another one that passed every check, whether it gave a usable answer (a time that
+was dropped is not one), how long the question took, the town, the service and record ids. No words of a customer. A failed write never changes an answer.
+
+In `shadow` the model is asked as usual, the same money is spent and counted (so "Jev is resting." can show on Home), and both calls answer no pick, so New job and Unscheduled look as they do with Jev off.
+
+What the person then chose is not stored. The report reads it from the visit as it stands now (`loadJevReport`, `src/lib/jev/server/report.ts`): for an Unscheduled row, the visit's day, start and
+person; for a New job row, the first visit at that address made within two hours of the question that has a day; a New job question with a town and no address is not known. Every asking is a row, and the
+report counts each once, as its newest asking: a waiting visit by its id, a New job address by the day it was asked (a New job question with a town and no address stands each time).
+
+The report page (`JevReport`, `_screens/design/reports/`, Storybook "Admin/Jev report") is a prototype for the owner's review. No route draws it.
 
 ## What is sent to the model
 
