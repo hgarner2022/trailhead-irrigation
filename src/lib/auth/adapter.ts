@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm"
 import type { Adapter, AdapterUser } from "next-auth/adapters"
 import type { Database } from "@/db/types"
 import * as s from "@/db/schema"
+import { maskEmail } from "./mask-email"
 import { findPerson } from "./people"
 
 type UserRow = typeof s.authUser.$inferSelect
@@ -93,7 +94,7 @@ export function authAdapter(getDb: () => Database): Adapter {
       if (!row) {
         // Says which half failed to match, without the token: the row count tells "spent or never made" from "wrong email".
         const others = await db.select({ expires: s.authVerificationToken.expires }).from(s.authVerificationToken).where(eq(s.authVerificationToken.identifier, identifier))
-        console.warn(`sign-in link rejected for ${identifier}: no row for this token; ${others.length} other token(s) for this email, hash starts ${token.slice(0, 6)}`)
+        console.warn(`sign-in link rejected for ${maskEmail(identifier)}: no row for this token; ${others.length} other token(s) for this email, hash starts ${token.slice(0, 6)}`)
         return null
       }
       return { identifier: row.identifier, token: row.token, expires: row.expires }

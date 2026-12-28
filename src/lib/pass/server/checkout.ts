@@ -45,7 +45,7 @@ export interface CheckoutDeps {
 /** The one line said wherever a submission arrives without the terms agreed (the screen always sends them at Continue). */
 export const TERMS_MESSAGE = "Accept the terms to continue."
 
-const FINISH_UNAVAILABLE = "Your card was saved, but we couldn't finish setting up the pass. Nothing was charged. Press Try again, or call us and we'll finish it for you."
+export const FINISH_UNAVAILABLE = "Your card was saved, but we couldn't finish setting up the pass. Nothing was charged. Press Try again, or call us and we'll finish it for you."
 
 /** "...Try again in an hour. Text or call Ryan at (970) 692-7270.", with the company's first name and phone (Settings, Company settings). */
 export const tooManyLine = (company?: Company) => `We've started a few passes for that email this hour. Try again in an hour. ${callLine(company)}`

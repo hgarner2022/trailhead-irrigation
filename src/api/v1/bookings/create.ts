@@ -13,6 +13,7 @@ import { cardColumns, customerHasCard } from "@/lib/customer/card"
 import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { cleanEmail, cleanText } from "@/lib/format/contact"
 import { readAppUrl } from "@/lib/env"
+import { reportError } from "@/lib/sentry/report"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, recordEventSafe, whoOf } from "@/lib/events/record"
 import { lineNameOf } from "@/lib/jobs/lines"
@@ -62,8 +63,13 @@ export async function resolveBookableService(ctx: Pick<Ctx, "db" | "organization
   return row
 }
 
-/** Takes back the rows a booking made when its time was lost to another booking made at the same moment: nothing of the refused booking stays. */
-async function takeBack(ctx: Ctx, made: { jobId: string; visitId: string; customerId: string | null; propertyId: string | null }) {
+/**
+ * Takes back the rows a booking made when it could not be finished (its time lost to another booking made at the same moment, or a write that failed before the customer was told
+ * anything): nothing of the refused booking stays, so the same press again can take the same time.
+ */
+async function takeBack(ctx: Ctx, made: { jobId: string; visitId: string; customerId: string | null; propertyId: string | null; consentId?: string | null }) {
+  if (made.consentId) await ctx.db.delete(s.consent).where(eq(s.consent.id, made.consentId))
+  await ctx.db.delete(s.event).where(and(eq(s.event.organizationId, ctx.organizationId), eq(s.event.jobId, made.jobId)))
   await ctx.db.delete(s.lineItem).where(eq(s.lineItem.visitId, made.visitId))
   await ctx.db.delete(s.visit).where(eq(s.visit.id, made.visitId))
   await ctx.db.delete(s.job).where(eq(s.job.id, made.jobId))
@@ -118,7 +124,7 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
 
   const price = servicePriceFor(service, input.zones ?? null)
   const yard = { ...(input.zones !== undefined ? { zones: input.zones } : {}), ...(input.mustBeHome !== undefined ? { mustBeHome: input.mustBeHome } : {}), ...(input.controller ? { controller: cleanText(input.controller) } : {}) }
-  const made: { jobId: string; visitId: string; customerId: string | null; propertyId: string | null } = { jobId: "", visitId: "", customerId: null, propertyId: null }
+  const made: { jobId: string; visitId: string; customerId: string | null; propertyId: string | null; consentId: string | null } = { jobId: "", visitId: "", customerId: null, propertyId: null, consentId: null }
   const { cust, property } = await writeBooker(ctx, who0, yard, made, input.reach)
 
   const [job] = await ctx.db.insert(s.job).values({ organizationId: org, customerId: cust.id, propertyId: property.id, source: "site", soldOn: day, createdAt: ctx.now }).returning()
@@ -136,57 +142,74 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
     await takeBack(ctx, made)
     throw error
   }
-  await consumeHold(ctx.db, ctx, { personId, day: input.day, start: input.start })
-  await orderDay(ctx.db, { personId, day: input.day })
-
-  const [person] = await ctx.db.select({ name: s.person.name }).from(s.person).where(eq(s.person.id, personId))
+  // From here the time is on the schedule. Until the customer has been told anything, a write that fails takes the whole booking back (a booking nobody was told about must not
+  // sit on the schedule and hold the time against the customer's own next press); the error goes on to the caller.
   const who = whoOf(ctx)
   const named = (kind: string, detail: Record<string, unknown>, about: "job" | "visit" | "customer" = "job") =>
     recordEventSafe(ctx.db, { organizationId: org, about, aboutId: about === "visit" ? visit!.id : about === "customer" ? cust.id : job!.id, customerId: cust.id, jobId: job!.id, ...(about === "visit" ? { visitId: visit!.id } : {}), kind: kind as never, detail, who, at: ctx.now })
-
-  // The money story is the same one an office-made job has: sold, with the lines; then the visit's day and time.
-  await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: job!.id, customerId: cust.id, jobId: job!.id, kind: "job.sold", detail: { source: "website", name: line.name, kind: service.kind }, who, at: ctx.now })
-  await recordEvent(ctx.db, { organizationId: org, about: "visit", aboutId: visit!.id, customerId: cust.id, jobId: job!.id, visitId: visit!.id, kind: "visit.scheduled", detail: { visit: service.kind, name: visitName(service.kind), day: input.day, person: person?.name ?? "", personId, from: null, startTime: input.start, source: "booking", ...recommendedRecord(recommendedOf(open), input) }, who, at: ctx.now })
-  await emitEvent(ctx.db, org, "visit.scheduled", { visitId: visit!.id, personId, scheduledOn: input.day, from: null })
-  if (input.note) await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: job!.id, customerId: cust.id, jobId: job!.id, visitId: visit!.id, kind: "note", detail: { text: input.note }, who, at: ctx.now })
-  if (emailDiffers) await named("note", { text: "Email differs from the one on file.", system: true })
-  if (matchedByEmail) await named("note", { text: MATCHED_BY_EMAIL, system: true })
-
-  // Consent: what pressing Continue gave, recorded for the customer who gave it (new, or the one whose email it is). A different email at a known address gives nothing for the person on file.
-  if (trusted) {
-    const [terms] = await ctx.db.select({ v: s.organization.termsVersion }).from(s.organization).where(eq(s.organization.id, org))
-    // Nobody gives a marketing opt-in for a customer who already exists but the customer.
-    const marketing = stranger ? false : input.consent.marketingEmail
-    await ctx.db.insert(s.consent).values({ organizationId: org, customerId: cust.id, termsVersion: input.consent.termsVersion ?? terms?.v ?? TERMS_VERSION, termsAcceptedAt: ctx.now, marketingOptIn: marketing, marketingChannels: marketing ? ["email"] : [], source: "booking", recordedAt: ctx.now })
-    await named("consent", { marketingOptIn: marketing, marketingChannels: marketing ? ["email"] : [], source: "booking" })
-  }
-
-  // The card: saved on the customer, never charged now.
   let saved: BookedOutput["card"] = null
-  if (keeps) {
-    await ctx.db.update(s.customer).set({ stripeCustomerId: keeps.customerId, ...cardColumns(keeps), updatedAt: ctx.now }).where(eq(s.customer.id, cust.id))
-    await named("card.saved", { brand: keeps.brand, last4: keeps.last4 }, "customer")
-    saved = { brand: keeps.brand, last4: keeps.last4 }
-  } else if (card) await named("note", { text: keepsOwnCard && trusted ? "A card was given and not kept: the customer already has a card on file." : "A card was given and not kept: the email differs from the one on file.", system: true })
+  try {
+    await consumeHold(ctx.db, ctx, { personId, day: input.day, start: input.start })
+    await orderDay(ctx.db, { personId, day: input.day })
 
-  // What the booking tells the customer: the booking confirmation by email and the date text, as they chose to be reached; both through the message queue (consent, practice mode and a paused number apply there).
-  const wantsEmail = input.reach !== "text"
-  const wantsText = input.reach !== "email" && Boolean(cust.phone)
-  const facts = await loadVisitFacts(ctx.db, visit!.id, origin)
-  if (facts) {
-    const [fresh] = await ctx.db.select().from(s.customer).where(eq(s.customer.id, cust.id))
-    if (wantsEmail && fresh?.email) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "booking-confirmation", key: visit!.id, data: { ...baseData(origin, fresh), serviceName: facts.name.toLowerCase(), visit: facts } })
-    // The date text goes by email when texts cannot reach them (paused, STOP); beside the confirmation that would be a second email saying the same day.
-    if (wantsText && !(wantsEmail && fresh && (await messageChannel(ctx.db, fresh, "date-set")) === "email")) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "date-set", key: `${visit!.id}-${input.day}`, data: { ...baseData(origin, fresh!), visit: facts } })
-    // A different email at an address on file: the person who booked is told too (the owner, Dec 23 2026), with nothing of the customer on file in it.
-    if (emailDiffers && fresh) {
-      const texted = wantsText && (await messageChannel(ctx.db, fresh, "date-set")) === "sms" ? fresh.phone : null
-      await queueBookerConfirmation(ctx.db, { organizationId: org, visitId: visit!.id, origin, facts, address: line1, town, contact: who0.contact, reach: input.reach, alreadyTexted: texted })
+    const [person] = await ctx.db.select({ name: s.person.name }).from(s.person).where(eq(s.person.id, personId))
+
+    // The money story is the same one an office-made job has: sold, with the lines; then the visit's day and time.
+    await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: job!.id, customerId: cust.id, jobId: job!.id, kind: "job.sold", detail: { source: "website", name: line.name, kind: service.kind }, who, at: ctx.now })
+    await recordEvent(ctx.db, { organizationId: org, about: "visit", aboutId: visit!.id, customerId: cust.id, jobId: job!.id, visitId: visit!.id, kind: "visit.scheduled", detail: { visit: service.kind, name: visitName(service.kind), day: input.day, person: person?.name ?? "", personId, from: null, startTime: input.start, source: "booking", ...recommendedRecord(recommendedOf(open), input) }, who, at: ctx.now })
+    await emitEvent(ctx.db, org, "visit.scheduled", { visitId: visit!.id, personId, scheduledOn: input.day, from: null })
+    if (input.note) await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: job!.id, customerId: cust.id, jobId: job!.id, visitId: visit!.id, kind: "note", detail: { text: input.note }, who, at: ctx.now })
+    if (emailDiffers) await named("note", { text: "Email differs from the one on file.", system: true })
+    if (matchedByEmail) await named("note", { text: MATCHED_BY_EMAIL, system: true })
+
+    // Consent: what pressing Continue gave, recorded for the customer who gave it (new, or the one whose email it is). A different email at a known address gives nothing for the person on file.
+    if (trusted) {
+      const [terms] = await ctx.db.select({ v: s.organization.termsVersion }).from(s.organization).where(eq(s.organization.id, org))
+      // Nobody gives a marketing opt-in for a customer who already exists but the customer.
+      const marketing = stranger ? false : input.consent.marketingEmail
+      const [consent] = await ctx.db.insert(s.consent).values({ organizationId: org, customerId: cust.id, termsVersion: input.consent.termsVersion ?? terms?.v ?? TERMS_VERSION, termsAcceptedAt: ctx.now, marketingOptIn: marketing, marketingChannels: marketing ? ["email"] : [], source: "booking", recordedAt: ctx.now }).returning({ id: s.consent.id })
+      made.consentId = consent?.id ?? null
+      await named("consent", { marketingOptIn: marketing, marketingChannels: marketing ? ["email"] : [], source: "booking" })
     }
-    await dayBeforeIfRunPassed(ctx.db, visit!.id, ctx.now)
+
+    // The card: saved on the customer, never charged now.
+    if (keeps) {
+      await ctx.db.update(s.customer).set({ stripeCustomerId: keeps.customerId, ...cardColumns(keeps), updatedAt: ctx.now }).where(eq(s.customer.id, cust.id))
+      await named("card.saved", { brand: keeps.brand, last4: keeps.last4 }, "customer")
+      saved = { brand: keeps.brand, last4: keeps.last4 }
+    } else if (card) await named("note", { text: keepsOwnCard && trusted ? "A card was given and not kept: the customer already has a card on file." : "A card was given and not kept: the email differs from the one on file.", system: true })
+  } catch (error) {
+    await takeBack(ctx, made).catch((undo) => reportError(undo, "bookings.create", { step: "take-back" }))
+    throw error
   }
-  // What the booking tells the office: one Home row and one email to the owner and admins, the way a new Season Pass does.
-  await alertBooked(ctx, { visitId: visit!.id, jobId: job!.id, firstName: cust.firstName, lastName: cust.lastName, service: line.name, town, day: input.day, start: input.start, emailDiffers, matchedByEmail, given: input.contact })
+
+  // The booking is made. What follows tells people about it; a failure there is reported and never undoes or refuses a booking that stands.
+  try {
+    // What the booking tells the customer: the booking confirmation by email and the date text, as they chose to be reached; both through the message queue (consent, practice mode and a paused number apply there).
+    const wantsEmail = input.reach !== "text"
+    const wantsText = input.reach !== "email" && Boolean(cust.phone)
+    const facts = await loadVisitFacts(ctx.db, visit!.id, origin)
+    if (facts) {
+      const [fresh] = await ctx.db.select().from(s.customer).where(eq(s.customer.id, cust.id))
+      if (wantsEmail && fresh?.email) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "booking-confirmation", key: visit!.id, data: { ...baseData(origin, fresh), serviceName: facts.name.toLowerCase(), visit: facts } })
+      // The date text goes by email when texts cannot reach them (paused, STOP); beside the confirmation that would be a second email saying the same day.
+      if (wantsText && !(wantsEmail && fresh && (await messageChannel(ctx.db, fresh, "date-set")) === "email")) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: visit!.id, kind: "date-set", key: `${visit!.id}-${input.day}`, data: { ...baseData(origin, fresh!), visit: facts } })
+      // A different email at an address on file: the person who booked is told too (the owner, Dec 23 2026), with nothing of the customer on file in it.
+      if (emailDiffers && fresh) {
+        const texted = wantsText && (await messageChannel(ctx.db, fresh, "date-set")) === "sms" ? fresh.phone : null
+        await queueBookerConfirmation(ctx.db, { organizationId: org, visitId: visit!.id, origin, facts, address: line1, town, contact: who0.contact, reach: input.reach, alreadyTexted: texted })
+      }
+      await dayBeforeIfRunPassed(ctx.db, visit!.id, ctx.now)
+    }
+  } catch (error) {
+    reportError(error, "bookings.create", { step: "tell-customer" })
+  }
+  try {
+    // What the booking tells the office: one Home row and one email to the owner and admins, the way a new Season Pass does.
+    await alertBooked(ctx, { visitId: visit!.id, jobId: job!.id, firstName: cust.firstName, lastName: cust.lastName, service: line.name, town, day: input.day, start: input.start, emailDiffers, matchedByEmail, given: input.contact })
+  } catch (error) {
+    reportError(error, "bookings.create", { step: "tell-office" })
+  }
 
   return {
     id: job!.id,

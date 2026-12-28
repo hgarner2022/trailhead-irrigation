@@ -7,7 +7,7 @@ import { peopleWithFeed } from "@/lib/jobber-feed"
 import { refreshDeliveryAll } from "@/lib/messaging/delivery-refresh"
 import { syncTextsPausedAlert } from "@/lib/messaging/paused"
 import { enqueue } from "@/lib/queue"
-import { reportError } from "@/lib/sentry/report"
+import { flush, reportError } from "@/lib/sentry/report"
 
 /** The cron secret check every cron route uses: `Authorization: Bearer <CRON_SECRET>`; no secret set means nobody is let in. */
 export function cronAuthorised(request: Request): boolean {
@@ -17,6 +17,41 @@ export function cronAuthorised(request: Request): boolean {
   const want = Buffer.from(`Bearer ${secret}`)
   return given.length === want.length && timingSafeEqual(given, want)
 }
+
+/** How long a cron route gives its work in all, well inside `maxDuration` (60 s) so the answer and the error report still go out. */
+export const CRON_WORK_MS = 45_000
+
+/**
+ * Runs a cron route's steps so that one failure never costs the steps after it (above all the queue drain at the end). Each failed step is reported with its name, as before,
+ * and remembered; `answer` then says 500 with `failedSteps` so the platform's log shows a failed cron, and 200 with the usual body when none failed. `left()` is what remains of
+ * the route's time, for the drain's budget.
+ */
+export function cronSteps(where: string, startedAt = Date.now()) {
+  const failedSteps: string[] = []
+  return {
+    async step<T>(name: string, fallback: T, run: () => Promise<T>): Promise<T> {
+      try {
+        return await run()
+      } catch (error) {
+        // a constant line only: no customer data in the log
+        console.error(`cron: step ${name} failed`)
+        reportError(error, where, { step: name })
+        failedSteps.push(name)
+        return fallback
+      }
+    },
+    left: (floor = 1_000) => Math.max(floor, CRON_WORK_MS - (Date.now() - startedAt)),
+    async answer(body: Record<string, unknown>): Promise<Response> {
+      if (!failedSteps.length) return Response.json(body)
+      await flush()
+      return Response.json({ ...body, failedSteps }, { status: 500 })
+    },
+  }
+}
+
+/** What a step answers in the route's JSON when it failed. */
+export const NOTHING_DRAINED = { done: 0, failed: 0 }
+export const NO_UPKEEP = { geocoding: 0, deliveryChecked: 0 }
 
 /** Queues a read of every person's Jobber calendar (one per person per five-minute slot); the caller's next drain runs them. Both scheduled runs do it. */
 export async function queueFeedReads(database: Database, now: Date = new Date()): Promise<number> {

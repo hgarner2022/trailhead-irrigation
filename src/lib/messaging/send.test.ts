@@ -199,3 +199,62 @@ describe("a text to the office (queueStaffText)", () => {
     expect(d.sms).not.toHaveBeenCalled()
   })
 })
+
+describe("a day-before text or a reminder that comes round late", () => {
+  // Wednesday May 5 2027, 9 am Mountain: the customer hour, the day before the visit.
+  const HOUR = new Date("2027-05-05T15:00:00Z")
+  const VISIT = "p4-turn-on"
+  const place = (set: Partial<typeof s.visit.$inferInsert>) => db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-06", ...set }).where(eq(s.visit.id, VISIT))
+  async function timed(kind: string, key: string, day = "2027-05-06") {
+    const [r] = await db.insert(s.messageLog).values({ organizationId: ORG, customerId: phoneCustomer, visitId: VISIT, kind, key, channel: "sms", to: phone, body: "Trailhead: hello", data: { visit: { id: VISIT, day } }, status: "queued" }).returning()
+    return r!
+  }
+  const after = async (id: string) => (await db.select().from(s.messageLog).where(eq(s.messageLog.id, id)))[0]!
+  const stale = async (r: { id: string; key: string }, now: Date) => {
+    const d = deps()
+    expect(await sendMessageRow(db, r.id, { deps: d, now })).toBe("skipped")
+    expect(d.sms).not.toHaveBeenCalled()
+    expect(d.email).not.toHaveBeenCalled()
+    expect(await after(r.id)).toMatchObject({ status: "skipped", error: "stale" })
+    // nothing goes in its place
+    expect(await db.select().from(s.messageLog).where(eq(s.messageLog.key, `${r.key}~email`))).toHaveLength(0)
+  }
+
+  it("goes the day before, at the customer hour and on a retry that evening", async () => {
+    await place({})
+    const d = deps()
+    expect(await sendMessageRow(db, (await timed("day-before", "st-1")).id, { deps: d, now: HOUR })).toBe("sent")
+    // 11:30 pm Mountain the same day: still the day before
+    expect(await sendMessageRow(db, (await timed("day-before", "st-2")).id, { deps: d, now: new Date("2027-05-06T05:30:00Z") })).toBe("sent")
+    expect(d.sms).toHaveBeenCalledTimes(2)
+  })
+
+  it("is not sent on the visit's own morning (a retry at 4 am Mountain would say tomorrow)", async () => {
+    await place({})
+    await stale(await timed("day-before", "st-3"), new Date("2027-05-06T10:00:00Z"))
+  })
+
+  it("is not sent when the visit was moved to another day, canceled, or is gone from the schedule", async () => {
+    await place({ scheduledOn: "2027-05-10" })
+    await stale(await timed("day-before", "st-4"), HOUR)
+    await place({ status: "cancelled" })
+    await stale(await timed("day-before", "st-5"), HOUR)
+    await place({ status: "scheduled", scheduledOn: null })
+    await stale(await timed("day-before", "st-6"), HOUR)
+  })
+
+  it("the reminder follows the same rule: sent while the day it names is ahead, not once it has come or moved", async () => {
+    await place({ scheduledOn: "2027-05-12" })
+    const d = deps()
+    expect(await sendMessageRow(db, (await timed("date-confirm", "st-7", "2027-05-12")).id, { deps: d, now: HOUR })).toBe("sent")
+    await stale(await timed("date-confirm", "st-8", "2027-05-12"), new Date("2027-05-12T15:00:00Z"))
+    await stale(await timed("date-confirm", "st-9", "2027-05-13"), HOUR)
+  })
+
+  it("leaves every other kind, and a row with no visit, alone", async () => {
+    await place({ status: "cancelled" })
+    const d = deps()
+    expect(await sendMessageRow(db, (await timed("date-set", "st-10")).id, { deps: d, now: HOUR })).toBe("sent")
+    expect(await sendMessageRow(db, (await row("sms", "day-before", "st-11")).id, { deps: d, now: HOUR })).toBe("sent")
+  })
+})

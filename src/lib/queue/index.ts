@@ -43,13 +43,18 @@ export async function claimNext(db: Database, kinds: QueueKind[], now = new Date
   return row
 }
 
-/** Run every due item of `handlers`' kinds; a throw retries with a growing delay until MAX_ATTEMPTS, then the item is `failed` with its error. */
-export async function drain(db: Database, handlers: Partial<Record<QueueKind, QueueHandler>>, now = () => new Date(), limit = 50) {
+/**
+ * Run the due items of `handlers`' kinds; a throw retries with a growing delay until MAX_ATTEMPTS, then the item is `failed` with its error.
+ * One batch of `limit` items by default (what a drain after a request does). With `budgetMs` (the crons) it goes on past the batch until nothing is due or that much real
+ * time has gone: the clock is read before each item, never during one, so a run ends at the budget plus its last item. A failed item is due later, so it is never taken twice in one run.
+ */
+export async function drain(db: Database, handlers: Partial<Record<QueueKind, QueueHandler>>, now = () => new Date(), limit = 50, budgetMs = 0) {
   const kinds = Object.keys(handlers) as QueueKind[]
   await releaseKilled(db, kinds, now())
   let done = 0
   let failed = 0
-  for (let i = 0; i < limit; i++) {
+  const started = Date.now()
+  for (let i = 0; budgetMs > 0 ? Date.now() - started < budgetMs : i < limit; i++) {
     const item = await claimNext(db, kinds, now())
     if (!item) break
     try {

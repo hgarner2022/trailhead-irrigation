@@ -1,13 +1,18 @@
 import "server-only"
-import { reportStep, reporting } from "@/lib/sentry/report"
+import { reporting } from "@/lib/sentry/report"
 import { timingSafeEqual } from "node:crypto"
 import { db } from "@/db"
 import { readCronSecret } from "@/lib/env"
 import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
-import { daily } from "@/lib/scheduling/server/daily"
+import { daily, type DailyResult } from "@/lib/scheduling/server/daily"
+import { cronSteps, NOTHING_DRAINED } from "../scheduled-steps"
+
+const NOTHING_DAILY: DailyResult = { dayBefore: 0, dateConfirm: 0, notClosed: 0, summaries: 0 }
 
 export const dynamic = "force-dynamic"
+/** Seconds this function may run before the platform stops it (the most the Hobby plan gives). */
+export const maxDuration = 60
 
 function authorised(request: Request): boolean {
   let secret: string
@@ -25,9 +30,11 @@ function authorised(request: Request): boolean {
 async function run(request: Request) {
   if (!authorised(request)) return Response.json({ error: "unauthorized" }, { status: 401 })
   const database = db()
-  const result = await reportStep("cron-schedule", "daily-scheduling", () => daily(database))
-  const drained = await reportStep("cron-schedule", "drain-queue", () => drain(database, handlers))
-  return Response.json({ ...result, ...drained })
+  // The drain runs whatever the daily run did; a failed step is reported and the answer is 500 with its name.
+  const steps = cronSteps("cron-schedule")
+  const result = await steps.step("daily-scheduling", NOTHING_DAILY, () => daily(database))
+  const drained = await steps.step("drain-queue", NOTHING_DRAINED, () => drain(database, handlers, undefined, undefined, steps.left()))
+  return steps.answer({ ...result, ...drained })
 }
 
 export const GET = reporting("cron-schedule", run)

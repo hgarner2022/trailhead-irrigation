@@ -9,6 +9,7 @@ import { kindName } from "@/lib/pass/server/messages"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
 import { DAY_MESSAGE_KINDS, dayToldRecently, reminderDaysOf } from "@/lib/messaging/two-weeks-rule"
+import { reportError } from "@/lib/sentry/report"
 import { crewSummary } from "../summary"
 import { TIME_ZONE } from "../types"
 
@@ -29,7 +30,13 @@ export async function notClosedCheck(db: Database, organizationId: string, today
   return rows.length
 }
 
-/** The day-before text (email with no mobile number) for every scheduled visit tomorrow, with its exact start time when it has one. */
+/** One visit's message failed to queue: reported with the step's name (no customer data, only the visit's id), and the loop goes on, so one bad row never costs every other customer their text. */
+function rowFailed(error: unknown, step: string, visitId: string): void {
+  console.error(`daily: ${step} failed for one visit`)
+  reportError(error, "daily-messages", { step, visit: visitId })
+}
+
+/** The day-before text (email with no mobile number) for every scheduled visit tomorrow, with its exact start time when it has one. A visit that fails is reported and left out; the rest still go. */
 export async function dayBeforeMessages(db: Database, organizationId: string, tomorrow: string): Promise<number> {
   const rows = await db
     .select({ visit: s.visit, customer: s.customer })
@@ -38,10 +45,14 @@ export async function dayBeforeMessages(db: Database, organizationId: string, to
     .where(and(eq(s.visit.organizationId, organizationId), eq(s.visit.status, "scheduled"), eq(s.visit.scheduledOn, tomorrow)))
   let queued = 0
   for (const { visit, customer } of rows) {
-    const origin = readAppUrl()
-    const facts = await loadVisitFacts(db, visit.id, origin, undefined, { told: true })
-    if (!facts) continue
-    if (await queueMessage(db, { organizationId, customerId: customer.id, visitId: visit.id, kind: "day-before", key: `${visit.id}-${tomorrow}`, data: { ...baseData(origin, customer), visit: facts } })) queued++
+    try {
+      const origin = readAppUrl()
+      const facts = await loadVisitFacts(db, visit.id, origin, undefined, { told: true })
+      if (!facts) continue
+      if (await queueMessage(db, { organizationId, customerId: customer.id, visitId: visit.id, kind: "day-before", key: `${visit.id}-${tomorrow}`, data: { ...baseData(origin, customer), visit: facts } })) queued++
+    } catch (error) {
+      rowFailed(error, "day-before", visit.id)
+    }
   }
   return queued
 }
@@ -58,12 +69,16 @@ export async function dateConfirmMessages(db: Database, organizationId: string, 
     .where(and(eq(s.visit.organizationId, organizationId), eq(s.visit.status, "scheduled"), eq(s.visit.scheduledOn, day)))
   let queued = 0
   for (const { visit, customer } of rows) {
-    const origin = readAppUrl()
-    const told = await db.select({ kind: s.messageLog.kind, status: s.messageLog.status, createdAt: s.messageLog.createdAt }).from(s.messageLog).where(and(eq(s.messageLog.organizationId, organizationId), eq(s.messageLog.visitId, visit.id), inArray(s.messageLog.kind, [...DAY_MESSAGE_KINDS])))
-    if (dayToldRecently(told, now, reminderDays)) continue
-    const facts = await loadVisitFacts(db, visit.id, origin)
-    if (!facts) continue
-    if (await queueMessage(db, { organizationId, customerId: customer.id, visitId: visit.id, kind: "date-confirm", key: `date-confirm:${visit.id}`, data: { ...baseData(origin, customer), visit: facts } })) queued++
+    try {
+      const origin = readAppUrl()
+      const told = await db.select({ kind: s.messageLog.kind, status: s.messageLog.status, createdAt: s.messageLog.createdAt }).from(s.messageLog).where(and(eq(s.messageLog.organizationId, organizationId), eq(s.messageLog.visitId, visit.id), inArray(s.messageLog.kind, [...DAY_MESSAGE_KINDS])))
+      if (dayToldRecently(told, now, reminderDays)) continue
+      const facts = await loadVisitFacts(db, visit.id, origin)
+      if (!facts) continue
+      if (await queueMessage(db, { organizationId, customerId: customer.id, visitId: visit.id, kind: "date-confirm", key: `date-confirm:${visit.id}`, data: { ...baseData(origin, customer), visit: facts } })) queued++
+    } catch (error) {
+      rowFailed(error, "date-confirm", visit.id)
+    }
   }
   return queued
 }
@@ -108,11 +123,14 @@ export async function customerMessages(db: Database, now: Date = new Date()): Pr
   const today = mountainDay(now)
   const orgs = await db.select({ id: s.organization.id, settings: s.organization.settings }).from(s.organization)
   const total = { dayBefore: 0, dateConfirm: 0 }
+  const failures: unknown[] = []
   for (const { id, settings } of orgs) {
     const lead = reminderDaysOf(settings)
-    total.dayBefore += await dayBeforeMessages(db, id, addDays(today, 1))
-    total.dateConfirm += await dateConfirmMessages(db, id, addDays(today, lead), now, lead)
+    // The two are independent: a day-before run that cannot even read its visits must not cost the reminders (and the other way round). The first failure is thrown once both have had their turn, so the cron still reports it.
+    try { total.dayBefore += await dayBeforeMessages(db, id, addDays(today, 1)) } catch (error) { failures.push(error) }
+    try { total.dateConfirm += await dateConfirmMessages(db, id, addDays(today, lead), now, lead) } catch (error) { failures.push(error) }
   }
+  if (failures.length) throw failures[0]
   return total
 }
 

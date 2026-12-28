@@ -19,6 +19,8 @@ vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<ty
 let db: TestDb
 beforeAll(async () => {
   db = await apiDb()
+  // the legacy checkout is open: its handlers refuse the anonymous caller while SEASON_PASS_CHECKOUT is off
+  vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
   vi.stubEnv("APP_URL", "https://site.test")
 })
 afterAll(() => db.close())
@@ -50,6 +52,21 @@ describe("the public checkout principal", () => {
     const input = { id: pass.id, setupSessionId: "cs_x" }
     await expect(callApi(ctxFor(db, visitor(), NOW), passesActivate, input)).rejects.toMatchObject({ code: "forbidden" })
     await expect(callApi(ctxFor(db, visitor(other.id), NOW), passesActivate, input)).rejects.toMatchObject({ code: "forbidden" })
+  })
+  it("is refused create and activate while SEASON_PASS_CHECKOUT is off, before anything is made; a key is never held to the switch", async () => {
+    reachable.mockResolvedValue(true)
+    const pass = await create({ customer: { firstName: "Gate", lastName: "Tester", email: "gate@example.com", phone: "3035550140" } })
+    vi.stubEnv("SEASON_PASS_CHECKOUT", "")
+    try {
+      const customers = (await db.select().from(s.customer)).length
+      await expect(create({ customer: { firstName: "Shut", lastName: "Tester", email: "shut@example.com", phone: "3035550141" } })).rejects.toMatchObject({ code: "not_found", message: "The Season Pass checkout is not open." })
+      await expect(callApi(ctxFor(db, visitor(pass.id), NOW), passesActivate, { id: pass.id, setupSessionId: "cs_gate" })).rejects.toMatchObject({ code: "not_found", message: "The Season Pass checkout is not open." })
+      expect((await db.select().from(s.customer)).length).toBe(customers)
+      const { writeKey } = await import("../../test-helpers")
+      await expect(callApi(ctxFor(db, writeKey, NOW), passesCreate, fields({ customer: { firstName: "Office", lastName: "Tester", email: "office-shut@example.com" } }))).resolves.toMatchObject({ status: "pending" })
+    } finally {
+      vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
+    }
   })
 })
 

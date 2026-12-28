@@ -1,14 +1,38 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
+import { and, eq } from "drizzle-orm"
+import * as s from "@/db/schema"
+import type { TestDb } from "@/db/test-db"
+import { PLACES_CALLS_PER_CALLER_PER_MINUTE, resetPublicRate } from "@/api/core/public-rate"
+import { apiDb, ORG } from "@/api/test-helpers"
+import { GOOGLE_PLACES_STOP_CALLS } from "@/lib/scheduling/server/provider-limits"
+import { monthKey } from "@/lib/scheduling/server/provider-usage"
+
+// The month's counter is a row in the in-memory test database; Google is a stubbed fetch.
+const held = vi.hoisted(() => ({ db: null as unknown }))
+vi.mock("@/db", () => ({ db: () => held.db }))
+
 import { GET } from "./route"
 
+let db: TestDb
+beforeAll(async () => {
+  db = await apiDb()
+  held.db = db
+})
+afterAll(() => db.close())
+beforeEach(async () => {
+  resetPublicRate()
+  await db.delete(s.providerUsage)
+})
 afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
-const call = (query: string) => GET(new Request(`https://x.test/api/places?${query}`))
+const used = async () => (await db.select().from(s.providerUsage).where(and(eq(s.providerUsage.organizationId, ORG), eq(s.providerUsage.product, "google-places"), eq(s.providerUsage.month, monthKey(new Date())))))[0]
+
+const call = (query: string, headers: Record<string, string> = {}) => GET(new Request(`https://x.test/api/places?${query}`, { headers }))
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } })
 
 const prediction = (placeId: string, main: string, secondary: string) => ({
@@ -121,5 +145,62 @@ describe("GET /api/places", () => {
     expect((await call("id=ChIJbriggs")).status).toBe(404)
     expect(warn).toHaveBeenCalledTimes(3)
     expect(warn.mock.calls.flat().join(" ")).not.toMatch(/secret-key|Briggs/)
+  })
+  it("counts one unit for each call to Google and nothing for a call that never reaches it", async () => {
+    const fetchFn = vi.fn(async () => json({ suggestions: [] }))
+    vi.stubGlobal("fetch", fetchFn)
+    await call("q=480+Briggs")
+    expect(await used()).toBeUndefined()
+    vi.stubEnv("GOOGLE_PLACES_KEY", "k")
+    await call("q=48")
+    expect(await used()).toBeUndefined()
+    await call("q=480+Briggs")
+    await call("id=ChIJbriggs")
+    expect(await used()).toMatchObject({ used: 2, stopAt: GOOGLE_PLACES_STOP_CALLS })
+    expect(fetchFn).toHaveBeenCalledTimes(2)
+  })
+
+  it("past the month's stop it answers as it does with no key, calls Google no more and raises no Home row", async () => {
+    vi.stubEnv("GOOGLE_PLACES_KEY", "k")
+    vi.stubEnv("GOOGLE_PLACES_STOP_CALLS", "2")
+    const fetchFn = vi.fn(async () => json({ suggestions: [prediction("ChIJa", "480 Briggs St", "Erie, CO, USA")] }))
+    vi.stubGlobal("fetch", fetchFn)
+    expect(await (await call("q=480+Briggs")).json()).toHaveLength(1)
+    expect(await (await call("q=480+Briggs+St")).json()).toHaveLength(1)
+    const third = await call("q=480+Briggs+Str")
+    expect(third.status).toBe(200)
+    expect(await third.json()).toEqual([])
+    expect((await call("id=ChIJbriggs")).status).toBe(404)
+    expect(fetchFn).toHaveBeenCalledTimes(2)
+    expect(await used()).toMatchObject({ used: 2, stopAt: 2 })
+    expect(await db.select().from(s.adminAlert).where(eq(s.adminAlert.kind, "provider-limit"))).toEqual([])
+  })
+
+  it("a counter that cannot be read refuses: no call to Google", async () => {
+    vi.stubEnv("GOOGLE_PLACES_KEY", "k")
+    const fetchFn = vi.fn()
+    vi.stubGlobal("fetch", fetchFn)
+    held.db = new Proxy({}, { get() { throw new Error("database down") } })
+    try {
+      expect(await (await call("q=480+Briggs")).json()).toEqual([])
+    } finally {
+      held.db = db
+    }
+    expect(fetchFn).not.toHaveBeenCalled()
+  })
+
+  it("brakes one client address at sixty lookups a minute, answering none, and leaves another address alone", async () => {
+    vi.stubEnv("GOOGLE_PLACES_KEY", "k")
+    const fetchFn = vi.fn(async () => json({ suggestions: [prediction("ChIJa", "480 Briggs St", "Erie, CO, USA")] }))
+    vi.stubGlobal("fetch", fetchFn)
+    const from = { "x-forwarded-for": "203.0.113.60" }
+    for (let i = 0; i < PLACES_CALLS_PER_CALLER_PER_MINUTE; i++) await call("q=480+Briggs", from)
+    const refused = await call("q=480+Briggs", from)
+    expect(refused.status).toBe(200)
+    expect(await refused.json()).toEqual([])
+    expect((await call("id=ChIJbriggs", from)).status).toBe(404)
+    expect(fetchFn).toHaveBeenCalledTimes(PLACES_CALLS_PER_CALLER_PER_MINUTE)
+    expect(await (await call("q=480+Briggs", { "x-forwarded-for": "203.0.113.61" })).json()).toHaveLength(1)
+    expect((await used())?.used).toBe(PLACES_CALLS_PER_CALLER_PER_MINUTE + 1)
   })
 })

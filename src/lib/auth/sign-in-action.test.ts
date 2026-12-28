@@ -14,6 +14,10 @@ describe("requestSignIn", () => {
     expect(signIn).toHaveBeenCalledWith("resend", { email: "a@b.com", redirect: false, redirectTo: "/account/pass" })
     expect(to).toBe("/account/sign-in/sent?email=a%40b.com")
   })
+  it("lands on its own sent page when the cap answered the sent page and nothing went out", async () => {
+    const signIn = vi.fn().mockResolvedValue("https://x.test/account/sign-in/sent")
+    expect(await requestSignIn("/admin", form("a@b.com"), signIn)).toBe("/admin/sign-in/sent?email=a%40b.com")
+  })
   it("shows Denied for a stranger", async () => {
     const signIn = vi.fn().mockResolvedValue("https://x.test/account/sign-in?error=AccessDenied")
     expect(await requestSignIn("/admin", form("s@x.com"), signIn)).toBe("/admin/sign-in?error=AccessDenied&email=s%40x.com")

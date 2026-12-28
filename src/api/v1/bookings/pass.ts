@@ -12,6 +12,7 @@ import { passPlanFor, preferenceOfDay, type PassPlan } from "@/lib/booking/pass-
 import { loadPassVisits } from "@/lib/catalogue/load"
 import { customerHasCard } from "@/lib/customer/card"
 import { readAppUrl } from "@/lib/env"
+import { reportError } from "@/lib/sentry/report"
 import { recordEvent, recordEventSafe, whoOf } from "@/lib/events/record"
 import { cleanText } from "@/lib/format/contact"
 import { linesOfVisit, visitPrice } from "@/lib/jobs/lines"
@@ -201,19 +202,24 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
   await finishPurchase(ctx, pass, town, trusted ? { marketingOptIn: false, marketingChannels: [], source: "booking" } : undefined, {}, recommended)
 
   const visits = await ctx.db.select().from(s.visit).where(eq(s.visit.jobId, pass.jobId))
-  // A visit with a day is also told by text, as a single booking's day is, when the customer asked for texts.
-  if (input.reach !== "email" && cust.phone) {
-    const origin = readAppUrl()
-    const [fresh] = await ctx.db.select().from(s.customer).where(eq(s.customer.id, cust.id))
-    // By email the date text would only repeat the purchase confirmation, so it goes only when it can go as a text.
-    const byText = fresh && (await messageChannel(ctx.db, fresh, "date-set")) === "sms"
-    for (const v of byText ? visits.filter((x) => x.scheduledOn && x.startTime) : []) {
-      const facts = await loadVisitFacts(ctx.db, v.id, origin)
-      if (facts && fresh) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: v.id, kind: "date-set", key: `${v.id}-${v.scheduledOn}`, data: { ...baseData(origin, fresh), visit: facts } })
+  // The pass is sold and confirmed. The date texts are extra; a failure there is reported and never refuses a pass that stands.
+  try {
+    // A visit with a day is also told by text, as a single booking's day is, when the customer asked for texts.
+    if (input.reach !== "email" && cust.phone) {
+      const origin = readAppUrl()
+      const [fresh] = await ctx.db.select().from(s.customer).where(eq(s.customer.id, cust.id))
+      // By email the date text would only repeat the purchase confirmation, so it goes only when it can go as a text.
+      const byText = fresh && (await messageChannel(ctx.db, fresh, "date-set")) === "sms"
+      for (const v of byText ? visits.filter((x) => x.scheduledOn && x.startTime) : []) {
+        const facts = await loadVisitFacts(ctx.db, v.id, origin)
+        if (facts && fresh) await queueMessage(ctx.db, { organizationId: org, customerId: cust.id, visitId: v.id, kind: "date-set", key: `${v.id}-${v.scheduledOn}`, data: { ...baseData(origin, fresh), visit: facts } })
+      }
     }
-  }
 
-  for (const v of visits) await dayBeforeIfRunPassed(ctx.db, v.id, ctx.now)
+    for (const v of visits) await dayBeforeIfRunPassed(ctx.db, v.id, ctx.now)
+  } catch (error) {
+    reportError(error, "bookings.createPass", { step: "date-texts" })
+  }
 
   const lines = await ctx.db.select().from(s.lineItem).where(and(eq(s.lineItem.jobId, pass.jobId), isNull(s.lineItem.cancelledAt)))
   const rule = await loadTaxRule(ctx.db, org)
