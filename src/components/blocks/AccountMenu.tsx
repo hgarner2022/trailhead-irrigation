@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -26,23 +27,35 @@ export function AccountMenu({ firstName, isStaff = false, onSignOut, className }
           <ChevronDown aria-hidden className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {isStaff && (
-            <DropdownMenuItem asChild>
-              <Link href="/admin" className="cursor-pointer text-base">
-                Open the admin
-              </Link>
-            </DropdownMenuItem>
-          )}
-          <form action={onSignOut}>
-            {/* keep the menu mounted until the sign-out redirect: closing on select could unmount the form before it submits */}
-            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-              <button type="submit" className="w-full cursor-pointer text-base">
-                Sign out
-              </button>
-            </DropdownMenuItem>
-          </form>
+          {isStaff && <AccountMenuLink href="/admin" className="cursor-pointer text-base">Open the admin</AccountMenuLink>}
+          <AccountSignOut action={onSignOut} className="cursor-pointer text-base">Sign out</AccountSignOut>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
+  )
+}
+
+// The rows both account menus are made of (Dec 27 2026, the component audit: the customer's `AccountMenu` and the office's `AdminAccountMenu` each
+// typed these). One menu shape, two item lists: a row that goes somewhere, and Sign out, which is a form so the server action runs.
+
+/** A menu row that is a link. */
+export function AccountMenuLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+  return (
+    <DropdownMenuItem asChild className={className}>
+      <Link href={href}>{children}</Link>
+    </DropdownMenuItem>
+  )
+}
+
+/** Sign out: the menu stays mounted until the redirect, because closing on select could unmount the form before it submits. */
+export function AccountSignOut({ action, className, children }: { action?: () => void | Promise<void>; className?: string; children: ReactNode }) {
+  return (
+    <form action={action}>
+      <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
+        <button type="submit" className={cn("w-full", className)}>
+          {children}
+        </button>
+      </DropdownMenuItem>
+    </form>
   )
 }

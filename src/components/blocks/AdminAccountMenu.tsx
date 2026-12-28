@@ -1,9 +1,9 @@
 "use client"
 
-import Link from "next/link"
 import { ChevronDown, CircleHelp, LogOut, UserRound, UsersRound, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { AccountMenuLink, AccountSignOut } from "./AccountMenu"
 
 // The admin's account menu (docs/plans/2026-11-19-navigation-design.md): the person's name, then Profile, Help, Open as customer (only for a staff
 // member whose email is also a customer's) and Sign out. A row with no address is not drawn. Sign out lives here and nowhere else in the admin.
@@ -52,30 +52,9 @@ export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, on
         <DropdownMenuContent side={rail ? "top" : "bottom"} align={rail ? "start" : "end"} className="min-w-52">
           <DropdownMenuLabel className="font-display text-lg text-navy">{user.name}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {profileHref && (
-            <DropdownMenuItem asChild className={ITEM}>
-              <Link href={profileHref}>
-                <UserRound aria-hidden />
-                Profile
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {helpHref && (
-            <DropdownMenuItem asChild className={ITEM}>
-              <Link href={helpHref}>
-                <CircleHelp aria-hidden />
-                Help
-              </Link>
-            </DropdownMenuItem>
-          )}
-          {customerHref && (
-            <DropdownMenuItem asChild className={ITEM}>
-              <Link href={customerHref}>
-                <UsersRound aria-hidden />
-                Open as customer
-              </Link>
-            </DropdownMenuItem>
-          )}
+          {profileHref && <AccountMenuLink href={profileHref} className={ITEM}><UserRound aria-hidden />Profile</AccountMenuLink>}
+          {helpHref && <AccountMenuLink href={helpHref} className={ITEM}><CircleHelp aria-hidden />Help</AccountMenuLink>}
+          {customerHref && <AccountMenuLink href={customerHref} className={ITEM}><UsersRound aria-hidden />Open as customer</AccountMenuLink>}
           {extras.map(({ id, label, icon: Icon, onSelect }) => (
             <DropdownMenuItem key={id} className={ITEM} onSelect={onSelect}>
               <Icon aria-hidden />
@@ -83,15 +62,7 @@ export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, on
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <form action={onSignOut}>
-            {/* keep the menu mounted until the sign-out redirect, as the customer's menu does */}
-            <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
-              <button type="submit" className={cn(ITEM, "w-full")}>
-                <LogOut aria-hidden />
-                Sign out
-              </button>
-            </DropdownMenuItem>
-          </form>
+          <AccountSignOut action={onSignOut} className={ITEM}><LogOut aria-hidden />Sign out</AccountSignOut>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
