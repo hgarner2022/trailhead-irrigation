@@ -8,7 +8,7 @@ import { readAppUrl } from "@/lib/env"
 import { kindName } from "@/lib/pass/server/messages"
 import { baseData, loadVisitFacts } from "@/lib/messaging/data"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
-import { DAY_MESSAGE_KINDS, dayToldRecently } from "@/lib/messaging/two-weeks-rule"
+import { DAY_MESSAGE_KINDS, dayToldRecently, reminderDaysOf } from "@/lib/messaging/two-weeks-rule"
 import { crewSummary } from "../summary"
 import { TIME_ZONE } from "../types"
 
@@ -47,20 +47,20 @@ export async function dayBeforeMessages(db: Database, organizationId: string, to
 }
 
 /**
- * The two-weeks-before text (email with no mobile number) for every scheduled visit 14 days out, once per visit, unless the customer was sent the day (Day set or Day moved) less than
- * seven days before `now`: that message already said it (`dayToldRecently`).
+ * The advance reminder (a text, or an email with no mobile number) for every scheduled visit on `day`, the reminder's lead ahead (`reminderDays`, a week until saved), once per visit,
+ * unless the customer was sent the day (Day set or Day moved) within half that lead before `now`: that message already said it (`dayToldRecently`).
  */
-export async function dateConfirmMessages(db: Database, organizationId: string, inTwoWeeks: string, now: Date = new Date()): Promise<number> {
+export async function dateConfirmMessages(db: Database, organizationId: string, day: string, now: Date = new Date(), reminderDays?: number): Promise<number> {
   const rows = await db
     .select({ visit: s.visit, customer: s.customer })
     .from(s.visit)
     .innerJoin(s.customer, eq(s.customer.id, s.visit.customerId))
-    .where(and(eq(s.visit.organizationId, organizationId), eq(s.visit.status, "scheduled"), eq(s.visit.scheduledOn, inTwoWeeks)))
+    .where(and(eq(s.visit.organizationId, organizationId), eq(s.visit.status, "scheduled"), eq(s.visit.scheduledOn, day)))
   let queued = 0
   for (const { visit, customer } of rows) {
     const origin = readAppUrl()
     const told = await db.select({ kind: s.messageLog.kind, status: s.messageLog.status, createdAt: s.messageLog.createdAt }).from(s.messageLog).where(and(eq(s.messageLog.organizationId, organizationId), eq(s.messageLog.visitId, visit.id), inArray(s.messageLog.kind, [...DAY_MESSAGE_KINDS])))
-    if (dayToldRecently(told, now)) continue
+    if (dayToldRecently(told, now, reminderDays)) continue
     const facts = await loadVisitFacts(db, visit.id, origin)
     if (!facts) continue
     if (await queueMessage(db, { organizationId, customerId: customer.id, visitId: visit.id, kind: "date-confirm", key: `date-confirm:${visit.id}`, data: { ...baseData(origin, customer), visit: facts } })) queued++
@@ -100,17 +100,18 @@ export async function crewSummaryEmails(db: Database, organizationId: string, to
 export type DailyPart = "office" | "customer" | "all"
 
 /**
- * The customer messages that are timed, nothing else: the day-before text (email with no mobile number) for tomorrow's visits and the two-weeks-out text for
- * visits 14 days out. Run by `/api/cron/customer-hour`. Each message has its own key (`<visit>-<day>`, `date-confirm:<visit>`), so however many
+ * The customer messages that are timed, nothing else: the day-before text (email with no mobile number) for tomorrow's visits and the advance reminder for
+ * visits a week out (`settings.visitReminder.daysBefore`). Run by `/api/cron/customer-hour`. Each message has its own key (`<visit>-<day>`, `date-confirm:<visit>`), so however many
  * times this runs, in whatever order with `daily`, a visit is queued once per day.
  */
 export async function customerMessages(db: Database, now: Date = new Date()): Promise<Pick<DailyResult, "dayBefore" | "dateConfirm">> {
   const today = mountainDay(now)
-  const orgs = await db.select({ id: s.organization.id }).from(s.organization)
+  const orgs = await db.select({ id: s.organization.id, settings: s.organization.settings }).from(s.organization)
   const total = { dayBefore: 0, dateConfirm: 0 }
-  for (const { id } of orgs) {
+  for (const { id, settings } of orgs) {
+    const lead = reminderDaysOf(settings)
     total.dayBefore += await dayBeforeMessages(db, id, addDays(today, 1))
-    total.dateConfirm += await dateConfirmMessages(db, id, addDays(today, 14), now)
+    total.dateConfirm += await dateConfirmMessages(db, id, addDays(today, lead), now, lead)
   }
   return total
 }

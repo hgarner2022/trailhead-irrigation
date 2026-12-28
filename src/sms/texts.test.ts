@@ -40,17 +40,17 @@ describe("the day-of texts, worded as section 4 of the messages design", () => {
   })
   it("day-before names who is coming, never a truck", () => {
     const t = dayBeforeText({ ...base, visit })
-    expect(t).toBe(`Hey, this is Ryan with Trailhead Lawn & Irrigation. I'll see you tomorrow at 8:00 am for your spring turn-on. Need to change it? Text Ryan at (970) 692-7270. ${link} ${STOP}`)
+    expect(t).toBe(`Hey, this is Ryan with Trailhead Lawn & Irrigation. I'll see you tomorrow at 8:00 am for your spring turn-on. ${link} ${STOP}`)
     expect(t).not.toMatch(/truck/i)
   })
-  it("day-before gives the number our texts are sent from; a line that says text or call keeps the company's phone", () => {
+  it("day-before never prints a phone number (the customer is already on it); a line that says text or call keeps the company's phone", () => {
     const company = companyOf(null, "+15555550100")
-    expect(dayBeforeText({ ...base, visit }, { company })).toContain("Need to change it? Text Ryan at (555) 555-0100. ")
+    expect(dayBeforeText({ ...base, visit }, { company })).not.toMatch(/Need to change|Text Ryan|555-0100|692-7270/)
     expect(callLine(company)).toBe("Text or call Ryan at (970) 692-7270.")
   })
   it("day-before says we will see you when the visit has no person, with nothing left dangling", () => {
     const t = dayBeforeText({ ...base, visit: { ...visit, who: null } })
-    expect(t).toBe(`Hello from Trailhead Lawn & Irrigation. We will see you tomorrow at 8:00 am for your spring turn-on. Need to change it? Text Ryan at (970) 692-7270. ${link} ${STOP}`)
+    expect(t).toBe(`Hello from Trailhead Lawn & Irrigation. We will see you tomorrow at 8:00 am for your spring turn-on. ${link} ${STOP}`)
     expect(t).not.toMatch(/will be there|  |, ,/)
   })
   it("on the way names the person and the address", () => {
@@ -58,12 +58,12 @@ describe("the day-of texts, worded as section 4 of the messages design", () => {
     expect(onTheWayText({ ...base, visit: { ...visit, who: null } })).toBe(`Hello from Trailhead Lawn & Irrigation. We're on the way to 412 Ash St for your spring turn-on. ${link} ${STOP}`)
   })
   it("leaves the opt-out line off a number that has had a text before", () => {
-    expect(dayBeforeText({ ...base, visit }, { optOut: false })).toBe(`Hey, this is Ryan with Trailhead Lawn & Irrigation. I'll see you tomorrow at 8:00 am for your spring turn-on. Need to change it? Text Ryan at (970) 692-7270. ${link}`)
+    expect(dayBeforeText({ ...base, visit }, { optOut: false })).toBe(`Hey, this is Ryan with Trailhead Lawn & Irrigation. I'll see you tomorrow at 8:00 am for your spring turn-on. ${link}`)
     expect(dateSetText({ ...base, visit }, { optOut: true }).match(/STOP/g)).toHaveLength(1)
   })
   it("uses the words the office saved, filled the same way", () => {
     const templates = { "day-before:sms": "{who} is coming tomorrow for your {service} at {address}." }
-    expect(dayBeforeText({ ...base, visit }, { templates })).toBe(`Hey, this is Ryan with Trailhead Lawn & Irrigation. I'm coming tomorrow for your spring turn-on at 412 Ash St. Need to change it? Text Ryan at (970) 692-7270. ${link} ${STOP}`)
+    expect(dayBeforeText({ ...base, visit }, { templates })).toBe(`Hey, this is Ryan with Trailhead Lawn & Irrigation. I'm coming tomorrow for your spring turn-on at 412 Ash St. ${link} ${STOP}`)
   })
 })
 
@@ -121,9 +121,9 @@ describe("every text", () => {
     // a move that kept its day keeps the words it had
     expect(dateMovedText({ ...base, visit: { ...v, sameDay: true } }, { optOut: false })).toBe(`${HEY} Your spring turn-on is still Wed, May 5, now at 8:00 am. Doesn't work? Pick another day: ${urlText}`)
     // the day-before text is past the online cut-off: it sends the customer to Ryan, never to another day
-    expect(dayBeforeText({ ...base, visit: v })).toContain(`Need to change it? Text Ryan at (970) 692-7270. Here are the details: ${urlText}`)
+    expect(dayBeforeText({ ...base, visit: v })).toContain(`Here are your details: ${urlText}`)
     expect(dayBeforeText({ ...base, visit: v })).not.toMatch(/pick another day/i)
-    expect(dayBeforeText({ ...base, visit })).toContain("Need to change it? Text Ryan at (970) 692-7270. Your Trailhead account:")
+    expect(dayBeforeText({ ...base, visit })).toContain("Your Trailhead account:")
     // the two-week text keeps its ask and says the last day to change online (the Monday before a Wednesday visit)
     expect(dateConfirmText({ ...base, visit: v })).toContain(`Need to move it? You can until Mon, May 3: ${urlText}`)
     // two closed days (Settings › Services, "Changes online") move the last day one earlier
@@ -137,7 +137,7 @@ describe("every text", () => {
     const signed = { ...visit, visitUrl: `${origin}/account/visits/v1?t=1900000000.sig` }
     const count = (t: string) => t.replace(/https?:\S+/g, "").match(/\?/g)?.length ?? 0
     // the approved wordings: one ask on the day texts, none on my way
-    expect([dateSetText, dateMovedText, dateConfirmText, dayBeforeText, onTheWayText].map((text) => count(text({ ...base, visit: signed })))).toEqual([1, 1, 1, 1, 0])
+    expect([dateSetText, dateMovedText, dateConfirmText, dayBeforeText, onTheWayText].map((text) => count(text({ ...base, visit: signed })))).toEqual([1, 1, 1, 0, 0])
     for (const v of [visit, signed, { ...signed, sameDay: true }, { ...signed, asked: true, note: "Rain on the 14th" }]) {
       for (const t of [dateSetText({ ...base, visit: v }), dateMovedText({ ...base, visit: v }), dateConfirmText({ ...base, visit: v }), dayBeforeText({ ...base, visit: v }), onTheWayText({ ...base, visit: v })]) {
         expect(count(t), t).toBeLessThanOrEqual(1)
@@ -156,10 +156,10 @@ describe("the business's details come from Settings, Company settings", () => {
   it("a saved phone and first name reach the day-before text and the canceled-by-us text", async () => {
     const { companyOf } = await import("@/lib/settings/company")
     const company = companyOf({ phone: "+13035550199", contactName: "Sam" })
-    expect(SMS_TEMPLATES["day-before"]({ ...base, visit }, { company })).toContain("Need to change it? Text Sam at (303) 555-0199.")
+    expect(SMS_TEMPLATES["day-before"]({ ...base, visit }, { company })).not.toMatch(/Need to change|Text Sam|555-0199/)
     expect(SMS_TEMPLATES["day-before"]({ ...base, visit }, { company })).not.toContain("692-7270")
     // at the seed the words are what they always were
-    expect(SMS_TEMPLATES["day-before"]({ ...base, visit }, {})).toContain("Need to change it? Text Ryan at (970) 692-7270.")
+    expect(SMS_TEMPLATES["day-before"]({ ...base, visit }, {})).not.toContain("Text Ryan")
   })
 })
 

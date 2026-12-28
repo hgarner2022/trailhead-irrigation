@@ -12,7 +12,6 @@ const ALLOWED: Record<string, string> = {
   "src/lib/settings/defaults.ts": "the seed: DEFAULT_COMPANY, what an organization with no saved company reads",
   "src/lib/blog.ts": "marketing (static): blog post prose",
   "src/app/_flows/walkthrough/walk-data.ts": "the walkthrough's sample texts (Storybook only)",
-  "src/components/blocks/messages/messages-sample.ts": "the Messages drawer's sample texts (Storybook only)",
   "src/app/(admin)/admin/_screens/field/activity-model.ts": "the team app prototype's sample people: Ryan's own login email, not the company's",
 }
 

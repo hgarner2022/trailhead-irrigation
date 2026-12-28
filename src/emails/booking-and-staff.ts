@@ -12,7 +12,7 @@ export function bookingConfirmationEmail(d: BookingConfirmationData): RenderedEm
     preheader: v.startTime ? "Add it to your calendar below." : "We remind you the day before. Add it to your calendar below.",
     title: `Your ${v.name} is booked`,
     lead: `${whoIsComingFirst(v)} will be there ${whenText(v.day, v.startTime)}.${v.startTime ? "" : " We remind you the day before."}`,
-    parts: [visitSummary(v), ask, action, calendarLinks(v, d.company)],
+    parts: [visitSummary(v), ...(ask ? [ask] : []), action, calendarLinks(v, d.company)],
     why: "You are getting this because you booked a visit with Trailhead.",
   })
   return { subject: `Your ${d.serviceName} is booked for ${longDay(v.day)}`, ...out }

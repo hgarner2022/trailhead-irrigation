@@ -28,7 +28,7 @@ const inn = (id: string, at: string, body: string, who: string, over: Partial<Th
 
 export const THREADS: Record<string, ThreadMessage[]> = {
   "customer:c-andrea": [
-    out("m1", "2026-12-03T23:30:00Z", "Hey, this is Ryan with Trailhead Lawn & Irrigation. I'm coming tomorrow, Friday, Dec 4, for your fall blowout at 412 Ash St. Need to change it? Text Ryan at (970) 692-7270. https://www.trailheadirrigation.com/account/visits/v-ash?t=1767000000.4f9c1a8b2d7e6f3a5b0c9d8e7f6a5b4c3d2e1f0a", { about: { type: "visit", id: "v-ash" } }),
+    out("m1", "2026-12-03T23:30:00Z", "Hey, this is Ryan with Trailhead Lawn & Irrigation. I'm coming tomorrow, Friday, Dec 4, for your fall blowout at 412 Ash St. https://www.trailheadirrigation.com/account/visits/v-ash?t=1767000000.4f9c1a8b2d7e6f3a5b0c9d8e7f6a5b4c3d2e1f0a", { about: { type: "visit", id: "v-ash" } }),
     inn("m2", "2026-12-04T15:20:00Z", "Hi! Can you come Thursday instead?", "Andrea"),
     out("m3", "2026-12-04T16:05:00Z", "Thursday works. Ryan will be there in the morning.", { sender: "Ryan", kind: "note" }),
     inn("m4", "2026-12-04T18:41:00Z", "Yes, Thursday works. Can you text when you are close?", "Andrea"),

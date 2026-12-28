@@ -206,22 +206,16 @@ describe("wording per kind", () => {
     expect(html).toContain("Add to Apple or Outlook calendar")
     expect(html).toContain("calendar.google.com/calendar/render?action=TEMPLATE")
     expect(html).toContain("/api/visits/v1/calendar.ics?token=abc")
-    // an older row with no signed link falls back to the account; the day-before email is past the cut-off and carries Text Ryan instead
-    if (kind !== "day-before") {
-      expect(html).toContain("/account/sign-in?email=")
-      expect(html).toContain("Open your Trailhead account")
-    }
+    // an older row with no signed link falls back to the account
+    expect(html).toContain("/account/sign-in?email=")
+    expect(html).toContain("Open your Trailhead account")
     if (kind !== "day-before") expect(text).toContain(`Open your Trailhead account: ${origin}/account/sign-in?email=`)
   })
-  it("the day-before email is past the online cut-off: it says Text Ryan with the number as a text link, and never offers another day", () => {
+  it("the day-before email is past the online cut-off: it says nothing about changing or canceling, and its one button opens the account", () => {
     const { html, text } = get("day-before")
-    expect(html).toMatch(/Need to change it\? Text Ryan at <a class="lnk" href="sms:9706927270"/)
-    expect(html).toContain(">(970) 692-7270</a>")
-    expect(text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
-    for (const part of [html, text]) expect(part).not.toMatch(/different day|another day|Change your day/i)
-    expect(html).not.toContain("pick another day")
-    expect(html).toContain('href="sms:9706927270"')
-    expect(html).toContain(">Text Ryan</a>")
+    for (const part of [html, text]) expect(part).not.toMatch(/Need to change|Text Ryan|different day|another day|Change your day|cancel/i)
+    expect(html).not.toContain('href="sms:')
+    expect(html).toContain(">Open your Trailhead account</a>")
     expect(html).not.toContain("Change this visit")
     // the earlier emails still offer the change online
     expect(get("date-confirm").text).toContain("Change it, or anything else, in your Trailhead account")
@@ -240,12 +234,12 @@ describe("wording per kind", () => {
     const signed = { ...visit, visitUrl: `${origin}/account/visits/v1?t=1900000000.sig`, cutoffDays: 2 }
     expect(renderEmail("date-confirm", { ...DATA["date-confirm"], visit: signed })!.text).toContain("Need another day? Last day to change online: Sun, May 2.")
   })
-  it("the day-before email shows the visit link only as a plain See your visit line, never as Change this visit", () => {
+  it("the day-before email's button opens the visit's own page, never as Change this visit", () => {
     const signed = { ...visit, visitUrl: `${origin}/account/visits/v1?t=1900000000.sig` }
     const { html, text } = renderEmail("day-before", { ...base, visit: signed })!
     expect(html).not.toContain("Change this visit")
-    expect(text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
-    expect(text).not.toContain("/account/visits/v1?t=")
+    expect(text).not.toContain("Need to change it?")
+    expect(text).toContain(`Open your Trailhead account: ${origin}/account/visits/v1?t=1900000000.sig`)
   })
   it("day-before names who is coming when the visit has a person, and says the Trailhead crew when it has none", () => {
     const named = renderEmail("day-before", { ...base, visit: { ...visit, who: "Ryan" } })!
@@ -273,7 +267,7 @@ describe("wording per kind", () => {
     expect(get("date-set").subject).toBe("Your spring turn-on is Wednesday, May 5")
     expect(get("date-set").html).toContain("Your spring turn-on is booked")
     expect(get("date-moved").subject).toBe("Your spring turn-on moved to Wednesday, May 5")
-    expect(get("date-confirm").html).toContain("Your spring turn-on is in two weeks")
+    expect(get("date-confirm").html).toContain("Your spring turn-on is coming up")
     expect(get("day-before").subject).toBe("Tomorrow: your spring turn-on")
     expect(get("day-before").html).toContain("We're coming tomorrow")
   })
@@ -692,18 +686,14 @@ describe("the business's details come from Settings, Company settings", () => {
     const { companyOf } = await import("@/lib/settings/company")
     const company = companyOf({ name: "Trailhead Sprinklers", phone: "+13035550199", street: "1 Main St", city: "Lafayette", zip: "80026", contactName: "Sam" })
     const out = renderEmail("day-before", DATA["day-before"], undefined, company)!
-    expect(out.text).toContain("Need to change it? Text Sam at (303) 555-0199.")
+    expect(out.text).not.toContain("Need to change it?")
     expect(out.html).toContain("Trailhead Sprinklers")
     expect(out.html).toContain("1 Main St, Lafayette, CO 80026")
     expect(out.html).toContain("tel:3035550199")
     expect(out.html).not.toContain("692-7270")
-    // the number our texts are sent from is the one Text Ryan opens and prints; the footer keeps the company's phone
+    // the day-before email prints no texting number; the footer keeps the company's phone
     const texting = renderEmail("day-before", DATA["day-before"], undefined, companyOf(null, "+15555550100"))!
-    expect(texting.text).toContain("Need to change it? Text Ryan at (555) 555-0100.")
-    expect(texting.html).toMatch(/Text Ryan at <a class="lnk" href="sms:5555550100"[^>]*>\(555\) 555-0100<\/a>/)
-    expect(texting.html.match(/href="sms:[^"]+"/g)).toEqual(['href="sms:5555550100"', 'href="sms:5555550100"'])
+    expect(texting.html).not.toContain('href="sms:')
     expect(texting.html).toContain('href="tel:9706927270"')
-    // with no company the email is the seed's, as before
-    expect(renderEmail("day-before", DATA["day-before"])!.text).toContain("Need to change it? Text Ryan at (970) 692-7270.")
   })
 })

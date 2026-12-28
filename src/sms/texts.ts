@@ -7,7 +7,7 @@
 import { visitCancelledMoney } from "@/emails/account-messages"
 import { cutoffAt, mountainDayOf } from "@/lib/portal/change-day"
 import { ACCOUNT_NAME, businessOf, monthDay, noteLine, shortDay, timeText, type Company } from "@/emails/format"
-import { callLine, textLine } from "@/lib/settings/company"
+import { callLine } from "@/lib/settings/company"
 import type { CanceledByUsData } from "@/emails/account-messages"
 import { openText, texterName } from "./opening"
 import { bodyOf, fillTemplate, withoutHello, type EditableMessage, type Overrides } from "@/emails/editable"
@@ -33,15 +33,16 @@ export const lastChangeDay = (day: string, days?: number) => shortDay(mountainDa
 
 /**
  * The link every text about a visit ends with: that visit's own page, signed so it opens already signed in. The day-set text says "Need to move it?", the moved text "Need a different time?", and the
- * two-weeks-out text adds the last day to change online; the day-before text says "Need to change it? Text Ryan" and "Here are the details:" (the cut-off has passed by then); on my way says "See your
+ * two-weeks-out text adds the last day to change online; the day-before text says only "Here are your details:" (the cut-off has passed by then, so it offers no change); on my way says "See your
  * visit:". A move that must be answered asks for the YES, and one that kept its day says "Doesn't work? Pick another day:". Without a signed link (an older row) it is the plain account link.
  */
 const visitLinkTail = (key: EditableMessage["key"], v: VisitData["visit"], accountUrl: string, asked = false, sameDay = false, company?: Company) => {
   const url = v.visitUrl
-  const line = textLine(businessOf(company).company)
   // No account and no visit link: the person who booked at an address on file under another email (src/lib/messaging/booker.ts).
-  if (!url && !accountUrl) return line
-  if (key === "day-before") return url ? `${line} Here are the details: ${url}` : `${line} Your ${ACCOUNT_NAME}: ${accountUrl}`
+  // A text never says "Text Ryan at" the number it came from (Hannah, Dec 28 2026): with no link there is nothing to add.
+  if (!url && !accountUrl) return ""
+  // The day before, the online cut-off has passed, so the text says nothing about changing or canceling (Hannah, Dec 28 2026: "If they can't cancel it, we shouldn't say that"): the details, and that is all.
+  if (key === "day-before") return url ? `Here are your details: ${url}` : accountUrl ? `Your ${ACCOUNT_NAME}: ${accountUrl}` : ""
   if (!url) return `Your ${ACCOUNT_NAME}: ${accountUrl}`
   if (key === "on-the-way") return `See your visit: ${url}`
   if (asked) return `Reply YES or pick another day: ${url}`
@@ -49,6 +50,9 @@ const visitLinkTail = (key: EditableMessage["key"], v: VisitData["visit"], accou
   if (key === "date-set") return `Need to move it? ${url}`
   return sameDay ? `Doesn't work? Pick another day: ${url}` : `Need a different time? ${url}`
 }
+
+/** a part of a text with the space before it, or nothing */
+const spaced = (part: string) => (part ? ` ${part}` : "")
 
 const visitText = (key: EditableMessage["key"], d: VisitData, o?: TextOptions) => {
   const v = d.visit
@@ -62,7 +66,7 @@ const visitText = (key: EditableMessage["key"], d: VisitData, o?: TextOptions) =
   let middle = sameDay && v.startTime ? `Your ${v.name} is still ${shortDay(v.day)}, now at ${timeText(v.startTime)}.` : fillTemplate(withoutHello(bodyOf(o?.templates, key, "sms")), { service: v.name, address: v.address, day: shortDay(v.day), time: v.startTime ? timeText(v.startTime) : null, who: person, speaker })
   if (asked && !sameDay) middle = middle.replace(/\s*Another day\?\s*$/, "")
   const note = key === "date-moved" ? noteLine(v.note) : ""
-  return `${openText(middle, o?.company, person)}${note ? ` ${note}` : ""} ${visitLinkTail(key, v, d.accountUrl, asked, sameDay, o?.company)}${tail(o)}`
+  return `${openText(middle, o?.company, person)}${note ? ` ${note}` : ""}${spaced(visitLinkTail(key, v, d.accountUrl, asked, sameDay, o?.company))}${tail(o)}`
 }
 
 export const dateSetText = (d: VisitData, o?: TextOptions) => visitText("date-set", d, o)

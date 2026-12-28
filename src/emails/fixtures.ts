@@ -57,7 +57,7 @@ export const EMAIL_LABELS: Record<EmailKind | "sign-in", string> = {
   "date-set": "Day set",
   "date-moved": "Day moved",
   "day-before": "Day before",
-  "date-confirm": "Two weeks out",
+  "date-confirm": "A week before",
   receipt: "Receipt",
   refund: "Refund receipt",
   invoice: "Invoice",

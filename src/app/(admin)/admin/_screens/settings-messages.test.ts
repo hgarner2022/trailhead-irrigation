@@ -16,7 +16,7 @@ const row = (key: string, channel: "sms" | "email") => editableRows(state.settin
 describe("the rows", () => {
   it("are the ten messages the office edits, each named and with its locked words", () => {
     const rows = editableRows(state.settings.messages)
-    expect(rows.map(messageName)).toEqual(["Day set, text", "Day set, email", "Day moved, text", "Day moved, email", "Two weeks out, text", "Two weeks out, email", "Day before, text", "Day before, email", "On the way, text", "Invoice reminder, text"])
+    expect(rows.map(messageName)).toEqual(["Day set, text", "Day set, email", "Day moved, text", "Day moved, email", "A week before, text", "A week before, email", "Day before, text", "Day before, email", "On the way, text", "Invoice reminder, text"])
     expect(channelWord("sms")).toBe("Text")
     expect(channelWord("email")).toBe("Email")
     expect(lockedWords(row("day-before", "sms"))).toContain('Starts with "Hey, this is (first name) with Trailhead Lawn & Irrigation." when someone is on the visit, or "Hello from Trailhead Lawn & Irrigation." when no one is.')
@@ -56,8 +56,8 @@ describe("messageProblems", () => {
 })
 
 describe("previewMessage", () => {
-  it("shows the number customers text when the server handed one in", () => {
-    for (const channel of ["sms", "email"] as const) expect(previewMessage(row("day-before", channel), { ...data, textPhone: "+15555550100" }).text).toContain("Text Ryan at (555) 555-0100.")
+  it("the day-before preview says nothing about changing the visit and prints no texting number", () => {
+    for (const channel of ["sms", "email"] as const) expect(previewMessage(row("day-before", channel), { ...data, textPhone: "+15555550100" }).text).not.toMatch(/Need to change|Text Ryan|555-0100/)
   })
   it("shows a text exactly as sent, with its length and parts", () => {
     const p = previewMessage(row("day-before", "sms"), data)
