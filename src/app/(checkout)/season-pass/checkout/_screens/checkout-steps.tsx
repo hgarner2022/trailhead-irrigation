@@ -1,5 +1,6 @@
 "use client"
 
+import { textLinkClass } from "@/components/blocks/TextLink"
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { optionClass } from "@/components/blocks/option-styles"
@@ -91,7 +92,7 @@ export function ZonesStep({ state, set, summary }: StepProps & { summary?: React
   )
 }
 
-const LINK = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
+const LINK = textLinkClass({ touch: "inline", weight: "medium" })
 
 const CONTACT = [
   { key: "firstName", label: "First name", type: "text", autoComplete: "given-name", inputMode: undefined },

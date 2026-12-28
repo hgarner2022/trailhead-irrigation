@@ -1,5 +1,6 @@
 "use client"
 
+import { textLinkClass } from "@/components/blocks/TextLink"
 import Link from "next/link"
 import { AddToCalendarLinks } from "@/components/blocks/AddToCalendarLinks"
 import { BookedCard, type BookedVisitLine } from "@/components/blocks/BookedCard"
@@ -20,7 +21,7 @@ import type { BookedVisitFacts } from "./booking-form-types"
 // request." and the contact the customer gave, never a time we do not know; a request for a quote adds Ryan's number as plain help. The words follow how the customer asked to be reached. Pure props.
 
 // 44px tall, as every account link is (min-h-(--control-touch))
-const LINK = "inline-flex min-h-(--control-touch) items-center font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
+const LINK = textLinkClass({ touch: "inline", weight: "medium", className: "inline-flex min-h-(--control-touch) items-center" })
 
 /** Who is coming in the day-before reminder's own words (Settings › Messages, "{who} is coming tomorrow at {time}"): the first name of the person on the visit, else "The Trailhead crew" (`whoIsComingFirst`, the emails' rule). */
 const coming = (who: string | null, time: string | null, service?: string) => fillTemplate(`{who} is coming tomorrow at {time}${service ? " for your {service}" : ""}.`, { who: whoIsComingFirst({ who }), time, service })

@@ -1,6 +1,7 @@
+import { textLinkClass } from "@/components/blocks/TextLink"
 import { EMAIL_OFFERS_LINE } from "@/lib/consent/given"
 
-const LINK = "-my-3 inline-block py-3 font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
+const LINK = textLinkClass({ touch: "inline", weight: "medium", className: "-my-3 inline-block py-3" })
 
 function TermsLink({ href, children }: { href: string; children: string }) {
   return (
