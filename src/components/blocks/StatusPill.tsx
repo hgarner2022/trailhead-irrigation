@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils"
-import { Badge } from "@/components/ui/badge"
+import { Badge, type BadgeTone } from "@/components/ui/badge"
 import type { PassStatus } from "@/lib/admin/types"
 import { ACTIVE_WORD, JOB_WORDS, REASON_WORDS, WORK_WORDS, type Job, type JobState, type MoneyState, type WorkState } from "@/lib/admin/jobs"
 
@@ -50,17 +50,17 @@ const LABELS: Record<PillStatus, string> = {
   "quote-archived": "Archived",
 }
 
-const GOOD = "bg-positive/10 text-positive-deep border-positive/30"
-const GOLD = "bg-warning/14 text-warning-ink border-warning/40"
-const BAD = "bg-destructive/10 text-destructive border-destructive/30"
-const OVER = "bg-stone text-muted-foreground border-border"
+const GOOD: BadgeTone = "good"
+const GOLD: BadgeTone = "waiting"
+const BAD: BadgeTone = "bad"
+const OVER: BadgeTone = "over"
 // Booked and Today are the info tone (a navy tint: all is well, nothing to do until the day); Active (On my way sent, not yet done) is the progress tone, solid navy, because it is the one thing happening right now
-const INFO = "bg-navy/10 text-navy border-navy/30"
-const PROGRESS = "bg-navy text-white border-navy"
+const INFO: BadgeTone = "info"
+const PROGRESS: BadgeTone = "progress"
 
 // Brand orange is never a status colour (Hannah, Nov 19 2026; docs/plans/2026-11-19-status-colours-research.md): orange is for actions.
 // Green is an outcome (done, paid), navy is booked or happening, gold is waiting on a person, red is wrong, grey is over or not started.
-const TONES: Record<PillStatus, string> = {
+const TONES: Record<PillStatus, BadgeTone> = {
   "needs-a-day": GOLD,
   scheduled: INFO,
   routed: INFO,
@@ -113,7 +113,7 @@ export function StatusPill({ status, label, size = "sm", className, ...rest }: S
   // "not-yet" has no word: nothing is due yet, so nothing is drawn
   if (!word) return null
   return (
-    <Badge {...rest} data-slot="status-pill" data-status={status} data-size={size} variant="outline" className={cn("gap-1.5 whitespace-nowrap rounded-full", size === "lg" && "px-3 py-1 type-admin-body", TONES[status], className)}>
+    <Badge {...rest} data-slot="status-pill" data-status={status} data-size={size} variant={TONES[status]} className={cn("gap-1.5 whitespace-nowrap rounded-full", size === "lg" && "px-3 py-1 type-admin-body", className)}>
       <span aria-hidden data-slot="status-dot" className="size-1.5 shrink-0 rounded-full bg-current" />
       {word}
     </Badge>
