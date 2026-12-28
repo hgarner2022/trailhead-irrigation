@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
-import { eq } from "drizzle-orm"
+import { eq, and } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { applyCardUpdate } from "@/lib/stripe/card-update"
@@ -261,6 +261,10 @@ describe("visits.areaDays and visits.pick for a one-off job and the 24-hour cut-
     const { start } = offer.slots[1]!
     await expect(callApi(me(dana, at), visitsPick, { id: v.id, day: offer.day, start })).resolves.toMatchObject({ status: "scheduled", scheduledOn: offer.day, startTime: start })
     expect(await read()).toMatchObject({ scheduledOn: offer.day, window: timePhrase(start) })
+    // the move's event says what was recommended among the days offered, and whether this was it
+    const best = offers.flatMap((o) => o.slots.filter((x) => "recommended" in x && x.recommended).map((x) => ({ day: o.day, start: x.start })))[0]!
+    const moves = await db.select().from(s.event).where(and(eq(s.event.visitId, v.id), eq(s.event.kind, "visit.moved")))
+    expect(moves[0]!.detail).toMatchObject({ recommended: best, tookRecommended: best.day === offer.day && best.start === start })
     expect((await db.select().from(s.visit).where(eq(s.visit.id, v.id)))[0]).toMatchObject({ startChosenBy: "customer" })
   })
 

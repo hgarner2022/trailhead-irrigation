@@ -27,6 +27,8 @@ import { TERMS_VERSION } from "@/lib/season-pass"
 import { bookVisitTime } from "@/lib/scheduling/server/book-time"
 import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
 import { loadOpenDays } from "@/lib/scheduling/server/offers"
+import { streetPoint } from "@/lib/scheduling/server/street-point"
+import { recommendedOf, recommendedRecord } from "@/lib/scheduling/recommended-record"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { inBookableWindow } from "@/lib/services-window"
 import { getStripe } from "@/lib/stripe/client"
@@ -88,7 +90,8 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   // The day and time must be one of the open starts by the one offer rule; this caller's own hold on it does not count against it.
   const holder = holderOf(ctx)
   await claimOwnHolds(ctx, input.clientKey)
-  const { open } = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, zones: input.zones, today: day, noticeFrom: noticeFrom(ctx), holder, now: ctx.now, seasonWindow: true }, 120)
+  const point = await streetPoint(ctx.db, org, { street: line1, town })
+  const { open } = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, point, zones: input.zones, today: day, noticeFrom: noticeFrom(ctx), holder, now: ctx.now, seasonWindow: true }, 120)
   const offered = open.find((o) => o.day === input.day)?.slots.filter((x) => x.start === input.start) ?? []
   if (offered.length === 0) throw new ApiError("unprocessable", GONE)
   // The person this caller holds the slot for, else the first whose slot it is.
@@ -136,7 +139,7 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
 
   // The money story is the same one an office-made job has: sold, with the lines; then the visit's day and time.
   await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: job!.id, customerId: cust.id, jobId: job!.id, kind: "job.sold", detail: { source: "website", name: line.name, kind: service.kind }, who, at: ctx.now })
-  await recordEvent(ctx.db, { organizationId: org, about: "visit", aboutId: visit!.id, customerId: cust.id, jobId: job!.id, visitId: visit!.id, kind: "visit.scheduled", detail: { visit: service.kind, name: visitName(service.kind), day: input.day, person: person?.name ?? "", personId, from: null, startTime: input.start, source: "booking" }, who, at: ctx.now })
+  await recordEvent(ctx.db, { organizationId: org, about: "visit", aboutId: visit!.id, customerId: cust.id, jobId: job!.id, visitId: visit!.id, kind: "visit.scheduled", detail: { visit: service.kind, name: visitName(service.kind), day: input.day, person: person?.name ?? "", personId, from: null, startTime: input.start, source: "booking", ...recommendedRecord(recommendedOf(open), input) }, who, at: ctx.now })
   await emitEvent(ctx.db, org, "visit.scheduled", { visitId: visit!.id, personId, scheduledOn: input.day, from: null })
   if (input.note) await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: job!.id, customerId: cust.id, jobId: job!.id, visitId: visit!.id, kind: "note", detail: { text: input.note }, who, at: ctx.now })
   if (emailDiffers) await named("note", { text: "Email differs from the one on file.", system: true })
@@ -213,7 +216,8 @@ async function create(ctx: Ctx, input: BookingCreateInput): Promise<BookingCreat
   let service = asked
   if (!quoted) {
     service = await resolveBookableService(ctx, input.service, input.zones)
-    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: where.town, zones: input.zones, today: today(ctx), noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now, seasonWindow: true }, 120)
+    const point = await streetPoint(ctx.db, ctx.organizationId, { street: line1, town: where.town })
+    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: where.town, point, zones: input.zones, today: today(ctx), noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now, seasonWindow: true }, 120)
     if (open.length > 0) throw new ApiError("invalid", "Pick a day and a time", [{ path: "day", message: "A day and a start time are needed" }])
   }
   const row = await createRequest(ctx, {

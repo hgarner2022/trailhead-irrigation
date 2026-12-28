@@ -69,11 +69,11 @@ export function zipOf(place: { zip: string; town: string }, area: ServiceArea = 
 const unread = (error: unknown): null | [] => (error instanceof ApiError && ["unprocessable", "invalid", "not_found", "forbidden"].includes(error.code) ? [] : null)
 
 /** The open days for a service at an address, from the one offer rule (`schedule.slots`), one list: each day with every start a person has open, soonest day first. Null when they could not be read, which is never "no day is open". */
-export async function bookingOffers(ctx: Ctx, q: { serviceKey: string; zones?: number; town: string; from?: string; until?: string }): Promise<DayTimeOffer[] | null> {
+export async function bookingOffers(ctx: Ctx, q: { serviceKey: string; zones?: number; town: string; street?: string; from?: string; until?: string }): Promise<DayTimeOffer[] | null> {
   const first = q.from ?? undefined
   const days = first && q.until ? Math.min(60, Math.max(1, Math.round((Date.parse(q.until) - Date.parse(first)) / 86_400_000) + 1)) : 28
   try {
-    const out = await callApi(ctx, scheduleSlots, { service: await bandKey(ctx, q.serviceKey, q.zones), zones: q.zones, town: q.town as never, ...(first ? { from: first } : {}), days })
+    const out = await callApi(ctx, scheduleSlots, { service: await bandKey(ctx, q.serviceKey, q.zones), zones: q.zones, town: q.town as never, street: q.street, ...(first ? { from: first } : {}), days })
     // each start once (two people free at one start is one choice); the one the engine marked `recommended` carries the mark, so the form can say "Recommended" under it
     const byDay = new Map<string, Map<string, boolean>>()
     for (const d of out.data) {
@@ -98,11 +98,11 @@ async function bandKey(ctx: Ctx, key: string, zones: number | undefined): Promis
 }
 
 /** Holds the time the customer tapped for the minutes it takes to finish booking; a refusal is told nothing (the booking itself refuses a time that is gone). */
-export async function holdBookingSlot(ctx: Ctx, q: { clientKey: string; serviceKey: string; zones?: number; town: string; day: string; start: string }): Promise<boolean> {
+export async function holdBookingSlot(ctx: Ctx, q: { clientKey: string; serviceKey: string; zones?: number; town: string; street?: string; day: string; start: string }): Promise<boolean> {
   try {
     const [row] = await ctx.db.select({ kind: s.service.kind, key: s.service.key }).from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, await bandKey(ctx, q.serviceKey, q.zones))))
     if (!row) return false
-    await callApi(ctx, scheduleHold, { bookingKey: q.clientKey, slots: [{ kind: row.kind, service: row.key, town: q.town as never, zones: q.zones, day: q.day, start: q.start }] })
+    await callApi(ctx, scheduleHold, { bookingKey: q.clientKey, street: q.street, slots: [{ kind: row.kind, service: row.key, town: q.town as never, zones: q.zones, day: q.day, start: q.start }] })
     return true
   } catch {
     return false
@@ -209,9 +209,9 @@ export async function makeRequest(ctx: Ctx, r: RequestSend, clientKey: string, w
 type PassKind = "turn-on" | "inspection" | "blowout"
 
 /** The open days and exact times for one visit of a Season Pass bought today (`bookings.passDays`), in the calendar's shape; none for a visit that takes a preference, null when they could not be read. */
-export async function passOffers(ctx: Ctx, q: { kind: PassKind; zones: number; town: string }): Promise<DayTimeOffer[] | null> {
+export async function passOffers(ctx: Ctx, q: { kind: PassKind; zones: number; town: string; street?: string }): Promise<DayTimeOffer[] | null> {
   try {
-    const out = await callApi(ctx, bookingsPassDays, { kind: q.kind, zones: q.zones, town: q.town as never })
+    const out = await callApi(ctx, bookingsPassDays, { kind: q.kind, zones: q.zones, town: q.town as never, street: q.street })
     return out.data.map((d) => ({ day: d.day, ...(d.slots.some((x) => x.recommended) ? { best: true } : {}), times: d.slots.map((x) => (x.recommended ? { start: x.start, best: true } : { start: x.start })) }))
   } catch (error) {
     return unread(error)
@@ -219,11 +219,11 @@ export async function passOffers(ctx: Ctx, q: { kind: PassKind; zones: number; t
 }
 
 /** Holds every time the customer tapped for a pass's visits, in one call (every slot or none); a refusal is told nothing (the sale itself refuses a time that is gone). */
-export async function holdPassSlots(ctx: Ctx, q: { clientKey: string; zones: number; town: string; slots: { kind: PassKind; day: string; start: string }[] }): Promise<boolean> {
+export async function holdPassSlots(ctx: Ctx, q: { clientKey: string; zones: number; town: string; street?: string; slots: { kind: PassKind; day: string; start: string }[] }): Promise<boolean> {
   if (q.slots.length === 0) return false
   try {
     const { season } = await callApi(ctx, bookingsPassDays, { kind: q.slots[0]!.kind, zones: q.zones, town: q.town as never })
-    await callApi(ctx, scheduleHold, { bookingKey: q.clientKey, slots: q.slots.map((x) => ({ kind: x.kind, town: q.town as never, zones: q.zones, season, day: x.day, start: x.start })) })
+    await callApi(ctx, scheduleHold, { bookingKey: q.clientKey, street: q.street, slots: q.slots.map((x) => ({ kind: x.kind, town: q.town as never, zones: q.zones, season, day: x.day, start: x.start })) })
     return true
   } catch {
     return false

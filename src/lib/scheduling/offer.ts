@@ -322,7 +322,7 @@ export function openDaysFor(input: OfferInputs, need: number): Open[] {
 const bySlotScore = (a: OfferSlot, b: OfferSlot): number => a.score - b.score || a.start.localeCompare(b.start) || a.personId.localeCompare(b.personId)
 
 /** The one slot with the lowest score across days; ties: earlier day, earlier start, lower person id. Null when there are none. */
-export function lowestScore<T extends { day: string; slot: OfferSlot }>(rows: readonly T[]): T | null {
+export function lowestScore<T extends { day: string; slot: Pick<OfferSlot, "score" | "start" | "personId"> }>(rows: readonly T[]): T | null {
   let best: T | null = null
   for (const r of rows) {
     if (!best || r.slot.score < best.slot.score || (r.slot.score === best.slot.score && (r.day < best.day || (r.day === best.day && (r.slot.start < best.slot.start || (r.slot.start === best.slot.start && r.slot.personId < best.slot.personId)))))) best = r

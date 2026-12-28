@@ -2,6 +2,9 @@ import { z } from "zod"
 import type { Ctx } from "../../core/context"
 import { Day, Id, mountainDay } from "../shared"
 
+/** The street a new booking is for, as words: the server finds its point (`streetPoint`). Left out, or not found, the town centre stands in. */
+export const StreetInput = z.string().trim().max(200).optional().describe("The street address the visit is for, e.g. `480 Briggs St`, in the town given. Times are then worked out from that address. Optional; give the same street everywhere a time is offered, held or booked (`bookings.create` reads it from `property.address`).")
+
 /** One open start time on an offered day, with the person it belongs to. The office reads all of it; a customer reads `CustomerOfferOut` instead. */
 export const OfferSlotOut = z.object({
   start: z.string().describe("HH:MM, Mountain, on the half hour."),
