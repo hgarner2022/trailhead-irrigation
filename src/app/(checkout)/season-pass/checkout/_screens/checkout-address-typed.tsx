@@ -32,7 +32,7 @@ export interface TypedAddressProps {
   onValues?: (values: TypedValues) => void
 }
 
-const FIELD = "h-14 rounded-lg bg-background px-4 text-base shadow-sm"
+const FIELD = "h-14 rounded-lg bg-background px-4 type-body shadow-sm"
 const MIN_STREET = 3
 export const STREET_PROBLEM = "We need your street address, with the house number."
 export const CITY_PROBLEM = "Add your city."
@@ -111,7 +111,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
   return (
     <div data-slot="typed-address" className="grid gap-5">
       <div className="grid gap-2">
-        <Label htmlFor={`${id}-line1`} className="leading-5 text-muted-foreground">
+        <Label htmlFor={`${id}-line1`} className="type-label text-muted-foreground">
           Street address
         </Label>
         <Input
@@ -132,7 +132,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
       </div>
       <div className="grid gap-6 sm:grid-cols-[1fr_8rem]">
         <div className="grid gap-2">
-          <Label htmlFor={`${id}-city`} className="leading-5 text-muted-foreground">
+          <Label htmlFor={`${id}-city`} className="type-label text-muted-foreground">
             City
           </Label>
           <Input
@@ -151,7 +151,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
           {note("city")}
         </div>
         <div className="grid gap-2">
-          <Label htmlFor={`${id}-zip`} className="leading-5 text-muted-foreground">
+          <Label htmlFor={`${id}-zip`} className="type-label text-muted-foreground">
             ZIP
           </Label>
           <Input

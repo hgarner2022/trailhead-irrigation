@@ -71,7 +71,7 @@ function ServiceQuestions({ service, extras, onExtras }: { service: ServiceEntry
       <>
         <ChoiceChips legend="Project" options={(Object.keys(INSTALL_WORDS) as InstallType[]).map((t) => ({ value: t, label: INSTALL_WORDS[t] }))} value={extras.installType} onChange={(installType) => set({ installType: installType as InstallType })} />
         <FormRow label="Rough area, square feet">
-          <Input name="area" inputMode="numeric" value={extras.area} onChange={(e) => set({ area: e.target.value.replace(/[^\d,]/g, "") })} className="h-12 max-w-48 rounded-lg bg-background px-4 text-base shadow-sm" />
+          <Input name="area" inputMode="numeric" value={extras.area} onChange={(e) => set({ area: e.target.value.replace(/[^\d,]/g, "") })} className="h-12 max-w-48 rounded-lg bg-background px-4 type-body shadow-sm" />
         </FormRow>
       </>
     )
@@ -122,7 +122,7 @@ function NoteAndPhotos({ id, service, ...shared }: Shared & { id: string; servic
   return (
     <>
       <Section id={`${id}-note`} label="Note for the crew" hint="Optional.">
-        <Textarea aria-labelledby={`${id}-note`} aria-describedby={`${id}-note-hint`} value={shared.note} onChange={(e) => shared.onNote(e.target.value)} className="min-h-20 text-base" />
+        <Textarea aria-labelledby={`${id}-note`} aria-describedby={`${id}-note-hint`} value={shared.note} onChange={(e) => shared.onNote(e.target.value)} className="min-h-20 type-body" />
       </Section>
       {!shared.photosOff && (
         <Section id={`${id}-photos`} label="Photos">
@@ -179,7 +179,7 @@ export function QuoteDetails({ service, ...shared }: Shared & { /** the service 
     <div data-slot="booking-details" className="space-y-8">
       {service && <p data-slot="quote-service-name" className="-mt-4 type-option text-navy">{service}</p>}
       <FormRow label="What do you need?">
-        <Textarea value={shared.note} onChange={(e) => shared.onNote(e.target.value)} className="min-h-28 text-base" data-autofocus />
+        <Textarea value={shared.note} onChange={(e) => shared.onNote(e.target.value)} className="min-h-28 type-body" data-autofocus />
       </FormRow>
       {!shared.photosOff && (
         <section aria-labelledby="photos-heading">

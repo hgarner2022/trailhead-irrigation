@@ -34,7 +34,7 @@ export interface BookingCardProps {
 }
 
 /** A text action beside the form ("Use a different card", "Not now"): the button set's `link` variant, underlined, 44px tall. */
-const TEXT_ACTION = "h-auto min-h-(--control-touch) px-0 text-base font-semibold text-primary-deep underline underline-offset-2"
+const TEXT_ACTION = "h-auto min-h-(--control-touch) px-0 type-body font-semibold text-primary-deep underline underline-offset-2"
 
 export function BookingCard({ saved, savedWords, pass, onSkip, onFile, other = false, onOther, prototype = false, slot }: BookingCardProps) {
   const useFile = Boolean(onFile) && !other

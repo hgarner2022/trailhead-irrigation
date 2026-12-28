@@ -227,7 +227,7 @@ export default async function SmartControllerCityPage({
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   8 zones or fewer
                 </p>
-                <CardTitle className="type-site-card">Rachio 3, 8 zones</CardTitle>
+                <CardTitle>Rachio 3, 8 zones</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-1 flex-col gap-4">
                 <div>
@@ -279,7 +279,7 @@ export default async function SmartControllerCityPage({
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   9 to 16 zones
                 </p>
-                <CardTitle className="type-site-card">Rachio 3, 16 zones</CardTitle>
+                <CardTitle>Rachio 3, 16 zones</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-1 flex-col gap-4">
                 <div>
