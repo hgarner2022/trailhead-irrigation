@@ -37,6 +37,10 @@ export interface TimeOffDialogProps {
   saved?: Omit<TimeOffListProps, "none">
   /** the add button's words when this is a request an admin answers: "Request time off" (Profile, a tech). Default "Add time off" */
   saveLabel?: string
+  /** the dialog's title; "Request time off" when it is a request. Default "Time off" */
+  title?: string
+  /** the line under Note; null draws none (a request's note is read by the admin who answers it). Default "Staff only" */
+  noteHint?: string | null
 }
 
 // the calendar opens from today, or from the saved first day when time off already started
@@ -45,15 +49,15 @@ function earliest(saved: string) {
   return saved && saved < today ? saved : today
 }
 
-export function TimeOffDialog({ open, onOpenChange, people, initial, mode = "add", visitsInside = [], onSave, onRemove, onMoveThem, hidePerson, saved, saveLabel }: TimeOffDialogProps) {
+export function TimeOffDialog({ open, onOpenChange, people, initial, mode = "add", visitsInside = [], onSave, onRemove, onMoveThem, hidePerson, saved, saveLabel, title = "Time off", noteHint }: TimeOffDialogProps) {
   return (
-    <ConfirmDialog title="Time off" open={open} onOpenChange={onOpenChange} actions="none" size="md" slot="time-off-dialog">
-      <Form saved={saved} saveLabel={saveLabel} hidePerson={hidePerson} people={people} initial={initial} mode={mode} visitsInside={visitsInside} onSave={onSave} onRemove={onRemove} onMoveThem={onMoveThem} onDone={() => onOpenChange(false)} />
+    <ConfirmDialog title={title} open={open} onOpenChange={onOpenChange} actions="none" size="md" slot="time-off-dialog">
+      <Form saved={saved} saveLabel={saveLabel} noteHint={noteHint} hidePerson={hidePerson} people={people} initial={initial} mode={mode} visitsInside={visitsInside} onSave={onSave} onRemove={onRemove} onMoveThem={onMoveThem} onDone={() => onOpenChange(false)} />
     </ConfirmDialog>
   )
 }
 
-function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThem, onDone, hidePerson, saved, saveLabel = "Add time off" }: Pick<TimeOffDialogProps, "people" | "initial" | "visitsInside" | "onSave" | "onRemove" | "onMoveThem" | "hidePerson" | "saved" | "saveLabel"> & { mode: "add" | "edit"; onDone: () => void }) {
+function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThem, onDone, hidePerson, saved, saveLabel = "Add time off", noteHint = "Staff only" }: Pick<TimeOffDialogProps, "people" | "initial" | "visitsInside" | "onSave" | "onRemove" | "onMoveThem" | "hidePerson" | "saved" | "saveLabel" | "noteHint"> & { mode: "add" | "edit"; onDone: () => void }) {
   const uid = useId()
   const [v, setV] = useState(initial)
   const [tried, setTried] = useState(false)
@@ -120,7 +124,7 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
             </div>
           </FormRow>
         )}
-        <FormRow label="Note" hint="Staff only">
+        <FormRow label="Note" hint={noteHint ?? undefined}>
           <Input value={v.note} maxLength={NOTE_MAX} onChange={(e) => set("note", e.target.value)} className="min-h-(--control-touch)" />
         </FormRow>
         {inside.length > 0 && (

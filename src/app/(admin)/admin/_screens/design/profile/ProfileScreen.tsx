@@ -133,6 +133,8 @@ function Profile({ me, requests: initial, today, places = fixturePlaces, default
           people={[{ id: me.id, name: me.name }]}
           initial={{ personId: me.id, allDay: true, from: today, to: today, startTime: "12:00", endTime: "14:00", note: "" }}
           saveLabel={tech ? "Request time off" : "Add time off"}
+          title={tech ? "Request time off" : "Time off"}
+          noteHint={tech ? null : "Staff only"}
           onSave={add}
         />
       )}

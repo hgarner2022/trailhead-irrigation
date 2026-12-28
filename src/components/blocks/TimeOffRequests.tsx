@@ -15,13 +15,15 @@ export interface TimeOffRequestsProps {
   onRemove?: (request: TimeOffRequest) => void | Promise<void>
   /** approver: opens the request to answer it */
   onReview?: (request: TimeOffRequest) => void
+  /** approver: the list is under the person's own name already (their row in Settings, People), so a line does not say it again */
+  unnamed?: boolean
   /** the line for none; left out, nothing is drawn for none */
   none?: string
 }
 
 const PILL: Record<RequestState, PillStatus> = { pending: "pending", approved: "quote-approved", declined: "quote-declined" }
 
-export function TimeOffRequests({ list, audience, onRemove, onReview, none }: TimeOffRequestsProps) {
+export function TimeOffRequests({ list, audience, onRemove, onReview, unnamed, none }: TimeOffRequestsProps) {
   if (list.length === 0) return none ? <p className="py-2 type-admin-body text-muted-foreground">{none}</p> : null
   return (
     <ul data-slot="time-off-requests" className="w-full divide-y divide-border">
@@ -32,7 +34,7 @@ export function TimeOffRequests({ list, audience, onRemove, onReview, none }: Ti
           <li key={r.id} data-state={r.state} className="flex min-h-(--control-touch) flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 type-admin-body">
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-foreground">{audience === "approver" ? `${r.personName}, ${words}` : words}</span>
+                <span className="text-foreground">{audience === "approver" && !unnamed ? `${r.personName}, ${words}` : words}</span>
                 <StatusPill status={PILL[r.state]} label={STATE_WORDS[r.state]} />
               </span>
               {quiet && <span className="type-admin-meta text-muted-foreground [overflow-wrap:anywhere]">{quiet}</span>}

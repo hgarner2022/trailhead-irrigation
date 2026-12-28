@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { BadgeCheck, Ban, Banknote, CalendarCheck, CalendarX, CircleDashed, Clock, Clock3, CreditCard, ClipboardList, MessageSquare, MessageSquareOff, ReceiptText, UserRound, type LucideIcon } from "lucide-react"
+import { BadgeCheck, Ban, Banknote, CalendarCheck, CalendarClock, CalendarX, CircleDashed, Clock, Clock3, CreditCard, ClipboardList, MessageSquare, MessageSquareOff, ReceiptText, UserRound, type LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Attention } from "@/lib/admin/types"
 import { isJevRow } from "@/lib/admin/jev-row"
@@ -59,6 +59,8 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   unplaced: { icon: CalendarX, tone: "bg-warning/10 text-warning", name: "Unscheduled" },
   // neutral, as the visit's own Waiting on customer pill is (the Nov 18 design's default); the clock is the calendar legend's mark for it
   waiting: { icon: Clock3, tone: "bg-stone text-muted-foreground", name: "Waiting on customer" },
+  // a tech asked for time off and an admin has not answered (PROTOTYPE: no handler raises it yet, docs/plans/2026-12-28-personal-settings-time-off-research.md)
+  "time-off-request": { icon: CalendarClock, tone: "bg-primary/10 text-primary-dark", name: "Time off request" },
 }
 
 /** The record a row is about, and the address of its own page: the row opens that record in the one panel over Home (docs/plans/2026-11-18-admin-holistic-design.md, 5.1) and a link opened in a new tab goes to the page. */

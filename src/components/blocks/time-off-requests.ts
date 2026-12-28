@@ -38,5 +38,5 @@ export function sortRequests<T extends Pick<TimeOffRequest, "state" | "from">>(l
   return [...list].sort((a, b) => Number(b.state === "pending") - Number(a.state === "pending") || a.from.localeCompare(b.from))
 }
 
-/** The Home row an admin gets: "Time off request: Aaron Kim asked for Fri, Apr 23". */
+/** The Home row an admin gets: "Time off request: Aaron Lee asked for Fri, Apr 23". */
 export const requestRowWords = (r: TimeOffRequest) => `Time off request: ${r.personName} asked for ${requestWords(r)}`
