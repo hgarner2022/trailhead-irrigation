@@ -35,6 +35,8 @@ export interface TimeOffDialogProps {
   hidePerson?: boolean
   /** what the person already has, listed above the form with Remove beside each day (the same list Settings, People draws) */
   saved?: Omit<TimeOffListProps, "none">
+  /** the add button's words when this is a request an admin answers: "Request time off" (Profile, a tech). Default "Add time off" */
+  saveLabel?: string
 }
 
 // the calendar opens from today, or from the saved first day when time off already started
@@ -43,15 +45,15 @@ function earliest(saved: string) {
   return saved && saved < today ? saved : today
 }
 
-export function TimeOffDialog({ open, onOpenChange, people, initial, mode = "add", visitsInside = [], onSave, onRemove, onMoveThem, hidePerson, saved }: TimeOffDialogProps) {
+export function TimeOffDialog({ open, onOpenChange, people, initial, mode = "add", visitsInside = [], onSave, onRemove, onMoveThem, hidePerson, saved, saveLabel }: TimeOffDialogProps) {
   return (
     <ConfirmDialog title="Time off" open={open} onOpenChange={onOpenChange} actions="none" size="md" slot="time-off-dialog">
-      <Form saved={saved} hidePerson={hidePerson} people={people} initial={initial} mode={mode} visitsInside={visitsInside} onSave={onSave} onRemove={onRemove} onMoveThem={onMoveThem} onDone={() => onOpenChange(false)} />
+      <Form saved={saved} saveLabel={saveLabel} hidePerson={hidePerson} people={people} initial={initial} mode={mode} visitsInside={visitsInside} onSave={onSave} onRemove={onRemove} onMoveThem={onMoveThem} onDone={() => onOpenChange(false)} />
     </ConfirmDialog>
   )
 }
 
-function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThem, onDone, hidePerson, saved }: Pick<TimeOffDialogProps, "people" | "initial" | "visitsInside" | "onSave" | "onRemove" | "onMoveThem" | "hidePerson" | "saved"> & { mode: "add" | "edit"; onDone: () => void }) {
+function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThem, onDone, hidePerson, saved, saveLabel = "Add time off" }: Pick<TimeOffDialogProps, "people" | "initial" | "visitsInside" | "onSave" | "onRemove" | "onMoveThem" | "hidePerson" | "saved" | "saveLabel"> & { mode: "add" | "edit"; onDone: () => void }) {
   const uid = useId()
   const [v, setV] = useState(initial)
   const [tried, setTried] = useState(false)
@@ -152,7 +154,7 @@ function Form({ people, initial, mode, visitsInside, onSave, onRemove, onMoveThe
           Cancel
         </Button>
         <Button type="button" onClick={save}>
-          {mode === "edit" ? "Save" : "Add time off"}
+          {mode === "edit" ? "Save" : saveLabel}
         </Button>
       </DialogFooter>
     </>

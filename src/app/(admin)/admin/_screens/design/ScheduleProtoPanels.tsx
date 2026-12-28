@@ -73,6 +73,7 @@ export function SchedulePeek({ p }: { p: Proto }) {
       onEdit={p.live?.readOnly ? undefined : () => p.setDialog({ kind: "schedule", id: visit.id, job: false })}
       onMarkDone={() => p.markDone(visit.id)}
       onOpenJob={() => p.openJob(visit.id)}
+      more={p.live?.peekMore?.(visit.id)}
       onClose={closePeek}
     />
   )

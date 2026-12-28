@@ -23,6 +23,11 @@ describe("peekPlacement", () => {
     expect(left).toMatchObject({ side: "right", mode: "over", width: 280 })
     expect(left.anchor.left).toBe(0)
   })
+  it("takes the right edge for a block wider than half the calendar (one person's Day), away from the block's words", () => {
+    const p = peekPlacement({ left: 56, right: 1000, top: 100, bottom: 160 }, area(1000))
+    expect(p).toMatchObject({ side: "left", mode: "over", width: 280 })
+    expect(p.anchor.left).toBe(1000)
+  })
   it("never makes the card wider than the calendar", () => {
     expect(peekPlacement(block(10, 50), area(200)).width).toBe(184)
   })

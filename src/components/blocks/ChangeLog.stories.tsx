@@ -24,6 +24,24 @@ export const Default: Story = {
   render: (args) => narrow(<ChangeLog {...args} />),
 }
 
+// More than five: the table shows five and pages through the rest.
+const many: SettingsChange[] = Array.from({ length: 12 }, (_, i) => ({ ...changes[i % changes.length], id: `many-${i}`, at: new Date(Date.UTC(2026, 10, 12 - i, 17, 5 * i)).toISOString() }))
+
+export const Paged: Story = {
+  args: { changes: many },
+  render: (args) => narrow(<ChangeLog {...args} />),
+}
+
+export const PhonePaged: Story = {
+  args: { changes: many },
+  globals: { viewport: { value: "phone", isRotated: false } },
+  render: (args) => (
+    <div className="w-[360px] max-w-full">
+      <ChangeLog {...args} />
+    </div>
+  ),
+}
+
 export const Empty: Story = {
   args: { changes: [] },
   render: (args) => narrow(<ChangeLog {...args} />),

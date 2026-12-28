@@ -23,6 +23,7 @@ import { hhmm, liveStore } from "./live-schedule-effects"
 import { NewJob } from "./NewJob"
 import { RecordHost, useOpenVisit } from "./RecordHost"
 import { NotifyMoveDialog } from "./NotifyMoveDialog"
+import { SchedulePeekMore } from "./SchedulePeekMore"
 
 // Where Ryan lives in season: the reviewed Schedule (`ScheduleStage`, the one Week, Day, Month and List screen of Storybook's "Schedule prototype") on the app's own data
 // (docs/DESIGN.md "Schedule calendar", the live Schedule). `scheduleWorldOf` turns the data into the calendar's world; the prototype's hook runs it; `liveStore` sends each change to the API
@@ -84,7 +85,7 @@ export function ScheduleScreen(props: ScheduleScreenProps) {
   )
 }
 
-function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, ownPersonId, visitActions, timeOffActions, jev }: ScheduleScreenProps) {
+function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, canCollect, ownPersonId, visitActions, jobActions, timeOffActions, jev }: ScheduleScreenProps) {
   const router = useRouter()
   const openVisit = useOpenVisit()
   const world = useMemo(() => scheduleWorldOf(data, today), [data, today])
@@ -152,6 +153,8 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       readOnly,
       dropOpensDialog: true,
       onMarkDone: (id) => openVisit?.(id),
+      // the peek's More: the visit panel's own actions and dialogs for that visit (Send a text, On my way, Not complete, Cancel visit or job)
+      peekMore: (id) => <SchedulePeekMore data={data} today={today} visitId={id} readOnly={readOnly} canCollect={canCollect} actions={visitActions} cancelJob={jobActions?.cancelJob} onOpenVisit={(v) => openVisit?.(v)} />,
       offers: suggest ? marked : undefined,
       askOffers: suggest ? askOffers : undefined,
       // What a drop breaks is the SERVER's answer (`schedule.check`), asked before the move is made, so "Move anyway?" and the move's own outcome never disagree
