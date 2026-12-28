@@ -63,7 +63,7 @@ export function VisitControls(props: VisitControlsProps) {
       </div>
       {visit.reschedule === "text" && (
         <div className="space-y-2">
-          <p className="text-base text-muted-foreground">
+          <p className="type-body text-muted-foreground">
                     To pick another day, text <ContactName />.
                   </p>
           <TextRyan textHref={textHref} why={false} quiet={quiet} />

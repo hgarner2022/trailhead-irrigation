@@ -23,36 +23,36 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <h1 className="type-title text-navy">Receipt</h1>
-              <p className="text-base text-muted-foreground">{receipt.paidOn ? `Paid ${fullDay(receipt.paidOn)}` : "Paid"}</p>
+              <p className="type-body text-muted-foreground">{receipt.paidOn ? `Paid ${fullDay(receipt.paidOn)}` : "Paid"}</p>
             </div>
             <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-10 w-auto" />
           </div>
           <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[8rem_1fr]">
             {/* the same number the receipt email carries, so a customer quoting it to Ryan matches both */}
-            <dt className="text-sm font-medium text-muted-foreground">Receipt number</dt>
-            <dd data-slot="receipt-number" className="text-base text-foreground">{receiptNumber(receipt.id)}</dd>
-            <dt className="text-sm font-medium text-muted-foreground">From</dt>
-            <dd className="text-base text-foreground">{`${receipt.business.name}, ${receipt.business.phone}`}</dd>
-            <dt className="text-sm font-medium text-muted-foreground">Paid by</dt>
-            <dd className="text-base text-foreground">{receipt.customerName}</dd>
+            <dt className="type-label text-muted-foreground">Receipt number</dt>
+            <dd data-slot="receipt-number" className="type-body text-foreground">{receiptNumber(receipt.id)}</dd>
+            <dt className="type-label text-muted-foreground">From</dt>
+            <dd className="type-body text-foreground">{`${receipt.business.name}, ${receipt.business.phone}`}</dd>
+            <dt className="type-label text-muted-foreground">Paid by</dt>
+            <dd className="type-body text-foreground">{receipt.customerName}</dd>
             {receipt.address && (
               <>
-                <dt className="text-sm font-medium text-muted-foreground">Property</dt>
-                <dd className="text-base text-foreground">{receipt.address}</dd>
+                <dt className="type-label text-muted-foreground">Property</dt>
+                <dd className="type-body text-foreground">{receipt.address}</dd>
               </>
             )}
             {receipt.jobName && receipt.lines.length === 0 && (
               <>
-                <dt className="text-sm font-medium text-muted-foreground">For</dt>
-                <dd className="text-base text-foreground">{receipt.jobName}</dd>
+                <dt className="type-label text-muted-foreground">For</dt>
+                <dd className="type-body text-foreground">{receipt.jobName}</dd>
               </>
             )}
-            <dt className="text-sm font-medium text-muted-foreground">How</dt>
-            <dd className="text-base text-foreground">{receipt.reference && !isCheck ? `${how[0]!.toUpperCase()}${how.slice(1)}, ${receipt.reference}` : `${how[0]!.toUpperCase()}${how.slice(1)}`}</dd>
+            <dt className="type-label text-muted-foreground">How</dt>
+            <dd className="type-body text-foreground">{receipt.reference && !isCheck ? `${how[0]!.toUpperCase()}${how.slice(1)}, ${receipt.reference}` : `${how[0]!.toUpperCase()}${how.slice(1)}`}</dd>
             {isCheck && receipt.reference && (
               <>
-                <dt className="text-sm font-medium text-muted-foreground">Check number</dt>
-                <dd className="text-base text-foreground">{receipt.reference}</dd>
+                <dt className="type-label text-muted-foreground">Check number</dt>
+                <dd className="type-body text-foreground">{receipt.reference}</dd>
               </>
             )}
           </dl>
@@ -66,7 +66,7 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
       <div className="flex flex-wrap items-center gap-4 print:hidden">
         <PrintButton />
         {receipt.receiptUrl && (
-          <a href={receipt.receiptUrl} target="_blank" rel="noreferrer" className="-my-3 inline-block py-3 text-base font-semibold text-primary-deep underline underline-offset-2">
+          <a href={receipt.receiptUrl} target="_blank" rel="noreferrer" className="-my-3 inline-block py-3 type-body font-semibold text-primary-deep underline underline-offset-2">
             View the card receipt
           </a>
         )}

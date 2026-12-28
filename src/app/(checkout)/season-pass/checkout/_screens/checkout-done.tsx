@@ -37,9 +37,9 @@ export function DoneStep({ pass, email, phone, chosen, preferred, onSaveImage, o
             <li key={line.key} className="relative pb-6 pl-6 last:pb-0">
               <span aria-hidden className="absolute top-[0.55rem] -left-[0.4375rem] size-3 rounded-full border-2 border-cream bg-primary" />
               <p className="type-option text-navy">{line.lead}</p>
-              <p className="mt-1.5 text-base text-foreground">{line.text}</p>
+              <p className="mt-1.5 type-body text-foreground">{line.text}</p>
               {line.note && (
-                <p data-slot="done-day-moved" className="mt-1.5 text-base text-foreground">
+                <p data-slot="done-day-moved" className="mt-1.5 type-body text-foreground">
                   {line.note}
                 </p>
               )}
@@ -61,7 +61,7 @@ export function DoneStep({ pass, email, phone, chosen, preferred, onSaveImage, o
           ))}
         </ol>
       </section>
-      <p data-slot="done-email" className="mt-8 text-base text-muted-foreground">
+      <p data-slot="done-email" className="mt-8 type-body text-muted-foreground">
         We emailed your pass and a link to{" "}
         <Link href={passPageHref(email)} className="font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep">
           your Trailhead account

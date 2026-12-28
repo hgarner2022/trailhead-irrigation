@@ -46,7 +46,7 @@ function Footer({ pending, note, label }: { pending: boolean; note: { ok: boolea
         {pending ? "Saving" : label}
       </Button>
       {note && (
-        <p role={note.ok ? "status" : "alert"} className={note.ok ? "text-base text-positive-deep" : "text-base text-destructive"}>
+        <p role={note.ok ? "status" : "alert"} className={note.ok ? "type-body text-positive-deep" : "type-body text-destructive"}>
           {note.text}
         </p>
       )}
@@ -127,13 +127,13 @@ export function YardForm({ property, onSave }: { property: Property; onSave?: (i
         <Input id={id("zones")} label="Zones" type="number" min={1} max={16} inputMode="numeric" value={zones} onChange={(e) => setZones(e.target.value)} />
         <div className="space-y-1.5">
           <Input id={id("controller")} label="Controller" value={controller} onChange={(e) => setController(e.target.value)} aria-describedby={id("controller-hint")} />
-          <p id={id("controller-hint")} className="text-sm text-muted-foreground">
+          <p id={id("controller-hint")} className="type-meta text-muted-foreground">
             For example, Rachio 3 or Hunter Pro-C.
           </p>
         </div>
         <div className="space-y-1.5">
           <Input id={id("backflow")} label="Backflow location" value={backflow} onChange={(e) => setBackflow(e.target.value)} aria-describedby={id("backflow-hint")} />
-          <p id={id("backflow-hint")} className="text-sm text-muted-foreground">
+          <p id={id("backflow-hint")} className="type-meta text-muted-foreground">
             For example, left of the garage, or by the front hose bib.
           </p>
         </div>

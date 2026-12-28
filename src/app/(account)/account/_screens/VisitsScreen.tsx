@@ -62,7 +62,7 @@ function StreetFilter({ streets, street }: { streets: string[]; street?: string 
           key={s ?? "all"}
           href={s ? `/account/visits?street=${encodeURIComponent(s)}` : "/account/visits"}
           aria-current={(street ?? null) === s ? "page" : undefined}
-          className={cn("rounded-full border px-3 py-1.5 text-sm font-semibold", (street ?? null) === s ? "border-primary-dark bg-primary/10 text-primary-deep" : "border-border text-navy-light hover:bg-stone")}
+          className={cn("rounded-full border px-3 py-1.5 type-meta font-semibold", (street ?? null) === s ? "border-primary-dark bg-primary/10 text-primary-deep" : "border-border text-navy-light hover:bg-stone")}
         >
           {s ?? "All"}
         </Link>

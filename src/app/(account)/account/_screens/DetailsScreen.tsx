@@ -56,9 +56,9 @@ export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, tim
         <CardContent className="space-y-5">
           <ContactForm customer={customer} onSave={onSaveContact} />
           <div className="space-y-1 border-t border-border pt-4">
-            <p className="text-sm font-medium text-foreground">Email</p>
-            <p className="text-base text-foreground">{customer.email ?? "No email on file"}</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="type-label text-foreground">Email</p>
+            <p className="type-body text-foreground">{customer.email ?? "No email on file"}</p>
+            <p className="type-meta text-muted-foreground">
               {"To change your email, "}
               <a href={company.phoneSms} className="-my-3 inline-block min-w-11 py-3 text-center font-semibold text-primary-deep underline underline-offset-2">
                 text us
@@ -73,7 +73,7 @@ export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, tim
         <Card data-slot="details-preferences">
           <CardHeader>
             <Title id="details-preferences">Preferences</Title>
-            <p className="text-base text-muted-foreground">{`${SCHEDULE_NOTE_EACH} ${TIMING_KEPT}`}</p>
+            <p className="type-body text-muted-foreground">{`${SCHEDULE_NOTE_EACH} ${TIMING_KEPT}`}</p>
           </CardHeader>
           <CardContent>
             <PreferencesForm timing={timing} value={preferences} onSave={onSavePreferences} />
@@ -85,8 +85,8 @@ export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, tim
         <Card key={p.id} data-slot="details-property">
           <CardHeader>
             <Title id={`details-${p.id}`}>Service address</Title>
-            <p className="text-base text-foreground">{`${p.address}, ${p.town}`}</p>
-            <p className="text-sm text-muted-foreground">
+            <p className="type-body text-foreground">{`${p.address}, ${p.town}`}</p>
+            <p className="type-meta text-muted-foreground">
               {"To change the address, "}
               <a href={company.phoneSms} className="-my-3 inline-block min-w-11 py-3 text-center font-semibold text-primary-deep underline underline-offset-2">
                 text us
@@ -105,9 +105,9 @@ export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, tim
           <Title id="details-card-title">Card on file</Title>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
-          <p className="text-base text-foreground">
+          <p className="type-body text-foreground">
             {card ? `${brandWord(card.brand)} ending ${card.last4}${card.expires ? `, expires ${expiry(card.expires)}` : ""}` : "No card on file."}
-            {card?.failedAt && <span className="block text-sm text-destructive">{"The last charge didn't go through. Update your card and we'll try again."}</span>}
+            {card?.failedAt && <span className="block type-meta text-destructive">{"The last charge didn't go through. Update your card and we'll try again."}</span>}
           </p>
           <form action={onUpdateCard}>
             <Button variant="outline" type={onUpdateCard ? "submit" : "button"}>

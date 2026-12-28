@@ -680,6 +680,46 @@ export const shortLink = pgTable(
 )
 
 /**
+ * What Jev, the scheduling helper, would have chosen beside what our own rule chose (docs/JEV.md, "The log"): one row per New job question and one per Unscheduled visit asked about.
+ * Staff only, written in both `shadow` and `on`. It holds times, people and record ids and no words of a customer. The ids are plain text with no foreign key, so a log row never
+ * stops a record from being deleted. What the person then chose is not stored: the report reads it from the visit.
+ */
+export const jevSuggestion = pgTable(
+  "jev_suggestion",
+  {
+    id: text("id").primaryKey().$defaultFn(() => `jevs_${crypto.randomUUID()}`),
+    organizationId: orgId(),
+    /** the rows of one question to the model share it */
+    runId: text("run_id").notNull(),
+    /** `time` (New job) or `day` (an Unscheduled visit) */
+    question: text("question").notNull(),
+    /** `shadow` (nothing was shown) or `on` */
+    mode: text("mode").notNull(),
+    model: text("model").notNull(),
+    visitId: text("visit_id"),
+    propertyId: text("property_id"),
+    serviceKey: text("service_key"),
+    town: text("town"),
+    /** false when the model gave no usable answer (slow, down, at its cap, malformed) */
+    answered: boolean("answered").notNull(),
+    /** our rule's own choice; empty when the run never read it */
+    ruleDay: day("rule_day"),
+    ruleStart: text("rule_start"),
+    rulePersonId: text("rule_person_id"),
+    ruleAdded: integer("rule_added"),
+    /** Jev's choice, only when it is another time than the rule's and passed every check */
+    jevDay: day("jev_day"),
+    jevStart: text("jev_start"),
+    jevPersonId: text("jev_person_id"),
+    jevAdded: integer("jev_added"),
+    /** how long the whole question took */
+    ms: integer("ms").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("jev_suggestion_org_created_idx").on(t.organizationId, t.createdAt)],
+)
+
+/**
  * A person's time off (docs/plans/2026-11-25-scheduler-design.md, 6.1): whole days when `start_time` and `end_time` are null, a span of hours on each
  * day from `from_day` to `to_day` when both are set. Nothing is offered or booked into it. A soft delete (`removed_at`): the row stays.
  */

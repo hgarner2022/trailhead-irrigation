@@ -35,8 +35,8 @@ export function EarlierSeasons({ passes }: EarlierSeasonsProps) {
               <details className="group py-3">
                 <summary className="flex min-h-(--control-touch) cursor-pointer list-none items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-base font-semibold text-foreground">{`${pass.season} season`}</span>
-                    <span className="block text-sm text-muted-foreground">{seasonSummary(pass)}</span>
+                    <span className="block type-body font-semibold text-foreground">{`${pass.season} season`}</span>
+                    <span className="block type-meta text-muted-foreground">{seasonSummary(pass)}</span>
                   </span>
                   <StatusPill status={pass.status} label={pass.status === "active" ? "Done" : undefined} />
                   <DetailsPill />
@@ -45,7 +45,7 @@ export function EarlierSeasons({ passes }: EarlierSeasonsProps) {
                   {pass.visits.map((visit) => {
                     const row = visitRow(visit, pass)
                     return (
-                      <li key={visit.kind} className="flex items-center gap-3 py-2 text-sm">
+                      <li key={visit.kind} className="flex items-center gap-3 py-2 type-meta">
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium text-foreground">{row.name}</span>
                           <span className="block text-muted-foreground">{visit.completedAt ? writtenDate(visit.completedAt) : row.when}</span>

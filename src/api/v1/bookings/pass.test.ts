@@ -95,6 +95,9 @@ describe("bookings.createPass: a Season Pass bought in the booking form", () => 
     expect(spring).toMatchObject({ status: "scheduled", scheduledOn: turnOn!.day, startTime: turnOn!.start, startChosenBy: "customer" })
     expect(spring.personId).toBeTruthy()
     expect(spring.preference).toBe(preferenceOfDay(plan.visits.find((v) => v.kind === "turn-on")!, turnOn!.day, timing))
+    // the event says what the calendar recommended and whether it was taken
+    const [spot] = await eventsOf(db, { kind: "visit.scheduled", visitId: spring.id })
+    expect(spot!.detail).toMatchObject({ recommended: { day: expect.any(String), start: expect.any(String) }, tookRecommended: expect.any(Boolean) })
     // the blowout: a Preference and no day
     expect(visits.find((v) => v.kind === "blowout")).toMatchObject({ status: "unscheduled", scheduledOn: null, startTime: null, personId: null, preference: "later" })
     expect(out.visits).toEqual([

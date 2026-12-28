@@ -16,6 +16,8 @@ export type OffersFor = (key: string, minutes: number, town: string | null, from
 export interface OffersAsk {
   serviceKey: string
   zones: number
+  /** the street the visit is for, once the address step is left: the server offers times from it */
+  street?: string
   /** a Season Pass visit: its kind, so the live form asks the server for that visit's own open days */
   pass?: PlanKind
 }
@@ -23,16 +25,17 @@ export interface OffersAsk {
 export const addDay = (iso: string, n: number) => new Date(new Date(`${iso}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
 
 /** A pass asks a day and a time only for a visit that is open now or within a month, with its own length, from tomorrow or the day its window opens, to the day it closes; any other service is one group. */
-export function dayGroups(a: { service: ServiceEntry | null; plan: PassPlan | null; today: string; town: string | null; zones: number; offersFor: OffersFor; timing?: SeasonTiming }): DayGroup[] {
+export function dayGroups(a: { service: ServiceEntry | null; plan: PassPlan | null; today: string; town: string | null; street?: string; zones: number; offersFor: OffersFor; timing?: SeasonTiming }): DayGroup[] {
   const { service, plan, today, town, zones, offersFor, timing } = a
+  const street = a.street || undefined
   if (!service || service.kind === "quote") return []
   const tomorrow = addDay(today, 1)
   if (plan)
     // a pass visit that is booked exactly takes a day AND a time like a single visit: where a calendar is shown a time is picked with it (Hannah, Dec 1 2026)
-    return exactVisits(plan).map((v) => ({ key: v.kind, heading: visitName(v), minutes: visitMinutes(v.kind), offers: offersFor(v.kind, visitMinutes(v.kind), town, v.opens > tomorrow ? v.opens : tomorrow, v.closes, { serviceKey: v.kind, zones, pass: v.kind }) }))
+    return exactVisits(plan).map((v) => ({ key: v.kind, heading: visitName(v), minutes: visitMinutes(v.kind), offers: offersFor(v.kind, visitMinutes(v.kind), town, v.opens > tomorrow ? v.opens : tomorrow, v.closes, { serviceKey: v.kind, zones, street, pass: v.kind }) }))
   const minutes = service.minutesFor?.(zones) ?? service.minutes ?? 60
   const { from, until } = singleRange(service, today, tomorrow, timing)
-  return [{ key: "visit", minutes, offers: offersFor("visit", minutes, town, from, until, { serviceKey: service.serviceKeys[0] ?? service.key, zones }) }]
+  return [{ key: "visit", minutes, offers: offersFor("visit", minutes, town, from, until, { serviceKey: service.serviceKeys[0] ?? service.key, zones, street }) }]
 }
 
 /** The soonest day with a time open: the day that starts selected. */

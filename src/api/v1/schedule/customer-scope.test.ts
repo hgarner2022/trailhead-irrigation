@@ -5,11 +5,13 @@ import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import type { PersonPrincipal, PublicPrincipal } from "@/lib/auth/types"
 import { CUSTOMER_FORBIDDEN_KEYS, CUSTOMER_FORBIDDEN_WORDS } from "@/lib/scheduling/customer-view"
+import { setStreetGeocoder } from "@/lib/scheduling/server/street-point"
 import { callApi } from "../../core/call"
 import { makeCtx } from "../../core/context"
 import { resetPublicRate } from "../../core/public-rate"
 import { adminKey, apiDb, customerPerson, ctxFor, ORG, owner, passJobOf, readKey, setPass } from "../../test-helpers"
 import { visitsAreaDays } from "../visits/handlers"
+import { bookingsPassDays } from "../bookings/handlers"
 import { scheduleHold, scheduleOfferDays, scheduleSlots } from "./handlers"
 import { PUBLIC_TOOLS } from "../../public/tools"
 
@@ -113,6 +115,29 @@ describe("the customer's view of an offer", () => {
     const slots = await callApi(asVisitor("5.5.5.4"), tool("schedule.slots") as never, { service: "turn-on-8", town: "Erie", from: "2027-04-21", days: 14 })
     expect(problemsIn(slots)).toEqual([])
     expect((slots as { data: unknown[] }).data.length).toBeGreaterThan(0)
+  })
+})
+
+describe("a street changes which times are offered, never the shape of the answer", () => {
+  it("slots, hold and a pass visit's days with a street: the same stripped shapes, and no point or distance", async () => {
+    vi.stubEnv("APP_BOOKING_FORM", "on")
+    setStreetGeocoder(async () => ({ lat: 40.06, lng: -105.04 }))
+    try {
+      resetPublicRate()
+      const street = "480 Briggs St"
+      const slots = await callApi(asVisitor("5.5.7.1"), scheduleSlots, { service: "turn-on-8", town: "Erie", street, from: "2027-04-21", days: 14 })
+      expect(slots.data.length).toBeGreaterThan(0)
+      for (const d of slots.data) expect(Object.keys(d).sort()).toEqual(["day", "slots", "starts"])
+      const held = await callApi(asVisitor("5.5.7.2"), scheduleHold, { bookingKey: "scope-street-key-01", purpose: "season-pass", street, slots: [{ kind: "turn-on", town: "Erie", zones: 8, season: 2027, day: slots.data[1]!.day, start: slots.data[1]!.starts[0]! }] })
+      const pass = await callApi(asVisitor("5.5.7.3"), bookingsPassDays, { kind: "turn-on", town: "Erie", zones: 8, street })
+      expect(pass.data.length).toBeGreaterThan(0)
+      for (const out of [slots, held, pass]) {
+        expect(problemsIn(out)).toEqual([])
+        expect(JSON.stringify(out)).not.toMatch(/40\.06|-105\.04|Briggs/)
+      }
+    } finally {
+      setStreetGeocoder()
+    }
   })
 })
 

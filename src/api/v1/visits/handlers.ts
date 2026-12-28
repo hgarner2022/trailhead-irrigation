@@ -25,6 +25,7 @@ import { blockedMinutes, capacityAfterBlocks } from "@/lib/admin/calendar"
 import { loadBlocks } from "@/lib/jobber-feed"
 import { MAX_OFFERED } from "@/lib/pass/server/area-days"
 import { loadOffers, namedOffers } from "@/lib/scheduling/server/offers"
+import { recommendedOf, recommendedRecord } from "@/lib/scheduling/recommended-record"
 import { preferenceDates } from "@/lib/booking/pass-visits"
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { SEASON_KINDS, type SeasonKind } from "@/lib/settings/season-windows"
@@ -359,7 +360,7 @@ export const visitsPick = defineHandler({
       await orderDay(ctx.db, { personId: slot.personId, day: input.day }, { stack: false })
       if (moved && visit.personId && visit.scheduledOn && (visit.personId !== slot.personId || visit.scheduledOn !== input.day)) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     }
-    await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "day-picked", eventKind: moved ? "visit.moved" : "visit.scheduled", detail: { visit: visit.kind, name: visitName(visit.kind), day: input.day, person: slot.personName, personId: slot.personId, from: moved ? visit.scheduledOn : null, ...(input.start ? { startTime: input.start } : {}) } })
+    await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "day-picked", eventKind: moved ? "visit.moved" : "visit.scheduled", detail: { visit: visit.kind, name: visitName(visit.kind), day: input.day, person: slot.personName, personId: slot.personId, from: moved ? visit.scheduledOn : null, ...(input.start ? { startTime: input.start } : {}), ...recommendedRecord(recommendedOf(offers), input) } })
     // `recordChange` above writes the event (who is the customer); the outbound webhook does not record it a second time.
     await emitEvent(ctx.db, ctx.organizationId, moved ? "visit.moved" : "visit.scheduled", { visitId: visit.id, ...who(slot.personId), scheduledOn: input.day, from: moved ? { ...who(visit.personId), scheduledOn: visit.scheduledOn } : null })
     const told = await queueDateMessage(ctx.db, visit, moved ? "date-moved" : "date-set", input.day, input.start ? { told: true } : {})

@@ -88,7 +88,10 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const { property, welcomeName, offered, otherCard, setOtherCard, prefillOnce } = useKnownProperty({ place: fields.place, email: fields.email, known: signedIn ? () => signedIn.property : account ? (p) => knownFromAccount(account, p) ?? known(p) : known, perAddress: Boolean(account), other: initial.other, contactStep: step === "contact" && !quote, fields, setField: (f, v) => set(f, v), onEmail })
   const cardNow: CardChoice = card === "file" && !offered ? null : card
   const first = useRef(true)
-  const groups = useMemo(() => dayGroups({ service, plan, today, town, zones: fields.zones, offersFor, timing }), [service, plan, today, town, fields.zones, offersFor, timing])
+  const street = fields.place?.line1 ?? fields.address
+  // The street goes with the ask only after the address step: a half-typed one is never looked up.
+  const askStreet = step === "address" ? undefined : street
+  const groups = useMemo(() => dayGroups({ service, plan, today, town, street: askStreet, zones: fields.zones, offersFor, timing }), [service, plan, today, town, askStreet, fields.zones, offersFor, timing])
   const heldPicks = heldPicksOf(groups, picks)
   const heldPrefs = heldPrefsOf(plan, heldPicks, prefs, timing)
   const answers = { service, fields, addressTyped, typed, picks: heldPicks, offers: Object.fromEntries(groups.map((g) => [g.key, g.offers as DayTimeOffer[]])), when, prefs: heldPrefs, area }
@@ -102,7 +105,6 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   const termsHere = (step === "contact" && !quote) || (step === "confirm" && Boolean(signedIn) && service?.kind === "pass")
   const total = stepTotal(steps)
   const pick = heldPicks.visit
-  const street = fields.place?.line1 ?? fields.address
   const problems = attempted && !valid ? problemList(step, answers) : []
   const dirty = hasEntries({ service, fields, when, photos: photos.length, signedIn: Boolean(signedIn || (account && (fields.place ? isOnFilePlace(fields.place) : !fields.address.trim()))) })
   // One browser-history entry per step: the phone's Back button goes to the previous step and never out of the form.
@@ -223,7 +225,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
     case "service":
       body = (
         <>
-          <p className="-mt-3 mb-6 text-base text-muted-foreground">How can we help?</p>
+          <p className="-mt-3 mb-6 type-body text-muted-foreground">How can we help?</p>
           <StepField error={stepError}><ServicePicker entries={lists.bookable} value={serviceKey} onChange={choose} onRequestQuote={(onBook && !onRequest) || lists.quotable.length === 0 ? undefined : startQuote} /></StepField>
         </>
       )
@@ -256,12 +258,12 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
             onChannel={setChannel}
             attempted={attempted} welcome={welcomeName}
           />
-          {quote && <p data-slot="quote-happens" className="mt-8 text-base text-foreground">{happensWords({ channel, phone: fields.phone, email: fields.email, quote: true, callback: false })}</p>}{quote && live.error && <p role="alert" data-slot="book-error" className="mt-4 text-base font-semibold text-destructive">{live.error}</p>}
+          {quote && <p data-slot="quote-happens" className="mt-8 type-body text-foreground">{happensWords({ channel, phone: fields.phone, email: fields.email, quote: true, callback: false })}</p>}{quote && live.error && <p role="alert" data-slot="book-error" className="mt-4 type-body font-semibold text-destructive">{live.error}</p>}
         </>
       )
       break
     case "confirm":
-      body = service && <>{live.error && <p role="alert" data-slot="book-error" className="mb-4 text-base font-semibold text-destructive">{live.error}</p>}<BookingReceipt {...receiptOf({ timing, service, fields, town, pick, plan, picks: heldPicks, prefs: heldPrefs, when, callback, channel, photos: photos.length, quote, extras, card: cardNow, cardOnFile: offered, cardSaved: savedCard, onFile: Boolean(property) })} happens={happensWords({ channel, phone: fields.phone, email: fields.email, quote, callback, pass: service.kind === "pass" })} /></>
+      body = service && <>{live.error && <p role="alert" data-slot="book-error" className="mb-4 type-body font-semibold text-destructive">{live.error}</p>}<BookingReceipt {...receiptOf({ timing, service, fields, town, pick, plan, picks: heldPicks, prefs: heldPrefs, when, callback, channel, photos: photos.length, quote, extras, card: cardNow, cardOnFile: offered, cardSaved: savedCard, onFile: Boolean(property) })} happens={happensWords({ channel, phone: fields.phone, email: fields.email, quote, callback, pass: service.kind === "pass" })} /></>
       break
     default:
       body = <BookingBooked service={service?.name ?? "Visit"} where={[street, town].filter(Boolean).join(", ")} channel={channel} phone={fields.phone} email={fields.email} pick={quote || callback ? undefined : pick} photos={photos.length} callback={callback} quote={quote} onOpenAccount={onOpenAccount} pass={bookedPass} card={(answer?.card ?? cardWords(cardNow, offered, savedCard)) || undefined} visits={onBook ? (answer?.visits ?? ([] as BookedVisitFacts[])) : undefined} />

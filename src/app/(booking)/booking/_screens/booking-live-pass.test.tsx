@@ -55,4 +55,15 @@ describe("the live booking form's Season Pass", () => {
     dayGroups({ service: CATALOGUE.find((e) => e.kind === "pass")!, plan: passPlanFor("2027-04-14"), today: "2027-04-14", town: "Erie", zones: 10, offersFor: (...a) => (asked.push(a[5]), []) })
     expect(asked).toEqual([{ serviceKey: "turn-on", zones: 10, pass: "turn-on" }])
   })
+
+  it("asks for days from the customer's street, never while the address is being typed", () => {
+    const streets = (step: "address" | "day") => {
+      const seen: (string | undefined)[] = []
+      const view = render(<BookingForm {...april({ initial: { ...april().initial, step }, offersFor: (...a) => (seen.push(a[5]?.street), []) })} />)
+      view.unmount()
+      return [...new Set(seen)]
+    }
+    expect(streets("address")).toEqual([undefined])
+    expect(streets("day")).toEqual([expect.stringMatching(/^\d+ /)])
+  })
 })

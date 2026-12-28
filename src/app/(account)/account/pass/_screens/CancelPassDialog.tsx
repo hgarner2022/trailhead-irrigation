@@ -83,7 +83,7 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
               </Button>
             </DialogFooter>
             {error && (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="type-meta text-destructive">
                 {error}
               </p>
             )}

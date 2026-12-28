@@ -39,6 +39,7 @@ const rows = async () => ({
   charges: (await db.select().from(s.charge)).length,
 })
 const usage = async () => (await db.select().from(s.providerUsage).where(eq(s.providerUsage.product, "jev")))[0]
+const logged = () => db.select().from(s.jevSuggestion)
 const waitingAgain = () => db.update(s.visit).set({ status: "unscheduled", scheduledOn: null, personId: null, startTime: null, startChosenBy: null }).where(inArray(s.visit.id, ids))
 const repair = () => ({ propertyId: property, serviceKey: "repair" })
 
@@ -65,6 +66,7 @@ beforeEach(async () => {
   play()
   await waitingAgain()
   await db.delete(s.providerUsage)
+  await db.delete(s.jevSuggestion)
   await db.delete(s.adminAlert).where(eq(s.adminAlert.kind, "provider-limit"))
 })
 afterAll(() => db.close())
@@ -77,6 +79,7 @@ describe("with the switch off, or no key", () => {
     await expect(callApi(ctx(), jevPickDays, { visitIds: ids })).rejects.toMatchObject({ code: "not_found" })
     expect(model.calls).toEqual([])
     expect(await usage()).toBeUndefined()
+    expect(await logged()).toEqual([])
   })
   it("the engine's answers are the same with it on and off, and Jev is on no public list of calls", async () => {
     const read = async () => [await callApi(ctx(), scheduleSuggest, { visitIds: ids }), await callApi(ctx(), scheduleFindTime, { ...repair(), sort: "recommended", limit: 6 })]
@@ -264,5 +267,70 @@ describe("who may ask", () => {
     const [row] = await db.select().from(s.visit).where(eq(s.visit.id, ids[0]!))
     await expect(callApi(ctx(customerPerson(row!.customerId)), jevPickDays, { visitIds: [ids[0]!] })).rejects.toMatchObject({ code: "forbidden" })
     expect(model.calls).toEqual([])
+  })
+})
+
+
+describe("the log", () => {
+  const recommended = async () => (await callApi(ctx(), scheduleFindTime, { ...repair(), sort: "recommended", limit: 12 })).rows.find((r) => r.recommended)!
+  const look = useTool("find_times", { sort: "recommended" })
+  const askTime = (time: string | null) => {
+    play(look, say({ time, reason: "" }))
+    return callApi(ctx(), jevPickTime, repair())
+  }
+
+  it("New job writes one row with the rule's time, and Jev's only when it is another", async () => {
+    const rule = await recommended()
+    const { pick } = await askTime("T2")
+    expect(await logged()).toMatchObject([
+      { question: "time", mode: "on", model: "claude-opus-5-6", answered: true, propertyId: property, visitId: null, serviceKey: "repair", ruleDay: rule.day, ruleStart: rule.start, rulePersonId: rule.personId, jevDay: pick!.day, jevStart: pick!.start, jevPersonId: pick!.personId },
+    ])
+    await db.delete(s.jevSuggestion)
+    await askTime("T1")
+    expect(await logged()).toMatchObject([{ answered: true, ruleDay: rule.day, ruleStart: rule.start, jevDay: null, jevStart: null, jevPersonId: null, jevAdded: null }])
+  })
+  it("no usable answer is answered false, with the rule's time still read", async () => {
+    const rule = await recommended()
+    play(() => new APIError(529, "overloaded"))
+    await callApi(ctx(), jevPickTime, repair())
+    await askTime("T99")
+    const rows = await logged()
+    expect(rows).toHaveLength(2)
+    for (const row of rows) expect(row).toMatchObject({ answered: false, ruleDay: rule.day, ruleStart: rule.start, jevDay: null })
+  })
+  it("Unscheduled writes one row per visit asked about, all of one run", async () => {
+    play(useTool("suggest_times", { visits: ["V1"] }), say((seen: any[]) => ({ choices: [{ visit: "V1", time: other(seen), reason: "" }] })))
+    const { picks } = await callApi(ctx(), jevPickDays, { visitIds: ids })
+    const rows = await logged()
+    expect(rows.map((r) => r.visitId).sort()).toEqual([...ids].sort())
+    expect(new Set(rows.map((r) => r.runId)).size).toBe(1)
+    expect(rows.every((r) => r.question === "day" && r.answered && r.ruleDay && r.town)).toBe(true)
+    expect(rows.find((r) => r.visitId === ids[0])).toMatchObject({ jevDay: picks[0]!.day, jevStart: picks[0]!.start })
+    expect(rows.filter((r) => r.jevDay)).toHaveLength(1)
+  })
+  it("a choice that is dropped, and a failed run, are no usable answer", async () => {
+    play(say({ choices: [{ visit: "V2", time: "T99", reason: "" }] }))
+    await callApi(ctx(), jevPickDays, { visitIds: ids })
+    expect((await logged()).filter((r) => !r.answered).map((r) => r.visitId)).toEqual([ids[1]])
+    await db.delete(s.jevSuggestion)
+    play(() => new APIError(529, "overloaded"))
+    await callApi(ctx(), jevPickDays, { visitIds: ids })
+    const rows = await logged()
+    expect(rows).toHaveLength(3)
+    expect(rows.every((r) => !r.answered && !r.jevDay && r.ruleDay)).toBe(true)
+  })
+  it("in shadow the model is asked and logged, the answers are no pick, and nothing else is written", async () => {
+    vi.stubEnv("APP_JEV", "shadow")
+    const before = await rows()
+    expect(await askTime("T2")).toEqual({ pick: null })
+    expect(model.calls.length).toBeGreaterThan(0)
+    play(useTool("suggest_times", { visits: ["V1"] }), say((seen: any[]) => ({ choices: [{ visit: "V1", time: other(seen), reason: "" }] })))
+    expect(await callApi(ctx(), jevPickDays, { visitIds: ids })).toEqual({ picks: [] })
+    expect(model.calls.length).toBeGreaterThan(0)
+    const written = await logged()
+    expect(written).toHaveLength(4)
+    expect(written.every((r) => r.mode === "shadow")).toBe(true)
+    expect(written.filter((r) => r.jevDay)).toHaveLength(2)
+    expect(await rows()).toEqual(before)
   })
 })

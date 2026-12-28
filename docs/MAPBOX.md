@@ -45,6 +45,14 @@ asked pair came from Mapbox (`roadTimes` false). `added` minutes are clamped at 
 
 A failure never blocks an offer, a drop or a booking: an error, timeout, 401, 403, 429, 5xx, a malformed body or a pair Mapbox cannot route answers the estimate.
 
+## New bookings (Dec 28 2026)
+
+A new booking is now asked with the point of the customer's street (`streetPoint`), so its offers, holds and Book ask Mapbox like the office paths do (before, a new
+customer had no point and cost nothing). Nothing Mapbox returns is cached, so each step asks again. One offer read is 2N+S elements (N booked stops with a point,
+S start points; at most 47). A single booking reads about five times (the day step, a hold on each of three later steps, Book): about 105 elements with ten stops in the
+window, 235 at most. A Season Pass with two visits on a day reads about twelve times: about 250, 564 at most. Against the 5,000 stop that is roughly 20 to 45 single
+bookings a month before the estimate takes over (which blocks nothing).
+
 ## Turning it on and off
 
 - On: set `MAPBOX_TOKEN` (Vercel, server only). It must be a SECRET token (`sk.`...) with no URL restriction, NOT the public map token (`pk.`...), and the account

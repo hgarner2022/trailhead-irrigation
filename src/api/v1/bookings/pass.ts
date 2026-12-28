@@ -27,11 +27,14 @@ import { lowestScore } from "@/lib/scheduling/offer"
 import { SLOT_REFUSAL } from "@/lib/scheduling/server/book-time"
 import { holderOf } from "@/lib/scheduling/server/holds"
 import { loadOpenDays } from "@/lib/scheduling/server/offers"
+import { streetPoint } from "@/lib/scheduling/server/street-point"
+import { recommendedOf } from "@/lib/scheduling/recommended-record"
 import { MAX_ZONES } from "@/lib/season-pass"
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { getStripe } from "@/lib/stripe/client"
 import { finishPurchase } from "../passes/finish"
 import { addDays, Day, Id, Preference, Town, today } from "../shared"
+import { StreetInput } from "../schedule/offers"
 import { assertBookerRoom, claimOwnHolds, MATCHED_BY_EMAIL, readBookingCard, resolveBooker, writeBooker, type MadeRows } from "./booker"
 import { BookingCard, BookingContact, BookingProperty } from "./schemas"
 
@@ -153,7 +156,11 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
   if (booker.visitor && !card) throw refused("A Season Pass needs a card", "card-needed")
 
   // Every picked time is checked before anything is made; this caller's own hold on it does not count against it.
-  await assertChosenDaysOpen(ctx.db, org, ctx, days.map((d) => d.chosen), town, season, day)
+  const point = await streetPoint(ctx.db, org, { street: line1, town })
+  const at = { point, zones: input.zones }
+  const open = await assertChosenDaysOpen(ctx.db, org, ctx, days.map((d) => d.chosen), town, season, day, at)
+  // what the calendar recommended for each visit (`bookings.passDays`: the days inside the visit's own dates), kept on its event
+  const recommended = Object.fromEntries(days.map((d) => [d.visit.kind, recommendedOf((open[d.visit.kind] ?? []).filter((o) => o.day >= (d.visit.opens > tomorrow ? d.visit.opens : tomorrow) && o.day <= d.visit.closes))]))
 
   const made: MadeRows = { customerId: null, propertyId: null }
   let jobId: string | null = null
@@ -169,7 +176,7 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
     pass = await makePassRows(ctx.db, { organizationId: org, customerId: cust.id, propertyId: written.property.id, season, onSale, zones: input.zones, inspection: input.inspection, turnOnPreference: preferenceOf("turn-on"), blowoutPreference: preferenceOf("blowout"), inspectionPreference: preferenceOf("inspection"), status: "pending", source: "site", timing, now: ctx.now })
     jobId = pass.jobId
     // The picked times go on the visits as booked by the customer; one that was taken since the check above refuses the whole pass.
-    await holdChosenDays(ctx.db, pass.jobId, days.map((d) => d.chosen), town, season, day, { caller: ctx, strict: true })
+    await holdChosenDays(ctx.db, pass.jobId, days.map((d) => d.chosen), town, season, day, { caller: ctx, strict: true, ...at })
     if (card && stripe) {
       // Stripe first: a refusal there takes the pass back before anything about the customer's card has changed.
       await stripe.customers.update(card.customerId, { invoice_settings: { default_payment_method: card.paymentMethodId } })
@@ -191,7 +198,7 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
 
   // What every pass sale ends with: the held days become scheduled visits, the consent (the Season Pass terms, no marketing), the onboarding task (the Home row) and the purchase
   // confirmation with the office's email.
-  await finishPurchase(ctx, pass, town, trusted ? { marketingOptIn: false, marketingChannels: [], source: "booking" } : undefined)
+  await finishPurchase(ctx, pass, town, trusted ? { marketingOptIn: false, marketingChannels: [], source: "booking" } : undefined, {}, recommended)
 
   const visits = await ctx.db.select().from(s.visit).where(eq(s.visit.jobId, pass.jobId))
   // A visit with a day is also told by text, as a single booking's day is, when the customer asked for texts.
@@ -256,7 +263,7 @@ export const bookingsPassDays = defineHandler({
   checkout: true,
   summary:
     "The open days and exact start times for one visit of a Season Pass bought today, for the booking form's calendar: only for a visit the pass rule books on a day now (its window is open, or opens within the days Settings says), from the later of tomorrow and the day its window opens to the day it closes, by the one offer rule (the caller's own holds count as free). One list per day with one time marked `recommended`; never who is free or why. A visit that takes a preference answers no days.",
-  input: z.object({ kind: PassKind, town: Town, zones: z.coerce.number().int().min(1).max(MAX_ZONES) }),
+  input: z.object({ kind: PassKind, town: Town, zones: z.coerce.number().int().min(1).max(MAX_ZONES), street: StreetInput }),
   output: z.object({ season: z.number().int(), data: z.array(z.object({ day: Day, slots: z.array(z.object({ start: z.string(), end: z.string(), recommended: z.boolean() })) })) }),
   async run(ctx, input) {
     assertBookingOpen(ctx)
@@ -266,7 +273,8 @@ export const bookingsPassDays = defineHandler({
     if (!visit) return { season: plan.season, data: [] }
     const tomorrow = addDays(day, 1)
     const first = visit.opens > tomorrow ? visit.opens : tomorrow
-    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, zones: input.zones, season: plan.season, today: day, noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now }, 120)
+    const point = await streetPoint(ctx.db, ctx.organizationId, { street: input.street, town: input.town })
+    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: plan.season, today: day, noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now }, 120)
     const inRange = open.filter((o) => o.day >= first && o.day <= visit.closes)
     const pick = lowestScore(inRange.flatMap((o) => o.slots.map((slot) => ({ day: o.day, slot }))))
     const data = customerOffers(inRange.map((o) => ({ day: o.day, slots: o.slots.map((x) => ({ start: x.start, end: x.end, recommended: pick?.day === o.day && pick.slot.start === x.start && pick.slot.personId === x.personId })) })))
