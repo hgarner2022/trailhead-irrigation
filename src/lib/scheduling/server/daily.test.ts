@@ -71,13 +71,13 @@ describe("daily", () => {
   })
 })
 
-describe("two weeks before", () => {
+describe("a week before", () => {
   const setDay = (id: string, day: string) => db.update(s.visit).set({ status: "scheduled", scheduledOn: day, personId: "person_truck-1", startTime: "08:00" }).where(eq(s.visit.id, id))
-  it("texts a visit 14 days out once, however often the daily run goes, and none at 13 or 15 days", async () => {
+  it("texts a visit 7 days out once, however often the daily run goes, and none at 6 or 8 days", async () => {
     await db.delete(s.messageLog)
-    await setDay("p1-turn-on", "2027-05-19")
-    await setDay("p2-turn-on", "2027-05-18")
-    await setDay("p5-turn-on", "2027-05-20")
+    await setDay("p1-turn-on", "2027-05-12")
+    await setDay("p2-turn-on", "2027-05-11")
+    await setDay("p5-turn-on", "2027-05-13")
     for (const id of ["p1-turn-on", "p2-turn-on", "p5-turn-on"]) {
       const [v] = await db.select().from(s.visit).where(eq(s.visit.id, id))
       await db.update(s.customer).set({ phone: `303-555-${id.slice(1, 2)}000`, email: `${id}@example.com` }).where(eq(s.customer.id, v!.customerId))
@@ -89,16 +89,16 @@ describe("two weeks before", () => {
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ visitId: "p1-turn-on", channel: "sms", key: "date-confirm:p1-turn-on" })
     // a window is a message told the day before: two weeks out the text states the day only
-    expect(rows[0]!.body).toContain("Wed, May 19")
+    expect(rows[0]!.body).toContain("Wed, May 12")
     expect(rows[0]!.body).not.toContain("8:00 am")
     expect(rows[0]!.body).toContain("Need to move it? You can until ")
     expect(rows[0]!.body).toContain("Reply STOP to opt out.")
   })
 
-  it("skips a visit whose day was sent less than seven days before, and keeps one sent earlier (finding 21)", async () => {
+  it("skips a visit whose day was sent in the three days before, and keeps one sent earlier (finding 21)", async () => {
     await db.delete(s.messageLog)
-    await setDay("p2-turn-on", "2027-05-19")
-    await setDay("p5-turn-on", "2027-05-19")
+    await setDay("p2-turn-on", "2027-05-12")
+    await setDay("p5-turn-on", "2027-05-12")
     const customerOf = async (id: string) => (await db.select().from(s.visit).where(eq(s.visit.id, id)))[0]!.customerId
     const told = (visitId: string, customerId: string, at: Date) => ({ organizationId: ORG, customerId, visitId, channel: "sms" as const, kind: "date-set", key: `date-set:${visitId}`, to: "303-555-0000", body: "Trailhead: day set.", status: "sent" as const, createdAt: at })
     await db.insert(s.messageLog).values([told("p2-turn-on", await customerOf("p2-turn-on"), new Date("2027-05-02T15:00:00Z")), told("p5-turn-on", await customerOf("p5-turn-on"), new Date("2027-04-20T15:00:00Z"))])
@@ -117,7 +117,7 @@ describe("the two scheduled runs", () => {
     await db.delete(s.messageLog)
     await db.delete(s.queueItem)
     await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-06", personId: "person_truck-1", startTime: "08:00" }).where(eq(s.visit.id, "p4-turn-on"))
-    await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-19", personId: "person_truck-1", startTime: "08:00" }).where(eq(s.visit.id, "p1-turn-on"))
+    await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-12", personId: "person_truck-1", startTime: "08:00" }).where(eq(s.visit.id, "p1-turn-on"))
     for (const id of ["p4-turn-on", "p1-turn-on"]) {
       const [v] = await db.select().from(s.visit).where(eq(s.visit.id, id))
       await db.update(s.customer).set({ phone: "303-555-0111", email: `${id}@example.com` }).where(eq(s.customer.id, v!.customerId))

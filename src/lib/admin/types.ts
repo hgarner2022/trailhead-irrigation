@@ -563,6 +563,8 @@ export interface OrganizationSettings {
   seasonPass?: SeasonPassSettings
   /** how long before a visit the customer may still change it online (Settings › Services, "Changes online"); absent in a row that never saved it, which reads the default (`cutoffDaysOf`) */
   changeOnline?: ChangeOnlineSettings
+  /** how many days before a visit the advance reminder goes (`reminderDaysOf`, 7 when absent); on no Settings screen yet */
+  visitReminder?: { daysBefore: number }
   /** the business's own details (Settings, Company settings): what every text, email and customer page says for the name, phone, email and address; absent in a row that never saved it, which reads the defaults (`companyOf`) */
   company?: CompanySettings
   /** the ZIP codes Trailhead serves, each with its town (Settings, Service area); absent in a row that never saved it, which reads the seed (`serviceAreaOf`) */

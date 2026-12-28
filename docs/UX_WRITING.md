@@ -108,8 +108,8 @@ One frame in `src/emails/layout.ts`; an email supplies words and picks parts and
 |---|---|---|
 | Day set | Your repair is confirmed for Wed, Dec 30 at 9:00 am. Need to move it? link | the same |
 | Day moved | Your repair is now Mon, Dec 28 at 10:00 am. Need a different time? link | the same |
-| Two weeks out | Your spring turn-on is coming up on Tue, May 4 at 9:00 am. Need to move it? You can until Sun, May 2: link | the same |
-| Day before | I'll see you tomorrow at 9:00 am for your repair. Need to change it? Text Ryan at (970) 692-7270. Here are the details: link | We will see you tomorrow at 9:00 am ... |
+| A week before | Your spring turn-on is coming up on Tue, May 4 at 9:00 am. Need to move it? You can until Sun, May 2: link | the same |
+| Day before | I'll see you tomorrow at 9:00 am for your repair. Here are your details: link | We will see you tomorrow at 9:00 am ... |
 | On my way | I'm on the way to 480 Briggs St for your repair. See your visit: link | We're on the way to 480 Briggs St ... |
 | Invoice | (always Hello) | Your invoice for the repair is $145, due Jan 6. You can pay here: link |
 | Invoice reminder | (always Hello) | A quick reminder that $145 for your repair is due Jan 6. You can pay here: link |
@@ -150,7 +150,7 @@ The owner accepted every proposal from the Nov 30 2026 language audit (`docs/aud
 | That page is not here. | the admin's not-found page, with Back to Home |
 | Every visit is done. | the tech's My day when the day is finished, over the list of what was done |
 
-Settings › Messages lists the day-of voice (day set, day moved, two weeks out, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal (retired Dec 16 2026) carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the opening, both ways, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
+Settings › Messages lists the day-of voice (day set, day moved, a week before, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal (retired Dec 16 2026) carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the opening, both ways, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
 
 ## Exception: the quote page
 

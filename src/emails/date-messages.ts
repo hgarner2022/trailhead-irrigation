@@ -33,9 +33,11 @@ export const calendarLinks = (v: VisitData["visit"], company?: Company) => links
 /** The visit summary: the day and exact time as the key figure, who is coming and where under it. */
 export const visitSummary = (v: VisitData["visit"]) => summary({ key: { label: "Your visit", value: whenText(v.day, v.startTime) }, facts: [["Who is coming", whoIsComingFirst(v)], ["Where", v.location]] })
 
-/** The line under the summary and the one button: "Need to change it? Text Ryan" past the cut-off (`late`), else the last day to change online, else the account. */
-export function visitAsk(d: { signInUrl: string; visit: VisitData["visit"]; company?: Company }, o: { late?: boolean } = {}): { ask: Part; action: Part } {
+/** The line under the summary and the one button: none and "Open your Trailhead account" the day before (`dayBefore`); "Need to change it? Text Ryan" for a reader with no account (`late`); else the last day to change online, else the account. */
+export function visitAsk(d: { signInUrl: string; visit: VisitData["visit"]; company?: Company }, o: { late?: boolean; dayBefore?: boolean } = {}): { ask: Part | null; action: Part } {
   const v = d.visit
+  // The day before, the online cut-off has passed: no line about changing (Hannah, Dec 28 2026), and the one button opens the visit.
+  if (o.dayBefore) return { ask: null, action: button(v.visitUrl ?? d.signInUrl, `Open your ${ACCOUNT_NAME}`) }
   const BUSINESS = businessOf(d.company)
   const phone = `<a class="lnk" href="${esc(BUSINESS.company.phoneSms)}" style="color:${EMAIL_COLORS.primary};font-weight:700;text-decoration:underline">${esc(BUSINESS.company.textDisplay)}</a>`
   const ask: Part = o.late
@@ -47,9 +49,9 @@ export function visitAsk(d: { signInUrl: string; visit: VisitData["visit"]; comp
   return { ask, action }
 }
 
-function build(d: VisitData, subject: string, title: string, sentence: string, preheader: string, o: { late?: boolean } = {}): RenderedEmail {
+function build(d: VisitData, subject: string, title: string, sentence: string, preheader: string, o: { late?: boolean; dayBefore?: boolean } = {}): RenderedEmail {
   const { ask, action } = visitAsk(d, o)
-  return { subject, ...customerDoc(d, { preheader, title, lead: sentence, parts: [visitSummary(d.visit), ask, action, calendarLinks(d.visit, d.company)], why: WHY }) }
+  return { subject, ...customerDoc(d, { preheader, title, lead: sentence, parts: [visitSummary(d.visit), ...(ask ? [ask] : []), action, calendarLinks(d.visit, d.company)], why: WHY }) }
 }
 
 export const dateSetEmail = (d: VisitData, o?: Opts): RenderedEmail =>
@@ -66,8 +68,8 @@ export const dateMovedEmail = (d: VisitData, o?: Opts): RenderedEmail =>
 const doesLine = (v: VisitData["visit"]) => visitDoes(v.name.includes("inspection") ? "inspection" : v.name.includes("blowout") ? "blowout" : "turn-on", whoIsComingFirst(v))
 
 export const dateConfirmEmail = (d: VisitData, o?: Opts): RenderedEmail =>
-  build(d, `Your ${d.visit.name} is ${longDay(d.visit.day)}`, `Your ${d.visit.name} is in two weeks`, `${intro("date-confirm", d, o)} ${doesLine(d.visit)}`, "We remind you again the day before. Pick another day in your Trailhead account if you need to.")
+  build(d, `Your ${d.visit.name} is ${longDay(d.visit.day)}`, `Your ${d.visit.name} is coming up`, `${intro("date-confirm", d, o)} ${doesLine(d.visit)}`, "We remind you again the day before. Pick another day in your Trailhead account if you need to.")
 
 // CP 7 (inventory section 3): with no time the preheader states the fact and promises nothing.
 export const dayBeforeEmail = (d: VisitData, o?: Opts): RenderedEmail =>
-  build(d, `Tomorrow: your ${d.visit.name}`, `We're coming tomorrow`, intro("day-before", d, o), d.visit.startTime ? `${whoIsComingFirst(d.visit)} will be there at ${timeText(d.visit.startTime)}.` : `${whoIsComingFirst(d.visit)} is coming tomorrow.`, { late: true })
+  build(d, `Tomorrow: your ${d.visit.name}`, `We're coming tomorrow`, intro("day-before", d, o), d.visit.startTime ? `${whoIsComingFirst(d.visit)} will be there at ${timeText(d.visit.startTime)}.` : `${whoIsComingFirst(d.visit)} is coming tomorrow.`, { dayBefore: true })
