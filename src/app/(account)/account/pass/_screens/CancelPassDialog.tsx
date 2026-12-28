@@ -60,7 +60,7 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
           <>
             <DialogHeader>
               <DialogTitle className={DIALOG_TITLE}>Your pass is canceled.</DialogTitle>
-              <DialogDescription className="text-base">Nothing further is charged.</DialogDescription>
+              <DialogDescription className="type-body">Nothing further is charged.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
@@ -72,7 +72,7 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
           <>
             <DialogHeader>
               <DialogTitle className={DIALOG_TITLE}>Cancel your Season Pass?</DialogTitle>
-              <DialogDescription className="text-base">Nothing further is charged. Your remaining visits come off the schedule.</DialogDescription>
+              <DialogDescription className="type-body">Nothing further is charged. Your remaining visits come off the schedule.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>

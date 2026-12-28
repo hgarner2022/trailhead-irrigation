@@ -48,7 +48,7 @@ export function SeasonPassCalculator({
     <Card className={cn("relative border-2 border-primary rounded-lg flex flex-col shadow-lg", className)}>
       <CardHeader className="pb-3">
         <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary-dark">Two visits, one schedule</p>
-        <CardTitle className="type-site-heading text-navy">Season Pass</CardTitle>
+        <CardTitle className="text-navy">Season Pass</CardTitle>
         <p className="mt-3 flex items-baseline gap-2">
           <span className="type-site-figure text-navy">${total}</span>
           <span className="text-sm text-muted-foreground">per season</span>
