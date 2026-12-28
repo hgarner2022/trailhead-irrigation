@@ -36,4 +36,15 @@ vi.mock("react-resizable-panels", () => {
 })
 
 // jsdom has no ResizeObserver, which Radix's popper (Tooltip, Popover) needs to place its content; the real one runs in Chromium.
-if (typeof globalThis.ResizeObserver === "undefined") vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} })
+// Set directly, never with `vi.stubGlobal`: a test's own `vi.unstubAllGlobals()` would take a stubbed default away while a screen is still unmounting.
+if (typeof globalThis.ResizeObserver === "undefined") globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver
+
+// jsdom has no matchMedia either. A screen that reads it (the Schedule, the checkout) may still call it while it unmounts, after a test has removed its own stub, which made
+// ScheduleTimeOff.test.tsx fail four runs in five ("window.matchMedia is not a function"). This default always answers "does not match"; a test that needs a match stubs its own.
+if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    configurable: true,
+    value: (query: string) => ({ matches: false, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }),
+  })
+}
