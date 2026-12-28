@@ -38,8 +38,8 @@ was dropped is not one), how long the question took, the town, the service and r
 In `shadow` the model is asked as usual, the same money is spent and counted (so "Jev is resting." can show on Home), and both calls answer no pick, so New job and Unscheduled look as they do with Jev off.
 
 What the person then chose is not stored. The report reads it from the visit as it stands now (`loadJevReport`, `src/lib/jev/server/report.ts`): for an Unscheduled row, the visit's day, start and
-person; for a New job row, the first visit at that address made within two hours of the question that has a day; a New job question with a town and no address is not known. Every asking is a row, so a
-visit asked about on several days counts each time.
+person; for a New job row, the first visit at that address made within two hours of the question that has a day; a New job question with a town and no address is not known. Every asking is a row, and the
+report counts each once, as its newest asking: a waiting visit by its id, a New job address by the day it was asked (a New job question with a town and no address stands each time).
 
 The report page (`JevReport`, `_screens/design/reports/`, Storybook "Admin/Jev report") is a prototype for the owner's review. No route draws it.
 

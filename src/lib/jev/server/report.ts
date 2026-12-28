@@ -28,9 +28,11 @@ export async function loadJevReport(db: Database, organizationId: string, now: D
     .from(s.jevSuggestion)
     .where(and(eq(s.jevSuggestion.organizationId, organizationId), gte(s.jevSuggestion.createdAt, since)))
     .orderBy(asc(s.jevSuggestion.createdAt))
-  // Unscheduled is asked again every time the list is opened, so a waiting visit has many rows. It counts once, as its newest asking.
-  const newest = new Map(all.flatMap((r) => (r.question === "day" && r.visitId ? [[r.visitId, r.id] as const] : [])))
-  const stored = all.filter((r) => r.question !== "day" || !r.visitId || newest.get(r.visitId) === r.id)
+  // Unscheduled is asked again every time the list is opened, and New job again when the service or the zones change, so one visit or one address has many rows. Each counts once,
+  // as its newest asking: a visit by its id, a New job address by the day it was asked. A New job question with a town and no address cannot be told from another, so each stands.
+  const onceKey = (r: Stored): string | null => (r.question === "day" ? r.visitId : r.propertyId ? `${r.propertyId}|${r.createdAt.toISOString().slice(0, 10)}` : null)
+  const newest = new Map(all.flatMap((r) => (onceKey(r) ? [[onceKey(r)!, r.id] as const] : [])))
+  const stored = all.filter((r) => !onceKey(r) || newest.get(onceKey(r)!) === r.id)
 
   const visitFields = { id: s.visit.id, propertyId: s.visit.propertyId, scheduledOn: s.visit.scheduledOn, startTime: s.visit.startTime, personId: s.visit.personId, createdAt: s.visit.createdAt }
   const visitIds = stored.flatMap((r) => r.visitId ?? [])

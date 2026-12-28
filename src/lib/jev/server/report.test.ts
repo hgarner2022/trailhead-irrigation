@@ -57,4 +57,15 @@ describe("loadJevReport", () => {
     expect(out.rows.map((r) => r.runId)).not.toContain("a")
     expect(out).toMatchObject({ questions: 4, differed: 0, agreed: 4 })
   })
+  it("counts a New job address once a day, and a town with no address every time", async () => {
+    const [, booked] = visits
+    await db.insert(s.jevSuggestion).values([
+      row({ runId: "b2", question: "time", propertyId: booked!.propertyId, createdAt: at("2027-04-21T12:05:00Z") }),
+      row({ runId: "d2", question: "time", createdAt: at("2027-04-22T12:05:00Z") }),
+    ])
+    const ids = (await loadJevReport(db, ORG, NOW)).rows.map((r) => r.runId)
+    expect(ids).toContain("b2")
+    expect(ids).not.toContain("b")
+    expect(ids).toEqual(expect.arrayContaining(["d", "d2"]))
+  })
 })

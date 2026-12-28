@@ -45,6 +45,8 @@ export const Filled: Story = {
     const canvas = within(canvasElement)
     await expect(await canvas.findByText("$1.20 of $5")).toBeInTheDocument()
     await expect(canvasElement.querySelector("[data-slot=jev-took]")?.textContent).toContain("Jev's time 1 time, our rule's time 1 time and another time 0 times")
+    await expect(canvas.getByText("Jev had no answer 1 time.")).toBeInTheDocument()
+    await expect(canvas.getByText("In all, Jev's times add 20 minutes less driving than our rule's.")).toBeInTheDocument()
     await expect(canvas.getAllByText("Not booked yet")).toHaveLength(2)
     await expect(canvas.getByText("No answer")).toBeInTheDocument()
   },

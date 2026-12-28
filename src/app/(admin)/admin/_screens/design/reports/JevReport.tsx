@@ -48,14 +48,23 @@ const bookedWords = (r: LoggedRow) => (r.chosen ? at(r.chosen.day, r.chosen.star
 export function JevReport({ figures, people = {}, spentUsd, capUsd, mode, onBack }: JevReportProps) {
   const columns = useMemo<GridColumnDef<LoggedRow>[]>(() => {
     const text = (id: string, header: string, words: (r: LoggedRow) => string): GridColumnDef<LoggedRow> => ({ id, accessorFn: words, header, cell: ({ row: { original: r } }) => words(r) })
+    // a time sorts by its day and start, not by its words ("Fri" before "Thu")
+    const timed = (id: string, header: string, words: (r: LoggedRow) => string, key: (r: LoggedRow) => { day: string; start: string | null } | null): GridColumnDef<LoggedRow> => ({
+      ...text(id, header, words),
+      accessorFn: (r) => {
+        const t = key(r)
+        return t ? `${t.day} ${t.start ?? ""}` : ""
+      },
+      meta: { csv: (r) => words(r as LoggedRow) },
+    })
     const carded = (id: string, words: (r: LoggedRow) => string): GridColumnDef<LoggedRow> => ({ ...text(id, id, words), enableHiding: false, enableSorting: false })
     return [
       { id: "when", accessorFn: (r) => r.createdAt.getTime(), header: "When", meta: { bare: true, csv: (r) => (r as LoggedRow).createdAt.toISOString() }, cell: ({ row: { original: r } }) => <span className="whitespace-nowrap">{shortDate(r.createdAt.toISOString(), TIME_ZONE)}</span> },
       text("where", "Where it was asked", whereOf),
       text("town", "Town", (r) => r.town ?? ""),
-      text("rule", "Our rule's time", ruleWords),
-      text("jev", "Jev's time", (r) => jevWords(r, people)),
-      text("booked", "What was booked", bookedWords),
+      timed("rule", "Our rule's time", ruleWords, (r) => r.rule),
+      timed("jev", "Jev's time", (r) => jevWords(r, people), (r) => r.jev ?? (r.answered ? r.rule : null)),
+      timed("booked", "What was booked", bookedWords, (r) => r.chosen),
       carded("placeCard", (r) => [whereOf(r), r.town].filter(Boolean).join(", ")),
       carded("ruleCard", (r) => `Our rule: ${ruleWords(r)}`),
       { ...carded("jevCard", (r) => `Jev: ${jevWords(r, people)}`), cell: ({ row: { original: r } }) => <span className="type-admin-body">{`Jev: ${jevWords(r, people)}`}</span> },
@@ -66,20 +75,31 @@ export function JevReport({ figures, people = {}, spentUsd, capUsd, mode, onBack
   const ids = useMemo(() => new Map(figures.rows.map((r, i) => [r, String(i)])), [figures.rows])
 
   const band = [
-    { label: "Questions asked", value: String(figures.questions), icon: MessageCircleQuestion },
+    // one per New job question and one per waiting visit, so the three figures beside it are parts of it
+    { label: "Questions asked", value: String(figures.suggestions), icon: MessageCircleQuestion },
     { label: "Agreed with our rule", value: String(figures.agreed), icon: CircleCheck },
     { label: "Chose another time", value: String(figures.differed), icon: Shuffle },
     { label: "Spent this month", value: `$${spentUsd.toFixed(2)} of ${money(capUsd)}`, icon: CircleDollarSign },
   ]
-  const { tookJev, tookRule, tookOther } = figures
+  const { tookJev, tookRule, tookOther, minutesSaved } = figures
+  const noAnswer = figures.suggestions - figures.answered
+  const lines = [
+    noAnswer > 0 && `Jev had no answer ${times(noAnswer)}.`,
+    tookJev + tookRule + tookOther > 0 && `When Jev chose another time, the office booked Jev's time ${times(tookJev)}, our rule's time ${times(tookRule)} and another time ${times(tookOther)}.`,
+    minutesSaved !== 0 && `In all, Jev's times add ${plural(Math.abs(minutesSaved), "minute")} ${minutesSaved > 0 ? "less" : "more"} driving than our rule's.`,
+  ].filter((line): line is string => Boolean(line))
 
   return (
     <ReportPage title="Jev report" crumb={reportsCrumb(onBack)} counted={COUNTED[mode]}>
       <SummaryBand items={band} />
-      {tookJev + tookRule + tookOther > 0 && (
-        <p data-slot="jev-took" className="type-admin-body text-foreground">
-          {`When Jev chose another time, the office booked Jev's time ${times(tookJev)}, our rule's time ${times(tookRule)} and another time ${times(tookOther)}.`}
-        </p>
+      {lines.length > 0 && (
+        <div data-slot="jev-took" className="space-y-1">
+          {lines.map((line) => (
+            <p key={line} className="type-admin-body text-foreground">
+              {line}
+            </p>
+          ))}
+        </div>
       )}
       <DataGrid
         columns={columns}
