@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useCalendarKeys } from "@/components/blocks/use-calendar-keys"
 import { useMedia } from "@/components/blocks/use-media"
 import type { ExternalDrop, MoveEvent, ResizeEvent } from "@/components/blocks/time-grid-types"
@@ -91,6 +91,8 @@ export interface LiveHooks {
   offers?: OffersByVisit
   /** ask for the offers of these visits: the Unscheduled rows when the panel is open, a visit when its Schedule dialog opens. The host asks each only once until its data is read again */
   askOffers?: (ids: string[]) => void
+  /** the rest of the visit's actions, drawn after the peek's own buttons (the live page: the visit panel's More and its cancel) */
+  peekMore?: (id: string) => ReactNode
 }
 
 const HIDDEN_KEY = "trailhead.schedule.hidden"

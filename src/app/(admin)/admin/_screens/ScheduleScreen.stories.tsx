@@ -129,6 +129,36 @@ export const PeekOpenPhone: Story = {
   },
 }
 
+/** The peek's More holds the rest of the visit's actions, the visit panel's own (Send a text, Not complete, and last Cancel visit or Cancel job); each opens that panel's dialog. */
+export const PeekMore: Story = {
+  args: { defaultTab: "day", defaultDay: "2026-11-12" },
+  globals: wide,
+  play: async ({ userEvent }) => {
+    await userEvent.click(await waitForBlock())
+    const body = within(document.body)
+    await userEvent.click(await body.findByRole("button", { name: "More" }))
+    await expect(await body.findByRole("menuitem", { name: "Send a text" })).toBeInTheDocument()
+    await userEvent.click(await body.findByRole("menuitem", { name: /^Cancel (visit|job)$/ }))
+    await expect(await body.findByRole("dialog")).toBeInTheDocument()
+  },
+}
+export const PeekMorePhone: Story = { args: PeekMore.args, globals: phone, play: PeekMore.play }
+
+// One person on the schedule: on the Day a visit is as wide as the calendar, so the peek has no room beside it and opens over the calendar's right edge.
+const solo: AdminData = { ...data, visits: data.visits.filter((v) => v.personId === "person_truck-1"), settings: { ...data.settings, people: data.settings.people.filter((x) => x.id === "person_truck-1") } }
+/** The bug of Dec 28 2026: with one person, a click on the Day selected the visit and showed nothing (the card was there, hidden). */
+export const PeekOnePersonDay: Story = {
+  args: { data: solo, defaultTab: "day", defaultDay: "2026-11-12" },
+  globals: laptop,
+  play: async ({ userEvent }) => {
+    await userEvent.click(await waitForBlock())
+    const card = await within(document.body).findByRole("complementary")
+    await new Promise((r) => setTimeout(r, 300))
+    await expect(card).toBeVisible()
+    await expect(within(card).getByRole("button", { name: "Open job" })).toBeVisible()
+  },
+}
+
 /** Unscheduled open beside the calendar: every visit with no day, each with its suggested time and a Schedule button. */
 export const UnscheduledOpen: Story = {
   globals: laptop,

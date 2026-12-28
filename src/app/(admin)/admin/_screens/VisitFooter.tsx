@@ -110,10 +110,12 @@ export interface VisitFooterProps {
   labels?: Partial<Record<BarId, string>>
   /** the job's only visit (`soleVisitOf`): the one cancel reads "Cancel job" and cancels the whole job through the same dialog */
   wholeJob?: WholeJobCancel
+  /** on the row of buttons itself (the Schedule peek puts it beside its own buttons: `w-auto`) */
+  className?: string
 }
 
 /** The footer slot of the visit panel and the dialogs it opens. */
-export function VisitFooter({ facts, people, plan, bar, contactHidden, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu, onNotDoneLater, immediateDone, phoneSecondary, extraMore = [], labels: givenLabels = {}, wholeJob }: VisitFooterProps) {
+export function VisitFooter({ facts, people, plan, bar, contactHidden, today, visitDay, pass, actions, collecting, settled, onCollect, onMarkedDone, onLeaveCollect, intercept = {}, destructiveInMenu, onNotDoneLater, immediateDone, phoneSecondary, extraMore = [], labels: givenLabels = {}, wholeJob, className }: VisitFooterProps) {
   const labels: Partial<Record<BarId, string>> = wholeJob ? { cancel: "Cancel job", ...givenLabels } : givenLabels
   const { visit, client } = facts
   const [open, setOpen] = useState<null | "done" | "move" | "not-done" | "edit" | "text" | "on-my-way" | "cancel" | "refund">(null)
@@ -172,6 +174,7 @@ export function VisitFooter({ facts, people, plan, bar, contactHidden, today, vi
           destructive={bar.destructive ? pick(bar.destructive) : undefined}
           destructiveInMenu={destructiveInMenu}
           phoneSecondary={phoneSecondary}
+          className={className}
         />
       )}
       <p role="alert" className={`${FORM_STATUS} w-full text-destructive`}>

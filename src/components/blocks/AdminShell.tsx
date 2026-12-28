@@ -52,7 +52,7 @@ import { TopBar } from "./TopBar"
 
 // in the rail's one order (`NAV` in admin-nav.ts)
 // "messages" is the field app's tab (its conversations); it is not a page of the rail
-export type AdminSection = "home" | "schedule" | "customers" | "requests" | "quotes" | "jobs" | "invoices" | "reports" | "settings" | "messages" | "search"
+export type AdminSection = "home" | "schedule" | "customers" | "requests" | "quotes" | "jobs" | "invoices" | "reports" | "settings" | "messages" | "search" | "profile"
 
 export interface AdminShellProps {
   current: AdminSection

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Notice } from "./Notice"
 import { RecordFacts, type RecordFact } from "./RecordPanel"
@@ -38,10 +38,12 @@ export interface VisitPeekProps {
   onMarkDone: () => void
   onOpenJob: () => void
   onClose: () => void
+  /** the rest of the visit's actions, after the three buttons: a More menu (the live Schedule gives the visit panel's own) */
+  more?: ReactNode
   className?: string
 }
 
-export function VisitPeek({ customer, service, when, length, who, address, job, done, waiting, canMarkDone, conflict, onEdit, onMarkDone, onOpenJob, onClose, className }: VisitPeekProps) {
+export function VisitPeek({ customer, service, when, length, who, address, job, done, waiting, canMarkDone, conflict, onEdit, onMarkDone, onOpenJob, onClose, more, className }: VisitPeekProps) {
   // Escape shuts the docked peek (the sheet below 768 is a dialog and closes itself); the heading takes focus when a visit is opened or swapped in
   useEffect(() => {
     const key = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && !document.querySelector('[role="dialog"]') && onClose()
@@ -84,6 +86,7 @@ export function VisitPeek({ customer, service, when, length, who, address, job, 
           {primary && <Button type="button" onClick={onMarkDone}>Mark complete</Button>}
           {onEdit && <Button type="button" variant={primary ? "outline" : "default"} onClick={onEdit}>Edit</Button>}
           <Button type="button" variant="outline" onClick={onOpenJob}>Open job</Button>
+          {more}
         </>
       }
     >

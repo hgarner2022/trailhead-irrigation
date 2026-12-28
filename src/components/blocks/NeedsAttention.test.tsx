@@ -194,3 +194,13 @@ describe("the one row about the sending number", () => {
     expect(attentionLabel({ ...member, visitId: "v1" })).toBe("Open visit")
   })
 })
+
+describe("a time off request row", () => {
+  it("has Review and no Dismiss: it is answered, never cleared", async () => {
+    const onAction = vi.fn(async () => undefined)
+    render(<NeedsAttention items={[{ kind: "time-off-request", key: "req-1", message: "Time off request: Aaron Lee asked for Fri, Apr 23", since: "2027-04-14T15:35:00Z" }]} now="2027-04-14T16:00:00Z" onAction={onAction} onDismiss={async () => ({ ok: true as const })} />)
+    await userEvent.click(screen.getByRole("button", { name: /^Review:/ }))
+    expect(onAction).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole("button", { name: /^Dismiss:/ })).toBeNull()
+  })
+})

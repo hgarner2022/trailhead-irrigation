@@ -205,14 +205,14 @@ describe("SettingsScreen change log words", () => {
     const user = userEvent.setup()
     const save = vi.fn(async () => ({ ok: true as const, data: undefined }))
     render(<SettingsScreen data={data} today={TODAY} actions={{ save, createKey: vi.fn(), revokeKey: vi.fn() }} />)
-    const lines = document.querySelectorAll('[data-slot="change-log"] li').length
+    const lines = document.querySelectorAll('[data-slot="change-log"] tbody tr').length
     const field = screen.getByRole("spinbutton", { name: "Ryan Garner most repairs per day" })
     await user.clear(field)
     await user.type(field, "5{Enter}")
     expect(screen.getByRole("status")).toHaveTextContent("1 unsaved change")
     expect(within(screen.getByRole("list", { name: "Unsaved changes" })).getByText(/^Ryan Garner most repairs per day from \d+ to 5$/)).toBeInTheDocument()
     expect(log().queryByText("Ryan Garner most repairs per day")).toBeNull()
-    expect(document.querySelectorAll('[data-slot="change-log"] li')).toHaveLength(lines)
+    expect(document.querySelectorAll('[data-slot="change-log"] tbody tr')).toHaveLength(lines)
     await user.click(screen.getByRole("button", { name: "Save" }))
     await waitFor(() => expect(log().getByText("Ryan Garner most repairs per day")).toBeInTheDocument())
     expect(screen.queryByRole("list", { name: "Unsaved changes" })).toBeNull()
