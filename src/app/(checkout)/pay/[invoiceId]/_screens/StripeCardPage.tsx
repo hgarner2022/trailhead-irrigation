@@ -26,7 +26,7 @@ export interface StripeCardPageProps {
   processing?: boolean
 }
 
-const BOX = "flex min-h-(--control-touch) items-center rounded-md border border-border bg-background px-3 text-base text-muted-foreground"
+const BOX = "flex min-h-(--control-touch) items-center rounded-md border border-border bg-background px-3 type-body text-muted-foreground"
 
 export function StripeCardPage({ bill, email, onPay, onBack, processing = false }: StripeCardPageProps) {
   const [save, setSave] = useState(false)
@@ -34,28 +34,28 @@ export function StripeCardPage({ bill, email, onPay, onBack, processing = false 
   const what = [bill.serviceName ? `Invoice ${bill.number} for your ${bill.serviceName}` : `Invoice ${bill.number}`, bill.address].filter(Boolean).join(" at ")
   return (
     <main data-slot="stripe-card-page" data-processing={processing || undefined} className="min-h-dvh bg-background">
-      <p className="border-b border-dashed border-warning/60 bg-warning/10 px-4 py-2 text-center text-sm text-warning-ink">Stripe&apos;s own page, drawn here as a placeholder. No card is entered and nothing is charged.</p>
+      <p className="border-b border-dashed border-warning/60 bg-warning/10 px-4 py-2 text-center type-meta text-warning-ink">Stripe&apos;s own page, drawn here as a placeholder. No card is entered and nothing is charged.</p>
       <div className="mx-auto grid w-full max-w-4xl gap-8 px-4 py-6 md:grid-cols-2 md:gap-12 md:py-12">
         <section aria-labelledby="stripe-pay-h">
-          <button type="button" onClick={onBack} disabled={processing} className="-ml-2 inline-flex min-h-(--control-touch) items-center gap-1 rounded-sm px-2 text-base text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
+          <button type="button" onClick={onBack} disabled={processing} className="-ml-2 inline-flex min-h-(--control-touch) items-center gap-1 rounded-sm px-2 type-body text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50">
             <ChevronLeft aria-hidden className="size-4" />
             {BUSINESS.name}
           </button>
-          <h1 id="stripe-pay-h" className="mt-4 text-base text-muted-foreground">
+          <h1 id="stripe-pay-h" className="mt-4 type-body text-muted-foreground">
             Pay {BUSINESS.name}
           </h1>
           <p className="mt-1 type-figure text-navy">{amount}</p>
-          <p className="mt-3 text-base text-muted-foreground">{what}</p>
+          <p className="mt-3 type-body text-muted-foreground">{what}</p>
         </section>
         <section aria-label="Pay with card" className="flex flex-col gap-4">
           <div>
-            <p className="text-sm font-medium text-foreground">Email</p>
+            <p className="type-label text-foreground">Email</p>
             <div className={BOX} aria-hidden>
               {email}
             </div>
           </div>
           <div>
-            <p className="text-sm font-medium text-foreground">Card information</p>
+            <p className="type-label text-foreground">Card information</p>
             <div className="grid gap-2" aria-hidden>
               <div className={BOX}>1234 1234 1234 1234</div>
               <Grid cols={{ base: 2 }} gap="sm" align="stretch">
@@ -64,7 +64,7 @@ export function StripeCardPage({ bill, email, onPay, onBack, processing = false 
               </Grid>
             </div>
           </div>
-          <div className="flex min-h-(--control-touch) items-center gap-3 text-base">
+          <div className="flex min-h-(--control-touch) items-center gap-3 type-body">
             <input id="stripe-save" type="checkbox" checked={save} disabled={processing} onChange={(e) => setSave(e.target.checked)} className="size-5 shrink-0 accent-primary" />
             <label htmlFor="stripe-save">Save my payment method for future use</label>
           </div>
@@ -78,7 +78,7 @@ export function StripeCardPage({ bill, email, onPay, onBack, processing = false 
               `Pay ${amount}`
             )}
           </Button>
-          <p className="text-center text-sm text-muted-foreground">Powered by Stripe</p>
+          <p className="text-center type-meta text-muted-foreground">Powered by Stripe</p>
         </section>
       </div>
     </main>

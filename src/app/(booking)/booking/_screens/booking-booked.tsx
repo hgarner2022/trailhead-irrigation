@@ -56,7 +56,7 @@ function Trail({ lines }: { lines: { key: string; lead: string; text: string }[]
           <li key={l.key} className="relative pb-6 pl-6 last:pb-0">
             <span aria-hidden className="absolute top-[0.55rem] -left-[0.4375rem] size-3 rounded-full border-2 border-background bg-primary" />
             <p className="type-option text-navy">{l.lead}</p>
-            <p className="mt-1.5 text-base text-foreground">{l.text}</p>
+            <p className="mt-1.5 type-body text-foreground">{l.text}</p>
           </li>
         ))}
       </ol>
@@ -101,7 +101,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
   const whoOf = (kind?: string) => (sample ? "Ryan" : ((kind ? visits.find((v) => v.kind === kind) : visits[0])?.who ?? null))
   const links = (
     <div data-slot="done-links" className="mt-8 flex flex-col items-start">
-      <p data-slot="done-account" className="text-base text-muted-foreground">
+      <p data-slot="done-account" className="type-body text-muted-foreground">
         {"Change your day, see receipts and pay in "}
         <Link href="/account" onClick={onOpenAccount ? (e) => (e.preventDefault(), onOpenAccount()) : undefined} className={LINK}>
           your Trailhead account
@@ -112,11 +112,11 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
   )
   const cardLine = card && (
     <div data-slot="done-card" className="mt-4">
-      <p className="text-sm text-muted-foreground">Card</p>
-      <p className="text-base text-foreground">{card}</p>
+      <p className="type-meta text-muted-foreground">Card</p>
+      <p className="type-body text-foreground">{card}</p>
     </div>
   )
-  const photoLine = photos > 0 && <p data-slot="done-photos" className="mt-4 text-base text-foreground">{`You added ${photoCount(photos)}.`}</p>
+  const photoLine = photos > 0 && <p data-slot="done-photos" className="mt-4 type-body text-foreground">{`You added ${photoCount(photos)}.`}</p>
   if (pass && !quote && !callback) {
     // A pass whose visits all wait on a preference has no day to text: only the confirmation email goes (the owner, Dec 26 2026, was told a text was coming and none exists), so the line says the email alone.
     const sent = pass.exact.length === 0 ? `We're emailing your confirmation to ${email}.` : channel === "text" ? `We're texting your confirmation to ${phoneWords(phone)}.` : channel === "email" ? `We're emailing your confirmation to ${email}.` : `We're texting your confirmation to ${phoneWords(phone)} and emailing it to ${email}.`
@@ -145,13 +145,13 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
     return (
       <div>
         <h1 className="type-title text-navy">{QUOTE_DONE}</h1>
-        <p className="mt-3 text-base text-foreground">{`${service} at ${where}.`}</p>
+        <p className="mt-3 type-body text-foreground">{`${service} at ${where}.`}</p>
         {photoLine}
-        <p data-slot="done-contact" className="mt-4 text-base text-foreground">
+        <p data-slot="done-contact" className="mt-4 type-body text-foreground">
           {quote ? `We'll use ${dest} to get back to you about your quote.` : DAYS_FULL}
         </p>
         {quote && (
-          <p data-slot="done-help" className="mt-4 text-base text-muted-foreground">
+          <p data-slot="done-help" className="mt-4 type-body text-muted-foreground">
             {`Questions? Call ${company.contactName} at `}
             <a href={company.phoneTel} className={LINK}>
               {company.phoneDisplay}

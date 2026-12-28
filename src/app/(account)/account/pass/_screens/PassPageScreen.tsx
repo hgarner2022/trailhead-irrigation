@@ -90,7 +90,7 @@ export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCan
           <h2 id="pass-headline-title" className="type-heading text-navy">
             <DayAtTime>{headline.title}</DayAtTime>
           </h2>
-          {headline.line && <p className="mt-2 text-base text-foreground">{headline.line}</p>}
+          {headline.line && <p className="mt-2 type-body text-foreground">{headline.line}</p>}
           {headline.action === "update-card" && <UpdateCardButton onUpdateCard={onUpdateCard} className="mt-4" />}
           {headline.action === "book" && (
             <Button asChild variant="outline" className="mt-4">

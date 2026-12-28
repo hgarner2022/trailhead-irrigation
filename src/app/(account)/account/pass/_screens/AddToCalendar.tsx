@@ -10,7 +10,7 @@ export function AddToCalendar({ pass, visit, name }: { pass: Pass; visit: PassVi
   const google = googleCalendarUrl({ id: visit.id ?? visit.kind, name: name.toLowerCase(), day: visit.scheduledOn, startTime: visit.startTime ?? null, ...(visit.windowMinutes ? { minutes: visit.windowMinutes } : {}), location: `${pass.town}, CO`, icsUrl: visit.calendarUrl ?? "" })
   const link = "-my-3 inline-block min-h-(--control-touch) min-w-11 py-3 text-center font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
   return (
-    <p data-slot="add-to-calendar" className="basis-full text-sm text-muted-foreground">
+    <p data-slot="add-to-calendar" className="basis-full type-meta text-muted-foreground">
       Add to calendar:{" "}
       <a href={google} className={link} target="_blank" rel="noreferrer">
         Google

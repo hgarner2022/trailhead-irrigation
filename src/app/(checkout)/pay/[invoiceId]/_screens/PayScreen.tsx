@@ -40,11 +40,11 @@ function Open({ bill, payAction, payWithSavedAction }: PayScreenProps) {
         value={money(bill.total)}
         note={<p data-slot="pay-due" className={bill.status === "overdue" ? "mt-1 text-right type-meta font-medium text-warning" : "mt-1 text-right type-meta text-muted-foreground"}>{dueWords(bill)}</p>}
       />
-      {!saved && <p className="mt-6 text-sm text-foreground">To keep this card for future visits, tick “Save my payment method for future use” on the next page.</p>}
+      {!saved && <p className="mt-6 type-meta text-foreground">To keep this card for future visits, tick “Save my payment method for future use” on the next page.</p>}
       <div className={saved ? "mt-6" : "mt-3"}>
         <PayForm label={payLabel(bill)} action={payAction} saved={saved} />
       </div>
-      <p className="mt-4 text-sm text-muted-foreground">Paid by check, Venmo or cash already? Nothing to do.</p>
+      <p className="mt-4 type-meta text-muted-foreground">Paid by check, Venmo or cash already? Nothing to do.</p>
     </>
   )
 }
@@ -55,7 +55,7 @@ function Paid({ bill }: { bill: PayBill }) {
       <Lines bill={bill} />
       {bill.report && <VisitReport report={bill.report} className="mt-6" />}
       <PriceTotal data-slot="pay-total" value={money(bill.total)} />
-      <p data-slot="pay-paid" className="mt-6 flex items-center gap-2 text-base font-medium text-positive-deep">
+      <p data-slot="pay-paid" className="mt-6 flex items-center gap-2 type-body font-medium text-positive-deep">
         <Tick className="size-5 text-current" />
         {paidWords(bill)}
       </p>
@@ -74,8 +74,8 @@ function Canceled({ company }: { company: Company }) {
   const link = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
   return (
     <div data-slot="pay-cancelled" className="border-y border-border py-6">
-      <p className="text-base font-medium text-foreground">This invoice was canceled.</p>
-      <p className="mt-1 text-sm text-muted-foreground">
+      <p className="type-body font-medium text-foreground">This invoice was canceled.</p>
+      <p className="mt-1 type-meta text-muted-foreground">
         {"Nothing is due. "}
         <a href={textRyanHref(`Hi ${company.contactName}, I have a question about a canceled invoice.`, company)} className={link}>
           {textName(company)}
@@ -97,7 +97,7 @@ export function PayScreen({ bill, payAction, payWithSavedAction, company = DEFAU
         <CardContent className="p-5 pt-5 sm:p-8 sm:pt-8">
           <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-12 w-auto" priority />
           <h1 className="mt-5 type-title text-navy">Your invoice</h1>
-          <p className="mt-2 mb-6 text-base text-muted-foreground">
+          <p className="mt-2 mb-6 type-body text-muted-foreground">
             {introWords(bill)}
           </p>
           {bill.status === "cancelled" ? <Canceled company={company} /> : bill.status === "paid" ? <Paid bill={bill} /> : <Open bill={bill} payAction={payAction} payWithSavedAction={payWithSavedAction} />}

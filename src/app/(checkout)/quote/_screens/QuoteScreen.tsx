@@ -89,7 +89,7 @@ function Open({ quote, onApprove, onDecline, pending, problem }: Pick<QuoteScree
       <Lines quote={quote} />
       <Total quote={quote} />
       {problem ? (
-        <p role="alert" data-slot="quote-problem" className="mt-4 text-base text-destructive">
+        <p role="alert" data-slot="quote-problem" className="mt-4 type-body text-destructive">
           {problem}
         </p>
       ) : null}
@@ -111,16 +111,16 @@ function Approved({ quote, depositPaid, cardSaved, onAddCard, addCard }: Pick<Qu
     <>
       <Lines quote={quote} />
       <Total quote={quote} deposit={false} />
-      <p data-slot="quote-approved" className="mt-6 flex items-center gap-2 text-base font-medium text-positive-deep">
+      <p data-slot="quote-approved" className="mt-6 flex items-center gap-2 type-body font-medium text-positive-deep">
         <Tick className="size-5 text-current" />
         Approved
       </p>
-      <p data-slot="quote-next" className="mt-2 text-base text-foreground">{ryanSetsDayLine(quote.channel)}</p>
+      <p data-slot="quote-next" className="mt-2 type-body text-foreground">{ryanSetsDayLine(quote.channel)}</p>
       {depositPaid && quote.deposit ? (
         <>
           {/* only when there is an address the receipt went to (the live page: a customer with no email gets none) */}
           {quote.email && (
-            <p data-slot="quote-receipt-line" className="mt-2 text-base text-foreground">
+            <p data-slot="quote-receipt-line" className="mt-2 type-body text-foreground">
               {`We sent a receipt for your ${money(quote.deposit)} deposit to ${quote.email}.`}
             </p>
           )}
@@ -131,7 +131,7 @@ function Approved({ quote, depositPaid, cardSaved, onAddCard, addCard }: Pick<Qu
           )}
         </>
       ) : cardSaved ? (
-        <p data-slot="quote-card-saved" className="mt-2 text-base text-foreground">{`Card added: ${cardSaved}.`}</p>
+        <p data-slot="quote-card-saved" className="mt-2 type-body text-foreground">{`Card added: ${cardSaved}.`}</p>
       ) : addCard === false ? null : (
         <div data-slot="quote-add-card" className="mt-4 border-t border-border pt-4">
           <Button type="button" variant="outline" size="lg" className="w-full" onClick={onAddCard}>
@@ -150,8 +150,8 @@ function Declined({ quote }: { quote: QuoteView }) {
   return (
     <>
       <div className="border-y border-border py-6" data-slot="quote-declined">
-        <p className="text-base font-medium text-foreground">You declined this quote.</p>
-        <p className="mt-1 text-sm text-muted-foreground">{`Quote ${quote.number} for ${quoteOf(quote)}, ${money(quote.total)}.`}</p>
+        <p className="type-body font-medium text-foreground">You declined this quote.</p>
+        <p className="mt-1 type-meta text-muted-foreground">{`Quote ${quote.number} for ${quoteOf(quote)}, ${money(quote.total)}.`}</p>
       </div>
       <Reach quote={quote} />
     </>
@@ -162,8 +162,8 @@ function Gone({ title, line, quote }: { title: string; line: string; quote: Quot
   return (
     <>
       <div className="border-y border-border py-6" data-slot="quote-gone">
-        <p className="text-base font-medium text-foreground">{title}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{line}</p>
+        <p className="type-body font-medium text-foreground">{title}</p>
+        <p className="mt-1 type-meta text-muted-foreground">{line}</p>
       </div>
       {quote ? (
         <Reach quote={quote} />
@@ -190,7 +190,7 @@ export function QuoteScreen({ quote, status, depositPaid, cardSaved, onApprove, 
           <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-12 w-auto" priority />
           <h1 className="mt-5 type-title text-navy">{HEADLINE[status]}</h1>
           {status !== "old-link" && (
-            <p className="mt-2 mb-6 text-base text-muted-foreground">
+            <p className="mt-2 mb-6 type-body text-muted-foreground">
               Hi {quote.firstName}, here is quote {quote.number} for {quoteOf(quote)}.
             </p>
           )}

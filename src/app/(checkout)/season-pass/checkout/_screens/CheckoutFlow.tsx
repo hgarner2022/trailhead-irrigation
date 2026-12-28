@@ -223,7 +223,7 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
         {/* A small "2 of 6", not a numbered stepper (the PRD's rule); hidden from
             readers because the progress bar's valuetext already says it. A point
             for Hannah: keep it, or let the orange line stand alone. */}
-        <span data-slot="checkout-counter" aria-hidden="true" className="text-xs text-muted-foreground tabular-nums">{`${shown} of ${total}`}</span>
+        <span data-slot="checkout-counter" aria-hidden="true" className="type-meta text-muted-foreground tabular-nums">{`${shown} of ${total}`}</span>
       </header>
       {/* The one announcement per step. The section is not named, so focusing it stays quiet. */}
       <p aria-live="polite" className="sr-only">{`Step ${shown} of ${total}, ${current.question}`}</p>
@@ -243,12 +243,12 @@ export function CheckoutFlow({ season, initialZones, initialStep, prefill, place
             </h1>
             <div className={done ? "mt-5" : "mt-8"}>{body}</div>
             {state.notice && (
-              <p role="status" data-slot="checkout-notice" className="mt-6 text-base text-muted-foreground">
+              <p role="status" data-slot="checkout-notice" className="mt-6 type-body text-muted-foreground">
                 {state.notice}
               </p>
             )}
             {state.failure && (
-              <div role="alert" data-slot="checkout-failure" className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-destructive">
+              <div role="alert" data-slot="checkout-failure" className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 type-body text-destructive">
                 <p>{state.failure}</p>
                 {state.retry && (
                   <Button variant="outline" size="sm" data-nav disabled={busy} onClick={retry}>

@@ -49,7 +49,7 @@ export function PayForm({ label, action, saved }: { label: string; action: PayAc
           {pending ? "Opening the card form" : saved ? "Use a different card" : label}
         </Button>
       </form>
-      <p role="alert" className="text-sm text-destructive empty:hidden">
+      <p role="alert" className="type-meta text-destructive empty:hidden">
         {savedProblem?.message ?? problem?.message}
       </p>
     </div>

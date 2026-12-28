@@ -16,10 +16,10 @@ export function MarketingSwitches({ email, onEmail }: { email: boolean; onEmail:
   const id = useId()
   return (
     <fieldset data-slot="marketing-switches" className="mt-8">
-      <legend className="mb-1 font-display text-2xl font-semibold text-navy">Marketing</legend>
+      <legend className="mb-1 type-heading text-navy">Marketing</legend>
       {/* the whole row is the target (44 px at least): a label for the switch; the tooltip button inside it keeps its own press */}
       <label htmlFor={id} className="flex min-h-14 cursor-pointer items-center justify-between gap-4 py-2">
-        <span className="flex items-center gap-1 text-base font-medium text-foreground">
+        <span className="flex items-center gap-1 type-body font-medium text-foreground">
           {label}
           <InfoTip label={`About ${label.toLowerCase()}`}>{QUIET}</InfoTip>
         </span>

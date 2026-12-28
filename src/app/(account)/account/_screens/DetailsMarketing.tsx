@@ -35,7 +35,7 @@ export function DetailsMarketing({ on: given, onChange }: { on: boolean; onChang
     <div data-slot="details-marketing">
       <MarketingSwitches email={on} onEmail={change} />
       {failed && (
-        <p role="alert" className="text-base text-destructive">
+        <p role="alert" className="type-body text-destructive">
           {failed}
         </p>
       )}
