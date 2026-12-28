@@ -16,7 +16,7 @@ export function DoNotServiceTag({ reason, size = "md", className }: { reason?: s
       variant="bad"
       data-slot="do-not-service-tag"
       title={reason ? `${DO_NOT_SERVICE}: ${reason}` : DO_NOT_SERVICE}
-      className={cn("whitespace-nowrap font-semibold", size === "sm" ? "px-1.5 py-0.5 text-xs leading-[1.3]" : "px-2 py-1 text-sm leading-normal", className)}
+      className={cn("whitespace-nowrap font-semibold", size === "sm" ? "px-1.5 py-0.5 text-(length:--type-admin-dense) leading-[1.3]" : "px-2 py-1 text-(length:--type-admin-body) leading-normal", className)}
     >
       {DO_NOT_SERVICE}
     </Badge>
