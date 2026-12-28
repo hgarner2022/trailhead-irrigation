@@ -4,7 +4,8 @@ import { z } from "zod"
 import * as s from "@/db/schema"
 import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
-import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
+import type { Ctx } from "../../core/context"
+import { afterTimeCursor, cursorPage, page, pageInput, timeCursor, WHOLE_LIST_CAP } from "../../core/pagination"
 import { messagesWith, templateProblem } from "@/emails/editable"
 import { DEFAULT_BILLING } from "@/lib/settings/defaults"
 import { monthDayWords } from "@/lib/services-window"
@@ -314,7 +315,8 @@ export const settingsGet = defineHandler({
   summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount), how many bookings and requests the website takes, how long a tapped time is held and how fast a caller with no sign-in may ask (bookingLimits; send only the ones that change), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice), how often the Jobber calendars are read again (jobberCalendar) and what Jev may spend in a month (jev). People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
-    return settingsOut(await load(ctx), await isConfirmed(ctx))
+    const [org, confirmed] = await Promise.all([load(ctx), isConfirmed(ctx)])
+    return settingsOut(org, confirmed)
   },
 })
 
@@ -357,19 +359,27 @@ export const settingsUpdate = defineHandler({
 
 const ChangeOut = z.object({ id: Id, at: Iso, who: z.string(), field: z.string(), from: z.string(), to: z.string() })
 
+/** Change log rows, newest first. */
+const changeRows = (ctx: Ctx, where: ReturnType<typeof and>, limit: number) =>
+  ctx.db
+    .select()
+    .from(s.settingsChange)
+    .where(and(eq(s.settingsChange.organizationId, ctx.organizationId), where))
+    .orderBy(desc(s.settingsChange.createdAt), desc(s.settingsChange.id))
+    .limit(limit)
+const changeOut = (r: typeof s.settingsChange.$inferSelect) => ({ id: r.id, at: r.at.toISOString(), who: r.byEmail, field: r.field, from: r.fromValue, to: r.toValue })
+
+/** The newest lines of the change log as `settings.changes.list` answers them, in one pass (at most `WHOLE_LIST_CAP`): the admin's data load. */
+export const allSettingsChanges = async (ctx: Ctx) => (await changeRows(ctx, undefined, WHOLE_LIST_CAP)).map(changeOut)
+
 export const settingsChangesList = defineHandler({
   name: "settings.changes.list",
   tech: "deny", method: "GET", path: "/settings/changes", scope: "read",
   summary: "The settings change log, newest first: who changed which field, from what to what.",
   input: z.object(pageInput), output: page(ChangeOut),
   async run(ctx, input) {
-    const rows = await ctx.db
-      .select()
-      .from(s.settingsChange)
-      .where(and(eq(s.settingsChange.organizationId, ctx.organizationId), afterTimeCursor(s.settingsChange.createdAt, s.settingsChange.id, input.cursor)))
-      .orderBy(desc(s.settingsChange.createdAt), desc(s.settingsChange.id))
-      .limit(input.limit + 1)
+    const rows = await changeRows(ctx, afterTimeCursor(s.settingsChange.createdAt, s.settingsChange.id, input.cursor), input.limit + 1)
     const result = cursorPage(rows, input.limit, timeCursor)
-    return { data: result.data.map((r) => ({ id: r.id, at: r.at.toISOString(), who: r.byEmail, field: r.field, from: r.fromValue, to: r.toValue })), next_cursor: result.next_cursor }
+    return { data: result.data.map(changeOut), next_cursor: result.next_cursor }
   },
 })

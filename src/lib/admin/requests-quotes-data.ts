@@ -138,14 +138,16 @@ export async function loadQuotePage(ctx: Ctx, id: string): Promise<QuotePageData
 export async function railCounts(ctx: Ctx, o: { tech: boolean; email: string }): Promise<{ requests: number; quotes: number }> {
   const org = ctx.organizationId
   try {
+    // two counts, not two lists of ids: the rail needs only the numbers
+    const n = { n: sql<number>`count(*)::int` }
     const [requests, quotes] = await Promise.all([
-      o.tech ? Promise.resolve([]) : ctx.db.select({ id: s.request.id }).from(s.request).where(and(eq(s.request.organizationId, org), isNull(s.request.seenAt), isNull(s.request.archivedAt), isNull(s.request.becameQuoteId), isNull(s.request.becameJobId))),
+      o.tech ? Promise.resolve([{ n: 0 }]) : ctx.db.select(n).from(s.request).where(and(eq(s.request.organizationId, org), isNull(s.request.seenAt), isNull(s.request.archivedAt), isNull(s.request.becameQuoteId), isNull(s.request.becameJobId))),
       ctx.db
-        .select({ id: s.quote.id })
+        .select(n)
         .from(s.quote)
         .where(and(eq(s.quote.organizationId, org), isNotNull(s.quote.sentOn), isNull(s.quote.outcome), isNull(s.quote.replacedByQuoteId), isNull(s.quote.archivedAt), o.tech ? sql`lower(${s.quote.createdBy}) = ${o.email.toLowerCase()}` : undefined)),
     ])
-    return { requests: requests.length, quotes: quotes.length }
+    return { requests: requests[0]?.n ?? 0, quotes: quotes[0]?.n ?? 0 }
   } catch {
     return { requests: 0, quotes: 0 }
   }

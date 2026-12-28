@@ -1,9 +1,8 @@
 import "server-only"
 import { redirect } from "next/navigation"
-import { auth } from "@/auth"
 import type { AdminRole } from "./allow"
 import { accountPrincipal } from "./account-principal"
-import { currentPrincipal } from "./current"
+import { freshSessionPrincipal, sessionPrincipal } from "./request"
 import type { PersonPrincipal } from "./types"
 
 /** Weakest to strongest. A manager and an admin are peers. */
@@ -17,10 +16,10 @@ export const roleAtLeast = (role: AdminRole | undefined, min: AdminRole) => role
  * sign-in page. `minRole` defaults to the weakest admin role.
  */
 export async function requireAdmin(minRole: AdminRole = "tech"): Promise<PersonPrincipal> {
-  const session = (await auth())?.principal
+  const session = await sessionPrincipal()
   if (session?.type !== "admin") redirect("/admin/sign-in")
-  // the person as they are today, not as their sign-in said: out of service is sent to sign in, a changed role applies at once
-  const principal = await currentPrincipal((await import("@/db")).db(), session)
+  // the person as they are today, not as their sign-in said: out of service is sent to sign in, a changed role applies at once (read once per render, `request.ts`)
+  const principal = await freshSessionPrincipal()
   if (!principal || !roleAtLeast(principal.role, minRole)) redirect("/admin/sign-in")
   return principal
 }
@@ -31,12 +30,12 @@ export async function requireAdmin(minRole: AdminRole = "tech"): Promise<PersonP
  * customer record stays an admin and the page says the account is for customers.
  */
 export async function requireCustomer(): Promise<PersonPrincipal> {
-  const principal = (await auth())?.principal
+  const principal = await sessionPrincipal()
   if (!principal) redirect("/account/sign-in")
   if (principal.type === "customer") return principal
   const database = (await import("@/db")).db()
   // a person taken out of service keeps the account only if their email is also a customer's
-  const fresh = await currentPrincipal(database, principal)
+  const fresh = await freshSessionPrincipal()
   const acting = await accountPrincipal(database, fresh ?? principal)
   if (!fresh && acting.type === "admin") redirect("/account/sign-in")
   return acting

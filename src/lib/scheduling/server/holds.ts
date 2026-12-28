@@ -5,8 +5,7 @@ import { ApiError } from "@/api/core/errors"
 import type { Ctx } from "@/api/core/context"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
-import { loadOpenDays } from "./offers"
-import { routePeople } from "@/api/v1/people/handlers"
+import { loadOfferShared, loadOpenDays } from "./offers"
 import { today } from "@/api/v1/shared"
 import type { Town } from "@/lib/admin/types"
 import type { LatLng } from "../order"
@@ -75,8 +74,10 @@ export async function holdSlots(ctx: Ctx, bookingKey: string, slots: HoldRequest
   }
 
   const resolved: { req: HoldRequest; personId: string; minutes: number; kind: string }[] = []
+  // the organization's schedule is read once for every slot asked (nothing is held until each has been found open)
+  const shared = await loadOfferShared(db, organizationId, slots.map((req) => ({ today: today(ctx), season: req.season })), now)
   for (const req of slots) {
-    const { inputs, open } = await loadOpenDays(db, { organizationId, kind: req.kind, serviceKey: req.serviceKey, town: req.town, point: req.point, zones: req.zones, season: req.season, seasonWindow: true, today: today(ctx), noticeFrom: noticeFrom(ctx), holder, now }, 120)
+    const { inputs, open } = await loadOpenDays(db, { organizationId, kind: req.kind, serviceKey: req.serviceKey, town: req.town, point: req.point, zones: req.zones, season: req.season, seasonWindow: true, today: today(ctx), noticeFrom: noticeFrom(ctx), holder, now }, 120, shared)
     const slot = open.find((o) => o.day === req.day)?.slots.find((x) => x.start === req.start && (!req.personId || x.personId === req.personId))
     if (!slot) throw new ApiError("unprocessable", SLOT_REFUSAL)
     resolved.push({ req, personId: slot.personId, minutes: inputs.service.minutes, kind: req.kind })
@@ -110,7 +111,7 @@ export async function holdSlots(ctx: Ctx, bookingKey: string, slots: HoldRequest
   const kept = new Set(out.map((h) => `${h.personId}|${h.day}|${h.start}`))
   const drop = sameBooking.filter((h) => !kept.has(`${h.personId}|${h.day}|${h.startTime}`)).map((h) => h.id)
   if (drop.length) await db.delete(s.slotHold).where(inArray(s.slotHold.id, drop))
-  const names = new Map((await routePeople({ db, organizationId })).map((p) => [p.id, p.name]))
+  const names = new Map(shared.people.map((p) => [p.id, p.name]))
   return out.map((h) => ({ ...h, personName: names.get(h.personId) ?? "" }))
 }
 

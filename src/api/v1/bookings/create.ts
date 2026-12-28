@@ -26,7 +26,7 @@ import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { TERMS_VERSION } from "@/lib/season-pass"
 import { bookVisitTime } from "@/lib/scheduling/server/book-time"
 import { consumeHold, holderOf } from "@/lib/scheduling/server/holds"
-import { loadOpenDays } from "@/lib/scheduling/server/offers"
+import { loadOfferShared, loadOpenDays } from "@/lib/scheduling/server/offers"
 import { streetPoint } from "@/lib/scheduling/server/street-point"
 import { recommendedOf, recommendedRecord } from "@/lib/scheduling/recommended-record"
 import { orderDay } from "@/lib/scheduling/server/order-day"
@@ -90,14 +90,15 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   // The day and time must be one of the open starts by the one offer rule; this caller's own hold on it does not count against it.
   const holder = holderOf(ctx)
   await claimOwnHolds(ctx, input.clientKey)
-  const point = await streetPoint(ctx.db, org, { street: line1, town })
-  const { open } = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, point, zones: input.zones, today: day, noticeFrom: noticeFrom(ctx), holder, now: ctx.now, seasonWindow: true }, 120)
+  // the street's point and the organization's schedule are read together, and the schedule once for both reads below
+  const [point, shared] = await Promise.all([streetPoint(ctx.db, org, { street: line1, town }), loadOfferShared(ctx.db, org, [{ today: day }], ctx.now)])
+  const { open } = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, point, zones: input.zones, today: day, noticeFrom: noticeFrom(ctx), holder, now: ctx.now, seasonWindow: true }, 120, shared)
   const startsOf = (days: typeof open) => days.find((o) => o.day === input.day)?.slots.filter((x) => x.start === input.start) ?? []
   let offered = startsOf(open)
   // A time offered is a time a booking takes. The street's point is looked up again here, and a lookup can answer on one server and time out on another, so the time may have been
   // offered from the town centre: before refusing, it is read once more the way it was read before streets were used. Only this rare path asks twice.
   if (offered.length === 0 && point) {
-    const fromTown = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, zones: input.zones, today: day, noticeFrom: noticeFrom(ctx), holder, now: ctx.now, seasonWindow: true }, 120)
+    const fromTown = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, zones: input.zones, today: day, noticeFrom: noticeFrom(ctx), holder, now: ctx.now, seasonWindow: true }, 120, shared)
     offered = startsOf(fromTown.open)
   }
   if (offered.length === 0) throw new ApiError("unprocessable", GONE)

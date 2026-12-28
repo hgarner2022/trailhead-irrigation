@@ -129,15 +129,18 @@ export async function loadAdminPhotos(ctx: Ctx, limit = 3000): Promise<PhotoOutT
     ? sql`${s.photo.visitId} in (select v.id from visit v join person pe on pe.id = v.person_id where v.organization_id = ${ctx.organizationId} and lower(pe.email) = lower(${p.email}))`
     : isTech(ctx) ? sql`false` : undefined
   if (!isTech(ctx) && !hasScope(p, "read")) return []
-  const rows = await ctx.db
-    .select()
-    .from(s.photo)
-    .where(and(eq(s.photo.organizationId, ctx.organizationId), isNull(s.photo.deletedAt), mine))
-    .orderBy(desc(s.photo.createdAt), desc(s.photo.id))
-    .limit(limit)
+  const visitPhotos = async () => {
+    const rows = await ctx.db
+      .select()
+      .from(s.photo)
+      .where(and(eq(s.photo.organizationId, ctx.organizationId), isNull(s.photo.deletedAt), mine))
+      .orderBy(desc(s.photo.createdAt), desc(s.photo.id))
+      .limit(limit)
+    return markBooked(ctx, await shapePhotos(ctx, rows.reverse(), new Map()))
+  }
   // the customer's booking photos read "Added when booked"; a request's photos are shown on the job it became, read through the request (never for a tech, who sees no request)
-  const own = await markBooked(ctx, await shapePhotos(ctx, rows.reverse(), new Map()))
-  return [...own, ...(await requestPhotosForJobs(ctx, null))]
+  const [own, fromRequests] = await Promise.all([visitPhotos(), requestPhotosForJobs(ctx, null)])
+  return [...own, ...fromRequests]
 }
 
 /** The names of the people behind some staff `added_by` emails, in one query. */

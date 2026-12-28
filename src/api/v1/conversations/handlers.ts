@@ -5,12 +5,13 @@ import * as s from "@/db/schema"
 import { whoOf } from "@/lib/events/record"
 import { TECH_HIDDEN_MESSAGE_KINDS } from "@/lib/events/timeline"
 import { deliveryWords } from "@/lib/messaging/delivery"
-import { customerConversationId, fullName, inboundRowsOf, markConversationRead, parseConversationId, phoneConversationId, previewOf, raiseReplyAlert, type ConversationRef } from "@/lib/messaging/conversations"
+import { customerConversationId, fullName, inboundRowsOf, markConversationRead, parseConversationId, previewOf, raiseReplyAlert, type ConversationRef } from "@/lib/messaging/conversations"
 import type { Ctx } from "../../core/context"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { Iso, canSeeContact, Id } from "../shared"
-import { canSee, isTech } from "../visible"
+import { isTech } from "../visible"
+import { conversationIdOf, phoneOwners, replyCustomer, seesConversation } from "./unread"
 
 const SCAN = 5000
 
@@ -50,35 +51,33 @@ interface Thread {
 }
 
 /** Everyone but a tech sees every conversation; a tech only those of customers inside their scope (`visible.ts`), never an unknown number. */
-const seenBy = (ctx: Ctx, t: Thread) => !isTech(ctx) || (t.customerId !== null && canSee(ctx, "customer", t.customerId))
+const seenBy = (ctx: Ctx, t: Thread) => seesConversation(ctx, t.customerId)
 
 const atOf = (m: { kind: "in"; row: Row } | { kind: "out"; row: Out }) => (m.kind === "in" ? m.row.receivedAt : (m.row.sentAt ?? m.row.createdAt))
 
 /** Every conversation of the organization, grouped; a reply stored with no customer joins the customer who now holds its number. */
 async function loadThreads(ctx: Ctx): Promise<Map<string, Thread>> {
   const org = ctx.organizationId
-  const inbound = await ctx.db.select().from(s.inboundMessage).where(eq(s.inboundMessage.organizationId, org)).orderBy(desc(s.inboundMessage.receivedAt)).limit(SCAN)
-  const outbound = await ctx.db
-    .select()
-    .from(s.messageLog)
-    // A skipped text is kept as the history of what was not sent; only the office's own typed texts (kind note) are shown in a thread, so automatic skipped texts stay out of it.
-    .where(and(eq(s.messageLog.organizationId, org), eq(s.messageLog.channel, "sms"), or(ne(s.messageLog.status, "skipped"), eq(s.messageLog.kind, "note"))))
-    .orderBy(desc(s.messageLog.createdAt))
-    .limit(SCAN)
-  const byPhone = new Map<string, string>()
-  const unlinked = inbound.filter((r) => r.customerId === null)
-  if (unlinked.length > 0) {
-    const owners = await ctx.db.select({ id: s.customer.id, phone: s.customer.phone }).from(s.customer).where(and(eq(s.customer.organizationId, org), inArray(s.customer.phone, [...new Set(unlinked.map((r) => r.fromPhone))])))
-    for (const o of owners) if (o.phone && !byPhone.has(o.phone)) byPhone.set(o.phone, o.id)
-  }
+  // the two reads are independent: one round trip's wait, not two
+  const [inbound, outbound] = await Promise.all([
+    ctx.db.select().from(s.inboundMessage).where(eq(s.inboundMessage.organizationId, org)).orderBy(desc(s.inboundMessage.receivedAt)).limit(SCAN),
+    ctx.db
+      .select()
+      .from(s.messageLog)
+      // A skipped text is kept as the history of what was not sent; only the office's own typed texts (kind note) are shown in a thread, so automatic skipped texts stay out of it.
+      .where(and(eq(s.messageLog.organizationId, org), eq(s.messageLog.channel, "sms"), or(ne(s.messageLog.status, "skipped"), eq(s.messageLog.kind, "note"))))
+      .orderBy(desc(s.messageLog.createdAt))
+      .limit(SCAN),
+  ])
+  const byPhone = await phoneOwners(ctx, inbound.filter((r) => r.customerId === null).map((r) => r.fromPhone))
   const threads = new Map<string, Thread>()
   const thread = (customerId: string | null, phone: string): Thread => {
-    const id = customerId ? customerConversationId(customerId) : phoneConversationId(phone)
+    const id = conversationIdOf(customerId, phone)
     let t = threads.get(id)
     if (!t) threads.set(id, (t = { id, ref: customerId ? { customerId } : { phone }, customerId, phone: customerId ? null : phone, inbound: [], outbound: [] }))
     return t
   }
-  for (const r of inbound) thread(r.customerId ?? byPhone.get(r.fromPhone) ?? null, r.fromPhone).inbound.push(r)
+  for (const r of inbound) thread(replyCustomer(r, byPhone), r.fromPhone).inbound.push(r)
   // Our texts only join a conversation a customer has started or a person has typed into: a customer who only ever got automatic texts is not an inbox row.
   const typedTo = new Set(outbound.filter((m) => m.kind === "note").map((m) => m.customerId))
   for (const m of outbound) {

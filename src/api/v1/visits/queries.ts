@@ -64,6 +64,9 @@ export async function withJobCredit<T extends VisitJoined>(db: Database, organiz
   })
 }
 
+/** Visit rows as the API answers them (`visitOut`), each with its share of the payments made on its job as a whole: what `visits.list` and the admin's data load both return. */
+export const visitItems = async (ctx: Ctx, rows: VisitJoined[]): Promise<VisitOutType[]> => (await withJobCredit(ctx.db, ctx.organizationId, rows)).map((r) => visitOut(ctx, r))
+
 /** A timestamp as Postgres prints it inside JSON, as an ISO string (zone-less text is UTC). */
 const isoOf = (at: string) => new Date(/(Z|[+-]\d\d(:?\d\d)?)$/.test(at) ? at : `${at}Z`).toISOString()
 
