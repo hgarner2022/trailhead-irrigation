@@ -68,7 +68,7 @@ export const CONSISTENCY_ALLOW = {
   "src/app/(checkout)/pay/[invoiceId]/_screens/PayForm.tsx": { "customer-raw-size": 1 },
   "src/app/(checkout)/pay/[invoiceId]/_screens/PayScreen.tsx": { "customer-raw-size": 6 },
   "src/app/(checkout)/pay/[invoiceId]/_screens/StripeCardPage.tsx": { "corners": 2, "customer-raw-size": 9, "raw-button": 1, "hand-grid": 1 },
-  "src/app/(checkout)/quote/_screens/QuoteScreen.tsx": { "customer-raw-size": 10, "hand-grid": 1 },
+  "src/app/(checkout)/quote/_screens/QuoteScreen.tsx": { "customer-raw-size": 10 },
   "src/app/(checkout)/quote/_screens/StripePlaceholder.tsx": { "corners": 2, "customer-raw-size": 9, "raw-button": 1, "hand-grid": 1 },
   "src/app/(checkout)/season-pass/checkout/_screens/checkout-address-typed.tsx": { "customer-raw-size": 5, "hand-grid": 1 },
   "src/app/(checkout)/season-pass/checkout/_screens/checkout-address.tsx": { "customer-raw-size": 5, "raw-button": 1 },
@@ -96,7 +96,7 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/PeopleMenu.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/PhoneList.tsx": { "corners": 1, "raw-button": 2, "hand-grid": 1 },
   "src/components/blocks/RecordPreview.tsx": { "corners": 1 },
-  "src/components/blocks/SeasonLine.tsx": { "corners": 2, "hand-grid": 1 },
+  "src/components/blocks/SeasonLine.tsx": { "corners": 2 },
   "src/components/blocks/SegmentedControl.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/TextLink.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/TimeBlock.tsx": { "corners": 3, "raw-button": 1 },
@@ -138,7 +138,7 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/FlowShell.tsx": { "raw-button": 1 },
   "src/components/blocks/InfoTip.tsx": { "raw-button": 1 },
   "src/components/blocks/MapPanel.tsx": { "raw-button": 2 },
-  "src/components/blocks/MonthGrid.tsx": { "raw-button": 1, "hand-grid": 2 },
+  "src/components/blocks/MonthGrid.tsx": { "raw-button": 1 },
   "src/components/blocks/MoreMenu.tsx": { "raw-button": 3 },
   "src/components/blocks/PassActions.tsx": { "raw-button": 1 },
   "src/components/blocks/PassSeason.tsx": { "raw-button": 1 },
@@ -147,13 +147,13 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/ServiceCard.tsx": { "raw-button": 1 },
   "src/components/blocks/ServicePicker.tsx": { "raw-button": 1 },
   "src/components/blocks/SettingsList.tsx": { "raw-button": 1 },
-  "src/components/blocks/SummaryBand.tsx": { "raw-button": 1, "hand-grid": 5 },
+  "src/components/blocks/SummaryBand.tsx": { "raw-button": 1 },
   "src/components/blocks/TimeField.tsx": { "raw-button": 1 },
   "src/components/blocks/TimeGridPhone.tsx": { "raw-button": 2 },
   "src/components/blocks/TimingChoice.tsx": { "raw-button": 1 },
   "src/components/blocks/TodayVisitRow.tsx": { "raw-button": 1 },
   "src/components/blocks/ZonePicker.tsx": { "raw-button": 3 },
-  "src/components/blocks/field/ChoiceRows.tsx": { "raw-button": 1, "hand-grid": 2 },
+  "src/components/blocks/field/ChoiceRows.tsx": { "raw-button": 1 },
   "src/components/blocks/field/FieldAppFrame.tsx": { "raw-button": 2 },
   "src/components/blocks/field/FieldHeader.tsx": { "raw-button": 2 },
   "src/components/blocks/field/FieldTabBar.tsx": { "raw-button": 1 },
@@ -165,33 +165,22 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/field/StopRow.tsx": { "raw-button": 1 },
   "src/components/blocks/messages/ConversationList.tsx": { "raw-button": 1 },
   "src/components/sections/Header.tsx": { "raw-button": 3, "hand-grid": 2 },
-  "src/app/(account)/account/_screens/HomeOffers.tsx": { "hand-grid": 2 },
   "src/app/(admin)/admin/_screens/design/RecordStates.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/ApprovedJobParts.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/PriceChangeDialog.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/QuotesList.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/walkthrough/new-job-context.tsx": { "hand-grid": 1 },
   "src/app/(site)/christmas-lights/page.tsx": { "hand-grid": 3 },
-  "src/app/(site)/contact/contact-client.tsx": { "hand-grid": 2 },
   "src/app/(site)/services/page.tsx": { "hand-grid": 2 },
   "src/app/_design-system/FieldSpec.tsx": { "hand-grid": 1 },
   "src/app/_design-system/FieldTokens.tsx": { "hand-grid": 1 },
   "src/app/_design-system/theme/Foundations.tsx": { "hand-grid": 2 },
-  "src/components/blocks/AccessChoice.tsx": { "hand-grid": 1 },
-  "src/components/blocks/AdminTabBar.tsx": { "hand-grid": 5 },
   "src/components/blocks/BookingReceipt.tsx": { "hand-grid": 1 },
   "src/components/blocks/CustomerLoading.tsx": { "hand-grid": 1 },
   "src/components/blocks/LineItemList.tsx": { "hand-grid": 1 },
-  "src/components/blocks/PassCard.tsx": { "hand-grid": 2 },
   "src/components/blocks/PriceLines.tsx": { "hand-grid": 1 },
-  "src/components/blocks/RecordPage.tsx": { "hand-grid": 3 },
-  "src/components/blocks/TimeChips.tsx": { "hand-grid": 4 },
   "src/components/blocks/field/ActionBar.tsx": { "hand-grid": 2 },
-  "src/components/blocks/field/ContactActions.tsx": { "hand-grid": 3 },
-  "src/components/sections/DefinitionList.tsx": { "hand-grid": 5 },
-  "src/components/sections/SeasonPassSection.tsx": { "hand-grid": 2 },
   "src/components/sections/ServiceAreaMap.tsx": { "hand-grid": 2 },
-  "src/components/sections/SplitSection.tsx": { "hand-grid": 2 },
 }
 
 const SIDE = "(?:-(?:[trbl]|[tb][lr]|[se]{1,2}))?"
@@ -202,7 +191,8 @@ const SITE_BIG = /(?<![\w-])text-[2-9]xl\b/g
 const RAW_BUTTON = /<button\b/g
 const HAND_GRID = /(?<![\w-])grid-cols-(?:\d+|\[[^\]\s]+\]|[a-z]+)/g
 // the shared layout pieces: the website's text-and-aside split, and the three blocks that draw a label beside its value on the `--label-col` token
-const LAYOUT_OWNERS = /components\/(sections\/SplitAside|blocks\/(RecordPanel|FormRow|SettingsList))\.tsx$/
+// also the blocks whose columns ARE the thing they draw: a month, a season line, the phone bar, the summary band, a record page's body, the pass card, the photo-beside-text split
+const LAYOUT_OWNERS = /components\/(sections\/(SplitAside|SplitSection)|blocks\/(RecordPanel|FormRow|SettingsList|MonthGrid|SeasonLine|AdminTabBar|SummaryBand|RecordPage|PassCard))\.tsx$/
 const TOUCH_HEIGHT = /(?<![\w-])min-h-1[12](?![\w.-])/g
 const OFFICE_ROLE = /(?<![\w-])type-admin-[a-z]+\b/g
 const CUSTOMER_GROUP = /^\((booking|checkout|account)\)$/

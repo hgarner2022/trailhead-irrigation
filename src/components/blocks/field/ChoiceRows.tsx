@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import type { ReactNode } from "react"
 import { Check } from "lucide-react"
 import { useKeyboardFocus } from "@/components/blocks/keyboard-focus"
@@ -32,7 +33,7 @@ const BASE = "relative flex min-h-(--control-lg) cursor-pointer items-center gap
 export function ChoiceRows({ legend, options, value, onChange, grid = false, className }: ChoiceRowsProps) {
   const kbd = useKeyboardFocus()
   return (
-    <div role="radiogroup" aria-label={legend} data-slot="field-choices" data-kbd={kbd.shown || undefined} {...kbd.handlers} className={cn("group/choices grid gap-2", grid ? "grid-cols-3" : "grid-cols-1", className)}>
+    <Grid role="radiogroup" aria-label={legend} data-slot="field-choices" data-kbd={kbd.shown || undefined} {...kbd.handlers} cols={{ base: grid ? 3 : 1 }} gap="sm" align="stretch" className={cn("group/choices", className)}>
       {options.map((o) => {
         const on = value === o.value
         return (
@@ -59,6 +60,6 @@ export function ChoiceRows({ legend, options, value, onChange, grid = false, cla
           </button>
         )
       })}
-    </div>
+    </Grid>
   )
 }

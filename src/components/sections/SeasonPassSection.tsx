@@ -1,3 +1,4 @@
+import { SplitAside } from "@/components/sections/SplitAside"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { SeasonPassCalculator } from "@/components/sections/SeasonPassCalculator"
 import type { SeasonPassVisit } from "@/lib/season-pass"
@@ -16,7 +17,7 @@ export function SeasonPassSection({ visits }: { visits?: readonly SeasonPassVisi
   return (
     <section className="bg-cream section-padding-y" aria-labelledby="season-pass-heading">
       <div className="container-padding-x mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+        <SplitAside wide="even" align="start">
           <div className="flex flex-col gap-8">
             <SectionHeader
               tagline="Season Pass"
@@ -40,7 +41,7 @@ export function SeasonPassSection({ visits }: { visits?: readonly SeasonPassVisi
             </ul>
           </div>
           <SeasonPassCalculator ctaHref="/season-pass" ctaLabel="See details and reserve" visits={visits} />
-        </div>
+        </SplitAside>
       </div>
     </section>
   )

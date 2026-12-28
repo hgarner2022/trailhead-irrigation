@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import { MessageSquare, Navigation, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -41,7 +42,7 @@ export function ContactActions({ directionsHref, callHref, onText, onDirections,
   ]
   return (
     <>
-      <div data-slot="field-contact" className={cn("grid gap-2", items.length === 3 ? "grid-cols-3" : items.length === 2 ? "grid-cols-2" : "grid-cols-1", className)}>
+      <Grid data-slot="field-contact" cols={{ base: items.length === 3 ? 3 : items.length === 2 ? 2 : 1 }} gap="sm" align="stretch" className={className}>
         {items.map(({ label, name, icon: Icon, act }) =>
           live && label !== "Text" ? (
             <Button key={label} asChild variant="outline" size="lg" className="px-2">
@@ -57,7 +58,7 @@ export function ContactActions({ directionsHref, callHref, onText, onDirections,
             </Button>
           ),
         )}
-      </div>
+      </Grid>
       <FieldSheet open={note !== null} onOpenChange={(o) => !o && setNote(null)} title={note?.title ?? ""} description={note?.line} cancel="Close">
         <p className="type-admin-meta text-muted-foreground">Storybook stand-in</p>
       </FieldSheet>

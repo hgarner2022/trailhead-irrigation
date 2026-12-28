@@ -1,3 +1,4 @@
+import { Grid } from "@/components/ui/grid"
 import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -33,13 +34,12 @@ export function DefinitionList({
   variant = "card",
   className,
 }: DefinitionListProps) {
-  const colsClass =
-    columns === 3 ? "md:grid-cols-2 lg:grid-cols-3" : columns === 2 ? "md:grid-cols-2" : ""
+  const cols = columns === 3 ? ({ base: 1, md: 2, lg: 3 } as const) : columns === 2 ? ({ base: 1, md: 2 } as const) : ({ base: 1 } as const)
   const itemBgClass = itemBg === "cream" ? "bg-cream" : "bg-background"
 
   if (variant === "plain") {
     return (
-      <dl className={cn("grid grid-cols-1 gap-8", colsClass, className)}>
+      <Grid as="dl" cols={cols} gap="xl" align="stretch" className={className}>
         {items.map((item) => (
           <div key={item.term} className="flex gap-4">
             {item.icon && (
@@ -53,18 +53,18 @@ export function DefinitionList({
             </div>
           </div>
         ))}
-      </dl>
+      </Grid>
     )
   }
 
   return (
-    <dl className={cn("grid grid-cols-1 gap-6", colsClass, className)}>
+    <Grid as="dl" cols={cols} gap="lg" align="stretch" className={className}>
       {items.map((item) => (
         <div key={item.term} className={cn("border border-border rounded-lg p-6", itemBgClass)}>
           <dt className="font-semibold text-foreground mb-2">{item.term}</dt>
           <dd className="text-muted-foreground leading-relaxed">{item.definition}</dd>
         </div>
       ))}
-    </dl>
+    </Grid>
   )
 }
