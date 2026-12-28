@@ -1,5 +1,6 @@
 "use client"
 
+import { SplitAside } from "@/components/sections/SplitAside"
 import { Grid } from "@/components/ui/grid"
 import type { Company } from "@/lib/settings/company"
 import { PageBanner } from "@/components/sections/PageBanner"
@@ -38,7 +39,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
 
       <section className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+          <SplitAside wide="even">
             {/* Contact Form */}
             <div>
               <SectionHeader title="Send us a message" align="left" className="mb-6" />
@@ -222,7 +223,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                 </div>
               </div>
             </div>
-          </div>
+          </SplitAside>
         </div>
       </section>
 

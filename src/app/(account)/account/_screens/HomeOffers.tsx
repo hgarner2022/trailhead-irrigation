@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { Stack } from "@/components/ui/grid"
+import { Grid, Stack } from "@/components/ui/grid"
 import { OfferCard } from "@/components/blocks/OfferCard"
 import { BOOK_LINKS_OFF, bookLink, offerLink, type BookLinks } from "@/lib/booking-links"
 import { cn } from "@/lib/utils"
@@ -16,13 +16,13 @@ export function HomeOffers({ offers, wide, quiet = false, book = BOOK_LINKS_OFF 
         <h2 id="home-offers-heading" className="type-heading text-navy">
           Services
         </h2>
-        <ul className={cn("grid gap-3", wide && offers.length > 1 && "md:grid-cols-2", wide && offers.length > 2 && "lg:grid-cols-3")}>
+        <Grid as="ul" cols={{ md: wide && offers.length > 1 ? 2 : undefined, lg: wide && offers.length > 2 ? 3 : undefined }} gap="snug" align="stretch">
           {offers.map((o, i) => (
             <li key={o.key}>
               <OfferCard name={o.name} line={o.line} price={o.price} href={offerLink(book, o.key)} icon={o.icon} index={i} />
             </li>
           ))}
-        </ul>
+        </Grid>
         <div>
           <Button asChild variant={quiet ? "outline" : "default"}>
             <a href={bookLink(book)}>Book a visit</a>

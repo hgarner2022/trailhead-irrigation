@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useId } from "react"
 import { clock12, type StartOption } from "@/lib/booking/day-time"
 import { RecommendedMark } from "@/components/blocks/RecommendedMark"
@@ -41,7 +42,7 @@ export function TimeChips({ options, value, onChange, anyTime = false, legend, h
     <fieldset data-slot="time-chips" className={cn("min-w-0", className)}>
       <legend className={cn("type-option text-navy", hideLegend && "sr-only")}>{legend}</legend>
       {hint && <p className="mt-1 type-meta text-muted-foreground">{hint}</p>}
-      <div className={cn("mt-3 grid grid-cols-3 gap-2", density === "sheet" ? "sm:grid-cols-4" : "sm:grid-cols-4 lg:grid-cols-6")}>
+      <Grid cols={density === "sheet" ? { base: 3, sm: 4 } : { base: 3, sm: 4, lg: 6 }} gap="sm" align="stretch" className="mt-3">
         {anyTime && (
           <label className="relative block">
             <input type="radio" name={name} checked={value === null} aria-invalid={Boolean(error) || undefined} onChange={() => onChange(null)} className="peer sr-only" />
@@ -63,7 +64,7 @@ export function TimeChips({ options, value, onChange, anyTime = false, legend, h
             </label>
           )
         })}
-      </div>
+      </Grid>
       {error && <p className="mt-3 type-meta text-destructive">{error}</p>}
     </fieldset>
   )

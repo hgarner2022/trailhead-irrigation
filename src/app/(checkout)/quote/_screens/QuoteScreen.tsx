@@ -66,7 +66,7 @@ function Reach({ quote }: { quote: QuoteView }) {
 function ReachButtons({ text, className }: { text: string; className?: string }) {
   const company = useCompany()
   return (
-    <div data-slot="quote-reach" className={cn("grid grid-cols-2 gap-3", className)}>
+    <Grid data-slot="quote-reach" cols={{ base: 2 }} gap="snug" align="stretch" className={className}>
       <Button asChild variant="outline" size="lg">
         <a href={textRyanHref(`Hi ${company.contactName}, ${text}`, company)}>
           <MessageSquareText aria-hidden className="size-4" />
@@ -79,7 +79,7 @@ function ReachButtons({ text, className }: { text: string; className?: string })
           {callName(company)}
         </a>
       </Button>
-    </div>
+    </Grid>
   )
 }
 

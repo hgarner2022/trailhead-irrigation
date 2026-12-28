@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useId } from "react"
 import { cn } from "@/lib/utils"
 import { optionClass, optionDetailClass } from "./option-styles"
@@ -30,7 +31,7 @@ export function AccessChoice({ value, onChange, error, compact, className }: Acc
   return (
     <fieldset data-slot="access-choice" aria-describedby={error ? `${id}-error` : undefined} className={cn("min-w-0", className)}>
       <legend className={"type-heading text-navy"}>{compact ? "Can we reach the controller and shut-off without you?" : "Can we reach the controller and the water shut-off without you?"}</legend>
-      <div className={cn("mt-3 grid gap-3 sm:grid-cols-2")}>
+      <Grid cols={{ sm: 2 }} gap="snug" align="stretch" className="mt-3">
         {CHOICES.map((choice, i) => {
           const checked = value === choice.value
           return (
@@ -45,7 +46,7 @@ export function AccessChoice({ value, onChange, error, compact, className }: Acc
             </label>
           )
         })}
-      </div>
+      </Grid>
       {error && (
         <p id={`${id}-error`} role="alert" className="mt-3 text-sm text-destructive">
           {error}
