@@ -1,5 +1,6 @@
 "use client"
 
+import { textLinkClass } from "@/components/blocks/TextLink"
 import { Grid } from "@/components/ui/grid"
 import { useId, useState } from "react"
 import { ContactPreference, type ContactChannel } from "@/components/blocks/ContactPreference"
@@ -15,7 +16,7 @@ export { TermsLine } from "@/app/(checkout)/season-pass/checkout/_screens/checko
 // reach them (text, email or both, asked once here and read everywhere after). Agreement to the terms is pressing Continue, said by one line above the button bar (`TermsLine`, shared
 // with the Season Pass checkout), with no checkbox for a one-off visit or a Season Pass (Hannah, Nov 23 and 25 2026, kept Nov 30 2026). Pure props, client component.
 
-const LINK = "font-medium text-primary-dark underline underline-offset-2 hover:text-primary-deep"
+const LINK = textLinkClass({ touch: "inline", weight: "medium" })
 const FIELD = "h-12 rounded-lg bg-background px-4 text-base shadow-sm"
 
 const FIELDS = [

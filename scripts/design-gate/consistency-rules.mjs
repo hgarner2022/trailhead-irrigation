@@ -40,7 +40,7 @@ export const CONSISTENCY_ALLOW = {
   "src/app/(account)/account/_screens/DetailsMarketing.tsx": { "customer-raw-size": 1 },
   "src/app/(account)/account/_screens/DetailsScreen.tsx": { "customer-raw-size": 8 },
   "src/app/(account)/account/_screens/HomeScreen.tsx": { "customer-raw-size": 1 },
-  "src/app/(account)/account/_screens/MarketingSwitches.tsx": { "customer-raw-size": 2, "raw-button": 1 },
+  "src/app/(account)/account/_screens/MarketingSwitches.tsx": { "customer-raw-size": 2 },
   "src/app/(account)/account/_screens/ReceiptScreen.tsx": { "customer-raw-size": 16, "hand-grid": 1 },
   "src/app/(account)/account/_screens/VisitControls.tsx": { "customer-raw-size": 1 },
   "src/app/(account)/account/_screens/VisitsScreen.tsx": { "customer-raw-size": 1 },
@@ -83,7 +83,7 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/ApiDocs.tsx": { "corners": 1, "hand-grid": 2 },
   "src/components/blocks/BillingSection.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/BookedCard.tsx": { "text-px": 4 },
-  "src/components/blocks/CalendarKeysHelp.tsx": { "corners": 1, "hand-grid": 1 },
+  "src/components/blocks/CalendarKeysHelp.tsx": { "corners": 1 },
   "src/components/blocks/CalendarLegend.tsx": { "corners": 4, "raw-button": 1 },
   "src/components/blocks/DataGrid.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/day-map-markers.ts": { "corners": 1 },
@@ -114,7 +114,6 @@ export const CONSISTENCY_ALLOW = {
   "src/app/(admin)/admin/_screens/CustomerPicker.tsx": { "raw-button": 1 },
   "src/app/(admin)/admin/_screens/RecordHost.tsx": { "raw-button": 1 },
   "src/app/(admin)/admin/_screens/VisitPanel.tsx": { "raw-button": 1 },
-  "src/app/(admin)/admin/_screens/design/ConsentCard.tsx": { "raw-button": 1 },
   "src/app/(admin)/admin/_screens/design/SchedulePicker.tsx": { "raw-button": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/QuoteEditor.tsx": { "raw-button": 1 },
   "src/app/(admin)/admin/_screens/design/walkthrough/WalkChips.tsx": { "raw-button": 1 },
@@ -126,7 +125,7 @@ export const CONSISTENCY_ALLOW = {
   "src/app/(admin)/admin/_screens/field/MessageThreadScreen.tsx": { "raw-button": 1 },
   "src/app/(admin)/admin/_screens/field/MyDayScreen.tsx": { "raw-button": 1 },
   "src/app/(admin)/admin/_screens/field/SearchScreen.tsx": { "raw-button": 3 },
-  "src/app/(site)/smart-controllers/water-savings-calculator/calculator-client.tsx": { "raw-button": 1, "hand-grid": 2 },
+  "src/app/(site)/smart-controllers/water-savings-calculator/calculator-client.tsx": { "raw-button": 1 },
   "src/app/_flows/walkthrough/CustomerPhone.tsx": { "raw-button": 1 },
   "src/components/blocks/AccountMenu.tsx": { "raw-button": 1 },
   "src/components/blocks/ContactPreference.tsx": { "raw-button": 1 },
@@ -164,7 +163,7 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/field/QuickCreate.tsx": { "raw-button": 1 },
   "src/components/blocks/field/StopRow.tsx": { "raw-button": 1 },
   "src/components/blocks/messages/ConversationList.tsx": { "raw-button": 1 },
-  "src/components/sections/Header.tsx": { "raw-button": 3, "hand-grid": 2 },
+  "src/components/sections/Header.tsx": { "raw-button": 3 },
   "src/app/(admin)/admin/_screens/design/RecordStates.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/ApprovedJobParts.tsx": { "hand-grid": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/PriceChangeDialog.tsx": { "hand-grid": 1 },
@@ -175,12 +174,8 @@ export const CONSISTENCY_ALLOW = {
   "src/app/_design-system/FieldSpec.tsx": { "hand-grid": 1 },
   "src/app/_design-system/FieldTokens.tsx": { "hand-grid": 1 },
   "src/app/_design-system/theme/Foundations.tsx": { "hand-grid": 2 },
-  "src/components/blocks/BookingReceipt.tsx": { "hand-grid": 1 },
   "src/components/blocks/CustomerLoading.tsx": { "hand-grid": 1 },
-  "src/components/blocks/LineItemList.tsx": { "hand-grid": 1 },
-  "src/components/blocks/PriceLines.tsx": { "hand-grid": 1 },
   "src/components/blocks/field/ActionBar.tsx": { "hand-grid": 2 },
-  "src/components/sections/ServiceAreaMap.tsx": { "hand-grid": 2 },
 }
 
 const SIDE = "(?:-(?:[trbl]|[tb][lr]|[se]{1,2}))?"
@@ -192,7 +187,7 @@ const RAW_BUTTON = /<button\b/g
 const HAND_GRID = /(?<![\w-])grid-cols-(?:\d+|\[[^\]\s]+\]|[a-z]+)/g
 // the shared layout pieces: the website's text-and-aside split, and the three blocks that draw a label beside its value on the `--label-col` token
 // also the blocks whose columns ARE the thing they draw: a month, a season line, the phone bar, the summary band, a record page's body, the pass card, the photo-beside-text split
-const LAYOUT_OWNERS = /components\/(sections\/(SplitAside|SplitSection)|blocks\/(RecordPanel|FormRow|SettingsList|MonthGrid|SeasonLine|AdminTabBar|SummaryBand|RecordPage|PassCard))\.tsx$/
+const LAYOUT_OWNERS = /components\/(sections\/(SplitAside|SplitSection)|blocks\/(RecordPanel|FormRow|SettingsList|MonthGrid|SeasonLine|AdminTabBar|SummaryBand|RecordPage|PassCard|PriceLines|LineItemList|BookingReceipt|CalendarKeysHelp))\.tsx$/
 const TOUCH_HEIGHT = /(?<![\w-])min-h-1[12](?![\w.-])/g
 const OFFICE_ROLE = /(?<![\w-])type-admin-[a-z]+\b/g
 const CUSTOMER_GROUP = /^\((booking|checkout|account)\)$/

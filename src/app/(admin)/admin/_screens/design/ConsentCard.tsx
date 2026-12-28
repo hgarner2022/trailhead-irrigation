@@ -1,5 +1,6 @@
 "use client"
 
+import { Switch as UiSwitch } from "@/components/ui/switch"
 import { useId, useMemo, useRef, useState } from "react"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { DataGrid, type GridColumnDef } from "@/components/blocks/DataGrid"
@@ -29,22 +30,7 @@ const CHANNEL_WORDS: Record<Channel, string> = { email: "Email", text: "Text" }
 const CONTACT_WORDS: Record<ConsentData["contactBy"], string> = { text: "Text", email: "Email", both: "Both" }
 const SOURCES = ["They asked me by phone", "In person", "Website form"] as const
 
-function Switch({ checked, label, onChange }: { checked: boolean; label: string; onChange: (next: boolean) => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className="group inline-flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <span className={cn("flex h-6 w-11 items-center rounded-full border px-0.5 transition-colors", checked ? "border-primary-dark bg-primary-dark" : "border-input bg-stone")}>
-        <span className={cn("size-5 rounded-full bg-white shadow-sm transition-transform", checked ? "translate-x-5" : "translate-x-0")} />
-      </span>
-    </button>
-  )
-}
+const Switch = ({ checked, label, onChange }: { checked: boolean; label: string; onChange: (next: boolean) => void }) => <UiSwitch checked={checked} aria-label={label} onCheckedChange={onChange} />
 
 const HISTORY_COLUMNS: GridColumnDef<ConsentEventRow>[] = [
   { id: "on", accessorKey: "on", header: "Date", meta: { bare: true }, cell: ({ row }) => <span className="whitespace-nowrap">{row.original.on}</span> },

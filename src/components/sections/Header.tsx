@@ -132,23 +132,23 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs }: { company
             <nav className="hidden lg:flex items-center" aria-label="Main navigation">
               <ul className="flex items-center gap-1">
                 <Dropdown label="Services" active={servicesActive} width="w-[480px]">
-                  <ul className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                  <Grid as="ul" cols={{ base: 2 }} gapX="md" gapY="xs" align="stretch">
                     {SERVICES.map((link) => (
                       <li key={link.label}>
                         <DropdownLink link={link} />
                       </li>
                     ))}
-                  </ul>
+                  </Grid>
                 </Dropdown>
 
                 <Dropdown label="Service Areas" active={areasActive} width="w-[320px]">
-                  <ul className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                  <Grid as="ul" cols={{ base: 2 }} gapX="md" gapY="xs" align="stretch">
                     {CITY_LINKS.map((link) => (
                       <li key={link.href}>
                         <DropdownLink link={link} />
                       </li>
                     ))}
-                  </ul>
+                  </Grid>
                 </Dropdown>
 
                 {PRIMARY_LINKS.map((link) => (

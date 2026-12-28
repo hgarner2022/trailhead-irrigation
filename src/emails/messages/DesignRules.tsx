@@ -70,7 +70,7 @@ export function DesignRules() {
 
       <section aria-labelledby="type" className="space-y-3">
         <h2 id="type" className="font-display text-xl font-semibold text-navy">Type</h2>
-        <p className="text-sm">Five sizes and no others. No email client here loads a web font reliably, so the body is Helvetica Neue, Helvetica or Arial (Source Sans 3 leads the stack only for clients that have it) and Barlow Condensed on the headline is an extra with Arial Narrow standing in. Never a font file the email depends on.</p>
+        <p className="text-sm">Five sizes and no others. No email loads a web font, so the headline and the body are Helvetica Neue, Helvetica or Arial (Outfit and Inter lead the stacks only for a device that has them). Never a font file the email depends on.</p>
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full min-w-[44rem] border-collapse text-left text-sm">
             <thead className="bg-stone"><tr><th scope="col" className="px-3 py-2">Role</th><th scope="col" className="px-3 py-2">Size and line</th><th scope="col" className="px-3 py-2">Weight</th><th scope="col" className="px-3 py-2">Stack</th></tr></thead>

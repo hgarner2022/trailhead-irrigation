@@ -1,5 +1,6 @@
 "use client"
 
+import { Grid } from "@/components/ui/grid"
 import { useState, useMemo } from "react"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
@@ -123,7 +124,7 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+              <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch">
                 <div className="rounded-lg bg-background p-5 border border-border">
                   <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
                     <Droplets className="h-4 w-4 text-primary-dark" />
@@ -149,7 +150,7 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                     At a mid-tier Front Range rate of about $0.008/gal
                   </p>
                 </div>
-              </div>
+              </Grid>
 
               <div className="mt-6 rounded-lg bg-primary/5 border border-primary/20 p-5">
                 <p className="text-sm font-semibold uppercase tracking-wider text-primary-dark mb-1">

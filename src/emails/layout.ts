@@ -46,10 +46,10 @@ export const greetingLine = (firstName: string | null | undefined) => `Hi ${gree
 /** What a message says where a name goes in a sentence: the first name, or "there". */
 export const nameOrThere = (firstName: string | null | undefined) => greetingName(firstName) ?? "there"
 
-/** Body face. No client here loads a web font, so Helvetica Neue / Helvetica / Arial is what is read; Source Sans 3 leads the stack for the clients that have it. */
-export const BODY = "'Source Sans 3','Helvetica Neue',Helvetica,Arial,sans-serif"
-/** Headline face: Barlow Condensed is the site's headline face but is not installed on a phone, so Arial Narrow stands in (the clients that have neither show Arial). */
-export const HEAD = "'Barlow Condensed','Arial Narrow','Helvetica Neue Condensed',Arial,sans-serif"
+/** Body face. An email loads no web font (no `<link>`, a standing rule), so Helvetica Neue / Helvetica / Arial is what is read; Inter, the site's body face, leads the stack for a device that has it. */
+export const BODY = "'Inter','Helvetica Neue',Helvetica,Arial,sans-serif"
+/** Headline face: Outfit, the site's headline face, for a device that has it; otherwise the body's own fallbacks, bold (Outfit is not condensed, so Arial Narrow no longer stands in). */
+export const HEAD = "'Outfit','Helvetica Neue',Helvetica,Arial,sans-serif"
 /** The five sizes an email may use: the headline, the key figure of the summary, the lead sentence, everything read, labels and the footer. Body text is never under 15px, on a phone or a laptop. */
 export const SIZES = { headline: 24, key: 20, lead: 16, body: 15, small: 13 } as const
 /** The line height that goes with each size. */
@@ -69,7 +69,7 @@ const dot = (text: string) => esc(text)
 // ---- text parts -----------------------------------------------------------------------------------------------------------
 
 export const headline = (text: string): Part => ({
-  html: `<h1 class="hl" style="margin:0 0 12px;font-family:${HEAD};mso-font-alt:'Arial Narrow';font-size:${SIZES.headline}px;line-height:${LINES.headline}px;font-weight:700;color:${C.navy}">${dot(text)}</h1>`,
+  html: `<h1 class="hl" style="margin:0 0 12px;font-family:${HEAD};mso-font-alt:'Arial';font-size:${SIZES.headline}px;line-height:${LINES.headline}px;font-weight:700;color:${C.navy}">${dot(text)}</h1>`,
   text: [text, ""],
 })
 export const greeting = (line: string): Part => ({ html: `<p class="ink" style="margin:0 0 12px;${t(SIZES.body, LINES.body, C.text)}">${dot(line)}</p>`, text: [line, ""] })

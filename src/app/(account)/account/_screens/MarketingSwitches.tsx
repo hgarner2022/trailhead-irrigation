@@ -1,5 +1,6 @@
 "use client"
 
+import { Switch } from "@/components/ui/switch"
 import { useId } from "react"
 import { InfoTip } from "@/components/blocks/InfoTip"
 import { cn } from "@/lib/utils"
@@ -22,9 +23,7 @@ export function MarketingSwitches({ email, onEmail }: { email: boolean; onEmail:
           {label}
           <InfoTip label={`About ${label.toLowerCase()}`}>{QUIET}</InfoTip>
         </span>
-        <button id={id} type="button" role="switch" aria-checked={email} aria-label={label} onClick={() => onEmail(!email)} className={cn("relative h-7 w-12 shrink-0 rounded-full transition-colors motion-reduce:transition-none after:absolute after:inset-x-0 after:-inset-y-2 md:after:hidden", email ? "bg-primary-dark" : "bg-input")}>
-          <span className={cn("absolute top-0.5 size-6 rounded-full bg-white shadow transition-all motion-reduce:transition-none", email ? "left-[1.375rem]" : "left-0.5")} />
-        </button>
+        <Switch id={id} checked={email} aria-label={label} onCheckedChange={onEmail} />
       </label>
     </fieldset>
   )
