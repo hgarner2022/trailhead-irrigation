@@ -9,13 +9,16 @@ import { defineHandler } from "../../core/handler"
 import { Day, Id, today, Town } from "../shared"
 import { scheduleCheck, scheduleFindTime } from "../schedule/find"
 import { scheduleSuggest, type SuggestedDay } from "../schedule/suggest"
+import { jevMode } from "@/lib/flags"
 import { jevAvailable } from "@/lib/jev/door"
+import { logSuggestions } from "@/lib/jev/log"
 import { labels, reasonOf, shownTimes, type OpenTime } from "@/lib/jev/options"
 import { runJev, ToolRefusal, type JevTool } from "@/lib/jev/run"
 
 /**
  * Jev, the scheduling helper (docs/JEV.md). Jev chooses among times the engine says are open and does nothing else: the tools below only read, each through `callApi` as the person who asked, and both
- * calls answer a proposal that a person acts on with the buttons they already have. Nothing here holds, books, moves, records an event or sends.
+ * calls answer a proposal that a person acts on with the buttons they already have. Nothing here holds, books, moves, records an event or sends. Each question leaves its rows in Jev's own log
+ * (`logSuggestions`), and in `shadow` that is all it does: the answer is no pick, so the screens are as they are with Jev off.
  *
  * These two are deliberately NOT in the registry (`v1/index.ts`), as the `public.*` lookups are not: the OpenAPI document, the MCP tools and the HTTPS routes are the same with Jev on or off.
  */
@@ -90,12 +93,16 @@ export const jevPickTime = defineHandler({
     const check = ({ time }: { time: OpenTime }) =>
       callApi(ctx, scheduleCheck, { ...place, serviceKey: input.serviceKey, personId: time.personId, day: time.day, start: time.start, ...(input.minutes ? { durationMinutes: input.minutes } : {}) })
     const shown = shownTimes<OpenTime & { id: string }>()
+    const started = Date.now()
+    let rule: OpenTime | null = null
     const findTimes = {
       name: "find_times",
       description: "Lists open times for this job, at most 12, each with the minutes of driving it adds.",
       input: z.object({ sort: z.enum(["recommended", "soonest", "driving"]).describe("recommended weighs soon against driving; soonest is by date; driving is least added driving first.") }),
       async run({ sort }: { sort: "recommended" | "soonest" | "driving" }) {
         const out = await callApi(ctx, scheduleFindTime, { ...place, serviceKey: input.serviceKey, zones: input.zones, minutes: input.minutes, sort, limit: 12 })
+        const own = out.rows.find((r) => r.recommended && !r.forced)
+        if (own) rule = { ...own, added: own.addedMinutes }
         return { times: out.rows.filter((r) => !r.forced).map((r) => shown.show("job", { ...r, added: r.addedMinutes }, { engine_choice: r.recommended, ...(r.nextTo ? { next_to: r.nextTo } : {}) })) }
       },
     } as JevTool
@@ -106,9 +113,20 @@ export const jevPickTime = defineHandler({
       answer: z.object({ time: z.string().nullable(), reason: z.string() }),
     })
     const found = answer?.time ? shown.get(answer.time) : undefined
-    if (!answer || !found || !(await passes(() => check(found)))) return { pick: null }
-    const { id, day, start, end, personId, personName, added } = found.time
-    return { pick: { id, day, start, end, personId, personName, added, reason: reasonOf(answer.reason, found.time) } }
+    const chosen = answer && found && (await passes(() => check(found))) ? found : null
+    // The rule's own time for the log, when nothing Jev read held it (it never looked, or looked at a list sorted another way). Only read.
+    rule ??= await callApi(ctx, scheduleFindTime, { ...place, serviceKey: input.serviceKey, zones: input.zones, minutes: input.minutes, sort: "recommended", limit: 1 }).then(
+      (out) => {
+        const own = out.rows.find((r) => r.recommended && !r.forced)
+        return own ? { ...own, added: own.addedMinutes } : null
+      },
+      () => null,
+    )
+    // "answered" is a usable choice: a time that failed a check, or was never offered, is not Jev agreeing with the rule
+    await logSuggestions(ctx, started, [{ question: "time", propertyId: input.propertyId, serviceKey: input.serviceKey, town: input.town, answered: chosen !== null, rule, jev: chosen?.time ?? null }])
+    if (!answer || !chosen || jevMode() === "shadow") return { pick: null }
+    const { id, day, start, end, personId, personName, added } = chosen.time
+    return { pick: { id, day, start, end, personId, personName, added, reason: reasonOf(answer.reason, chosen.time) } }
   },
 })
 
@@ -130,6 +148,7 @@ export const jevPickDays = defineHandler({
     const open = offered.filter((v) => v.days.length > 1 && !v.days.some((d) => d.outsidePreference))
     if (!open.length) return { picks: [] }
     const visits = labels("V")
+    const started = Date.now()
     const shown = shownTimes<SuggestedDay>()
     const check = ({ time, scope }: { time: OpenTime; scope: string }) => callApi(ctx, scheduleCheck, { visitId: scope, personId: time.personId, day: time.day, start: time.start })
     const suggestTimes = {
@@ -159,7 +178,18 @@ export const jevPickDays = defineHandler({
       tools: [suggestTimes, checkTool(shown, check)],
       answer: z.object({ choices: z.array(z.object({ visit: z.string(), time: z.string(), reason: z.string() })) }),
     })
-    if (!answer) return { picks: [] }
+    const facts = (id: string) => waiting.find((w) => w.id === id)
+    // A visit Jev left out kept the rule's time (that is what it is asked to do). A visit it chose for, whose choice was dropped, has no usable answer.
+    const log = (picked: (OpenTime & { visitId: string })[], dropped: ReadonlySet<string> = new Set()) =>
+      logSuggestions(
+        ctx,
+        started,
+        open.map((v) => ({ question: "day" as const, visitId: v.id, serviceKey: facts(v.id)?.kind, town: facts(v.id)?.town, answered: Boolean(answer) && !dropped.has(v.id), rule: v.days.find((d) => d.best) ?? null, jev: picked.find((p) => p.visitId === v.id) ?? null })),
+      )
+    if (!answer) {
+      await log([])
+      return { picks: [] }
+    }
 
     // Every visit starts from the engine's own time, which never clash; a choice is taken only when it is clear of all the others.
     const final = new Map<string, OpenTime>(offered.flatMap((v) => v.days.filter((d) => d.best).map((d) => [v.id, d] as const)))
@@ -176,7 +206,9 @@ export const jevPickDays = defineHandler({
       const { day, start, end, personId, personName, added } = found.time
       picks.push({ visitId, day, start, end, personId, personName, added, reason: reasonOf(choice.reason, found.time) })
     }
-    return { picks }
+    const chosenFor = answer.choices.map((c) => visits.idOf(c.visit)).filter((id): id is string => Boolean(id))
+    await log(picks, new Set(chosenFor.filter((id) => !picks.some((p) => p.visitId === id))))
+    return { picks: jevMode() === "shadow" ? [] : picks }
   },
 })
 
