@@ -8,18 +8,18 @@ import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
 import { Droplets, Shield } from "lucide-react"
-import { siteConfig, breadcrumbJsonLd, personJsonLd, reviewsJsonLd } from "@/lib/seo"
+import { siteConfig, breadcrumbJsonLd, personJsonLd, reviewsJsonLd, withShare } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 import { bookLink } from "@/lib/booking-links"
 import { loadBookLinks } from "@/lib/site/book-links"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "About Ryan Garner | Erie Sprinkler Contractor",
   description:
     "Trailhead Lawn & Irrigation is an owner-operated sprinkler company in Erie, CO. Licensed and insured, with over ten years of Front Range irrigation work.",
   alternates: { canonical: `${siteConfig.url}/about` },
-}
+})
 
 const ABOUT_REVIEWS = pickReviews("Jodi L", "Nangchen", "Alyson Tobyne")
 

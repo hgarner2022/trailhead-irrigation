@@ -8,18 +8,18 @@ import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
 import { Droplets, ExternalLink } from "lucide-react"
-import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { CITIES, SLOW_THE_FLOW } from "@/lib/rebate-data"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { StepList } from "@/components/sections/StepList"
 import { CheckList } from "@/components/sections/CheckList"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Water Efficiency Rebates",
   description:
-    "Water efficiency rebates and free programs for Erie, Longmont, Louisville and Lafayette homeowners, for smart controllers, efficient nozzles, drip conversions and more.",
+    "Water efficiency rebates and free programs for Erie, Longmont, Louisville and Lafayette homeowners: smart controllers, efficient nozzles, drip and more.",
   alternates: { canonical: `${siteConfig.url}/water-rebates` },
-}
+})
 
 const HOW_IT_WORKS = [
   {

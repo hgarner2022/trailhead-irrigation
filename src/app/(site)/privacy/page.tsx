@@ -1,14 +1,14 @@
 import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
-import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { loadSiteFacts } from "@/lib/site/facts"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Privacy Policy",
   description:
     "Privacy Policy for Trailhead Lawn & Irrigation LLC. How we collect, use, and protect your information, including SMS communications and dedicated phone number messaging.",
   alternates: { canonical: `${siteConfig.url}/privacy` },
-}
+})
 
 const EFFECTIVE_DATE = "June 12, 2026"
 

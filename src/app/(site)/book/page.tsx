@@ -7,18 +7,18 @@ import Image from "next/image"
 import { buttonVariants } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Phone } from "lucide-react"
-import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { loadSiteFacts } from "@/lib/site/facts"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   // Plain title (no brand). Root layout's title.template appends
   // "| Trailhead Lawn & Irrigation" once.
   title: "Book a Service",
   description:
-    "Book a sprinkler repair, spring turn-on or fall blowout online. Pick the service and a day that works, in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield.",
+    "Book a sprinkler repair, spring turn-on or fall blowout online. Pick the service and a day that works, in Erie and across Northern Colorado.",
   alternates: { canonical: `${siteConfig.url}/book` },
-}
+})
 
 export default async function BookPage() {
   // The phone (and email and address) are the company's, from Settings (`loadSiteFacts`), read when the page is built.

@@ -10,20 +10,20 @@ import { ArrowUpRight } from "lucide-react"
 import { SERVICES } from "@/lib/nav"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 
-import { serviceJsonLd, faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
+import { serviceJsonLd, faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd, withShare } from "@/lib/seo"
 import { loadSiteFacts } from "@/lib/site/facts"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { recentReviews } from "@/lib/reviews"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   // Plain title (no brand). Root layout's title.template appends
   // "| Trailhead Lawn & Irrigation" once, so the final SERP title is
   // "Sprinkler Services in Erie, CO | Trailhead Lawn & Irrigation" (60 chars).
   title: "Sprinkler Services in Erie, CO",
   description:
-    "Sprinkler repair, spring turn-ons, tune-ups, fall blowouts, new systems, smart controllers and drip, with prices, in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, CO.",
+    "Sprinkler repair, spring turn-ons, tune-ups, fall blowouts, new systems, smart controllers and drip, with prices, in Erie and Northern Colorado.",
   alternates: { canonical: `${siteConfig.url}/services` },
-}
+})
 
 const SERVICES_FAQS = [
   {

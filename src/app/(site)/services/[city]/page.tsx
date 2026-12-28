@@ -9,7 +9,7 @@ import { Testimonials } from "@/components/sections/Testimonials"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { pickReviews, reviewsFor } from "@/lib/reviews"
 import { CTAStrip } from "@/components/sections/CTAStrip"
-import { breadcrumbJsonLd, faqJsonLd, reviewsJsonLd, siteConfig } from "@/lib/seo"
+import { breadcrumbJsonLd, faqJsonLd, reviewsJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { FaqList } from "@/components/sections/FaqList"
 import { CITY_DATA, cityFaqs, getCityData } from "@/lib/city-data"
 import { loadSiteFacts } from "@/lib/site/facts"
@@ -28,11 +28,11 @@ export async function generateMetadata({
   const { city } = await params
   const data = getCityData(city)
   if (!data) return { title: "Not Found" }
-  return {
+  return withShare({
     title: `Sprinkler Repair & Service in ${data.name}, CO`,
-    description: `Sprinkler repair, spring turn-ons, fall blowouts and new systems in ${data.name}, CO. ${data.name}'s watering days, backflow deadline and rebates in one place, plus reviews from local homeowners. Book online or call Ryan.`,
+    description: `Sprinkler repair, spring turn-ons, fall blowouts and new systems in ${data.name}, CO, with ${data.name}'s watering days, backflow deadline and rebates. Book online.`,
     alternates: { canonical: `${siteConfig.url}/services/${data.slug}` },
-  }
+  })
 }
 
 

@@ -11,19 +11,19 @@ import { AtAGlance } from "@/components/sections/AtAGlance"
 import { SplitSection } from "@/components/sections/SplitSection"
 import { buttonVariants } from "@/components/ui/button"
 import Link from "next/link"
-import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 import { CheckList } from "@/components/sections/CheckList"
 import { quoteLink } from "@/lib/booking-links"
 import { loadBookLinks } from "@/lib/site/book-links"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Irrigation System Installation in Erie, CO",
   description:
-    "Irrigation system installation in Erie, CO and the towns around it. New sprinkler systems run $3,000 to $6,000, designed for clay soil, with the layout and price in writing before anyone digs.",
+    "Irrigation system installation in Erie, CO. New sprinkler systems run $3,000 to $6,000, designed for clay soil. Layout and price in writing before anyone digs.",
   alternates: { canonical: `${siteConfig.url}/sprinkler-installation` },
-}
+})
 
 /**
  * Installation landing page, on the service page template

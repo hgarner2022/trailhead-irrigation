@@ -11,7 +11,7 @@ import { StepList } from "@/components/sections/StepList"
 import { ServiceAreaMap } from "@/components/sections/ServiceAreaMap"
 import { CTAStrip } from "@/components/sections/CTAStrip"
 import { cn } from "@/lib/utils"
-import { siteConfig, faqJsonLd, reviewsJsonLd, breadcrumbJsonLd } from "@/lib/seo"
+import { siteConfig, faqJsonLd, reviewsJsonLd, breadcrumbJsonLd, withShare } from "@/lib/seo"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 import { CITY_RACHIO, estimateNetCost, type RachioCityProgram } from "@/lib/rachio-data"
@@ -27,11 +27,11 @@ export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
   const p = (await loadSiteFacts()).prices
-  return {
+  return withShare({
     title: "Rachio Smart Controllers in Erie, CO",
-    description: `Rachio 3 smart controller installation in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, ${dollars(p.rachio.controller8Zone)} installed for up to 8 zones. We install, you claim the rebate.`,
+    description: `Rachio 3 smart controller installation in Erie and Northern Colorado, ${dollars(p.rachio.controller8Zone)} installed for up to 8 zones. We install, you claim the rebate.`,
     alternates: { canonical: `${siteConfig.url}/smart-controllers` },
-  }
+  })
 }
 
 /**

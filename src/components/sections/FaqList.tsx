@@ -7,6 +7,8 @@ export type FaqItem = {
   answer: string
   /** Optional "Learn more" link rendered below the answer. */
   relatedLink?: { href: string; label: string }
+  /** Keeps this answer out of the description Google shows under the page's link (`data-nosnippet`); a visitor reads it as any other. */
+  noSnippet?: boolean
 }
 
 // Shared FAQ accordion using native <details> (zero JS, accessible by
@@ -38,7 +40,7 @@ export function FaqList({ faqs, itemBg = "cream", className }: FaqListProps) {
               &#9662;
             </span>
           </summary>
-          <div className="px-5 pb-5 flex flex-col gap-3">
+          <div data-nosnippet={faq.noSnippet ? "" : undefined} className="px-5 pb-5 flex flex-col gap-3">
             <p className="text-muted-foreground leading-relaxed">
               {faq.answer}
             </p>
