@@ -92,7 +92,14 @@ async function book(ctx: Ctx, input: BookedInput): Promise<BookedOutput> {
   await claimOwnHolds(ctx, input.clientKey)
   const point = await streetPoint(ctx.db, org, { street: line1, town })
   const { open } = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, point, zones: input.zones, today: day, noticeFrom: noticeFrom(ctx), holder, now: ctx.now, seasonWindow: true }, 120)
-  const offered = open.find((o) => o.day === input.day)?.slots.filter((x) => x.start === input.start) ?? []
+  const startsOf = (days: typeof open) => days.find((o) => o.day === input.day)?.slots.filter((x) => x.start === input.start) ?? []
+  let offered = startsOf(open)
+  // A time offered is a time a booking takes. The street's point is looked up again here, and a lookup can answer on one server and time out on another, so the time may have been
+  // offered from the town centre: before refusing, it is read once more the way it was read before streets were used. Only this rare path asks twice.
+  if (offered.length === 0 && point) {
+    const fromTown = await loadOpenDays(ctx.db, { organizationId: org, kind: service.kind, serviceKey: service.key, town, zones: input.zones, today: day, noticeFrom: noticeFrom(ctx), holder, now: ctx.now, seasonWindow: true }, 120)
+    offered = startsOf(fromTown.open)
+  }
   if (offered.length === 0) throw new ApiError("unprocessable", GONE)
   // The person this caller holds the slot for, else the first whose slot it is.
   const held = await ctx.db.select({ personId: s.slotHold.personId }).from(s.slotHold).where(and(eq(s.slotHold.organizationId, org), eq(s.slotHold.holder, holder), eq(s.slotHold.day, input.day), eq(s.slotHold.startTime, input.start)))

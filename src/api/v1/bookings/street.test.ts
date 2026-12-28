@@ -82,9 +82,16 @@ describe("offers from the customer's street", () => {
     expect(await starts("3 Middle St")).toEqual(atCentre)
   })
 
-  it("what is offered is what is booked: the tight time is refused for the far street and an offered one is taken", async () => {
+  it("a time the town centre offers is still taken for the far street, so a lookup that answers differently on another server never refuses an offered time", async () => {
+    const far = await starts(FAR_STREET)
+    const tight = (await starts()).find((x) => !far.includes(x))
+    expect(tight).toBeDefined()
+    expect(await callApi(asVisitor(), bookingsCreate, booking(FAR_STREET, tight!))).toMatchObject({ status: "booked", start: tight })
+  })
+
+  it("what is offered is what is booked: a taken time is refused and an offered one is taken", async () => {
     const offered = await starts(FAR_STREET)
-    await expect(callApi(asVisitor(), bookingsCreate, booking(FAR_STREET, "11:30"))).rejects.toMatchObject({ code: "unprocessable", message: SLOT_REFUSAL })
+    await expect(callApi(asVisitor(), bookingsCreate, booking(FAR_STREET, "10:00"))).rejects.toMatchObject({ code: "unprocessable", message: SLOT_REFUSAL })
     const later = offered.find((x) => x > "11:00")!
     const out = (await callApi(asVisitor(), bookingsCreate, booking(FAR_STREET, later))) as BookedOutput
     expect(out).toMatchObject({ status: "booked", start: later })
