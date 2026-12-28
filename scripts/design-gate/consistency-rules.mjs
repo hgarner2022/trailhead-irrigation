@@ -89,7 +89,6 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/day-map-markers.ts": { "corners": 1 },
   "src/components/blocks/DayAgenda.tsx": { "corners": 1, "raw-button": 3 },
   "src/components/blocks/DayCalendar.tsx": { "corners": 1, "raw-button": 1 },
-  "src/components/blocks/DoNotServiceTag.tsx": { "corners": 1 },
   "src/components/blocks/field/ChecklistRow.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/field/FieldSheet.tsx": { "corners": 1 },
   "src/components/blocks/messages/ThreadBubbles.tsx": { "corners": 3 },
