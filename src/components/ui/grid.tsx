@@ -42,7 +42,8 @@ const COLUMNS = {
   "label-auto": "grid-cols-[auto_1fr]",
   "label-short": "grid-cols-[6.5rem_1fr]",
   "label-tiny": "sm:grid-cols-[3rem_1fr]",
-  "label-wide": "sm:grid-cols-[8rem_1fr]",
+  /** the one label column the records use (`--label-col`) */
+  "label-column": "sm:grid-cols-[var(--label-col)_1fr]",
   "label-field": "sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]",
   /** words, then what sits at the right of them */
   "value-end": "grid-cols-[minmax(0,1fr)_auto]",
@@ -54,7 +55,6 @@ const COLUMNS = {
   /** page shapes */
   rail: "lg:grid-cols-[14rem_minmax(0,1fr)]",
   "record-aside": "lg:grid-cols-[minmax(0,1fr)_320px]",
-  "wide-narrow": "lg:grid-cols-[3fr_2fr]",
   /** rows with more than two parts */
   "find-row": "grid-cols-[minmax(0,1fr)_auto] @lg:grid-cols-[6.5rem_8.5rem_minmax(0,1fr)_auto]",
   "service-row": "grid-cols-[1fr_auto] md:grid-cols-[1.1fr_1.4fr_auto_auto]",

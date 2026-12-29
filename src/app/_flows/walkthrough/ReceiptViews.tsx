@@ -44,7 +44,7 @@ export function RefundPage({ facts }: { facts?: ReceiptFacts } = {}) {
             </div>
             <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-10 w-auto" />
           </div>
-          <Grid as="dl" columns="label-wide" gapX="lg" gapY="snug">
+          <Grid as="dl" columns="label-column" gapX="lg" gapY="snug">
             <dt className="text-sm font-medium text-muted-foreground">Receipt number</dt>
             <dd className="text-base text-foreground">{receiptNumber(facts?.id ?? PAYMENT_ID)}</dd>
             <dt className="text-sm font-medium text-muted-foreground">From</dt>

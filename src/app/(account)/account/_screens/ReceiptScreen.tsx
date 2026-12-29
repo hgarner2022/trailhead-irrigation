@@ -28,7 +28,7 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
             </div>
             <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-10 w-auto" />
           </div>
-          <Grid as="dl" columns="label-wide" gapX="lg" gapY="snug">
+          <Grid as="dl" columns="label-column" gapX="lg" gapY="snug">
             {/* the same number the receipt email carries, so a customer quoting it to Ryan matches both */}
             <dt className="type-label text-muted-foreground">Receipt number</dt>
             <dd data-slot="receipt-number" className="type-body text-foreground">{receiptNumber(receipt.id)}</dd>
