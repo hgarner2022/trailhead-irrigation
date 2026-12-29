@@ -69,3 +69,7 @@ New job, the booking form's prices, the Schedule and the reports follow Settings
 ## Not walked
 
 Photos (the test office has no photo store); a card typed into Stripe's own page (the automated end-to-end walks cover the pretend one); texts coming in (no message arrived during the walk); API keys; dragging a visit by hand; deleting a customer.
+
+## Checks run
+
+Types, lint and the design gate pass. 6,391 unit tests, 2,645 story tests and the gate's own tests passed; one unit test was added after that with fix 24, and it passes with its file. All 80 end-to-end walks pass on the final code; before this work one of them failed (the Messages one, fix 24).
