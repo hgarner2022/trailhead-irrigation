@@ -95,7 +95,7 @@ export function TodayVisits({ view, people: order, next, className }: TodayVisit
         {next && (
           <p data-slot="today-next" className="text-center type-admin-body text-muted-foreground">
             Next up:{" "}
-            <Link href={`/admin/schedule?day=${next.day}`} className="rounded-sm text-foreground underline underline-offset-4 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Link href={`/admin/schedule?day=${next.day}`} className="rounded-lg text-foreground underline underline-offset-4 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               {next.heading}
             </Link>
           </p>

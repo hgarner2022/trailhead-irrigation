@@ -69,7 +69,7 @@ export function DayAgenda({ day, people, blocks, timeOff = [], stats, drives, no
               <p data-slot="agenda-person" className="mb-1.5 flex flex-wrap items-baseline gap-x-2 px-0.5">
                 <span aria-hidden className={cn("size-2 shrink-0 self-center rounded-full", s.dot)} />
                 {personPress?.may(p.id) ? (
-                  <button type="button" aria-label={`Time off for ${p.name}`} onClick={() => personPress.open(p.id, day)} className="type-admin-section -my-1.5 inline-flex min-h-(--control-touch) cursor-pointer items-center rounded-sm text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{p.first}</button>
+                  <button type="button" aria-label={`Time off for ${p.name}`} onClick={() => personPress.open(p.id, day)} className="type-admin-section -my-1.5 inline-flex min-h-(--control-touch) cursor-pointer items-center rounded-lg text-navy hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{p.first}</button>
                 ) : (
                   <span className="type-admin-section text-navy">{p.first}</span>
                 )}
