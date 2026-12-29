@@ -9,6 +9,7 @@ import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Ctx } from "../../core/context"
 import { notFound } from "../../core/errors"
+import { ID_LIST_LIMIT } from "../../core/pagination"
 import { assertOwnsCustomer, canSeeContact, canSeeYard, today } from "../shared"
 import { canSeeRow, inScope } from "../visible"
 import { consentOut, latestConsent } from "../customers/handlers"
@@ -49,22 +50,37 @@ export type PassRow = PassJoined & { facts: PassFacts }
 export async function withPassFacts(ctx: Ctx, rows: PassJoined[]): Promise<PassRow[]> {
   if (rows.length === 0) return []
   const jobIds = rows.map((r) => r.pass.id)
-  const visits = await ctx.db.select({ jobId: s.visit.jobId, kind: s.visit.kind, status: s.visit.status, completedOn: s.visit.completedOn, preference: s.visit.preference }).from(s.visit).where(inArray(s.visit.jobId, jobIds))
-  const lines = await ctx.db.select({ jobId: s.lineItem.jobId, name: s.lineItem.name, serviceId: s.lineItem.serviceId, cancelledAt: s.lineItem.cancelledAt }).from(s.lineItem).where(inArray(s.lineItem.jobId, jobIds))
-  const day = today(ctx)
-  return rows.map((row) => {
-    const mine = visits.filter((v) => v.jobId === row.pass.id)
-    return {
-      ...row,
-      facts: {
-        status: passStatus(row.job, day),
-        inspection: passInspection(lines.filter((l) => l.jobId === row.pass.id)),
-        ...passPreferences(mine),
-        cancelledAt: row.job.cancelledAt,
-      },
+  // past a few hundred passes (the admin's whole-organization load) the ids are not listed: the organization's rows are read and grouped by job
+  const among = (jobId: typeof s.visit.jobId | typeof s.lineItem.jobId, org: typeof s.visit.organizationId | typeof s.lineItem.organizationId) => (jobIds.length <= ID_LIST_LIMIT ? inArray(jobId, jobIds) : eq(org, ctx.organizationId))
+  const [visits, lines] = await Promise.all([
+    ctx.db.select({ jobId: s.visit.jobId, kind: s.visit.kind, status: s.visit.status, completedOn: s.visit.completedOn, preference: s.visit.preference }).from(s.visit).where(among(s.visit.jobId, s.visit.organizationId)),
+    ctx.db.select({ jobId: s.lineItem.jobId, name: s.lineItem.name, serviceId: s.lineItem.serviceId, cancelledAt: s.lineItem.cancelledAt }).from(s.lineItem).where(among(s.lineItem.jobId, s.lineItem.organizationId)),
+  ])
+  const group = <T extends { jobId: string }>(list: T[]) => {
+    const out = new Map<string, T[]>()
+    for (const row of list) {
+      const mine = out.get(row.jobId)
+      if (mine) mine.push(row)
+      else out.set(row.jobId, [row])
     }
-  })
+    return out
+  }
+  const visitsOf = group(visits)
+  const linesOf = group(lines)
+  const day = today(ctx)
+  return rows.map((row) => ({
+    ...row,
+    facts: {
+      status: passStatus(row.job, day),
+      inspection: passInspection(linesOf.get(row.pass.id) ?? []),
+      ...passPreferences(visitsOf.get(row.pass.id) ?? []),
+      cancelledAt: row.job.cancelledAt,
+    },
+  }))
 }
+
+/** Pass rows as `passes.list` answers them, each with the facts of its pass: what the list handler and the admin's data load both return. */
+export const passItems = async (ctx: Ctx, rows: PassJoined[]) => (await withPassFacts(ctx, rows)).map((r) => passOut(ctx, r))
 
 export function passOut(ctx: Ctx, row: PassRow) {
   const p = row.pass

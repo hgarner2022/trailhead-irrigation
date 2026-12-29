@@ -13,7 +13,7 @@ import * as s from "@/db/schema"
 import type { Ctx } from "../../core/context"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
-import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
+import { afterTimeCursor, cursorPage, page, pageInput, timeCursor, WHOLE_LIST_CAP } from "../../core/pagination"
 import { addDays, assertOwnsCustomer, capacityKind, Day, Id, idInput, okOutput, OK, today, VisitKind, VisitStatus, weekdayOf } from "../shared"
 import { dayBeforeIfRunPassed } from "@/lib/messaging/day-before"
 import { queueDateMessage } from "@/lib/scheduling/server/notify"
@@ -38,7 +38,7 @@ import { recordEvent, whoOf } from "@/lib/events/record"
 import { emitEvent } from "../webhooks/deliver"
 import { isRoutePerson, personByAnyId, resolvePersonId } from "../people/handlers"
 import { recordChange } from "../passes/queries"
-import { loadVisit, visitOut, visitsQuery, withJobCredit } from "./queries"
+import { loadVisit, visitItems, visitOut, visitsQuery } from "./queries"
 import { VisitOut, who } from "./schemas"
 import { canSeePerson, inScope, ownOffers } from "../visible"
 
@@ -63,6 +63,16 @@ export async function assignee(ctx: Ctx, input: { personId?: string; truckId?: s
   return person
 }
 
+/** Visit rows, newest first: the organization's, inside the caller's scope, with whatever else the caller filters by. */
+const visitRows = (ctx: Ctx, where: ReturnType<typeof and>, limit: number) =>
+  visitsQuery(ctx.db)
+    .where(and(eq(s.visit.organizationId, ctx.organizationId), inScope(ctx, s.visit.id, "visit"), where))
+    .orderBy(desc(s.visit.createdAt), desc(s.visit.id))
+    .limit(limit)
+
+/** Every visit the caller sees, newest first, as `visits.list` answers them, in one pass (at most `WHOLE_LIST_CAP`): the admin's data load. */
+export const allVisits = async (ctx: Ctx) => visitItems(ctx, await visitRows(ctx, undefined, WHOLE_LIST_CAP))
+
 export const visitsList = defineHandler({
   name: "visits.list",
   tech: { refs: (i) => [["person", i.personId ?? i.truckId], ["pass", i.passId]] },
@@ -86,24 +96,21 @@ export const visitsList = defineHandler({
     const personId = filterId ? await resolvePersonId(ctx, filterId) : undefined
     // The pass is its job; an id from before the move (the old pass id) names the same job. A pass that is not there matches no visit.
     const passJobId = input.passId ? ((await resolvePassJob(ctx.db, ctx.organizationId, input.passId))?.id ?? "no-such-pass") : undefined
-    const rows = await visitsQuery(ctx.db)
-      .where(
-        and(
-          eq(s.visit.organizationId, ctx.organizationId),
-          input.from ? gte(s.visit.scheduledOn, input.from) : undefined,
-          input.to ? lte(s.visit.scheduledOn, input.to) : undefined,
-          personId ? eq(s.visit.personId, personId) : undefined,
-          input.status ? eq(s.visit.status, input.status) : undefined,
-          input.kind ? eq(s.visit.kind, input.kind) : undefined,
-          passJobId ? eq(s.visit.jobId, passJobId) : undefined,
-          inScope(ctx, s.visit.id, "visit"),
-          afterTimeCursor(s.visit.createdAt, s.visit.id, input.cursor),
-        ),
-      )
-      .orderBy(desc(s.visit.createdAt), desc(s.visit.id))
-      .limit(input.limit + 1)
+    const rows = await visitRows(
+      ctx,
+      and(
+        input.from ? gte(s.visit.scheduledOn, input.from) : undefined,
+        input.to ? lte(s.visit.scheduledOn, input.to) : undefined,
+        personId ? eq(s.visit.personId, personId) : undefined,
+        input.status ? eq(s.visit.status, input.status) : undefined,
+        input.kind ? eq(s.visit.kind, input.kind) : undefined,
+        passJobId ? eq(s.visit.jobId, passJobId) : undefined,
+        afterTimeCursor(s.visit.createdAt, s.visit.id, input.cursor),
+      ),
+      input.limit + 1,
+    )
     const result = cursorPage(rows, input.limit, (r) => timeCursor(r.visit))
-    return { data: (await withJobCredit(ctx.db, ctx.organizationId, result.data)).map((r) => visitOut(ctx, r)), next_cursor: result.next_cursor }
+    return { data: await visitItems(ctx, result.data), next_cursor: result.next_cursor }
   },
 })
 

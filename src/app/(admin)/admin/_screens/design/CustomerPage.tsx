@@ -148,7 +148,6 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
     if (!live) return (setArchivedAt(null), toast(`${d.firstName} is back on the Customers list`))
     const out = await live.onUnarchive!()
     toast(out.ok ? `${d.firstName} is back on the Customers list` : out.message)
-    router.refresh()
   }
   const [history, setHistory] = useState<typeof d.notes>([])
   const nowIso = live?.today ?? NOW.toISOString()
@@ -203,12 +202,12 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
             <CustomerCard title="Contact" id="contact-h" phone={d.contact.phone.text} email={d.contact.email} action={readOnly || tech ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>} />
             <SectionCard title="Property" id="property-h" action={readOnly || tech ? undefined : live ? (live.property && !editingYard ? <TextLink onClick={() => setEditingYard(true)}>Edit</TextLink> : undefined) : <TextLink onClick={open("edit")}>Edit</TextLink>}>
               {live?.property && editingYard ? (
-                <PropertyFields propertyId={live.property.id} yard={live.property.yard} actions={live.actions} onDone={() => (setEditingYard(false), router.refresh())} onCancel={() => setEditingYard(false)} />
+                <PropertyFields propertyId={live.property.id} yard={live.property.yard} actions={live.actions} onDone={() => setEditingYard(false)} onCancel={() => setEditingYard(false)} />
               ) : (
                 <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
               )}
             </SectionCard>
-            {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} onContactBy={live?.onContactBy} onEmailMarketing={live?.onEmailOffers && (async (on, note) => { const out = await live.onEmailOffers!(on, note); if (out.ok) router.refresh(); return out })} />}
+            {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} onContactBy={live?.onContactBy} onEmailMarketing={live?.onEmailOffers} />}
           </>
         }
       >
@@ -244,8 +243,8 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         <MessageDialog facts={{ first: d.firstName, channel: d.contact.channel, email: d.contact.email, phone: d.contact.phone.text, service: "job", amount: d.unpaid ?? "$0", address: d.address[0], dueOn: "", customer: d.name }} onClose={close} onSend={(m) => toast(`${m.channel === "text" ? "Text sent" : "Email sent"} to ${d.firstName}`)} />
       )}
       {dialog === "collect" && !live && <CollectDialog who={c} amount={Number((d.unpaid ?? "$0").replace(/\D/g, ""))} card={d.billing.card} invoice={d.openInvoice} onClose={close} />}
-      {dialog === "collect" && live?.onRecordPayment && d.collect && <LiveCollect target={d.collect} contact={{ first: d.firstName, channel: d.contact.channel, phone: d.contact.phone.text, email: d.contact.email }} record={live.onRecordPayment} onClose={() => (close(), router.refresh())} />}
-      {dialog === "refund" && live && row?.id && <LiveRefund payment={{ id: row.id, amount: row.amount, methodLabel: row.methodLabel ?? "" }} refund={live.actions.refundPayment} onClose={() => (close(), router.refresh())} />}
+      {dialog === "collect" && live?.onRecordPayment && d.collect && <LiveCollect target={d.collect} contact={{ first: d.firstName, channel: d.contact.channel, phone: d.contact.phone.text, email: d.contact.email }} record={live.onRecordPayment} onClose={close} />}
+      {dialog === "refund" && live && row?.id && <LiveRefund payment={{ id: row.id, amount: row.amount, methodLabel: row.methodLabel ?? "" }} refund={live.actions.refundPayment} onClose={close} />}
       {dialog === "card-link" && <CopyDialog copy={cardLinkCopy(c)} onClose={close} onDone={() => (live ? void (live.actions.sendCustomerCardLink ? live.actions.sendCustomerCardLink(d.id) : live.actions.sendCardUpdateLink(live.passId!)).then((out) => toast(out.ok ? `Card link emailed to ${d.firstName}` : out.message)) : toast(`Card link ${sentVia} to ${d.firstName}`))} />}
       {dialog === "refund" && !live && pay && <CopyDialog copy={refundCopy(c, pay.amount, pay.how ?? "card")} onClose={close} onDone={(v) => toast(quiet(v) ? `Refunded ${pay.amount}. ${d.firstName} was not notified.` : `Refunded ${pay.amount}. ${d.firstName} was ${sentVia} a notice.`)} />}
       {dialog === "remind" && inv && live && row?.id && <ReminderConfirm contact={{ first: d.firstName, channel: d.contact.channel, phone: d.contact.phone.text, email: d.contact.email }} invoice={{ id: row.id, number: inv.number! }} actions={{ remind: live.onRemind, record: async () => ({ ok: false, message: "Not from here." }), cancel: async () => ({ ok: false, message: "Not from here." }) }} onClose={close} />}
@@ -259,7 +258,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
           onClose={close}
           onDone={(v) => {
             // live: the mark and its line in the history are read back from the customer's own story
-            if (live) return (toast("Details saved"), router.refresh())
+            if (live) return void toast("Details saved")
             if (Boolean(v.dns) !== Boolean(dns) || v.dns?.reason !== dns?.reason) setHistory((h) => [{ id: `dns${h.length}`, at: "2026-11-14T15:00:00Z", actor: "Ryan", kind: "event", what: v.dns ? `Marked Do not service${v.dns.reason ? `: ${v.dns.reason}` : ""}` : "Cleared Do not service" }, ...h])
             setDns(v.dns)
             toast("Details saved")
@@ -282,8 +281,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
             if (!live) return (setArchivedAt(AS_OF), undoToast(`Archived ${d.name}`, () => setArchivedAt(null)), { ok: true })
             const out = await live.onArchive!()
             if (!out.ok) return out
-            undoToast(`Archived ${d.name}`, () => void live.onUnarchive!().then(() => router.refresh()))
-            router.refresh()
+            undoToast(`Archived ${d.name}`, () => void live.onUnarchive!())
             return { ok: true }
           }}
         />

@@ -8,13 +8,13 @@ vi.mock("server-only", () => ({}))
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-pathname": "/admin" }) }))
 vi.mock("@/auth", () => ({ signOut: vi.fn() }))
 vi.mock("@/lib/auth/guard", () => ({ requireAdmin: async () => ({ email: "pat@example.com", role: state.role }) }))
-vi.mock("./messages-actions", () => ({ unreadMessages: async () => ({ ok: true, data: 0 }) }))
 vi.mock("./message-action-set", () => ({ messageActions: {} }))
 vi.mock("./search-action", () => ({ searchAdmin: vi.fn() }))
 vi.mock("@/lib/admin/api-ctx", () => ({ ctxFromSession: async () => ({}) }))
-vi.mock("@/lib/admin/requests-quotes-data", () => ({ railCounts: async (_ctx: unknown, o: { tech: boolean }) => ({ requests: o.tech ? 0 : 2, quotes: 3 }) }))
-
-vi.mock("@/lib/settings/server/company", () => ({ loadCompany: async () => companyOf({ textsName: "Front Range Sprinklers" }) }))
+// what the frame reads (`shell-data.ts`, which has its own test on a database): here only what the layout does with it
+vi.mock("./shell-data", () => ({
+  loadShellData: async () => ({ counts: { requests: state.role === "tech" ? 0 : 2, quotes: 3 }, unread: 0, pastDue: 0, company: companyOf({ textsName: "Front Range Sprinklers" }), texter: null }),
+}))
 
 import { companyOf, type Company } from "@/lib/settings/company"
 import ShellLayout from "./layout"

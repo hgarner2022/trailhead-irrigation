@@ -6,6 +6,9 @@ import { visitPrice } from "@/lib/jobs/lines"
 import { loadTaxRule } from "./tax-rule"
 import { allocateJobPayments } from "./words"
 
+/** Past this many jobs the first read is the whole organization's instead of a list of ids. */
+const ID_LIST_LIMIT = 500
+
 type PaymentRow = typeof s.charge.$inferSelect
 
 /**
@@ -17,11 +20,13 @@ type PaymentRow = typeof s.charge.$inferSelect
 export async function loadJobCredit(db: Database, organizationId: string, jobIds: readonly string[]): Promise<Map<string, PaymentRow[]>> {
   const out = new Map<string, PaymentRow[]>()
   if (jobIds.length === 0) return out
+  // past a few hundred jobs (the admin's whole-organization load) the ids are not listed: every job-level payment of the organization is read and kept to the jobs given
   const onJob = await db
     .selectDistinct({ jobId: s.charge.jobId })
     .from(s.charge)
-    .where(and(eq(s.charge.organizationId, organizationId), inArray(s.charge.jobId, [...jobIds]), isNull(s.charge.visitId), eq(s.charge.status, "succeeded")))
-  const ids = onJob.map((r) => r.jobId).filter((id): id is string => Boolean(id))
+    .where(and(eq(s.charge.organizationId, organizationId), jobIds.length <= ID_LIST_LIMIT ? inArray(s.charge.jobId, [...jobIds]) : isNotNull(s.charge.jobId), isNull(s.charge.visitId), eq(s.charge.status, "succeeded")))
+  const given = new Set(jobIds)
+  const ids = onJob.map((r) => r.jobId).filter((id): id is string => id !== null && given.has(id))
   if (ids.length === 0) return out
   const [rule, payments, visits, lines, bills] = await Promise.all([
     loadTaxRule(db, organizationId),

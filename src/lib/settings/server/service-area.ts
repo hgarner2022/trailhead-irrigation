@@ -1,15 +1,11 @@
 import "server-only"
-import { eq } from "drizzle-orm"
-import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { DEFAULT_SERVICE_AREA_DETAILS, serviceAreaOf, type ServiceArea } from "../service-area"
 import { reviewCountOf, DEFAULT_REVIEW_COUNT } from "../reviews"
+import { readSettingsRow } from "./settings-row"
 
 async function settingsRow(db: Database | undefined, organizationId: string | undefined) {
-  const database = db ?? (await import("@/db")).db()
-  const query = database.select({ settings: s.organization.settings }).from(s.organization)
-  const [org] = organizationId ? await query.where(eq(s.organization.id, organizationId)) : await query.limit(1)
-  return org?.settings
+  return readSettingsRow(db ?? (await import("@/db")).db(), organizationId ?? null)
 }
 
 /**

@@ -1,8 +1,7 @@
 import "server-only"
-import { eq } from "drizzle-orm"
-import * as s from "@/db/schema"
 import { loadCatalogue, type LoadDeps } from "@/lib/catalogue/load"
 import { seasonTiming, type SeasonTiming } from "../season-windows"
+import { readSettingsRow } from "./settings-row"
 
 /**
  * The season dates and timing numbers an organization has saved, the real build's input to every Season Pass rule (`seasonTiming`): the service rows' bookable dates (Settings › Services), the
@@ -12,8 +11,8 @@ export async function loadSeasonTiming(organizationId?: string, deps: LoadDeps =
   const services = await loadCatalogue(organizationId, deps)
   try {
     const db = deps.database ? deps.database() : (await import("@/db")).db()
-    const [org] = organizationId ? await db.select({ settings: s.organization.settings }).from(s.organization).where(eq(s.organization.id, organizationId)) : await db.select({ settings: s.organization.settings }).from(s.organization).limit(1)
-    return seasonTiming({ services, windows: org?.settings.windows, seasonPass: org?.settings.seasonPass })
+    const settings = await readSettingsRow(db, organizationId ?? null)
+    return seasonTiming({ services, windows: settings?.windows, seasonPass: settings?.seasonPass })
   } catch (error) {
     console.warn("loadSeasonTiming: the settings could not be read, using the service dates and the defaults", error)
     return seasonTiming({ services })
