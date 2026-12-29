@@ -146,10 +146,19 @@ export const HOURS_ORDER = "A day ends after it starts."
 
 const readFeedSoon = (ctx: Ctx, personId: string) => enqueue(ctx.db, ctx.organizationId, "jobber-feed-sync", `${personId}:saved-${randomUUID()}`, { personId })
 
+/** What a person who comes back does not keep unless it is typed again: only the row itself, with its visits and history, is the old one. */
+const CLEARED = { phone: null, truck: null, jobberUserId: null, calendarFeedUrl: null, seasonStart: null, seasonEnd: null, hoursStart: null, hoursEnd: null, startAddress: null }
+
 export async function createPerson(ctx: Ctx, input: z.infer<z.ZodObject<typeof fields>>): Promise<PersonRow> {
   if (!hoursInOrder(input.hoursStart ?? hoursOf({}).start, input.hoursEnd ?? hoursOf({}).end)) throw new ApiError("unprocessable", HOURS_ORDER)
-  if (input.email) await assertEmailFree(ctx, input.email)
-  const [row] = await ctx.db.insert(s.person).values({ organizationId: ctx.organizationId, ...input, initials: input.initials ?? initialsOf(input.name) }).returning()
+  // Someone who was removed keeps their row (their visits and history name it) and with it their email: adding them again brings that row back as it is typed now.
+  const [gone] = input.email ? await ctx.db.select().from(s.person).where(and(inOrg(ctx), sql`lower(${s.person.email}) = ${input.email}`, eq(s.person.active, false))) : []
+  if (input.email && !gone) await assertEmailFree(ctx, input.email)
+  const values = { ...input, initials: input.initials ?? initialsOf(input.name) }
+  const [row] = gone
+    ? await ctx.db.update(s.person).set({ ...CLEARED, ...values, startLat: null, startLng: null, active: true }).where(eq(s.person.id, gone.id)).returning()
+    : await ctx.db.insert(s.person).values({ organizationId: ctx.organizationId, ...values }).returning()
+  if (gone?.calendarFeedUrl && gone.calendarFeedUrl !== row!.calendarFeedUrl) await forgetFeed(ctx.db, row!)
   if (row!.startAddress) await enqueuePersonStartGeocode(ctx.db, ctx.organizationId, row!.id, row!.startAddress)
   if (row!.calendarFeedUrl) await readFeedSoon(ctx, row!.id)
   return row!

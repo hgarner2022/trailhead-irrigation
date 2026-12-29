@@ -42,6 +42,15 @@ describe("people", () => {
     expect(off).toMatchObject({ active: false, canSignIn: false })
     expect((await callApi(ctxFor(db, readKey), peopleList, { active: "false" })).data.map((p) => p.id)).toEqual([made.id])
   })
+  it("adding someone who was removed, by their email, brings their own row back as it is typed now", async () => {
+    const first = await callApi(ctxFor(db, adminKey), peopleCreate, { name: "Kim Vale", email: "kim@example.com", truck: "Kim Vale", phone: "303-555-0177" })
+    await callApi(ctxFor(db, adminKey), peopleDeactivate, { id: first.id })
+    const back = await callApi(ctxFor(db, adminKey), peopleCreate, { name: "Kim Vale-Ortiz", email: "Kim@example.com" })
+    expect(back).toMatchObject({ id: first.id, name: "Kim Vale-Ortiz", active: true, canSignIn: true, truck: null, phone: null })
+    await expect(callApi(ctxFor(db, adminKey), peopleCreate, { name: "Another", email: "kim@example.com" })).rejects.toMatchObject({ code: "conflict" })
+    await callApi(ctxFor(db, adminKey), peopleDeactivate, { id: first.id })
+    await callApi(ctxFor(db, adminKey), peopleUpdate, { id: first.id, email: null })
+  })
   it("fills in the defaults: role tech, Monday to Friday, the schema's capacity, initials from a one-word name", async () => {
     const made = await callApi(ctxFor(db, adminKey), peopleCreate, { name: "Cher" })
     expect(made).toMatchObject({ role: "tech", initials: "CH", email: null, phone: null, canSignIn: false, workingDays: ["mon", "tue", "wed", "thu", "fri"], capacityByKind: { "turn-on": 8, inspection: 8, blowout: 10, repair: 4, other: 2 } })
