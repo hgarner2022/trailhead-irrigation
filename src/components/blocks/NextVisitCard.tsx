@@ -36,7 +36,7 @@ export interface NextVisitProps {
 const FRAME = "p-4 sm:p-6"
 
 function Label() {
-  return <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Next visit</p>
+  return <p className="type-ui-small font-semibold uppercase tracking-wide text-muted-foreground">Next visit</p>
 }
 
 /** `quiet`: Book a visit as an outline, for a Home whose one filled button is Pay now. `bookHref`: where it goes (`bookLink`), today's link when absent. */
@@ -73,11 +73,11 @@ export function NextVisitCard({ visit, className, quiet = false, bookHref = book
             </h2>
           </Stack>
           <Stack gap="sm">
-            {visit.detail && <p className="text-base text-foreground">{visit.detail}</p>}
-            <p className="text-base text-muted-foreground">{[visit.service, visit.where].filter(Boolean).join(" · ")}</p>
-            {visit.label && <p className="text-sm font-semibold text-navy-light">{visit.label}</p>}
+            {visit.detail && <p className="type-ui-body text-foreground">{visit.detail}</p>}
+            <p className="type-ui-body text-muted-foreground">{[visit.service, visit.where].filter(Boolean).join(" · ")}</p>
+            {visit.label && <p className="type-ui-small font-semibold text-navy-light">{visit.label}</p>}
             {visit.mustBeHome && (
-              <p className="inline-flex items-center gap-2 text-base font-semibold text-foreground">
+              <p className="inline-flex items-center gap-2 type-ui-body font-semibold text-foreground">
                 <CalendarDays className="size-4" aria-hidden />
                 Someone must be home
               </p>

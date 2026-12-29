@@ -188,7 +188,7 @@ export function RequestPage({ request, now = NOW.toISOString(), match: matchProp
         }
       >
         <SectionCard title={`What ${r.first} wrote`} id="words-h">
-          <p data-slot="request-words" className="whitespace-pre-wrap text-base">{r.words || "Nothing written."}</p>
+          <p data-slot="request-words" className="whitespace-pre-wrap type-ui-body">{r.words || "Nothing written."}</p>
         </SectionCard>
         {r.photos.length > 0 && (
           <SectionCard title="Photos" id="photos-h">
@@ -214,12 +214,12 @@ export function BecameJobPage({ request, stage, now }: { request: RequestData; s
       actions={<RecordFooter primary={{ label: "Open job", href: recordHref.job(job.jobId) }} />}
     >
       <SectionCard title="Job" id="request-job-h">
-        <div data-slot="became-job" className="flex flex-wrap items-center gap-2 text-sm">
+        <div data-slot="became-job" className="flex flex-wrap items-center gap-2 type-ui-small">
           <RecordChip kind="job" name={service === "Not said" ? "Job" : service} href={recordHref.job(job.jobId)} />
           <StatusPill status={stage.status} label={stage.label} />
           <span className="text-muted-foreground">Made {cameIn({ ...request, receivedAt: job.at }, now)}</span>
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">{request.first}&apos;s words{request.photos.length > 0 ? " and photos" : ""} are on the job. The request is no longer in Requests.</p>
+        <p className="mt-3 type-ui-small text-muted-foreground">{request.first}&apos;s words{request.photos.length > 0 ? " and photos" : ""} are on the job. The request is no longer in Requests.</p>
       </SectionCard>
     </RecordPage>
   )
@@ -239,12 +239,12 @@ export function BecameQuotePage({ request, stage, now }: { request: RequestData;
       actions={<RecordFooter primary={{ label: "Open quote", href: recordHref.quote(quote.quoteId) }} />}
     >
       <SectionCard title="Quote" id="request-quote-h">
-        <div data-slot="became-quote" className="flex flex-wrap items-center gap-2 text-sm">
+        <div data-slot="became-quote" className="flex flex-wrap items-center gap-2 type-ui-small">
           <RecordChip kind="quote" name={quote.quoteId} href={recordHref.quote(quote.quoteId)} />
           <StatusPill status={stage.status} label={stage.label} />
           <span className="text-muted-foreground">Made {cameIn({ ...request, receivedAt: quote.at }, now)}</span>
         </div>
-        <p className="mt-3 text-sm text-muted-foreground">{archived ? `The quote was archived as ${archived.reason}. This request is archived with it.` : `${request.first}'s words${request.photos.length > 0 ? " and photos" : ""} are on the quote. The request is no longer in Requests.`}</p>
+        <p className="mt-3 type-ui-small text-muted-foreground">{archived ? `The quote was archived as ${archived.reason}. This request is archived with it.` : `${request.first}'s words${request.photos.length > 0 ? " and photos" : ""} are on the quote. The request is no longer in Requests.`}</p>
       </SectionCard>
     </RecordPage>
   )
@@ -255,7 +255,7 @@ export function MatchPanel({ match, request }: { match: Match | null; request: R
   if (!match) {
     return (
       <SectionCard title="Customer match" id="match-h">
-        <div data-slot="match-panel" data-match="no" className="flex flex-col gap-1 text-sm">
+        <div data-slot="match-panel" data-match="no" className="flex flex-col gap-1 type-ui-small">
           <p className="font-semibold">No match</p>
           <p className="text-muted-foreground">{`No customer has this email or phone. Creating the job adds ${fullName(request)} as a customer.`}</p>
         </div>
@@ -264,7 +264,7 @@ export function MatchPanel({ match, request }: { match: Match | null; request: R
   }
   return (
     <CustomerCard title="Customer match" id="match-h" lead="Matches" customer={{ id: match.customer.id, name: match.customer.name }}>
-      <div data-slot="match-panel" data-match="yes" className="flex flex-col gap-1 text-sm">
+      <div data-slot="match-panel" data-match="yes" className="flex flex-col gap-1 type-ui-small">
         <p className="text-muted-foreground">
           {matchWords(match)}. {match.customer.street}.
         </p>

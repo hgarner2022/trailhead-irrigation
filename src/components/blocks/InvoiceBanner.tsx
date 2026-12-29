@@ -30,7 +30,7 @@ export function InvoiceBanner({ jobName, total, dueOn, status, payHref, classNam
       data-slot="invoice-banner"
       data-status={status}
       aria-label={late ? "Past due invoice" : "Invoice sent"}
-      className={cn("text-base font-semibold text-foreground", className)}
+      className={cn("type-ui-body font-semibold text-foreground", className)}
       action={
         <Button asChild>
           <a href={payHref}>Pay now</a>

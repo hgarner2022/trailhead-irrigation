@@ -83,7 +83,7 @@ export function AddInspectionDialog({ pass, voice, today, timing, days, onAdd }:
                   {"day" in done ? (done.start ? dayAtTime(done.day, done.start) : longDay(done.day)) : `Preference: ${timingLine("inspection", done.preference, timing)}`}
                 </p>
               )}
-              <DialogDescription className="text-base">You pay after the visit, like the others. {told}</DialogDescription>
+              <DialogDescription className="type-ui-body">You pay after the visit, like the others. {told}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
@@ -95,7 +95,7 @@ export function AddInspectionDialog({ pass, voice, today, timing, days, onAdd }:
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">Add the mid-season inspection?</DialogTitle>
-              <DialogDescription className="text-base">In {timingMonthName("inspection", timing)} we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. You pay after the visit, at the per-zone rate.</DialogDescription>
+              <DialogDescription className="type-ui-body">In {timingMonthName("inspection", timing)} we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. You pay after the visit, at the per-zone rate.</DialogDescription>
             </DialogHeader>
             {plan?.mode === "exact" && offers.length > 0 && (
               <div data-slot="inspection-day">
@@ -105,11 +105,11 @@ export function AddInspectionDialog({ pass, voice, today, timing, days, onAdd }:
             {plan?.mode === "preference" && (
               <div data-slot="inspection-preference">
                 <TimingChoice kind="inspection" label="July inspection, preference" value={preference} onChange={setPreference} plain timing={timing} />
-                <p className="mt-3 text-base text-foreground">{SCHEDULE_NOTE}</p>
+                <p className="mt-3 type-ui-body text-foreground">{SCHEDULE_NOTE}</p>
               </div>
             )}
             {error && (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="type-ui-small text-destructive">
                 {error}
               </p>
             )}

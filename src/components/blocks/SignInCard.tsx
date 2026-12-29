@@ -67,11 +67,11 @@ export function SignInCard({ audience, state = "form", email = "", action, retry
           {sent ? (
             <div className="flex flex-col gap-3" role="status">
               <h1 className="type-title text-navy">Check your email</h1>
-              <p className="text-sm text-foreground">
+              <p className="type-ui-small text-foreground">
                 We sent a sign-in link to {email ? <strong data-slot="sent-to" className="break-all font-semibold">{maskEmail(email)}</strong> : "your email"}.
               </p>
-              <p className="text-sm text-muted-foreground">If you don&apos;t see it in a minute, look in your spam folder.</p>
-              <p className="text-sm text-muted-foreground">The link works one time and expires in 10 minutes.</p>
+              <p className="type-ui-small text-muted-foreground">If you don&apos;t see it in a minute, look in your spam folder.</p>
+              <p className="type-ui-small text-muted-foreground">The link works one time and expires in 10 minutes.</p>
               {email && resendAction && (
                 <form action={resendAction}>
                   <input type="hidden" name="email" value={email} />
@@ -81,7 +81,7 @@ export function SignInCard({ audience, state = "form", email = "", action, retry
                 </form>
               )}
               {retryHref && (
-                <TextLink href={retryHref} native weight="medium" className="text-sm">
+                <TextLink href={retryHref} native weight="medium" className="type-ui-small">
                   Use a different email
                 </TextLink>
               )}
@@ -90,7 +90,7 @@ export function SignInCard({ audience, state = "form", email = "", action, retry
             <form action={action} onSubmit={action ? undefined : (e) => e.preventDefault()} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
                 <h1 className="type-title text-navy">{copy.title}</h1>
-                <p className="text-sm text-muted-foreground">{copy.lead}</p>
+                <p className="type-ui-small text-muted-foreground">{copy.lead}</p>
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="sign-in-email">Email</Label>
@@ -111,7 +111,7 @@ export function SignInCard({ audience, state = "form", email = "", action, retry
                   aria-describedby={error ? "sign-in-error" : undefined}
                 />
                 {error && (
-                  <p id="sign-in-error" role="alert" data-slot="sign-in-error" className="text-sm text-destructive">
+                  <p id="sign-in-error" role="alert" data-slot="sign-in-error" className="type-ui-small text-destructive">
                     {error}
                   </p>
                 )}

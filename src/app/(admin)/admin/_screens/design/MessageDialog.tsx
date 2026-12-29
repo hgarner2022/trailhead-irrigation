@@ -35,7 +35,7 @@ export function MessageDialog({ facts, onClose, onSend, initialBody = "", from }
   const count = countOf(channel, body, Boolean(facts.firstText), company, texter)
   return (
     <ConfirmDialog open onOpenChange={(o) => !o && onClose()} size="md" title="Send a message" confirmLabel={isText ? "Send the text" : "Send the email"} confirmDisabled={!body.trim()} slot="message-dialog" onConfirm={async () => (onSend({ channel, body: sent }), { ok: true })}>
-      <div className="flex flex-col gap-3 text-sm">
+      <div className="flex flex-col gap-3 type-ui-small">
         <div role="radiogroup" aria-label="Channel" className={cn("flex flex-wrap gap-2", optionGroup)} data-kbd={kbd.shown || undefined} {...kbd.handlers}>
           {([["text", `Text to ${facts.phone}`], ["email", `Email to ${facts.email ?? "the customer"}`]] as const).map(([c, label]) => (
             <button key={c} type="button" role="radio" aria-checked={channel === c} onClick={() => setChannel(c)} className={cn(optionClass({ selected: channel === c, focus: "selfKbd" }), "min-h-(--control-touch) px-3 font-medium")}>{label}</button>

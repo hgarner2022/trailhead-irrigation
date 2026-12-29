@@ -33,7 +33,7 @@ export function RecordMark({ kind, name, size }: { kind: RecordKind; name: strin
   const box = size === "band" ? "size-8" : size === "card" ? "size-10" : "size-6"
   if (kind === "customer" || kind === "person") {
     return (
-      <span aria-hidden data-slot="record-mark" className={cn("flex shrink-0 items-center justify-center rounded-full bg-primary/10 font-display font-semibold text-primary-deep", box, size === "row" ? "text-xs" : "text-sm")}>
+      <span aria-hidden data-slot="record-mark" className={cn("flex shrink-0 items-center justify-center rounded-full bg-primary/10 font-display font-semibold text-primary-deep", box, size === "row" ? "type-ui-fine" : "type-ui-small")}>
         {initialsOf(name)}
       </span>
     )
@@ -64,7 +64,7 @@ export function RecordPreview({ data, onOpen, className }: RecordPreviewProps) {
         <RecordMark kind={data.kind} name={data.name} size="card" />
         <div className="min-w-0 flex-1">
           <p className="type-admin-meta text-muted-foreground">{KIND_WORD[data.kind]}</p>
-          <p className="break-words font-display text-lg font-semibold leading-tight text-navy">{data.name}</p>
+          <p className="break-words font-display type-ui-large font-semibold leading-tight text-navy">{data.name}</p>
           {data.subtitle && <p className="mt-0.5 break-words type-admin-body text-muted-foreground">{data.subtitle}</p>}
         </div>
       </div>

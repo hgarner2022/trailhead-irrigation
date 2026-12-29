@@ -44,7 +44,7 @@ export function Badges({ pills, note }: { pills: PillData[]; note?: string }) {
   return (
     <>
       {pills.map((p) => <StatusPill key={p.status} status={p.status} label={p.label} size="lg" />)}
-      {note && <span className="text-sm text-muted-foreground">{note}</span>}
+      {note && <span className="type-ui-small text-muted-foreground">{note}</span>}
     </>
   )
 }
@@ -120,25 +120,25 @@ export function PastVisitsCard({ street, visits, total, customerId }: { street: 
   return (
     <SectionCard title={`Past visits at ${street}`} id="past-h">
       {visits.length === 0 ? (
-        <p className="text-sm text-muted-foreground">First visit here.</p>
+        <p className="type-ui-small text-muted-foreground">First visit here.</p>
       ) : (
         <>
           <ul className="divide-y divide-border">
             {visits.slice(0, 3).map((v) => (
               <li key={v.id} data-slot="past-visit" className="py-3 first:pt-0 last:pb-0">
-                <p className="text-sm">
+                <p className="type-ui-small">
                   <TextLink href={recordHref.job(v.jobId)} touch="inline" underline="hover" weight="medium">
                     <span className="sr-only">Job:</span>{" "}
                     {v.service}
                   </TextLink>
                   <span className="text-muted-foreground">{` · ${v.date} · ${v.who}`}</span>
                 </p>
-                {v.note && <p className="mt-1 text-sm text-foreground">{v.note}</p>}
+                {v.note && <p className="mt-1 type-ui-small text-foreground">{v.note}</p>}
               </li>
             ))}
           </ul>
           {total > 3 && (
-            <TextLink href={`${recordHref.customer(customerId)}#jobs-h`} weight="medium" className="mt-3 text-sm">
+            <TextLink href={`${recordHref.customer(customerId)}#jobs-h`} weight="medium" className="mt-3 type-ui-small">
               See all {total}
             </TextLink>
           )}
@@ -263,7 +263,7 @@ export function Actions({ plan, facts, onDo, onMessage, intercept = [], collect,
           }}
           renderConfirm={asking.quiet ? ({ confirm, pending }) => <SplitButton label={asking.confirmLabel ?? "Confirm"} onClick={() => confirm("send")} disabled={pending} menuLabel="More ways" menu={[{ label: asking.quiet!, onSelect: () => confirm("quiet") }]} /> : undefined}
         >
-          {asking.body && <p className="whitespace-pre-wrap rounded-lg bg-stone p-3 text-sm">{asking.body}</p>}
+          {asking.body && <p className="whitespace-pre-wrap rounded-lg bg-stone p-3 type-ui-small">{asking.body}</p>}
           {asking.doneOn && (
             <DayField label="Completed on" value={doneDay} onChange={(d) => setDoneDay(d || asking.doneOn!.today)} from={`${+asking.doneOn.today.slice(0, 4) - 1}${asking.doneOn.today.slice(4)}`} to={asking.doneOn.today} />
           )}

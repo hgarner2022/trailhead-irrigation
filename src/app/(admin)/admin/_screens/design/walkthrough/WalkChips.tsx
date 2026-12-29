@@ -7,7 +7,7 @@ export function Chips({ label, value, onChange, options }: { label: string; valu
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
       {options.map((o) => (
-        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)} className={cn("min-h-9 rounded-lg border px-2.5 text-sm", value === o.value ? "border-navy bg-navy text-white" : "border-border bg-background hover:bg-stone")}>
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)} className={cn("min-h-9 rounded-lg border px-2.5 type-ui-small", value === o.value ? "border-navy bg-navy text-white" : "border-border bg-background hover:bg-stone")}>
           {o.label}
         </button>
       ))}

@@ -27,7 +27,7 @@ export function PreferencePicker({ timing, kind, value, onChange, legend = false
   const name = useId()
   return (
     <fieldset data-slot="preference-picker" data-kind={kind} className={cn("min-w-0 space-y-2", className)}>
-      <legend className={legend ? "mb-2 text-base font-semibold text-foreground" : "sr-only"}>{TIMING_TITLE[kind]}</legend>
+      <legend className={legend ? "mb-2 type-ui-body font-semibold text-foreground" : "sr-only"}>{TIMING_TITLE[kind]}</legend>
       <Grid cols={{ sm: 3 }} gap="snug" align="stretch">
         {TIMING_CHOICES.map((choice) => {
           const checked = value === choice
@@ -38,8 +38,8 @@ export function PreferencePicker({ timing, kind, value, onChange, legend = false
               className={cn(optionClass({ selected: checked, focus: "has" }), "flex min-h-14 flex-col justify-center px-4 py-2")}
             >
               <input type="radio" name={name} value={choice} checked={checked} onChange={() => onChange(choice)} className="sr-only" />
-              <span className="text-base font-semibold leading-tight">{TIMING_LABEL[choice]}</span>
-              <span className={cn("text-sm", optionDetailClass(checked))}>{timingMonth(kind, choice, timing)}</span>
+              <span className="type-ui-body font-semibold leading-tight">{TIMING_LABEL[choice]}</span>
+              <span className={cn("type-ui-small", optionDetailClass(checked))}>{timingMonth(kind, choice, timing)}</span>
             </label>
           )
         })}

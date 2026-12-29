@@ -12,7 +12,7 @@ const link = "-my-3 inline-block min-h-(--control-touch) min-w-11 py-3 text-cent
 
 export function AddToCalendarLinks({ googleHref, icsHref }: AddToCalendarLinksProps) {
   return (
-    <p data-slot="add-to-calendar" className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-muted-foreground">
+    <p data-slot="add-to-calendar" className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 type-ui-body text-muted-foreground">
       <span className="inline-flex items-center gap-2">
         <CalendarPlus aria-hidden className="size-4" />
         Add to calendar

@@ -83,7 +83,7 @@ function BarCell({ bar, max }: { bar?: SeasonBar; max: number }) {
   const charged = bar.committed > 0 ? Math.round((height * bar.charged) / bar.committed) : 0
   return (
     <div className="flex flex-col items-center justify-end">
-      <span className="mb-1 font-display text-sm leading-tight tabular-nums text-navy @max-[400px]:hidden">{formatMoney(bar.committed)}</span>
+      <span className="mb-1 font-display type-ui-small leading-tight tabular-nums text-navy @max-[400px]:hidden">{formatMoney(bar.committed)}</span>
       <div
         data-slot="season-bar"
         data-month={bar.month}
@@ -105,9 +105,9 @@ function Dot({ visit, crowded, preferences }: { visit: PassVisit; crowded: boole
   const name = VISIT_NAMES[visit.kind]
   return (
     <div className="relative flex flex-col items-center pb-5 text-center">
-      <span className={cn("whitespace-nowrap text-xs leading-tight text-foreground", crowded && "@max-[400px]:hidden")}>{name}</span>
-      {crowded && <span className="hidden text-xs leading-tight text-foreground @max-[400px]:inline">{name[0]}</span>}
-      {preference && <span className="text-xs font-medium leading-tight text-primary-dark">{preferenceWord(preference)}</span>}
+      <span className={cn("whitespace-nowrap type-ui-fine leading-tight text-foreground", crowded && "@max-[400px]:hidden")}>{name}</span>
+      {crowded && <span className="hidden type-ui-fine leading-tight text-foreground @max-[400px]:inline">{name[0]}</span>}
+      {preference && <span className="type-ui-fine font-medium leading-tight text-primary-dark">{preferenceWord(preference)}</span>}
       <span
         data-slot="season-dot"
         data-state={state}
@@ -162,7 +162,7 @@ export function SeasonLine(props: SeasonLineProps) {
           <span
             data-slot="season-today"
             data-pinned={pinned}
-            className={cn("absolute top-0 whitespace-nowrap text-xs font-medium leading-tight text-primary-dark", align === "center" && "-translate-x-1/2")}
+            className={cn("absolute top-0 whitespace-nowrap type-ui-fine font-medium leading-tight text-primary-dark", align === "center" && "-translate-x-1/2")}
             style={markerStyle}
           >
             {todayLabel}
@@ -181,14 +181,14 @@ export function SeasonLine(props: SeasonLineProps) {
       </div>
       <Grid cols={{ base: 8 }} gap="none" align="stretch" className="pt-1.5">
         {SEASON_MONTHS.map((month, i) => (
-          <div key={month} data-slot="season-month" className="relative text-center font-display text-xs uppercase tracking-normal text-muted-foreground @sm:tracking-wide">
+          <div key={month} data-slot="season-month" className="relative text-center font-display type-ui-fine uppercase tracking-normal text-muted-foreground @sm:tracking-wide">
             <span aria-hidden className="absolute left-0 -top-1.5 h-1.5 w-px bg-border" />
             {i === SEASON_MONTHS.length - 1 && <span aria-hidden className="absolute right-0 -top-1.5 h-1.5 w-px bg-border" />}
             {monthShort(month)}
           </div>
         ))}
       </Grid>
-      {caption && <figcaption className="mt-3 text-sm text-muted-foreground">{caption}</figcaption>}
+      {caption && <figcaption className="mt-3 type-ui-small text-muted-foreground">{caption}</figcaption>}
     </figure>
   )
 }

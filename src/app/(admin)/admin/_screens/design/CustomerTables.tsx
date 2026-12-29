@@ -19,7 +19,7 @@ import type { CustomerInvoiceRow, CustomerJobRow, CustomerPaymentRow } from "./c
 // Unpaid, Invoice sent, Past due and Failed. A phone shows each row as the grid's card: name, a quiet line, the pill, the day and the money
 // word at the right. Pure props over the fixtures.
 
-const QUIET = "block whitespace-normal text-xs text-muted-foreground"
+const QUIET = "block whitespace-normal type-ui-fine text-muted-foreground"
 
 /** Open jobs on top, then each group newest first. */
 export const sortJobs = (rows: readonly CustomerJobRow[]): CustomerJobRow[] => [...rows].sort((a, b) => Number(b.open) - Number(a.open) || b.sortDay.localeCompare(a.sortDay))
@@ -102,7 +102,7 @@ export function toPaymentRows(rows: readonly CustomerPaymentRow[], o: { cardWord
       refundOf: r.refundOf,
       invoiceId: r.invoiceId,
       canRefund: Boolean(canRefund) && !r.refund && !r.refunded,
-      job: omitJob ? undefined : <span className="text-xs text-muted-foreground">{r.jobName}</span>,
+      job: omitJob ? undefined : <span className="type-ui-fine text-muted-foreground">{r.jobName}</span>,
     }
   })
 }

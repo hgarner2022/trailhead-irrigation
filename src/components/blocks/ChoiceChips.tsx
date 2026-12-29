@@ -42,18 +42,18 @@ export function ChoiceChips(props: ChoiceChipsProps) {
           return (
             <label key={o.value} className="relative block">
               <input type={many ? "checkbox" : "radio"} name={`${id}-choice`} value={o.value} checked={on} onChange={() => toggle(o.value)} className="peer sr-only" />
-              <span className={cn(optionClass({ selected: on, focus: "peer" }), "flex min-h-(--control-touch) items-center px-4 text-base")}>{o.label}</span>
+              <span className={cn(optionClass({ selected: on, focus: "peer" }), "flex min-h-(--control-touch) items-center px-4 type-ui-body")}>{o.label}</span>
             </label>
           )
         })}
       </div>
       {hint && (
-        <p id={`${id}-hint`} className="mt-2 text-sm text-muted-foreground">
+        <p id={`${id}-hint`} className="mt-2 type-ui-small text-muted-foreground">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-2 text-sm text-destructive">
+        <p id={`${id}-error`} role="alert" className="mt-2 type-ui-small text-destructive">
           {error}
         </p>
       )}

@@ -68,15 +68,15 @@ function VisitCell({ visit, pass }: { visit: PassVisit; pass: Pass }) {
   const kind = visit.kind === "inspection" ? null : visit.kind
   return (
     <div data-slot="pass-visit" data-kind={visit.kind} className="min-w-0">
-      <div className="flex items-center gap-1.5 text-xs uppercase leading-tight tracking-wide text-white/70 @max-[440px]:font-display @max-[440px]:tracking-wide">
+      <div className="flex items-center gap-1.5 type-ui-fine uppercase leading-tight tracking-wide text-white/70 @max-[440px]:font-display @max-[440px]:tracking-wide">
         <span className={cn(preferred && "@max-[440px]:hidden")}>{VISIT_NAMES[visit.kind]}</span>
         {preferred && (
-          <span className="rounded-full bg-primary-light/20 px-1.5 py-px text-xs font-semibold tracking-wide text-primary-light @max-[440px]:bg-transparent @max-[440px]:px-0 @max-[440px]:font-normal">
+          <span className="rounded-full bg-primary-light/20 px-1.5 py-px type-ui-fine font-semibold tracking-wide text-primary-light @max-[440px]:bg-transparent @max-[440px]:px-0 @max-[440px]:font-normal">
             Preference
           </span>
         )}
       </div>
-      <div className={cn("mt-0.5 flex items-center gap-1 text-sm font-medium leading-tight @max-[440px]:text-xs", lit && "font-semibold text-primary-light")}>
+      <div className={cn("mt-0.5 flex items-center gap-1 type-ui-small font-medium leading-tight @max-[440px]:type-ui-fine", lit && "font-semibold text-primary-light")}>
         {dated ? (
           <span className="truncate">{shortDate(dated)}</span>
         ) : preference && kind ? (
@@ -169,11 +169,11 @@ export function PassCard({ pass, size = "full", art = "flat", interactive = true
       {size === "thumb" ? (
         <>
           <div className="absolute left-2.5 top-2.5">
-            <p className="font-display text-lg font-semibold leading-none text-navy">{pass.firstName}</p>
-            <p className="mt-0.5 font-display text-xs text-navy/80">{pass.season}</p>
+            <p className="font-display type-ui-large font-semibold leading-none text-navy">{pass.firstName}</p>
+            <p className="mt-0.5 font-display type-ui-fine text-navy/80">{pass.season}</p>
           </div>
           {cancelled && (
-            <span className="absolute bottom-2.5 left-2.5 rounded-full bg-navy/85 px-2 py-0.5 text-xs uppercase leading-tight tracking-wide text-white">
+            <span className="absolute bottom-2.5 left-2.5 rounded-full bg-navy/85 px-2 py-0.5 type-ui-fine uppercase leading-tight tracking-wide text-white">
               Canceled
             </span>
           )}
@@ -181,12 +181,12 @@ export function PassCard({ pass, size = "full", art = "flat", interactive = true
       ) : (
         <>
           <div data-slot="pass-card-name" className="absolute left-5 top-5 max-w-[45%] @max-[440px]:left-4 @max-[440px]:top-4">
-            <p className="whitespace-nowrap text-xs font-semibold uppercase leading-tight tracking-[0.16em] text-navy @max-[440px]:tracking-[0.08em]">
+            <p className="whitespace-nowrap type-ui-fine font-semibold uppercase leading-tight tracking-[0.16em] text-navy @max-[440px]:tracking-[0.08em]">
               Trailhead Lawn &amp; Irrigation
             </p>
-            <p className="mt-2 font-display text-4xl font-semibold leading-none text-navy @max-[440px]:mt-1.5 @max-[440px]:text-3xl">{pass.firstName}</p>
-            <p className="mt-1 font-display text-xl leading-tight text-navy/80 @max-[440px]:text-lg">Season Pass {pass.season}</p>
-            <p className="mt-1.5 text-xs font-semibold uppercase leading-tight tracking-[0.16em] text-navy/80 @max-[440px]:tracking-[0.08em]">
+            <p className="mt-2 font-display type-ui-4xl font-semibold leading-none text-navy @max-[440px]:mt-1.5 @max-[440px]:type-ui-3xl">{pass.firstName}</p>
+            <p className="mt-1 font-display type-ui-xl leading-tight text-navy/80 @max-[440px]:type-ui-large">Season Pass {pass.season}</p>
+            <p className="mt-1.5 type-ui-fine font-semibold uppercase leading-tight tracking-[0.16em] text-navy/80 @max-[440px]:tracking-[0.08em]">
               {pass.town} · {pass.zones} zones
             </p>
           </div>
@@ -196,7 +196,7 @@ export function PassCard({ pass, size = "full", art = "flat", interactive = true
               variant="ghost"
               onClick={askTilt}
               aria-label="Turn on the tilt shine"
-              className="absolute right-3 top-3 h-7 rounded-lg bg-background/70 px-2.5 text-xs text-navy before:absolute before:-inset-2 before:content-['']"
+              className="absolute right-3 top-3 h-7 rounded-lg bg-background/70 px-2.5 type-ui-fine text-navy before:absolute before:-inset-2 before:content-['']"
             >
               Tilt
             </Button>
@@ -206,7 +206,7 @@ export function PassCard({ pass, size = "full", art = "flat", interactive = true
             className="absolute inset-x-0 bottom-0 flex items-center gap-4 bg-navy/85 px-5 py-2.5 text-white backdrop-blur-sm @max-[440px]:gap-2 @max-[440px]:px-4 @max-[440px]:py-2"
           >
             {cancelled ? (
-              <span className="text-sm font-medium">Canceled</span>
+              <span className="type-ui-small font-medium">Canceled</span>
             ) : (
               <div className={cn("grid min-w-0 flex-1 gap-3 @max-[440px]:gap-2", pass.visits.length > 2 ? "grid-cols-3" : "grid-cols-2")}>
                 {pass.visits.map((visit) => (
@@ -214,7 +214,7 @@ export function PassCard({ pass, size = "full", art = "flat", interactive = true
                 ))}
               </div>
             )}
-            <span className="ml-auto shrink-0 font-display text-sm tabular-nums text-white/80 @max-[440px]:text-xs">{pass.number}</span>
+            <span className="ml-auto shrink-0 font-display type-ui-small tabular-nums text-white/80 @max-[440px]:type-ui-fine">{pass.number}</span>
           </div>
         </>
       )}

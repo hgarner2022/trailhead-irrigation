@@ -19,7 +19,7 @@ export function BillingCard({ data, onRemind, onRefund }: { data: Pick<JobPageDa
     const status = billing.status
     return (
       <SectionCard title="Billing" id="billing-h">
-        {status && <p className="mb-2 text-sm font-medium"><MoneyCell text={status.text} tone={status.tone} /></p>}
+        {status && <p className="mb-2 type-ui-small font-medium"><MoneyCell text={status.text} tone={status.tone} /></p>}
         <BillingSection summary={billing.summary} rows={billing.rows as BillingRowData[]} emptyLine={billing.emptyLine} />
       </SectionCard>
     )

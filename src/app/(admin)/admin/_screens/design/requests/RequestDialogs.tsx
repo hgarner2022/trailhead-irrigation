@@ -87,7 +87,7 @@ export function CreateJobDialog({ request, match, mode, onClose, onCreate, initi
     >
       <div className="flex flex-col gap-3">
         {match && live ? (
-          <div className="text-sm">
+          <div className="type-ui-small">
             <p className="font-medium">Customer</p>
             <p>{`${match.customer.name} (${matchWords(match).toLowerCase()})`}</p>
           </div>
@@ -99,13 +99,13 @@ export function CreateJobDialog({ request, match, mode, onClose, onCreate, initi
             </SelectField>
           </FormRow>
         ) : (
-          <div className="text-sm">
+          <div className="type-ui-small">
             <p className="font-medium">Customer</p>
             <p>New customer</p>
           </div>
         )}
         {liveJob ? <ServicePicker value={pick} onChange={setPick} choices={jobChoices} /> : !live && <ServicePicker value={pick} onChange={setPick} />}
-        {missing && <p className="text-sm text-muted-foreground">{missing}</p>}
+        {missing && <p className="type-ui-small text-muted-foreground">{missing}</p>}
       </div>
     </ConfirmDialog>
   )

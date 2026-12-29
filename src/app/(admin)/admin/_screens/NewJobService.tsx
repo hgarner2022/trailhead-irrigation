@@ -168,7 +168,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
       )}
 
       <details className="rounded-lg border border-border p-3">
-        <summary className="min-h-(--control-touch) cursor-pointer py-2 text-sm font-medium">More details</summary>
+        <summary className="min-h-(--control-touch) cursor-pointer py-2 type-ui-small font-medium">More details</summary>
         <Grid cols={{ base: 2 }} gap="snug" align="stretch" className="mt-2">
           <div>
             <label htmlFor="nj-minutes" className={LABEL}>
@@ -222,7 +222,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
         <p role="alert" className={`${FORM_STATUS} ${field ? "" : "mt-2 "}text-destructive`}>
           {warned && warned !== place ? null : error}
         </p>
-        <p className={`${field ? "" : "mt-2 "}text-sm text-muted-foreground`}>
+        <p className={`${field ? "" : "mt-2 "}type-ui-small text-muted-foreground`}>
           {quoteFirst
             ? "Needs a price before it can be scheduled. The job is made when the quote is approved."
             : day

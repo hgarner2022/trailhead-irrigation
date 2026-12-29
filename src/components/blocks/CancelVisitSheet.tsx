@@ -70,7 +70,7 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref: giv
           <>
             <DialogHeader>
               <DialogTitle className={DIALOG_TITLE}>{CANCELED_DONE}</DialogTitle>
-              <DialogDescription className="text-base">
+              <DialogDescription className="type-ui-body">
                 {`${CANCEL_CHANGED_MIND} `}
                 <a href={textHref} className="font-semibold text-primary-deep underline underline-offset-2">
                   {textName(company)}
@@ -88,16 +88,16 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref: giv
           <>
             <DialogHeader>
               <DialogTitle className={DIALOG_TITLE}>{`Cancel your ${service.toLowerCase()}?`}</DialogTitle>
-              <DialogDescription className="text-base">{dayWords}</DialogDescription>
+              <DialogDescription className="type-ui-body">{dayWords}</DialogDescription>
             </DialogHeader>
-            <p className="text-base text-foreground">{consequence}</p>
+            <p className="type-ui-body text-foreground">{consequence}</p>
             <label className="block space-y-1 type-body text-foreground">
               <span>Tell Ryan why</span>
               <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} aria-describedby="cancel-why-hint" />
             </label>
             <p id="cancel-why-hint" className="-mt-2 type-meta text-muted-foreground">Optional.</p>
             {error && (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="type-ui-small text-destructive">
                 {error === FAILED ? `${error} Try again, or text ${company.contactName}.` : error}
               </p>
             )}

@@ -44,7 +44,7 @@ function QuoteRow({ onRequestQuote }: { onRequestQuote: () => void }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block type-option text-navy">{title}</span>
-        {rest && <span className="mt-1 block text-sm leading-5 text-muted-foreground">{rest}</span>}
+        {rest && <span className="mt-1 block type-ui-small leading-5 text-muted-foreground">{rest}</span>}
       </span>
       <ArrowRight aria-hidden className="svc-arrow mr-1 size-5 shrink-0 text-navy/60" />
     </button>

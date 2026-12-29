@@ -87,7 +87,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
                       href={href}
                       aria-current={here ? "page" : undefined}
                       onClick={(e) => (setOpen(false), onNavigate && (e.preventDefault(), onNavigate(id)))}
-                      className={cn("flex min-h-(--control-lg) items-center gap-3 rounded-lg px-3 text-base text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring", here && "bg-stone font-semibold text-navy")}
+                      className={cn("flex min-h-(--control-lg) items-center gap-3 rounded-lg px-3 type-ui-body text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring", here && "bg-stone font-semibold text-navy")}
                     >
                       <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                       <span className="min-w-0 flex-1 truncate">{label}</span>
@@ -103,7 +103,7 @@ export function MoreMenu({ current, className, requests, quotes, invoices, onNav
               })}
               {extras.map(({ id, label, icon: Icon, onSelect }) => (
                 <li key={id}>
-                  <button type="button" onClick={() => (setOpen(false), onSelect())} className="flex min-h-(--control-lg) w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-base text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                  <button type="button" onClick={() => (setOpen(false), onSelect())} className="flex min-h-(--control-lg) w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left type-ui-body text-foreground outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                     <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{label}</span>
                   </button>

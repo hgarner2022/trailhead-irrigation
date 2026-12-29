@@ -38,7 +38,7 @@ export interface FlowShellProps {
 const COLUMN = "mx-auto w-full max-w-(--page-form)"
 
 export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, hideNext = false, done, homeHref = "/", onClose, className }: FlowShellProps) {
-  const closeClass = "inline-flex min-h-(--control-touch) min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 text-base font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+  const closeClass = "inline-flex min-h-(--control-touch) min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 type-ui-body font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
   const close = (
     <>
       <X aria-hidden className="size-5" />
@@ -65,7 +65,7 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
         <section data-slot="flow-surface" aria-labelledby="flow-heading" className="flex flex-col bg-background p-4 max-sm:min-h-[calc(100svh-6.5rem)] max-sm:border-y max-sm:border-border sm:rounded-lg sm:border sm:border-border sm:p-8 sm:shadow-sm">
           {!done && (
             <div data-slot="flow-progress" className="mb-6">
-              <p data-slot="flow-step" className="text-sm font-semibold text-primary-deep tabular-nums">
+              <p data-slot="flow-step" className="type-ui-small font-semibold text-primary-deep tabular-nums">
                 {`Step ${step} of ${total}`}
               </p>
               <div role="progressbar" aria-label="Booking progress" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step} aria-valuetext={`Step ${step} of ${total}`} className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">

@@ -55,7 +55,7 @@ export function TimingChoice({ kind, labelledBy, label, value, onChange, plain, 
               className={cn(optionClass({ selected: pressed }), "flex min-h-20 flex-col items-start justify-center px-4 py-3 text-left")}
             >
               <span className="type-option">{PLAIN_NAMES[preference]}</span>
-              <span className={cn("mt-1.5 text-sm", optionDetailClass(pressed))}>{preferenceLabel(kind, preference, timing)}</span>
+              <span className={cn("mt-1.5 type-ui-small", optionDetailClass(pressed))}>{preferenceLabel(kind, preference, timing)}</span>
             </button>
           )
         })}

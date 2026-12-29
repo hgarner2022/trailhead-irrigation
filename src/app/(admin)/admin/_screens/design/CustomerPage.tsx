@@ -184,7 +184,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         }
         notice={
           (unbuilt || live) && archivedAt ? (
-            <p data-slot="archived-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-5 py-3 text-sm shadow-sm">
+            <p data-slot="archived-banner" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-5 py-3 type-ui-small shadow-sm">
               <span>Archived {d.archivedOn ?? "Nov 14"}. New work brings them back.</span>
               {(!live || live.onUnarchive) && (
                 <Button type="button" variant="outline" onClick={() => void unarchive()}>

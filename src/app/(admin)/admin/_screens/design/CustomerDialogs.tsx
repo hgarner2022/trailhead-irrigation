@@ -35,7 +35,7 @@ export function CopyDialog({ copy, onClose, onDone, children, size }: { copy: Co
       onConfirm={async (variant) => (onDone(variant), { ok: true })}
       renderConfirm={copy.quiet ? ({ confirm, pending }) => <SplitButton label={copy.confirmLabel} onClick={() => confirm("notify")} disabled={pending} menuLabel="More ways" menu={[{ label: copy.quiet!, onSelect: () => confirm("quiet") }]} /> : undefined}
     >
-      {copy.body && <p className="whitespace-pre-wrap rounded-lg bg-stone p-3 text-sm">{copy.body}</p>}
+      {copy.body && <p className="whitespace-pre-wrap rounded-lg bg-stone p-3 type-ui-small">{copy.body}</p>}
       {children}
     </ConfirmDialog>
   )
@@ -137,7 +137,7 @@ export function EditDetailsDialog({ d, dns, dnsField = true, onClose, onDone, on
             </SelectField>
           </FormRow>
         )}
-        {dnsField && <div className="flex min-h-(--control-touch) items-center gap-3 text-sm font-medium">
+        {dnsField && <div className="flex min-h-(--control-touch) items-center gap-3 type-ui-small font-medium">
           <input id="dns-box" type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} aria-labelledby="dns-box-l" className="size-5 shrink-0 cursor-pointer accent-primary" />
           <span id="dns-box-l" className="cursor-pointer" onClick={() => setMark((m) => !m)}>Do not service this customer</span>
         </div>}

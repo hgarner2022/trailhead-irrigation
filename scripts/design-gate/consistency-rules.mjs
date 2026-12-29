@@ -10,7 +10,7 @@
 //                       Nothing is under 12px. (The admin route group has had this as admin-text-size; this is everywhere else.)
 //   customer-raw-size   on the customer's screens (the (account), (booking) and (checkout) route groups) type is set by role
 //                       (type-title ... type-caption), never by text-xs, text-sm, text-base or larger.
-//   site-display-size   on the website (sections/ and the (site) route group) every text size is set by role (type-site-fine/small/body/large/xl for running text, Dec 29 2026; type-site-title,
+//   site-display-size   on the website (sections/ and the (site) route group) every text size is set by role, on the website and in the app (type-ui-* for the app's running text; type-site-fine/small/body/large/xl for running text, Dec 29 2026; type-site-title,
 //                       -heading, -card, -sub, -figure, -stat, -hero; Dec 27 2026), never typed, so every heading and figure reads the tokens.
 //   raw-button          a `<button>` written by hand outside components/ui (Dec 27 2026). A thing that looks like a button is the Button
 //                       (five sizes); what is left on the list is rows, chips, calendar days and tabs, which are their own blocks.
@@ -150,7 +150,7 @@ function run(rel, text, dirs) {
   for (const m of src.matchAll(CORNER)) add("corners", m, `corner ${m[0]} (the one corner is rounded-lg; rounded-full for a circle or a chip)`)
   if (!dirs.includes("(admin)")) for (const m of src.matchAll(TEXT_PX)) add("text-px", m, `arbitrary text size ${m[0]} (use a type role or a Tailwind size, never under 12px)`)
   if (customerGroup) for (const m of src.matchAll(RAW_SIZE)) add("customer-raw-size", m, `raw size ${m[0]} on a customer screen (use a type-* role)`)
-  if (dirs.includes("(site)") || dirs.includes("sections")) for (const m of src.matchAll(SITE_BIG)) add("site-display-size", m, `typed size ${m[0]} on the website (use a type-site-* role)`)
+  if (["(site)", "sections", "(admin)", "blocks", "ui"].some((d) => dirs.includes(d))) for (const m of src.matchAll(SITE_BIG)) add("site-display-size", m, `typed size ${m[0]} by hand (use a type role: type-site-* on the website, type-ui-* or type-admin-* in the app)`)
   if (!dirs.includes("ui")) for (const m of src.matchAll(RAW_BUTTON)) add("raw-button", m, "a hand-made <button> (use the Button, or a block that owns this control)")
   // a shared layout component is where a column shape is allowed to be typed: it owns it
   if (!dirs.includes("ui") && !LAYOUT_OWNERS.test(rel)) for (const m of src.matchAll(HAND_GRID)) add("hand-grid", m, `hand-typed columns ${m[0]} (use the Grid from ui/grid.tsx, or a block that owns this layout)`)

@@ -22,7 +22,7 @@ export function VisitReport({ report, id = "visit-report", className }: VisitRep
   const items = checkedItems(report)
   return (
     <section data-slot="visit-report" aria-labelledby={`${id}-h`} className={cn("space-y-3", className)}>
-      <h2 id={`${id}-h`} className="font-display text-xl text-navy">
+      <h2 id={`${id}-h`} className="font-display type-ui-xl text-navy">
         What we did
       </h2>
       {items.length > 0 && (
@@ -30,7 +30,7 @@ export function VisitReport({ report, id = "visit-report", className }: VisitRep
           {items.map((label) => (
             <li key={label} className="flex items-start gap-3 py-2.5">
               <Tick className="mt-1" />
-              <span className="min-w-0 flex-1 text-base text-foreground">{label}</span>
+              <span className="min-w-0 flex-1 type-ui-body text-foreground">{label}</span>
             </li>
           ))}
         </ul>

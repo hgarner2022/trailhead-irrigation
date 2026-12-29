@@ -64,7 +64,7 @@ export function ZonePicker({ value, onChange, className }: ZonePickerProps) {
       </div>
       {many && (
         <FormRow label="Number of zones" className="max-w-48">
-          <Input name="zones" inputMode="numeric" value={text} onChange={(e) => type(e.target.value)} onBlur={() => setText(String(Math.max(value, MANY_FROM)))} className="h-11 rounded-lg bg-background px-3 text-base tabular-nums shadow-sm" />
+          <Input name="zones" inputMode="numeric" value={text} onChange={(e) => type(e.target.value)} onBlur={() => setText(String(Math.max(value, MANY_FROM)))} className="h-11 rounded-lg bg-background px-3 type-ui-body tabular-nums shadow-sm" />
         </FormRow>
       )}
     </div>

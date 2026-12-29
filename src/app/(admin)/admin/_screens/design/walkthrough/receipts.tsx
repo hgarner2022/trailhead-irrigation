@@ -89,7 +89,7 @@ export function useReceiptToast(firstName: () => string): { toast: { text: strin
 
 export function ReceiptToast({ text, onView }: { text: string; onView: () => void }) {
   return (
-    <div role="status" aria-live="polite" data-slot="receipt-toast" className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[70] mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg bg-navy px-4 py-2 text-sm font-medium text-white shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2">
+    <div role="status" aria-live="polite" data-slot="receipt-toast" className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[70] mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg bg-navy px-4 py-2 type-ui-small font-medium text-white shadow-lg md:inset-x-auto md:left-1/2 md:-translate-x-1/2">
       <span>{text}</span>
       <Button type="button" variant="secondary" className="h-(--control-compact) px-3 shrink-0" onClick={onView}>View the receipt</Button>
     </div>

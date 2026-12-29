@@ -21,9 +21,9 @@ export function Placeholder({ title, live, line, children }: PlaceholderProps) {
     <div data-slot="walkthrough-placeholder">
       <PageHeader title={title} />
       <section aria-label={`${title}, not part of this prototype`} className="max-w-xl rounded-lg border border-dashed border-border bg-card p-6">
-        <p className="text-sm font-semibold text-navy">Not part of this prototype</p>
-        <p className="mt-1 text-sm text-muted-foreground">{line ?? (live ? `The live screen is ${live}.` : "The live app has this screen.")}</p>
-        {children && <div className="mt-4 flex flex-col gap-1 text-sm">{children}</div>}
+        <p className="type-ui-small font-semibold text-navy">Not part of this prototype</p>
+        <p className="mt-1 type-ui-small text-muted-foreground">{line ?? (live ? `The live screen is ${live}.` : "The live app has this screen.")}</p>
+        {children && <div className="mt-4 flex flex-col gap-1 type-ui-small">{children}</div>}
       </section>
     </div>
   )

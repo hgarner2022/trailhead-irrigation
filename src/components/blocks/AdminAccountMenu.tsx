@@ -27,7 +27,7 @@ export interface AdminAccountMenuProps {
   extras?: { id: string; label: string; icon: LucideIcon; onSelect: () => void }[]
 }
 
-const ITEM = "min-h-(--control-touch) cursor-pointer text-base"
+const ITEM = "min-h-(--control-touch) cursor-pointer type-ui-body"
 
 export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, onSignOut, placement = "bar", compact = false, className, extras = [] }: AdminAccountMenuProps) {
   const rail = placement === "rail"
@@ -46,11 +46,11 @@ export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, on
           <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-full type-admin-dense font-semibold text-white", rail ? "bg-sidebar-primary" : "bg-navy")}>
             {user.initials}
           </span>
-          {!compact && <span className={cn("font-display text-lg leading-none", rail && "min-w-0 flex-1 truncate text-left group-data-[collapsible=icon]:hidden")}>{user.name}</span>}
+          {!compact && <span className={cn("font-display type-ui-large leading-none", rail && "min-w-0 flex-1 truncate text-left group-data-[collapsible=icon]:hidden")}>{user.name}</span>}
           <ChevronDown aria-hidden className={cn("size-4", rail && "shrink-0 rotate-180 group-data-[collapsible=icon]:hidden")} />
         </DropdownMenuTrigger>
         <DropdownMenuContent side={rail ? "top" : "bottom"} align={rail ? "start" : "end"} className="min-w-52">
-          <DropdownMenuLabel className="font-display text-lg text-navy">{user.name}</DropdownMenuLabel>
+          <DropdownMenuLabel className="font-display type-ui-large text-navy">{user.name}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {profileHref && <AccountMenuLink href={profileHref} className={ITEM}><UserRound aria-hidden />Profile</AccountMenuLink>}
           {helpHref && <AccountMenuLink href={helpHref} className={ITEM}><CircleHelp aria-hidden />Help</AccountMenuLink>}

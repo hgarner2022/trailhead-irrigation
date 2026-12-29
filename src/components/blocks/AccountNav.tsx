@@ -57,7 +57,7 @@ export function AccountNav({ firstName, current, isStaff = false, onSignOut, cla
                   key={p.href}
                   href={p.href}
                   aria-current={here === p.href ? "page" : undefined}
-                  className={cn("-mb-px inline-flex min-h-(--control-touch) items-center justify-center whitespace-nowrap border-b-2 px-2.5 py-2 text-base font-semibold sm:px-4", here === p.href ? "border-primary-dark text-navy" : "border-transparent text-navy-light hover:text-navy")}
+                  className={cn("-mb-px inline-flex min-h-(--control-touch) items-center justify-center whitespace-nowrap border-b-2 px-2.5 py-2 type-ui-body font-semibold sm:px-4", here === p.href ? "border-primary-dark text-navy" : "border-transparent text-navy-light hover:text-navy")}
                 >
                   {p.label}
                 </Link>
@@ -66,7 +66,7 @@ export function AccountNav({ firstName, current, isStaff = false, onSignOut, cla
             <AccountMenu firstName={firstName} isStaff={isStaff} onSignOut={onSignOut} className="order-2 ml-auto self-center pb-2 sm:order-none" />
           </>
         ) : (
-          <Link href="/account/sign-in" className="ml-auto inline-flex min-h-(--control-touch) items-center text-base font-semibold text-navy-light hover:text-navy">
+          <Link href="/account/sign-in" className="ml-auto inline-flex min-h-(--control-touch) items-center type-ui-body font-semibold text-navy-light hover:text-navy">
             Sign in
           </Link>
         )}

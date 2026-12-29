@@ -12,7 +12,7 @@ const seasonChip = (s: SeasonLink, customer: string) => <JobChip id={s.jobId} na
 function Earlier({ area, customer }: { area: PassArea; customer: string }) {
   if (!area.earlier.length) return null
   return (
-    <details className="text-sm">
+    <details className="type-ui-small">
       <summary className="min-h-(--control-touch) cursor-pointer content-center font-medium text-muted-foreground">Earlier seasons ({area.earlier.length})</summary>
       <ul className="flex flex-col gap-1 pb-1">
         {area.earlier.map((e) => (
@@ -43,12 +43,12 @@ export function SeasonPassCard({ d, today }: { d: CustomerPageData; today: strin
       <div className="flex flex-col gap-3">
         <PassSeason variant="customer" idPrefix="cust-pass" pass={area.pass} today={today} facts={area.facts} card={area.card} visits={[]} charges={[]} className="sm:[&>div:first-child]:flex-col" />
         {area.renewedFrom && (
-          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 type-ui-small text-muted-foreground">
             Renewed from {seasonChip(area.renewedFrom, d.name)}
           </p>
         )}
         {area.renewedAs && (
-          <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 type-ui-small text-muted-foreground">
             Renewed as {seasonChip(area.renewedAs, d.name)}
           </p>
         )}

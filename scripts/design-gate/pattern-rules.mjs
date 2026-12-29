@@ -16,32 +16,6 @@ import { screenText, stripComments } from "./admin-rules.mjs"
 
 /** file (path suffix) -> { rule: "date, why it still fails and what removes it" } */
 export const PATTERN_ALLOW = {
-  "_screens/NewJob.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
-  "_screens/NewJobPass.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
-  "_screens/VisitMove.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
-  "blocks/AddToCalendarLinks.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
-  "blocks/AddressSearch.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
-  "blocks/DayCalendar.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
-  "blocks/AddInspectionDialog.tsx": { "admin-type-roles": "Dec 15 2026: shared with the customer's screens (their type-* roles), moved out of PassActions with it" },
-  "blocks/PassActions.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
-  "blocks/Photos.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
-  "blocks/SeasonLine.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
-  "blocks/SignInCard.tsx": { "admin-type-roles": "Nov 30 2026: shared with the customer's screens (their type-* roles); needs its own customer-or-admin split" },
-  "blocks/DayField.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/TimeField.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/SelectField.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/ApiDocs.tsx": { "admin-type-roles": "Nov 30 2026: the developer reference (monospace, 4xl title); not a Trailhead screen" },
-  "_screens/SettingsScreen.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "_screens/VisitLines.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/AdminAccountMenu.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/AdminShell.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/CalendarKeysHelp.tsx": { "admin-type-roles": "Nov 30 2026: monospace key caps" },
-  "blocks/CollectPayment.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/MoreMenu.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/RecordChip.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/RecordPreview.tsx": { "admin-type-roles": "Nov 30 2026: a display size between two roles (18, 24 or 30 px) or a 16 px field that stops iOS zoom; needs a decision, not a swap" },
-  "blocks/StatTile.tsx": { "admin-type-roles": "Nov 30 2026: the phone override @max-[220px]:text-3xl on the figure" },
-  "_screens/NewJobService.tsx": { "admin-type-roles": "Nov 30 2026: the Schedule session's file; converts when that session lands" },
 }
 
 /** The pattern blocks: each reads the type roles only (docs/DESIGN.md, "Patterns"). A block joins this list once it has no raw size left. */

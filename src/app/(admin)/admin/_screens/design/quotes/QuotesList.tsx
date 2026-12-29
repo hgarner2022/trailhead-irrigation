@@ -24,7 +24,7 @@ import { QUOTE_PILL, agoDays, dayOf, money, type Channel, type QuoteRecord } fro
 // cards, the tiles two by two and the tabs a row that scrolls sideways. Pure props.
 
 /** a row action: a quiet text link that never wraps (Remind) */
-const ROW_ACTION = "whitespace-nowrap px-2 text-sm"
+const ROW_ACTION = "whitespace-nowrap px-2 type-ui-small"
 const CARD: GridCardSlots = { line: ["customer", "service"], state: "status", when: ["datesText"], money: "amount", actions: "next" }
 const TAB_WORDS: Record<QuoteTab, string> = { all: "All", draft: QUOTE_PILL.draft.label, sent: QUOTE_PILL.sent.label, approved: QUOTE_PILL.approved.label, declined: QUOTE_PILL.declined.label, replaced: QUOTE_PILL.replaced.label, archived: QUOTE_PILL.archived.label }
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`
@@ -105,7 +105,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
           r.sentOn ? (
             <span className="flex flex-col whitespace-nowrap leading-tight">
               <span>{dayOf(r.sentOn)}</span>
-              {agoDays(r.sentOn, now) && <span className="text-xs text-muted-foreground">{agoDays(r.sentOn, now)}</span>}
+              {agoDays(r.sentOn, now) && <span className="type-ui-fine text-muted-foreground">{agoDays(r.sentOn, now)}</span>}
             </span>
           ) : (
             <span className="text-muted-foreground">Not sent</span>

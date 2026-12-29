@@ -107,9 +107,9 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
     <Sheet open={open && !quoteFrom} onOpenChange={change}>
       <SheetContent side="right" className={cn("w-full gap-0 sm:max-w-md", field && FIELD_HIT)} data-slot="new-job" data-density={field ? "field" : undefined}>
         <SheetHeader className="border-b border-border">
-          <SheetTitle className="font-display text-2xl font-semibold text-navy">New job</SheetTitle>
+          <SheetTitle className="type-admin-title text-navy">New job</SheetTitle>
           {day && (
-            <p data-slot="new-job-day" className="text-sm font-medium text-foreground">
+            <p data-slot="new-job-day" className="type-ui-small font-medium text-foreground">
               {sheetDay(day)}
             </p>
           )}
@@ -152,12 +152,12 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
               </>
             )}
             {isPass && (
-              <p data-slot="job-about" className="mt-2 text-sm text-muted-foreground">
+              <p data-slot="job-about" className="mt-2 type-ui-small text-muted-foreground">
                 {PASS_LINE}
               </p>
             )}
             {service && (
-              <div data-slot="job-about" className="mt-2 text-sm text-muted-foreground">
+              <div data-slot="job-about" className="mt-2 type-ui-small text-muted-foreground">
                 {service.description && !field && <p>{service.description}</p>}
                 <p className="mt-1 font-medium text-foreground">{servicePriceLine(service)}</p>
               </div>

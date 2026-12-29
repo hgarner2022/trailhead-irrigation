@@ -28,7 +28,7 @@ export const CustomerText = ({ name, doNotService }: { name: string; doNotServic
 
 type Size = "row" | "band"
 /** In a table row a chip is a line of text, not a headline: 14px medium, 32px tall from md (44px on a phone), and a day or a person never wraps. */
-const TABLE = "md:min-h-8 text-sm font-medium"
+const TABLE = "md:min-h-8 type-ui-small font-medium"
 const tableCls = (table?: boolean, nowrap?: boolean) => (table ? `${TABLE}${nowrap ? " whitespace-nowrap" : ""}` : undefined)
 
 export const CustomerChip = ({ id, name, phone, address, openJobs = 0, unpaid, size, table, doNotService }: { table?: boolean; doNotService?: boolean; id: string; name: string; phone?: string; address?: string; openJobs?: number; unpaid?: string; size?: Size }) => (

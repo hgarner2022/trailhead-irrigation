@@ -171,7 +171,7 @@ export function CollectPayment({ plan, summary, firstName, onCharge, onRecord, o
     return (
       <div data-slot="collect-payment" data-state="done" className={cn("flex flex-col gap-3", className)}>
         <p className="type-admin-body text-muted-foreground">{summary}</p>
-        <p role="status" className="font-display text-2xl text-navy">{result.title}</p>
+        <p role="status" className="font-display type-ui-2xl text-navy">{result.title}</p>
         <p className="type-admin-body">{result.line}</p>
         {place(
           <Button type="button" className={cn(!slot && "self-start", look === "list" && "w-full")} onClick={onClose}>

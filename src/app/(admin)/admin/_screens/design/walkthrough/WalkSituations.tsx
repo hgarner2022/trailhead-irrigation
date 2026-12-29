@@ -37,7 +37,7 @@ export function JobSituations({ id, kind, defaultOpen, picker = true }: { id: st
   return (
     <div data-slot="walk-situations" className="space-y-4">
       {picker && !id.startsWith("dale") && <div className="space-y-2 rounded-lg border border-dashed border-border bg-stone px-4 py-3">
-        <p className="text-sm text-muted-foreground">Prototype only: this job in each state.</p>
+        <p className="type-ui-small text-muted-foreground">Prototype only: this job in each state.</p>
         <Chips label="Job state" value={value} onChange={setValue} options={options} />
       </div>}
       {v.kind === "page" && <JobPage unbuilt job={v.data} onDo={(label) => (label === "Schedule" || label === "Move" ? undefined : toast(`${label}: this job is the catalogue state. The clickable one is Andrea Dalton's repair.`))} />}
