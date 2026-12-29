@@ -34,7 +34,7 @@ export const Home: Story = {
     const canvas = within(canvasElement)
     await expect(await canvas.findByRole("link", { name: /Revenue by month/ })).toHaveAttribute("href", "/admin/reports/revenue")
     const list = within(canvas.getByRole("navigation", { name: "Reports" }))
-    await expect(list.getAllByRole("link").map((l) => l.querySelector("span span")?.textContent)).toEqual(["Revenue", "Aged receivables", "Products and services", "Season Pass", "Quotes"])
+    await expect(list.getAllByRole("link").map((l) => l.querySelector("span span")?.textContent)).toEqual(["Revenue", "Aged receivables", "Products and services", "Season Pass", "Efficiency", "Quotes"])
     await expect(["Financial reports", "Work reports", "Client reports"].every((g) => list.queryByText(g) !== null)).toBe(true)
     const rail = canvasElement.querySelector("[data-slot=sidebar]") ?? canvasElement
     await expect(rail.querySelector("[aria-current=page]")?.textContent).toContain("Reports")

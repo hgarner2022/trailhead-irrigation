@@ -7,7 +7,7 @@
 import type { Person, Town, Visit } from "./types"
 import { dayVisits, worksOn } from "./calendar"
 import { defaultMinutes } from "@/lib/scheduling/types"
-import { hoursMinutes, hoursOf } from "./people"
+import { hoursMinutes, hoursOf, type HoursFields } from "./people"
 
 /** The length of the default working day in minutes: 9 to 5, what a person with no saved hours works. */
 export const DEFAULT_DAY_MINUTES = 8 * 60
@@ -33,7 +33,7 @@ export interface DayOff {
 const clockMinutes = (hhmm: string): number => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5))
 
 /** The minutes of a person's working day that their time off takes (overlapping spans counted once; the whole day takes all of it). */
-function offMinutes(p: Pick<Person, "hoursStart" | "hoursEnd">, spans: readonly DayOff[]): number {
+export function offMinutes(p: HoursFields, spans: readonly DayOff[]): number {
   const { start, end } = hoursOf(p)
   const open = clockMinutes(start)
   const close = clockMinutes(end)
