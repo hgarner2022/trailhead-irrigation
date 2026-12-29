@@ -115,6 +115,8 @@ export interface ShapeInput {
   blocks: BusyBlock[]
   /** a person's time off, one row a day, from a week ago on; absent in the fixtures */
   timeOff?: TimeOffItem[]
+  /** requests for time off; absent in the fixtures */
+  timeOffRequests?: AdminData["timeOffRequests"]
   /** every service, inactive ones included; absent in the fixtures */
   services?: ServiceItem[]
   /** the photos the caller may see (a tech's only for the visits they had), oldest first; absent in the fixtures */
@@ -379,7 +381,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
   return {
     organizationId: i.organizationId, syncedAt: iso(i.syncedAt), clients, visits, ...(soldJobs ? { jobs: soldJobs } : {}), quotes, invoices, passes,
     monthTotals: monthTotals({ ...i, paymentRows: rows }), attention: attention(i, passes, visitRows(i, appVisits, visits, soldJobs ?? [])), settings: { ...i.settings, people: i.people, areas: i.areas }, billing: rule,
-    settingsChanges: i.settingsChanges, messages, blocks: i.blocks, ...(i.timeOff ? { timeOff: i.timeOff } : {}), ...(i.services ? { services: i.services } : {}),
+    settingsChanges: i.settingsChanges, messages, blocks: i.blocks, ...(i.timeOff ? { timeOff: i.timeOff } : {}), ...(i.timeOffRequests ? { timeOffRequests: i.timeOffRequests } : {}), ...(i.services ? { services: i.services } : {}),
     ...(i.photos ? { photos: i.photos } : {}), ...(i.photosConfigured !== undefined ? { photosConfigured: i.photosConfigured } : {}),
   }
 }
@@ -506,6 +508,11 @@ export function attention(i: ShapeInput, passes: Pass[], visitRows: Attention[] 
       continue
     }
     // A request nobody has acted on (key: the request's id), and a quote a customer decided (key: the quote's id; an approval carries the job it made).
+    // A tech asked for time off (key: the request's id); Review opens it, and answering or withdrawing it clears the row.
+    if (a.kind === "time-off-request") {
+      out.push({ key: a.key, kind: "time-off-request", message: a.message, since: iso(a.createdAt) })
+      continue
+    }
     if (a.kind === "quote-request") {
       out.push({ key: a.key, kind: "quote-request", message: a.message, since: iso(a.createdAt) })
       continue

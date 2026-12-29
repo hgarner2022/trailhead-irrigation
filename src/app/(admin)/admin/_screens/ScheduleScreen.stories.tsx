@@ -393,7 +393,7 @@ export const TimeOffTech: Story = {
   play: async ({ canvas, userEvent }) => {
     await expect(canvas.queryByRole("button", { name: "Time off for Ryan Garner" })).toBeNull()
     await userEvent.click((await canvas.findAllByRole("button", { name: "Time off for Tech Two" }))[0]!)
-    await expect(await within(document.body).findByRole("dialog", { name: "Time off" })).toBeInTheDocument()
+    await expect(await within(document.body).findByRole("dialog", { name: "Request time off" })).toBeInTheDocument()
   },
 }
 

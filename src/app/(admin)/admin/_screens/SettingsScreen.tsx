@@ -17,6 +17,7 @@ import { dayOf } from "@/lib/admin/calendar"
 import { TIME_ZONE } from "@/lib/admin/format"
 import { insideWords } from "@/components/blocks/time-off-model"
 import { timeOffRowsOf } from "@/lib/admin/schedule-live"
+import { useTimeOffAnswer } from "./use-time-off-answer"
 import { timeOffWords } from "./design/schedule-prototype-model"
 import { SAMPLE_KEYS, createKey, type Actor, type ApiKey, type ApiScope, type SettingsState } from "./settings-model"
 import { Billing } from "./settings-tabs/Billing"
@@ -170,6 +171,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
   // Time off acts at once, like a key (it is not part of Save): Add and Remove call the actions, the page refreshes with what the API holds, and a refusal, or the visits already
   // inside the time off ("2 visits are inside this time. They stay where they are."), shows in the bar.
   const todayDay = dayOf(today, TIME_ZONE)
+  const requests = useTimeOffAnswer(timeOffActions?.answer)
   const timeOff: PeopleTimeOff | undefined =
     given ??
     (timeOffActions
@@ -177,6 +179,8 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
           list: timeOffRowsOf(data.timeOff ?? []).filter((o) => o.day >= todayDay),
           words: timeOffWords,
           today: todayDay,
+          waiting: (data.timeOffRequests ?? []).filter((r) => r.state === "pending"),
+          onReview: requests.review,
           onAdd: async (v) => {
             const out = await timeOffActions.add(v)
             setFailed(!out.ok)
@@ -208,6 +212,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
 
   return (
     <div data-slot="settings-screen" className="space-y-6">
+      {requests.dialog}
       <PageHeader title="Settings" context={readOnly ? "You can read the settings. A manager changes them." : "Applies to new openings only. Booked visits don't move."} />
       <Tabs value={open} onValueChange={(v) => setTab(v as SettingsTab)} orientation="vertical" className="flex-col gap-6 md:flex-row md:items-start md:gap-8">
         <TabsList

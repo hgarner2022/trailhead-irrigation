@@ -22,7 +22,7 @@ import { passesList, passesGet, passesCreate, passesActivate, passesConsent, pas
 import { passesSell } from "./passes/sell"
 import { paymentsList, paymentsRecord, paymentsRefund } from "./payments/handlers"
 import { paymentsChargeCard } from "./payments/charge"
-import { peopleList, peopleCreate, peopleUpdate, peopleDeactivate } from "./people/handlers"
+import { peopleList, peopleCreate, peopleUpdate, peopleDeactivate, peopleMe, peopleUpdateMe } from "./people/handlers"
 import { photosAdd, photosList, photosListForJob, photosRemove, photosUpdate } from "./photos/handlers"
 import { bookingsAddPhoto, requestsAddPhoto, requestsPhotos } from "./photos/request-handlers"
 import { propertiesUpdate } from "./properties/handlers"
@@ -36,7 +36,7 @@ import { paymentsReceipt } from "./portal/receipt"
 import { scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold } from "./schedule/handlers"
 import { scheduleSuggest } from "./schedule/suggest"
 import { scheduleCheck, scheduleFindTime } from "./schedule/find"
-import { scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove } from "./schedule/time-off"
+import { scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove, scheduleTimeOffRequests, scheduleTimeOffWithdraw, scheduleTimeOffDecide } from "./schedule/time-off"
 import { servicesList, servicesCreate, servicesUpdate, servicesDeactivate, servicesDelete } from "./services/handlers"
 import { settingsGet, settingsUpdate, settingsChangesList } from "./settings/handlers"
 import { reportsRevenue } from "./reports/revenue"
@@ -67,12 +67,12 @@ export const handlers: AnyHandler[] = [
   organizationGet,
   passesList, passesGet, passesCreate, passesSell, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesInspectionDays, passesSkipVisit,
   paymentsList, paymentsRecord, paymentsRefund, paymentsChargeCard, paymentsReceipt,
-  peopleList, peopleCreate, peopleUpdate, peopleDeactivate,
+  peopleList, peopleCreate, peopleUpdate, peopleDeactivate, peopleMe, peopleUpdateMe,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,
   propertiesUpdate, propertiesUpdateSelf,
   requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive, requestsPhotos, requestsAddPhoto,
   quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesSetDeposit, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesView, quotesApprove, quotesDecline, quotesStartDeposit, quotesFinishDeposit,
-  scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove,
+  scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove, scheduleTimeOffRequests, scheduleTimeOffWithdraw, scheduleTimeOffDecide,
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate, servicesDelete,
   settingsGet, settingsUpdate, settingsChangesList,
   reportsRevenue, reportsProductsAndServices, reportsQuotes, reportsSeasonPass,

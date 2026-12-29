@@ -39,5 +39,7 @@ export type AddNote = (about: NoteAbout, aboutId: string, text: string) => Promi
 export interface TimeOffActions {
   add: (value: TimeOffValue) => Promise<Outcome<{ visitsInside: { id: string; label: string }[] }>>
   remove: (id: string) => Promise<Outcome>
+  /** Approve or Decline on a waiting request; absent in a story that shows none */
+  answer?: (id: string, answer: "approve" | "decline", note?: string) => Promise<Outcome<{ told: boolean }>>
 }
 

@@ -102,7 +102,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
   const [texting, setTexting] = useState<string | null>(null)
   /** Time off is open for this person and day (a saved band: `offId`), and what the last Add or Remove said */
   const [off, setOff] = useState<TimeOffTarget | null>(null)
-  const [said, setSaid] = useState<{ tone: "warning" | "error"; text: string } | null>(null)
+  const [said, setSaid] = useState<{ tone: "info" | "warning" | "error"; text: string } | null>(null)
 
   // The server's offer rule (`schedule.suggest`) is read after the page has drawn, for the Unscheduled rows when the panel opens and for a visit when its Schedule dialog opens, each once until the data is read again.
   // While it loads, and when it fails, nothing is suggested.
@@ -194,7 +194,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       <ScheduleStage p={p} onNotify={visitActions ? (ids) => setTexting(ids[0] ?? null) : undefined} />
       {/* Notify the customer opens the message already written (the date-moved words, the new day and time, the visit's link), editable, then Send */}
       {texted && <NotifyMoveDialog key={texted.id} visitId={texted.id} who={client?.firstName ?? texted.clientName.split(" ")[0] ?? "the customer"} actions={visitActions} open onOpenChange={(o) => !o && setTexting(null)} onSent={() => router.refresh()} />}
-      {off && timeOffActions && <ScheduleTimeOff key={`${off.personId}-${off.day}-${off.offId ?? "new"}`} target={off} people={p.people} data={data} today={today} actions={timeOffActions} onClose={() => setOff(null)} onSaid={setSaid} />}
+      {off && timeOffActions && <ScheduleTimeOff key={`${off.personId}-${off.day}-${off.offId ?? "new"}`} asks={ownPersonId !== undefined} target={off} people={p.people} data={data} today={today} actions={timeOffActions} onClose={() => setOff(null)} onSaid={setSaid} />}
       {!readOnly && <NewJob data={data} today={today} open={job !== null} onOpenChange={(o) => !o && setJob(null)} actions={visitActions} day={job?.day} />}
     </>
   )

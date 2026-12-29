@@ -24,6 +24,7 @@ const value = (over: Partial<Parameters<typeof addTimeOff>[0]> = {}) => ({ perso
 
 let db: TestDb
 beforeAll(async () => {
+  vi.stubEnv("APP_URL", "https://site.test")
   db = await apiDb()
   state.db = db
   await db.update(s.person).set({ email: tech.email, role: "tech" }).where(eq(s.person.id, RYAN))

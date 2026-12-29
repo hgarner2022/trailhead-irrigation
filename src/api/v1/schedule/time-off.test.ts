@@ -142,7 +142,9 @@ describe("who may add and remove", () => {
   it("a tech adds, lists and removes their own and a colleague's answers not found", async () => {
     const mine = await addOff({ fromDay: MON }, asTech())
     expect(mine.data[0]!.personId).toBe(RYAN)
-    expect((await callApi(asTech(), scheduleTimeOffList, { from: MON })).data.map((r) => r.id)).toContain(mine.data[0]!.id)
+    // a tech's own add is a request: it is not time off until an admin answers (time-off-requests.test.ts)
+    expect(mine.data[0]!.status).toBe("pending")
+    expect((await callApi(asTech(), scheduleTimeOffList, { from: MON })).data).toEqual([])
     await callApi(asTech(), scheduleTimeOffRemove, { id: mine.data[0]!.id })
     await expect(addOff({ personId: SECOND }, asTech())).rejects.toMatchObject({ code: "not_found" })
     await expect(callApi(asTech(), scheduleTimeOffList, { from: MON, personId: SECOND })).rejects.toMatchObject({ code: "not_found" })

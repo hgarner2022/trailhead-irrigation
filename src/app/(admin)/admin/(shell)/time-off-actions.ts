@@ -2,7 +2,7 @@
 
 import "server-only"
 import { callApi } from "@/api/core/call"
-import { scheduleTimeOffAdd, scheduleTimeOffRemove } from "@/api/v1/schedule/time-off"
+import { scheduleTimeOffAdd, scheduleTimeOffDecide, scheduleTimeOffRemove, scheduleTimeOffWithdraw } from "@/api/v1/schedule/time-off"
 import type { TimeOffValue } from "@/components/blocks/time-off-model"
 import { act, nothing, type ActionOutcome } from "./act"
 
@@ -25,3 +25,10 @@ export const addTimeOff = async (value: TimeOffValue): Promise<ActionOutcome<{ v
 
 /** `schedule.timeOff.remove`: one day of time off. */
 export const removeTimeOff = async (id: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, scheduleTimeOffRemove, { id })))
+
+/** `schedule.timeOff.decide`: an admin's answer to a request; `told` says whether the person has an email. */
+export const answerTimeOff = async (id: string, answer: "approve" | "decline", note?: string): Promise<ActionOutcome<{ told: boolean }>> =>
+  act(async (ctx) => ({ told: (await callApi(ctx, scheduleTimeOffDecide, { id, answer, ...(note ? { note } : {}) })).told }))
+
+/** `schedule.timeOff.withdraw`: a whole request taken back, or a whole stretch of approved time off given back. */
+export const withdrawTimeOff = async (id: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, scheduleTimeOffWithdraw, { id })))

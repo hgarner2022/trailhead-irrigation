@@ -7,6 +7,7 @@ import { HHMM, TEXT_MAX, hoursInOrder, hoursOf, initialsOf, isCalendarLink } fro
 import { cleanEmail } from "@/lib/format/contact"
 import { isAdminRole, normalizeRole } from "@/lib/roles"
 import { ApiError, notFound } from "../../core/errors"
+import type { Ctx as ApiCtx } from "../../core/context"
 import { defineHandler } from "../../core/handler"
 import { Day, Id, idInput } from "../shared"
 import { logSettingsChanges } from "../settings/log"
@@ -234,5 +235,38 @@ export const peopleDeactivate = defineHandler({
     const row = await deactivatePerson(ctx, input.id)
     await logSettingsChanges(ctx, [{ field: row.name, from: "On the team", to: "Removed" }])
     return personOut(row)
+  },
+})
+
+// Profile (docs/plans/2026-12-28-personal-settings-time-off-research.md): the signed-in person's own record. Name, phone and start point are theirs to
+// change; the email too for an admin (a tech's is how they sign in, so an admin changes it). Everything else stays in Settings, People.
+
+/** The signed-in person's own row, or not found (a key is nobody). */
+async function loadMe(ctx: ApiCtx): Promise<PersonRow> {
+  const email = ctx.principal.kind === "person" ? ctx.principal.email.toLowerCase() : null
+  const [row] = email ? await ctx.db.select().from(s.person).where(and(inOrg(ctx), sql`lower(${s.person.email}) = ${email}`, eq(s.person.active, true))) : []
+  if (!row) throw notFound("Person")
+  return row
+}
+
+export const peopleMe = defineHandler({
+  name: "people.me",
+  tech: "filtered", method: "GET", path: "/people/me", scope: "read", summary: "The signed-in person's own record, their start point included.",
+  input: z.object({}), output: PersonOut,
+  async run(ctx) {
+    return personOut(await loadMe(ctx))
+  },
+})
+
+export const peopleUpdateMe = defineHandler({
+  name: "people.updateMe",
+  tech: "filtered", method: "PATCH", path: "/people/me", scope: "write", summary: "Change your own name, phone or start point. An admin may also change their own email; a tech may not.",
+  input: z.object({ name: changes.name, phone: changes.phone, email: Email.optional(), startAddress: changes.startAddress }), output: PersonOut,
+  async run(ctx, input) {
+    const before = await loadMe(ctx)
+    if (input.email && input.email !== before.email && isTech(ctx)) throw new ApiError("forbidden", "An admin changes your email.")
+    const after = await updatePerson(ctx, before.id, input)
+    await logSettingsChanges(ctx, personLeaves(before, after))
+    return personOut(after)
   },
 })

@@ -9,7 +9,8 @@ import { addDays } from "../calendar"
 import { blocksOfTimeOff, type TimeOffSpan } from "../time-off"
 import type { BusyBlock } from "../types"
 
-// Time off as the loaders read it (docs/plans/2026-11-25-scheduler-design.md, 6.1): the rows that are not removed, between two Mountain days.
+// Time off as the loaders read it (docs/plans/2026-11-25-scheduler-design.md, 6.1): the approved rows that are not removed, between two Mountain days. A
+// tech's unanswered or declined request is not time off (docs/plans/2026-12-28-personal-settings-time-off-research.md): nothing that reads here sees it.
 
 export type TimeOffRow = typeof s.timeOff.$inferSelect
 
@@ -18,7 +19,7 @@ export async function loadTimeOff(db: Database, organizationId: string, from: st
   return db
     .select()
     .from(s.timeOff)
-    .where(and(eq(s.timeOff.organizationId, organizationId), isNull(s.timeOff.removedAt), gte(s.timeOff.toDay, from), to ? lte(s.timeOff.fromDay, to) : undefined, personId ? eq(s.timeOff.personId, personId) : undefined))
+    .where(and(eq(s.timeOff.organizationId, organizationId), isNull(s.timeOff.removedAt), eq(s.timeOff.status, "approved"), gte(s.timeOff.toDay, from), to ? lte(s.timeOff.fromDay, to) : undefined, personId ? eq(s.timeOff.personId, personId) : undefined))
     .orderBy(asc(s.timeOff.fromDay), asc(s.timeOff.startTime), asc(s.timeOff.id))
 }
 

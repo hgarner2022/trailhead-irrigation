@@ -16,7 +16,8 @@ import { windowTold } from "@/lib/portal/window-told"
 import { messagesList } from "@/api/v1/messages/handlers"
 import { passesList } from "@/api/v1/passes/handlers"
 import { settingsChangesList, settingsGet } from "@/api/v1/settings/handlers"
-import { scheduleTimeOffList } from "@/api/v1/schedule/time-off"
+import { timeOffRequestOf } from "./time-off-request-of"
+import { scheduleTimeOffList, scheduleTimeOffRequests } from "@/api/v1/schedule/time-off"
 import { servicesList } from "@/api/v1/services/handlers"
 import { dayOf } from "./calendar"
 import { TIME_ZONE } from "./format"
@@ -84,7 +85,7 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
   // reads below are narrowed with the same scope. Null for everyone else, who read the whole organization as before.
   const scope = await loadVisibleScope(ctx)
   const office = scope === null
-  const [customers, visits, passes, messages, people, areas, settings, changes, serviceRows, timeOffRows] = await Promise.all([
+  const [customers, visits, passes, messages, people, areas, settings, changes, serviceRows, timeOffRows, requestRows] = await Promise.all([
     all<ApiCustomer>(ctx, customersList as never),
     all<ApiVisit>(ctx, visitsList as never),
     all<ApiPass>(ctx, passesList as never),
@@ -97,6 +98,7 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
     callApi(ctx, servicesList, {}),
     // time off from a week ago on (the Schedule draws it, Settings, People lists it); a tech is given only their own
     callApi(ctx, scheduleTimeOffList, { from: dayOf(new Date(ctx.now.getTime() - 7 * 86_400_000).toISOString(), TIME_ZONE) }),
+    callApi(ctx, scheduleTimeOffRequests, { from: todayOf(ctx) }),
   ])
   const { termsVersion: _terms, ...rest } = settings
   void _terms
@@ -188,6 +190,7 @@ export async function getLiveAdminData(given: Ctx): Promise<AdminData> {
     // a colleague's busy time is part of their schedule: a tech reads only their own
     blocks: scope ? busy.filter((b) => scope.personIds.has(b.personId)) : busy,
     services: serviceRows.data.map(serviceItem),
+    timeOffRequests: requestRows.data.map(timeOffRequestOf),
     timeOff: timeOffRows.data.map(({ id, personId, fromDay, startTime, endTime, note }) => ({ id, personId, day: fromDay, startTime, endTime, note })),
   })
   // a tech's own customers are the ones inside their scope (the visits they have had and what they made); main's rule, read from the one scope

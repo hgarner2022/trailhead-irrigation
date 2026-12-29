@@ -1,3 +1,4 @@
+import type { TimeOffRequest } from "@/components/blocks/time-off-requests"
 /**
  * Screen-facing types for the admin dashboard, checkout and pass page.
  * Screens and blocks read only these; they never see Jobber's or Stripe's
@@ -761,6 +762,8 @@ export interface AdminData {
   blocks?: BusyBlock[]
   /** a person's time off (one row a day) from a week ago on, as the caller may read it (a tech: their own); absent in the fixtures */
   timeOff?: TimeOffItem[]
+  /** time off as requests from today on (waiting, approved, declined), as the caller may read them; absent in the fixtures */
+  timeOffRequests?: TimeOffRequest[]
   /** every service in the catalogue, by key, inactive ones included; absent in the fixtures */
   services?: ServiceItem[]
   /** the photos the caller may see, oldest first (a tech's only for the visits they had); the panels group them by visit; absent in the fixtures */

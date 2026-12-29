@@ -56,16 +56,16 @@ describe("Time off from a person's name on the Schedule", () => {
     expect(names(/^Time off for /)).toEqual([])
   })
 
-  it("opens the dialog with the person fixed and adds time off for them on that day", async () => {
+  it("opens the dialog with the person fixed and a tech asks for that day", async () => {
     const a = actions()
     render(<ScheduleScreen data={data} today={TODAY} defaultTab="week" ownPersonId="person_truck-2" timeOffActions={a} />)
     const first = (await screen.findAllByRole("button", { name: "Time off for Tech Two" }))[0]!
     await userEvent.click(first)
-    const dialog = await screen.findByRole("dialog", { name: "Time off" })
+    const dialog = await screen.findByRole("dialog", { name: "Request time off" })
     expect(within(dialog).queryByRole("combobox", { name: "Person" })).toBeNull()
     // what the person already has is listed with Remove
     expect(within(dialog).getByRole("button", { name: /^Remove time off .*for Tech Two$/ })).toBeInTheDocument()
-    await userEvent.click(within(dialog).getByRole("button", { name: "Add time off" }))
+    await userEvent.click(within(dialog).getByRole("button", { name: "Request time off" }))
     await waitFor(() => expect(a.add).toHaveBeenCalledOnce())
     expect(a.add).toHaveBeenCalledWith(expect.objectContaining({ personId: "person_truck-2", allDay: true }))
   })
