@@ -15,8 +15,6 @@ export const hhmm = (minutes: number | null): string | null => (minutes === null
 
 export interface LiveEffects {
   actions: VisitActions
-  /** the app's data changed under the screen: read it again */
-  refresh: () => void
 }
 
 /** The calls an action makes, one after the other; the first refusal stops them and is returned. */
@@ -55,12 +53,12 @@ export function liveStore(store: WorldStore, fx: LiveEffects): WorldStore {
       if (a.type === "undo") {
         const snap = before.toast?.undo
         store.dispatch(a)
-        if (snap) void undoCalls(before, snap, fx, told).then((out) => (out.ok ? fx.refresh() : (store.dispatch({ type: "say", message: out.message }), fx.refresh())))
+        if (snap) void undoCalls(before, snap, fx, told).then((out) => (out.ok ? undefined : store.dispatch({ type: "say", message: out.message })))
         return
       }
       store.dispatch(a)
       if (a.type !== "move" && a.type !== "place" && a.type !== "resize") return
-      void callsOf(a, before, fx, told).then((out) => (out.ok ? fx.refresh() : fail(before, out.message)))
+      void callsOf(a, before, fx, told).then((out) => (out.ok ? undefined : fail(before, out.message)))
     },
   }
 }

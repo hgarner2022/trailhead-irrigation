@@ -46,7 +46,7 @@ export function JobAside({ facts, data, today, focus, readOnly, tech, actions, v
       {(rows.length > 0 || editingYard) && (
         <SectionCard title="Property" id="property-h" action={canEditYard && !editingYard ? <TextLink onClick={() => setEditingYard(true)}>Edit</TextLink> : undefined}>
           {editingYard && propertyId && yard ? (
-            <PropertyFields propertyId={propertyId} yard={yard} actions={visitActions} onDone={() => (setEditingYard(false), router.refresh())} onCancel={() => setEditingYard(false)} />
+            <PropertyFields propertyId={propertyId} yard={yard} actions={visitActions} onDone={() => setEditingYard(false)} onCancel={() => setEditingYard(false)} />
           ) : (
             <RecordFacts divided rows={rows} />
           )}

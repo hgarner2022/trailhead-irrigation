@@ -270,7 +270,7 @@ describe("archive, Do not service and Contact by on the live Customer page", () 
       </ToastProvider>,
     )
     await userEvent.click(screen.getByRole("switch", { name: "Marketing email" }))
-    await waitFor(() => expect(onEmailOffers).toHaveBeenLastCalledWith(false, undefined))
+    await waitFor(() => expect(onEmailOffers).toHaveBeenLastCalledWith(false))
     expect(await screen.findByText("Marketing email turned off for Nora")).toBeInTheDocument()
   })
   it("a tech gets no marketing switch", () => {
