@@ -105,10 +105,13 @@ export function billingWords(state: JobMoneyState, m: Pick<SoldJobMoney, "total"
 export const SOURCE_WORDS: Record<SoldJob["source"], string> = { checkout: "website", office: "office", site: "site", renewal: "renewal" }
 export const KIND_WORDS_JOB: Record<JobKind, string> = { pass: "Season Pass", repair: "Repair", install: "Installation", other: "Other" }
 
+/** The line a job takes its name from: its first live line, else (every line canceled with the job) its first line, so a canceled job keeps its name. */
+const namingLine = (job: Pick<SoldJob, "lines">) => job.lines?.find((l) => !l.cancelledAt) ?? job.lines?.[0]
+
 /** What a job is called wherever it is named: its pass number, or the work it is. */
 export function jobTitle(job: Pick<SoldJob, "kind" | "passNumber" | "lines">): string {
   if (job.kind === "pass") return `Season Pass ${job.passNumber ?? ""}`.trim()
-  if (job.kind === "other") return job.lines?.find((l) => !l.cancelledAt)?.name ?? KIND_WORDS_JOB.other
+  if (job.kind === "other") return namingLine(job)?.name ?? KIND_WORDS_JOB.other
   return KIND_WORDS_JOB[job.kind]
 }
 
@@ -122,14 +125,14 @@ function namesOf(group: ServiceGroup): string[] {
 }
 
 /**
- * The service a job is: a Season Pass, else the catalogue service its first live line names (a banded service matches any of its
- * bands), else, for repair or installation work whose lines are custom (Ryan priced it after the walk), the kind the job already
+ * The service a job is: a Season Pass, else the service its first live line was sold from (the row's id, which a rename in Settings does not
+ * change), else the catalogue service that line names (a line typed by hand; a banded service matches any of its bands), else, for repair or installation work whose lines are custom (Ryan priced it after the walk), the kind the job already
  * has, else "other". `groups` is the catalogue's one-entry-per-service list.
  */
 export function jobService(job: Pick<SoldJob, "kind" | "lines">, groups: readonly ServiceGroup[]): string {
   if (job.kind === "pass") return "pass"
-  const line = job.lines?.find((l) => !l.cancelledAt)
-  const hit = line ? groups.find((g) => namesOf(g).includes(norm(line.name))) : undefined
+  const line = namingLine(job)
+  const hit = line ? ((line.serviceId ? groups.find((g) => g.bands.some((b) => b.id === line.serviceId)) : undefined) ?? groups.find((g) => namesOf(g).includes(norm(line.name)))) : undefined
   if (hit) return hit.id
   if (job.kind === "repair" || job.kind === "install") return job.kind
   return "other"
