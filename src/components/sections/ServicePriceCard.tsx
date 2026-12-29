@@ -68,7 +68,7 @@ export function ServicePriceCard({
           >
             <Icon className={cn("w-5 h-5", iconColorClass)} />
           </div>
-          <CardTitle className="text-lg">{title}</CardTitle>
+          <CardTitle className="type-site-large">{title}</CardTitle>
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
@@ -76,23 +76,23 @@ export function ServicePriceCard({
           <div className="flex items-baseline gap-1">
             <span className="type-site-figure text-foreground">{price}</span>
             {priceUnit && (
-              <span className="text-muted-foreground text-sm">{priceUnit}</span>
+              <span className="text-muted-foreground type-site-small">{priceUnit}</span>
             )}
           </div>
           {perZoneNote && (
-            <p className="text-sm text-primary-dark font-semibold mt-1">
+            <p className="type-site-small text-primary-dark font-semibold mt-1">
               {perZoneNote}
             </p>
           )}
         </div>
         <CheckList items={features} size="sm" />
         {footnote && (
-          <p className="text-xs text-muted-foreground mt-2">{footnote}</p>
+          <p className="type-site-fine text-muted-foreground mt-2">{footnote}</p>
         )}
         {learnMoreLink && (
           <Link
             href={learnMoreLink.href}
-            className={cn(TAP_44, "text-sm text-primary-dark hover:underline font-semibold mt-auto")}
+            className={cn(TAP_44, "type-site-small text-primary-dark hover:underline font-semibold mt-auto")}
           >
             {learnMoreLink.label}
           </Link>
@@ -102,7 +102,7 @@ export function ServicePriceCard({
           className={cn(
             buttonVariants({ size: "sm" }),
             // 44 high with 14 text on a phone (it is the card's one action); the small 32 button from md
-            "w-full max-md:h-11 max-md:text-sm",
+            "w-full max-md:h-11 max-md:type-site-small",
             !learnMoreLink && "mt-auto"
           )}
         >

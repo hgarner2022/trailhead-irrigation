@@ -36,7 +36,7 @@ export default async function PrivacyPage() {
 
       <section className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-3xl flex flex-col gap-6 text-muted-foreground leading-relaxed">
-          <p className="text-sm">
+          <p className="type-site-small">
             <strong className="text-foreground">Effective date:</strong> {EFFECTIVE_DATE}
           </p>
 

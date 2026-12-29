@@ -67,7 +67,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
 
       {/* Breadcrumb */}
       <div className="bg-background border-b border-border">
-        <nav className="container-padding-x mx-auto max-w-7xl py-3 text-sm text-muted-foreground" aria-label="Breadcrumb">
+        <nav className="container-padding-x mx-auto max-w-7xl py-3 type-site-small text-muted-foreground" aria-label="Breadcrumb">
           <Link href="/" className="hover:text-primary transition-colors">Home</Link>
           <span className="mx-2">/</span>
           <Link href="/water-rebates" className="hover:text-primary transition-colors">Water Rebates</Link>
@@ -98,9 +98,9 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                   <CheckList size="sm" items={rebate.details} />
                   {rebate.brands && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
-                      <span className="text-xs text-muted-foreground font-semibold">Approved brands:</span>
+                      <span className="type-site-fine text-muted-foreground font-semibold">Approved brands:</span>
                       {rebate.brands.map((brand) => (
-                        <Badge key={brand} variant="secondary" className="text-xs">{brand}</Badge>
+                        <Badge key={brand} variant="secondary" className="type-site-fine">{brand}</Badge>
                       ))}
                     </div>
                   )}
@@ -126,7 +126,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
           <ol className="flex flex-col gap-4">
             {city.howToApply.steps.map((step, index) => (
               <li key={index} className="flex items-start gap-4">
-                <span className="flex items-center justify-center h-8 w-8 rounded-full bg-primary-dark text-white text-sm font-bold shrink-0">
+                <span className="flex items-center justify-center h-8 w-8 rounded-full bg-primary-dark text-white type-site-small font-bold shrink-0">
                   {index + 1}
                 </span>
                 <p className="text-foreground leading-relaxed pt-1">{step}</p>
@@ -168,7 +168,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                 href={SLOW_THE_FLOW.signupUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-md:h-11 max-md:text-sm")}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-md:h-11 max-md:type-site-small")}
               >
                 Sign up at Resource Central
                 <ExternalLink className="h-4 w-4 ml-1" />
@@ -191,7 +191,7 @@ export default async function CityRebatePage({ params }: { params: Promise<{ slu
                     href={program.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-md:h-11 max-md:text-sm")}
+                    className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-md:h-11 max-md:type-site-small")}
                   >
                     Learn more
                     <ExternalLink className="h-4 w-4 ml-1" />

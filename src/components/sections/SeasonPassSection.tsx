@@ -34,7 +34,7 @@ export function SeasonPassSection({ visits }: { visits?: readonly SeasonPassVisi
                     <p.icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-lg font-semibold leading-snug text-navy">{p.title}</p>
+                    <p className="type-site-large font-semibold leading-snug text-navy">{p.title}</p>
                   </div>
                 </li>
               ))}

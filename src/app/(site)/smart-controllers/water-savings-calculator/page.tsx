@@ -106,7 +106,7 @@ export default async function WaterSavingsCalculatorPage() {
               },
             ]}
           />
-          <p className="mt-6 text-xs text-muted-foreground italic">
+          <p className="mt-6 type-site-fine text-muted-foreground italic">
             Sources: EPA WaterSense Outdoor Water Use Statistics and smart-controller efficiency range, average 2026 Northern Colorado residential water rates. Not pulled from Rachio&apos;s own marketing data.
           </p>
         </div>

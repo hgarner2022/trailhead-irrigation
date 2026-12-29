@@ -30,7 +30,7 @@ export async function OwnerSection() {
               titleId="owner-heading"
               align="left"
             />
-            <div className="flex flex-col gap-4 text-muted-foreground text-lg">
+            <div className="flex flex-col gap-4 text-muted-foreground type-site-large">
               <p>
                 I&apos;m Ryan. I started in irrigation as a kid, working with my dad, and I&apos;ve spent over ten years taking care of Front Range yards. Trailhead is the company I started here in Erie.
               </p>

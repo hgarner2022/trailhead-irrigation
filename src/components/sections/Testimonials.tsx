@@ -65,7 +65,7 @@ export function Testimonials({
               href={GOOGLE_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={cn(TAP_44, "text-sm font-semibold text-primary-dark underline underline-offset-4 decoration-primary/40 hover:decoration-primary w-fit mx-auto")}
+              className={cn(TAP_44, "type-site-small font-semibold text-primary-dark underline underline-offset-4 decoration-primary/40 hover:decoration-primary w-fit mx-auto")}
             >
               Read all of our reviews on Google
             </a>
@@ -91,14 +91,14 @@ export function Testimonials({
                       {/* Clamped so one very long review cannot stretch
                           every card in the row. The full text stays in the
                           DOM, so Review schema still matches the page. */}
-                      <p className="text-foreground text-base leading-relaxed line-clamp-[12]">
+                      <p className="text-foreground type-site-body leading-relaxed line-clamp-[12]">
                         &ldquo;{review.body}&rdquo;
                       </p>
                       <div>
                         <p className="font-semibold text-foreground">
                           {review.author}
                         </p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="type-site-small text-muted-foreground">
                           {review.source ?? "Verified review"}
                         </p>
                       </div>

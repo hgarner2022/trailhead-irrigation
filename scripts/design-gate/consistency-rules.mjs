@@ -10,7 +10,7 @@
 //                       Nothing is under 12px. (The admin route group has had this as admin-text-size; this is everywhere else.)
 //   customer-raw-size   on the customer's screens (the (account), (booking) and (checkout) route groups) type is set by role
 //                       (type-title ... type-caption), never by text-xs, text-sm, text-base or larger.
-//   site-display-size   on the website (sections/ and the (site) route group) a size of text-2xl or larger is set by role (type-site-title,
+//   site-display-size   on the website (sections/ and the (site) route group) every text size is set by role (type-site-fine/small/body/large/xl for running text, Dec 29 2026; type-site-title,
 //                       -heading, -card, -sub, -figure, -stat, -hero; Dec 27 2026), never typed, so every heading and figure reads the tokens.
 //   raw-button          a `<button>` written by hand outside components/ui (Dec 27 2026). A thing that looks like a button is the Button
 //                       (five sizes); what is left on the list is rows, chips, calendar days and tabs, which are their own blocks.
@@ -131,7 +131,7 @@ const SIDE = "(?:-(?:[trbl]|[tb][lr]|[se]{1,2}))?"
 const CORNER = new RegExp(`(?<![\\w-])rounded${SIDE}-(?!lg\\b|full\\b|none\\b|\\[inherit\\])(?:[a-z0-9]+|\\[[^\\]\\s]+\\])(?![\\w-])|(?<=["'\`\\s:])rounded(?=["'\`\\s])`, "g")
 const TEXT_PX = /(?<![\w-])text-\[\d+(?:\.\d+)?(?:px|rem|em)\]/g
 const RAW_SIZE = /(?<![\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl)\b/g
-const SITE_BIG = /(?<![\w-])text-[2-9]xl\b/g
+const SITE_BIG = /(?<![\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl)\b/g
 const RAW_BUTTON = /<button\b/g
 const HAND_GRID = /(?<![\w-])grid-cols-(?:\d+|\[[^\]\s]+\]|[a-z]+)/g
 // the shared layout pieces: the website's text-and-aside split, and the three blocks that draw a label beside its value on the `--label-col` token

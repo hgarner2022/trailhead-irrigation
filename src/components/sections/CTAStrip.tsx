@@ -41,12 +41,12 @@ export async function CTAStrip({ page }: { page?: string } = {}) {
               </Link>
               <a
                 href={company.phoneTel}
-                className={cn(TAP_44, "text-sm font-semibold text-white underline underline-offset-4 decoration-white/50 hover:decoration-white")}
+                className={cn(TAP_44, "type-site-small font-semibold text-white underline underline-offset-4 decoration-white/50 hover:decoration-white")}
               >
                 or call {company.phoneDisplay}
               </a>
             </div>
-            <p className="text-xs text-white/60">
+            <p className="type-site-fine text-white/60">
               Licensed and insured &middot; {company.street}, {company.city}{`, ${company.state} `}{company.zip}
             </p>
           </div>

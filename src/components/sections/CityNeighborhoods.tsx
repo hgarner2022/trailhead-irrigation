@@ -42,11 +42,11 @@ function Body({ name, note, neighborhoods }: { name: string; note: string; neigh
   return (
     <>
       <SectionHeader tagline="Where we work" taglineAsEyebrow title={`Ryan on ${name}`} titleId="neighborhoods-heading" align="left" />
-      <p className="text-lg text-muted-foreground leading-relaxed">{note}</p>
+      <p className="type-site-large text-muted-foreground leading-relaxed">{note}</p>
       <ul className="flex flex-wrap gap-2" aria-label={`Neighborhoods in ${name}`}>
         {neighborhoods.map((n) => (
           <li key={n}>
-            <Badge variant="outline" className="bg-background text-sm font-semibold px-3 py-1">
+            <Badge variant="outline" className="bg-background type-site-small font-semibold px-3 py-1">
               {n}
             </Badge>
           </li>

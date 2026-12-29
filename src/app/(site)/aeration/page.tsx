@@ -163,7 +163,7 @@ export default function AerationPage() {
               <p className="text-foreground font-semibold mb-2">
                 Aeration isn&apos;t on our schedule this season.
               </p>
-              <p className="text-muted-foreground text-sm leading-relaxed">
+              <p className="text-muted-foreground type-site-small leading-relaxed">
                 The notes below are still a good guide if you&apos;re thinking
                 about your lawn. For your sprinklers,{" "}
                 <Link href="/sprinkler-blowout" className="text-primary-dark hover:underline font-semibold">
@@ -207,28 +207,28 @@ export default function AerationPage() {
               </p>
               <ul className="flex flex-col gap-4">
                 <li>
-                  <p className="font-semibold text-foreground text-sm mb-1">
+                  <p className="font-semibold text-foreground type-site-small mb-1">
                     Water soaks in
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="type-site-small text-muted-foreground">
                     The channels give irrigation somewhere to go, so more of it
                     reaches the root zone and less runs onto the sidewalk.
                   </p>
                 </li>
                 <li>
-                  <p className="font-semibold text-foreground text-sm mb-1">
+                  <p className="font-semibold text-foreground type-site-small mb-1">
                     Roots get room and air
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="type-site-small text-muted-foreground">
                     Relieving the compaction lets grass roots grow deeper, which
                     is what carries a lawn through a hot, dry Front Range July.
                   </p>
                 </li>
                 <li>
-                  <p className="font-semibold text-foreground text-sm mb-1">
+                  <p className="font-semibold text-foreground type-site-small mb-1">
                     Fertilizer reaches the roots
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="type-site-small text-muted-foreground">
                     Feed drops into the open holes and gets down to the roots.
                     Fall fertilizer matters most, so that is the one worth
                     getting down there.

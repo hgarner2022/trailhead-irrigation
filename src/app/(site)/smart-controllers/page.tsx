@@ -312,8 +312,8 @@ export default async function SmartControllersPage() {
                   >
                     <div className="flex flex-col gap-1">
                       <h3 className="type-site-card text-navy group-hover:text-primary transition-colors">{city.name}, CO</h3>
-                      <p className="text-sm text-foreground">{programWords(city)}</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="type-site-small text-foreground">{programWords(city)}</p>
+                      <p className="type-site-small text-muted-foreground">
                         {est.isFree
                           ? "Free through the Resource Central program"
                           : est.rebates > 0
@@ -344,7 +344,7 @@ export default async function SmartControllersPage() {
             align="left"
           />
           <div className="overflow-x-auto rounded-lg border border-border bg-background">
-            <table className="w-full text-left text-sm md:text-base">
+            <table className="w-full text-left type-site-small md:type-site-body">
               <thead className="bg-stone">
                 <tr>
                   <th scope="col" className="p-4 font-semibold text-foreground">Feature</th>
@@ -376,7 +376,7 @@ export default async function SmartControllersPage() {
               </tbody>
             </table>
           </div>
-          <p className="text-sm text-muted-foreground max-w-[60ch]">
+          <p className="type-site-small text-muted-foreground max-w-[60ch]">
             We install Hunter and Rain Bird too. We recommend the Rachio 3 to most homeowners for the simplest app.
           </p>
         </div>
@@ -411,7 +411,7 @@ export default async function SmartControllersPage() {
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="Smart controller questions" titleId="rachio-faq" className="mb-10" />
           <FaqList faqs={FAQS} itemBg="background" />
-          <p className="text-sm text-muted-foreground text-center mt-8">
+          <p className="type-site-small text-muted-foreground text-center mt-8">
             For each program&apos;s amounts and forms, see{" "}
             <Link href="/water-rebates" className="text-primary-dark hover:underline font-semibold">
               water rebates by city

@@ -58,10 +58,10 @@ export default function WaterRebatesPage() {
       {/* Intro */}
       <section className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-3xl text-center">
-          <p className="text-lg text-muted-foreground leading-relaxed">
+          <p className="type-site-large text-muted-foreground leading-relaxed">
             Erie, Longmont and Lafayette pay rebates on smart controllers, high-efficiency nozzles and drip conversions. Resource Central runs a free sprinkler evaluation program across the area and has offered free Rachio installs in Louisville and Lafayette. Every program is first-come, first-served while the money lasts.
           </p>
-          <p className="text-lg text-foreground font-semibold mt-4">
+          <p className="type-site-large text-foreground font-semibold mt-4">
             We do the irrigation work and give you the receipts, and you apply for the rebate through your city.
           </p>
         </div>
@@ -81,7 +81,7 @@ export default function WaterRebatesPage() {
                 <Card className="overflow-hidden hover:shadow-md transition-shadow h-full">
                   <CardHeader>
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-xl">{city.name}, {city.state}</CardTitle>
+                      <CardTitle className="type-site-xl">{city.name}, {city.state}</CardTitle>
                       <Badge variant="green">{city.badgeText}</Badge>
                     </div>
                   </CardHeader>
@@ -110,8 +110,8 @@ export default function WaterRebatesPage() {
                   <Droplets className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl">Slow the Flow: free sprinkler evaluation</CardTitle>
-                  <p className="text-sm text-muted-foreground mt-1">A free community resource from Resource Central</p>
+                  <CardTitle className="type-site-xl">Slow the Flow: free sprinkler evaluation</CardTitle>
+                  <p className="type-site-small text-muted-foreground mt-1">A free community resource from Resource Central</p>
                 </div>
               </div>
             </CardHeader>
@@ -120,7 +120,7 @@ export default function WaterRebatesPage() {
                 {SLOW_THE_FLOW.description}
               </p>
               <CheckList size="sm" items={SLOW_THE_FLOW.includes} className="mb-4" />
-              <p className="text-sm text-muted-foreground">
+              <p className="type-site-small text-muted-foreground">
                 <strong>Note:</strong> {SLOW_THE_FLOW.note}
               </p>
             </CardContent>
@@ -129,7 +129,7 @@ export default function WaterRebatesPage() {
                 href={SLOW_THE_FLOW.signupUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ size: "sm" }), "max-md:h-11 max-md:text-sm")}
+                className={cn(buttonVariants({ size: "sm" }), "max-md:h-11 max-md:type-site-small")}
               >
                 Sign up at Resource Central
                 <ExternalLink className="h-4 w-4 ml-1" />
@@ -138,7 +138,7 @@ export default function WaterRebatesPage() {
                 href={SLOW_THE_FLOW.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-md:h-11 max-md:text-sm")}
+                className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-md:h-11 max-md:type-site-small")}
               >
                 Learn more
                 <ExternalLink className="h-4 w-4 ml-1" />

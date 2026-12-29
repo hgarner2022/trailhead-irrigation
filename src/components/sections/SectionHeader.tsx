@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge"
 
 // THE section heading. Every section h2 on the site goes through this
 // (Hannah, Nov 5 2026: consistency), so the size, colour and eyebrow are
-// the same everywhere: eyebrow (text-xs uppercase, orange) → h2 (3xl/4xl,
+// the same everywhere: eyebrow (type-site-fine uppercase, orange) → h2 (3xl/4xl,
 // display face via the global h2 rule) → description. `tone="dark"` is the
 // navy-section version. The only h2s that bypass it are the two display
 // moments: the hero tagline and "Go find your trail." on the closing strip.
@@ -56,7 +56,7 @@ export function SectionHeader({
       )}
     >
       {tagline && taglineAsEyebrow && (
-        <p className={cn("text-xs font-semibold uppercase tracking-widest", dark ? "text-primary-light" : "text-primary-dark")}>
+        <p className={cn("type-site-fine font-semibold uppercase tracking-widest", dark ? "text-primary-light" : "text-primary-dark")}>
           {tagline}
         </p>
       )}

@@ -139,14 +139,14 @@ export default async function SeasonPassPage() {
         <div className="relative container-padding-x mx-auto max-w-7xl pt-20 pb-14 md:pt-28 md:pb-20">
           <SplitAside align="center">
             <div className="flex flex-col gap-5 text-white">
-              <p className="order-first text-xs font-semibold uppercase tracking-widest text-primary-light">Season Pass</p>
-              <h1 className="font-sans text-lg md:text-xl font-semibold text-white/95 leading-snug max-w-xl" style={{ letterSpacing: 0 }}>
+              <p className="order-first type-site-fine font-semibold uppercase tracking-widest text-primary-light">Season Pass</p>
+              <h1 className="font-sans type-site-large md:type-site-xl font-semibold text-white/95 leading-snug max-w-xl" style={{ letterSpacing: 0 }}>
                 Sprinkler Season Pass in Erie, CO: spring turn-on and fall blowout on one schedule we keep for you, with a July inspection if you want it.
               </h1>
               <p className="order-first type-site-hero">
                 Less time in the yard.<br />More time on the trail.
               </p>
-              <p className="text-base text-white/80 max-w-xl">
+              <p className="type-site-body text-white/80 max-w-xl">
                 Pass customers pick their October blowout date when they reserve, ahead of the busy weeks before the first freeze. We keep the schedule for you, and you pay after each visit.
               </p>
             </div>
@@ -177,11 +177,11 @@ export default async function SeasonPassPage() {
                     {v.key !== "inspection" && <span className="type-site-stat text-border">{v.key === "blowout" ? 2 : 1}</span>}
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{v.key === "inspection" ? `${v.when} · Optional add-on` : v.when}</p>
+                    <p className="type-site-fine font-semibold uppercase tracking-widest text-muted-foreground">{v.key === "inspection" ? `${v.when} · Optional add-on` : v.when}</p>
                     <h3 className="type-site-card text-navy mt-1">{v.name}</h3>
                   </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{VISIT_DETAILS[i]}</p>
-                  <p className="mt-auto text-sm font-semibold text-primary-dark tabular-nums">
+                  <p className="type-site-small text-muted-foreground leading-relaxed">{VISIT_DETAILS[i]}</p>
+                  <p className="mt-auto type-site-small font-semibold text-primary-dark tabular-nums">
                     ${v.base} up to {v.includedZones} zones, +${v.extraZonePrice} per zone beyond
                   </p>
                 </li>
@@ -205,14 +205,14 @@ export default async function SeasonPassPage() {
                 align="left"
                 tone="dark"
               />
-              <Link href="/pricing" className={cn(TAP_44, "inline-flex items-center gap-1 text-sm font-semibold text-primary-light hover:text-white transition-colors w-fit")}>
+              <Link href="/pricing" className={cn(TAP_44, "inline-flex items-center gap-1 type-site-small font-semibold text-primary-light hover:text-white transition-colors w-fit")}>
                 All service pricing <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
             <div className="overflow-x-auto rounded-lg bg-white text-foreground">
-              <table className="w-full text-sm">
+              <table className="w-full type-site-small">
                 <thead>
-                  <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground bg-stone">
+                  <tr className="text-left type-site-fine uppercase tracking-wider text-muted-foreground bg-stone">
                     <th scope="col" className="px-4 py-3">Zones</th>
                     <th scope="col" className="px-4 py-3">Turn-on</th>
                     <th scope="col" className="px-4 py-3">Blowout</th>
@@ -228,7 +228,7 @@ export default async function SeasonPassPage() {
                       </th>
                       <td className="px-4 py-3">${row.turnOn}</td>
                       <td className="px-4 py-3">${row.blowout}</td>
-                      <td className="px-4 py-3 font-display text-lg font-semibold text-navy">${row.total}</td>
+                      <td className="px-4 py-3 font-display type-site-large font-semibold text-navy">${row.total}</td>
                       <td className="px-4 py-3">${row.totalWithInspection}</td>
                     </tr>
                   ))}

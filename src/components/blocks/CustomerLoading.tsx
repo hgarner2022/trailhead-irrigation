@@ -32,6 +32,7 @@ function Rows({ count }: { count: number }) {
 function AccountHomeLoading() {
   return (
     <PageContainer as="main" width="page" data-slot="account-loading" data-page="home" aria-busy="true" aria-hidden className="py-8 sm:py-12">
+      <div className="mb-6"><Title width="w-72" /></div>
       <Grid cols={{ base: 1, lg: 12 }} gap="lg">
         <GridCol span={{ base: "full", lg: 7 }} className="space-y-6">
           <Card><CardContent className="space-y-4 p-6">

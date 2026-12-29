@@ -18,7 +18,7 @@ type CheckListProps = {
 export function CheckList({ items, size = "default", columns, className }: CheckListProps) {
   const sm = size === "sm"
   return (
-    <List className={cn(sm ? "gap-2 text-sm text-muted-foreground" : "gap-3 text-foreground", className)} columns={columns}>
+    <List className={cn(sm ? "gap-2 type-site-small text-muted-foreground" : "gap-3 text-foreground", className)} columns={columns}>
       {items.map((item, i) => (
         <li key={i} className={cn("flex items-start", sm ? "gap-2" : "gap-3")}>
           <CheckCircle2 className={cn("text-success shrink-0 mt-0.5", sm ? "h-4 w-4" : "h-5 w-5")} aria-hidden="true" />

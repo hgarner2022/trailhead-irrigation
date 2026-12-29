@@ -97,9 +97,9 @@ export function ProblemTiles({
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{tile.body}</p>
+                  <p className="type-site-small text-muted-foreground leading-relaxed">{tile.body}</p>
                   {localNotes?.[tile.href] && (
-                    <p className="text-sm text-foreground leading-relaxed border-l-2 border-primary pl-3 mt-1">{localNotes[tile.href]}</p>
+                    <p className="type-site-small text-foreground leading-relaxed border-l-2 border-primary pl-3 mt-1">{localNotes[tile.href]}</p>
                   )}
                 </div>
               </Link>

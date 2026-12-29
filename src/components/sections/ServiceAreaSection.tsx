@@ -47,7 +47,7 @@ export function ServiceAreaSection() {
                       {city.name}, CO
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
-                    <span className="text-xs text-muted-foreground">{CITY_NOTES[city.slug] ?? "Sprinkler service"}</span>
+                    <span className="type-site-fine text-muted-foreground">{CITY_NOTES[city.slug] ?? "Sprinkler service"}</span>
                   </Link>
                 </li>
               ))}

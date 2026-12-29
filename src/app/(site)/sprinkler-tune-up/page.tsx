@@ -227,7 +227,7 @@ export default async function SprinklerTuneUpPage() {
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="Sprinkler tune-up questions" titleId="tune-up-faq" className="mb-10" />
           <FaqList faqs={FAQS} itemBg="background" />
-          <p className="text-sm text-muted-foreground text-center mt-8">
+          <p className="type-site-small text-muted-foreground text-center mt-8">
             For the turn-on and the blowout on one schedule, see the{" "}
             <Link href="/season-pass" className="text-primary-dark hover:underline font-semibold">
               Season Pass

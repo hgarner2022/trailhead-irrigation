@@ -216,7 +216,7 @@ export default async function SmartControllerCityPage({
               titleId="rachio-city-heading"
               description={program.shortNote}
             />
-            <p className="mt-4 text-xs text-muted-foreground">
+            <p className="mt-4 type-site-fine text-muted-foreground">
               <time dateTime={lastUpdatedISO}>Last updated {lastUpdatedLabel}</time>
             </p>
           </div>
@@ -224,7 +224,7 @@ export default async function SmartControllerCityPage({
           <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch" className="max-w-3xl mx-auto">
             <Card className="flex flex-col">
               <CardHeader>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
+                <p className="type-site-fine font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   8 zones or fewer
                 </p>
                 <CardTitle>Rachio 3, 8 zones</CardTitle>
@@ -234,14 +234,14 @@ export default async function SmartControllerCityPage({
                   {est8.isFree ? (
                     <>
                       <span className="type-site-figure text-foreground">Free path</span>
-                      <p className="text-sm text-success font-semibold mt-1">
+                      <p className="type-site-small text-success font-semibold mt-1">
                         through Resource Central (limited slots)
                       </p>
                     </>
                   ) : est8.isUnknown ? (
                     <>
                       <span className="type-site-figure text-foreground">${est8.gross}</span>
-                      <p className="text-sm text-muted-foreground mt-1">
+                      <p className="type-site-small text-muted-foreground mt-1">
                         Trailhead installed price · {program.name} rebate amount varies
                       </p>
                     </>
@@ -249,23 +249,23 @@ export default async function SmartControllerCityPage({
                     <>
                       <div className="flex items-baseline gap-1">
                         <span className="type-site-figure text-foreground">${est8.gross}</span>
-                        <span className="text-muted-foreground text-sm">installed</span>
+                        <span className="text-muted-foreground type-site-small">installed</span>
                       </div>
-                      <p className="text-sm text-muted-foreground mt-1">
+                      <p className="type-site-small text-muted-foreground mt-1">
                         Includes controller, install, Wi-Fi setup and walkthrough
                       </p>
                     </>
                   ) : (
                     <>
                       <div className="flex items-baseline gap-2">
-                        <span className="text-muted-foreground text-sm line-through">
+                        <span className="text-muted-foreground type-site-small line-through">
                           ${est8.gross}
                         </span>
                         <span className="type-site-figure text-foreground">
                           ${est8.net}
                         </span>
                       </div>
-                      <p className="text-sm text-success font-semibold mt-1">
+                      <p className="type-site-small text-success font-semibold mt-1">
                         Estimated after ${est8.rebates} {program.name} rebate
                       </p>
                     </>
@@ -276,7 +276,7 @@ export default async function SmartControllerCityPage({
 
             <Card className="flex flex-col border-primary/30">
               <CardHeader>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
+                <p className="type-site-fine font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   9 to 16 zones
                 </p>
                 <CardTitle>Rachio 3, 16 zones</CardTitle>
@@ -286,14 +286,14 @@ export default async function SmartControllerCityPage({
                   {est16.isFree ? (
                     <>
                       <span className="type-site-figure text-foreground">Free path</span>
-                      <p className="text-sm text-success font-semibold mt-1">
+                      <p className="type-site-small text-success font-semibold mt-1">
                         through Resource Central (limited slots)
                       </p>
                     </>
                   ) : est16.isUnknown ? (
                     <>
                       <span className="type-site-figure text-foreground">${est16.gross}</span>
-                      <p className="text-sm text-muted-foreground mt-1">
+                      <p className="type-site-small text-muted-foreground mt-1">
                         Trailhead installed price · {program.name} rebate amount varies
                       </p>
                     </>
@@ -301,23 +301,23 @@ export default async function SmartControllerCityPage({
                     <>
                       <div className="flex items-baseline gap-1">
                         <span className="type-site-figure text-foreground">${est16.gross}</span>
-                        <span className="text-muted-foreground text-sm">installed</span>
+                        <span className="text-muted-foreground type-site-small">installed</span>
                       </div>
-                      <p className="text-sm text-muted-foreground mt-1">
+                      <p className="type-site-small text-muted-foreground mt-1">
                         Includes controller, install, Wi-Fi setup and walkthrough
                       </p>
                     </>
                   ) : (
                     <>
                       <div className="flex items-baseline gap-2">
-                        <span className="text-muted-foreground text-sm line-through">
+                        <span className="text-muted-foreground type-site-small line-through">
                           ${est16.gross}
                         </span>
                         <span className="type-site-figure text-foreground">
                           ${est16.net}
                         </span>
                       </div>
-                      <p className="text-sm text-success font-semibold mt-1">
+                      <p className="type-site-small text-success font-semibold mt-1">
                         Estimated after ${est16.rebates} {program.name} rebate
                       </p>
                     </>
@@ -343,7 +343,7 @@ export default async function SmartControllerCityPage({
           {/* Bulletproof rebate disclaimer — only shown for cities that
               actually offer a rebate. */}
           {program.rebateType !== "none" && (
-            <div className="mt-8 max-w-3xl mx-auto rounded-lg border border-border bg-cream p-4 text-sm text-foreground leading-relaxed">
+            <div className="mt-8 max-w-3xl mx-auto rounded-lg border border-border bg-cream p-4 type-site-small text-foreground leading-relaxed">
               <strong>Estimate only.</strong> Your city or utility runs the rebate program. Trailhead does not administer, approve, submit or guarantee any rebate.
               Programs are{" "}
               <strong>first-come, first-served while funds last</strong>,
@@ -404,7 +404,7 @@ export default async function SmartControllerCityPage({
               <Card className="mb-6">
                 <CardContent className="p-5">
                   <p className="type-site-figure text-foreground">Up to 15,000 gallons a year</p>
-                  <p className="text-sm text-muted-foreground mt-1">
+                  <p className="type-site-small text-muted-foreground mt-1">
                     What an average home can save by replacing a clock-based controller with a WaterSense labeled one (EPA WaterSense)
                   </p>
                 </CardContent>

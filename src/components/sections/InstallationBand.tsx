@@ -37,7 +37,7 @@ export function InstallationBand() {
                 <div key={f.label} className="border-l-2 border-primary pl-3">
                   <dt className="sr-only">{f.label}</dt>
                   <dd className="type-site-stat">{f.value}</dd>
-                  <dd className="text-sm text-white/70 mt-1">{f.label}</dd>
+                  <dd className="type-site-small text-white/70 mt-1">{f.label}</dd>
                 </div>
               ))}
             </Grid>

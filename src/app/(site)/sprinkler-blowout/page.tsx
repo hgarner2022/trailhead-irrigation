@@ -258,7 +258,7 @@ export default async function SprinklerBlowoutPage() {
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="Sprinkler blowout questions" titleId="blowout-faq" className="mb-10" />
           <FaqList faqs={BLOWOUT_FAQS} itemBg="background" />
-          <p className="text-sm text-muted-foreground text-center mt-8">
+          <p className="type-site-small text-muted-foreground text-center mt-8">
             For more on timing, see{" "}
             <Link href="/first-freeze-dates" className="text-primary-dark hover:underline font-semibold">
               first freeze dates by year

@@ -67,7 +67,7 @@ export function CityLocalSign({ data }: { data: CityData }) {
               )}
             </p>
             {g?.rulesCheckedOn && (
-              <p className="text-sm text-muted-foreground">
+              <p className="type-site-small text-muted-foreground">
                 Checked {g.rulesCheckedOn}. The town&apos;s current rules always apply.
               </p>
             )}

@@ -208,7 +208,7 @@ export default async function ChristmasLightsPage() {
 
         <div className="relative container-padding-x mx-auto max-w-7xl w-full pb-14 md:pb-20 pt-32">
           <div className="max-w-3xl">
-            <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.2em] text-primary-light mb-4">
+            <p className="type-site-fine md:type-site-small font-semibold uppercase tracking-[0.2em] text-primary-light mb-4">
               Residential Christmas lights
             </p>
             <h1
@@ -217,7 +217,7 @@ export default async function ChristmasLightsPage() {
             >
               Spend the holidays with your family, not on a ladder
             </h1>
-            <p className="text-lg md:text-xl text-white/80 leading-relaxed mb-8 max-w-xl">
+            <p className="type-site-large md:type-site-xl text-white/80 leading-relaxed mb-8 max-w-xl">
               We bring the lights, put them up, and come back in January to
               take them down. All you have to do is look at them.
             </p>
@@ -225,13 +225,13 @@ export default async function ChristmasLightsPage() {
               href={company.phoneTel}
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "text-base shadow-lg shadow-primary/30"
+                "type-site-body shadow-lg shadow-primary/30"
               )}
             >
               <Phone className="w-4 h-4" />
               Get a Free Quote
             </a>
-            <p className="text-sm text-white/60 mt-4">
+            <p className="type-site-small text-white/60 mt-4">
               Call {company.phoneDisplay} and we will come look at the house.
             </p>
           </div>
@@ -251,12 +251,12 @@ export default async function ChristmasLightsPage() {
             align="left"
             className="mb-5"
           />
-          <p className="text-muted-foreground text-lg leading-relaxed mb-4">
+          <p className="text-muted-foreground type-site-large leading-relaxed mb-4">
             That&apos;s the whole point of them. It&apos;s also the part that
             tends to get lost somewhere around the second trip up the ladder,
             when it&apos;s getting dark and you&apos;ve found the dead strand.
           </p>
-          <p className="text-muted-foreground text-lg leading-relaxed">
+          <p className="text-muted-foreground type-site-large leading-relaxed">
             So let us do it. We measure the house, cut the wire to fit it, and
             put it up. In January we come back and all of it disappears, lights
             and clips and everything else, and your garage stays empty. You get
@@ -282,7 +282,7 @@ export default async function ChristmasLightsPage() {
             items={INCLUDED.map((item) => (
               <span key={item.title} className="flex flex-col gap-1">
                 <span className="font-bold text-foreground">{item.title}</span>
-                <span className="text-sm text-muted-foreground leading-relaxed">{item.body}</span>
+                <span className="type-site-small text-muted-foreground leading-relaxed">{item.body}</span>
               </span>
             ))}
           />
@@ -315,7 +315,7 @@ export default async function ChristmasLightsPage() {
                 clearing them in October. So we work around them. Same crew you
                 already deal with, on a ladder instead of in your valve box.
               </p>
-              <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm">
+              <div className="flex flex-wrap gap-x-6 gap-y-3 type-site-small">
                 <Link
                   href="/blog/christmas-lights-without-damaging-sprinklers"
                   className="text-primary-light hover:text-white transition-colors font-semibold"

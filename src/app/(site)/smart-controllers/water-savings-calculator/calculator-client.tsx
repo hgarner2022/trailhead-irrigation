@@ -83,7 +83,7 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                     type="button"
                     onClick={() => setSqft(p.value)}
                     className={cn(
-                      "px-3 py-1.5 rounded-full text-sm border transition-colors",
+                      "px-3 py-1.5 rounded-full type-site-small border transition-colors",
                       sqft === p.value
                         ? "border-primary-dark bg-primary-dark text-white"
                         : "border-border bg-background text-foreground hover:border-primary/50"
@@ -106,9 +106,9 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                     Math.max(500, Math.min(50000, Number(e.target.value) || 500))
                   )
                 }
-                className="w-full rounded-lg border border-border bg-background px-4 py-3 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border border-border bg-background px-4 py-3 type-site-body text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <p className="text-xs text-muted-foreground mt-2">
+              <p className="type-site-fine text-muted-foreground mt-2">
                 Not sure? A typical Erie or Longmont single-family lot has about 3,000 to 6,000 sq ft of irrigated turf, and most Boulder County HOA homes have 2,500 to 5,000 sq ft.
               </p>
             </div>
@@ -119,41 +119,41 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                 <div className="rounded-full bg-primary/10 p-2">
                   <Sparkles className="h-5 w-5 text-primary" />
                 </div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark">
+                <p className="type-site-fine font-semibold uppercase tracking-widest text-primary-dark">
                   Your estimated savings with a Rachio 3
                 </p>
               </div>
 
               <Grid cols={{ base: 1, md: 2 }} gap="lg" align="stretch">
                 <div className="rounded-lg bg-background p-5 border border-border">
-                  <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
+                  <div className="flex items-center gap-2 text-muted-foreground type-site-small mb-2">
                     <Droplets className="h-4 w-4 text-primary-dark" />
                     Gallons saved per year
                   </div>
                   <p className="type-site-figure text-foreground">
                     {result.gallonsSaved.toLocaleString()}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="type-site-fine text-muted-foreground mt-1">
                     Out of about {result.annualGallons.toLocaleString()} gal of outdoor use a year
                   </p>
                 </div>
 
                 <div className="rounded-lg bg-background p-5 border border-border">
-                  <div className="flex items-center gap-2 text-muted-foreground text-sm mb-2">
+                  <div className="flex items-center gap-2 text-muted-foreground type-site-small mb-2">
                     <DollarSign className="h-4 w-4 text-primary-dark" />
                     Dollars saved per year
                   </div>
                   <p className="type-site-figure text-foreground">
                     ${result.dollarsSaved}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="type-site-fine text-muted-foreground mt-1">
                     At a mid-tier Front Range rate of about $0.008/gal
                   </p>
                 </div>
               </Grid>
 
               <div className="mt-6 rounded-lg bg-primary/5 border border-primary/20 p-5">
-                <p className="text-sm font-semibold uppercase tracking-wider text-primary-dark mb-1">
+                <p className="type-site-small font-semibold uppercase tracking-wider text-primary-dark mb-1">
                   Installed price
                 </p>
                 <p className="text-foreground leading-relaxed">
@@ -186,7 +186,7 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
         </Card>
 
         {/* DISCLAIMER */}
-        <div className="mt-6 rounded-lg border border-border bg-cream p-5 flex gap-3 text-sm text-foreground leading-relaxed">
+        <div className="mt-6 rounded-lg border border-border bg-cream p-5 flex gap-3 type-site-small text-foreground leading-relaxed">
           <AlertTriangle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
           <div>
             <strong>Estimate only, not a guarantee.</strong> The calculation uses general industry averages: EPA WaterSense outdoor water-use figures for cool-season turf, a 20 percent reduction near the low end of WaterSense&apos;s published smart-controller range, and a mid-tier Front Range water rate. None of these numbers come from Rachio&apos;s own published data. Actual savings depend on your lawn size, soil, slope, sun, current watering schedule and your utility&apos;s pricing tiers.

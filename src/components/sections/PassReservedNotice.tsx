@@ -11,7 +11,7 @@ export function PassReservedNotice() {
   const show = useSyncExternalStore(noopSubscribe, reserved, () => false)
   if (!show) return null
   return (
-    <p role="status" data-slot="pass-reserved-notice" className="bg-navy py-3 text-center text-sm font-semibold text-white container-padding-x">
+    <p role="status" data-slot="pass-reserved-notice" className="bg-navy py-3 text-center type-site-small font-semibold text-white container-padding-x">
       Your season is reserved. Your pass and a link to your Trailhead account are in your email.
     </p>
   )

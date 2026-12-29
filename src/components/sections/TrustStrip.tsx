@@ -25,7 +25,7 @@ export function TrustStrip() {
               <item.icon className="h-5 w-5 text-primary shrink-0 mt-1" aria-hidden="true" />
               <div>
                 <p className="type-site-card text-navy leading-none">{item.value}</p>
-                <p className="text-sm text-muted-foreground mt-1">{item.label}</p>
+                <p className="type-site-small text-muted-foreground mt-1">{item.label}</p>
               </div>
             </li>
           ))}

@@ -96,7 +96,7 @@ export async function Hero() {
               tagline; `order-first` on the tagline keeps it visually on top. */}
           <h1
             id="hero-heading"
-            className="font-sans text-lg md:text-xl font-semibold text-white leading-snug max-w-xl"
+            className="font-sans type-site-large md:type-site-xl font-semibold text-white leading-snug max-w-xl"
             style={{ letterSpacing: 0 }}
           >
             {season.h1}
