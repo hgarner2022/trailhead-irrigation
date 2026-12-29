@@ -4,7 +4,7 @@
  * minutes it adds, three sorts, and, on request, the times that break a rule with the first problem in the engine design's words. Nothing is booked or sent.
  */
 import { addDays } from "./calendar"
-import { lowestScore, openDaysFor, type OfferInputs, type OfferSlot } from "./offer"
+import { GRID_MINUTES, lowestScore, openDaysFor, type OfferInputs, type OfferSlot } from "./offer"
 import { placementProblems, type Conflict } from "./placement"
 import { scoreSlot, startIndexOf } from "./score"
 
@@ -82,8 +82,9 @@ export function findTimeRows(input: FindTimeInput): FindTimeResult {
   const sort = input.sort ?? "recommended"
   const limit = Math.min(FIND_LIMIT_MAX, Math.max(1, input.limit ?? FIND_LIMIT_DEFAULT))
   const open = openDaysFor(input, OPEN_DAYS_READ)
-  // A start that has already passed today is never listed: the first half hour at or after `notBefore`.
-  const first = input.notBefore ? Math.ceil(input.notBefore.minutes / 30) * 30 : 0
+  // A start that has already passed today is never listed: the first step of this kind (a half hour unless saved otherwise) at or after `notBefore`.
+  const step = input.service.grid ?? GRID_MINUTES
+  const first = input.notBefore ? Math.ceil(input.notBefore.minutes / step) * step : 0
   const passed = (day: string, start: string) => input.notBefore !== undefined && day === input.notBefore.day && Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5)) < first
   const rows = open.flatMap((o) => o.slots.filter((x) => !passed(o.day, x.start)).map((x) => rowOf(o.day, x)))
   const winner = lowestScore(rows.map((r) => ({ day: r.day, slot: { start: r.start, personId: r.personId, score: r.score } as OfferSlot, row: r })))

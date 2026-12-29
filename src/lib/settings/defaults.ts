@@ -125,6 +125,8 @@ export const DEFAULT_SETTINGS = defaultSettings(2027)
 
 /** The days the whole company is closed (`settings.closedDates`): none until someone saves one. */
 export const DEFAULT_CLOSED_DATES = { dates: [] as string[], yearly: [] as string[] }
+/** Minutes between the offered start times of a kind of visit (`settings.startEvery`); a kind not named is every 30. A blowout is 30 minutes, so half-hour starts left an hour between two of them. */
+export const DEFAULT_START_EVERY = { blowout: 15 } as const
 /** How many days ahead a customer's first day is (`settings.bookingNotice`): 1, tomorrow, as it was before the setting. */
 export const DEFAULT_BOOKING_NOTICE = { days: 1 }
 /** How old a person's Jobber calendar may be before an offer reads it again, and how long it may fail before Home says so (`settings.jobberCalendar`). */

@@ -200,6 +200,7 @@ export async function checkPlacement(ctx: Ctx, input: CheckInput) {
       cutoffDays,
       now: { day: today(ctx), minutes: mountainMinute(ctx.now) },
       drive: inputs.drive,
+      grid: inputs.service.grid,
     })
     return { ...result, hard: result.hard as Conflict[], soft: result.soft as Conflict[], estimated: inputs.estimated ?? true, person }
 }

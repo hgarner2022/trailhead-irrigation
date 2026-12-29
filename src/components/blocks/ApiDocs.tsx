@@ -48,7 +48,7 @@ function Operation({ op }: { op: DocOperation }) {
   return (
     <article id={opAnchor(op.id)} data-slot="api-operation" aria-labelledby={`${opAnchor(op.id)}-title`} className="scroll-mt-6 rounded-lg border border-border bg-card p-4 sm:p-5">
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className={cn("rounded-md px-2 py-0.5 font-mono text-xs font-semibold", METHOD_TONE[op.method])}>{op.method}</span>
+        <span className={cn("rounded-lg px-2 py-0.5 font-mono text-xs font-semibold", METHOD_TONE[op.method])}>{op.method}</span>
         <code className="break-all font-mono text-sm text-navy">{op.path}</code>
         <Badge variant="secondary">{op.scope} scope</Badge>
         {op.customerSelf && <Badge variant="outline">customers: own records</Badge>}

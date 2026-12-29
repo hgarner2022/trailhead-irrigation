@@ -17,7 +17,7 @@ export { TermsLine } from "@/app/(checkout)/season-pass/checkout/_screens/checko
 // with the Season Pass checkout), with no checkbox for a one-off visit or a Season Pass (Hannah, Nov 23 and 25 2026, kept Nov 30 2026). Pure props, client component.
 
 const LINK = textLinkClass({ touch: "inline", weight: "medium" })
-const FIELD = "h-12 rounded-lg bg-background px-4 text-base shadow-sm"
+const FIELD = "h-12 rounded-lg bg-background px-4 type-body shadow-sm"
 
 const FIELDS = [
   { key: "firstName", label: "First name", type: "text", autoComplete: "given-name", inputMode: undefined, half: true },

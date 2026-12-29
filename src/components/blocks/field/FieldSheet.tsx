@@ -39,7 +39,7 @@ export function FieldSheet({ open, onOpenChange, title, description, primary, pr
         // the sheet itself takes the focus when it opens: its first row or its primary never opens with a ring round it (the ring is for the keyboard)
         onOpenAutoFocus={(e) => (e.preventDefault(), (e.currentTarget as HTMLElement).focus())}
         overlayClassName="bg-navy/30"
-        className="mx-auto max-h-[88dvh] w-full max-w-(--page-phone) gap-0 rounded-t-xl border-t-0 shadow-(--shadow-sheet) outline-hidden"
+        className="mx-auto max-h-[88dvh] w-full max-w-(--page-phone) gap-0 rounded-t-lg border-t-0 shadow-(--shadow-sheet) outline-hidden"
       >
           <div aria-hidden className="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-border" />
           <div className="flex flex-col gap-1 px-4 pt-3 pb-3 text-left">

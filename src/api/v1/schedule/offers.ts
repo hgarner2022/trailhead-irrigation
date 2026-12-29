@@ -7,7 +7,7 @@ export const StreetInput = z.string().trim().max(200).optional().describe("The s
 
 /** One open start time on an offered day, with the person it belongs to. The office reads all of it; a customer reads `CustomerOfferOut` instead. */
 export const OfferSlotOut = z.object({
-  start: z.string().describe("HH:MM, Mountain, on the half hour."),
+  start: z.string().describe("HH:MM, Mountain, on the kind's step (the half hour unless saved otherwise; a blowout every 15 minutes)."),
   end: z.string().describe("HH:MM: start plus the service's minutes."),
   personId: Id,
   personName: z.string(),
@@ -35,7 +35,7 @@ export type OfferOut = z.infer<typeof OfferOut>
  */
 export const CustomerOfferOut = z.object({
   day: Day,
-  slots: z.array(z.object({ start: z.string().describe("HH:MM, Mountain, on the half hour."), end: z.string().describe("HH:MM: start plus the service's minutes."), recommended: z.boolean().describe("The one time the engine suggests; the customer still taps.") })),
+  slots: z.array(z.object({ start: z.string().describe("HH:MM, Mountain, on the kind's step."), end: z.string().describe("HH:MM: start plus the service's minutes."), recommended: z.boolean().describe("The one time the engine suggests; the customer still taps.") })),
 })
 export type CustomerOfferOut = z.infer<typeof CustomerOfferOut>
 

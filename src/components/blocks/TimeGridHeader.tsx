@@ -43,7 +43,7 @@ export function PersonSubRow({ people, colourOf, day, press, touch }: { people: 
             <span data-slot="person-initials" className="whitespace-nowrap @[5rem]:hidden">{p.initials}</span>
           </span>
         )
-        const base = "type-admin-dense @container flex min-w-0 flex-1 items-center justify-center rounded-sm px-0.5 pb-1.5 leading-none text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        const base = "type-admin-dense @container flex min-w-0 flex-1 items-center justify-center rounded-lg px-0.5 pb-1.5 leading-none text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         return press?.may(p.id) && day ? (
           <button key={p.id} type="button" aria-label={`Time off for ${p.name}`} title={p.name} onClick={() => press.open(p.id, day)} className={cn(base, "cursor-pointer pt-1.5 hover:bg-stone", touch && "min-h-(--control-touch) py-0")}>
             {inner}
@@ -68,7 +68,7 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay,
   )
   const mark = column.mark && <span aria-hidden data-slot="day-mark-line" className="cal-fade pointer-events-none absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-navy" />
   const markChip = column.mark && (
-    <span data-slot="day-mark" title={column.mark.title} className="type-admin-dense cal-fade min-w-0 truncate rounded bg-navy/10 px-1.5 py-px font-medium text-navy">
+    <span data-slot="day-mark" title={column.mark.title} className="type-admin-dense cal-fade min-w-0 truncate rounded-lg bg-navy/10 px-1.5 py-px font-medium text-navy">
       <span className="sr-only">{column.mark.title}</span>
       <span aria-hidden>{column.mark.label}</span>
     </span>
@@ -77,7 +77,7 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay,
   if (variant === "week") {
     const lines = dayDetailLines(column, people)
     const trigger = onOpenDay ? (
-      <button type="button" aria-label={`${column.label}${column.today ? ", today" : ""}${chip ? `, ${chip}` : ""}. Open the day`} onClick={() => onOpenDay(column.day)} className="inline-flex min-h-8 min-w-0 max-w-full cursor-pointer items-baseline justify-center gap-2 rounded-md px-2 transition-colors duration-(--motion-fast) hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none">
+      <button type="button" aria-label={`${column.label}${column.today ? ", today" : ""}${chip ? `, ${chip}` : ""}. Open the day`} onClick={() => onOpenDay(column.day)} className="inline-flex min-h-8 min-w-0 max-w-full cursor-pointer items-baseline justify-center gap-2 rounded-lg px-2 transition-colors duration-(--motion-fast) hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none">
         {label}
         {markChip || chipEl}
       </button>
@@ -121,7 +121,7 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay,
           return (
             <span key={p.id} data-slot="person-head" className="type-admin-dense flex min-w-0 flex-1 flex-col items-center px-0.5 text-center text-muted-foreground contain-inline-size">
               {press?.may(p.id) ? (
-                <button type="button" aria-label={`Time off for ${p.name}`} title={p.name} onClick={() => press.open(p.id, column.day)} className="flex min-w-0 max-w-full cursor-pointer items-center rounded-sm px-1 hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <button type="button" aria-label={`Time off for ${p.name}`} title={p.name} onClick={() => press.open(p.id, column.day)} className="flex min-w-0 max-w-full cursor-pointer items-center rounded-lg px-1 hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {name}
                 </button>
               ) : name}

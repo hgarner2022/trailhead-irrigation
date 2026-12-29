@@ -23,7 +23,7 @@ export interface StepProps {
 }
 
 /** A tall input in the body size, so the one field on screen reads as the thing to do. */
-const FIELD = "h-14 rounded-lg bg-background px-4 text-base shadow-sm"
+const FIELD = "h-14 rounded-lg bg-background px-4 type-body shadow-sm"
 const VISIT_SHORT = { "turn-on": "Turn-on", inspection: "Inspection", blowout: "Blowout" } as const
 const ZONE_OPTIONS = Array.from({ length: MAX_ZONES - MIN_ZONES + 1 }, (_, i) => MIN_ZONES + i)
 
@@ -114,7 +114,7 @@ export function ContactStep({ state, set, attempted }: StepProps & { attempted: 
         const slip = field.key === "email" && !shown ? emailSuggestion(state.email) : null
         return (
           <div key={field.key} className="grid gap-2">
-            <Label htmlFor={inputId} className="leading-5 text-muted-foreground">
+            <Label htmlFor={inputId} className="type-label text-muted-foreground">
               {field.label}
             </Label>
             <Input

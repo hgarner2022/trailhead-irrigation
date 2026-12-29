@@ -152,7 +152,7 @@ export function AddressStep({ state, attempted, onType, onPick, set, places = fi
               value={state.accessNote}
               onChange={(event) => set("accessNote", event.target.value)}
               rows={2}
-              className="mt-3 rounded-lg bg-background text-base shadow-sm"
+              className="mt-3 rounded-lg bg-background type-body shadow-sm"
             />
           )}
           {accessMissing && (

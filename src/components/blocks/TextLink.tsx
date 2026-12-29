@@ -29,7 +29,7 @@ export interface TextLinkLook {
 /** The class string alone, for an element a caller must draw itself (`RecordChip`'s name beside its icon). Prefer `<TextLink>`. */
 export function textLinkClass({ touch = "lone", underline = touch === "inline" ? "always" : "hover", tone = "primary", weight = "normal", icon = false, className }: TextLinkLook = {}): string {
   return cn(
-    "cursor-pointer rounded-sm disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline",
+    "cursor-pointer rounded-lg disabled:cursor-not-allowed disabled:text-muted-foreground disabled:no-underline",
     focusRingClass,
     tone === "destructive" ? "text-destructive" : "text-primary-dark",
     weight === "medium" && "font-medium",
