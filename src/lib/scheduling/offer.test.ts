@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { addDays } from "./calendar"
-import { driveMinutes, gap, offerFor, type BookedVisit, type OfferInputs, type OfferPerson } from "./offer"
+import { driveMinutes, gap, offerFor, openDaysFor, type BookedVisit, type OfferInputs, type OfferPerson } from "./offer"
 
 const week = ["mon", "tue", "wed", "thu", "fri"] as const
 const ryan: OfferPerson = { id: "ryan", workingDays: [...week], hoursStart: "12:00", hoursEnd: "18:00", capsByKind: { "turn-on": 5, repair: 3, blowout: 8 } }
@@ -212,5 +212,31 @@ describe("the edges of section 4.2", () => {
     expect(wed.tier).toBe(1)
     expect(wed.label).toBe("We're close by that day.")
     expect(wed.best).toBe(true)
+  })
+})
+
+describe("the step between a kind's start times (`service.grid`, settings.startEvery)", () => {
+  const person: OfferPerson = { id: "ryan", workingDays: [...week], hoursStart: "09:00", hoursEnd: "17:00", capsByKind: { blowout: 14 } }
+  const day = "2026-04-27"
+  /** Books the earliest start offered that day, again and again, all at one point: a day of back-to-back 30-minute blowouts. */
+  const fill = (grid?: number) => {
+    const booked: BookedVisit[] = []
+    for (;;) {
+      const open = openDaysFor(base({ service: { minutes: 30, kind: "blowout", grid }, people: [person], booked }), 1)[0]
+      if (open?.day !== day) return booked.map((v) => v.start!)
+      booked.push({ personId: "ryan", day, start: open.slots.map((x) => x.start).sort()[0]!, minutes: 30, kind: "blowout", ...briggs })
+    }
+  }
+  it("every 15 minutes, one person fits eleven blowouts from 9 to 5, 45 minutes apart", () => {
+    expect(fill(15)).toEqual(["09:00", "09:45", "10:30", "11:15", "12:00", "12:45", "13:30", "14:15", "15:00", "15:45", "16:30"])
+  })
+  it("with no step it is every half hour, as before: eight, an hour apart", () => {
+    expect(fill()).toEqual(["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"])
+    expect(fill(30)).toEqual(fill())
+  })
+  it("leaves the score's tie-breaker in half hours", () => {
+    const slots = openDaysFor(base({ service: { minutes: 30, kind: "blowout", grid: 15 }, people: [person], booked: [] }), 1)[0]!.slots
+    expect(slots.find((x) => x.start === "10:00")!.startIndex).toBe(2)
+    expect(slots[0]!.start).toBe("09:00")
   })
 })

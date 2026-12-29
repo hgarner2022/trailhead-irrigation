@@ -243,7 +243,7 @@ function TimeGridDesktop(props: TimeGridProps) {
           return b ? (
             <TimeBlock block={here ? { ...b, start: here.start } : b} conflict={here?.conflict ?? undefined} variant={b.start === null ? "chip" : "block"} compact={!showPersonNames} personIndex={colourOf(b.personId)} initials={people.find((p) => p.id === b.personId)?.initials} className={cn("cal-lift size-full shadow-lg ring-1", here?.conflict ? "ring-2 ring-destructive" : "ring-navy/25")} />
           ) : (
-            <div className={cn("type-admin-dense cal-lift rounded-md px-2 py-1 font-semibold text-white shadow-lg", here?.conflict ? "bg-destructive" : "bg-navy")}>
+            <div className={cn("type-admin-dense cal-lift rounded-lg px-2 py-1 font-semibold text-white shadow-lg", here?.conflict ? "bg-destructive" : "bg-navy")}>
               {String(source.data?.label || "Visit")}
               {here && <span className="block font-normal tabular-nums">{here.label}</span>}
             </div>

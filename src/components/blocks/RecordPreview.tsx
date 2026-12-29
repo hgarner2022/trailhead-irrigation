@@ -40,7 +40,7 @@ export function RecordMark({ kind, name, size }: { kind: RecordKind; name: strin
   }
   const Icon = KIND_ICON[kind]
   return (
-    <span aria-hidden data-slot="record-mark" className={cn("flex shrink-0 items-center justify-center rounded-md bg-navy/10 text-navy", box)}>
+    <span aria-hidden data-slot="record-mark" className={cn("flex shrink-0 items-center justify-center rounded-lg bg-navy/10 text-navy", box)}>
       <Icon className={size === "row" ? "size-3.5" : "size-4"} />
     </span>
   )

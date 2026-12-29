@@ -15,7 +15,7 @@ import type { DriveLookup } from "./drive-times"
 import { haversine, type LatLng } from "./order"
 import { EARLY_COST, scoreSlot, startIndexOf } from "./score"
 
-/** Slots start every 30 minutes from the person's first hour. */
+/** Slots start every 30 minutes from the person's first hour, unless the service's kind has its own step (`settings.startEvery`, handed in as `service.grid`). */
 export const GRID_MINUTES = 30
 /** Days looked at for a service with no dates, and the most for one with dates. */
 export const HORIZON_DAYS = 56
@@ -80,7 +80,7 @@ export interface OfferInputs {
   today: string
   /** the first day a customer may be offered (the notice a booking needs, `settings.bookingNotice`), when that is later than tomorrow; left out for the office, which is never held to it */
   firstDay?: string
-  service: { minutes: number; kind: string; bookableFrom?: string | null; bookableTo?: string | null }
+  service: { minutes: number; kind: string; bookableFrom?: string | null; bookableTo?: string | null; /** minutes between offered starts for this kind; left out is `GRID_MINUTES` */ grid?: number }
   property: OfferLocus
   people: OfferPerson[]
   booked: BookedVisit[]
@@ -105,7 +105,7 @@ export interface OfferSlot {
   added: number
   /** "Next to another Erie visit." and the like; never a name or an address. Office reads only */
   label: string | null
-  /** half hours from the start of the person's day, the score's tie-breaker */
+  /** half hours from the start of the person's day (rounded, whatever the step), the score's tie-breaker */
   startIndex: number
   /** the one score of section 2.2 of the scheduler design (lower is better), set once the day's open-day index is known */
   score: number
@@ -220,7 +220,8 @@ function personSlots(input: OfferInputs, person: OfferPerson, day: string, mine:
 
   const stops: OfferLocus[] = mine.map((v) => v)
   const out: OfferSlot[] = []
-  for (let start = dayStart; start + minutes <= dayEnd; start += GRID_MINUTES) {
+  const step = input.service.grid ?? GRID_MINUTES
+  for (let start = dayStart; start + minutes <= dayEnd; start += step) {
     const end = start + minutes
     if (spans.some(([a, z]) => start < z && end > a)) continue
     if (timed.some((t) => start < t.end && end > t.start)) continue
@@ -250,7 +251,7 @@ function personSlots(input: OfferInputs, person: OfferPerson, day: string, mine:
       added = emptyDayDrive(input.property, drive, startOf(person))
     }
     const label = nearest ? (nearest.at.town === input.property.town ? `Next to another ${input.property.town} visit.` : nearest.d <= NEAR_MINUTES ? "Close to another visit." : null) : null
-    out.push({ start: clock(start), end: clock(end), personId: person.id, added: round1(Math.max(0, added)), label, startIndex: startIndexOf(clock(start), person.hoursStart ?? DEFAULT_HOURS.start, GRID_MINUTES), score: 0, recommended: false })
+    out.push({ start: clock(start), end: clock(end), personId: person.id, added: round1(Math.max(0, added)), label, startIndex: startIndexOf(clock(start), person.hoursStart ?? DEFAULT_HOURS.start), score: 0, recommended: false })
   }
   return out
 }

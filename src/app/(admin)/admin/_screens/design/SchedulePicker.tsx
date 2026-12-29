@@ -8,7 +8,7 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { TimeChips } from "@/components/blocks/TimeChips"
 import { Input } from "@/components/ui/input"
 import { TextLink } from "@/components/blocks/TextLink"
-import { OFFICE_STARTS } from "@/lib/booking/day-time"
+import { OFFICE_STARTS, withStarts } from "@/lib/booking/day-time"
 import { FindATime } from "@/components/blocks/FindATime"
 import { recommendedId, type OpeningSort } from "@/components/blocks/find-a-time-model"
 import type { Opening } from "@/components/blocks/scheduler-panels-types"
@@ -226,7 +226,7 @@ function PersonAndTimes({ names, day, people, setPeople, stops, starts, recommen
           {stops.length ? `${people[0]!.split(" ")[0]} is booked: ${stops.map((x) => `${time(x.start)} ${x.name}, ${x.town}`).join(" · ")}` : `${people[0]!.split(" ")[0]} has nothing booked ${day.label.startsWith("Today") ? "today" : "that day"}.`}
         </p>
         {starts.length === 0 && <p className="text-muted-foreground">No open time that fits. Pick Any time or another day.</p>}
-        <TimeChips legend="Start time" hideLegend density="sheet" anyTime options={starts.map((t) => ({ start: hhmm(t) }))} value={at === "any" ? null : hhmm(at)} recommendedStart={recommendedStart} onChange={(v) => pick(v === null ? "any" : toMinutes(v))} />
+        <TimeChips legend="Start time" hideLegend density="sheet" anyTime options={withStarts(starts.map((t) => ({ start: hhmm(t) })), at === "any" ? null : hhmm(at), recommendedStart)} value={at === "any" ? null : hhmm(at)} recommendedStart={recommendedStart} onChange={(v) => pick(v === null ? "any" : toMinutes(v))} />
       </div>
     </>
   )

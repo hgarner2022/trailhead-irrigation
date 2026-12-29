@@ -66,7 +66,7 @@ export function BookingCard({ saved, savedWords, pass, onSkip, onFile, other = f
             </Grid>
           </div>
           {prototype && (
-            <p data-slot="card-drawn" className="rounded-md border border-dashed border-border bg-stone px-3 py-2 type-meta text-muted-foreground">
+            <p data-slot="card-drawn" className="rounded-lg border border-dashed border-border bg-stone px-3 py-2 type-meta text-muted-foreground">
               Stripe&apos;s card form is drawn here. No card is entered.
             </p>
           )}

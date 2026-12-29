@@ -226,7 +226,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
               value={x.value}
               // Radix fires onValueChange only for a new value; on a phone the already-selected first entry must still drill in.
               onClick={() => setTab(x.value)}
-              className="h-14 flex-none justify-between rounded-none border-b border-border px-4 text-base last:border-b-0 data-[state=active]:font-semibold md:h-10 md:justify-start md:rounded-md md:border-0 md:px-3 md:text-sm md:data-[state=active]:bg-stone"
+              className="h-14 flex-none justify-between rounded-none border-b border-border px-4 text-base last:border-b-0 data-[state=active]:font-semibold md:h-10 md:justify-start md:rounded-lg md:border-0 md:px-3 md:text-sm md:data-[state=active]:bg-stone"
             >
               {x.label}
               <ChevronRight className="size-4 text-muted-foreground md:hidden" aria-hidden />

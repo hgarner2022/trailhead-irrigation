@@ -82,7 +82,7 @@ export function TimeBlock({ block: b, personIndex = 0, who, variant = "block", s
       onPointerEnter={() => onHover?.(b.id)}
       onPointerLeave={() => onHover?.(null)}
       className={cn(
-        "group @container relative min-w-0 select-none overflow-hidden rounded-md bg-background text-left text-navy [-webkit-touch-callout:none]",
+        "group @container relative min-w-0 select-none overflow-hidden rounded-lg bg-background text-left text-navy [-webkit-touch-callout:none]",
         // pressed: the block lifts a little before it is carried
         !chip && !touch && "active:scale-[1.02] active:shadow-md motion-reduce:active:scale-100",
         b.planned && "border border-dotted border-navy/60",
@@ -107,7 +107,7 @@ export function TimeBlock({ block: b, personIndex = 0, who, variant = "block", s
         aria-pressed={selected || undefined}
         onClick={() => onSelect?.(b.id)}
         className={cn(
-          "absolute inset-0 z-0 flex w-full cursor-pointer flex-col rounded-md pl-2 pr-1 text-left leading-[1.3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "absolute inset-0 z-0 flex w-full cursor-pointer flex-col rounded-lg pl-2 pr-1 text-left leading-[1.3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           touch ? "type-admin-body" : "type-admin-dense",
           chip || one ? "justify-center" : "py-[3px]",
         )}
