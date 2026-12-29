@@ -118,7 +118,7 @@ export function PhoneFilterSheet({ open, onOpenChange, filters, onFilter }: { op
   const active = filters.reduce((n, f) => n + f.value.length, 0)
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" data-slot="phone-filter-sheet" className="max-h-[85dvh] gap-0 rounded-t-xl p-0">
+      <SheetContent side="bottom" data-slot="phone-filter-sheet" className="max-h-[85dvh] gap-0 rounded-t-lg p-0">
         <SheetHeader className="px-4 pt-5 pb-2 text-left">
           <SheetTitle className="type-heading text-navy">Filter</SheetTitle>
           <SheetDescription className="sr-only">Pick what the list shows.</SheetDescription>

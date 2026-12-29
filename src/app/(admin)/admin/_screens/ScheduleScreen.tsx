@@ -23,6 +23,7 @@ import { hhmm, liveStore } from "./live-schedule-effects"
 import { NewJob } from "./NewJob"
 import { RecordHost, useOpenVisit } from "./RecordHost"
 import { NotifyMoveDialog } from "./NotifyMoveDialog"
+import { SchedulePeekMore } from "./SchedulePeekMore"
 
 // Where Ryan lives in season: the reviewed Schedule (`ScheduleStage`, the one Week, Day, Month and List screen of Storybook's "Schedule prototype") on the app's own data
 // (docs/DESIGN.md "Schedule calendar", the live Schedule). `scheduleWorldOf` turns the data into the calendar's world; the prototype's hook runs it; `liveStore` sends each change to the API
@@ -84,7 +85,7 @@ export function ScheduleScreen(props: ScheduleScreenProps) {
   )
 }
 
-function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, ownPersonId, visitActions, timeOffActions, jev }: ScheduleScreenProps) {
+function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, canCollect, ownPersonId, visitActions, jobActions, timeOffActions, jev }: ScheduleScreenProps) {
   const router = useRouter()
   const openVisit = useOpenVisit()
   const world = useMemo(() => scheduleWorldOf(data, today), [data, today])
@@ -95,7 +96,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
   }, [base, world])
   const dataRef = useRef(data)
   useEffect(() => { dataRef.current = data })
-  const store = useMemo(() => (visitActions ? liveStore(base, { actions: visitActions, refresh: () => router.refresh() }) : base), [base, visitActions, router])
+  const store = useMemo(() => (visitActions ? liveStore(base, { actions: visitActions }) : base), [base, visitActions])
   /** New job is open; `day` is the day it was asked from (the Day view, an empty slot on the clock) */
   const [job, setJob] = useState<{ day?: string } | null>(null)
   const [texting, setTexting] = useState<string | null>(null)
@@ -152,6 +153,8 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       readOnly,
       dropOpensDialog: true,
       onMarkDone: (id) => openVisit?.(id),
+      // the peek's More: the visit panel's own actions and dialogs for that visit (Send a text, On my way, Not complete, Cancel visit or job)
+      peekMore: (id) => <SchedulePeekMore data={data} today={today} visitId={id} readOnly={readOnly} canCollect={canCollect} actions={visitActions} cancelJob={jobActions?.cancelJob} onOpenVisit={(v) => openVisit?.(v)} />,
       offers: suggest ? marked : undefined,
       askOffers: suggest ? askOffers : undefined,
       // What a drop breaks is the SERVER's answer (`schedule.check`), asked before the move is made, so "Move anyway?" and the move's own outcome never disagree
@@ -190,7 +193,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       {said && <Notice as="p" role="status" tone={said.tone} className="mb-3">{said.text}</Notice>}
       <ScheduleStage p={p} onNotify={visitActions ? (ids) => setTexting(ids[0] ?? null) : undefined} />
       {/* Notify the customer opens the message already written (the date-moved words, the new day and time, the visit's link), editable, then Send */}
-      {texted && <NotifyMoveDialog key={texted.id} visitId={texted.id} who={client?.firstName ?? texted.clientName.split(" ")[0] ?? "the customer"} actions={visitActions} open onOpenChange={(o) => !o && setTexting(null)} onSent={() => router.refresh()} />}
+      {texted && <NotifyMoveDialog key={texted.id} visitId={texted.id} who={client?.firstName ?? texted.clientName.split(" ")[0] ?? "the customer"} actions={visitActions} open onOpenChange={(o) => !o && setTexting(null)} />}
       {off && timeOffActions && <ScheduleTimeOff key={`${off.personId}-${off.day}-${off.offId ?? "new"}`} target={off} people={p.people} data={data} today={today} actions={timeOffActions} onClose={() => setOff(null)} onSaid={setSaid} />}
       {!readOnly && <NewJob data={data} today={today} open={job !== null} onOpenChange={(o) => !o && setJob(null)} actions={visitActions} day={job?.day} />}
     </>

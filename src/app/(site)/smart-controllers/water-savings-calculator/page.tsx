@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { CTAStrip } from "@/components/sections/CTAStrip"
-import { siteConfig, breadcrumbJsonLd, faqJsonLd, reviewsJsonLd } from "@/lib/seo"
+import { siteConfig, breadcrumbJsonLd, faqJsonLd, reviewsJsonLd, withShare } from "@/lib/seo"
 import { FaqList } from "@/components/sections/FaqList"
 import { CalculatorClient } from "./calculator-client"
 import { loadSiteFacts } from "@/lib/site/facts"
@@ -12,14 +12,14 @@ import { StepList } from "@/components/sections/StepList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Rachio Water Savings Calculator",
   description:
     "Estimate how much water and money a Rachio 3 smart controller could save on your lawn each year. Based on EPA WaterSense averages.",
   alternates: {
     canonical: `${siteConfig.url}/smart-controllers/water-savings-calculator`,
   },
-}
+})
 
 const CALCULATOR_FAQS = [
   {

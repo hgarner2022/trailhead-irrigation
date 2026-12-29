@@ -23,6 +23,8 @@ export interface PeekAnchorProps {
 export const PEEK_GAP = 8
 export const PEEK_MAX = 360
 export const PEEK_MIN = 280
+/** how far inside the calendar's edge the `over` card's anchor strip sits: past the collision padding, so the strip is never read as clipped */
+const EDGE_INSET = PEEK_GAP + 1
 
 export interface Box { left: number; right: number; top: number; bottom: number }
 export interface PeekPlacement {
@@ -48,8 +50,10 @@ export function peekPlacement(block: Box, area: Box): PeekPlacement {
   const room = Math.max(right, left)
   if (room >= PEEK_MIN) return { side: right >= left ? "right" : "left", width: Math.floor(room), mode: "beside", anchor: block }
   // neither side has 280 px: the card takes the edge on the roomier side, 280 px wide (the least it can be), so it covers the least of the block it can
+  // (a block wider than half the calendar, one person's Day, is covered either way: the card takes the right edge, away from the block's words)
   const width = Math.floor(Math.min(PEEK_MIN, area.right - area.left - PEEK_GAP * 2))
-  return right >= left
+  const wideBlock = block.right - block.left > (area.right - area.left) / 2
+  return right >= left || wideBlock
     ? { side: "left", width, mode: "over", anchor: { left: area.right, right: area.right, top: block.top, bottom: block.bottom } }
     : { side: "right", width, mode: "over", anchor: { left: area.left, right: area.left, top: block.top, bottom: block.bottom } }
 }
@@ -84,7 +88,9 @@ export function PeekAnchor({ anchorId, find, boundary, onClose, children }: Peek
           if (el && area) {
             const b = el.getBoundingClientRect()
             const p = mode === "over" ? peekPlacement(b, area) : null
-            last = p && p.mode === "over" ? new DOMRect(p.anchor.left, p.anchor.top, 0, p.anchor.bottom - p.anchor.top) : b
+            // The edge strip sits just INSIDE the calendar, 1 px wide: a zero-width strip on the edge itself counts as clipped by the calendar, and `hideWhenDetached` then hid the card for good
+            // (one person's Day, where a visit is as wide as the calendar: a click selected the block and showed nothing).
+            last = p && p.mode === "over" ? new DOMRect(p.side === "right" ? p.anchor.left + EDGE_INSET : p.anchor.left - EDGE_INSET - 1, p.anchor.top, 1, p.anchor.bottom - p.anchor.top) : b
           }
           return last ?? new DOMRect()
         },
@@ -102,7 +108,7 @@ export function PeekAnchor({ anchorId, find, boundary, onClose, children }: Peek
           data-mode={placement.mode}
           style={{ width: placement.width }}
           align="start"
-          sideOffset={PEEK_GAP}
+          sideOffset={placement.mode === "over" ? 0 : PEEK_GAP}
           avoidCollisions
           collisionBoundary={boundary ?? undefined}
           collisionPadding={PEEK_GAP}

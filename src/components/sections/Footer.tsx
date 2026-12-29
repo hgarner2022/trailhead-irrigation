@@ -47,8 +47,8 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
       <div className="container-padding-x mx-auto max-w-7xl section-padding-y">
         <div className="flex flex-col gap-12">
           <Grid cols={{ base: 2, md: 3, lg: 5 }} gap="2xl" align="stretch">
-            {/* Brand */}
-            <div className="col-span-2 md:col-span-3 lg:col-span-2 flex flex-col gap-4">
+            {/* Brand. `data-nosnippet`: Google was showing this sentence, the phone and the address as the description of other pages' listings. */}
+            <div data-nosnippet className="col-span-2 md:col-span-3 lg:col-span-2 flex flex-col gap-4">
               <Link href="/" aria-label="Trailhead Lawn & Irrigation, home">
                 <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={200} height={150} className="h-24 w-auto" />
               </Link>
@@ -79,7 +79,7 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
 
           <Separator className="bg-white/10" />
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/50">
+          <div data-nosnippet className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/50">
             <p>
               &copy; {new Date().getFullYear()} Trailhead Lawn & Irrigation LLC. All rights reserved.
             </p>

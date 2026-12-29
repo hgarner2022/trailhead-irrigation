@@ -43,11 +43,11 @@ import type { Ctx } from "../../core/context"
 import { randomUUID } from "node:crypto"
 import { ApiError, notImplemented } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
-import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
+import { afterTimeCursor, cursorPage, page, pageInput, timeCursor, WHOLE_LIST_CAP } from "../../core/pagination"
 import { addDays, Day, Id, idInput, OK, okOutput, PassStatus, Preference, Town, today } from "../shared"
 import { finishPurchase, tellTomorrow } from "./finish"
 import { chosenDay, PassDetail, PassOut, passActivateInput, passConsentInput, passCreateInput } from "./schemas"
-import { loadPass, passDetail, passesQuery, passOut, passScope, recordChange, withPassFacts } from "./queries"
+import { loadPass, passDetail, passesQuery, passItems, passScope, recordChange } from "./queries"
 
 const PassVisitKind = z.enum(["turn-on", "inspection", "blowout"])
 const OPEN = ["pending", "active"] as const
@@ -76,6 +76,16 @@ function ownCustomerId(ctx: Ctx): string {
   throw new ApiError("forbidden", "This call needs the read scope")
 }
 
+/** Pass rows, newest first: the organization's Season Passes inside the caller's scope (a customer's own), with whatever else the caller filters by. */
+const passRows = (ctx: Ctx, where: ReturnType<typeof and>, limit: number) =>
+  passesQuery(ctx)
+    .where(and(passScope(ctx), hasScope(ctx.principal, "read") ? undefined : eq(s.job.customerId, ownCustomerId(ctx)), where))
+    .orderBy(desc(s.job.createdAt), desc(s.job.id))
+    .limit(limit)
+
+/** Every pass the caller sees, newest first, as `passes.list` answers them, in one pass (at most `WHOLE_LIST_CAP`): the admin's data load. */
+export const allPasses = async (ctx: Ctx) => passItems(ctx, await passRows(ctx, undefined, WHOLE_LIST_CAP))
+
 export const passesList = defineHandler({
   name: "passes.list",
   tech: "filtered",
@@ -93,22 +103,19 @@ export const passesList = defineHandler({
   }),
   output: page(PassOut),
   async run(ctx, input) {
-    const rows = await passesQuery(ctx)
-      .where(
-        and(
-          passScope(ctx),
-          hasScope(ctx.principal, "read") ? undefined : eq(s.job.customerId, ownCustomerId(ctx)),
-          input.season ? eq(s.job.season, input.season) : undefined,
-          input.status ? statusFilter(input.status, today(ctx)) : undefined,
-          input.town ? eq(s.property.town, input.town) : undefined,
-          input.preference ? preferenceFilter(input.preference) : undefined,
-          afterTimeCursor(s.job.createdAt, s.job.id, input.cursor),
-        ),
-      )
-      .orderBy(desc(s.job.createdAt), desc(s.job.id))
-      .limit(input.limit + 1)
+    const rows = await passRows(
+      ctx,
+      and(
+        input.season ? eq(s.job.season, input.season) : undefined,
+        input.status ? statusFilter(input.status, today(ctx)) : undefined,
+        input.town ? eq(s.property.town, input.town) : undefined,
+        input.preference ? preferenceFilter(input.preference) : undefined,
+        afterTimeCursor(s.job.createdAt, s.job.id, input.cursor),
+      ),
+      input.limit + 1,
+    )
     const result = cursorPage(rows, input.limit, (r) => timeCursor(r.pass))
-    return { data: (await withPassFacts(ctx, result.data)).map((r) => passOut(ctx, r)), next_cursor: result.next_cursor }
+    return { data: await passItems(ctx, result.data), next_cursor: result.next_cursor }
   },
 })
 

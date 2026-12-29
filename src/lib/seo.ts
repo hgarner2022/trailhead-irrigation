@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 import { DEFAULT_REVIEW_COUNT } from "@/lib/settings/reviews"
 import { DEFAULT_PRICES, dollars, zoneRuleWords, type Prices } from "@/lib/catalogue/prices"
@@ -20,12 +21,33 @@ const SAME_AS_PROFILES = [
 /** The public Google Business Profile, linked wherever reviews are shown so a visitor can verify them. */
 export const GOOGLE_PROFILE_URL = SAME_AS_PROFILES[0]
 
+/** The picture a shared link shows when the page has none of its own. */
+export const SHARE_IMAGE = { url: "/images/logo-new.png", width: 800, height: 600, alt: "Trailhead Lawn & Irrigation LLC" }
+
 export const siteConfig = {
   url: SITE_URL,
   name: "Trailhead Lawn & Irrigation LLC",
   description:
-    "Owner-run sprinkler company in Erie, CO with ten years of Front Range irrigation experience. Repairs, spring turn-ons, fall blowouts and new systems. Book online in two minutes.",
+    "Owner-run sprinkler company in Erie, CO with ten years of Front Range experience. Repairs, spring turn-ons, fall blowouts and new systems. Book online.",
   serviceArea: ["Weld County", "Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield", "Northern Colorado"],
+}
+
+/**
+ * A page's own sharing tags (`og:title`, `og:description`, `og:url`, the Twitter card), read from the title, description and canonical address it
+ * already states. Without it a page inherits the layout's, which are the homepage's: Google reads `og:title` as a title source, and a link pasted into
+ * a text or Nextdoor showed every page as the homepage (docs/plans/2026-12-28-search-listings-audit.md). Every (site) page that exports metadata
+ * wraps it in this; `src/lib/site/share-tags.test.ts` fails on one that does not.
+ */
+export function withShare(meta: Metadata): Metadata {
+  const title = typeof meta.title === "string" ? meta.title : undefined
+  const description = meta.description ?? undefined
+  const canonical = meta.alternates?.canonical
+  const url = typeof canonical === "string" ? canonical : undefined
+  return {
+    ...meta,
+    openGraph: { type: "website", locale: "en_US", siteName: siteConfig.name, images: [SHARE_IMAGE], title, description, url },
+    twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE.url] },
+  }
 }
 
 // The phone, email and address are the company's (Settings, Company settings), handed in by the (site) layout from `loadSiteFacts`; the seed's when left out.

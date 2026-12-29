@@ -581,6 +581,8 @@ export interface OrganizationSettings {
   bookingNotice?: { days: number }
   /** how old a person's Jobber calendar may be before an offer reads it again, and how long it may fail before Home says so (`jobberCalendarOf`). On no screen yet. */
   jobberCalendar?: { refreshMinutes: number; alertHours: number }
+  /** minutes between the offered start times of a kind of visit (`startEveryOf`); a kind not named is every 30. On no screen yet. */
+  startEvery?: Partial<Record<VisitKind, 10 | 15 | 20 | 30 | 60>>
 }
 
 /** The most the website takes from callers with no sign-in. "Site" is everyone together; a "caller" is one client address. */
@@ -685,7 +687,7 @@ export interface TimeOffItem {
 export interface Attention {
   /** what Dismiss records with `kind`: a stored alert's key, or the pass, visit or task the row is worked out from */
   key?: string
-  kind: "new-pass" | "pending-pass" | "owed" | "charge-not-pressed" | "overdue" | "charge-failed" | "no-card" | "jobs-failed" | "card-expiring" | "not-closed" | "pass-cancelled" | "scheduled" | "unplaced" | "customer-changed" | "text-undelivered" | "text-reply" | "texts-paused" | "provider-limit" | "quote-request" | "quote-decided" | "quote-deposit" | "waiting"
+  kind: "new-pass" | "pending-pass" | "owed" | "charge-not-pressed" | "overdue" | "charge-failed" | "no-card" | "jobs-failed" | "card-expiring" | "not-closed" | "pass-cancelled" | "scheduled" | "unplaced" | "customer-changed" | "text-undelivered" | "text-reply" | "texts-paused" | "provider-limit" | "quote-request" | "quote-decided" | "quote-deposit" | "waiting" | "time-off-request"
   passId?: string
   /** a customer's unread reply: the conversation the row opens in the Messages drawer (`customer:<id>` or `phone:<number>`) */
   conversationId?: string

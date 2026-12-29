@@ -11,7 +11,7 @@ import { clock12 } from "@/lib/booking/day-time"
 import { DEFAULT_CUTOFF_DAYS, withinCutoffOn } from "@/lib/portal/change-day"
 import { inBookableWindow, monthDayWords, windowWords } from "@/lib/services-window"
 import { weekdayOf } from "./calendar"
-import { DEFAULT_HOURS, driveMinutes, emptyDayDrive, gap, startOf, type BlockedSpan, type BookedVisit, type OfferLocus, type OfferPerson } from "./offer"
+import { DEFAULT_HOURS, driveMinutes, GRID_MINUTES, emptyDayDrive, gap, startOf, type BlockedSpan, type BookedVisit, type OfferLocus, type OfferPerson } from "./offer"
 import type { DriveLookup } from "./drive-times"
 
 export type ConflictRule =
@@ -64,8 +64,10 @@ export interface PlacementInput {
   currentDay?: string | null
   /** the saved closed days before a visit the customer may not change it online (Settings › Services, "Changes online"); absent reads the default */
   cutoffDays?: number
-  /** the request's clock: today's Mountain day and minute. A start of today earlier than the next half hour after it has passed */
+  /** the request's clock: today's Mountain day and minute. A start of today earlier than the next step after it has passed */
   now?: { day: string; minutes: number }
+  /** minutes between offered starts for this kind (`service.grid` of the offer's inputs); left out is `GRID_MINUTES` */
+  grid?: number
   drive?: DriveLookup
 }
 
@@ -113,7 +115,8 @@ export function placementProblems(p: PlacementInput): PlacementResult {
   const timed = mine.filter((v) => v.start).map((v) => ({ v, start: minutesOf(v.start!), end: minutesOf(v.start!) + v.minutes })).sort((a, b) => a.start - b.start)
   const name = (v: BookedVisit) => v.label || "a visit"
 
-  if (p.start !== null && p.now && p.day === p.now.day && minutesOf(p.start) < Math.ceil(p.now.minutes / 30) * 30) soft.push({ rule: "time-passed", words: "That time has passed." })
+  const step = p.grid ?? GRID_MINUTES
+  if (p.start !== null && p.now && p.day === p.now.day && minutesOf(p.start) < Math.ceil(p.now.minutes / step) * step) soft.push({ rule: "time-passed", words: "That time has passed." })
   // An "Any time" visit has no hours to overlap: only a whole day off, or a whole day busy on the Jobber calendar, breaks it.
   const wholeDay = p.start === null ? (p.blocked ?? []).filter((b) => b.personId === p.person.id && b.day === p.day && !b.start && !b.end) : []
   if (wholeDay.some((b) => b.off)) soft.push({ rule: "time-off", words: `${who} is off that day.` })

@@ -21,6 +21,12 @@ describe("TimeOffDialog", () => {
     expect(screen.getByText("Staff only")).toBeInTheDocument()
     expect(screen.getByRole("textbox", { name: "Note" })).toHaveAttribute("maxlength", "140")
   })
+  it("a request has its own title and button, and no Staff only line", () => {
+    render(<TimeOffDialog {...open({ title: "Request time off", saveLabel: "Request time off", noteHint: null, hidePerson: true })} />)
+    expect(screen.getByRole("dialog", { name: "Request time off" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Request time off" })).toBeInTheDocument()
+    expect(screen.queryByText("Staff only")).toBeNull()
+  })
   it("hides the times when All day is on", async () => {
     render(<TimeOffDialog {...open()} />)
     await userEvent.click(screen.getByRole("switch", { name: "All day" }))

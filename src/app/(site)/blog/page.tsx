@@ -4,14 +4,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { PageBanner } from "@/components/sections/PageBanner"
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog"
-import { breadcrumbJsonLd, siteConfig } from "@/lib/seo"
+import { breadcrumbJsonLd, siteConfig, withShare } from "@/lib/seo"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Irrigation Tips & Lawn Care Blog | Erie, CO",
   description:
     "Sprinkler tips, seasonal watering schedules, repair guides, and water-saving advice for Northern Colorado homeowners in Erie, Longmont, and Weld County.",
   alternates: { canonical: `${siteConfig.url}/blog` },
-}
+})
 
 const AUTHOR = {
   name: "Ryan Garner",

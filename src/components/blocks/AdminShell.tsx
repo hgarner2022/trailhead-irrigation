@@ -52,7 +52,7 @@ import { TopBar } from "./TopBar"
 
 // in the rail's one order (`NAV` in admin-nav.ts)
 // "messages" is the field app's tab (its conversations); it is not a page of the rail
-export type AdminSection = "home" | "schedule" | "customers" | "requests" | "quotes" | "jobs" | "invoices" | "reports" | "settings" | "messages" | "search"
+export type AdminSection = "home" | "schedule" | "customers" | "requests" | "quotes" | "jobs" | "invoices" | "reports" | "settings" | "messages" | "search" | "profile"
 
 export interface AdminShellProps {
   current: AdminSection
@@ -130,7 +130,7 @@ function SearchButton({ onClick, className, iconOnly = false }: { onClick: () =>
       {!iconOnly && (
         <>
           <span>Search</span>
-          <kbd className="ml-1 hidden rounded border border-border px-1 type-admin-dense lg:inline">⌘K</kbd>
+          <kbd className="ml-1 hidden rounded-lg border border-border px-1 type-admin-dense lg:inline">⌘K</kbd>
         </>
       )}
     </Button>

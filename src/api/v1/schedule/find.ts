@@ -6,13 +6,13 @@ import { ApiError, notFound } from "../../core/errors"
 import type { Ctx } from "../../core/context"
 import { defineHandler } from "../../core/handler"
 import { addDays, Day, Id, Town, today, VisitKind } from "../shared"
-import { personByAnyId, routePeople, type PersonRow } from "../people/handlers"
+import { personByAnyId, type PersonRow } from "../people/handlers"
 import { canSeePerson } from "../visible"
 import { findTimeRows, FIND_LIMIT_DEFAULT, FIND_LIMIT_MAX } from "@/lib/scheduling/find-time"
 import { placementProblems, type Conflict } from "@/lib/scheduling/placement"
 import type { OfferPerson } from "@/lib/scheduling/offer"
 import { holderOf } from "@/lib/scheduling/server/holds"
-import { loadOfferInputs, offerPersonOf, serviceForOffer } from "@/lib/scheduling/server/offers"
+import { loadOfferInputs, loadOfferShared, offerPersonOf, pickService } from "@/lib/scheduling/server/offers"
 import { defaultMinutes } from "@/lib/scheduling/types"
 import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
 
@@ -29,6 +29,13 @@ const mountainMinute = (at: Date): number => {
 }
 
 const offerPerson = (p: PersonRow): OfferPerson => offerPersonOf(p)
+
+/** Reads started together and answered together; when more than one fails the error is the first in the list, as if they had run one after another. */
+async function inOrder<T extends readonly unknown[]>(tasks: T): Promise<{ -readonly [K in keyof T]: Awaited<T[K]> }> {
+  const settled = await Promise.allSettled(tasks)
+  for (const r of settled) if (r.status === "rejected") throw r.reason
+  return settled.map((r) => (r as PromiseFulfilledResult<unknown>).value) as never
+}
 
 /** The place a find or a check is about: a property by id, or a town (with a point when given); a visit supplies its own property when none is named. */
 async function placeOf(ctx: Ctx, input: { propertyId?: string; customerId?: string; visitId?: string; town?: string; lat?: number; lng?: number }) {
@@ -95,16 +102,18 @@ export const scheduleFindTime = defineHandler({
   }),
   output: z.object({ rows: z.array(TimeRowOut), recommendedId: z.string().nullable(), soonestId: z.string().nullable(), leastDrivingId: z.string().nullable(), estimated: z.boolean().describe("The drive minutes are the straight-line estimate, not road times.") }),
   async run(ctx, input) {
-    const place = await placeOf(ctx, input)
-    const service = await serviceForOffer(ctx.db, ctx.organizationId, { kind: "", serviceKey: input.serviceKey, zones: input.zones ?? place.zones })
-    if (!service) throw notFound("Service")
     const first = input.day ?? today(ctx)
-    const inputs = await loadOfferInputs(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: place.town, point: place.point, zones: input.zones ?? place.zones, visitId: input.visitId, today: addDays(first, -1), noticeFrom: null, holder: holderOf(ctx), now: ctx.now })
-    const wanted = input.personId ? (await personByAnyId(ctx, input.personId))?.id : undefined
+    const ask = { today: addDays(first, -1) }
+    // the place, the person named and the organization's schedule are read together (the errors keep their order: the place's, then the service's, then the person's)
+    const [place, shared, named] = await inOrder([placeOf(ctx, input), loadOfferShared(ctx.db, ctx.organizationId, [ask], ctx.now), input.personId ? personByAnyId(ctx, input.personId) : undefined] as const)
+    const service = pickService(shared.services, { kind: "", serviceKey: input.serviceKey, zones: input.zones ?? place.zones })
+    if (!service) throw notFound("Service")
+    const wanted = named?.id
     if (input.personId && !wanted) throw notFound("Person")
+    const inputs = await loadOfferInputs(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: place.town, point: place.point, zones: input.zones ?? place.zones, visitId: input.visitId, ...ask, noticeFrom: null, holder: holderOf(ctx), now: ctx.now }, shared)
     // a tech is shown only their own schedule's times
     const people = inputs.people.filter((p) => (!wanted || p.id === wanted) && canSeePerson(ctx, p.id))
-    const names = new Map((await routePeople(ctx)).map((p) => [p.id, p.name]))
+    const names = new Map(shared.people.map((p) => [p.id, p.name]))
     const out = findTimeRows({ ...inputs, people, service: { ...inputs.service, minutes: input.minutes ?? inputs.service.minutes }, names: Object.fromEntries(names), sort: input.sort, limit: input.limit, includeForced: input.includeForced === "true", serviceName: service.name, exceptVisitId: input.visitId, notBefore: { day: today(ctx), minutes: mountainMinute(ctx.now) }, ...(input.oneDay === "true" && input.day ? { onlyDay: input.day, onlyPersonId: wanted } : {}) })
     return { ...out, rows: out.rows.map((r) => ({ ...r, personName: names.get(r.personId) ?? "" })) }
   },
@@ -156,16 +165,20 @@ export interface CheckInput {
  * so a warning and the outcome can never disagree. Reads only.
  */
 export async function checkPlacement(ctx: Ctx, input: CheckInput) {
-    const [visit] = input.visitId
-      ? await ctx.db.select({ kind: s.visit.kind, minutes: s.visit.durationMinutes, status: s.visit.status, scheduledOn: s.visit.scheduledOn, chosenBy: s.visit.startChosenBy }).from(s.visit).where(and(eq(s.visit.id, input.visitId), eq(s.visit.organizationId, ctx.organizationId)))
-      : []
-    if (input.visitId && !visit) throw notFound("Visit")
-    const place = await placeOf(ctx, input)
+    // the visit, the place and the person are read together; when more than one is missing the error is the first of them, as before
+    const [[visit], place, person] = await inOrder([
+      input.visitId
+        ? ctx.db.select({ kind: s.visit.kind, minutes: s.visit.durationMinutes, status: s.visit.status, scheduledOn: s.visit.scheduledOn, chosenBy: s.visit.startChosenBy }).from(s.visit).where(and(eq(s.visit.id, input.visitId), eq(s.visit.organizationId, ctx.organizationId))).then((rows) => { if (!rows[0]) throw notFound("Visit"); return rows })
+        : Promise.resolve([]),
+      placeOf(ctx, input),
+      personByAnyId(ctx, input.personId).then((row) => row ?? Promise.reject(notFound("Person"))),
+    ] as const)
     const kind = visit?.kind ?? input.kind ?? "other"
-    const service = await serviceForOffer(ctx.db, ctx.organizationId, { kind, serviceKey: input.serviceKey, zones: place.zones })
-    const person = await personByAnyId(ctx, input.personId)
-    if (!person) throw notFound("Person")
-    const inputs = await loadOfferInputs(ctx.db, { organizationId: ctx.organizationId, kind, serviceKey: input.serviceKey, town: place.town, point: place.point, zones: place.zones, visitId: input.visitId, today: addDays(input.day, -1), noticeFrom: null, now: ctx.now })
+    const ask = { today: addDays(input.day, -1) }
+    // the organization's schedule once, beside the customer's cut-off; the service is chosen from the same read
+    const [shared, cutoffDays] = await Promise.all([loadOfferShared(ctx.db, ctx.organizationId, [ask], ctx.now), visit?.scheduledOn ? loadCutoffDays(ctx.db, ctx.organizationId) : undefined])
+    const service = pickService(shared.services, { kind, serviceKey: input.serviceKey, zones: place.zones })
+    const inputs = await loadOfferInputs(ctx.db, { organizationId: ctx.organizationId, kind, serviceKey: input.serviceKey, town: place.town, point: place.point, zones: place.zones, visitId: input.visitId, ...ask, noticeFrom: null, now: ctx.now }, shared)
     const minutes = input.durationMinutes ?? visit?.minutes ?? service?.slotMinutes ?? defaultMinutes(kind)
     const onSchedule = person.truck !== null
     // the visit's customer can change a booked time they chose online; a move that touches a day inside their 24 hours says so
@@ -184,9 +197,10 @@ export async function checkPlacement(ctx: Ctx, input: CheckInput) {
       visitStatus: visit?.status,
       customerWindow: Boolean(visit?.scheduledOn),
       currentDay: visit?.scheduledOn ?? null,
-      cutoffDays: visit?.scheduledOn ? await loadCutoffDays(ctx.db, ctx.organizationId) : undefined,
+      cutoffDays,
       now: { day: today(ctx), minutes: mountainMinute(ctx.now) },
       drive: inputs.drive,
+      grid: inputs.service.grid,
     })
     return { ...result, hard: result.hard as Conflict[], soft: result.soft as Conflict[], estimated: inputs.estimated ?? true, person }
 }

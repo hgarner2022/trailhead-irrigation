@@ -4,7 +4,8 @@ import { z } from "zod"
 import * as s from "@/db/schema"
 import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
-import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
+import type { Ctx } from "../../core/context"
+import { afterTimeCursor, cursorPage, page, pageInput, timeCursor, WHOLE_LIST_CAP } from "../../core/pagination"
 import { messagesWith, templateProblem } from "@/emails/editable"
 import { DEFAULT_BILLING } from "@/lib/settings/defaults"
 import { monthDayWords } from "@/lib/services-window"
@@ -17,9 +18,10 @@ import { reviewCountOf } from "@/lib/settings/reviews"
 import { BOOKING_LIMIT_KEYS, bookingLimitRange, bookingLimitsOf, bookingLimitsProblem } from "@/lib/settings/booking-limits"
 import { forgetBrakeLimits } from "@/lib/settings/server/booking-limits"
 import { jevMonthlyUsdProblem, jevSettingsOf, usdWords } from "@/lib/settings/jev"
-import { ALERT_LIMITS, bookingNoticeOf, closedDatesOf, isClosedDate, isYearlyDay, jobberCalendarOf, NOTICE_LIMITS, REFRESH_LIMITS } from "@/lib/settings/scheduling"
+import { ALERT_LIMITS, bookingNoticeOf, closedDatesOf, isClosedDate, isYearlyDay, jobberCalendarOf, NOTICE_LIMITS, REFRESH_LIMITS, START_STEPS, startEveryOf } from "@/lib/settings/scheduling"
 import { TOWN_NAMES } from "@/lib/admin/types"
-import { Day, Id, Iso, Town } from "../shared"
+import { Day, Id, Iso, Town, VisitKind } from "../shared"
+import { GRID_MINUTES } from "@/lib/scheduling/offer"
 import { logSettingsChanges, type Leaf } from "./log"
 import { revalidateSiteFacts } from "@/lib/site/revalidate"
 
@@ -137,6 +139,9 @@ const JobberCalendar = z.object({
 })
 
 /** What each section accepts; `settings.update` validates `value` against the section's schema. */
+// minutes between a kind's offered start times; an unknown kind or any other number is refused
+const Step = z.union(START_STEPS.map((n) => z.literal(n)))
+const StartEveryShape = z.strictObject(Object.fromEntries(VisitKind.options.map((kind) => [kind, Step.optional()])) as Record<(typeof VisitKind.options)[number], z.ZodOptional<typeof Step>>)
 export const SECTIONS = {
   windows: z.array(Window).min(1).max(3),
   bufferPercentEarly: percent,
@@ -162,6 +167,8 @@ export const SECTIONS = {
   closedDates: ClosedDates,
   bookingNotice: BookingNotice,
   jobberCalendar: JobberCalendar,
+  // the kinds left out keep what they are
+  startEvery: StartEveryShape,
 } as const
 export type Section = keyof typeof SECTIONS
 
@@ -183,6 +190,7 @@ export const SettingsOut = z.object({
   closedDates: z.object({ dates: z.array(Day), yearly: z.array(z.string()) }).describe("The days the whole company is closed: whole dates, and days (MM-DD) that come back every year."),
   bookingNotice: BookingNotice,
   jobberCalendar: JobberCalendar,
+  startEvery: StartEveryShape.describe("Minutes between the offered start times of a kind of visit; a kind not named is every 30."),
   termsVersion: z.string(),
   confirmed: z.boolean().describe("False while these are the plan's defaults: nobody has saved the settings once."),
 })
@@ -200,7 +208,7 @@ async function isConfirmed(ctx: { db: import("@/db/types").Database; organizatio
 /** An organization that has never saved Settings › Billing has no `billing` in its row: it reads the defaults (due in 14 days, no sales tax). */
 export const billingOf = (settings: typeof s.organization.$inferSelect.settings) => settings.billing ?? DEFAULT_BILLING
 /** The settings as the API reads them: billing and messages fall back to what ships (every message the office may edit, with what it saved on top). */
-const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), serviceArea: serviceAreaOut(org.settings), reviewCount: reviewCountOf(org.settings), bookingLimits: bookingLimitsOf(org.settings), jev: jevSettingsOf(org.settings), closedDates: closedDatesOf(org.settings), bookingNotice: bookingNoticeOf(org.settings), jobberCalendar: jobberCalendarOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
+const settingsOut = (org: typeof s.organization.$inferSelect, confirmed: boolean) => ({ ...org.settings, billing: billingOf(org.settings), seasonPass: seasonPassOf(org.settings.seasonPass), changeOnline: changeOnlineOf(org.settings), company: companyOut(org.settings), serviceArea: serviceAreaOut(org.settings), reviewCount: reviewCountOf(org.settings), bookingLimits: bookingLimitsOf(org.settings), jev: jevSettingsOf(org.settings), closedDates: closedDatesOf(org.settings), bookingNotice: bookingNoticeOf(org.settings), jobberCalendar: jobberCalendarOf(org.settings), startEvery: startEveryOf(org.settings), messages: messagesWith(org.settings.messages), termsVersion: org.termsVersion, confirmed })
 
 const clip = (text: string) => (text.length > 400 ? `${text.slice(0, 397)}...` : text)
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
@@ -304,6 +312,13 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
       ...(a!.alertHours === b!.alertHours ? [] : [{ field: "jobberCalendar.alertHours", from: `${a!.alertHours} hours`, to: `${b!.alertHours} hours` }]),
     ]
   }
+  if (section === "startEvery") {
+    const [a, b] = [before, after] as z.infer<typeof StartEveryShape>[]
+    return VisitKind.options.flatMap((kind) => {
+      const [was, now] = [a![kind] ?? GRID_MINUTES, b![kind] ?? GRID_MINUTES]
+      return was === now ? [] : [{ field: `startEvery.${kind}`, from: `${was} minutes`, to: `${now} minutes` }]
+    })
+  }
   const words = (value: unknown) => (Array.isArray(value) ? (value as string[]).join(", ") : `${value} percent`)
   return [{ field: section, from: clip(words(before)), to: clip(words(after)) }]
 }
@@ -311,10 +326,11 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
 export const settingsGet = defineHandler({
   name: "settings.get",
   tech: "open", method: "GET", path: "/settings", scope: "read",
-  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount), how many bookings and requests the website takes, how long a tapped time is held and how fast a caller with no sign-in may ask (bookingLimits; send only the ones that change), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice), how often the Jobber calendars are read again (jobberCalendar) and what Jev may spend in a month (jev). People and areas have their own resources.",
+  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount), how many bookings and requests the website takes, how long a tapped time is held and how fast a caller with no sign-in may ask (bookingLimits; send only the ones that change), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice), how often the Jobber calendars are read again (jobberCalendar), the minutes between a kind's offered start times (startEvery; send only the kinds that change) and what Jev may spend in a month (jev). People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
-    return settingsOut(await load(ctx), await isConfirmed(ctx))
+    const [org, confirmed] = await Promise.all([load(ctx), isConfirmed(ctx)])
+    return settingsOut(org, confirmed)
   },
 })
 
@@ -329,9 +345,9 @@ export const settingsUpdate = defineHandler({
     if (!parsed.success)
       throw new ApiError("invalid", `The value does not fit ${input.section}`, parsed.error.issues.map((i) => ({ path: ["value", ...i.path].join("."), message: i.message })))
     const org = await load(ctx)
-    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "closedDates" ? closedDatesOf(org.settings) : input.section === "bookingNotice" ? bookingNoticeOf(org.settings) : input.section === "jobberCalendar" ? jobberCalendarOf(org.settings) : input.section === "bookingLimits" ? bookingLimitsOf(org.settings) : input.section === "jev" ? jevSettingsOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
+    const before = input.section === "billing" ? billingOf(org.settings) : input.section === "seasonPass" ? seasonPassOf(org.settings.seasonPass) : input.section === "changeOnline" ? changeOnlineOf(org.settings) : input.section === "company" ? companyOut(org.settings) : input.section === "serviceArea" ? serviceAreaOut(org.settings) : input.section === "reviewCount" ? reviewCountOf(org.settings) : input.section === "closedDates" ? closedDatesOf(org.settings) : input.section === "bookingNotice" ? bookingNoticeOf(org.settings) : input.section === "jobberCalendar" ? jobberCalendarOf(org.settings) : input.section === "startEvery" ? startEveryOf(org.settings) : input.section === "bookingLimits" ? bookingLimitsOf(org.settings) : input.section === "jev" ? jevSettingsOf(org.settings) : input.section === "messages" ? messagesWith(org.settings.messages) : org.settings[input.section]
     // Settings › Services saves three of the Season Pass fields; the ones it does not show keep their saved values, and so does a limit or the name in texts when the call leaves it out.
-    const value = input.section === "seasonPass" || input.section === "bookingLimits" || input.section === "company" ? { ...(before as object), ...(parsed.data as object) } : parsed.data
+    const value = input.section === "seasonPass" || input.section === "bookingLimits" || input.section === "company" || input.section === "startEvery" ? { ...(before as object), ...(parsed.data as object) } : parsed.data
     if (input.section === "company") {
       const c = value as z.infer<typeof CompanyShape>
       if (c.textsName === textSafe(c.name)) delete c.textsName
@@ -357,19 +373,27 @@ export const settingsUpdate = defineHandler({
 
 const ChangeOut = z.object({ id: Id, at: Iso, who: z.string(), field: z.string(), from: z.string(), to: z.string() })
 
+/** Change log rows, newest first. */
+const changeRows = (ctx: Ctx, where: ReturnType<typeof and>, limit: number) =>
+  ctx.db
+    .select()
+    .from(s.settingsChange)
+    .where(and(eq(s.settingsChange.organizationId, ctx.organizationId), where))
+    .orderBy(desc(s.settingsChange.createdAt), desc(s.settingsChange.id))
+    .limit(limit)
+const changeOut = (r: typeof s.settingsChange.$inferSelect) => ({ id: r.id, at: r.at.toISOString(), who: r.byEmail, field: r.field, from: r.fromValue, to: r.toValue })
+
+/** The newest lines of the change log as `settings.changes.list` answers them, in one pass (at most `WHOLE_LIST_CAP`): the admin's data load. */
+export const allSettingsChanges = async (ctx: Ctx) => (await changeRows(ctx, undefined, WHOLE_LIST_CAP)).map(changeOut)
+
 export const settingsChangesList = defineHandler({
   name: "settings.changes.list",
   tech: "deny", method: "GET", path: "/settings/changes", scope: "read",
   summary: "The settings change log, newest first: who changed which field, from what to what.",
   input: z.object(pageInput), output: page(ChangeOut),
   async run(ctx, input) {
-    const rows = await ctx.db
-      .select()
-      .from(s.settingsChange)
-      .where(and(eq(s.settingsChange.organizationId, ctx.organizationId), afterTimeCursor(s.settingsChange.createdAt, s.settingsChange.id, input.cursor)))
-      .orderBy(desc(s.settingsChange.createdAt), desc(s.settingsChange.id))
-      .limit(input.limit + 1)
+    const rows = await changeRows(ctx, afterTimeCursor(s.settingsChange.createdAt, s.settingsChange.id, input.cursor), input.limit + 1)
     const result = cursorPage(rows, input.limit, timeCursor)
-    return { data: result.data.map((r) => ({ id: r.id, at: r.at.toISOString(), who: r.byEmail, field: r.field, from: r.fromValue, to: r.toValue })), next_cursor: result.next_cursor }
+    return { data: result.data.map(changeOut), next_cursor: result.next_cursor }
   },
 })

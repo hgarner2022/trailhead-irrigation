@@ -113,3 +113,23 @@ Needs Hannah's answer (these change what a visitor sees):
 - Google Search Central, Link best practices: https://developers.google.com/search/docs/crawling-indexing/links-crawlable
 - Google Search Central, Missing features in search results: https://support.google.com/webmasters/answer/9079920
 - Search Engine Journal, noindex for sitelinks (John Mueller): https://www.searchenginejournal.com/noindex-for-sitelinks/494203/
+
+## 5. Decisions and what was built (Hannah, Dec 28 2026)
+
+- Pricing stays in the header and stays a sitelink. Its description was the problem: the install range
+  ($3,000 to $6,000) under a link that says only "Pricing" reads as the price of everything.
+- Built on branch `search-listings`:
+  - The Pricing description now states the three prices people look up, read from Settings: "Spring
+    turn-on $145 up to 8 zones. Fall blowout $95 up to 6 zones. Sprinkler repair $145 an hour, plus parts.
+    Book online." The install block and the install FAQ answer on /pricing are `data-nosnippet`
+    (`FaqItem.noSnippet`); a visitor reads them as before.
+  - The footer's brand block and copyright line are `data-nosnippet`.
+  - `withShare` (`src/lib/seo.ts`) gives every page its own sharing tags; `src/lib/site/share-tags.test.ts`
+    fails on a (site) page that exports metadata without it.
+  - Descriptions over 160 characters shortened on 14 pages and templates (no new facts, words cut only).
+- Not changed, on purpose: page titles (they carry the search phrase; a long one is only cut at the brand
+  name), the duplicate Rachio title, the service h1s, the header. The "20-40%" smart controller claim is in
+  the blog post's body as well as its description, so it is a content decision, not a trim: still open.
+- Still to do after the deploy: IndexNow, and Request indexing in Search Console (by hand) for the
+  homepage, Pricing, Repair, Tune-up, Book, Contact and the six city pages. The "$145" sitelink goes away
+  when Google re-reads the repair page.

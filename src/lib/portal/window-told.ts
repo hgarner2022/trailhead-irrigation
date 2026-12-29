@@ -4,6 +4,9 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { timeIsChosen, type PlacementEvent } from "./time-chosen"
 
+/** Past this many visits the day-before rows of the whole organization are read instead of a list of ids. */
+const ID_LIST_LIMIT = 500
+
 /** The `message_log` key of a visit's day-before message, the one `dayBeforeMessages` writes. */
 export const dayBeforeKey = (visitId: string, day: string) => `${visitId}-${day}`
 
@@ -19,7 +22,8 @@ export async function windowTold(db: Database, organizationId: string, visits: r
   const rows = await db
     .select({ visitId: s.messageLog.visitId, key: s.messageLog.key })
     .from(s.messageLog)
-    .where(and(eq(s.messageLog.organizationId, organizationId), eq(s.messageLog.kind, "day-before"), inArray(s.messageLog.visitId, dated.map((v) => v.id))))
+    // past a few hundred visits (the admin's whole-organization load) the ids are not listed: a key names its own visit and day, so another visit's row never matches
+    .where(and(eq(s.messageLog.organizationId, organizationId), eq(s.messageLog.kind, "day-before"), dated.length <= ID_LIST_LIMIT ? inArray(s.messageLog.visitId, dated.map((v) => v.id)) : undefined))
   const keys = new Set(rows.map((r) => r.key))
   return new Set(dated.filter((v) => keys.has(dayBeforeKey(v.id, v.scheduledOn!))).map((v) => v.id))
 }

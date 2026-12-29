@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { SERVICES, QUOTE_SERVICES } from "./services"
-import { clock12, dayAtTime, fixtureDayTimes, startDay } from "./day-time"
+import { clock12, dayAtTime, fixtureDayTimes, startDay, withStarts } from "./day-time"
 
 describe("day and time words", () => {
   it("writes a start on a 12 hour clock", () => {
@@ -36,5 +36,15 @@ describe("the services", () => {
     expect(QUOTE_SERVICES.every((s) => s.kind === "quote")).toBe(true)
     expect(SERVICES[0]!.kind).toBe("pass")
     expect(SERVICES.every((s) => s.online === "bookable") && QUOTE_SERVICES.every((s) => s.online === "quote")).toBe(true)
+  })
+})
+
+describe("withStarts", () => {
+  const halves = [{ start: "09:30" }, { start: "10:00" }]
+  it("adds a held time off the list, in time order", () => {
+    expect(withStarts(halves, "09:45", null, "", "10:00").map((o) => o.start)).toEqual(["09:30", "09:45", "10:00"])
+  })
+  it("leaves the list as it is when nothing is missing", () => {
+    expect(withStarts(halves, "09:30", undefined)).toBe(halves)
   })
 })

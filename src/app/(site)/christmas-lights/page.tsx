@@ -7,19 +7,19 @@ import { cn } from "@/lib/utils"
 import Image from "next/image"
 import Link from "next/link"
 import { Phone } from "lucide-react"
-import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd } from "@/lib/seo"
+import { faqJsonLd, breadcrumbJsonLd, siteConfig, reviewsJsonLd, withShare } from "@/lib/seo"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { loadSiteFacts } from "@/lib/site/facts"
 import { CheckList } from "@/components/sections/CheckList"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { reviewsFor } from "@/lib/reviews"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Christmas Light Installation in Erie, CO",
   description:
-    "Residential Christmas light installation in Erie, Longmont, Louisville, Lafayette, Firestone & Broomfield. We supply the lights, hang them, and take them down in January.",
+    "Residential Christmas light installation in Erie and Northern Colorado. We supply the lights, hang them, and take them down in January.",
   alternates: { canonical: `${siteConfig.url}/christmas-lights` },
-}
+})
 
 /**
  * Christmas light installation landing page.

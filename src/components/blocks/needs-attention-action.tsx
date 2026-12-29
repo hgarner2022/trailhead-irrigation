@@ -35,6 +35,7 @@ export const ACTION_LABELS: Record<Exclude<Attention["kind"], "text-reply">, str
   scheduled: "Open Schedule",
   unplaced: "Open visit",
   waiting: "Open visit",
+  "time-off-request": "Review",
 }
 
 /** What a server action answers: done, or the words to show. */
@@ -103,9 +104,10 @@ export function AttentionAction({ item, onAction, onDismiss }: AttentionActionPr
         {item.kind !== "text-reply" && !isJevRow(item) && <Button size="sm" variant="outline" data-slot="attention-action" className="shrink-0" aria-label={`${label}: ${item.message}`} disabled={pending} onClick={run}>
           {label}
         </Button>}
-        <Button size="sm" variant="ghost" data-slot="attention-dismiss" className="shrink-0 text-muted-foreground" aria-label={`Dismiss: ${item.message}`} onClick={() => void dismiss()}>
+        {/* a time off request is answered (Approve or Decline), never dismissed: a person is waiting on it */}
+        {item.kind !== "time-off-request" && <Button size="sm" variant="ghost" data-slot="attention-dismiss" className="shrink-0 text-muted-foreground" aria-label={`Dismiss: ${item.message}`} onClick={() => void dismiss()}>
           Dismiss
-        </Button>
+        </Button>}
       </div>
       <p role="status" className="max-w-48 text-right type-admin-meta text-muted-foreground empty:hidden">
         {note}

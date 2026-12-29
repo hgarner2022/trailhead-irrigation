@@ -8,7 +8,7 @@ import { CTAStrip } from "@/components/sections/CTAStrip"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
 import { MapPin, Calculator } from "lucide-react"
-import { siteConfig, breadcrumbJsonLd, faqJsonLd, reviewsJsonLd } from "@/lib/seo"
+import { siteConfig, breadcrumbJsonLd, faqJsonLd, reviewsJsonLd, withShare } from "@/lib/seo"
 import {
   CITY_RACHIO,
   estimateNetCost,
@@ -42,20 +42,20 @@ export async function generateMetadata({
   const eight = estimateNetCost(data, 8, rachio)
   const isNone = data.rebateType === "none"
   const desc = isNone
-    ? `Rachio 3 installation in ${data.name}, CO. Installed price $${eight.gross}. EPA WaterSense says a labeled controller can save an average home up to 15,000 gallons of water a year.`
+    ? `Rachio 3 installed in ${data.name}, CO for $${eight.gross}. EPA WaterSense says a labeled controller can save an average home up to 15,000 gallons of water a year.`
     : eight.isFree
     ? `Rachio 3 installation in ${data.name}, CO with a free-install path through Resource Central. We install it and you claim the rebate.`
     : eight.isUnknown
     ? `Rachio 3 installation in ${data.name}, CO. Installed price $${eight.gross}; the city runs a rebate program. Confirm the amount before booking.`
     : `Rachio 3 installation in ${data.name}, CO. Net cost about $${eight.net} after the city utility rebate. We install it and you claim the rebate.`
 
-  return {
+  return withShare({
     title: `Rachio Smart Controllers in ${data.name}, CO`,
     description: desc,
     alternates: {
       canonical: `${siteConfig.url}/smart-controllers/${data.slug}`,
     },
-  }
+  })
 }
 
 const CONTROLLER_REVIEWS = reviewsFor("smart-controller", 3)
@@ -227,7 +227,7 @@ export default async function SmartControllerCityPage({
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   8 zones or fewer
                 </p>
-                <CardTitle className="type-site-card">Rachio 3, 8 zones</CardTitle>
+                <CardTitle>Rachio 3, 8 zones</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-1 flex-col gap-4">
                 <div>
@@ -279,7 +279,7 @@ export default async function SmartControllerCityPage({
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark mb-2">
                   9 to 16 zones
                 </p>
-                <CardTitle className="type-site-card">Rachio 3, 16 zones</CardTitle>
+                <CardTitle>Rachio 3, 16 zones</CardTitle>
               </CardHeader>
               <CardContent className="flex flex-1 flex-col gap-4">
                 <div>
