@@ -2,7 +2,7 @@
 
 The live office admin walked the way the owner uses it, on the throwaway end-to-end office (pretend Stripe, practice mode on, nothing sent, no live data), at 1280 and 375 wide, as an admin and as a technician. In Settings, Repair was renamed "Sprinkler fix" at $160, Core aeration was turned off and a new service "Drip check" at $80 was added, to see which pickers follow.
 
-Every "Fixed" row was pressed and seen, then fixed on branch `claude/office-bug-hunt-b450a1` with a test that failed before the fix. Nothing is pushed.
+Every "Fixed" row was pressed and seen, then fixed on branch `claude/office-bug-hunt-b450a1` with a test that failed before the fix. It was then combined with pull request 458 on `office-bug-fixes`.
 
 ## Fixed
 
@@ -42,6 +42,11 @@ These need a new control, new words or a rule only the owner can set.
 | A | High | Any customer, Property, Edit | There is no address box anywhere in the office. A wrong street can never be corrected, and a job made from a request with no address says "Address needed" for good. The customer would read it too: the quote text says "Your quote for Fall blowout at Address needed is ready: $95." | An address in the Property card's Edit, and no message with that placeholder in it | `src/api/v1/customers/schemas.ts` `propertyInput` (`properties.update` takes no address), `_screens/PropertyFields.tsx`, `src/api/v1/jobs/handlers.ts:20` |
 | B | High | Settings, Billing, turn on Collect Colorado sales tax after jobs are paid | A paid $145 job with a taxable line turns to "Unpaid, Collect $12". Only lines already marked taxable do this, and no service is taxable today | A rule: tax only work not yet paid or complete when the switch is turned on. **Leave the switch off until this is fixed** | `src/lib/jobs/tax.ts`, read with today's setting by every total |
 | C | High | New quote; Change service on a quote; Add a line on a quote | The list is typed in code: "Drip check" (added in Settings) is missing, "Sprinkler repair" keeps its old name, a service turned off would still be offered (read in the code), and New quote ignores the yard's zones ($145 for 12 zones) | The list and price from Settings, as Create job now does. These files belong to the other session, so they were left alone: reuse `officeServices` in `_screens/new-job-model.ts` | `design/requests/request-catalogue.ts` `SERVICE_CHOICES`, `src/api/v1/quotes/handlers.ts` `quotes.create`, `_screens/NewJobQuote.tsx` |
+
+Since this was written, `quote-add-line-design` (pull request 458, merged) did most of C: Add a line on a quote and a job, and Change on a quote's own service line, read Settings, and New quote prices for the yard's zones. New quote's own picker still uses the typed list.
+
+| # | Severity | What was pressed | What happens | What it needs | Where |
+|---|---|---|---|---|---|
 | D | Medium | A customer with two properties | Their page shows only the first, New job from that page cannot choose the second, and there is no way to add one | A list of properties on the page | `_screens/customer-page-model.ts:218` |
 | E | Medium | The booking form after renaming a service in Settings | The price follows ($160 an hour), the name does not ("Sprinkler repair") | Whether the form should use the Settings name | `src/lib/booking/services.ts` `PRESENTATION` |
 | F | Medium | A website contact form | It sends names the catalogue does not have ("Winterization", "Spring Activation and System Check", "Full Irrigation Installs", "Other"), so Create job starts with nothing chosen and Send a quote with no price | Which service each choice means | `src/app/(site)/contact/contact-client.tsx:149` |
