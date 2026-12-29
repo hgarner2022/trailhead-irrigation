@@ -6,17 +6,16 @@ import { defineHandler } from "../../core/handler"
 import { Day, Id, today } from "../shared"
 import { MAX_OFFERED } from "@/lib/pass/server/area-days"
 import { holderOf } from "@/lib/scheduling/server/holds"
-import { loadOffers, namedOffers } from "@/lib/scheduling/server/offers"
+import { loadOffers, loadOfferShared, namedOffers } from "@/lib/scheduling/server/offers"
 import { ownOffers } from "../visible"
 import { addDays } from "@/lib/scheduling/calendar"
 import { preferenceDates } from "@/lib/booking/pass-visits"
-import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import { SEASON_KINDS, type SeasonKind } from "@/lib/settings/season-windows"
 import type { BookedVisit } from "@/lib/scheduling/offer"
 
 /** The most visits one call asks about (the Unscheduled panel's rows). */
 export const MAX_SUGGESTED = 50
-/** Visits asked about at once: each one reads the booked days again, so a long list is taken in small groups. */
+/** Visits asked about at once: the visits of a group see the times recommended to the groups before it as busy, and each other's only through the pad below. */
 const AT_ONCE = 6
 
 /** One offered day for a visit: the day, the rule's first open start of it (least added drive first) and the person whose start that is. */
@@ -51,7 +50,7 @@ export const scheduleSuggest = defineHandler({
   async run(ctx, input) {
     const ids = [...new Set(input.visitIds)]
     const found = await ctx.db
-      .select({ id: s.visit.id, kind: s.visit.kind, day: s.visit.scheduledOn, preference: s.visit.preference, town: s.property.town, lat: s.property.lat, lng: s.property.lng, season: s.job.season })
+      .select({ id: s.visit.id, kind: s.visit.kind, day: s.visit.scheduledOn, preference: s.visit.preference, minutes: s.visit.durationMinutes, town: s.property.town, lat: s.property.lat, lng: s.property.lng, zones: s.property.zones, season: s.job.season })
       .from(s.visit)
       .innerJoin(s.property, eq(s.property.id, s.visit.propertyId))
       .innerJoin(s.job, eq(s.job.id, s.visit.jobId))
@@ -59,7 +58,12 @@ export const scheduleSuggest = defineHandler({
     // the order asked for: a time recommended to an earlier visit is busy for a later one
     const rows = ids.flatMap((id) => found.find((r) => r.id === id) ?? [])
     const tomorrow = addDays(today(ctx), 1)
-    const timing = rows.some((r) => r.preference && !r.day) ? await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db }) : null
+    if (rows.length === 0) return { visits: [] }
+    // The organization's schedule (people, booked visits, holds, calendar blocks, time off, settings, services) is read ONCE for the whole list, over the days of every season asked
+    // about; each visit then only works the rule out for its own yard and length.
+    const asks = rows.map((row) => ({ today: today(ctx), season: row.season ?? 0 }))
+    const shared = await loadOfferShared(ctx.db, ctx.organizationId, asks, ctx.now)
+    const timing = rows.some((r) => r.preference && !r.day) ? await shared.seasonTiming() : null
     /** The Preference's days of a pass visit that has no day yet; null when it has none, or they have passed. */
     const withinOf = (row: (typeof rows)[number]) => {
       if (!timing || !row.preference || row.day || !row.season || !(SEASON_KINDS as readonly string[]).includes(row.kind)) return null
@@ -77,7 +81,7 @@ export const scheduleSuggest = defineHandler({
       const offered = await Promise.all(
         group.map(async (row) => {
           const ask = async (within: { from: string; to: string } | null) =>
-            ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: row.kind, town: row.town, visitId: row.id, season: row.season ?? 0, today: today(ctx), noticeFrom: null, count: MAX_OFFERED, excludeDays: row.day ? [row.day] : [], holder: holderOf(ctx), now: ctx.now, within: within ?? undefined, alsoBooked })))
+            ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: row.kind, town: row.town, visitId: row.id, own: { minutes: row.minutes, lat: row.lat, lng: row.lng, zones: row.zones }, season: row.season ?? 0, today: today(ctx), noticeFrom: null, count: MAX_OFFERED, excludeDays: row.day ? [row.day] : [], holder: holderOf(ctx), now: ctx.now, within: within ?? undefined, alsoBooked }, shared), shared))
           const within = withinOf(row)
           const inside = within ? await ask(within) : null
           // a Preference with no open time (or one that has passed) falls back to the season's open days, each marked as outside it

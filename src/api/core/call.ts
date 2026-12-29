@@ -151,3 +151,42 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
     })
   }
 }
+
+/**
+ * A load made of several reads, admitted and logged as ONE call (the admin's data load, `getLiveAdminData`): who the caller is today, the
+ * read scope, one rate check, a tech's scope read once, the reads themselves (run by `load`, each through `readWithin` or one of the list
+ * handlers' own whole-list loaders), a fault reported, and one `api_call` row saying who read it. `callApi` once per read did each of
+ * these once per read, and once per page of a list.
+ */
+export async function composedRead<T>(given: Ctx, path: string, load: (ctx: Ctx, scope: Awaited<ReturnType<typeof loadVisibleScope>>) => Promise<T>): Promise<T> {
+  const started = Date.now()
+  let status = 200
+  let ctx = given
+  try {
+    ctx = await currentCtx(given)
+    if (!hasScope(ctx.principal, "read")) throw new ApiError("forbidden", "This call needs the read scope")
+    await checkRate(ctx, {})
+    return await load(ctx, await loadVisibleScope(ctx))
+  } catch (error) {
+    status = error instanceof ApiError ? error.status : 500
+    if (status >= 500) reportError(error, "callApi", { handler: path, requestId: ctx.requestId })
+    throw error
+  } finally {
+    await logApiCall(ctx.db, ctx.principal, { method: "GET", path, status, durationMs: Date.now() - started })
+  }
+}
+
+/**
+ * One read inside a `composedRead`: the handler's own admission (its scope, its `tech` policy and the records a tech's input names), its
+ * input schema, its run and its output schema, exactly as `callApi` does them, without the rate check, the tech's scope re-read and the
+ * `api_call` row, which the load does once for all its reads. Only for a GET handler, and only for a caller with the read scope (never
+ * the public checkout or a customer, whose own gates live in `callApi`).
+ */
+export async function readWithin<I extends z.ZodObject, O extends z.ZodType>(given: Ctx, handler: Handler<I, O>, input: unknown): Promise<z.infer<O>> {
+  const ctx = await currentCtx(given)
+  if (handler.method !== "GET" || !hasScope(ctx.principal, "read") || !allowed(ctx, handler)) throw new ApiError("forbidden", isTech(ctx) ? "This is for an admin" : `This call needs the ${handler.scope} scope`)
+  const parsed = handler.input.safeParse(input ?? {})
+  if (!parsed.success) throw new ApiError("invalid", "The input did not match the schema", parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })))
+  if (isTech(ctx) && typeof handler.tech === "object") await assertTechRefs(ctx, handler.tech.refs(parsed.data))
+  return handler.output.parse(await handler.run(ctx, parsed.data)) as z.infer<O>
+}

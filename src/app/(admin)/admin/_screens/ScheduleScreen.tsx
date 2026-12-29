@@ -96,7 +96,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
   }, [base, world])
   const dataRef = useRef(data)
   useEffect(() => { dataRef.current = data })
-  const store = useMemo(() => (visitActions ? liveStore(base, { actions: visitActions, refresh: () => router.refresh() }) : base), [base, visitActions, router])
+  const store = useMemo(() => (visitActions ? liveStore(base, { actions: visitActions }) : base), [base, visitActions])
   /** New job is open; `day` is the day it was asked from (the Day view, an empty slot on the clock) */
   const [job, setJob] = useState<{ day?: string } | null>(null)
   const [texting, setTexting] = useState<string | null>(null)
@@ -193,7 +193,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
       {said && <Notice as="p" role="status" tone={said.tone} className="mb-3">{said.text}</Notice>}
       <ScheduleStage p={p} onNotify={visitActions ? (ids) => setTexting(ids[0] ?? null) : undefined} />
       {/* Notify the customer opens the message already written (the date-moved words, the new day and time, the visit's link), editable, then Send */}
-      {texted && <NotifyMoveDialog key={texted.id} visitId={texted.id} who={client?.firstName ?? texted.clientName.split(" ")[0] ?? "the customer"} actions={visitActions} open onOpenChange={(o) => !o && setTexting(null)} onSent={() => router.refresh()} />}
+      {texted && <NotifyMoveDialog key={texted.id} visitId={texted.id} who={client?.firstName ?? texted.clientName.split(" ")[0] ?? "the customer"} actions={visitActions} open onOpenChange={(o) => !o && setTexting(null)} />}
       {off && timeOffActions && <ScheduleTimeOff key={`${off.personId}-${off.day}-${off.offId ?? "new"}`} asks={ownPersonId !== undefined} target={off} people={p.people} data={data} today={today} actions={timeOffActions} onClose={() => setOff(null)} onSaid={setSaid} />}
       {!readOnly && <NewJob data={data} today={today} open={job !== null} onOpenChange={(o) => !o && setJob(null)} actions={visitActions} day={job?.day} />}
     </>

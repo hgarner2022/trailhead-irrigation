@@ -16,7 +16,7 @@ import { hasScope } from "@/lib/auth/principal"
 import type { Ctx } from "../../core/context"
 import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
-import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
+import { afterTimeCursor, cursorPage, ID_LIST_LIMIT, page, pageInput, timeCursor, WHOLE_LIST_CAP } from "../../core/pagination"
 import { canSeeContact, Channel, Id, Iso, today } from "../shared"
 import { assertSees, inScope, isTech } from "../visible"
 
@@ -30,30 +30,42 @@ const MessageOut = z.object({
   to: z.string().optional().describe("The address or number it went to. Only for callers with the write scope."),
 })
 
+type MessageRow = typeof s.messageLog.$inferSelect
+
+/** Message rows, newest first: the organization's, on the caller's own visits for a tech, with whatever else the caller filters by. */
+const messageRows = (ctx: Ctx, where: ReturnType<typeof and>, limit: number) =>
+  ctx.db
+    .select()
+    .from(s.messageLog)
+    .where(and(eq(s.messageLog.organizationId, ctx.organizationId), inScope(ctx, s.messageLog.visitId, "visit"), where))
+    .orderBy(desc(s.messageLog.createdAt), desc(s.messageLog.id))
+    .limit(limit)
+
+/** Message rows as `messages.list` answers them, an invoice message with its job: what the list handler and the admin's data load both return. */
+async function messageItems(ctx: Ctx, rows: MessageRow[]) {
+  // An invoice text is queued on the job (its key is invoice-<id>, with a day on a reminder), so the job comes from the invoice.
+  const invoiceKinds = rows.filter((m) => m.kind === "invoice" || m.kind === "invoice-reminder")
+  const customerIds = [...new Set(invoiceKinds.map((m) => m.customerId))]
+  const invoices = invoiceKinds.length ? await ctx.db.select({ id: s.invoice.id, jobId: s.invoice.jobId }).from(s.invoice).where(and(eq(s.invoice.organizationId, ctx.organizationId), customerIds.length <= ID_LIST_LIMIT ? inArray(s.invoice.customerId, customerIds) : undefined)) : []
+  const jobOf = (m: { kind: string; key: string }) => (m.kind === "invoice" || m.kind === "invoice-reminder" ? (invoices.find((i) => m.key === `invoice-${i.id}` || m.key.startsWith(`invoice-${i.id}-`))?.jobId ?? null) : null)
+  return rows.map((m) => ({
+    id: m.id, customerId: m.customerId, visitId: m.visitId, jobId: jobOf(m), channel: m.channel, kind: m.kind, subject: m.subject, body: m.body, status: m.status,
+    sentAt: m.sentAt?.toISOString() ?? null, createdAt: m.createdAt.toISOString(), deliveryStatus: m.deliveryStatus, ...(canSeeContact(ctx) ? { to: m.to, deliveryError: m.deliveryError } : {}),
+  }))
+}
+
+/** The newest messages the caller sees, as `messages.list` answers them, in one pass (at most `WHOLE_LIST_CAP`, older ones left out): the admin's data load. */
+export const allMessages = async (ctx: Ctx) => messageItems(ctx, await messageRows(ctx, undefined, WHOLE_LIST_CAP))
+
 export const messagesList = defineHandler({
   name: "messages.list",
   tech: { refs: (i) => [["customer", i.customerId], ["visit", i.visitId]] }, method: "GET", path: "/messages", scope: "read",
   summary: "The messages the app sent, newest first. Every message is outbound; filter by customer or visit.",
   input: z.object({ customerId: Id.optional(), visitId: Id.optional(), ...pageInput }), output: page(MessageOut),
   async run(ctx, input) {
-    const rows = await ctx.db
-      .select()
-      .from(s.messageLog)
-      .where(and(eq(s.messageLog.organizationId, ctx.organizationId), input.customerId ? eq(s.messageLog.customerId, input.customerId) : undefined, input.visitId ? eq(s.messageLog.visitId, input.visitId) : undefined, inScope(ctx, s.messageLog.visitId, "visit"), afterTimeCursor(s.messageLog.createdAt, s.messageLog.id, input.cursor)))
-      .orderBy(desc(s.messageLog.createdAt), desc(s.messageLog.id))
-      .limit(input.limit + 1)
+    const rows = await messageRows(ctx, and(input.customerId ? eq(s.messageLog.customerId, input.customerId) : undefined, input.visitId ? eq(s.messageLog.visitId, input.visitId) : undefined, afterTimeCursor(s.messageLog.createdAt, s.messageLog.id, input.cursor)), input.limit + 1)
     const result = cursorPage(rows, input.limit, timeCursor)
-    // An invoice text is queued on the job (its key is invoice-<id>, with a day on a reminder), so the job comes from the invoice.
-    const invoiceKinds = result.data.filter((m) => m.kind === "invoice" || m.kind === "invoice-reminder")
-    const invoices = invoiceKinds.length ? await ctx.db.select({ id: s.invoice.id, jobId: s.invoice.jobId }).from(s.invoice).where(and(eq(s.invoice.organizationId, ctx.organizationId), inArray(s.invoice.customerId, [...new Set(invoiceKinds.map((m) => m.customerId))]))) : []
-    const jobOf = (m: { kind: string; key: string }) => (m.kind === "invoice" || m.kind === "invoice-reminder" ? (invoices.find((i) => m.key === `invoice-${i.id}` || m.key.startsWith(`invoice-${i.id}-`))?.jobId ?? null) : null)
-    return {
-      next_cursor: result.next_cursor,
-      data: result.data.map((m) => ({
-        id: m.id, customerId: m.customerId, visitId: m.visitId, jobId: jobOf(m), channel: m.channel, kind: m.kind, subject: m.subject, body: m.body, status: m.status,
-        sentAt: m.sentAt?.toISOString() ?? null, createdAt: m.createdAt.toISOString(), deliveryStatus: m.deliveryStatus, ...(canSeeContact(ctx) ? { to: m.to, deliveryError: m.deliveryError } : {}),
-      })),
-    }
+    return { next_cursor: result.next_cursor, data: await messageItems(ctx, result.data) }
   },
 })
 

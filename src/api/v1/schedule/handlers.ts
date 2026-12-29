@@ -10,7 +10,7 @@ import { assertHoldOpen } from "@/lib/booking/server/flag"
 import { holderOf, holdSlots } from "@/lib/scheduling/server/holds"
 import { streetPoint } from "@/lib/scheduling/server/street-point"
 import { bookingLimitRange } from "@/lib/settings/booking-limits"
-import { loadOffers, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
+import { loadOffers, loadOfferShared, loadOpenDays, namedOffers } from "@/lib/scheduling/server/offers"
 import { firstBookableDay } from "@/lib/settings/scheduling"
 import { loadSchedulingRules } from "@/lib/settings/server/scheduling"
 import { AnyOfferOut, noticeFrom, readsWhy, StreetInput } from "./offers"
@@ -19,7 +19,7 @@ import { lowestScore } from "@/lib/scheduling/offer"
 import { timeText } from "@/emails/format"
 import { OFFERED } from "@/lib/pass/server/area-days"
 import { inBookableWindow, windowWords } from "@/lib/services-window"
-import { listPeople, resolvePersonId, Role, routePeople } from "../people/handlers"
+import { listPeople, resolvePersonId, Role } from "../people/handlers"
 import { PersonIdAlias } from "../visits/handlers"
 import { visitOut, visitsQuery, withJobCredit } from "../visits/queries"
 import { VisitOut } from "../visits/schemas"
@@ -133,23 +133,27 @@ export const scheduleSlots = defineHandler({
   input: z.object({ service: z.string().min(1).describe("A service key, e.g. `turn-on-8`."), zones: z.coerce.number().int().min(1).max(16).optional(), town: Town, street: StreetInput, from: Day.optional(), days: z.coerce.number().int().min(1).max(60).default(14) }),
   output: z.object({ data: z.array(SlotDay) }),
   async run(ctx, input) {
-    const [service] = await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, input.service)))
+    // with no day named the range starts at the caller's first day: tomorrow for the office, the saved notice after today for a customer (read beside the service, one wait for both)
+    const from = noticeFrom(ctx)
+    const [[service], notice] = await Promise.all([
+      ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, input.service))),
+      !input.from && from ? loadSchedulingRules(ctx.db, ctx.organizationId).then((rules) => rules.notice) : undefined,
+    ])
     if (!service) throw notFound("Service")
     if (!service.active || !service.bookable || service.quoteOnly) throw new ApiError("unprocessable", "This service is not booked online")
     if (input.zones !== undefined && ((service.minZones && input.zones < service.minZones) || (service.maxZones && input.zones > service.maxZones)))
       throw new ApiError("unprocessable", `This service covers ${service.minZones} to ${service.maxZones} zones`)
-    // with no day named the range starts at the caller's first day: tomorrow for the office, the saved notice after today for a customer
-    const from = noticeFrom(ctx)
-    const first = input.from ?? (from ? firstBookableDay((await loadSchedulingRules(ctx.db, ctx.organizationId)).notice, from) : addDays(today(ctx), 1))
+    const first = input.from ?? (from && notice ? firstBookableDay(notice, from) : addDays(today(ctx), 1))
     const last = addDays(first, input.days - 1)
     // A service carries the span of the year its visits may fall in (Settings > Services); a stretch with no day in it has nothing to offer.
     if (!Array.from({ length: input.days }, (_, i) => addDays(first, i)).some((d) => inBookableWindow(service, d)))
       throw new ApiError("unprocessable", `${service.name} days are ${windowWords(service)}; none of ${first} to ${last} fall in it`)
     // The one offer rule: each open day in the range, per person who has a gap of the service's length, with that person's open starts. Asked exactly as `bookings.create` asks it (counted from
     // today, the caller's own holds free, the season's window), so a day offered here is a day a booking takes.
-    const point = await streetPoint(ctx.db, ctx.organizationId, { street: input.street, town: input.town })
-    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: input.town, point, zones: input.zones, today: today(ctx), noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now, seasonWindow: true }, 120)
-    const names = new Map((await routePeople(ctx)).map((p) => [p.id, p.name]))
+    // the street's point and the organization's schedule are read together; the people's names come from the same read
+    const [point, shared] = await Promise.all([streetPoint(ctx.db, ctx.organizationId, { street: input.street, town: input.town }), loadOfferShared(ctx.db, ctx.organizationId, [{ today: today(ctx) }], ctx.now)])
+    const { open } = await loadOpenDays(ctx.db, { organizationId: ctx.organizationId, kind: service.kind, serviceKey: service.key, town: input.town, point, zones: input.zones, today: today(ctx), noticeFrom: noticeFrom(ctx), holder: holderOf(ctx), now: ctx.now, seasonWindow: true }, 120, shared)
+    const names = new Map(shared.people.map((p) => [p.id, p.name]))
     // a tech reads only their own open starts (who else is free is their schedule)
     const inRange = open.filter((o) => o.day >= first && o.day <= last).map((o) => ({ ...o, slots: o.slots.filter((x) => canSeePerson(ctx, x.personId)) })).filter((o) => o.slots.length > 0)
     // exactly one start across the range is the engine's pick: the lowest score (ties: earlier day, earlier start, lower person id)
@@ -188,7 +192,8 @@ export const scheduleOfferDays = defineHandler({
   }),
   async run(ctx, input) {
     const point = input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null
-    const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), noticeFrom: noticeFrom(ctx), count: input.count ?? OFFERED, holder: holderOf(ctx), now: ctx.now })))
+    const shared = await loadOfferShared(ctx.db, ctx.organizationId, [{ today: today(ctx), season: input.season }], ctx.now)
+    const offers = ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: input.kind, town: input.town, point, zones: input.zones, season: input.season, today: today(ctx), noticeFrom: noticeFrom(ctx), count: input.count ?? OFFERED, holder: holderOf(ctx), now: ctx.now }, shared), shared))
     // the day's suggested start: the recommended one when the day holds it, else the first (lowest score)
     const lead = (o: (typeof offers)[number]) => o.slots.find((x) => x.recommended) ?? o.slots[0]!
     if (!readsWhy(ctx)) {

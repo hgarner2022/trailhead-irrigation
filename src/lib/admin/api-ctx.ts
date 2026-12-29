@@ -1,4 +1,5 @@
 import "server-only"
+import { cache } from "react"
 import { asc, eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
@@ -6,6 +7,7 @@ import { makeCtx, systemPrincipal, type Ctx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
 import { accountPrincipal } from "@/lib/auth/account-principal"
 import { currentPrincipal } from "@/lib/auth/current"
+import { freshSessionPrincipal, sessionPrincipal } from "@/lib/auth/request"
 import type { PersonPrincipal } from "@/lib/auth/types"
 
 export interface CtxDeps {
@@ -20,10 +22,14 @@ async function db(deps: CtxDeps): Promise<Database> {
   return deps.database ? deps.database() : (await import("@/db")).db()
 }
 
-async function session(): Promise<PersonPrincipal | null> {
-  const { auth } = await import("@/auth")
-  return (await auth())?.principal ?? null
-}
+const session = sessionPrincipal
+
+/** `ctxFromSession()` with nothing injected: one context per server render (React `cache()`; a server action, a route handler and a test get a new one each call). */
+const sessionCtx = cache(async (): Promise<Ctx> => {
+  const fresh = await freshSessionPrincipal()
+  if (!fresh) throw new ApiError("unauthorized", "Sign in to continue")
+  return makeCtx((await import("@/db")).db(), fresh)
+})
 
 /**
  * The context for a server component or a server action: the signed-in
@@ -32,6 +38,9 @@ async function session(): Promise<PersonPrincipal | null> {
  * there is no self-HTTP hop and nothing a screen can do that the API cannot.
  */
 export async function ctxFromSession(deps: CtxDeps = {}): Promise<Ctx> {
+  // The layout, the page and its loaders each ask within one render: they share one context (so `callApi` re-reads the person once for all of them), and the
+  // session and the person are read once. Anything injected (a test's database, session or clock) takes the plain path below.
+  if (!deps.database && !deps.getSession && !deps.now && deps.clientIp === undefined) return sessionCtx()
   const principal = await (deps.getSession ?? session)()
   if (!principal) throw new ApiError("unauthorized", "Sign in to continue")
   const database = await db(deps)

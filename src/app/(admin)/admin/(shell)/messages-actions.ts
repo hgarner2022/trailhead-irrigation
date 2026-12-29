@@ -3,7 +3,9 @@
 import "server-only"
 import { callApi } from "@/api/core/call"
 import { conversationsGet, conversationsList, conversationsMarkRead, conversationsMarkUnread } from "@/api/v1/conversations/handlers"
+import { countUnreadConversations } from "@/api/v1/conversations/unread"
 import { messagesSend } from "@/api/v1/messages/handlers"
+import { loadVisibleScope } from "@/api/v1/visible"
 import type { ConversationRead, ConversationSummary } from "@/lib/admin/live-conversations"
 import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { requireAdmin } from "@/lib/auth/guard"
@@ -34,7 +36,12 @@ export const listConversations = async (input: { q?: string; unread?: boolean })
 export const getConversation = async (id: string): Promise<ActionOutcome<ConversationRead>> => read((ctx) => callApi(ctx, conversationsGet, { id }))
 
 /** The number of conversations with an unread reply: the top bar's badge, read by the layout and by the drawer's poll. */
-export const unreadMessages = async (): Promise<ActionOutcome<number>> => read(async (ctx) => (await callApi(ctx, conversationsList, { limit: 1 })).unreadCount)
+export const unreadMessages = async (): Promise<ActionOutcome<number>> =>
+  read(async (ctx) => {
+    // a count, not the inbox read for one number (`countUnreadConversations` is held equal to `conversations.list`'s `unreadCount`); a tech's scope first, as `callApi` does
+    await loadVisibleScope(ctx)
+    return countUnreadConversations(ctx)
+  })
 
 /** `conversations.markRead`: read for the whole team; Home's row for it clears. */
 export const markConversationRead = async (id: string): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, conversationsMarkRead, { id })))

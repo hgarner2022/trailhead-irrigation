@@ -4,7 +4,9 @@ import "server-only"
 import { callApi } from "@/api/core/call"
 import { ApiError } from "@/api/core/errors"
 import { invoicesCancel, invoicesChargeCard, invoicesRemind, invoicesResend } from "@/api/v1/invoices/handlers"
+import { countPastDueInvoices } from "@/api/v1/invoices/past-due"
 import { invoicesRows } from "@/api/v1/invoices/rows"
+import { loadVisibleScope } from "@/api/v1/visible"
 import { paymentsRecord } from "@/api/v1/payments/handlers"
 import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { requireAdmin } from "@/lib/auth/guard"
@@ -57,7 +59,10 @@ export const cancelInvoice = async (invoiceId: string): Promise<ActionOutcome> =
 export const pastDueInvoices = async (): Promise<ActionOutcome<number>> => {
   await requireAdmin("tech")
   try {
-    return { ok: true, data: (await callApi(await ctxFromSession(), invoicesRows, { limit: 1 })).totals.pastDue.count }
+    // a count, not the whole list read for one number (`countPastDueInvoices` is held equal to the list's Past due tile); a tech's scope first, as `callApi` does
+    const ctx = await ctxFromSession()
+    await loadVisibleScope(ctx)
+    return { ok: true, data: await countPastDueInvoices(ctx) }
   } catch (error) {
     return failure(error)
   }

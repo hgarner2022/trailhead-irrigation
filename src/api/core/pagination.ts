@@ -31,3 +31,12 @@ export function afterTimeCursor(createdAt: AnyColumn, id: AnyColumn, cursor: str
   if (!at || !rowId || Number.isNaN(Date.parse(at))) return undefined
   return sql`(${createdAt}, ${id}) < (${at}::timestamptz, ${rowId})`
 }
+
+/**
+ * The most rows one whole-organization read returns, newest first: what the admin's data load reached when it walked these lists a page
+ * at a time (100 pages of 100). A list longer than this is cut at its oldest end, as it was then.
+ */
+export const WHOLE_LIST_CAP = 10_000
+
+/** Past this many ids a follow-up query reads the whole organization (narrowed by the caller's scope as before) instead of listing ids. */
+export const ID_LIST_LIMIT = 500

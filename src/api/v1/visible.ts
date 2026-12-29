@@ -1,4 +1,5 @@
 import "server-only"
+import { cache } from "react"
 import { and, asc, eq, gte, inArray, isNull, sql, type Column, type SQL } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { schedulePeopleFor } from "@/lib/roles"
@@ -33,48 +34,76 @@ const JOB_MADE = ["job.sold", "job.requested"]
 export async function loadVisibleScope(ctx: Ctx): Promise<VisibleScope | null> {
   const p = ctx.principal
   if (!isTechPrincipal(p) || p.kind !== "person") return null
-  const org = ctx.organizationId
-  const email = p.email.toLowerCase()
+  const scope = await scopeInRender(ctx.db, ctx.organizationId, p.email.toLowerCase())
+  loaded.set(p, scope)
+  return scope
+}
+
+/**
+ * The scope's read, once per server render for each database, organization and email (React `cache()`): a page that makes ten calls as a tech reads the scope
+ * once, where it read it before every call. A render only reads, so nothing in it can make the scope stale. Outside a render (a server action, a route handler,
+ * a cron, a test) `cache()` remembers nothing and every call reads again, so a write is always followed by a fresh scope, as before.
+ */
+const scopeInRender = cache((db: Ctx["db"], org: string, email: string) => readScope(db, org, email))
+
+/** The reads themselves. Independent ones run together: what was twelve round trips one after another is at most five deep, two for a tech who has made nothing. */
+async function readScope(db: Ctx["db"], org: string, email: string): Promise<MutableScope> {
   // Whose schedules this person may open is `schedulePeopleFor` (a tech: themselves; a later tech lead: their team too).
-  const people = await ctx.db.select({ id: s.person.id, role: s.person.role, email: s.person.email, active: s.person.active, createdAt: s.person.createdAt }).from(s.person).where(eq(s.person.organizationId, org))
+  const people = await db.select({ id: s.person.id, role: s.person.role, email: s.person.email, active: s.person.active, createdAt: s.person.createdAt }).from(s.person).where(eq(s.person.organizationId, org))
   const me = people.find((x) => x.active && x.email?.toLowerCase() === email)
   const mine = me ? schedulePeopleFor(me, people).map((x) => x.id) : []
   const visitCols = { id: s.visit.id, jobId: s.visit.jobId, customerId: s.visit.customerId, propertyId: s.visit.propertyId }
-  const rows = mine.length ? await ctx.db.select(visitCols).from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.personId, mine))) : []
+  // The tie ends when the work is handed on: a job they made stays theirs while it has no visit yet, or a visit that is theirs or nobody's.
+  // Once every visit of it belongs to someone else (the office reassigned it), it is that person's and no longer theirs.
+  const handedOn = (visits: { personId: string | null }[]) => visits.length > 0 && visits.every((v) => v.personId !== null && !mine.includes(v.personId))
 
   // "Made by me" is read from `event.who`, an email: there is no person id on an event (a real-build column, see the tech-scope doc). An
   // event from before this person row existed is never theirs, so an address handed to a new person brings no one else's records with it.
   const byMe = and(eq(s.event.organizationId, org), sql`lower(${s.event.who}) = ${email}`, me ? gte(s.event.at, me.createdAt) : sql`false`)
-  const touched = await ctx.db.selectDistinct({ jobId: s.event.aboutId }).from(s.event).where(and(byMe, eq(s.event.about, "job"), inArray(s.event.kind, JOB_MADE)))
-  const candidates = touched.map((r) => r.jobId)
-  // the job is theirs only when its FIRST such event is: adding a visit to a job someone else made does not make the job theirs for good
-  const firsts = candidates.length
-    ? await ctx.db.select({ jobId: s.event.aboutId, who: s.event.who }).from(s.event).where(and(eq(s.event.organizationId, org), eq(s.event.about, "job"), inArray(s.event.kind, JOB_MADE), inArray(s.event.aboutId, candidates))).orderBy(asc(s.event.at), asc(s.event.createdAt), asc(s.event.id))
-    : []
-  const firstWho = new Map<string, string>()
-  for (const f of firsts) if (!firstWho.has(f.jobId)) firstWho.set(f.jobId, f.who.toLowerCase())
-  // A job made at the approval of a quote they created is theirs too (the customer's approval names no tech on the job's own event).
-  const myQuotes = await ctx.db.select({ id: s.quote.id }).from(s.quote).where(and(eq(s.quote.organizationId, org), sql`lower(${s.quote.createdBy}) = ${email}`))
-  const fromQuote = myQuotes.length ? await ctx.db.select({ id: s.job.id }).from(s.job).where(and(eq(s.job.organizationId, org), inArray(s.job.quoteId, myQuotes.map((q) => q.id)))) : []
-  const madeIds = [...new Set([...candidates.filter((id) => firstWho.get(id) === email), ...fromQuote.map((j) => j.id)])]
-  const madeJobs = madeIds.length ? await ctx.db.select({ id: s.job.id, customerId: s.job.customerId, propertyId: s.job.propertyId }).from(s.job).where(and(eq(s.job.organizationId, org), inArray(s.job.id, madeIds))) : []
-  const madeVisits = madeJobs.length ? await ctx.db.select({ ...visitCols, personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.jobId, madeJobs.map((j) => j.id)))) : []
-  // The tie ends when the work is handed on: a job they made stays theirs while it has no visit yet, or a visit that is theirs or nobody's.
-  // Once every visit of it belongs to someone else (the office reassigned it), it is that person's and no longer theirs.
-  const handedOn = (visits: { personId: string | null }[]) => visits.length > 0 && visits.every((v) => v.personId !== null && !mine.includes(v.personId))
-  const jobs = madeJobs.filter((j) => !handedOn(madeVisits.filter((v) => v.jobId === j.id)))
-  const waiting = madeVisits.filter((v) => v.personId === null && jobs.some((j) => j.id === v.jobId))
 
-  const madeCustomers = (await ctx.db.selectDistinct({ id: s.event.aboutId }).from(s.event).where(and(byMe, eq(s.event.about, "customer"), eq(s.event.kind, "customer.edited"), sql`${s.event.detail}->>'created' = 'true'`))).map((r) => r.id)
-  const madeRows = madeCustomers.length ? await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.organizationId, org), inArray(s.customer.id, madeCustomers))) : []
-  // the same for a customer they added: theirs until every visit that customer has belongs to someone else
-  const theirVisits = madeRows.length ? await ctx.db.select({ customerId: s.visit.customerId, personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.customerId, madeRows.map((c) => c.id)))) : []
-  const customers = madeRows.filter((c) => !handedOn(theirVisits.filter((v) => v.customerId === c.id)))
-  const yards = customers.length ? await ctx.db.select({ id: s.property.id }).from(s.property).where(and(eq(s.property.organizationId, org), inArray(s.property.customerId, customers.map((c) => c.id)))) : []
+  /** Their own visits. */
+  const ownVisits = async () => (mine.length ? db.select(visitCols).from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.personId, mine))) : [])
 
-  const scope = scopeOfVisits([...rows, ...waiting], { jobs, customerIds: customers.map((c) => c.id), propertyIds: yards.map((y) => y.id), personIds: mine }) as MutableScope
-  loaded.set(p, scope)
-  return scope
+  /** The jobs whose FIRST made event is theirs: adding a visit to a job someone else made does not make the job theirs for good. */
+  const jobsFromEvents = async () => {
+    const touched = await db.selectDistinct({ jobId: s.event.aboutId }).from(s.event).where(and(byMe, eq(s.event.about, "job"), inArray(s.event.kind, JOB_MADE)))
+    const candidates = touched.map((r) => r.jobId)
+    const firsts = candidates.length
+      ? await db.select({ jobId: s.event.aboutId, who: s.event.who }).from(s.event).where(and(eq(s.event.organizationId, org), eq(s.event.about, "job"), inArray(s.event.kind, JOB_MADE), inArray(s.event.aboutId, candidates))).orderBy(asc(s.event.at), asc(s.event.createdAt), asc(s.event.id))
+      : []
+    const firstWho = new Map<string, string>()
+    for (const f of firsts) if (!firstWho.has(f.jobId)) firstWho.set(f.jobId, f.who.toLowerCase())
+    return candidates.filter((id) => firstWho.get(id) === email)
+  }
+
+  /** A job made at the approval of a quote they created is theirs too (the customer's approval names no tech on the job's own event). */
+  const jobsFromQuotes = async () => {
+    const myQuotes = await db.select({ id: s.quote.id }).from(s.quote).where(and(eq(s.quote.organizationId, org), sql`lower(${s.quote.createdBy}) = ${email}`))
+    const fromQuote = myQuotes.length ? await db.select({ id: s.job.id }).from(s.job).where(and(eq(s.job.organizationId, org), inArray(s.job.quoteId, myQuotes.map((q) => q.id)))) : []
+    return fromQuote.map((j) => j.id)
+  }
+
+  /** The jobs they made that have not been handed on, with those jobs' visits nobody has yet. */
+  const madeWork = async () => {
+    const madeIds = [...new Set((await Promise.all([jobsFromEvents(), jobsFromQuotes()])).flat())]
+    const madeJobs = madeIds.length ? await db.select({ id: s.job.id, customerId: s.job.customerId, propertyId: s.job.propertyId }).from(s.job).where(and(eq(s.job.organizationId, org), inArray(s.job.id, madeIds))) : []
+    const madeVisits = madeJobs.length ? await db.select({ ...visitCols, personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.jobId, madeJobs.map((j) => j.id)))) : []
+    const jobs = madeJobs.filter((j) => !handedOn(madeVisits.filter((v) => v.jobId === j.id)))
+    return { jobs, waiting: madeVisits.filter((v) => v.personId === null && jobs.some((j) => j.id === v.jobId)) }
+  }
+
+  /** The customers they added, theirs until every visit that customer has belongs to someone else, and those customers' properties. */
+  const madeCustomers = async () => {
+    const ids = (await db.selectDistinct({ id: s.event.aboutId }).from(s.event).where(and(byMe, eq(s.event.about, "customer"), eq(s.event.kind, "customer.edited"), sql`${s.event.detail}->>'created' = 'true'`))).map((r) => r.id)
+    const madeRows = ids.length ? await db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.organizationId, org), inArray(s.customer.id, ids))) : []
+    const theirVisits = madeRows.length ? await db.select({ customerId: s.visit.customerId, personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.customerId, madeRows.map((c) => c.id)))) : []
+    const customers = madeRows.filter((c) => !handedOn(theirVisits.filter((v) => v.customerId === c.id)))
+    const yards = customers.length ? await db.select({ id: s.property.id }).from(s.property).where(and(eq(s.property.organizationId, org), inArray(s.property.customerId, customers.map((c) => c.id)))) : []
+    return { customers, yards }
+  }
+
+  const [rows, { jobs, waiting }, { customers, yards }] = await Promise.all([ownVisits(), madeWork(), madeCustomers()])
+  return scopeOfVisits([...rows, ...waiting], { jobs, customerIds: customers.map((c) => c.id), propertyIds: yards.map((y) => y.id), personIds: mine }) as MutableScope
 }
 
 /**

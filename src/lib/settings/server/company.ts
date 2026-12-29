@@ -1,8 +1,7 @@
 import "server-only"
-import { eq } from "drizzle-orm"
-import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { companyOf, type Company } from "../company"
+import { readSettingsRow } from "./settings-row"
 import { textingPhone } from "./texting-phone"
 
 /**
@@ -13,9 +12,7 @@ import { textingPhone } from "./texting-phone"
 export async function loadCompany(db?: Database, organizationId?: string): Promise<Company> {
   try {
     const database = db ?? (await import("@/db")).db()
-    const query = database.select({ settings: s.organization.settings }).from(s.organization)
-    const [org] = organizationId ? await query.where(eq(s.organization.id, organizationId)) : await query.limit(1)
-    return companyOf(org?.settings.company, textingPhone())
+    return companyOf((await readSettingsRow(database, organizationId ?? null))?.company, textingPhone())
   } catch (error) {
     console.warn("loadCompany: the settings could not be read, using the defaults", error)
     return companyOf(null, textingPhone())

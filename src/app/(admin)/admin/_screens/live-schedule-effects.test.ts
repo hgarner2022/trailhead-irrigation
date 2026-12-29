@@ -22,20 +22,18 @@ const world: ProtoWorld = {
 const ok = { ok: true as const, data: undefined }
 function setup(over: Partial<VisitActions> = {}) {
   const actions = { move: vi.fn(async () => ({ ok: true as const, data: { day: null, personId: null, startTime: null } })), edit: vi.fn(async () => ok), putBack: vi.fn(async () => ok), ...over } as unknown as VisitActions
-  const refresh = vi.fn()
   const base = createWorldStore(() => protoStateOf(world))
-  const store = liveStore(base, { actions, refresh })
-  return { actions, refresh, base, store }
+  const store = liveStore(base, { actions })
+  return { actions, base, store }
 }
 const settle = () => new Promise((r) => setTimeout(r, 0))
 
 describe("the live Schedule's moves", () => {
   it("a drag to another day with the same time is sent quietly, with no time and no text", async () => {
-    const { actions, store, refresh } = setup()
+    const { actions, store } = setup()
     store.dispatch({ type: "move", id: "v1", to: { day: "2026-11-13", personId: RYAN, start: 9 * 60 } })
     await settle()
     expect(actions.move).toHaveBeenCalledWith("v1", "2026-11-13", null, { personId: RYAN, notify: false })
-    expect(refresh).toHaveBeenCalled()
     // the calendar shows it at once, and the toast offers Notify the customer
     expect(store.getSnapshot().visits.find((b) => b.id === "v1")?.day).toBe("2026-11-13")
     expect(store.getSnapshot().toast?.offerNotify).toBe(true)
@@ -50,14 +48,13 @@ describe("the live Schedule's moves", () => {
   })
 
   it("a refused move is put back and the API's words are said", async () => {
-    const { store, refresh } = setup({ move: vi.fn(async () => ({ ok: false as const, message: "A time you choose is always told to the customer. Move it and text them." })) } as never)
+    const { store } = setup({ move: vi.fn(async () => ({ ok: false as const, message: "A time you choose is always told to the customer. Move it and text them." })) } as never)
     store.dispatch({ type: "move", id: "v1", to: { day: "2026-11-13", personId: RYAN, start: 9 * 60 } })
     await settle()
     const s = store.getSnapshot()
     expect(s.visits.find((b) => b.id === "v1")?.day).toBe("2026-11-12")
     expect(s.toast?.message).toBe("A time you choose is always told to the customer. Move it and text them.")
     expect(s.toast?.undo).toBeNull()
-    expect(refresh).not.toHaveBeenCalled()
   })
 
   it("a resize changes the length through Edit and never texts", async () => {

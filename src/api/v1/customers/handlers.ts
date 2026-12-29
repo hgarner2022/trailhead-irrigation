@@ -10,7 +10,7 @@ import { enqueueGeocode } from "@/lib/geocode"
 import { defineHandler } from "../../core/handler"
 import { ApiError, notFound } from "../../core/errors"
 import type { Ctx } from "../../core/context"
-import { afterTimeCursor, cursorPage, page, pageInput, timeCursor } from "../../core/pagination"
+import { afterTimeCursor, cursorPage, ID_LIST_LIMIT, page, pageInput, timeCursor, WHOLE_LIST_CAP } from "../../core/pagination"
 import { canSeeContact, canSeeYard, idInput, iso, today } from "../shared"
 import { admitCreated, assertSees, canSeeRow, inScope, isTech } from "../visible"
 import { hasScope } from "@/lib/auth/principal"
@@ -122,27 +122,39 @@ export async function getCustomerRow(ctx: Ctx, id: string) {
 async function nextFor(ctx: Ctx, rows: CustomerRow[]) {
   const ids = rows.map((r) => r.id)
   const day = today(ctx)
-  const visits = ids.length
-    ? await ctx.db
-        .select({ customerId: s.visit.customerId, kind: s.visit.kind, on: s.visit.scheduledOn, status: s.visit.status })
-        .from(s.visit)
-        .where(and(inArray(s.visit.customerId, ids), inArray(s.visit.status, ["scheduled", "unscheduled"]), inScope(ctx, s.visit.id, "visit")))
-        .orderBy(asc(s.visit.scheduledOn))
-    : []
+  const byId = ids.length <= ID_LIST_LIMIT
   const jobberIds = rows.flatMap((r) => (r.jobberClientId ? [r.jobberClientId] : []))
-  // the Jobber mirror is the office's: a tech reads none of it
-  const jobs = jobberIds.length && !isTech(ctx)
-    ? await ctx.db
-        .select({ clientId: s.jobberJob.clientId, title: s.jobberJob.title })
-        .from(s.jobberJob)
-        .where(and(inArray(s.jobberJob.clientId, jobberIds), eq(s.jobberJob.hasVisit, false), eq(s.jobberJob.status, "open")))
-    : []
+  const [visits, jobs] = await Promise.all([
+    ids.length
+      ? ctx.db
+          .select({ customerId: s.visit.customerId, kind: s.visit.kind, on: s.visit.scheduledOn, status: s.visit.status })
+          .from(s.visit)
+          .where(and(byId ? inArray(s.visit.customerId, ids) : eq(s.visit.organizationId, ctx.organizationId), inArray(s.visit.status, ["scheduled", "unscheduled"]), inScope(ctx, s.visit.id, "visit")))
+          .orderBy(asc(s.visit.scheduledOn))
+      : [],
+    // the Jobber mirror is the office's: a tech reads none of it
+    jobberIds.length && !isTech(ctx)
+      ? ctx.db
+          .select({ clientId: s.jobberJob.clientId, title: s.jobberJob.title })
+          .from(s.jobberJob)
+          .where(and(jobberIds.length <= ID_LIST_LIMIT ? inArray(s.jobberJob.clientId, jobberIds) : eq(s.jobberJob.organizationId, ctx.organizationId), eq(s.jobberJob.hasVisit, false), eq(s.jobberJob.status, "open")))
+      : [],
+  ])
+  // each customer's visits in the order read, and the first open Jobber job of each client
+  const visitsOf = new Map<string, (typeof visits)[number][]>()
+  for (const v of visits) {
+    const mine = visitsOf.get(v.customerId)
+    if (mine) mine.push(v)
+    else visitsOf.set(v.customerId, [v])
+  }
+  const jobOf = new Map<string, (typeof jobs)[number]>()
+  for (const j of jobs) if (j.clientId && !jobOf.has(j.clientId)) jobOf.set(j.clientId, j)
   return new Map(
     rows.map((r) => {
-      const mine = visits.filter((v) => v.customerId === r.id)
+      const mine = visitsOf.get(r.id) ?? []
       const booked = mine.find((v) => v.status === "scheduled" && v.on && v.on >= day)
       const waiting = mine.find((v) => v.status === "unscheduled")
-      const job = jobs.find((j) => j.clientId === r.jobberClientId)
+      const job = r.jobberClientId ? jobOf.get(r.jobberClientId) : undefined
       const next = booked
         ? { state: "scheduled" as const, kind: booked.kind, on: booked.on ?? undefined }
         : waiting
@@ -154,6 +166,44 @@ async function nextFor(ctx: Ctx, rows: CustomerRow[]) {
     }),
   )
 }
+
+/** Customer rows, newest first: the organization's, inside the caller's scope, with whatever else the caller filters by. */
+const customerRows = (ctx: Ctx, where: ReturnType<typeof and>, limit: number) =>
+  ctx.db
+    .select()
+    .from(s.customer)
+    .where(and(eq(s.customer.organizationId, ctx.organizationId), inScope(ctx, s.customer.id, "customer"), where))
+    .orderBy(desc(s.customer.createdAt), desc(s.customer.id))
+    .limit(limit)
+
+/** Customer rows as `customers.list` answers them: each with its first property's town (and street, as the caller may read it), whether it holds a pass, and what comes next. */
+async function customerItems(ctx: Ctx, rows: CustomerRow[]) {
+  const ids = rows.map((r) => r.id)
+  const byId = ids.length <= ID_LIST_LIMIT
+  const [next, towns, passes] = await Promise.all([
+    nextFor(ctx, rows),
+    ids.length ? ctx.db.select({ id: s.property.id, customerId: s.property.customerId, town: s.property.town, address: s.property.address }).from(s.property).where(and(byId ? inArray(s.property.customerId, ids) : eq(s.property.organizationId, ctx.organizationId), inScope(ctx, s.property.id, "property"))).orderBy(asc(s.property.createdAt)) : [],
+    ids.length
+      ? ctx.db.select({ customerId: s.job.customerId }).from(s.job).where(and(byId ? inArray(s.job.customerId, ids) : undefined, eq(s.job.organizationId, ctx.organizationId), isNotNull(s.job.season), isNull(s.job.cancelledAt), inScope(ctx, s.job.id, "job")))
+      : [],
+  ])
+  const firstOf = new Map<string, (typeof towns)[number]>()
+  for (const t of towns) if (!firstOf.has(t.customerId)) firstOf.set(t.customerId, t)
+  const withPass = new Set(passes.map((p) => p.customerId))
+  return rows.map((r) => {
+    const own = firstOf.get(r.id)
+    return {
+      ...customerOut(ctx, r),
+      town: own?.town ?? null,
+      ...(canSeeContact(ctx) ? { address: own?.address ?? null } : own && canSeeYard(ctx, own.id) ? { address: own.address } : {}),
+      hasPass: withPass.has(r.id),
+      next: next.get(r.id)!,
+    }
+  })
+}
+
+/** Every customer the caller sees, newest first, as `customers.list` answers them, in one pass (at most `WHOLE_LIST_CAP`): the admin's data load. */
+export const allCustomers = async (ctx: Ctx) => customerItems(ctx, await customerRows(ctx, undefined, WHOLE_LIST_CAP))
 
 export const customersList = defineHandler({
   name: "customers.list",
@@ -174,32 +224,9 @@ export const customersList = defineHandler({
           ...(canSeeContact(ctx) ? [sql`${s.customer.email} ilike ${like}`, sql`${s.customer.phone} ilike ${like}`] : []),
         )
       : undefined
-    const rows = await ctx.db
-      .select()
-      .from(s.customer)
-      .where(and(eq(s.customer.organizationId, ctx.organizationId), search, inScope(ctx, s.customer.id, "customer"), afterTimeCursor(s.customer.createdAt, s.customer.id, input.cursor)))
-      .orderBy(desc(s.customer.createdAt), desc(s.customer.id))
-      .limit(input.limit + 1)
+    const rows = await customerRows(ctx, and(search, afterTimeCursor(s.customer.createdAt, s.customer.id, input.cursor)), input.limit + 1)
     const result = cursorPage(rows, input.limit, timeCursor)
-    const ids = result.data.map((r) => r.id)
-    const next = await nextFor(ctx, result.data)
-    const towns = ids.length ? await ctx.db.select({ id: s.property.id, customerId: s.property.customerId, town: s.property.town, address: s.property.address }).from(s.property).where(and(inArray(s.property.customerId, ids), inScope(ctx, s.property.id, "property"))).orderBy(asc(s.property.createdAt)) : []
-    const passes = ids.length
-      ? await ctx.db.select({ customerId: s.job.customerId }).from(s.job).where(and(inArray(s.job.customerId, ids), eq(s.job.organizationId, ctx.organizationId), isNotNull(s.job.season), isNull(s.job.cancelledAt), inScope(ctx, s.job.id, "job")))
-      : []
-    return {
-      next_cursor: result.next_cursor,
-      data: result.data.map((r) => ({
-        ...customerOut(ctx, r),
-        town: towns.find((t) => t.customerId === r.id)?.town ?? null,
-        ...(() => {
-          const own = towns.find((t) => t.customerId === r.id)
-          return canSeeContact(ctx) ? { address: own?.address ?? null } : own && canSeeYard(ctx, own.id) ? { address: own.address } : {}
-        })(),
-        hasPass: passes.some((p) => p.customerId === r.id),
-        next: next.get(r.id)!,
-      })),
-    }
+    return { next_cursor: result.next_cursor, data: await customerItems(ctx, result.data) }
   },
 })
 
