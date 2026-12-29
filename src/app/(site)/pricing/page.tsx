@@ -182,11 +182,11 @@ export default async function PricingPage() {
             className="group mt-6 flex flex-col gap-4 rounded-lg border-2 border-primary bg-cream p-6 md:flex-row md:items-center md:justify-between transition-colors hover:bg-primary/5"
           >
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark">Season Pass</p>
+              <p className="type-site-fine font-semibold uppercase tracking-widest text-primary-dark">Season Pass</p>
               <p className="type-site-heading text-navy">
                 Turn-on and blowout on one schedule, with your days picked when you reserve
               </p>
-              <p className="text-sm text-muted-foreground">
+              <p className="type-site-small text-muted-foreground">
                 From {dollars(p.seasonPassFrom)} for up to 6 zones, charged after each visit at the prices above.
               </p>
             </div>
@@ -238,7 +238,7 @@ export default async function PricingPage() {
                   ]}
                 />
                 <div className="mt-5 pt-4 border-t border-border">
-                  <p className="text-xs text-muted-foreground">
+                  <p className="type-site-fine text-muted-foreground">
                     <strong className="text-foreground">Note:</strong> The one setup we don&apos;t work on is PVC pipe run straight to the spray heads. If you don&apos;t know what pipe you have, book anyway and we&apos;ll sort it out on the phone.
                   </p>
                 </div>

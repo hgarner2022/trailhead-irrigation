@@ -33,7 +33,7 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
             <dt className="type-label text-muted-foreground">Receipt number</dt>
             <dd data-slot="receipt-number" className="type-body text-foreground">{receiptNumber(receipt.id)}</dd>
             <dt className="type-label text-muted-foreground">From</dt>
-            <dd className="type-body text-foreground">{`${receipt.business.name}, ${receipt.business.phone}`}</dd>
+            <dd className="type-body text-foreground">{receipt.business.name}, <span className="whitespace-nowrap">{receipt.business.phone}</span></dd>
             <dt className="type-label text-muted-foreground">Paid by</dt>
             <dd className="type-body text-foreground">{receipt.customerName}</dd>
             {receipt.address && (

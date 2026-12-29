@@ -93,6 +93,12 @@ h1, h2, h3 {
 @utility type-site-figure { font-family: var(--font-display); font-size: var(--type-site-figure); font-weight: var(--font-weight-bold); line-height: 1; letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
 @utility type-site-stat { font-family: var(--font-display); font-size: var(--type-site-stat); font-weight: var(--font-weight-bold); line-height: 1; letter-spacing: var(--tracking-display); @media (min-width: 48rem) { font-size: var(--type-site-stat-wide); } }
 @utility type-site-lead { font-family: var(--font-sans); font-size: var(--type-site-lead); font-weight: var(--font-weight-normal); line-height: 1.55; @media (min-width: 48rem) { font-size: var(--type-site-lead-wide); } }
+/* The website's running text: size and line only, so weight and colour stay on the element. A `leading-*` class still wins. */
+@utility type-site-fine { font-size: var(--type-site-fine); line-height: var(--tw-leading, var(--text-xs--line-height)); }
+@utility type-site-small { font-size: var(--type-site-small); line-height: var(--tw-leading, var(--text-sm--line-height)); }
+@utility type-site-body { font-size: var(--type-site-body); line-height: var(--tw-leading, var(--text-base--line-height)); }
+@utility type-site-large { font-size: var(--type-site-large); line-height: var(--tw-leading, var(--text-lg--line-height)); }
+@utility type-site-xl { font-size: var(--type-site-xl); line-height: var(--tw-leading, var(--text-xl--line-height)); }
 :is(h1, h2, h3).type-site-title { line-height: 1.1; }
 :is(h1, h2, h3).type-site-heading { line-height: 1.15; }
 :is(h1, h2, h3):is(.type-site-sub, .type-site-card) { line-height: 1.2; }

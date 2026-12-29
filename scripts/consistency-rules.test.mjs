@@ -38,7 +38,7 @@ test("text-px: an arbitrary text size fails outside the admin group (which has i
   assert.match(check(BLOCKS, "PassCard.tsx", cls("text-[11px] uppercase")).join(), /text-px: .*text-\[11px\]/)
   assert.match(check(SECTIONS, "Map.tsx", cls("text-[10px]")).join(), /text-px/)
   assert.match(check(BOOKING, "Step.tsx", cls("md:text-[0.8rem]")).join(), /text-px/)
-  assert.deepEqual(check(SECTIONS, "Map.tsx", cls("text-xs")), [])
+  assert.deepEqual(check(SECTIONS, "Map.tsx", cls("type-site-fine")), [])
   assert.deepEqual(check(ADMIN, "Grid.tsx", cls("text-[11px]")), [])
   // a colour or a length in brackets is not a size
   assert.deepEqual(check(BLOCKS, "Card.tsx", cls("text-[var(--ink)] size-[18px]")), [])
@@ -48,7 +48,7 @@ test("customer-raw-size: a raw text size fails in the customer's route groups on
   for (const dirs of [ACCOUNT, BOOKING, ["app", "(checkout)", "pay", "_screens"]]) assert.match(check(dirs, "Screen.tsx", cls("text-sm text-muted-foreground")).join(), /customer-raw-size: .*text-sm/)
   assert.match(check(ACCOUNT, "Screen.tsx", cls("sm:text-2xl")).join(), /customer-raw-size/)
   assert.deepEqual(check(ACCOUNT, "Screen.tsx", cls("type-meta text-muted-foreground text-navy text-center")), [])
-  assert.deepEqual(check(SITE, "page.tsx", cls("text-sm")), [])
+  assert.deepEqual(check(SITE, "page.tsx", cls("type-site-small")), [])
   assert.deepEqual(check(ADMIN, "Screen.tsx", cls("text-sm")), [])
 })
 
@@ -151,11 +151,12 @@ test("the gate fails on each rule in a real walk, the website's pages included, 
   assert.doesNotMatch(ok.out, /corner rounded-md|arbitrary text size/)
 })
 
-test("site-display-size: text-2xl and larger is a role on the website (sections and the (site) pages), and only there", () => {
+test("site-display-size: every text size is a role on the website (sections and the (site) pages), and only there", () => {
   for (const dirs of [SITE, SECTIONS]) {
     assert.match(check(dirs, "Thing.tsx", cls("font-display text-3xl font-bold")).join(), /site-display-size: .*text-3xl/)
     assert.match(check(dirs, "Thing.tsx", cls("text-2xl md:text-4xl")).join(), /site-display-size/)
-    assert.doesNotMatch(check(dirs, "Thing.tsx", cls("type-site-heading text-navy text-sm text-xl")).join(), /site-display-size/)
+    assert.match(check(dirs, "Thing.tsx", cls("text-sm")).join(), /site-display-size: .*text-sm/)
+    assert.doesNotMatch(check(dirs, "Thing.tsx", cls("type-site-heading text-navy type-site-small type-site-xl")).join(), /site-display-size/)
   }
   for (const dirs of [ADMIN, BLOCKS, UI]) assert.doesNotMatch(check(dirs, "Thing.tsx", cls("text-3xl")).join(), /site-display-size/)
 })

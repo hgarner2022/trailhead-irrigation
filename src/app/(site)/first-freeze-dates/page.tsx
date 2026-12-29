@@ -128,21 +128,21 @@ const FAQS = [
 const REVIEWS = pickReviews("Daniel Cooperider", "Jen Wilbers", "Paul Griffin")
 
 function Cell({ y }: { y?: { firstFrost: string | null; hardFreeze: string | null; through: string; year: number } }) {
-  if (!y) return <td className="px-4 py-3 text-sm text-muted-foreground">No record</td>
+  if (!y) return <td className="px-4 py-3 type-site-small text-muted-foreground">No record</td>
   const partial = !isComplete(y)
   if (!y.hardFreeze) {
     return (
       <td className="px-4 py-3 align-top">
-        <span className="block text-sm font-semibold text-foreground">{partial ? `None through ${short(y.through)}` : "None recorded"}</span>
-        {y.firstFrost && <span className="block text-xs text-muted-foreground mt-0.5">Frost {short(y.firstFrost)}</span>}
+        <span className="block type-site-small font-semibold text-foreground">{partial ? `None through ${short(y.through)}` : "None recorded"}</span>
+        {y.firstFrost && <span className="block type-site-fine text-muted-foreground mt-0.5">Frost {short(y.firstFrost)}</span>}
       </td>
     )
   }
   const november = parts(y.hardFreeze).m >= 11
   return (
     <td className="px-4 py-3 align-top">
-      <span className={cn("block text-sm font-semibold", november ? "text-primary-dark" : "text-foreground")}>{short(y.hardFreeze)}</span>
-      {y.firstFrost && <span className="block text-xs text-muted-foreground mt-0.5">Frost {short(y.firstFrost)}</span>}
+      <span className={cn("block type-site-small font-semibold", november ? "text-primary-dark" : "text-foreground")}>{short(y.hardFreeze)}</span>
+      {y.firstFrost && <span className="block type-site-fine text-muted-foreground mt-0.5">Frost {short(y.firstFrost)}</span>}
     </td>
   )
 }
@@ -214,7 +214,7 @@ export default async function FirstFreezeDatesPage() {
 
             <Card className="bg-cream h-full">
               <CardContent className="p-8 flex flex-col h-full">
-                <p className="text-xs font-semibold uppercase tracking-widest text-primary-dark">At a glance</p>
+                <p className="type-site-fine font-semibold uppercase tracking-widest text-primary-dark">At a glance</p>
                 <p className="mt-3 flex flex-wrap items-baseline gap-x-2">
                   <span className="type-site-figure text-navy">
                     {medianLow} to {medianHigh}
@@ -234,12 +234,12 @@ export default async function FirstFreezeDatesPage() {
                     ],
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-6 py-3">
-                      <dt className="text-sm text-muted-foreground shrink-0">{k}</dt>
-                      <dd className="text-sm font-semibold text-foreground text-right">{v}</dd>
+                      <dt className="type-site-small text-muted-foreground shrink-0">{k}</dt>
+                      <dd className="type-site-small font-semibold text-foreground text-right">{v}</dd>
                     </div>
                   ))}
                 </dl>
-                <p className="mt-4 text-xs text-muted-foreground">Data checked {long(FREEZE_DATA_GENERATED)}.</p>
+                <p className="mt-4 type-site-fine text-muted-foreground">Data checked {long(FREEZE_DATA_GENERATED)}.</p>
                 <div className="mt-auto pt-6 hidden lg:block">
                   <Link href={bookLink(book, "winterization")} className={buttonVariants({ size: "lg", className: "w-full" })}>
                     Book Online
@@ -266,13 +266,13 @@ export default async function FirstFreezeDatesPage() {
             <table className="w-full min-w-[720px] text-left [font-variant-numeric:tabular-nums]">
               <thead>
                 <tr className="border-b border-border">
-                  <th scope="col" className="px-4 py-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  <th scope="col" className="px-4 py-3 type-site-fine font-semibold uppercase tracking-widest text-muted-foreground">
                     Year
                   </th>
                   {FREEZE_STATIONS.map((s) => (
                     <th key={s.id} scope="col" className="px-4 py-3 align-top">
-                      <span className="block text-sm font-semibold text-foreground">{s.name}</span>
-                      <span className="block text-xs font-normal text-muted-foreground mt-0.5">
+                      <span className="block type-site-small font-semibold text-foreground">{s.name}</span>
+                      <span className="block type-site-fine font-normal text-muted-foreground mt-0.5">
                         Nearest to {s.towns.join(" and ")}
                       </span>
                     </th>
@@ -282,7 +282,7 @@ export default async function FirstFreezeDatesPage() {
               <tbody className="divide-y divide-border">
                 {YEARS.map((year) => (
                   <tr key={year}>
-                    <th scope="row" className="px-4 py-3 align-top font-display text-xl font-semibold text-navy">
+                    <th scope="row" className="px-4 py-3 align-top font-display type-site-xl font-semibold text-navy">
                       {year}
                     </th>
                     {FREEZE_STATIONS.map((s) => (
@@ -293,7 +293,7 @@ export default async function FirstFreezeDatesPage() {
               </tbody>
             </table>
           </div>
-          <p className="text-sm text-muted-foreground max-w-[70ch]">
+          <p className="type-site-small text-muted-foreground max-w-[70ch]">
             Source: NOAA GHCN-Daily station records ({FREEZE_STATIONS.map((s) => s.id).join(", ")}), daily minimum
             temperature, August through December of each year. {CURRENT_YEAR} is in progress and shows data through{" "}
             {long(thisYearThrough)}. Erie has no reporting temperature station.
@@ -335,7 +335,7 @@ export default async function FirstFreezeDatesPage() {
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="First freeze questions" titleId="freeze-faq" className="mb-10" />
           <FaqList faqs={FAQS} itemBg="cream" />
-          <p className="text-sm text-muted-foreground text-center mt-8">
+          <p className="type-site-small text-muted-foreground text-center mt-8">
             Ready to get on the schedule? See{" "}
             <Link href="/sprinkler-blowout" className="text-primary-dark hover:underline font-semibold">
               sprinkler blowout and winterization

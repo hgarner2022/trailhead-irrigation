@@ -43,8 +43,8 @@ function AuthorByline({ light }: { light?: boolean }) {
         <span
           className={
             light
-              ? "text-sm font-semibold text-white whitespace-nowrap"
-              : "text-sm font-semibold text-foreground whitespace-nowrap"
+              ? "type-site-small font-semibold text-white whitespace-nowrap"
+              : "type-site-small font-semibold text-foreground whitespace-nowrap"
           }
         >
           {AUTHOR.name}
@@ -52,8 +52,8 @@ function AuthorByline({ light }: { light?: boolean }) {
         <span
           className={
             light
-              ? "text-xs text-white/80 whitespace-nowrap"
-              : "text-xs text-muted-foreground whitespace-nowrap"
+              ? "type-site-fine text-white/80 whitespace-nowrap"
+              : "type-site-fine text-muted-foreground whitespace-nowrap"
           }
         >
           {AUTHOR.role}
@@ -72,7 +72,7 @@ function FeaturedCard({ post }: { post: BlogPost }) {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_60%)]" />
 
       <div className="relative p-6 md:p-8 flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-3 text-xs font-semibold uppercase tracking-wider text-white/90">
+        <div className="flex items-center justify-between gap-3 type-site-fine font-semibold uppercase tracking-wider text-white/90">
           <span>Latest post</span>
           <time dateTime={post.date} className="font-normal normal-case tracking-normal text-white/80">
             {formatDate(post.date)}
@@ -83,7 +83,7 @@ function FeaturedCard({ post }: { post: BlogPost }) {
           {post.title}
         </h2>
 
-        <p className="text-white/85 text-base leading-relaxed max-w-3xl line-clamp-2">
+        <p className="text-white/85 type-site-body leading-relaxed max-w-3xl line-clamp-2">
           {post.excerpt}
         </p>
 
@@ -104,21 +104,21 @@ function StandardCard({ post }: { post: BlogPost }) {
       <div className="flex flex-col gap-3 grow">
         <time
           dateTime={post.date}
-          className="text-xs text-muted-foreground"
+          className="type-site-fine text-muted-foreground"
         >
           {formatDate(post.date)}
         </time>
         {post.category && (
-          <span className="text-xs font-semibold uppercase tracking-wider text-foreground">
+          <span className="type-site-fine font-semibold uppercase tracking-wider text-foreground">
             {post.category}
           </span>
         )}
 
-        <h3 className="text-lg font-bold text-foreground leading-tight group-hover:text-primary transition-colors">
+        <h3 className="type-site-large font-bold text-foreground leading-tight group-hover:text-primary transition-colors">
           {post.title}
         </h3>
 
-        <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3 grow">
+        <p className="type-site-small text-muted-foreground leading-relaxed line-clamp-3 grow">
           {post.excerpt}
         </p>
       </div>

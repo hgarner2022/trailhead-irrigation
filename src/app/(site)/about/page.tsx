@@ -58,7 +58,7 @@ export default async function AboutPage() {
             imageSide="left"
           >
               <SectionHeader tagline="Locally owned and operated" taglineAsEyebrow title="Meet Ryan Garner" titleId="about-ryan" align="left" />
-              <div className="flex flex-col gap-4 text-muted-foreground text-lg leading-relaxed">
+              <div className="flex flex-col gap-4 text-muted-foreground type-site-large leading-relaxed">
                 <p>
                   I started in irrigation as a kid, working with my dad. More than ten years and hundreds of
                   Front Range yards later, it is still the work I love.
@@ -104,7 +104,7 @@ export default async function AboutPage() {
         <div className="container-padding-x mx-auto max-w-7xl">
           <SplitSection image={{ src: "/images/ryan-boys.jpg", alt: "Ryan Garner's three boys sitting in a soccer goal in the backyard" }}>
               <SectionHeader tagline="Go find your trail" taglineAsEyebrow title="Three boys and a lot of trail" titleId="about-family" align="left" />
-              <div className="flex flex-col gap-4 text-muted-foreground text-lg leading-relaxed">
+              <div className="flex flex-col gap-4 text-muted-foreground type-site-large leading-relaxed">
                 <p>
                   I live in Erie with my wife and our three boys. We hike, bike and ski together, and
                   &quot;Go find your trail&quot; is how our family spends its time.

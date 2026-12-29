@@ -45,7 +45,7 @@ export default async function BookPage() {
       <section className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-3xl flex flex-col gap-6">
           <JobberEmbed />
-          <p className="text-xs text-muted-foreground leading-relaxed text-center">
+          <p className="type-site-fine text-muted-foreground leading-relaxed text-center">
             By booking, you agree to our{" "}
             <Link href="/privacy" className="text-primary-dark hover:underline">
               Privacy Policy
@@ -92,7 +92,7 @@ export default async function BookPage() {
                   titleId="book-aeration-cross"
                   align="left"
                 />
-                <p className="text-sm text-muted-foreground leading-relaxed">
+                <p className="type-site-small text-muted-foreground leading-relaxed">
                   Aeration opens up compacted soil so water, air and nutrients
                   reach the roots, which Front Range clay needs. It starts at
                   $125, the window runs from the end of August through October,

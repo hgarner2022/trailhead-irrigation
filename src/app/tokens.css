@@ -208,6 +208,11 @@
   --type-site-stat-wide: var(--text-3xl);    /* 30 from 768 px */
   --type-site-lead: var(--text-base);        /* 16: the sentence under a title or a heading */
   --type-site-lead-wide: var(--text-lg);     /* 18 from 768 px */
+  --type-site-fine: var(--text-xs);                /* 12: the website's running text */
+  --type-site-small: var(--text-sm);               /* 14: the website's running text */
+  --type-site-body: var(--text-base);              /* 16: the website's running text */
+  --type-site-large: var(--text-lg);               /* 18: the website's running text */
+  --type-site-xl: var(--text-xl);                  /* 20: the website's running text */
 
   /* TYPE ROLES, the admin: the same idea one step denser (meta 13 is in the values block) */
   --type-admin-title: var(--text-2xl);   /* 24: the one h1 of a list page and of a record page */

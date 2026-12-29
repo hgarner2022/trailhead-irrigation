@@ -220,7 +220,7 @@ export default async function SprinklerRepairPage() {
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="Sprinkler repair questions" titleId="repair-faq" className="mb-10" />
           <FaqList faqs={REPAIR_FAQS} itemBg="background" />
-          <p className="text-sm text-muted-foreground text-center mt-8">
+          <p className="type-site-small text-muted-foreground text-center mt-8">
             For more on what to look for, read{" "}
             <Link href="/blog/signs-irrigation-system-needs-repair" className="text-primary-dark hover:underline font-semibold">
               seven signs your sprinkler system needs repair

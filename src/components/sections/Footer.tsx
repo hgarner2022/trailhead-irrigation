@@ -23,18 +23,18 @@ const companyLinks = (bookHref: string) => [
 function FooterLinks({ heading, links, account }: { heading: string; links: { label: string; href: string }[]; account?: boolean }) {
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="font-semibold text-sm uppercase tracking-wider text-white/50">{heading}</h3>
+      <h3 className="font-semibold type-site-small uppercase tracking-wider text-white/50">{heading}</h3>
       <nav className="flex flex-col gap-0 md:gap-2" aria-label={heading}>
         {links.map((link) => (
           <Link
             key={`${heading}-${link.label}`}
             href={link.href}
-            className="flex min-h-(--control-touch) w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0"
+            className="flex min-h-(--control-touch) w-fit items-center type-site-small text-white/70 hover:text-primary-light transition-colors md:min-h-0"
           >
             {link.label}
           </Link>
         ))}
-        {account && <AccountLink className="flex min-h-(--control-touch) w-fit items-center text-sm text-white/70 hover:text-primary-light transition-colors md:min-h-0" />}
+        {account && <AccountLink className="flex min-h-(--control-touch) w-fit items-center type-site-small text-white/70 hover:text-primary-light transition-colors md:min-h-0" />}
       </nav>
     </div>
   )
@@ -53,19 +53,19 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
                 <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={200} height={150} className="h-24 w-auto" />
               </Link>
               <p className="type-site-sub text-white">Go find your trail.</p>
-              <p className="text-sm text-white/70 max-w-xs">
+              <p className="type-site-small text-white/70 max-w-xs">
                 Sprinkler turn-ons, repairs, blowouts and new systems across Northern Colorado. Locally owned and owner-operated.
               </p>
               <div className="flex flex-col gap-0 md:gap-2.5 mt-2">
-                <a href={company.phoneTel} className="flex min-h-(--control-touch) items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
+                <a href={company.phoneTel} className="flex min-h-(--control-touch) items-center gap-2 md:min-h-0 type-site-small text-white/70 hover:text-primary-light transition-colors">
                   <Phone className="h-4 w-4 shrink-0" />
                   {company.phoneDisplay}
                 </a>
-                <a href={`mailto:${company.email}`} className="flex min-h-(--control-touch) items-center gap-2 md:min-h-0 text-sm text-white/70 hover:text-primary-light transition-colors">
+                <a href={`mailto:${company.email}`} className="flex min-h-(--control-touch) items-center gap-2 md:min-h-0 type-site-small text-white/70 hover:text-primary-light transition-colors">
                   <Mail className="h-4 w-4 shrink-0" />
                   {company.email}
                 </a>
-                <div className="flex items-start gap-2 text-sm text-white/70">
+                <div className="flex items-start gap-2 type-site-small text-white/70">
                   <MapPin className="h-4 w-4 shrink-0 mt-0.5" />
                   {company.addressLine}
                 </div>
@@ -79,7 +79,7 @@ export function Footer({ company, bookHref = bookLink(BOOK_LINKS_OFF) }: { compa
 
           <Separator className="bg-white/10" />
 
-          <div data-nosnippet className="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/50">
+          <div data-nosnippet className="flex flex-col sm:flex-row items-center justify-between gap-3 type-site-small text-white/50">
             <p>
               &copy; {new Date().getFullYear()} Trailhead Lawn & Irrigation LLC. All rights reserved.
             </p>

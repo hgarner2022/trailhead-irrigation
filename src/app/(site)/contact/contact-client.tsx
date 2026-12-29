@@ -61,7 +61,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                         />
                       </svg>
                     </div>
-                    <p className="text-lg font-semibold text-foreground">
+                    <p className="type-site-large font-semibold text-foreground">
                       Message sent.
                     </p>
                     <p className="text-muted-foreground">
@@ -129,14 +129,14 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="service"
-                      className="text-sm font-semibold text-foreground"
+                      className="type-site-small font-semibold text-foreground"
                     >
                       Service needed
                     </label>
                     <select
                       id="service"
                       name="service"
-                      className="h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-10 md:text-sm"
+                      className="h-11 w-full rounded-lg border border-border bg-background px-3 py-2 type-site-body text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-10 md:type-site-small"
                       required
                     >
                       <option value="">Select a service...</option>
@@ -157,9 +157,9 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                     rows={5}
                   />
                   {error && (
-                    <p className="text-sm text-destructive">{error}</p>
+                    <p className="type-site-small text-destructive">{error}</p>
                   )}
-                  <p className="text-xs text-muted-foreground leading-relaxed">
+                  <p className="type-site-fine text-muted-foreground leading-relaxed">
                     By submitting this form, you agree to our{" "}
                     <a href="/privacy" className="text-primary-dark hover:underline">
                       Privacy Policy
@@ -256,7 +256,7 @@ function ContactItem({
     <div className="flex items-start gap-3">
       <Icon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
       <div>
-        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="type-site-small text-muted-foreground">{label}</p>
         <p className="text-foreground font-semibold">{children}</p>
       </div>
     </div>

@@ -216,7 +216,7 @@ export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_
             <CardContent className="p-6 md:p-8 flex flex-col gap-5">
               {results.needsUpgrades ? (
                 <>
-                  <h3 className="text-lg font-semibold text-foreground">
+                  <h3 className="type-site-large font-semibold text-foreground">
                     Your estimated savings*
                   </h3>
 
@@ -249,7 +249,7 @@ export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_
 
                   {/* Per-upgrade breakdown */}
                   <div className="border-t border-border pt-4 flex flex-col gap-3">
-                    <p className="text-sm font-semibold text-foreground">
+                    <p className="type-site-small font-semibold text-foreground">
                       Upgrade breakdown
                     </p>
                     {!hasSmartController && (
@@ -282,10 +282,10 @@ export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_
                   <div className="flex items-center justify-center w-12 h-12 rounded-full bg-success/10">
                     <Droplets className="w-6 h-6 text-success" />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground">
+                  <h3 className="type-site-large font-semibold text-foreground">
                     Your system is already efficient
                   </h3>
-                  <p className="text-sm text-muted-foreground max-w-xs">
+                  <p className="type-site-small text-muted-foreground max-w-xs">
                     You already have a smart controller and MPR nozzles. A drip
                     zone conversion or a yard layout evaluation is the next place
                     to look for savings.
@@ -303,7 +303,7 @@ export function WaterSavingsCalculator({ rachio, bookHref = bookLink(BOOK_LINKS_
         </Grid>
 
         {/* Disclaimer */}
-        <p className="text-center text-white/40 text-xs mt-6 max-w-2xl mx-auto">
+        <p className="text-center text-white/40 type-site-fine mt-6 max-w-2xl mx-auto">
           * These numbers are estimates based on typical usage and your city&apos;s
           published water rates. Actual savings depend on your property, soil
           type, sun exposure, and watering habits.{" "}
@@ -332,12 +332,12 @@ function SelectField({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <label className="text-sm font-semibold text-white/80">{label}</label>
+      <label className="type-site-small font-semibold text-white/80">{label}</label>
       <div className="relative">
         <select
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full appearance-none bg-white text-foreground font-semibold text-base md:text-sm rounded-lg pl-4 pr-10 py-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
+          className="w-full appearance-none bg-white text-foreground font-semibold type-site-body md:type-site-small rounded-lg pl-4 pr-10 py-3 cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring transition-shadow"
         >
           {options.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -364,9 +364,9 @@ function ResultStat({
     <div className="flex flex-col gap-1.5 rounded-lg bg-stone p-3">
       <div className="flex items-center gap-1.5">
         {icon}
-        <span className="text-xs text-muted-foreground">{label}</span>
+        <span className="type-site-fine text-muted-foreground">{label}</span>
       </div>
-      <span className="text-lg font-bold text-foreground">{value}</span>
+      <span className="type-site-large font-bold text-foreground">{value}</span>
     </div>
   )
 }
@@ -384,8 +384,8 @@ function BreakdownRow({
 }) {
   return (
     <div className="flex flex-col gap-1 rounded-lg bg-cream p-3">
-      <span className="text-sm font-semibold text-foreground">{label}</span>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <span className="type-site-small font-semibold text-foreground">{label}</span>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 type-site-fine text-muted-foreground">
         <span>Saves {gallons.toLocaleString()} gal/yr</span>
         <span>Saves ${Math.round(dollars)}/yr</span>
         <span>Cost: ${cost.toLocaleString()}</span>

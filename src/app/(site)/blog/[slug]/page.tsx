@@ -180,7 +180,7 @@ export default async function BlogPostPage({
         {/* Back link */}
         <Link
           href="/blog"
-          className={cn(TAP_44, "inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8")}
+          className={cn(TAP_44, "inline-flex items-center gap-1.5 type-site-small text-muted-foreground hover:text-foreground transition-colors mb-8")}
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Blog
@@ -188,7 +188,7 @@ export default async function BlogPostPage({
 
         {/* Post header */}
         <header className="mb-8">
-          <div className="flex items-center gap-3 text-sm text-muted-foreground mb-2">
+          <div className="flex items-center gap-3 type-site-small text-muted-foreground mb-2">
             <time dateTime={post.date}>
               {new Date(post.date).toLocaleDateString("en-US", {
                 year: "numeric",
@@ -213,10 +213,10 @@ export default async function BlogPostPage({
               />
             </Link>
             <div className="flex flex-col leading-tight">
-              <Link href="/about" className="text-sm font-semibold text-foreground hover:text-primary transition-colors">
+              <Link href="/about" className="type-site-small font-semibold text-foreground hover:text-primary transition-colors">
                 Ryan Garner
               </Link>
-              <span className="text-xs text-muted-foreground">
+              <span className="type-site-fine text-muted-foreground">
                 Founder &middot; Trailhead Lawn &amp; Irrigation
               </span>
             </div>
@@ -229,7 +229,7 @@ export default async function BlogPostPage({
             aria-label="Table of contents"
             className="mb-10 p-5 bg-stone rounded-lg border border-border"
           >
-            <p className="text-sm font-semibold text-foreground mb-3">
+            <p className="type-site-small font-semibold text-foreground mb-3">
               In this article
             </p>
             <ul className="flex flex-col gap-1.5">
@@ -237,7 +237,7 @@ export default async function BlogPostPage({
                 <li key={heading.id}>
                   <a
                     href={`#${heading.id}`}
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                    className="type-site-small text-muted-foreground hover:text-primary transition-colors"
                   >
                     {heading.text}
                   </a>
@@ -267,7 +267,7 @@ export default async function BlogPostPage({
               return (
                 <h3
                   key={i}
-                  className="text-xl font-semibold text-foreground mt-4 mb-1"
+                  className="type-site-xl font-semibold text-foreground mt-4 mb-1"
                 >
                   {text}
                 </h3>
@@ -329,14 +329,14 @@ export default async function BlogPostPage({
                   <Link key={related.slug} href={`/blog/${related.slug}`}>
                     <Card className="h-full hover:shadow-md transition-shadow">
                       <CardContent className="p-4">
-                        <p className="text-xs text-muted-foreground mb-1">
+                        <p className="type-site-fine text-muted-foreground mb-1">
                           {new Date(related.date).toLocaleDateString("en-US", {
                             month: "short",
                             day: "numeric",
                             year: "numeric",
                           })}
                         </p>
-                        <p className="text-sm font-semibold text-foreground leading-snug">
+                        <p className="type-site-small font-semibold text-foreground leading-snug">
                           {related.title}
                         </p>
                       </CardContent>

@@ -236,7 +236,7 @@ export default async function SpringTurnOnPage() {
         <div className="container-padding-x mx-auto max-w-3xl">
           <SectionHeader title="Spring turn-on questions" titleId="turn-on-faq" className="mb-10" />
           <FaqList faqs={TURN_ON_FAQS} itemBg="background" />
-          <p className="text-sm text-muted-foreground text-center mt-8">
+          <p className="type-site-small text-muted-foreground text-center mt-8">
             For more on timing, read our{" "}
             <Link href="/blog/spring-sprinkler-startup-colorado" className="text-primary-dark hover:underline font-semibold">
               spring startup guide

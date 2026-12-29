@@ -59,7 +59,7 @@ export function ServiceAreaMap({
                 <li key={c.slug}>
                   <Link
                     href={`/services/${c.slug}`}
-                    className={cn(TAP_44, "max-md:after:-inset-x-2 text-sm font-semibold text-primary-dark underline underline-offset-4 decoration-primary/40 hover:decoration-primary")}
+                    className={cn(TAP_44, "max-md:after:-inset-x-2 type-site-small font-semibold text-primary-dark underline underline-offset-4 decoration-primary/40 hover:decoration-primary")}
                   >
                     {c.name}
                   </Link>
@@ -99,18 +99,18 @@ export function ServiceAreaMap({
             </svg>
 
             {/* Road labels and landmarks, in HTML so the type stays crisp */}
-            <span className="absolute text-xs font-semibold uppercase tracking-widest text-muted-foreground" style={{ left: `${I25_X}%`, top: "3%", transform: "translateX(6px)" }}>
+            <span className="absolute type-site-fine font-semibold uppercase tracking-widest text-muted-foreground" style={{ left: `${I25_X}%`, top: "3%", transform: "translateX(6px)" }}>
               I-25
             </span>
-            <span className="absolute text-xs font-semibold uppercase tracking-widest text-muted-foreground" style={{ left: `${US287_X}%`, bottom: "3%", transform: "translateX(-100%) translateX(-6px)" }}>
+            <span className="absolute type-site-fine font-semibold uppercase tracking-widest text-muted-foreground" style={{ left: `${US287_X}%`, bottom: "3%", transform: "translateX(-100%) translateX(-6px)" }}>
               US 287
             </span>
-            <span className="absolute flex items-center gap-1.5 text-xs text-muted-foreground" style={{ left: `${BOULDER.x}%`, top: `${BOULDER.y}%`, transform: "translate(-30%, -50%)" }}>
+            <span className="absolute flex items-center gap-1.5 type-site-fine text-muted-foreground" style={{ left: `${BOULDER.x}%`, top: `${BOULDER.y}%`, transform: "translate(-30%, -50%)" }}>
               <span className="h-2 w-2 rounded-full bg-border" />
               Boulder
             </span>
-            <span className="absolute top-3 right-4 flex flex-col items-center text-xs font-semibold text-muted-foreground" aria-hidden="true">
-              <span className="font-display text-base leading-none text-navy">N</span>
+            <span className="absolute top-3 right-4 flex flex-col items-center type-site-fine font-semibold text-muted-foreground" aria-hidden="true">
+              <span className="font-display type-site-body leading-none text-navy">N</span>
               <span className="h-3 w-px bg-muted-foreground/60" />
             </span>
 
@@ -145,8 +145,8 @@ export function ServiceAreaMap({
                   <span
                     className={
                       isCurrent
-                        ? "font-display text-xl font-bold text-navy whitespace-nowrap"
-                        : "text-sm font-semibold text-foreground group-hover:text-primary transition-colors whitespace-nowrap"
+                        ? "font-display type-site-xl font-bold text-navy whitespace-nowrap"
+                        : "type-site-small font-semibold text-foreground group-hover:text-primary transition-colors whitespace-nowrap"
                     }
                   >
                     {c.name}
@@ -154,7 +154,7 @@ export function ServiceAreaMap({
                 </Link>
               )
             })}
-            <p className="absolute bottom-3 right-4 text-xs uppercase tracking-widest text-muted-foreground">Not to scale</p>
+            <p className="absolute bottom-3 right-4 type-site-fine uppercase tracking-widest text-muted-foreground">Not to scale</p>
           </div>
         </SplitAside>
       </div>
