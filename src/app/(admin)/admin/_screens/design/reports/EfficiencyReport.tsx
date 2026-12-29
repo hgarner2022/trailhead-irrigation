@@ -69,7 +69,7 @@ export function EfficiencyReport({ days, bookings, today, onBack }: EfficiencyRe
       figure("visits", "Visits", (w) => w.visits, (f) => String(f.visits), "Visits"),
       figure("perDay", "Visits a day", (w) => w.visitsPerDay, perDayWords, "A day per person"),
       figure("drive", "Driving per visit", (w) => w.drivePerVisit, driveWords, "Driving per visit"),
-      figure("onSite", "Day at visits", (w) => w.onSite, onSiteWords, "At visits"),
+      figure("onSite", "Time at visits", (w) => w.onSite, onSiteWords, "Time at visits"),
       figure("taken", "Recommended taken", (w) => w.takenShare, takenCount, "Recommended taken"),
       figure("oneTown", "Days in one town", (w) => w.oneTownDays, oneTownWords, "Days in one town"),
     ]
@@ -77,7 +77,7 @@ export function EfficiencyReport({ days, bookings, today, onBack }: EfficiencyRe
   const band = [
     { label: "Visits a day per person", value: perDayWords(total), sub: `${plural(total.visits, "visit")} over ${plural(total.days, "day")}`, icon: ListChecks, subOnPhone: true },
     { label: "Driving per visit", value: driveWords(total), sub: "Planned from addresses, not tracked", icon: Truck, subOnPhone: true },
-    { label: "Day spent at visits", value: onSiteWords(total), sub: "Share of working hours, as planned", icon: Clock, subOnPhone: true },
+    { label: "Time at visits", value: onSiteWords(total), sub: "Share of working hours, as planned", icon: Clock, subOnPhone: true },
     { label: "Recommended time taken", value: takenWords(total), sub: total.booked ? `${total.took} of ${plural(total.booked, "customer booking")}` : "No customer bookings recorded yet", icon: CircleCheck, subOnPhone: true },
   ]
   return (
