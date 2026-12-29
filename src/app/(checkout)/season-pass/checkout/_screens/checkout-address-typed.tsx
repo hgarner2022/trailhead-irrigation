@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label"
 import { isTypedPlace, typedPlace, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
 import { useServiceArea } from "@/components/blocks/service-area-context"
 import type { ServiceArea } from "@/lib/settings/service-area"
+import { Grid } from "@/components/ui/grid"
 
 // The typed fallback, shown only after a search found nothing ("We can't find it. Enter it here."): street, city and a required ZIP. The ZIP decides whether we serve the yard and the city is
 // checked against it (a mismatch is a quiet line under the city, Hannah, Nov 22 2026). It works with no lookup
@@ -130,7 +131,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
         />
         {note("line1")}
       </div>
-      <div className="grid gap-6 sm:grid-cols-[1fr_8rem]">
+      <Grid columns="short-end" gap="lg">
         <div className="grid gap-2">
           <Label htmlFor={`${id}-city`} className="type-label text-muted-foreground">
             City
@@ -170,7 +171,7 @@ export function TypedAddress({ place, initialLine1, attempted, cityAsked, focusO
           />
           {note("zip")}
         </div>
-      </div>
+      </Grid>
     </div>
   )
 }

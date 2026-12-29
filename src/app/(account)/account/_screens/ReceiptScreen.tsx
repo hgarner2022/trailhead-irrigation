@@ -8,6 +8,7 @@ import { PrintButton } from "./PrintButton"
 import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
 import { usd } from "@/lib/portal/words"
 import { PageContainer } from "@/components/ui/page-container"
+import { Grid } from "@/components/ui/grid"
 
 // The printable receipt for one payment, built from the payment row: who paid, for what, how and when. It is the receipt for a check, Venmo or cash
 // payment, which has no card receipt; a card payment's page also links the card receipt. "What we did" (the visit's checklist and the photos shared with the customer) sits under the
@@ -27,7 +28,7 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
             </div>
             <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-10 w-auto" />
           </div>
-          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[8rem_1fr]">
+          <Grid as="dl" columns="label-column" gapX="lg" gapY="snug">
             {/* the same number the receipt email carries, so a customer quoting it to Ryan matches both */}
             <dt className="type-label text-muted-foreground">Receipt number</dt>
             <dd data-slot="receipt-number" className="type-body text-foreground">{receiptNumber(receipt.id)}</dd>
@@ -55,7 +56,7 @@ export function ReceiptScreen({ receipt }: { receipt: ReceiptOutType }) {
                 <dd className="type-body text-foreground">{receipt.reference}</dd>
               </>
             )}
-          </dl>
+          </Grid>
           <div>
             {receipt.lines.length > 0 && <PriceLines lines={receipt.lines.map((l) => ({ name: l.quantity > 1 ? `${l.name} × ${l.quantity}` : l.name, value: usd(l.quantity * l.unitPrice) }))} />}
             <PriceTotal label="Amount paid" value={usd(receipt.amount)} />

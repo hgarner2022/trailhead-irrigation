@@ -1,6 +1,7 @@
-import { Grid } from "@/components/ui/grid"
+import { Grid, COLUMNS } from "@/components/ui/grid"
 import { DsGroup, DsItem } from "./ds-kit"
 import { FIELD_COLOURS, FIELD_HAPTICS, FIELD_ICON, FIELD_MOTION, FIELD_PAIRS, FIELD_SIZES, FIELD_TYPE, contrast } from "@/lib/field/tokens"
+import { cn } from "@/lib/utils"
 
 // The field tier's tokens, read from `src/lib/field/tokens.ts` (the one source the Expo app imports; `tokens.test.ts` keeps it equal to the web CSS). Colours with their contrast ratios, the type roles, sizes, motion, haptics and the icon rules.
 // Swatches are drawn with the web's own token classes, so what is shown is what ships.
@@ -57,7 +58,7 @@ export function FieldTokens() {
         <DsItem name="Roles" use="Type by role, never by size. On a phone the app is one step larger than the desktop, everywhere (Dec 2 2026): body 17, quiet 15, nothing under 13 (set while a field screen is mounted, base.css [data-field-type]).">
           <ul className="flex flex-col gap-4">
             {FIELD_TYPE.map((t) => (
-              <li key={t.role} className="grid items-baseline gap-1 sm:grid-cols-[9rem_1fr_14rem]">
+              <li key={t.role} className={cn("grid items-baseline gap-1", COLUMNS["type-row"])}>
                 <code className="text-sm">{t.cls}</code>
                 <span className={t.cls}>{t.role === "figure" ? "$145" : t.role === "caption" ? "Gate code" : "206 Coal Creek Dr"}</span>
                 <span className="text-sm text-muted-foreground">{t.size} pt, {t.weight}, {t.ios}. {t.use}.</span>

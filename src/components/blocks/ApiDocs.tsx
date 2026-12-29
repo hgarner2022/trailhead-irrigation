@@ -27,7 +27,7 @@ function Fields({ label, fields }: { label: string; fields: DocField[] }) {
       ) : (
         <dl className="mt-2 divide-y divide-border rounded-lg border border-border bg-card">
           {fields.map((f) => (
-            <div key={f.name} className="grid gap-x-4 gap-y-0.5 px-3 py-2 text-sm sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
+            <Grid key={f.name} columns="label-field" gapX="md" className="gap-y-0.5 px-3 py-2 text-sm">
               <dt className="break-words font-mono text-sm text-navy">
                 {f.name}
                 {f.required && <span className="ml-1 text-xs text-destructive" title="Required"> required</span>}
@@ -36,7 +36,7 @@ function Fields({ label, fields }: { label: string; fields: DocField[] }) {
                 <span className="break-words font-mono text-xs text-foreground">{f.type}</span>
                 {f.description && <span className="block">{f.description}</span>}
               </dd>
-            </div>
+            </Grid>
           ))}
         </dl>
       )}
@@ -94,7 +94,7 @@ export function ApiDocs({ model, className }: ApiDocsProps) {
           </div>
         </Grid>
       </header>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <Grid columns="rail" gap="xl" className="mt-8">
         <nav aria-label="Resources" className="lg:sticky lg:top-6 lg:self-start">
           <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
             {model.resources.map((r) => (
@@ -118,7 +118,7 @@ export function ApiDocs({ model, className }: ApiDocsProps) {
             </section>
           ))}
         </div>
-      </div>
+      </Grid>
     </div>
   )
 }

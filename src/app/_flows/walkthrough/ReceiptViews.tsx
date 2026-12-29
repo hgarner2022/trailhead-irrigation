@@ -7,6 +7,7 @@ import { ReceiptScreen } from "@/app/(account)/account/_screens/ReceiptScreen"
 import { BUSINESS, receiptNumber } from "@/emails/format"
 import { fullDay } from "@/lib/portal/words"
 import { CARD, PAYMENT_ID, receiptEmailOf, receiptOf, receiptText, type ReceiptFacts, type Way } from "./receipt-data"
+import { Grid } from "@/components/ui/grid"
 
 // The receipt as the customer meets it (Hannah, Nov 19 2026): the text bubble, the email rendered in a frame, and the receipt page (the account's own
 // ReceiptScreen; a refund's page is the same card with the refund's words). Shared by the customer walkthrough's Receipts step and the admin
@@ -43,7 +44,7 @@ export function RefundPage({ facts }: { facts?: ReceiptFacts } = {}) {
             </div>
             <Image src="/images/logo-badge.png" alt="Trailhead Lawn & Irrigation" width={57} height={40} className="h-10 w-auto" />
           </div>
-          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-[8rem_1fr]">
+          <Grid as="dl" columns="label-column" gapX="lg" gapY="snug">
             <dt className="text-sm font-medium text-muted-foreground">Receipt number</dt>
             <dd className="text-base text-foreground">{receiptNumber(facts?.id ?? PAYMENT_ID)}</dd>
             <dt className="text-sm font-medium text-muted-foreground">From</dt>
@@ -52,7 +53,7 @@ export function RefundPage({ facts }: { facts?: ReceiptFacts } = {}) {
             <dd className="text-base text-foreground">{facts?.customerName && !facts.customerName.startsWith("Andrea") ? "Card" : CARD}</dd>
             <dt className="text-sm font-medium text-muted-foreground">For</dt>
             <dd className="text-base text-foreground">{`${facts?.jobName ?? "Sprinkler repair"}, ${facts?.address ?? "480 Briggs St, Erie"}`}</dd>
-          </dl>
+          </Grid>
           <p className="flex items-baseline justify-between gap-4 text-xl font-semibold text-foreground">
             <span>Amount refunded</span>
             <span>${facts?.amount ?? priceOf("repair")}</span>

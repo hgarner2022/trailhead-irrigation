@@ -1,6 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PageContainer } from "@/components/ui/page-container"
+import { Grid, GridCol } from "@/components/ui/grid"
 
 // What a customer's route shows while its data loads (Next's loading.tsx): grey shapes in the layout of the page that is coming, so nothing jumps when it arrives. No words, no
 // spinner; the only motion is the skeleton's own pulse, which is off under prefers-reduced-motion. Each is a main marked busy and hidden from screen readers. Pure render.
@@ -31,8 +32,8 @@ function Rows({ count }: { count: number }) {
 function AccountHomeLoading() {
   return (
     <PageContainer as="main" width="page" data-slot="account-loading" data-page="home" aria-busy="true" aria-hidden className="py-8 sm:py-12">
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <div className="space-y-6">
+      <Grid cols={{ base: 1, lg: 12 }} gap="lg">
+        <GridCol span={{ base: "full", lg: 7 }} className="space-y-6">
           <Card><CardContent className="space-y-4 p-6">
             <Skeleton className={`h-5 w-24 ${SHAPE}`} />
             <Title width="w-64" />
@@ -40,9 +41,9 @@ function AccountHomeLoading() {
             <div className="flex gap-3"><Skeleton className={`h-11 w-32 ${SHAPE}`} /><Skeleton className={`h-11 w-32 ${SHAPE}`} /></div>
           </CardContent></Card>
           <Rows count={3} />
-        </div>
-        <div className="space-y-3"><Skeleton className={`aspect-[1.6/1] w-full rounded-lg ${SHAPE}`} /><Skeleton className={`h-4 w-48 ${SHAPE}`} /></div>
-      </div>
+        </GridCol>
+        <GridCol span={{ base: "full", lg: 5 }} className="space-y-3"><Skeleton className={`aspect-[1.6/1] w-full rounded-lg ${SHAPE}`} /><Skeleton className={`h-4 w-48 ${SHAPE}`} /></GridCol>
+      </Grid>
     </PageContainer>
   )
 }
