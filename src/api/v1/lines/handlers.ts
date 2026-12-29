@@ -78,12 +78,12 @@ export const linesAdd = defineHandler({
   scope: "write",
   status: 201,
   summary:
-    "Add a line to a job that is still open: priced from a catalogue service (its name, what it includes and its taxable flag are copied at that moment) or a free line with its own name. A price of 0 is a line to price later. Refused on a canceled job, on a job paid in full, and on a Season Pass.",
+    "Add a line to a job that is still open: priced from a catalogue service (its name, what it includes and its taxable flag are copied at that moment, a name or description given with it standing in for the service's own on this line only) or a free line with its own name. A price of 0 is a line to price later. Refused on a canceled job, on a job paid in full, and on a Season Pass.",
   input: z.object({
       jobId: Id,
       serviceKey: z.string().min(2).max(40).optional().describe("The active catalogue service the line is for; it gives the line its name, description and taxable flag."),
-      name: z.string().trim().min(1).max(120).optional().describe("Needed for a free line; a service's own name is used otherwise."),
-      description: z.string().trim().min(1).max(1000).nullable().optional().describe("What the visit includes, with no price in it."),
+      name: z.string().trim().min(1).max(120).optional().describe("Needed for a free line; for a service, left out, its own name is used."),
+      description: z.string().trim().min(1).max(1000).nullable().optional().describe("What the visit includes, with no price in it. For a service, left out, its own; null for none."),
       quantity: z.number().int().min(1).max(1000).default(1),
       unitPrice: money.optional().describe("Whole dollars; a service's fixed price when left out, else 0 (unpriced)."),
       taxable: z.boolean().optional().describe("Left out, the service's flag, else false."),
@@ -98,7 +98,7 @@ export const linesAdd = defineHandler({
       if (!service || !service.active) throw new ApiError("invalid", "That service is not offered", [{ path: "serviceKey", message: "No active service has that key" }])
     }
     const row = await addJobLine(ctx.db, {
-      organizationId: ctx.organizationId, jobId: job.id, name: service?.name ?? input.name!, description: service?.description ?? input.description ?? null, quantity: input.quantity,
+      organizationId: ctx.organizationId, jobId: job.id, name: input.name ?? service!.name, description: input.description !== undefined ? input.description : (service?.description ?? null), quantity: input.quantity,
       unitPrice: input.unitPrice ?? service?.price ?? 0, taxable: input.taxable ?? service?.taxable ?? false, serviceId: service?.id ?? null, now: ctx.now,
     })
     await lineEvent(ctx, job, "job.line-added", { line: row.id, name: row.name, quantity: row.quantity, unitPrice: row.unitPrice })
@@ -112,8 +112,8 @@ export const linesUpdate = defineHandler({
   method: "PATCH",
   path: "/lines/{id}",
   scope: "write",
-  summary: "Change a live line's name, quantity or unit price on an open job. Refused on a canceled line or job, once the line's visit is done and paid, on a job paid in full, and on a Season Pass.",
-  input: z.object({ id: Id, name: z.string().trim().min(1).max(120).optional(), quantity: z.number().int().min(1).max(1000).optional(), unitPrice: money.optional() }),
+  summary: "Change a live line's name, description, quantity or unit price on an open job. Refused on a canceled line or job, once the line's visit is done and paid, on a job paid in full, and on a Season Pass.",
+  input: z.object({ id: Id, name: z.string().trim().min(1).max(120).optional(), description: z.string().trim().min(1).max(1000).nullable().optional(), quantity: z.number().int().min(1).max(1000).optional(), unitPrice: money.optional() }),
   output: LineOut,
   async run(ctx, { id, ...changes }) {
     const line = await loadLine(ctx, id)

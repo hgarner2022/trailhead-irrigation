@@ -203,20 +203,15 @@ describe("the quote's own page", () => {
     expect(band.querySelectorAll("a")).toHaveLength(0)
     expect(screen.getByText("Notes and history")).toBeInTheDocument()
   })
-  it("changes the service on a Draft: the service line is replaced, the notes and other lines stay, and the history says so", async () => {
+  it("changes the service on a Draft from Edit on its line: the line is replaced, the notes and other lines stay, and the history says so", async () => {
     const store = createQuoteStore()
     store.addLine(DANA, { name: "Zone 3 line", amount: 90 })
     render(<QuotePage store={store} quoteId={DANA} now={QUOTES_NOW} />)
-    await userEvent.click(screen.getByRole("button", { name: "More" }))
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Change service" }))
-    const dialog = screen.getByRole("dialog")
-    // the picker starts on the quote's own service, so nothing can be confirmed until another is chosen
-    expect(within(dialog).getByRole("combobox", { name: "What is this for?" })).toHaveValue("big-repair")
-    expect(within(dialog).getByRole("button", { name: "Change service" })).toBeDisabled()
-    expect(within(dialog).getByText("This is the current service.")).toBeInTheDocument()
-    fireEvent.change(within(dialog).getByRole("combobox", { name: "What is this for?" }), { target: { value: "repair" } })
-    expect(within(dialog).getByText(/Change the service from Larger sprinkler repair to Sprinkler repair\. .* Nothing is sent to Dana\./)).toBeInTheDocument()
-    fireEvent.click(within(dialog).getByRole("button", { name: "Change service" }))
+    await userEvent.click(screen.getByRole("button", { name: "Edit Larger sprinkler repair" }))
+    const dialog = within(screen.getByRole("dialog"))
+    await userEvent.click(dialog.getByRole("button", { name: "Change the item" }))
+    await userEvent.click(dialog.getByRole("option", { name: /^Sprinkler repair/ }))
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }))
     const quote = store.getSnapshot().quotes[DANA]!
     expect(quote.service).toBe("Sprinkler repair")
     expect(quote.lines.map((l) => [l.name, l.amount])).toEqual([["Sprinkler repair", 145], ["Zone 3 line", 90]])
@@ -231,7 +226,7 @@ describe("the quote's own page", () => {
     s.changeService(DANA, { name: "Drip line for the garden", at: QUOTES_NOW })
     expect(s.getSnapshot().quotes[DANA]!.lines).toEqual([{ id: "d1", name: "Drip line for the garden", amount: 0 }])
   })
-  it("has no Change service once the quote is out", async () => {
+  it("More has Archive and no Change service once the quote is out", async () => {
     stage(BETH)
     await userEvent.click(screen.getByRole("button", { name: "More" }))
     expect(screen.queryByRole("menuitem", { name: "Change service" })).toBeNull()

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
-import { approvedJobOf, dayAt, knownCustomersOf, lineMetaOf, linesForApi, quoteChannel, quoteRecordOf, reasonKey, reasonWords, requestDataOf } from "./requests-quotes"
+import { approvedJobOf, dayAt, knownCustomersOf, linesForApi, quoteChannel, quoteRecordOf, reasonKey, reasonWords, requestDataOf } from "./requests-quotes"
 
 const request = (over: Partial<RequestOutType> = {}): RequestOutType => ({
   id: "rq1", firstName: "Rosa", lastName: "Delgado", phone: "(970) 555-0166", email: "rosa@example.com", contact: "text", street: "212 Spruce Ct", town: "Louisville", zip: "80027",
@@ -44,7 +44,7 @@ describe("a quote on the screens", () => {
   it("is shown by its number, with the lines as the editor reads them (a quantity only above one)", () => {
     const r = quoteRecordOf(quote(), party)
     expect(r).toMatchObject({ id: "Q-2026-0007", customerId: "c1", customer: "Rosa Delgado", service: "Christmas lights", state: "draft", total: 1200, requestId: "rq1", contact: "both" })
-    expect(r.lines).toEqual([{ id: "l0", name: "Roofline", description: "All of it", amount: 900 }, { id: "l1", name: "Trees", amount: 150, quantity: 2 }])
+    expect(r.lines).toEqual([{ id: "l0", name: "Roofline", description: "All of it", amount: 900, taxable: true, serviceKey: "lights" }, { id: "l1", name: "Trees", amount: 150, quantity: 2 }])
   })
   it("reads a day as noon UTC so Mountain time never shows the day before", () => {
     expect(dayAt("2026-12-09")).toBe("2026-12-09T12:00:00Z")
@@ -80,10 +80,10 @@ describe("the lines the API takes", () => {
   it("leaves canceled lines out and keeps each line's tax flag and catalogue service through an edit", () => {
     const q = quote()
     const lines = quoteRecordOf(q, party).lines.map((l) => (l.id === "l0" ? { ...l, amount: 1000 } : l.id === "l1" ? { ...l, canceled: true } : l))
-    expect(linesForApi(lines, lineMetaOf(q))).toEqual([{ name: "Roofline", description: "All of it", quantity: 1, unitPrice: 1000, taxable: true, serviceKey: "lights" }])
+    expect(linesForApi(lines)).toEqual([{ name: "Roofline", description: "All of it", quantity: 1, unitPrice: 1000, taxable: true, serviceKey: "lights" }])
   })
   it("gives a line added on the page no tax and no service", () => {
-    expect(linesForApi([{ id: "n1", name: "Lights on the fence", amount: 200 }], {})).toEqual([{ name: "Lights on the fence", description: null, quantity: 1, unitPrice: 200, taxable: false }])
+    expect(linesForApi([{ id: "n1", name: "Lights on the fence", amount: 200 }])).toEqual([{ name: "Lights on the fence", description: null, quantity: 1, unitPrice: 200, taxable: false }])
   })
 })
 

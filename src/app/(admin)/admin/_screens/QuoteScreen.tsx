@@ -7,7 +7,7 @@ import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
 import { depositForApi, linesForApi, reasonKey, quoteChannel, type ArchiveReasonKey } from "@/lib/admin/requests-quotes"
 import { addRecordNote, archiveQuote, changeQuoteService, markQuoteApproved, remindQuote, reviseQuote, saveQuoteDeposit, saveQuoteLines, sendQuote } from "../(shell)/requests-quotes-actions"
 import { QuotePageView, type QuoteActions } from "./design/quotes/QuotePage"
-import { depositOf, linesTotal, VIA_WORDS, type DepositInput, type QuoteLine } from "./design/quotes/quote-model"
+import { changesService, depositOf, linesTotal, VIA_WORDS, type DepositInput, type QuoteLine } from "./design/quotes/quote-model"
 
 // The live Quote page: the reviewed page over one quote, its buttons wired to the API. While the quote is a Draft its lines are held here as they are typed and saved a moment after the last keystroke
 // (a price is typed, not submitted); Send saves what is waiting first. The deposit is held and saved the same way, with the lines, and only while the editor accepts it (a deposit above the total is
@@ -26,7 +26,6 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
   // the deposit as it is typed, for this quote in this state; `undefined` is "none"
   const [typed, setTyped] = useState<{ key: string; deposit: DepositInput | undefined } | null>(null)
   const depositDraft = q.state === "draft" && typed?.key === key ? typed.deposit : q.depositDraft
-  const meta = data.meta
   // the lines as they stand, for a save that fires a moment after the keystroke that made them
   const latest = useRef(lines)
   // the deposit a save should write, and whether one is waiting
@@ -48,7 +47,7 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
   /** Saves the lines as they are now, after any save already on its way; answers the API's words when it refuses. */
   const save = useCallback(async () => {
     clearTimeout(timer.current)
-    const next = linesForApi(latest.current, meta)
+    const next = linesForApi(latest.current)
     if (next.length === 0) return undefined
     // the deposit goes with the lines (after them: it is checked against what they come to), and only one the editor accepts
     const deposit = latestDeposit.current
@@ -62,7 +61,7 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
     const out = await run
     if (!out.ok) toast(out.message)
     return out.ok ? undefined : { ok: false as const, message: out.message }
-  }, [id, meta, toast])
+  }, [id, toast])
   const soon = useCallback(() => {
     clearTimeout(timer.current)
     timer.current = setTimeout(() => void save(), SAVE_AFTER_MS)
@@ -78,9 +77,20 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
   const actions: QuoteActions = {
     price: (lid, amount) => edit((l) => l.map((x) => (x.id === lid ? { ...x, amount } : x))),
     setLineCanceled: (lid, canceled) => edit((l) => l.map((x) => (x.id === lid ? { ...x, canceled } : x))),
-    saveLine: (lid, line) => {
-      if (lid) edit((l) => l.map((x) => (x.id === lid ? { ...x, ...line, description: line.description } : x)))
-      else edit((l) => [...l, { id: `n${++added.current}`, ...line }])
+    saveLine: async (lid, { item, ...line }) => {
+      // a picked item brings its catalogue service and tax flag, one typed by hand has neither, and an edited line that kept its item keeps both
+      const source = item === undefined ? {} : { serviceKey: item?.key, taxable: item?.taxable ?? false }
+      const was = lid ? latest.current.find((x) => x.id === lid) : undefined
+      const newId = lid ? "" : `n${++added.current}`
+      const change = (l: QuoteLine[]) => (lid ? l.map((x) => (x.id === lid ? { ...x, ...line, description: line.description, ...source } : x)) : [...l, { id: newId, ...line, ...source }])
+      // the quote's own service line became something else: the quote is for that now, saved at once so a refusal is said in the dialog
+      if (was && changesService(q, was, line.name)) {
+        const run = chain.current.then(() => changeQuoteService(id, line.name, linesForApi(change(latest.current))))
+        chain.current = run.catch(() => undefined)
+        const out = await run
+        if (!out.ok) return fail(out)
+      }
+      edit(change)
       toast(lid ? "Line saved" : "Line added")
     },
     removeLine: (lid) => {
@@ -100,14 +110,6 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
       const out = await sendQuote(id, via !== "none")
       if (!out.ok) return fail(out)
       toast(via === "none" ? `Quote ${q.id} sent without notifying ${q.first}` : `Quote ${q.id} sent to ${q.first} by ${VIA_WORDS[via]}`)
-    },
-    changeService: async ({ name, price }) => {
-      const at = Math.max(0, latest.current.findIndex((l) => l.name === q.service))
-      const next = latest.current.length ? latest.current.map((l, i) => (i === at ? { ...l, name, amount: price ?? 0 } : l)) : [{ id: "n0", name, amount: price ?? 0 }]
-      const out = await changeQuoteService(id, name, linesForApi(next, meta), at)
-      if (!out.ok) return fail(out)
-      setLocal(null)
-      toast(`Service changed from ${q.service} to ${name}`)
     },
     remind: async () => {
       const out = await remindQuote(id)
@@ -134,5 +136,5 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
     },
   }
   const shown = useMemo(() => ({ ...q, lines, depositDraft }), [q, lines, depositDraft])
-  return <QuotePageView quote={shown} job={data.job} others={data.others} timeline={data.timeline} actions={actions} now={now} live onAddNote={async (text) => { const out = await addRecordNote("quote", data.id, text); return out.ok ? { ok: true as const, line: out.data } : out }} autoFocusPrice={justMade} />
+  return <QuotePageView quote={shown} job={data.job} others={data.others} timeline={data.timeline} savedItems={data.savedItems} actions={actions} now={now} live onAddNote={async (text) => { const out = await addRecordNote("quote", data.id, text); return out.ok ? { ok: true as const, line: out.data } : out }} autoFocusPrice={justMade} />
 }

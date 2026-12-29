@@ -15,7 +15,9 @@ import type { ApprovedJob, QuoteRecord } from "@/app/(admin)/admin/_screens/desi
 import type { JobChoice, ServicePick } from "@/app/(admin)/admin/_screens/design/requests/request-catalogue"
 import type { KnownCustomer, RequestData } from "@/app/(admin)/admin/_screens/design/requests/request-model"
 import { timelineOf, type TimelineLine } from "@/lib/events/timeline"
+import { savedItemsOf, type SavedItem } from "@/app/(admin)/admin/_screens/saved-items"
 import { getAdminData } from "./data"
+import { serviceItem } from "./service-item"
 import { approvedJobOf, jobChoicesOf, knownCustomersOf, quoteRecordOf, requestDataOf, requestPickOf, type QuoteParty } from "./requests-quotes"
 
 // What the Requests and Quotes pages read, through the API as the signed-in person (`callApi`), never around it. A request or a quote that is not the organization's, or a quote a tech did not make, is
@@ -86,8 +88,8 @@ export interface QuotePageData {
   others: QuoteRecord[]
   job: ApprovedJob | undefined
   timeline: TimelineLine[]
-  /** the line metadata (tax flag, catalogue service) the screen does not draw */
-  meta: Record<string, { taxable: boolean; serviceKey?: string | null }>
+  /** the services in Settings that Add a line offers, priced for this property's zones; none once the quote is not a Draft */
+  savedItems: SavedItem[]
 }
 
 /** A quote by its id, or by its number ("Q-2026-0007", as the search and the chips give it). Not found is the API's own refusal. */
@@ -101,10 +103,11 @@ export async function resolveQuoteId(ctx: Ctx, idOrNumber: string): Promise<stri
 /** One quote with its customer and place, its story, the quotes it revises or was revised by, and the job it made. */
 export async function loadQuotePage(ctx: Ctx, id: string): Promise<QuotePageData> {
   const q = await callApi(ctx, quotesGet, { id })
-  const [customer, siblings, events] = await Promise.all([
+  const [customer, siblings, events, services] = await Promise.all([
     callApi(ctx, customersGet, { id: q.customerId }),
     callApi(ctx, quotesList, { customerId: q.customerId }),
     callApi(ctx, eventsList, { about: "quote", aboutId: q.id, limit: 50 }),
+    q.state === "draft" ? callApi(ctx, servicesList, { active: "true" }) : Promise.resolve({ data: [] }),
   ])
   const own = siblings.data.find((r) => r.id === q.id)
   const property = customer.properties.find((p) => p.id === q.propertyId)
@@ -127,7 +130,7 @@ export async function loadQuotePage(ctx: Ctx, id: string): Promise<QuotePageData
     others,
     job: made ? approvedJobOf(record, { id: made.id, total: made.total, status: made.status }) : undefined,
     timeline: timelineOf(events.data, [], await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })),
-    meta: Object.fromEntries(q.lines.map((l, i) => [`l${i}`, { taxable: l.taxable, serviceKey: l.serviceKey ?? null }])),
+    savedItems: savedItemsOf(services.data.map(serviceItem), property?.zones),
   }
 }
 

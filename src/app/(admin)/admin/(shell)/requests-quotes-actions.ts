@@ -4,9 +4,11 @@ import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { and, eq } from "drizzle-orm"
 import { callApi } from "@/api/core/call"
+import { ApiError } from "@/api/core/errors"
 import * as s from "@/db/schema"
 import { customersCreate } from "@/api/v1/customers/handlers"
 import { quotesArchive, quotesChangeService, quotesCreate, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesSetDeposit, quotesUpdateLines } from "@/api/v1/quotes/handlers"
+import { servicePriceFor } from "@/api/v1/visits/office"
 import { eventsNote } from "@/api/v1/events/handlers"
 import { timelineOf, type TimelineLine } from "@/lib/events/timeline"
 import { requestsArchive, requestsCreateJob, requestsMarkSeen, requestsSendQuote } from "@/api/v1/requests/handlers"
@@ -65,14 +67,11 @@ export const saveQuoteLines = async (id: string, lines: LineIn[]): Promise<Actio
 /** A Draft quote's deposit: whole dollars, a percent of the total, or null for none. */
 export const saveQuoteDeposit = async (id: string, deposit: { amount: number } | { percent: number } | null): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, quotesSetDeposit, { id, deposit })))
 
-/** Change service: the service's name on the quote and the line it is priced from, in one press. */
-export const changeQuoteService = async (id: string, serviceName: string, lines: LineIn[], at: number): Promise<ActionOutcome> =>
+/** The quote's own service line became something else in Edit line: the service the quote is for (the name its page and messages use) and the lines, in one press. */
+export const changeQuoteService = async (id: string, serviceName: string, lines: LineIn[]): Promise<ActionOutcome> =>
   act(async (ctx) => {
     await callApi(ctx, quotesChangeService, { id, serviceName })
-    // the service line is priced as the catalogue prices that service: its tax flag and its key come with it
-    const [service] = await ctx.db.select({ key: s.service.key, taxable: s.service.taxable }).from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.name, serviceName)))
-    const priced = lines.map((l, i) => (i === at ? { ...l, taxable: service?.taxable ?? false, serviceKey: service?.key ?? null } : l))
-    await callApi(ctx, quotesUpdateLines, { id, lines: priced })
+    await callApi(ctx, quotesUpdateLines, { id, lines })
     return undefined
   })
 

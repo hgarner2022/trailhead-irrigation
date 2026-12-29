@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
+import { servicesList } from "@/api/v1/services/handlers"
 import { callApi } from "@/api/core/call"
 import { apiDb, ctxFor, ORG, owner, tech } from "@/api/test-helpers"
 import { quotesCreate, quotesSend, quotesUpdateLines } from "@/api/v1/quotes/handlers"
@@ -88,8 +89,11 @@ describe("the Quotes list and page", () => {
     const page = await loadQuotePage(asOwner(), made.id)
     expect(page.quote).toMatchObject({ id: made.number, customer: "Andrea Dalton", first: "Andrea", service: "Christmas lights", state: "draft", total: 900, phone: "(970) 555-0100", email: "dana@example.com", town: expect.any(String) })
     expect(page.quote.street).not.toBe("")
-    expect(page.quote.lines).toEqual([{ id: "l0", name: "Roofline", amount: 900 }])
-    expect(page.meta).toEqual({ l0: { taxable: true, serviceKey: null } })
+    expect(page.quote.lines).toEqual([{ id: "l0", name: "Roofline", amount: 900, taxable: true }])
+    // Add a line offers what Settings offers, priced for this yard; a service turned off there is left out
+    const services = await callApi(asOwner(), servicesList, {})
+    expect(page.savedItems.length).toBeGreaterThan(3)
+    expect(page.savedItems.map((i) => i.key).filter((k) => !services.data.some((r) => r.key === k && r.active))).toEqual([])
     expect(page.job).toBeUndefined()
   })
   it("a sent quote's story carries its events, so Notes and history is not empty", async () => {

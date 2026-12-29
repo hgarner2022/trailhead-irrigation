@@ -99,13 +99,18 @@ describe("a request to a quote, through the page's actions", () => {
     expect(old!.replacedByQuoteId).toBe(revised.data.id)
   })
 
-  it("changes the service of a Draft with its line, taking the catalogue's tax flag", async () => {
+  it("changes what a Draft is for and its lines in one press, each line keeping its service and tax flag", async () => {
     await request("rq-5")
     const started = await startQuote("rq-5")
     if (!started.ok) throw new Error("unreachable")
-    expect(await changeQuoteService(started.data.id, "Spring turn-on", [line("Spring turn-on", 145)], 0)).toMatchObject({ ok: true })
-    const [row] = await db.select().from(s.quote).where(eq(s.quote.id, started.data.id))
-    expect(row).toMatchObject({ serviceName: "Spring turn-on", total: 145 })
+    const id = started.data.id
+    const read = async () => (await db.select().from(s.quote).where(eq(s.quote.id, id)))[0]!
+    expect(await changeQuoteService(id, "Spring turn-on", [{ ...line("Spring turn-on", 165), taxable: true, serviceKey: "turn-on-12" }, line("Head", 20)])).toMatchObject({ ok: true })
+    expect(await read()).toMatchObject({ serviceName: "Spring turn-on", lines: [{ name: "Spring turn-on", unitPrice: 165, taxable: true, serviceKey: "turn-on-12" }, { name: "Head", unitPrice: 20 }] })
+    // a quote that is out is refused and nothing changes
+    await sendQuote(id, false)
+    expect(await changeQuoteService(id, "Fence", [line("Fence", 0)])).toMatchObject({ ok: false, message: "Only a draft quote can be changed." })
+    expect(await read()).toMatchObject({ serviceName: "Spring turn-on" })
   })
 
   it("archives a request with a reason, and a quote archives its request with it", async () => {

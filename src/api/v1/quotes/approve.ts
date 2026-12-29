@@ -46,7 +46,7 @@ async function ensureJob(ctx: Ctx, quote: QuoteRow): Promise<string> {
       // The quote's lines are what the job's visit is paid for: they go on its (first live) visit, as the visit's own line did, so the visit's price, Done and Collect read the quote's total. A job
       // with no visit yet keeps them on the job until a visit is added.
       const [visit] = await ctx.db.select({ id: s.visit.id }).from(s.visit).where(and(eq(s.visit.jobId, jobId), notInArray(s.visit.status, ["cancelled", "skipped"]))).orderBy(asc(s.visit.createdAt), asc(s.visit.id)).limit(1)
-      await insertLines(ctx.db, { organizationId: org, jobId, now: ctx.now }, visit ? lines.map((l) => ({ ...l, visitId: visit.id })) : lines)
+      await insertLines(ctx.db, { organizationId: org, jobId, now: ctx.now, asQuoted: true }, visit ? lines.map((l) => ({ ...l, visitId: visit.id })) : lines)
       await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: jobId, customerId: quote.customerId, jobId, kind: "job.sold", detail: { source: existing.source, name: quote.serviceName, quote: quote.number }, who: whoOf(ctx), at: ctx.now })
     }
     return jobId
@@ -58,7 +58,7 @@ async function ensureJob(ctx: Ctx, quote: QuoteRow): Promise<string> {
     .returning({ id: s.job.id })
   if (made) {
     await bringBackForNewWork(ctx.db, { organizationId: org, customerId: quote.customerId, who: whoOf(ctx), now: ctx.now })
-    await insertLines(ctx.db, { organizationId: org, jobId, now: ctx.now }, lines)
+    await insertLines(ctx.db, { organizationId: org, jobId, now: ctx.now, asQuoted: true }, lines)
     await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: jobId, customerId: quote.customerId, jobId, kind: "job.sold", detail: { source: quote.requestId ? "site" : "office", name: quote.serviceName, quote: quote.number }, who: whoOf(ctx), at: ctx.now })
   }
   return jobId

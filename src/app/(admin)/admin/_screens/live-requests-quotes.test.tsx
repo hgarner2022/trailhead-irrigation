@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import userEvent from "@testing-library/user-event"
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
-import { quoteRecordOf, requestDataOf, type QuoteParty } from "@/lib/admin/requests-quotes"
+import { approvedJobOf, quoteRecordOf, requestDataOf, type QuoteParty } from "@/lib/admin/requests-quotes"
 import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
 
@@ -45,13 +45,19 @@ const quote = (over: Partial<QuoteOutType> = {}): QuoteOutType => ({
   outcome: null, decidedBy: null, replacedByQuoteId: null, replacesQuoteId: null, archivedAt: null, archiveReason: null, createdAt: "2027-05-07T15:00:00.000Z", ...over,
 })
 const party: QuoteParty = { customerName: "Rosa Delgado", first: "Rosa", phone: "(970) 555-0166", email: "rosa@example.com", street: "212 Spruce Ct", town: "Louisville" }
+const SAVED = [
+  { key: "turn-on-12", name: "Spring turn-on", group: "Services" as const, description: "Every zone checked.", price: 165, priceWords: "$145 up to 8 zones, then $10 a zone", taxable: true },
+  { key: "lights", name: "Christmas lights", group: "Services" as const, taxable: false },
+]
 const pageData = (over: Partial<QuoteOutType> = {}, extra: Partial<QuotePageData> = {}, next?: string): QuotePageData => {
   const q = quote(over)
-  return { id: q.id, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q2" ? next : undefined) }), others: [], job: undefined, timeline: [], meta: { l0: { taxable: false, serviceKey: null } }, ...extra }
+  return { id: q.id, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q2" ? next : undefined) }), others: [], job: undefined, timeline: [], savedItems: SAVED, ...extra }
 }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  // the item list keeps its chosen row in view, which jsdom does not do
+  Element.prototype.scrollIntoView = () => undefined
   Object.defineProperty(window, "matchMedia", { writable: true, value: () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) })
 })
 afterEach(() => vi.useRealTimers())
@@ -265,7 +271,7 @@ describe("the Quote page, a Draft", () => {
   })
   it("saves a typed price a moment after the last keystroke, keeping the line's tax flag, and not before", async () => {
     vi.useFakeTimers()
-    render(<QuoteScreen data={pageData({}, { meta: { l0: { taxable: true, serviceKey: "lights" } } })} now={NOW} />)
+    render(<QuoteScreen data={pageData({ lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 0, taxable: true, serviceKey: "lights" }] })} now={NOW} />)
     const box = screen.getByRole("textbox", { name: "Price for Roofline" })
     fireEvent.change(box, { target: { value: "9" } })
     fireEvent.change(box, { target: { value: "90" } })
@@ -275,6 +281,44 @@ describe("the Quote page, a Draft", () => {
     await act(async () => void (await vi.advanceTimersByTimeAsync(400)))
     expect(actions.saveQuoteLines).toHaveBeenCalledTimes(1)
     expect(actions.saveQuoteLines).toHaveBeenCalledWith("q1", [{ name: "Roofline", description: null, quantity: 1, unitPrice: 900, taxable: true, serviceKey: "lights" }])
+  })
+  it("adds a saved item with its price, description, service and tax flag, and one typed by hand with neither", async () => {
+    render(<QuoteScreen data={pageData()} now={NOW} />)
+    await userEvent.click(screen.getByRole("button", { name: "Add a line" }))
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("option", { name: /^Spring turn-on/ }))
+    expect(within(screen.getByRole("dialog")).getByText("$145 up to 8 zones, then $10 a zone")).toBeInTheDocument()
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add a line" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    await userEvent.click(screen.getByRole("button", { name: "Add a line" }))
+    await userEvent.type(within(screen.getByRole("dialog")).getByRole("combobox"), "Fence")
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("option", { name: 'Add "Fence"' }))
+    await userEvent.type(within(screen.getByRole("dialog")).getByLabelText("Price each"), "50")
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Add a line" }))
+    await waitFor(() => expect(actions.saveQuoteLines).toHaveBeenLastCalledWith("q1", [
+      expect.objectContaining({ name: "Roofline" }),
+      { name: "Spring turn-on", description: "Every zone checked.", quantity: 1, unitPrice: 165, taxable: true, serviceKey: "turn-on-12" },
+      { name: "Fence", description: null, quantity: 1, unitPrice: 50, taxable: false },
+    ]), { timeout: 3000 })
+    expect(actions.changeQuoteService).not.toHaveBeenCalled()
+  })
+  it("Change on the quote's own service line changes what the quote is for, keeps the other lines, and says a refusal in the dialog", async () => {
+    const own = { lines: [{ name: "Christmas lights", description: null, quantity: 1, unitPrice: 0, taxable: false, serviceKey: "lights" }, { name: "Timer", description: null, quantity: 2, unitPrice: 30, taxable: true, serviceKey: null }] }
+    render(<QuoteScreen data={pageData(own)} now={NOW} />)
+    await userEvent.click(screen.getByRole("button", { name: "Edit Christmas lights" }))
+    const dialog = () => within(screen.getByRole("dialog"))
+    await userEvent.click(dialog().getByRole("button", { name: "Change the item" }))
+    await userEvent.click(dialog().getByRole("option", { name: /^Spring turn-on/ }))
+    actions.changeQuoteService.mockResolvedValueOnce({ ok: false, message: "This quote was sent a moment ago." } as never)
+    await userEvent.click(dialog().getByRole("button", { name: "Save" }))
+    expect(await dialog().findByText("This quote was sent a moment ago.")).toBeInTheDocument()
+    expect(screen.getByRole("textbox", { name: "Price for Christmas lights", hidden: true })).toBeInTheDocument()
+    await userEvent.click(dialog().getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(actions.changeQuoteService).toHaveBeenLastCalledWith("q1", "Spring turn-on", [
+      { name: "Spring turn-on", description: "Every zone checked.", quantity: 1, unitPrice: 165, taxable: true, serviceKey: "turn-on-12" },
+      { name: "Timer", description: null, quantity: 2, unitPrice: 30, taxable: true },
+    ])
+    expect(screen.getByRole("textbox", { name: "Price for Spring turn-on" })).toHaveValue("165")
   })
   const priced = { lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 1200, taxable: false, serviceKey: null }], total: 1200, amount: 1200 }
   it("draws the prototype's deposit control, None by default, and reads a saved deposit back as it was typed", () => {
@@ -400,6 +444,19 @@ describe("the Quote page, once it is out", () => {
   })
   it("Archive names its reason", async () => {
     render(<QuoteScreen data={sent()} now={NOW} />)
+    fireEvent.pointerDown(screen.getByRole("button", { name: "More" }), { button: 0, ctrlKey: false })
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Archive" }))
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive quote" }))
+    await waitFor(() => expect(actions.archiveQuote).toHaveBeenCalledWith("q1", "no-answer"))
+  })
+  it("an approved quote can be archived only once its job is canceled", async () => {
+    const data = pageData({ state: "approved", sentOn: "2027-05-06", outcome: "approved", decidedOn: "2027-05-07", decidedBy: "customer", jobId: "j1", total: 700, amount: 700 }, { job: undefined })
+    const job = (status: string) => approvedJobOf(data.quote, { id: "j1", total: 700, status })
+    const { unmount } = render(<QuoteScreen data={{ ...data, job: job("open") }} now={NOW} />)
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull()
+    unmount()
+    actions.archiveQuote.mockClear()
+    render(<QuoteScreen data={{ ...data, job: job("cancelled") }} now={NOW} />)
     fireEvent.pointerDown(screen.getByRole("button", { name: "More" }), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole("menuitem", { name: "Archive" }))
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive quote" }))

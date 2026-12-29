@@ -269,7 +269,7 @@ describe("the job page", () => {
     await userEvent.clear(price)
     await userEvent.type(price, "250")
     await userEvent.click(ask().getByRole("button", { name: "Save" }))
-    expect(actions.updateLine).toHaveBeenCalledWith("l-2", { quantity: 2, unitPrice: 250 })
+    expect(actions.updateLine).toHaveBeenCalledWith("l-2", { name: "Controller", description: null, quantity: 2, unitPrice: 250 })
     expect(await ask().findByText("That visit is done and paid, so its line cannot change")).toBeInTheDocument()
   })
 
@@ -279,12 +279,36 @@ describe("the job page", () => {
     expect(footerButtons()[0]).toBe("Add a line")
     expect(screen.getAllByRole("button", { name: "Add a line" })).toHaveLength(1)
     await userEvent.click(primary())
-    await userEvent.type(await ask().findByLabelText("Name"), "Valve box")
+    await userEvent.type(ask().getByRole("combobox"), "Valve box")
+    await userEvent.click(ask().getByRole("option", { name: 'Add "Valve box"' }))
     await userEvent.clear(ask().getByLabelText("Quantity"))
     await userEvent.type(ask().getByLabelText("Quantity"), "3")
     await userEvent.type(ask().getByLabelText("Price each"), "40")
     await userEvent.click(ask().getByRole("button", { name: "Add a line" }))
-    expect(actions.addLine).toHaveBeenCalledWith({ jobId: "job-b", name: "Valve box", quantity: 3, unitPrice: 40 })
+    expect(actions.addLine).toHaveBeenCalledWith({ jobId: "job-b", name: "Valve box", description: null, quantity: 3, unitPrice: 40 })
+  })
+
+  it("adds a saved service from Settings to the job, with its price and what it includes", async () => {
+    const actions = jobActions()
+    view("job-b", { actions })
+    await userEvent.click(primary())
+    await userEvent.type(ask().getByRole("combobox"), "blowout")
+    await userEvent.click(ask().getByRole("option", { name: /^Fall blowout/ }))
+    const price = Number((ask().getByLabelText("Price each") as HTMLInputElement).value)
+    expect(price).toBeGreaterThan(0)
+    await userEvent.click(ask().getByRole("button", { name: "Add a line" }))
+    expect(actions.addLine).toHaveBeenCalledWith({ jobId: "job-b", serviceKey: expect.stringMatching(/^blowout/), name: "Fall blowout", description: expect.any(String), quantity: 1, unitPrice: price })
+  })
+
+  it("cancels a line from Edit and shows the API's refusal", async () => {
+    const actions = jobActions({ cancelLine: vi.fn().mockResolvedValue({ ok: false, message: "This line is already canceled" }) })
+    view("job-install", { actions })
+    await userEvent.click(card("What's included").getByRole("button", { name: "Edit Controller" }))
+    // a sold line keeps its item
+    expect(ask().queryByRole("button", { name: "Change the item" })).toBeNull()
+    await userEvent.click(ask().getByRole("button", { name: "Cancel line" }))
+    expect(actions.cancelLine).toHaveBeenCalledWith("l-2")
+    expect(await ask().findByText("This line is already canceled")).toBeInTheDocument()
   })
 
   it("adds a visit to the job from the catalogue (New visit under More)", async () => {

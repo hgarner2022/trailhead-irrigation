@@ -112,7 +112,7 @@ export function depositForApi(input: DepositInput | undefined): { amount: number
 /** A quote as the Quote screens read it. `numberOf` turns a quote id into its number (the revision links), `events` are the quote's own (its reminders). */
 export function quoteRecordOf(q: QuoteOutType, p: QuoteParty, o: { numberOf?: (id: string) => string | undefined; events?: readonly Pick<EventOutType, "kind" | "at">[] } = {}): QuoteRecord {
   const numberOf = o.numberOf ?? (() => undefined)
-  const lines: QuoteLine[] = q.lines.map((l, i) => ({ id: `l${i}`, name: l.name, ...(l.description ? { description: l.description } : {}), amount: l.unitPrice, ...(l.quantity > 1 ? { quantity: l.quantity } : {}) }))
+  const lines: QuoteLine[] = q.lines.map((l, i) => ({ id: `l${i}`, name: l.name, ...(l.description ? { description: l.description } : {}), amount: l.unitPrice, ...(l.quantity > 1 ? { quantity: l.quantity } : {}), ...(l.taxable ? { taxable: true } : {}), ...(l.serviceKey ? { serviceKey: l.serviceKey } : {}) }))
   const replaces = q.replacesQuoteId ? numberOf(q.replacesQuoteId) : undefined
   const replacedBy = q.replacedByQuoteId ? numberOf(q.replacedByQuoteId) : undefined
   const draftDeposit = q.state === "draft" ? depositDraftOf(q.deposit) : undefined
@@ -174,14 +174,9 @@ export function approvedJobOf(quote: QuoteRecord, job: { id: string; total: numb
   }
 }
 
-/** What a line carries that the screen does not draw: whether it is taxed and the catalogue service it is for. Kept by the line's id, so an edit never drops it. */
-export type LineMeta = Record<string, { taxable: boolean; serviceKey?: string | null }>
-
-export const lineMetaOf = (q: Pick<QuoteOutType, "lines">): LineMeta => Object.fromEntries(q.lines.map((l, i) => [`l${i}`, { taxable: l.taxable, serviceKey: l.serviceKey ?? null }]))
-
 /** The lines the API takes from the screen's lines: the canceled ones are left out, and a line keeps its tax flag and its service. */
-export function linesForApi(lines: readonly QuoteLine[], meta: LineMeta = {}): { name: string; description: string | null; quantity: number; unitPrice: number; taxable: boolean; serviceKey?: string | null }[] {
+export function linesForApi(lines: readonly QuoteLine[]): { name: string; description: string | null; quantity: number; unitPrice: number; taxable: boolean; serviceKey?: string }[] {
   return lines
     .filter((l) => !l.canceled)
-    .map((l) => ({ name: l.name, description: l.description ?? null, quantity: l.quantity ?? 1, unitPrice: l.amount, taxable: meta[l.id]?.taxable ?? false, ...(meta[l.id]?.serviceKey ? { serviceKey: meta[l.id]!.serviceKey } : {}) }))
+    .map((l) => ({ name: l.name, description: l.description ?? null, quantity: l.quantity ?? 1, unitPrice: l.amount, taxable: l.taxable ?? false, ...(l.serviceKey ? { serviceKey: l.serviceKey } : {}) }))
 }

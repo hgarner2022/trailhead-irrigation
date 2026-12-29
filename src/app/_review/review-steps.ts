@@ -83,7 +83,7 @@ export const REVIEW_PARTS: ReviewPart[] = [
       { id: "admin-quotes--ready-to-send", label: "Price a line in its row", look: "Typing the price is the edit: the total follows, the step moves to Send and the button turns on." },
       { id: "admin-quotes--deposit-percent", label: "A deposit in the card", look: "None by default, dollars or percent, the dollars it comes to, never above the total; a deposit above the total turns Send off and the line beside it says why." },
       { id: "admin-quotes--install-after-design-visit", label: "An installation after its design visit", look: "The design visit is on the quote and done, and you price the line in the Quote card and send it from there." },
-      { id: "admin-quotes--change-service-dialog", label: "Change service", look: "Under More while the quote is a Draft: the same picker as the convert sheet; the service line is replaced and the notes and other lines stay." },
+      { id: "admin-quotes-add-a-line--list", label: "Add a line", look: "One place to pick a saved item, which fills in its price and description, or type your own; Edit on a line is the same dialog, and Change swaps the service." },
       { id: "admin-quotes--send-percent", label: "The send dialog", look: "The channel, the exact sentence naming the deposit, the preview and Send without telling under the caret." },
       { id: "admin-quotes--after-send", label: "After Send", look: "The same card becomes the sent quote with its pill, and the lines are locked below it; no job exists." },
       { id: "admin-quotes--quote-sent", label: "Sent", look: "The lines are locked; send a reminder, Mark approved or Revise." },

@@ -27,6 +27,8 @@ export interface InsertLinesOptions {
    * service row says, so the card is charged what the checkout, the confirmation and the pass page show.
    */
   untaxed?: boolean
+  /** the lines of an approved quote: what the customer read and approved stands (its description and tax flag), not what the service row says today */
+  asQuoted?: boolean
 }
 
 /** The organization's service rows the lines name, by key: the id, and the description and taxable flag the row holds at the sale. */
@@ -46,10 +48,13 @@ async function servicesByKey(db: Database, organizationId: string, keys: readonl
  * description and taxable flag as they are at the sale (the catalogue's words when the row has none), and the visit it is
  * invoiced after. A pass sale passes `untaxed`: its lines are never taxable.
  */
-export async function insertLines(db: Database, { organizationId, jobId, now, keepExisting, untaxed }: InsertLinesOptions, lines: readonly VisitLine[]): Promise<void> {
+export async function insertLines(db: Database, { organizationId, jobId, now, keepExisting, untaxed, asQuoted }: InsertLinesOptions, lines: readonly VisitLine[]): Promise<void> {
   if (lines.length === 0) return
   const services = await servicesByKey(db, organizationId, lines.flatMap((l) => (l.serviceKey ? [l.serviceKey] : [])))
-  const rows = lines.map((line) => {
+  // a moment apart, so the lines read back in the order they were given (every reader sorts by `created_at`, and the job is named by its first)
+  const start = (now ?? new Date()).getTime()
+  const rows = lines.map((line, i) => {
+    const at = new Date(start + i)
     const service = line.serviceKey ? services.get(line.serviceKey) : undefined
     return {
       ...(line.id ? { id: line.id } : {}),
@@ -58,12 +63,13 @@ export async function insertLines(db: Database, { organizationId, jobId, now, ke
       serviceId: service?.id ?? null,
       visitId: line.visitId ?? null,
       name: line.name,
-      description: service?.description ?? line.description ?? null,
+      description: (asQuoted ? (line.description ?? service?.description) : (service?.description ?? line.description)) ?? null,
       quantity: line.quantity,
       unitPrice: line.unitPrice,
-      taxable: untaxed ? false : (service?.taxable ?? line.taxable),
+      taxable: untaxed ? false : asQuoted ? line.taxable : (service?.taxable ?? line.taxable),
       cancelledAt: line.cancelledAt ?? null,
-      ...(now ? { createdAt: now, updatedAt: now } : {}),
+      createdAt: at,
+      updatedAt: at,
     }
   })
   const insert = db.insert(s.lineItem).values(rows)
@@ -124,7 +130,7 @@ export async function addJobLine(db: Database, line: NewJobLine): Promise<typeof
 }
 
 /** Changes a line's name, quantity or unit price; a field left out stays. A visit's price is its lines', so nothing else follows. */
-export async function updateLineRow(db: Database, line: { id: string }, changes: { name?: string; quantity?: number; unitPrice?: number }, now: Date): Promise<typeof s.lineItem.$inferSelect> {
+export async function updateLineRow(db: Database, line: { id: string }, changes: { name?: string; description?: string | null; quantity?: number; unitPrice?: number }, now: Date): Promise<typeof s.lineItem.$inferSelect> {
   const set = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined))
   const [row] = await db.update(s.lineItem).set({ ...set, updatedAt: now }).where(eq(s.lineItem.id, line.id)).returning()
   return row!

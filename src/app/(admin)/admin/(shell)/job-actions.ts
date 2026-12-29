@@ -19,7 +19,7 @@ export const addLine = async (input: NewLineInput): Promise<ActionOutcome<{ jobT
     return { jobTotal: line.jobTotal }
   })
 
-export const updateLine = async (lineId: string, changes: { name?: string; quantity?: number; unitPrice?: number }): Promise<ActionOutcome<{ jobTotal: number }>> =>
+export const updateLine = async (lineId: string, changes: { name?: string; description?: string | null; quantity?: number; unitPrice?: number }): Promise<ActionOutcome<{ jobTotal: number }>> =>
   act(async (ctx) => {
     const line = await callApi(ctx, linesUpdate, { id: lineId, ...changes })
     return { jobTotal: line.jobTotal }

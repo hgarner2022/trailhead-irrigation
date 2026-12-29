@@ -23,7 +23,7 @@ export function quoteStateOf(q: QuoteFacts): QuoteState {
 export const QUOTE_ACTIONS = ["edit", "send", "remind", "revise", "approve", "decline", "archive"] as const
 export type QuoteAction = (typeof QUOTE_ACTIONS)[number]
 
-/** What may be done to a quote in each state: lines change only on a Draft; only a Sent quote is reminded, revised, approved or declined; a Draft, a Sent or a Declined quote may be archived; the rest is final. */
+/** What may be done to a quote in each state: lines change only on a Draft; only a Sent quote is reminded, revised, approved or declined; a Draft, a Sent or a Declined quote may be archived (and an Approved one once its job is canceled, which `quotes.archive` reads from the job); the rest is final. */
 const ALLOWED: Record<QuoteAction, readonly QuoteState[]> = {
   edit: ["draft"],
   send: ["draft"],

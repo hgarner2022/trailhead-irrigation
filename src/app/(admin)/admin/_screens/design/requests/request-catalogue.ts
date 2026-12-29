@@ -71,7 +71,9 @@ export function pickedService(p: ServicePick): { name: string; price?: number; q
   }
   const c = SERVICE_CHOICES.find((x) => x.key === p.key)
   if (!c) return null
-  const { price } = catalogueEntry(c.name)
+  // read by the service's key: the form's name ("Spring turn-on") is not the catalogue row's ("Spring turn-on & system check, up to 8 zones")
+  const serviceKey = serviceKeyOf(p)
+  const price = SERVICE_LIST.find((s) => s.key === serviceKey)?.price
   return { name: c.name, ...(price !== undefined ? { price } : {}), quoteFirst: price === undefined }
 }
 

@@ -11,7 +11,9 @@ import { resetPublicRate } from "../../core/public-rate"
 import { adminKey, apiDb, ctxFor, ORG, owner, readKey, tech, writeKey } from "../../test-helpers"
 import { customersCreate } from "../customers/handlers"
 import { eventsList } from "../events/handlers"
+import { jobsCancel } from "../jobs/cancel"
 import { jobsCreate } from "../jobs/handlers"
+import { quoteFacts } from "@/lib/reports/quote-facts"
 import { paymentsRecord } from "../payments/handlers"
 import { visitsCreate } from "../visits/office"
 import { visitsGet } from "../visits/handlers"
@@ -68,6 +70,21 @@ async function draft(price = 1200) {
   return callApi(staff(), quotesUpdateLines, { id: q.id, lines: [{ name: "Roofline lights", quantity: 1, unitPrice: price - 300, taxable: false }, { name: "Porch columns", quantity: 1, unitPrice: 300, taxable: false }] })
 }
 const sent = async (price = 1200) => callApi(staff(), quotesSend, { id: (await draft(price)).id })
+
+describe("the job an approved quote makes", () => {
+  it("has the quote's lines as the customer approved them: in their order, with their own words and tax flag, still tied to the service", async () => {
+    const q = await draft()
+    const names = ["Zone 9 rebuild", "Spring turn-on", "Backflow cover", "Valve", "Another valve"]
+    await callApi(staff(), quotesUpdateLines, { id: q.id, lines: names.map((name, i) => ({ name, quantity: 1, unitPrice: 100 + i, taxable: false, ...(i === 1 ? { description: "Back yard only", serviceKey: "turn-on-8" } : {}) })) })
+    await db.update(s.service).set({ taxable: true }).where(eq(s.service.key, "turn-on-8"))
+    await callApi(staff(), quotesSend, { id: q.id })
+    const { jobId } = await callApi(staff(), quotesMarkApproved, { id: q.id })
+    await db.update(s.service).set({ taxable: false }).where(eq(s.service.key, "turn-on-8"))
+    const rows = await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, jobId!)).orderBy(s.lineItem.createdAt, s.lineItem.id)
+    expect(rows.map((l) => l.name)).toEqual(names)
+    expect(rows[1]).toMatchObject({ description: "Back yard only", taxable: false, serviceId: expect.any(String) })
+  })
+})
 
 describe("requests.create", () => {
   it("keeps what was sent, makes no customer, job or visit, sends nothing to the person, and tells the office with a Home row and an email only", async () => {
@@ -481,10 +498,15 @@ describe("quotes.archive", () => {
     expect(await eventKinds(out.id)).toContain("quote.archived")
   })
 
-  it("refuses to archive an approved quote", async () => {
+  it("refuses to archive an approved quote until its job is canceled, and the report still counts it as approved", async () => {
     const q = await sent()
     await callApi(asLink(q.id), quotesApprove, { id: q.id })
     await expect(callApi(staff(), quotesArchive, { id: q.id, reason: "spam" })).rejects.toMatchObject({ code: "conflict" })
+    const [approved] = await db.select().from(s.quote).where(eq(s.quote.id, q.id))
+    await callApi(staff(), jobsCancel, { id: approved!.jobId! })
+    expect(await callApi(staff(), quotesArchive, { id: q.id, reason: "not-a-fit" })).toMatchObject({ state: "archived", archiveReason: "not-a-fit", jobId: approved!.jobId })
+    const [row] = await db.select().from(s.quote).where(eq(s.quote.id, q.id))
+    expect(quoteFacts({ quotes: [row!], requests: [] }).quotes).toMatchObject([{ number: row!.number, outcome: "approved" }])
   })
 })
 

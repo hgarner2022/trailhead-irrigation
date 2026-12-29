@@ -1,28 +1,22 @@
 "use client"
 
-import { Grid } from "@/components/ui/grid"
 import { EmptyState } from "@/components/blocks/EmptyState"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
-import { FormRow } from "@/components/blocks/FormRow"
 import { RECORD_ROW, RecordList, RecordRowEnd, RecordRowText } from "@/components/blocks/RecordPanel"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { SERVICE_LIST } from "@/lib/services"
 import type { AdminData, JobLine, ServiceItem } from "@/lib/admin/types"
+import { AddLineDialog, type LineDraft } from "./AddLineDialog"
 import type { JobActions } from "./job-actions-types"
-import { FORM_STATUS } from "./use-runner"
+import { savedItemsOf } from "./saved-items"
 import { lineSubline } from "./job-page-model"
 import { money } from "@/lib/admin/format"
-import { SelectField } from "@/components/blocks/SelectField"
 
 // The Lines section of the job panel: what was sold, one row each, a canceled line struck through, an unpriced line saying
 // $0, a Tax line only when there is sales tax, and the total. On an open one-off job a manager changes the price and quantity of a line in place (the total
-// follows), cancels a line, and adds one from the active catalogue or as a free line, each in one dialog. A tech, a pass and a job paid in full
+// follows), cancels a line, and adds one, all in the one Add a line dialog a quote uses too: a saved item from Settings, or a line of its own. A tech, a pass and a job paid in full
 // see the plain list. Every change goes through `lines.add`, `lines.update` and `lines.cancel`, which refuse what is wrong.
-
-const FREE = "free"
 
 /** What a canceled job's canceled lines were worth, whole dollars: shown struck through where the total would be, so "$0" stays the word for lines nobody has priced. */
 export const canceledAmount = (lines: readonly Pick<JobLine, "quantity" | "unitPrice" | "cancelledAt">[]): number => lines.filter((l) => l.cancelledAt).reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
@@ -34,93 +28,6 @@ export function TotalWords({ total, lines }: { total: number; lines: readonly Pi
   return was > 0 ? <del data-slot="total-canceled" className="text-muted-foreground">{money(was)}</del> : <>$0</>
 }
 
-/** Change the quantity and price of a live line, or cancel it; one dialog. */
-function EditLineDialog({ line, actions, open, onOpenChange }: { line: JobLine; actions?: JobActions; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const [quantity, setQuantity] = useState(String(line.quantity))
-  const [price, setPrice] = useState(String(line.unitPrice))
-  const [problem, setProblem] = useState("")
-  const [cancelling, setCancelling] = useState(false)
-  const save = async () => {
-    const changes = { quantity: Math.max(1, Number(quantity) || 1), unitPrice: Number(price) || 0 }
-    if (!actions) return (console.info("update line", line.id, changes), { ok: true as const })
-    return actions.updateLine(line.id, changes)
-  }
-  const cancel = async () => {
-    if (!actions) return (console.info("cancel line", line.id), onOpenChange(false))
-    setCancelling(true)
-    const out = await actions.cancelLine(line.id)
-    setCancelling(false)
-    if (out.ok) onOpenChange(false)
-    else setProblem(out.message)
-  }
-  return (
-    <ConfirmDialog slot="edit-line" title={`Edit ${line.name}`} confirmLabel="Save" open={open} onOpenChange={onOpenChange} onConfirm={save}>
-      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
-        <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
-        </FormRow>
-        <FormRow label="Price each">
-          <Input inputMode="numeric" value={price} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
-        </FormRow>
-      </Grid>
-      <Button type="button" variant="ghost" className="self-start text-destructive hover:text-destructive" disabled={cancelling} onClick={cancel}>
-        Cancel line
-      </Button>
-      <p role="alert" className={`${FORM_STATUS} text-destructive`}>
-        {problem}
-      </p>
-    </ConfirmDialog>
-  )
-}
-
-/** Add a line from the active catalogue or as a free line with its own name; one dialog. */
-function AddLineDialog({ jobId, services, actions, open, onOpenChange }: { jobId: string; services: readonly ServiceItem[]; actions?: JobActions; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const [what, setWhat] = useState(FREE)
-  const [name, setName] = useState("")
-  const [quantity, setQuantity] = useState("1")
-  const [price, setPrice] = useState<string | null>(null)
-  const service = services.find((s) => s.key === what)
-  const shownPrice = price ?? (service?.price !== undefined ? String(service.price) : "")
-  const ready = service ? true : name.trim().length > 0
-  const add = async () => {
-    const input = {
-      jobId,
-      quantity: Math.max(1, Number(quantity) || 1),
-      unitPrice: Number(shownPrice) || 0,
-      ...(service ? { serviceKey: service.key } : { name: name.trim() }),
-    }
-    if (!actions) return (console.info("add line", input), { ok: true as const })
-    return actions.addLine(input)
-  }
-  return (
-    <ConfirmDialog slot="add-line" title="Add a line" confirmLabel="Add a line" confirmDisabled={!ready} open={open} onOpenChange={onOpenChange} onConfirm={add}>
-      <FormRow label="What was added">
-        <SelectField value={what} onChange={(e) => (setWhat(e.target.value), setPrice(null))}>
-          <option value={FREE}>Something else, with its own name</option>
-          {services.map((s) => (
-            <option key={s.key} value={s.key}>
-              {s.name}
-            </option>
-          ))}
-        </SelectField>
-      </FormRow>
-      {!service && (
-        <FormRow label="Name">
-          <Input value={name} onChange={(e) => setName(e.target.value)} className="min-h-(--control-touch)" />
-        </FormRow>
-      )}
-      <Grid cols={{ base: 2 }} gap="snug" align="stretch">
-        <FormRow label="Quantity">
-          <Input inputMode="numeric" value={quantity} onChange={(e) => setQuantity(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
-        </FormRow>
-        <FormRow label="Price each">
-          <Input inputMode="numeric" value={shownPrice} placeholder="$0" onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} className="min-h-(--control-touch)" />
-        </FormRow>
-      </Grid>
-    </ConfirmDialog>
-  )
-}
-
 export interface JobLinesSectionProps {
   jobId: string
   lines: JobLine[]
@@ -129,6 +36,8 @@ export interface JobLinesSectionProps {
   /** the sales tax in `total`; the Tax line shows only above zero */
   tax?: number
   data: Pick<AdminData, "services">
+  /** the yard's zones, for the price of a service sold by zones */
+  zones?: number | null
   /** a manager of an open one-off job may change the lines; everyone else reads the list */
   editable: boolean
   actions?: JobActions
@@ -141,12 +50,31 @@ export interface JobLinesSectionProps {
   bare?: boolean
 }
 
-export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, actions, adding: addingProp, onAddingChange, addInFooter = false, bare = false }: JobLinesSectionProps) {
+export function JobLinesSection({ jobId, lines, total, tax = 0, data, zones, editable, actions, adding: addingProp, onAddingChange, addInFooter = false, bare = false }: JobLinesSectionProps) {
   const [editing, setEditing] = useState<string | null>(null)
   const [own, setOwn] = useState(false)
   const adding = addingProp ?? own
   const setAdding = onAddingChange ?? setOwn
-  const services = (data.services ?? (SERVICE_LIST as readonly ServiceItem[])).filter((s) => s.active !== false)
+  const items = useMemo(() => savedItemsOf(data.services ?? (SERVICE_LIST as readonly ServiceItem[]), zones), [data.services, zones])
+  const line = lines.find((l) => l.id === editing && !l.cancelledAt)
+  const add = async ({ name, description, amount, quantity, item }: LineDraft) => {
+    const input = { jobId, name, description: description || null, quantity, unitPrice: amount, ...(item ? { serviceKey: item.key } : {}) }
+    if (!actions) return void console.info("add line", input)
+    const out = await actions.addLine(input)
+    return out.ok ? undefined : out
+  }
+  const save = async (id: string, { name, description, amount, quantity }: LineDraft) => {
+    const changes = { name, description: description || null, quantity, unitPrice: amount }
+    if (!actions) return void console.info("update line", id, changes)
+    const out = await actions.updateLine(id, changes)
+    return out.ok ? undefined : out
+  }
+  const cancel = async (id: string) => {
+    if (!actions) return (console.info("cancel line", id), setEditing(null))
+    const out = await actions.cancelLine(id)
+    if (!out.ok) return out
+    setEditing(null)
+  }
   return (
     <section aria-labelledby={bare ? undefined : "job-lines"} data-slot="job-lines">
       {!bare && <SectionHeading id="job-lines">Lines</SectionHeading>}
@@ -168,7 +96,6 @@ export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, 
                   </Button>
                 )}
               </div>
-              {editable && editing === line.id && <EditLineDialog key={line.id} line={line} actions={actions} open onOpenChange={(o) => !o && setEditing(null)} />}
             </li>
           ))}
         </RecordList>
@@ -188,7 +115,19 @@ export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, 
           Add a line
         </Button>
       )}
-      {editable && <AddLineDialog key={String(adding)} jobId={jobId} services={services} actions={actions} open={adding} onOpenChange={setAdding} />}
+      {editable && adding && <AddLineDialog items={items} onClose={() => setAdding(false)} onSave={add} />}
+      {editable && line && (
+        <AddLineDialog
+          key={line.id}
+          items={items}
+          line={{ name: line.name, description: line.description, amount: line.unitPrice, quantity: line.quantity }}
+          canChange={false}
+          onClose={() => setEditing(null)}
+          onSave={(l) => save(line.id, l)}
+          onRemove={() => cancel(line.id)}
+          removeLabel="Cancel line"
+        />
+      )}
     </section>
   )
 }

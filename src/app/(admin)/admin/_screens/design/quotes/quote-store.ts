@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react"
 import { ALL_QUOTE_FIXTURES, JOB_FIXTURES, quoteByHand, quoteFromRequest } from "./quote-fixtures"
-import { QUOTES_NOW, QUOTE_PILL, jobFromQuote, jobStageOf, linesTotal, money, nextNumber, STAGE_PILL, type ApprovedJob, type Channel, type DepositHow, type DepositInput, type QuoteLine, type QuoteRecord } from "./quote-model"
+import { QUOTES_NOW, QUOTE_PILL, canArchive, jobFromQuote, jobStageOf, linesTotal, money, nextNumber, STAGE_PILL, type ApprovedJob, type Channel, type DepositHow, type DepositInput, type QuoteLine, type QuoteRecord } from "./quote-model"
 import { currentTotal, isApproved, untoldChange, type PriceChange } from "./price-change"
 import type { QuoteArchiveReason } from "../requests/request-model"
 
@@ -203,7 +203,7 @@ export function createQuoteStore(initial: readonly QuoteRecord[] = ALL_QUOTE_FIX
     },
     archive(id, reason, at) {
       setQuote(id, (q) => {
-        if (q.state !== "draft" && q.state !== "sent" && q.state !== "declined") return
+        if (!canArchive(q, q.jobId ? world.jobs[q.jobId] : undefined)) return
         q.state = "archived"
         q.archived = { reason, on: at }
         note(q, at, `Archived quote ${q.id}: ${reason}`)
