@@ -95,7 +95,7 @@ export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "olde
                   data-hover={hoverId === job.id || undefined}
                   {...dragProps?.(job.id)}
                   {...hover(job.id)}
-                  className={cn("-mx-2 flex items-center gap-2 rounded-md px-2 py-3 transition-colors duration-(--motion-fast) motion-reduce:transition-none", dragProps && "cursor-grab", hoverId === job.id && "bg-stone")}
+                  className={cn("-mx-2 flex items-center gap-2 rounded-lg px-2 py-3 transition-colors duration-(--motion-fast) motion-reduce:transition-none", dragProps && "cursor-grab", hoverId === job.id && "bg-stone")}
                 >
                   {dragProps && <GripVertical className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
                   {dragWrap ? dragWrap(job, words(job)) : words(job)}

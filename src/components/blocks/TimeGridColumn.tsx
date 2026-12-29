@@ -158,7 +158,7 @@ export function TimeGridColumn(p: TimeGridColumnProps) {
           <div className="absolute inset-0 bg-navy/[0.03]" />
         )}
         {hot !== null && !span && !p.dragId && p.interactive && (
-          <div className="pointer-events-none absolute inset-x-0.5 flex items-center justify-center rounded-md bg-navy/5 text-navy-light" style={{ top: minutesToPx(hot - top0, hourPx), height: minutesToPx(30, hourPx) }}>
+          <div className="pointer-events-none absolute inset-x-0.5 flex items-center justify-center rounded-lg bg-navy/5 text-navy-light" style={{ top: minutesToPx(hot - top0, hourPx), height: minutesToPx(30, hourPx) }}>
             <Plus className="size-3.5" />
           </div>
         )}
@@ -171,7 +171,7 @@ export function TimeGridColumn(p: TimeGridColumnProps) {
       {span && <TimeOffBand label={`${person.name.split(" ")[0]} off ${clockWords(Math.min(span.a, span.b), true)} to ${clockWords(Math.max(span.a, span.b))}`} personIndex={personIndex} style={{ top: minutesToPx(Math.min(span.a, span.b) - top0, hourPx), height: minutesToPx(Math.abs(span.b - span.a), hourPx) }} />}
 
       {p.oldPlaces?.map((o) => o.planned && o.planned.start !== null && (
-        <div key={`old-${o.id}`} aria-hidden data-slot="planned-from" className="absolute inset-x-0.5 z-[1] rounded-md border border-dashed border-navy/40" style={{ top: minutesToPx(o.planned.start - top0, hourPx), height: minutesToPx(o.minutes, hourPx) }} />
+        <div key={`old-${o.id}`} aria-hidden data-slot="planned-from" className="absolute inset-x-0.5 z-[1] rounded-lg border border-dashed border-navy/40" style={{ top: minutesToPx(o.planned.start - top0, hourPx), height: minutesToPx(o.minutes, hourPx) }} />
       ))}
 
       {p.drives && driveGaps(blocks, p.drives, range, hourPx).map((g) => (
@@ -200,13 +200,13 @@ export function TimeGridColumn(p: TimeGridColumnProps) {
       })}
 
       {p.resizingId && blocks.filter((b) => b.id === p.resizingId && b.start !== null).map((b) => (
-        <div key={`len-${b.id}`} aria-hidden data-slot="resize-label" className="type-admin-dense pointer-events-none absolute left-1 z-[4] whitespace-nowrap rounded-md bg-navy px-1.5 py-0.5 font-semibold tabular-nums text-white shadow-md" style={{ top: minutesToPx(b.start! - top0 + b.minutes, hourPx) + 4 }}>
+        <div key={`len-${b.id}`} aria-hidden data-slot="resize-label" className="type-admin-dense pointer-events-none absolute left-1 z-[4] whitespace-nowrap rounded-lg bg-navy px-1.5 py-0.5 font-semibold tabular-nums text-white shadow-md" style={{ top: minutesToPx(b.start! - top0 + b.minutes, hourPx) + 4 }}>
           {rangeWords(b.start!, b.minutes)}
         </div>
       ))}
 
       {dragPreview && dragPreview.start !== null && (
-        <div data-slot="drop-ghost" aria-hidden className={cn("type-admin-dense pointer-events-none absolute inset-x-0.5 z-[3] overflow-hidden rounded-md border border-dashed px-2 py-0.5 font-semibold tabular-nums", dragPreview.conflict ? "border-destructive bg-destructive/10 text-destructive" : cn("text-navy", s.ghost, s.tint))} style={{ top: minutesToPx(dragPreview.start - top0, hourPx), height: minutesToPx(dragPreview.minutes, hourPx) }}>
+        <div data-slot="drop-ghost" aria-hidden className={cn("type-admin-dense pointer-events-none absolute inset-x-0.5 z-[3] overflow-hidden rounded-lg border border-dashed px-2 py-0.5 font-semibold tabular-nums", dragPreview.conflict ? "border-destructive bg-destructive/10 text-destructive" : cn("text-navy", s.ghost, s.tint))} style={{ top: minutesToPx(dragPreview.start - top0, hourPx), height: minutesToPx(dragPreview.minutes, hourPx) }}>
           {dragPreview.label}
         </div>
       )}

@@ -130,7 +130,7 @@ export function CustomerWalkthrough() {
         <button type="button" onClick={() => (setStep("signin"), setSit({}), setRun((n) => n + 1))} className="mt-4 min-h-(--control-touch) rounded-lg px-3 text-base font-medium text-primary-dark underline underline-offset-2">Start over</button>
       </nav>
       <div style={{ width: w * scale, height: h * scale }} className="sticky top-4 shrink-0">
-        <div data-mode={mode} style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: "top left" }} className={cn("shadow-2xl", phone ? "rounded-[52px] bg-navy p-3" : "overflow-hidden rounded-xl border border-border bg-white")}>
+        <div data-mode={mode} style={{ width: w, height: h, transform: `scale(${scale})`, transformOrigin: "top left" }} className={cn("shadow-2xl", phone ? "rounded-[52px] bg-navy p-3" : "overflow-hidden rounded-lg border border-border bg-white")}>
           <div className={cn("relative flex h-full w-full flex-col overflow-hidden bg-white", phone && "rounded-[40px]")}>
             <div aria-hidden className={cn("relative flex shrink-0 items-center bg-white text-xs font-semibold", phone ? "h-8 justify-between px-7 text-black" : "h-10 gap-3 border-b border-border bg-stone px-4 text-muted-foreground")}>
               {phone ? (
@@ -142,7 +142,7 @@ export function CustomerWalkthrough() {
               ) : (
                 <>
                   <span className="flex gap-1.5"><i className="size-3 rounded-full bg-border" /><i className="size-3 rounded-full bg-border" /><i className="size-3 rounded-full bg-border" /></span>
-                  <span className="mx-auto w-96 rounded-md bg-white px-3 py-1 text-center font-normal">www.trailheadirrigation.com</span>
+                  <span className="mx-auto w-96 rounded-lg bg-white px-3 py-1 text-center font-normal">www.trailheadirrigation.com</span>
                 </>
               )}
             </div>
