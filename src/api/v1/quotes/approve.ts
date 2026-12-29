@@ -20,6 +20,13 @@ export function closedWords(quote: QuoteRow): string {
   return "This quote is no longer open."
 }
 
+/** The job the quote was made from, unless it was canceled since: approved work goes on a job of its own then, never on a canceled one nobody looks at. */
+async function openJobOf(ctx: Ctx, quote: QuoteRow): Promise<string | null> {
+  if (!quote.jobId) return null
+  const [job] = await ctx.db.select({ cancelledAt: s.job.cancelledAt }).from(s.job).where(and(eq(s.job.id, quote.jobId), eq(s.job.organizationId, ctx.organizationId)))
+  return job?.cancelledAt ? null : quote.jobId
+}
+
 /**
  * Makes sure the approved quote has its job, once however often it is called and whoever calls: the job's id was fixed when the quote was approved (`quote.job_id`), so a second call, a
  * race, or a retry after a failure partway lands on the same job row and the same lines.
@@ -87,7 +94,7 @@ export async function approveQuote(ctx: Ctx, quoteId: string, o: { by: "customer
     return { quote, jobId: quote.jobId ? await ensureJob(ctx, quote) : "", fresh: false }
   }
   if (!canQuote(state, "approve")) throw new ApiError("conflict", closedWords(quote))
-  const jobId = quote.jobId ?? crypto.randomUUID()
+  const jobId = (await openJobOf(ctx, quote)) ?? crypto.randomUUID()
   const [claimed] = await ctx.db
     .update(s.quote)
     .set({ outcome: "approved", decidedOn: today(ctx), decidedBy: o.by === "customer" ? "customer" : whoOf(ctx), jobId, updatedAt: ctx.now })
