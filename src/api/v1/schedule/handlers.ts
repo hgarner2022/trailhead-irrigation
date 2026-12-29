@@ -129,7 +129,7 @@ export const scheduleSlots = defineHandler({
   path: "/schedule/slots",
   scope: "read",
   checkout: true,
-  summary: "Open days for a service, zone count and town, from tomorrow (for a customer, from the first day the saved notice allows), per person, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): they work the weekday, have a gap of the service's length inside their hours after the drive cushion to the visits already booked and the busy time on their Jobber calendar, and are under their count for the kind. `starts` is that person's open start times (every half hour); `remaining` is how many.",
+  summary: "Open days for a service, zone count and town, from tomorrow (for a customer, from the first day the saved notice allows), per person, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): they work the weekday, have a gap of the service's length inside their hours after the drive cushion to the visits already booked and the busy time on their Jobber calendar, and are under their count for the kind. `starts` is that person's open start times (every half hour, a blowout every 15 minutes; `settings.startEvery`); `remaining` is how many.",
   input: z.object({ service: z.string().min(1).describe("A service key, e.g. `turn-on-8`."), zones: z.coerce.number().int().min(1).max(16).optional(), town: Town, street: StreetInput, from: Day.optional(), days: z.coerce.number().int().min(1).max(60).default(14) }),
   output: z.object({ data: z.array(SlotDay) }),
   async run(ctx, input) {

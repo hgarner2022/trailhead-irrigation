@@ -581,6 +581,8 @@ export interface OrganizationSettings {
   bookingNotice?: { days: number }
   /** how old a person's Jobber calendar may be before an offer reads it again, and how long it may fail before Home says so (`jobberCalendarOf`). On no screen yet. */
   jobberCalendar?: { refreshMinutes: number; alertHours: number }
+  /** minutes between the offered start times of a kind of visit (`startEveryOf`); a kind not named is every 30. On no screen yet. */
+  startEvery?: Partial<Record<VisitKind, 10 | 15 | 20 | 30 | 60>>
 }
 
 /** The most the website takes from callers with no sign-in. "Site" is everyone together; a "caller" is one client address. */

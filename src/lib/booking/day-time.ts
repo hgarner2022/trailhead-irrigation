@@ -42,6 +42,12 @@ const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2
 /** The starts the office may give a visit: every half hour from 7:00 am to 5:00 pm, whatever is booked (the customer is offered only the open ones). */
 export const OFFICE_STARTS: readonly StartOption[] = Array.from({ length: 21 }, (_, i) => ({ start: hhmm(7 * 60 + i * 30) }))
 
+/** The options with a time already held that is not among them (a visit booked at 9:45 under a half-hour list), in time order, so the picker never hides the time it holds. */
+export function withStarts(options: readonly StartOption[], ...held: (string | null | undefined)[]): readonly StartOption[] {
+  const missing = [...new Set(held.filter((x): x is string => Boolean(x) && !options.some((o) => o.start === x)))]
+  return missing.length ? [...options, ...missing.map((start) => ({ start }))].sort((a, b) => a.start.localeCompare(b.start)) : options
+}
+
 /** "Tuesday, April 28 at 10:00 am". */
 export const dayAtTime = (day: string, start: string) => `${longDay(day)} at ${clock12(start)}`
 
