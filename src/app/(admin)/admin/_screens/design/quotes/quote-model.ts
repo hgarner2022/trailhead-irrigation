@@ -161,8 +161,8 @@ export function sendBlock(q: QuoteRecord): string {
 }
 /** A quote can be sent once a line has a price and the deposit, if one is set, is valid. */
 export const canSend = (q: QuoteRecord) => isDraft(q) && sendBlock(q) === ""
-/** A quote can be archived until a job was made from it or it was replaced or archived already. */
-export const canArchive = (q: QuoteRecord) => q.state === "draft" || q.state === "sent" || q.state === "declined"
+/** A quote can be archived until it was replaced or archived already; an approved one once the job made from it is canceled. */
+export const canArchive = (q: QuoteRecord, job?: Pick<ApprovedJob, "canceled">) => q.state === "draft" || q.state === "sent" || q.state === "declined" || (q.state === "approved" && Boolean(job?.canceled))
 /** The service can be changed on a Draft that is not a revision and was not made from a design visit. */
 export const canChangeService = (q: QuoteRecord) => isDraft(q) && !q.replaces && !q.visit
 

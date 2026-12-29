@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
-import { pickMissing, pickOf, pickedService, type ServicePick } from "../requests/request-catalogue"
+import { pickMissing, pickOf, pickedService, serviceKeyOf, type ServicePick } from "../requests/request-catalogue"
 import { ServicePicker } from "../requests/ServicePicker"
 import type { QuoteRecord } from "./quote-model"
 
@@ -14,7 +14,8 @@ import type { QuoteRecord } from "./quote-model"
 export interface ChangeServiceDialogProps {
   quote: QuoteRecord
   onClose: () => void
-  onChange: (service: { name: string; price?: number }) => void | { ok: true } | { ok: false; message: string } | Promise<void | { ok: true } | { ok: false; message: string }>
+  /** `serviceKey` is the backend service the pick names (none for "Something else"); the live page prices the line from it */
+  onChange: (service: { name: string; price?: number; serviceKey?: string }) => void | { ok: true } | { ok: false; message: string } | Promise<void | { ok: true } | { ok: false; message: string }>
   /** where the picker starts: the quote's own service when the catalogue has it (a story shows a changed one) */
   initialPick?: ServicePick
 }
@@ -23,6 +24,7 @@ export function ChangeServiceDialog({ quote, onClose, onChange, initialPick }: C
   const [pick, setPick] = useState<ServicePick>(initialPick ?? pickOf(quote.service))
   const chosen = pickedService(pick)
   const same = chosen?.name === quote.service
+  const serviceKey = serviceKeyOf(pick)
   const missing = pickMissing(pick) || (same ? "This is the current service." : "")
   return (
     <ConfirmDialog
@@ -33,7 +35,7 @@ export function ChangeServiceDialog({ quote, onClose, onChange, initialPick }: C
       confirmLabel="Change service"
       confirmDisabled={Boolean(missing)}
       slot="change-service-dialog"
-      onConfirm={async () => (chosen ? await onChange({ name: chosen.name, ...(chosen.price !== undefined ? { price: chosen.price } : {}) }) : undefined) ?? { ok: true }}
+      onConfirm={async () => (chosen ? await onChange({ name: chosen.name, ...(chosen.price !== undefined ? { price: chosen.price } : {}), ...(serviceKey ? { serviceKey } : {}) }) : undefined) ?? { ok: true }}
     >
       <div className="flex flex-col gap-3">
         <ServicePicker value={pick} onChange={setPick} />

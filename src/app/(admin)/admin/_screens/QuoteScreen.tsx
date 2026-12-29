@@ -101,10 +101,11 @@ export function QuoteScreen({ data, now, justMade }: { data: QuotePageData; now:
       if (!out.ok) return fail(out)
       toast(via === "none" ? `Quote ${q.id} sent without notifying ${q.first}` : `Quote ${q.id} sent to ${q.first} by ${VIA_WORDS[via]}`)
     },
-    changeService: async ({ name, price }) => {
+    changeService: async ({ name, serviceKey }) => {
       const at = Math.max(0, latest.current.findIndex((l) => l.name === q.service))
-      const next = latest.current.length ? latest.current.map((l, i) => (i === at ? { ...l, name, amount: price ?? 0 } : l)) : [{ id: "n0", name, amount: price ?? 0 }]
-      const out = await changeQuoteService(id, name, linesForApi(next, meta), at)
+      const next = latest.current.length ? latest.current.map((l, i) => (i === at ? { ...l, name, amount: 0 } : l)) : [{ id: "n0", name, amount: 0 }]
+      // the price is the server's: what Settings holds for the service, for this property's zones
+      const out = await changeQuoteService(id, { name, ...(serviceKey ? { key: serviceKey } : {}) }, linesForApi(next, meta), at)
       if (!out.ok) return fail(out)
       setLocal(null)
       toast(`Service changed from ${q.service} to ${name}`)

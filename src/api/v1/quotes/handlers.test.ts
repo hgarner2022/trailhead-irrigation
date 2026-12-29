@@ -11,7 +11,9 @@ import { resetPublicRate } from "../../core/public-rate"
 import { adminKey, apiDb, ctxFor, ORG, owner, readKey, tech, writeKey } from "../../test-helpers"
 import { customersCreate } from "../customers/handlers"
 import { eventsList } from "../events/handlers"
+import { jobsCancel } from "../jobs/cancel"
 import { jobsCreate } from "../jobs/handlers"
+import { quoteFacts } from "@/lib/reports/quote-facts"
 import { paymentsRecord } from "../payments/handlers"
 import { visitsCreate } from "../visits/office"
 import { visitsGet } from "../visits/handlers"
@@ -481,10 +483,15 @@ describe("quotes.archive", () => {
     expect(await eventKinds(out.id)).toContain("quote.archived")
   })
 
-  it("refuses to archive an approved quote", async () => {
+  it("refuses to archive an approved quote until its job is canceled, and the report still counts it as approved", async () => {
     const q = await sent()
     await callApi(asLink(q.id), quotesApprove, { id: q.id })
     await expect(callApi(staff(), quotesArchive, { id: q.id, reason: "spam" })).rejects.toMatchObject({ code: "conflict" })
+    const [approved] = await db.select().from(s.quote).where(eq(s.quote.id, q.id))
+    await callApi(staff(), jobsCancel, { id: approved!.jobId! })
+    expect(await callApi(staff(), quotesArchive, { id: q.id, reason: "not-a-fit" })).toMatchObject({ state: "archived", archiveReason: "not-a-fit", jobId: approved!.jobId })
+    const [row] = await db.select().from(s.quote).where(eq(s.quote.id, q.id))
+    expect(quoteFacts({ quotes: [row!], requests: [] }).quotes).toMatchObject([{ number: row!.number, outcome: "approved" }])
   })
 })
 

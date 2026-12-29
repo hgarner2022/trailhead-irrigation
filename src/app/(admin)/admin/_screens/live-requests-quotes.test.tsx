@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import userEvent from "@testing-library/user-event"
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import type { QuotePageData } from "@/lib/admin/requests-quotes-data"
-import { quoteRecordOf, requestDataOf, type QuoteParty } from "@/lib/admin/requests-quotes"
+import { approvedJobOf, quoteRecordOf, requestDataOf, type QuoteParty } from "@/lib/admin/requests-quotes"
 import type { QuoteOutType } from "@/api/v1/quotes/schemas"
 import type { RequestOutType } from "@/api/v1/requests/schemas"
 
@@ -400,6 +400,19 @@ describe("the Quote page, once it is out", () => {
   })
   it("Archive names its reason", async () => {
     render(<QuoteScreen data={sent()} now={NOW} />)
+    fireEvent.pointerDown(screen.getByRole("button", { name: "More" }), { button: 0, ctrlKey: false })
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Archive" }))
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive quote" }))
+    await waitFor(() => expect(actions.archiveQuote).toHaveBeenCalledWith("q1", "no-answer"))
+  })
+  it("an approved quote can be archived only once its job is canceled", async () => {
+    const data = pageData({ state: "approved", sentOn: "2027-05-06", outcome: "approved", decidedOn: "2027-05-07", decidedBy: "customer", jobId: "j1", total: 700, amount: 700 }, { job: undefined })
+    const job = (status: string) => approvedJobOf(data.quote, { id: "j1", total: 700, status })
+    const { unmount } = render(<QuoteScreen data={{ ...data, job: job("open") }} now={NOW} />)
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull()
+    unmount()
+    actions.archiveQuote.mockClear()
+    render(<QuoteScreen data={{ ...data, job: job("cancelled") }} now={NOW} />)
     fireEvent.pointerDown(screen.getByRole("button", { name: "More" }), { button: 0, ctrlKey: false })
     fireEvent.click(await screen.findByRole("menuitem", { name: "Archive" }))
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Archive quote" }))

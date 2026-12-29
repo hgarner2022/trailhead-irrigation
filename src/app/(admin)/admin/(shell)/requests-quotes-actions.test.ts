@@ -20,6 +20,7 @@ vi.mock("@/lib/admin/api-ctx", async () => {
 vi.mock("@/lib/queue/drain-after", () => ({ drainAfter: () => undefined }))
 
 import { openJobQuote } from "./job-actions"
+import { SERVICE_CHOICES, serviceKeyOf } from "@/app/(admin)/admin/_screens/design/requests/request-catalogue"
 import { archiveQuote, archiveRequest, changeQuoteService, createJobFromRequest, createQuote, markQuoteApproved, markRequestSeen, remindQuote, reviseQuote, saveQuoteLines, sendQuote, startQuote } from "./requests-quotes-actions"
 
 let db: TestDb
@@ -99,13 +100,32 @@ describe("a request to a quote, through the page's actions", () => {
     expect(old!.replacedByQuoteId).toBe(revised.data.id)
   })
 
-  it("changes the service of a Draft with its line, taking the catalogue's tax flag", async () => {
+  it("changes the service of a Draft: the line takes the price Settings holds, for the property's zones, and its key", async () => {
     await request("rq-5")
     const started = await startQuote("rq-5")
     if (!started.ok) throw new Error("unreachable")
-    expect(await changeQuoteService(started.data.id, "Spring turn-on", [line("Spring turn-on", 145)], 0)).toMatchObject({ ok: true })
-    const [row] = await db.select().from(s.quote).where(eq(s.quote.id, started.data.id))
-    expect(row).toMatchObject({ serviceName: "Spring turn-on", total: 145 })
+    const id = started.data.id
+    const read = async () => (await db.select().from(s.quote).where(eq(s.quote.id, id)))[0]!
+    // every service the picker offers: named as the picker names it, priced as its Settings row is (nothing for one with no set price)
+    for (const c of SERVICE_CHOICES) {
+      const key = serviceKeyOf({ key: c.key, other: "" })!
+      const [service] = await db.select().from(s.service).where(eq(s.service.key, key))
+      if (!service!.active) continue
+      expect(await changeQuoteService(id, { name: c.name, key }, [line(c.name, 0)], 0)).toMatchObject({ ok: true })
+      expect(await read()).toMatchObject({ serviceName: c.name, lines: [{ name: c.name, unitPrice: service!.price ?? 0, serviceKey: key }] })
+    }
+    // a price changed in Settings, and a yard with more zones than the price covers
+    await db.update(s.service).set({ price: 150 }).where(eq(s.service.key, "turn-on-8"))
+    await db.update(s.property).set({ zones: 10 }).where(eq(s.property.id, (await read()).propertyId))
+    await changeQuoteService(id, { name: "Spring turn-on", key: "turn-on-8" }, [line("Spring turn-on", 0), line("Head", 20)], 0)
+    expect((await read()).lines.map((l) => l.unitPrice)).toEqual([170, 20])
+    // named by hand: no price and no key. Turned off: refused, nothing changes
+    await changeQuoteService(id, { name: "Fence" }, [line("Fence", 0)], 0)
+    expect(await read()).toMatchObject({ serviceName: "Fence", lines: [{ unitPrice: 0 }] })
+    await db.update(s.service).set({ active: false }).where(eq(s.service.key, "turn-on-8"))
+    expect(await changeQuoteService(id, { name: "Spring turn-on", key: "turn-on-8" }, [line("Spring turn-on", 0)], 0)).toMatchObject({ ok: false, message: "That service is not offered" })
+    expect(await read()).toMatchObject({ serviceName: "Fence" })
+    await db.update(s.service).set({ active: true, price: 145 }).where(eq(s.service.key, "turn-on-8"))
   })
 
   it("archives a request with a reason, and a quote archives its request with it", async () => {

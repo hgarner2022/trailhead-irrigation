@@ -4,9 +4,11 @@ import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { and, eq } from "drizzle-orm"
 import { callApi } from "@/api/core/call"
+import { ApiError } from "@/api/core/errors"
 import * as s from "@/db/schema"
 import { customersCreate } from "@/api/v1/customers/handlers"
 import { quotesArchive, quotesChangeService, quotesCreate, quotesMarkApproved, quotesRemind, quotesRevise, quotesSend, quotesSetDeposit, quotesUpdateLines } from "@/api/v1/quotes/handlers"
+import { servicePriceFor } from "@/api/v1/visits/office"
 import { eventsNote } from "@/api/v1/events/handlers"
 import { timelineOf, type TimelineLine } from "@/lib/events/timeline"
 import { requestsArchive, requestsCreateJob, requestsMarkSeen, requestsSendQuote } from "@/api/v1/requests/handlers"
@@ -65,13 +67,18 @@ export const saveQuoteLines = async (id: string, lines: LineIn[]): Promise<Actio
 /** A Draft quote's deposit: whole dollars, a percent of the total, or null for none. */
 export const saveQuoteDeposit = async (id: string, deposit: { amount: number } | { percent: number } | null): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, quotesSetDeposit, { id, deposit })))
 
-/** Change service: the service's name on the quote and the line it is priced from, in one press. */
-export const changeQuoteService = async (id: string, serviceName: string, lines: LineIn[], at: number): Promise<ActionOutcome> =>
+/**
+ * Change service: the service's name on the quote and the line it is priced from, in one press. The line takes the price Settings holds for that service (read by its KEY, for the property's zones, as
+ * New job prices it), its tax flag and its key. A service with no set price, or one named by hand (no key), leaves the line unpriced. A service turned off in Settings is refused and nothing changes.
+ */
+export const changeQuoteService = async (id: string, to: { name: string; key?: string }, lines: LineIn[], at: number): Promise<ActionOutcome> =>
   act(async (ctx) => {
-    await callApi(ctx, quotesChangeService, { id, serviceName })
-    // the service line is priced as the catalogue prices that service: its tax flag and its key come with it
-    const [service] = await ctx.db.select({ key: s.service.key, taxable: s.service.taxable }).from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.name, serviceName)))
-    const priced = lines.map((l, i) => (i === at ? { ...l, taxable: service?.taxable ?? false, serviceKey: service?.key ?? null } : l))
+    const [service] = to.key ? await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, to.key))) : []
+    if (to.key && !service?.active) throw new ApiError("invalid", "That service is not offered")
+    const quote = await callApi(ctx, quotesChangeService, { id, serviceName: to.name })
+    const [yard] = service ? await ctx.db.select({ zones: s.property.zones }).from(s.property).where(and(eq(s.property.id, quote.propertyId), eq(s.property.organizationId, ctx.organizationId))) : []
+    const unitPrice = service ? (servicePriceFor(service, yard?.zones ?? null) ?? 0) : 0
+    const priced = lines.map((l, i) => (i === at ? { ...l, unitPrice, taxable: service?.taxable ?? false, serviceKey: service?.key ?? null } : l))
     await callApi(ctx, quotesUpdateLines, { id, lines: priced })
     return undefined
   })

@@ -317,18 +317,21 @@ export const quotesArchive = defineHandler({
   method: "POST",
   path: "/quotes/{id}/archive",
   scope: "write",
-  summary: "Archive a Draft, Sent or Declined quote with a reason. The request it came from is archived with the same reason. An approved, replaced or already archived quote is refused. Its old link opens a page that says so.",
+  summary: "Archive a Draft, Sent or Declined quote, or an Approved one whose job is canceled, with a reason. The request it came from is archived with the same reason. An approved quote whose job is not canceled and a replaced quote are refused. Its old link opens a page that says so.",
   input: z.object({ id: Id, reason: ArchiveReason }),
   output: QuoteOut,
   async run(ctx, input) {
     const quote = await loadQuote(ctx, input.id)
     const state = quoteStateOf(quote)
     if (state === "archived") return quoteOut(ctx, quote)
-    if (!canQuote(state, "archive")) throw new ApiError("conflict", state === "approved" ? "An approved quote cannot be archived. Cancel the job instead." : "This quote was replaced and stays as it is")
+    // an approved quote stands for its job, so it is archived only once that job is canceled (a canceled job never comes back)
+    const [job] = state === "approved" && quote.jobId ? await ctx.db.select({ cancelledAt: s.job.cancelledAt }).from(s.job).where(and(eq(s.job.id, quote.jobId), eq(s.job.organizationId, ctx.organizationId))) : []
+    const jobCanceled = Boolean(job?.cancelledAt)
+    if (!canQuote(state, "archive") && !jobCanceled) throw new ApiError("conflict", state === "approved" ? "An approved quote cannot be archived. Cancel the job instead." : "This quote was replaced and stays as it is")
     const [archived] = await ctx.db
       .update(s.quote)
       .set({ archivedAt: ctx.now, archiveReason: input.reason, updatedAt: ctx.now })
-      .where(and(eq(s.quote.id, quote.id), eq(s.quote.organizationId, ctx.organizationId), isNull(s.quote.archivedAt), isNull(s.quote.replacedByQuoteId), sql`(${s.quote.outcome} is null or ${s.quote.outcome} = 'declined')`))
+      .where(and(eq(s.quote.id, quote.id), eq(s.quote.organizationId, ctx.organizationId), isNull(s.quote.archivedAt), isNull(s.quote.replacedByQuoteId), jobCanceled ? undefined : sql`(${s.quote.outcome} is null or ${s.quote.outcome} = 'declined')`))
       .returning()
     if (!archived) throw new ApiError("conflict", "This quote was decided a moment ago")
     await expireCheckoutSession(archived.stripeCheckoutSessionId)

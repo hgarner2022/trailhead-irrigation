@@ -45,7 +45,7 @@ export interface QuoteActions {
   removeLine: (lineId: string) => ActionOutcome | Promise<ActionOutcome>
   setDeposit: (input: DepositInput) => void
   send: (o: { via: Channel | "none"; deposit: { amount: number; percent?: number } | null }) => ActionOutcome | Promise<ActionOutcome>
-  changeService: (o: { name: string; price?: number }) => ActionOutcome | Promise<ActionOutcome>
+  changeService: (o: { name: string; price?: number; serviceKey?: string }) => ActionOutcome | Promise<ActionOutcome>
   remind: (o: { via: Channel; line: string }) => ActionOutcome | Promise<ActionOutcome>
   revise: () => ActionOutcome | Promise<ActionOutcome>
   approve: (o: { deposit?: { how: DepositHow; reference?: string }; tell: boolean }) => ActionOutcome | Promise<ActionOutcome>
@@ -159,7 +159,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
   const act = (label: string, onClick: () => void, disabled?: boolean): FooterAction => ({ label, onClick, disabled })
   const lineId = typeof dialog === "object" && dialog ? dialog.line : null
   const editLine = lineId && lineId !== "new" ? q.lines.find((l) => l.id === lineId) : undefined
-  const archive = canArchive(q) ? act("Archive", () => setDialog("archive")) : undefined
+  const archive = canArchive(q, job) ? act("Archive", () => setDialog("archive")) : undefined
   const link = (label: string, href: string): FooterAction => ({ label, href })
 
   const draftBar =
@@ -168,7 +168,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
     ) : q.state === "sent" ? (
       <RecordFooter primary={act(remindedToday ? "Reminded today" : "Send a quote reminder", () => setDialog("remind"), remindedToday)} secondary={[act("Mark approved", () => setDialog("approve")), act("Revise", () => setDialog("revise"))]} destructive={archive} destructiveInMenu />
     ) : q.state === "approved" && q.jobId ? (
-      <RecordFooter primary={link("Open job", recordHref.job(q.jobId))} />
+      <RecordFooter primary={link("Open job", recordHref.job(q.jobId))} destructive={archive} destructiveInMenu />
     ) : q.state === "replaced" && q.replacedBy ? (
       <RecordFooter primary={link("Open the new quote", recordHref.quote(q.replacedBy))} />
     ) : archive ? (

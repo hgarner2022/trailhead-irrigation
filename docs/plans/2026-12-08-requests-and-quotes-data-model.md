@@ -208,7 +208,7 @@ Registered in `src/api/v1` so OpenAPI and MCP get them. Scope names are the exis
 | `quotes.remind` | `write` | staff | Sent only; once per day per quote; queues message 3 |
 | `quotes.revise` | `write` | staff | Sent only; old becomes Replaced; new Draft with new number, same lines and deposit |
 | `quotes.markApproved` | `write` | staff | Sent only; optional deposit `{ how: check/cash/venmo, reference }` recorded through `recordPaymentRow`; optional tell |
-| `quotes.archive` | `write` | staff | Draft, Sent or Declined only; archives the request it came from with the same reason |
+| `quotes.archive` | `write` | staff | Draft, Sent or Declined, or Approved once its job is canceled (Dec 29 2026); archives the request it came from with the same reason |
 | `quotes.view` | `own-quote` | the customer's link | returns the customer-words view only (no job, line, stage words, no staff data) |
 | `quotes.approve` | `own-quote` | the customer's link | no deposit: approves at once. With a deposit: **refused here**, the webhook approves |
 | `quotes.decline` | `own-quote` | the customer's link | Sent only; message 5 |
@@ -226,7 +226,7 @@ Registered in `src/api/v1` so OpenAPI and MCP get them. Scope names are the exis
 | Sent | Approved | customer tap (no deposit), payment webhook (deposit), or `quotes.markApproved` | one atomic update `where sent_on is not null and outcome is null and replaced_by is null and archived_at is null`; makes the job in the same transaction |
 | Sent | Declined | customer | no job |
 | Sent | Replaced | `quotes.revise` | new Draft |
-| Approved, Replaced, Archived | anything | nobody | refused; Declined may still be Archived |
+| Approved, Replaced, Archived | anything | nobody | refused; Declined may still be Archived, and Approved once its job is canceled |
 | (request) New or Seen | job or quote made, or Archived | staff | the request leaves the list; a quote archive brings it back as Archived |
 
 ### Idempotency and races
