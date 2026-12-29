@@ -17,7 +17,9 @@ import type { TimelineLine } from "@/lib/events/timeline"
 import { NOW, noteOk } from "../job-fixtures"
 import type { QuoteArchiveReason } from "../requests/request-model"
 import type { ServicePick } from "../requests/request-catalogue"
+import { AddLineDialog } from "./AddLineDialog"
 import { ChangeServiceDialog } from "./ChangeServiceDialog"
+import type { SavedItem } from "./saved-items"
 import { MISSING_ID, QuoteEditor } from "./QuoteEditor"
 import { ApproveByHandDialog, ArchiveQuoteDialog, LineDialog, QuoteReminderDialog, ReviseDialog, SendQuoteDialog } from "./QuoteDialogs"
 import { JobMadeCard, QuoteCard, QuoteLines, Revisions, VisitCard, historyLines, quoteBand } from "./QuoteParts"
@@ -74,6 +76,8 @@ export interface QuotePageViewProps {
   initialServicePick?: ServicePick
   /** a quote just made from a request or by hand: the cursor starts in the first empty price box */
   autoFocusPrice?: boolean
+  /** the saved items Add a line searches (the Dec 29 2026 design, for review): given, a line is picked or typed in one dialog and More has no Change service; left out, as the live page does, nothing changes */
+  savedItems?: readonly SavedItem[]
 }
 
 export interface QuotePageProps {
@@ -88,6 +92,8 @@ export interface QuotePageProps {
   initialServicePick?: ServicePick
   /** a quote just made from a request or by hand: the cursor starts in the first empty price box */
   autoFocusPrice?: boolean
+  /** the saved items Add a line searches (the Dec 29 2026 design, for review): given, a line is picked or typed in one dialog and More has no Change service; left out, as the live page does, nothing changes */
+  savedItems?: readonly SavedItem[]
   /** a quote was archived: the host archives the request it came from, with the same reason */
   onArchived?: (quote: QuoteRecord, reason: QuoteArchiveReason) => void
 }
@@ -100,7 +106,7 @@ const noticeOf = (q: QuoteRecord): string | undefined => {
 }
 
 /** The prototype's page: the view over the store, each action what Ryan's button does in the store, with the toast it earns. */
-export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDialog = null, initialServicePick, autoFocusPrice, onArchived }: QuotePageProps) {
+export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDialog = null, initialServicePick, autoFocusPrice, savedItems, onArchived }: QuotePageProps) {
   const toast = useToast()
   const world = useQuoteWorld(store)
   const quote = world.quotes[quoteId]
@@ -111,6 +117,9 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
     setLineCanceled: (id, canceled) => store.updateLine(q.id, id, { canceled }),
     saveLine: (id, l) => {
       const next = { name: l.name, description: l.description || undefined, amount: l.amount, quantity: l.quantity }
+      const was = q.lines.find((x) => x.id === id)
+      // editing the quote's own service line into something else changes what the quote is for, as Change service did
+      if (savedItems && was && was.name === q.service && was.name !== l.name) store.changeService(q.id, { name: l.name, price: l.amount, at: now })
       if (id) store.updateLine(q.id, id, next)
       else store.addLine(q.id, next)
       toast(id ? "Line saved" : "Line added")
@@ -146,10 +155,10 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
       toast(`Archived as ${reason}`)
     },
   }
-  return <QuotePageView quote={q} job={q.jobId ? world.jobs[q.jobId] : undefined} others={Object.values(world.quotes)} actions={actions} now={now} photos={photos} initialDialog={initialDialog} initialServicePick={initialServicePick} autoFocusPrice={autoFocusPrice} />
+  return <QuotePageView quote={q} job={q.jobId ? world.jobs[q.jobId] : undefined} others={Object.values(world.quotes)} actions={actions} now={now} photos={photos} initialDialog={initialDialog} initialServicePick={initialServicePick} autoFocusPrice={autoFocusPrice} savedItems={savedItems} />
 }
 
-export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, onAddNote, initialDialog = null, initialServicePick, autoFocusPrice }: QuotePageViewProps) {
+export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, onAddNote, initialDialog = null, initialServicePick, autoFocusPrice, savedItems }: QuotePageViewProps) {
   const [dialog, setDialog] = useState<Dialog>(initialDialog)
   // the phone app sets `data-field-type` once it has mounted, so this reads it after the first paint
   const phone = useSyncExternalStore(watchPhone, phoneNow, () => false)
@@ -164,7 +173,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
 
   const draftBar =
     q.state === "draft" ? (
-      <RecordFooter primary={{ ...act(phone ? `Send to ${q.first}, ${money(quoteTotal(q))}` : "Send a quote", () => setDialog("send"), !canSend(q)), ...(canSend(q) ? {} : { describedBy: MISSING_ID }) }} more={canChangeService(q) ? [act("Change service", () => setDialog("service"))] : undefined} destructive={archive} destructiveInMenu />
+      <RecordFooter primary={{ ...act(phone ? `Send to ${q.first}, ${money(quoteTotal(q))}` : "Send a quote", () => setDialog("send"), !canSend(q)), ...(canSend(q) ? {} : { describedBy: MISSING_ID }) }} more={canChangeService(q) && !savedItems ? [act("Change service", () => setDialog("service"))] : undefined} destructive={archive} destructiveInMenu />
     ) : q.state === "sent" ? (
       <RecordFooter primary={act(remindedToday ? "Reminded today" : "Send a quote reminder", () => setDialog("remind"), remindedToday)} secondary={[act("Mark approved", () => setDialog("approve")), act("Revise", () => setDialog("revise"))]} destructive={archive} destructiveInMenu />
     ) : q.state === "approved" && q.jobId ? (
@@ -245,7 +254,16 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
       {dialog === "revise" && <ReviseDialog quote={q} onClose={close} onRevise={() => done(() => actions.revise())} />}
       {dialog === "approve" && <ApproveByHandDialog quote={q} onClose={close} onApprove={(o) => done(() => actions.approve(o))} />}
       {dialog === "archive" && <ArchiveQuoteDialog quote={q} onClose={close} onArchive={(reason) => done(() => actions.archive(reason))} />}
-      {lineId && (
+      {lineId && savedItems && (
+        <AddLineDialog
+          items={savedItems}
+          line={editLine}
+          onClose={close}
+          onSave={(l) => done(() => actions.saveLine(editLine?.id ?? null, { name: l.name, description: l.description || undefined, amount: l.amount, quantity: l.quantity }))}
+          onRemove={editLine ? () => (void actions.removeLine(editLine.id), close()) : undefined}
+        />
+      )}
+      {lineId && !savedItems && (
         <LineDialog
           line={editLine}
           onClose={close}
