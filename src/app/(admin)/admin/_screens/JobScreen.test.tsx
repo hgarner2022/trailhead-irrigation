@@ -321,7 +321,7 @@ describe("the job page", () => {
     expect(actions.addVisit).toHaveBeenCalledWith("job-a", { serviceKey: "repair" })
   })
 
-  it("New visit and Add a line list every service once, by the names New job uses, an added one included", async () => {
+  it("New visit and Add a line list every service Settings holds, an added one included", async () => {
     const actions = jobActions()
     const services = [...SERVICE_LIST.map((s) => ({ ...s, id: s.key })), { id: "drip-check", key: "drip-check", name: "Drip check", description: null, kind: "other", price: 80, slotMinutes: 60, quoteOnly: false }]
     view("job-a", { actions, data: { ...jobPageData, services } as unknown as AdminData })
@@ -331,7 +331,11 @@ describe("the job page", () => {
     expect(names.filter((n) => /zones/.test(n ?? ""))).toEqual([])
     await userEvent.keyboard("{Escape}")
     await more("Add a line")
-    expect(within(ask().getByLabelText("What was added")).getAllByRole("option").map((o) => o.textContent).slice(1)).toEqual(names.slice(1))
+    const items = ask().getAllByRole("option").map((o) => o.textContent ?? "")
+    // the Rachio install is sold in two sizes at two prices, so Add a line names each; every other service is there once, with no zone band
+    expect(items.filter((i) => i.startsWith("Rachio smart controller install, "))).toHaveLength(2)
+    expect(items.filter((i) => !i.startsWith("Rachio"))).toHaveLength(names.slice(1).filter((n) => !n?.startsWith("Rachio")).length)
+    for (const name of ["Spring turn-on", "Water efficiency and drip", "Christmas lights", "Drip check"]) expect(items.filter((i) => i.startsWith(name))).toHaveLength(1)
   })
 
   it("a job with one visit has ONE cancel under More, Cancel job: the visit's own dialog, and it cancels the whole job, told or not", async () => {
