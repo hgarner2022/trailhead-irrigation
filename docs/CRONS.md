@@ -9,6 +9,10 @@
 
 **Upkeep steps** (`upkeepAfterDrain`, `src/app/api/cron/scheduled-steps.ts`, run after the drain by both, so at least twice a day): Home's texts-paused row follows the `TEXTS_PAUSED` switch; properties with no point get a lookup queued (50 a run); Twilio is asked about texts with no final delivery report. A failure in one step never stops the others; each is reported to error reporting with its step name (`texts-paused-row`, `queue-geocodes`, `delivery-check`).
 
+**A step that fails never stops the ones after it** (`cronSteps`, same file): each step of `daily` and `customer-hour` (and of `/feed` and `/schedule`) runs whatever the one before it did, a failure is reported to error reporting with its step name and remembered, and the queue is always drained at the end. When any step failed the route answers **500** with `failedSteps` (the names) beside the usual counts, so Vercel's log shows a failed cron; otherwise 200 as before. One visit whose message cannot be queued is reported (`daily-messages`, step `day-before` or `date-confirm`) and left out; the other customers still get theirs.
+
+**The drain in a cron goes on past one batch** (50 items) until nothing is due or the route's time is used (`drain`'s `budgetMs`; the routes may run 60 seconds, `maxDuration`, and give their work 45). A drain after a request still takes one batch.
+
 `/api/cron/drain`, `/feed` and `/schedule` are not scheduled; they stay for running one part by hand with the secret (`Authorization: Bearer <CRON_SECRET>`).
 
 **Jobber calendars** (`queueFeedReads`, step `read-feeds`) are read by both runs. A calendar that cannot be read keeps its last good copy and is tried again at the next run; when it has not been read for a day (`settings.jobberCalendar.alertHours`), or never was, its queue task fails and Home lists it. Between the two runs an offer reads a calendar again when the last good read is older than 30 minutes (`refreshMinutes`), waiting at most four seconds.
@@ -29,6 +33,10 @@ The run reads tomorrow's visits once a day, so a customer who books (or moves a 
 ## A sender that dies
 
 A queue item claimed for more than 15 minutes (`CLAIM_MINUTES`) is given back by the next drain. A message whose sending cannot be confirmed ends as failed and shows on Home as a failed task.
+
+## A message that comes round late
+
+A day-before message or a reminder (`date-confirm`) is checked against its visit once more just before it is sent (`isStale`, `src/lib/messaging/send.ts`): when the visit is no longer scheduled, was moved off the day the message was queued for, or that day is today or earlier in Mountain time (a retry on the visit's own morning would say "tomorrow"), the row is kept as `skipped` with the error `stale` and nothing is sent in its place.
 
 ## Once only
 

@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
-import { resetPublicRate } from "@/api/core/public-rate"
+import { CONTACT_POSTS_PER_CALLER_PER_MINUTE, resetPublicRate } from "@/api/core/public-rate"
 import { apiDb } from "@/api/test-helpers"
 
 // The email goes through Resend, which is replaced so the route runs on its own. The post is also kept as a request (Hannah, Dec 8 2026): held outside Customers, Jobs
@@ -89,21 +89,48 @@ describe("POST /api/contact", () => {
     }
   })
 
-  it("past three posts an hour from one email the email still goes and no fourth request is kept", async () => {
+  it("past three posts an hour from one email the fourth is a 429: no fourth request is kept and no fourth email goes", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const statuses: number[] = []
     for (let i = 0; i < 4; i++) {
       resetPublicRate()
-      expect((await POST(form({ ...inquiry, email: "maya.many@example.com", address: `${i} Different St` }))).status).toBe(200)
+      statuses.push((await POST(form({ ...inquiry, email: "maya.many@example.com", address: `${i} Different St` }))).status)
     }
-    expect(held.send).toHaveBeenCalledTimes(4)
+    expect(statuses).toEqual([200, 200, 200, 429])
+    expect(held.send).toHaveBeenCalledTimes(3)
     expect((await requests()).filter((r) => r.email === "maya.many@example.com")).toHaveLength(3)
   })
 
-  it("past three posts an hour for one address the email still goes and no fourth request is kept", async () => {
+  it("past three posts an hour for one address the fourth is a 429 with the brake's sentence, and nothing more is kept or sent", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    let last: Response | undefined
     for (let i = 0; i < 4; i++) {
       resetPublicRate()
-      expect((await POST(form({ ...inquiry, email: `maya.same${i}@example.com`, address: "9 Same Address Way" }))).status).toBe(200)
+      last = await POST(form({ ...inquiry, email: `maya.same${i}@example.com`, address: "9 Same Address Way" }))
     }
+    expect(last!.status).toBe(429)
+    expect(await last!.json()).toEqual({ error: "Too many requests. Wait a minute and try again." })
+    expect(held.send).toHaveBeenCalledTimes(3)
     expect((await requests()).filter((r) => r.street === "9 Same Address Way")).toHaveLength(3)
+  })
+
+  it("one client address is braked before anything is kept or sent: five posts a minute, the sixth a 429", async () => {
+    // the save is made to fail (not a limit), so only the brake on the address is counted here
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const working = held.db
+    held.db = new Proxy({}, { get() { throw new Error("database down") } })
+    try {
+      const from = { "x-forwarded-for": "203.0.113.50" }
+      for (let i = 0; i < CONTACT_POSTS_PER_CALLER_PER_MINUTE; i++) expect((await POST(form({ ...inquiry, email: `maya.flood${i}@example.com` }, from))).status).toBe(200)
+      const refused = await POST(form({ ...inquiry, email: "maya.flood9@example.com" }, from))
+      expect(refused.status).toBe(429)
+      expect(await refused.json()).toEqual({ error: "Too many requests. Wait a minute and try again." })
+      expect(held.send).toHaveBeenCalledTimes(CONTACT_POSTS_PER_CALLER_PER_MINUTE)
+      // another address is not held by it
+      expect((await POST(form({ ...inquiry, email: "maya.other@example.com" }, { "x-forwarded-for": "203.0.113.51" }))).status).toBe(200)
+    } finally {
+      held.db = working
+    }
   })
 
   it("a post that fills the hidden field is answered as a success and nothing is kept or sent", async () => {

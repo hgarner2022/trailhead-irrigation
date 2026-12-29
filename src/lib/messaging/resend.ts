@@ -37,6 +37,19 @@ export function fromLine(name?: string | null): string {
 /** The From line at the seed's company name. */
 export const FROM = fromLine()
 
+/** How long Resend may take to answer before the send is given up. */
+export const RESEND_TIMEOUT_MS = 15_000
+
+/**
+ * The answer, or a plain error when none came in time (the SDK takes no timeout of its own). Never a refusal: the email may have gone, and the retry carries the same
+ * idempotency key, so Resend sends it once whichever it was.
+ */
+function withinTime<T>(sending: Promise<T>, ms = RESEND_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("Resend failed: no answer in time")), ms) })
+  return Promise.race([sending, late]).finally(() => clearTimeout(timer))
+}
+
 /** Sends one email through Resend with the shared `RESEND_API_KEY` and returns its id. Tests pass their own sender and never reach Resend. */
 export const sendEmailLogged: LoggedEmailSender = async (message) => {
   // Practice mode (docs/PRACTICE_MODE.md): throws before anything reaches Resend unless `to` is on the allow list.
@@ -48,7 +61,7 @@ export const sendEmailLogged: LoggedEmailSender = async (message) => {
     throw new SendRefusedError(error instanceof Error ? error.message : String(error))
   }
   const { idempotencyKey, fromName, ...email } = message
-  const { data, error } = await new Resend(RESEND_API_KEY).emails.send({ from: fromLine(fromName), ...email }, idempotencyKey ? { idempotencyKey } : undefined)
+  const { data, error } = await withinTime(new Resend(RESEND_API_KEY).emails.send({ from: fromLine(fromName), ...email }, idempotencyKey ? { idempotencyKey } : undefined))
   if (error) {
     // A 4xx is Resend saying no, except a 409: that key was used already, so the message may well have gone.
     const refused = error.statusCode !== null && error.statusCode >= 400 && error.statusCode < 500 && error.statusCode !== 409

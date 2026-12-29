@@ -39,6 +39,9 @@ export function readTwilioEnv(): TwilioEnv | null {
 /** Where Twilio reports each text's delivery (the status route), on the public origin like every absolute link; null when the origin is unset, so a send never fails for want of it. */
 export const statusCallbackUrl = (): string | null => (readOptionalEnv("APP_URL") ? `${readAppUrl()}/api/webhooks/twilio/status` : null)
 
+/** How long any call to Twilio may take before it is given up: a hung connection must not hold a function (and the queue behind it) until the platform kills it. */
+export const TWILIO_TIMEOUT_MS = 10_000
+
 /** One text through Twilio's REST API (basic auth, form body): no SDK. */
 export const sendTextNow: TextSender = async ({ to, body }) => {
   // Practice mode (docs/PRACTICE_MODE.md): throws before anything reaches Twilio unless `to` is on the allow list.
@@ -49,6 +52,8 @@ export const sendTextNow: TextSender = async ({ to, body }) => {
     method: "POST",
     headers: { authorization: `Basic ${Buffer.from(`${env.accountSid}:${env.authToken}`).toString("base64")}`, "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ To: to, From: env.from, Body: body, ...(statusCallbackUrl() ? { StatusCallback: statusCallbackUrl()! } : {}) }),
+    // No answer in time is thrown as a plain error, never a refusal: the text may have gone, so the retry looks at Twilio before it sends (`alreadyAtTwilio`).
+    signal: AbortSignal.timeout(TWILIO_TIMEOUT_MS),
   })
   const json = (await response.json().catch(() => ({}))) as { sid?: string; message?: string; code?: number }
   if (isTwilioRejection(response.status, json)) throw new TwilioRejectedError(`${response.status}${json.code ? ` ${json.code}` : ""}`)
@@ -75,6 +80,7 @@ export const findSentTexts: TextFinder = async ({ to, body, since }) => {
   if (!env) throw new SendRefusedError("Twilio is not configured")
   const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.accountSid}/Messages.json?${new URLSearchParams({ To: to, PageSize: "100" })}`, {
     headers: { authorization: `Basic ${Buffer.from(`${env.accountSid}:${env.authToken}`).toString("base64")}` },
+    signal: AbortSignal.timeout(TWILIO_TIMEOUT_MS),
   })
   const json = (await response.json().catch(() => ({}))) as { messages?: { sid: string; body?: string; date_created?: string; direction?: string }[]; message?: string }
   if (!response.ok || !json.messages) throw new Error(`Twilio failed: ${json.message ?? response.status}`)
@@ -91,6 +97,7 @@ export const fetchTextStatus: TextStatusFetcher = async (sid) => {
   if (!env) throw new Error("Twilio is not configured")
   const response = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${env.accountSid}/Messages/${encodeURIComponent(sid)}.json`, {
     headers: { authorization: `Basic ${Buffer.from(`${env.accountSid}:${env.authToken}`).toString("base64")}` },
+    signal: AbortSignal.timeout(TWILIO_TIMEOUT_MS),
   })
   const json = (await response.json().catch(() => ({}))) as { status?: string; error_code?: number | string | null; message?: string }
   if (!response.ok || !json.status) throw new Error(`Twilio failed: ${json.message ?? response.status}`)

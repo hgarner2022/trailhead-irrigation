@@ -66,6 +66,38 @@ export function knownLookupAllowed(kind: "address" | "email", clientIp: string |
   return byIp && byAddress
 }
 
+/** The one sentence a caller over a brake reads, here and wherever a brake refuses. */
+export const SLOW_DOWN = "Too many requests. Wait a minute and try again."
+
+/**
+ * Brakes on the public routes that are not API calls (the website's contact form, the address type-ahead, the sign-in link). Guards on this server and on the providers' bills, not on the
+ * business, so they are constants here and not settings; in memory, like the brakes above. A caller with no client address is counted under one shared key: held tighter, never looser.
+ *   contact form: each post emails the office through Resend, the account sign-in links and receipts share; a person sends one, two with a slip;
+ *   address type-ahead: each call is a billed Google Places call; the box asks once per pause in typing (150 ms), so a whole address is a dozen or two;
+ *   sign-in links: asked from one client address, whatever emails it names (the cap per email is counted in the database, `auth/sign-in-limit.ts`).
+ */
+export const CONTACT_POSTS_PER_CALLER_PER_MINUTE = 5
+export const CONTACT_POSTS_PER_CALLER_PER_HOUR = 20
+export const PLACES_CALLS_PER_CALLER_PER_MINUTE = 60
+export const SIGN_IN_ASKS_PER_CALLER_PER_HOUR = 20
+
+/** True when this post of the website's contact form is within its caller's minute and hour. */
+export function contactPostAllowed(clientIp: string | undefined, now: Date): boolean {
+  const t = now.getTime()
+  const ip = clientIp ?? "unknown"
+  return allow(`contact:${ip}`, CONTACT_POSTS_PER_CALLER_PER_MINUTE, t) && allowHourly(`contact:${ip}`, CONTACT_POSTS_PER_CALLER_PER_HOUR, t)
+}
+
+/** True when this address lookup is within its caller's minute. */
+export function placesCallAllowed(clientIp: string | undefined, now: Date): boolean {
+  return allow(`places:${clientIp ?? "unknown"}`, PLACES_CALLS_PER_CALLER_PER_MINUTE, now.getTime())
+}
+
+/** True when this request for a sign-in link is within its caller's hour. */
+export function signInAskAllowed(clientIp: string | undefined, now: Date): boolean {
+  return allowHourly(`sign-in:${clientIp ?? "unknown"}`, SIGN_IN_ASKS_PER_CALLER_PER_HOUR, now.getTime())
+}
+
 /** Forgets every count; for tests. */
 export function resetPublicRate(): void {
   hits.clear()

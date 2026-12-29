@@ -4,6 +4,7 @@ import { z } from "zod"
 import * as s from "@/db/schema"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { visitName } from "@/lib/events/names"
+import { assertCheckoutOpen } from "@/lib/booking/server/flag"
 import { enqueueGeocode } from "@/lib/geocode"
 import { linesForPassVisits } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteJobVisitLines, insertLines } from "@/lib/jobs/write-lines"
@@ -145,6 +146,7 @@ export const passesCreate = defineHandler({
   input: passCreateInput,
   output: PassDetail,
   async run(ctx, input) {
+    assertCheckoutOpen(ctx)
     const day = today(ctx)
     // Priced from the turn-on, inspection and blowout rows Settings edits, so the lines this sale writes are what the checkout showed.
     const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
@@ -253,6 +255,7 @@ export const passesActivate = defineHandler({
   input: passActivateInput,
   output: PassDetail,
   async run(ctx, input) {
+    assertCheckoutOpen(ctx)
     const row = await loadPass(ctx, input.id)
     await activatePass(ctx.db, getStripe(), row.pass.id, input.setupSessionId, ctx.now, whoOf(ctx), ctx.organizationId)
     // The boxes in the request win; without them (the webhook activated first) the snapshot from when the card form opened stands in.

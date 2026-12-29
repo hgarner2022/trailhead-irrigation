@@ -6,6 +6,8 @@ import { receiveInboundText } from "@/lib/messaging/inbound-store"
 import { readTwilioEnv, validateTwilioSignature } from "@/lib/messaging/twilio"
 
 export const dynamic = "force-dynamic"
+/** Seconds this function may run before the platform stops it (the most the Hobby plan gives). */
+export const maxDuration = 60
 
 const EMPTY = '<?xml version="1.0" encoding="UTF-8"?><Response/>'
 const xml = (status: number) => new Response(EMPTY, { status, headers: { "content-type": "text/xml" } })

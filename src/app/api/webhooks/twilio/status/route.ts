@@ -6,6 +6,8 @@ import { recordDeliveryReport } from "@/lib/messaging/delivery-report"
 import { readTwilioEnv, validateTwilioSignature } from "@/lib/messaging/twilio"
 
 export const dynamic = "force-dynamic"
+/** Seconds this function may run before the platform stops it (the most the Hobby plan gives). */
+export const maxDuration = 60
 
 /**
  * Twilio's delivery report for a text we sent (the `StatusCallback` on every send). The signature is checked against the public URL like the

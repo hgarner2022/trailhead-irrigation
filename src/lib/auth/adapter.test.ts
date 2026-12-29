@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { testDb, type TestDb } from "@/db/test-db"
 import * as s from "@/db/schema"
 import { authAdapter } from "./adapter"
@@ -57,5 +57,14 @@ describe("authAdapter", () => {
     expect(row?.organizationId).toBe(ORG)
     expect(await adapter.useVerificationToken!({ identifier: OWNER, token: "hashed" })).toMatchObject({ identifier: OWNER })
     expect(await adapter.useVerificationToken!({ identifier: OWNER, token: "hashed" })).toBeNull()
+  })
+
+  it("a rejected link is logged without the email address", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    expect(await adapter.useVerificationToken!({ identifier: OWNER, token: "never-made" })).toBeNull()
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(String(warn.mock.calls[0]![0])).toContain("sign-in link rejected")
+    expect(String(warn.mock.calls[0]![0])).not.toContain(OWNER)
+    warn.mockRestore()
   })
 })

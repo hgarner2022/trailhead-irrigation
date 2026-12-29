@@ -15,6 +15,7 @@ import { sendEmailLogged, type LoggedEmailSender } from "./resend"
 import { unsubscribePostUrl, unsubscribeUrl } from "./tokens"
 import { recordTwilioHealth } from "./health"
 import { reportForMessage } from "@/lib/checklist/server/report-message"
+import { mountainDayOf } from "@/lib/portal/change-day"
 import { SendRefusedError } from "./refused"
 import { findSentTexts, readTwilioEnv, sendTextNow, TwilioRejectedError, type TextFinder, type TextSender } from "./twilio"
 
@@ -35,6 +36,24 @@ export type SendOutcome = "sent" | "skipped" | "gone"
 
 const skip = (db: Database, row: MessageRow, reason: string) =>
   db.update(s.messageLog).set({ status: "skipped", error: reason, sentAt: null, updatedAt: new Date() }).where(eq(s.messageLog.id, row.id))
+
+/** The messages that say when a visit is, counted from the day they were meant to go: late, they say something false ("tomorrow" on the visit's own morning). */
+const DAY_TIMED_KINDS: readonly string[] = ["day-before", "date-confirm"]
+/** Why such a row was not sent. */
+export const STALE_REASON = "stale"
+
+/**
+ * Whether a day-before or reminder row no longer says something true, read from the visit as it stands now: the visit is gone, is no longer scheduled, was moved off the day the row was
+ * queued for (`data.visit.day`), or that day is today or earlier in Mountain time (a retry that comes round on the visit's own morning). Only those; anything unclear is sent.
+ */
+async function isStale(db: Database, row: MessageRow, now: Date): Promise<boolean> {
+  if (!DAY_TIMED_KINDS.includes(row.kind) || !row.visitId) return false
+  const [visit] = await db.select({ status: s.visit.status, day: s.visit.scheduledOn }).from(s.visit).where(eq(s.visit.id, row.visitId))
+  if (!visit || visit.status !== "scheduled" || !visit.day) return true
+  const queuedFor = (row.data as { visit?: { day?: unknown } } | null)?.visit?.day
+  if (typeof queuedFor === "string" && queuedFor !== visit.day) return true
+  return visit.day <= mountainDayOf(now)
+}
 
 /**
  * What a marketing email adds when it goes out: the signed Unsubscribe link for the footer (built here from the customer's id, so a row queued without one still gets it) and the two headers
@@ -124,7 +143,7 @@ async function alreadyAtTwilio(db: Database, row: MessageRow, deps: SendDeps): P
  * Goes once: the row is taken before the send (`takeForSending`), an email carries its own idempotency key, and a text whose earlier try has no known end is looked up at Twilio first; what cannot be
  * confirmed is not sent again but fails, and Home shows the task.
  * Stores the provider id on success. A provider error is stored on the row and thrown so the queue retries; `final` marks
- * the row `failed` on the last attempt. A text with no Twilio sender is `skipped` with reason `no-sms-sender`, and one Twilio rejects (401, 403, error 20003) with `sms-sender-rejected`; both go by email, and the last attempt's state is kept as the `twilio` health.
+ * the row `failed` on the last attempt. A day-before text or a reminder whose visit has moved, is no longer scheduled, or whose day has come is `skipped` with reason `stale`. A text with no Twilio sender is `skipped` with reason `no-sms-sender`, and one Twilio rejects (401, 403, error 20003) with `sms-sender-rejected`; both go by email, and the last attempt's state is kept as the `twilio` health.
  */
 export async function sendMessageRow(db: Database, messageId: string, opts: { deps?: SendDeps; final?: boolean; now?: Date } = {}): Promise<SendOutcome> {
   const deps = opts.deps ?? defaultDeps
@@ -150,6 +169,9 @@ export async function sendMessageRow(db: Database, messageId: string, opts: { de
       return "sent"
     }
   }
+
+  // A day-before text or a reminder that comes round late (a retry after the provider failed, a visit moved or canceled meanwhile): kept as not sent, and nothing goes in its place.
+  if (await isStale(db, row, now)) { await skip(db, row, STALE_REASON); return "skipped" }
 
   const consent = await currentConsent(db, customer.id)
   if (!mayMessage(consent, row.kind, row.channel, Boolean(customer.phone))) {

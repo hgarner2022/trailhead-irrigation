@@ -4,6 +4,8 @@
  * "Mapbox must stay free and I must never be billed by surprise" (the owner, Nov 25 2026).
  */
 
+import { readOptionalEnv } from "@/lib/env"
+
 /** The one switch: false turns Mapbox off entirely (every drive time is the straight-line estimate and nothing is called, counted or alerted). */
 export const MAPBOX_ENABLED = true
 
@@ -18,12 +20,26 @@ export const MAPBOX_MATRIX_FREE_ELEMENTS = 100_000
  */
 export const MAPBOX_MATRIX_STOP_ELEMENTS = 5_000
 
-/** The counter's products. Only the Matrix is built; the design's Directions and map-load rows are added when those callers exist. */
-export const PROVIDER_PRODUCTS = { "mapbox-matrix": { free: MAPBOX_MATRIX_FREE_ELEMENTS, stop: MAPBOX_MATRIX_STOP_ELEMENTS } } as const
+/**
+ * Where OUR counter stops the address type-ahead's Google Places calls each Mountain month (`/api/places`: one unit per call to Google, a suggestion list or an address's details).
+ * Far above what the booking form and the checkout use (a typed address is a dozen or two calls), so only a script reaches it; past it the route answers as it does with no key and the
+ * address step opens its typed fields. `GOOGLE_PLACES_STOP_CALLS` (a whole number, 0 turns the lookups off) replaces it for a deployment; a month's row keeps the stop it was made with.
+ */
+export const GOOGLE_PLACES_STOP_CALLS = 20_000
+
+/** The month's stop for the address lookups: the deployment's number when it is a whole number from 0, else the constant. */
+export function googlePlacesStop(): number {
+  const raw = readOptionalEnv("GOOGLE_PLACES_STOP_CALLS")
+  const typed = Number(raw)
+  return raw !== undefined && Number.isInteger(typed) && typed >= 0 ? typed : GOOGLE_PLACES_STOP_CALLS
+}
+
+/** The counter's products. Of Mapbox only the Matrix is built; the design's Directions and map-load rows are added when those callers exist. */
+export const PROVIDER_PRODUCTS = { "mapbox-matrix": { free: MAPBOX_MATRIX_FREE_ELEMENTS, stop: MAPBOX_MATRIX_STOP_ELEMENTS }, "google-places": { stop: GOOGLE_PLACES_STOP_CALLS } } as const
 export type ProviderProduct = keyof typeof PROVIDER_PRODUCTS
 
-/** The element count at which a product stops. */
-export const stopAtFor = (product: ProviderProduct): number => PROVIDER_PRODUCTS[product].stop
+/** The count at which a product stops. */
+export const stopAtFor = (product: ProviderProduct): number => (product === "google-places" ? googlePlacesStop() : PROVIDER_PRODUCTS[product].stop)
 
 /** Mapbox's documented limit for the `driving` profile: 25 coordinates a request, 60 requests a minute. We keep to 50 a minute. */
 export const MAPBOX_MAX_COORDINATES = 25

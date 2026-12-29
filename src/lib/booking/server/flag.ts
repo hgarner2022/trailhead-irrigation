@@ -26,5 +26,14 @@ export const CHECKOUT_CLOSED = "The Season Pass checkout is not open."
  */
 export function assertHoldOpen(ctx: Pick<Ctx, "principal">, purpose: HoldPurpose): void {
   if (purpose === "booking") return assertBookingOpen(ctx)
+  assertCheckoutOpen(ctx)
+}
+
+/**
+ * Refuses the anonymous caller while the Season Pass checkout is off (`SEASON_PASS_CHECKOUT`), before anything is read or written: its page is not-found then, so its calls
+ * (`passes.create`, `passes.activate`) are closed too. Staff, keys, signed-in customers and the Stripe webhook (which activates as the organization) are never held to the flag,
+ * and the booking form's Season Pass (`bookings.createPass`) does not come this way.
+ */
+export function assertCheckoutOpen(ctx: Pick<Ctx, "principal">): void {
   if (ctx.principal.kind === "public" && !checkoutEnabled()) throw new ApiError("not_found", CHECKOUT_CLOSED)
 }

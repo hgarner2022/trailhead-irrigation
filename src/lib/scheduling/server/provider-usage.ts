@@ -23,9 +23,9 @@ export const DOWN_ROW = "Mapbox is not answering. Estimated drive times are in u
  * Reserves `n` units of `product` for this month BEFORE a call, in one atomic statement: the row is made on first use and `used` is raised only where
  * `used + n <= stop_at`, so two parallel requests can never both pass the limit. True when the units are reserved (and stay counted whatever the call
  * does); false when they are refused, in which case the first refusal of the month raises one Home row. Never throws: a counter that cannot be
- * read refuses, so a broken counter can only mean the estimate, never a bill.
+ * read refuses, so a broken counter can only mean the estimate, never a bill. `homeRow: false` marks the month paused and raises no Home row (the row's words are Mapbox's).
  */
-export async function reserve(db: Database, organizationId: string, product: ProviderProduct, n: number, now: Date): Promise<boolean> {
+export async function reserve(db: Database, organizationId: string, product: ProviderProduct, n: number, now: Date, opts: { homeRow?: boolean } = {}): Promise<boolean> {
   const month = monthKey(now)
   const stop = stopAtFor(product)
   try {
@@ -41,7 +41,7 @@ export async function reserve(db: Database, organizationId: string, product: Pro
         .returning({ used: s.providerUsage.used })
       if (got[0]) return true
     }
-    await pause(db, organizationId, product, month, now)
+    await pause(db, organizationId, product, month, now, opts.homeRow ?? true)
     return false
   } catch {
     return false
@@ -49,13 +49,13 @@ export async function reserve(db: Database, organizationId: string, product: Pro
 }
 
 /** Marks the month paused (the first refusal only) and raises the one Home row for it. */
-async function pause(db: Database, organizationId: string, product: ProviderProduct, month: string, now: Date): Promise<void> {
+async function pause(db: Database, organizationId: string, product: ProviderProduct, month: string, now: Date, homeRow: boolean): Promise<void> {
   const first = await db
     .update(s.providerUsage)
     .set({ pausedAt: now, updatedAt: now })
     .where(and(eq(s.providerUsage.organizationId, organizationId), eq(s.providerUsage.product, product), eq(s.providerUsage.month, month), sql`${s.providerUsage.pausedAt} is null`))
     .returning({ id: s.providerUsage.id })
-  if (first[0]) await raiseRow(db, organizationId, `${product}-${month}`, LIMIT_ROW(monthName(now)), now)
+  if (first[0] && homeRow) await raiseRow(db, organizationId, `${product}-${month}`, LIMIT_ROW(monthName(now)), now)
 }
 
 /**

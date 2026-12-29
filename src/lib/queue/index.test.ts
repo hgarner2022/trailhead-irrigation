@@ -34,6 +34,28 @@ describe("queue", () => {
     }
     expect(await item("msg-1")).toMatchObject({ status: "failed", attempts: MAX_ATTEMPTS, lastError: "boom" })
   })
+  it("takes one batch by default, and with a time budget goes on until nothing is due", async () => {
+    const clock = () => new Date("2027-03-01T00:00:00Z")
+    for (let i = 0; i < 5; i++) await enqueue(db, ORG, "pass-onboard", `batch-${i}`, {}, LONG_AGO)
+    const ran: string[] = []
+    const h = { "pass-onboard": async (_: unknown, q: { key: string }) => { ran.push(q.key) } }
+    expect(await drain(db, h, clock, 2)).toEqual({ done: 2, failed: 0 })
+    expect(await drain(db, h, clock, 2, 30_000)).toEqual({ done: 3, failed: 0 })
+    expect(ran).toHaveLength(5)
+    expect(await drain(db, h, clock, 2, 30_000)).toEqual({ done: 0, failed: 0 })
+  })
+  it("stops at the budget: the clock is read before each item, so the rest wait for the next run", async () => {
+    const clock = () => new Date("2027-03-02T00:00:00Z")
+    for (let i = 0; i < 3; i++) await enqueue(db, ORG, "pass-cancel", `slow-${i}`, {}, LONG_AGO)
+    const slow = { "pass-cancel": () => new Promise<void>((done) => setTimeout(done, 30)) }
+    expect(await drain(db, slow, clock, 50, 10)).toEqual({ done: 1, failed: 0 })
+    expect(await drain(db, slow, clock, 50, 10_000)).toEqual({ done: 2, failed: 0 })
+  })
+  it("a failing item is tried once in a budgeted run, never round and round", async () => {
+    const clock = () => new Date("2027-03-03T00:00:00Z")
+    await enqueue(db, ORG, "booking-onboard", "bad-1", {}, LONG_AGO)
+    expect(await drain(db, { "booking-onboard": async () => { throw new Error("boom") } }, clock, 50, 5_000)).toEqual({ done: 0, failed: 1 })
+  })
   it("marks a successful item done", async () => {
     await enqueue(db, ORG, "renewal-email", "renew-1", {})
     expect(await drain(db, { "renewal-email": async () => {} })).toEqual({ done: 1, failed: 0 })

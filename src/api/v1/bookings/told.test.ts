@@ -38,6 +38,7 @@ let db: TestDb
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
   vi.stubEnv("APP_BOOKING_FORM", "on")
+  vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
   vi.stubEnv("TWILIO_ACCOUNT_SID", "ACtest")
   vi.stubEnv("TWILIO_AUTH_TOKEN", "tok")
   vi.stubEnv("TWILIO_FROM", "+13035550000")

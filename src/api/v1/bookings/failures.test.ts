@@ -111,3 +111,35 @@ describe("a phone that changes network between the day step and Book", () => {
     }
   })
 })
+
+describe("a write that fails after the time is on the schedule", () => {
+  it("takes the whole booking back, so the same press again books the same time", async () => {
+    const at = await slot(60)
+    const one = input("8 Ghost Visit Ln", "ghost@example.com", at)
+    const count = async () => ({ jobs: (await db.select().from(s.job)).length, visits: (await db.select().from(s.visit)).length, lines: (await db.select().from(s.lineItem)).length, events: (await db.select().from(s.event)).length, consents: (await db.select().from(s.consent)).length })
+    const before = await count()
+    // the consent insert is the last write before the customer is told; make it fail once
+    const insert = db.insert.bind(db)
+    const spy = vi.spyOn(db, "insert").mockImplementation(((table: unknown) => {
+      if (table === s.consent) { spy.mockRestore(); throw new Error("database is not answering") }
+      return insert(table as never)
+    }) as never)
+    await expect(book(one)).rejects.toThrow()
+    spy.mockRestore()
+    expect(await count()).toEqual(before)
+    expect(await db.select().from(s.customer).where(eq(s.customer.email, "ghost@example.com"))).toEqual([])
+    const out = await book(one)
+    expect(out).toMatchObject({ status: "booked", day: at.day, start: at.start })
+  })
+  it("keeps a booking that stands when only telling the office fails", async () => {
+    const at = await slot(63)
+    const insert = db.insert.bind(db)
+    const spy = vi.spyOn(db, "insert").mockImplementation(((table: unknown) => {
+      if (table === s.adminAlert) throw new Error("database is not answering")
+      return insert(table as never)
+    }) as never)
+    const out = await book(input("9 Alert Down Ln", "alert.down@example.com", at)).finally(() => spy.mockRestore())
+    expect(out).toMatchObject({ status: "booked", day: at.day, start: at.start })
+    expect((await messagesOf(out.visitId)).map((m) => m.kind).sort()).toEqual(["booking-confirmation", "date-set"])
+  })
+})

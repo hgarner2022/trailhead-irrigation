@@ -9,6 +9,8 @@ import { getStripe } from "@/lib/stripe/client"
 import { receiveStripeEvent, WEBHOOK_NOT_CONFIGURED } from "@/lib/stripe/webhook"
 
 export const dynamic = "force-dynamic"
+/** Seconds this function may run before the platform stops it (the most the Hobby plan gives). */
+export const maxDuration = 60
 
 /**
  * Stripe's webhook endpoint. Verifies the signature on the raw body, queues the event on its id (a replay queues

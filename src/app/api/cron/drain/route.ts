@@ -11,6 +11,10 @@ import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
 
 export const dynamic = "force-dynamic"
+/** Seconds this function may run before the platform stops it (the most the Hobby plan gives). */
+export const maxDuration = 60
+/** The drain's share of those seconds; the steps around it are short. */
+const DRAIN_MS = 40_000
 
 function authorised(request: Request): boolean {
   let secret: string
@@ -47,7 +51,8 @@ async function run(request: Request) {
     console.error("cron: queuing property lookups failed")
     reportError(error, "cron-drain", { step: "queue-geocodes" })
   }
-  const result = await reportStep("cron-drain", "drain-queue", () => drain(database, handlers))
+  // Batch after batch until nothing is due or the time is used (a drain after a request still takes one batch).
+  const result = await reportStep("cron-drain", "drain-queue", () => drain(database, handlers, undefined, undefined, DRAIN_MS))
   // Ask Twilio about texts with no final delivery report once a pass; an error here never fails the drain.
   let deliveryChecked = 0
   try {

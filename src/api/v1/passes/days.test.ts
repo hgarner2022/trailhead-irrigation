@@ -17,6 +17,8 @@ vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<ty
 let db: TestDb
 beforeAll(async () => {
   db = await apiDb()
+  // the legacy checkout is open: its handlers refuse the anonymous caller while SEASON_PASS_CHECKOUT is off
+  vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
   vi.stubEnv("APP_URL", "https://site.test")
   reachable.mockResolvedValue(true)
 })
