@@ -10,7 +10,7 @@ import type { ServiceArea } from "@/lib/settings/service-area"
 import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { KIND_MINUTES, type OfficeKind } from "@/lib/admin/visit-defaults"
-import { lineNameOf } from "@/lib/jobs/lines"
+import { lineNameOf, withoutBand } from "@/lib/jobs/lines"
 import { insertLines } from "@/lib/jobs/write-lines"
 import { quoteMoney } from "@/lib/quotes/rules"
 import type { Ctx } from "../../core/context"
@@ -57,12 +57,16 @@ async function propertyFor(ctx: Ctx, customerId: string, r: RequestRow): Promise
   return made!.id
 }
 
-/** The one line a quote starts with: the catalogue service's name and price, or the service as the person named it with no price yet. */
-async function startingLine(ctx: Ctx, r: RequestRow) {
+/** The one line a quote starts with: the catalogue service's name and its price for the yard's zones, or the service as the person named it with no price yet. */
+async function startingLine(ctx: Ctx, r: RequestRow, propertyId: string) {
   const [service] = r.serviceKey ? await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, r.serviceKey))) : []
+  const [yard] = service ? await ctx.db.select({ zones: s.property.zones }).from(s.property).where(eq(s.property.id, propertyId)) : []
   const name = service ? lineNameOf(service) : (r.serviceName ?? "Quote")
-  return { name, description: null, quantity: 1, unitPrice: service?.price ?? 0, taxable: service?.taxable ?? false, serviceKey: service?.key ?? null }
+  return { name, description: null, quantity: 1, unitPrice: (service ? servicePriceFor(service, yard?.zones ?? null) : undefined) ?? 0, taxable: service?.taxable ?? false, serviceKey: service?.key ?? null }
 }
+
+/** What the quote is for: the service as the request names it, never a zone band's catalogue name ("Spring turn-on, up to 8 zones"), which is only a price. */
+const quoteNameOf = (r: RequestRow, line: { name: string; serviceKey: string | null }) => (r.serviceName && !(line.serviceKey && withoutBand(r.serviceName) !== r.serviceName) ? r.serviceName : line.name)
 
 /**
  * Starts a quote from a request: the person is added to Customers right now (found by email or phone, else made), the property is found or made, and one Draft quote is made with the
@@ -91,11 +95,11 @@ export async function startQuoteFromRequest(ctx: Ctx, requestId: string): Promis
 
   const customerId = await customerFor(ctx, request)
   const propertyId = await propertyFor(ctx, customerId, request)
-  const line = await startingLine(ctx, request)
+  const line = await startingLine(ctx, request, propertyId)
   const money = quoteMoney([line], await taxRuleFor(ctx))
   const day = today(ctx)
   const quote = await insertQuote(ctx, Number(day.slice(0, 4)), {
-    id: quoteId, customerId, propertyId, requestId: request.id, createdBy: whoOf(ctx), serviceName: request.serviceName ?? line.name, words: request.words,
+    id: quoteId, customerId, propertyId, requestId: request.id, createdBy: whoOf(ctx), serviceName: quoteNameOf(request, line), words: request.words,
     lines: [line], ...money, createdOn: day, createdAt: ctx.now, updatedAt: ctx.now,
   })
   await ctx.db.update(s.request).set({ customerId, updatedAt: ctx.now }).where(eq(s.request.id, request.id))
