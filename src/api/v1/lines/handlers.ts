@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { addJobLine, cancelLineRow, updateLineRow } from "@/lib/jobs/write-lines"
-import { jobTotal, visitPrice } from "@/lib/jobs/lines"
+import { jobTotal, lineNameOf, visitPrice } from "@/lib/jobs/lines"
 import { loadTaxRule } from "@/lib/money/tax-rule"
 import { isPaid, jobOwed } from "@/lib/money/words"
 import type { Ctx } from "../../core/context"
@@ -12,6 +12,7 @@ import { defineHandler } from "../../core/handler"
 import { Id, iso } from "../shared"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { assertSees, canSeeRow } from "../visible"
+import { servicePriceFor } from "../visits/office"
 
 export const LineOut = z.object({
   id: Id, jobId: Id, visitId: Id.nullable(), name: z.string(), description: z.string().nullable(), quantity: z.number().int(),
@@ -85,7 +86,7 @@ export const linesAdd = defineHandler({
       name: z.string().trim().min(1).max(120).optional().describe("Needed for a free line; a service's own name is used otherwise."),
       description: z.string().trim().min(1).max(1000).nullable().optional().describe("What the visit includes, with no price in it."),
       quantity: z.number().int().min(1).max(1000).default(1),
-      unitPrice: money.optional().describe("Whole dollars; a service's fixed price when left out, else 0 (unpriced)."),
+      unitPrice: money.optional().describe("Whole dollars; the service's price for the yard's zones when left out, else 0 (unpriced)."),
       taxable: z.boolean().optional().describe("Left out, the service's flag, else false."),
     }),
   output: LineOut,
@@ -97,9 +98,10 @@ export const linesAdd = defineHandler({
       ;[service] = await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, input.serviceKey)))
       if (!service || !service.active) throw new ApiError("invalid", "That service is not offered", [{ path: "serviceKey", message: "No active service has that key" }])
     }
+    const [yard] = service ? await ctx.db.select({ zones: s.property.zones }).from(s.property).where(eq(s.property.id, job.propertyId)) : []
     const row = await addJobLine(ctx.db, {
-      organizationId: ctx.organizationId, jobId: job.id, name: service?.name ?? input.name!, description: service?.description ?? input.description ?? null, quantity: input.quantity,
-      unitPrice: input.unitPrice ?? service?.price ?? 0, taxable: input.taxable ?? service?.taxable ?? false, serviceId: service?.id ?? null, now: ctx.now,
+      organizationId: ctx.organizationId, jobId: job.id, name: service ? lineNameOf(service) : input.name!, description: service?.description ?? input.description ?? null, quantity: input.quantity,
+      unitPrice: input.unitPrice ?? (service ? servicePriceFor(service, yard?.zones ?? null) : undefined) ?? 0, taxable: input.taxable ?? service?.taxable ?? false, serviceId: service?.id ?? null, now: ctx.now,
     })
     await lineEvent(ctx, job, "job.line-added", { line: row.id, name: row.name, quantity: row.quantity, unitPrice: row.unitPrice })
     return out(row, await jobTotalOf(ctx, job.id))

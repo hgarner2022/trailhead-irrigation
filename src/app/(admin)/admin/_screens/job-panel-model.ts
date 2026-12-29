@@ -102,7 +102,8 @@ export function jobCollect(facts: JobFacts, data: Pick<AdminData, "clients" | "s
   const plan = collectPlan({
     amount: collectAmount(row),
     ...(card ? { card: { brand: "brand" in card ? card.brand : undefined, last4: card.last4 } } : {}),
-    cardChargeable: Boolean(single),
+    // the card is charged the visit's own price, so it is offered only while that is what is unpaid: a line left on the job as a whole is not in it
+    cardChargeable: Boolean(single) && (single!.price ?? 0) === collectAmount(row),
     isPass: Boolean(pass),
     invoiceOpen: Boolean(bill.invoice),
     canInvoice: bill.canSend,
