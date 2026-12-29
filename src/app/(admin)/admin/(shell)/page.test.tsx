@@ -78,8 +78,8 @@ describe("the admin pages", () => {
     expect(out).toContain("Revenue by month")
     expect(out).toContain('href="/admin/reports/revenue"')
     expect(out).toContain('href="/admin/reports/aged-receivables"')
-    // all five reports are real now, so the home lists each of them
-    for (const href of ["/admin/reports/products-and-services", "/admin/reports/quotes", "/admin/reports/season-pass"]) expect(out).toContain(href)
+    // every report is real, so the home lists each of them
+    for (const href of ["/admin/reports/products-and-services", "/admin/reports/quotes", "/admin/reports/season-pass", "/admin/reports/efficiency"]) expect(out).toContain(href)
     expect(() => RevenuePage()).toThrow(/NEXT_REDIRECT/)
   })
 

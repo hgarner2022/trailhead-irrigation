@@ -610,11 +610,11 @@ test("Cancel and text the customer queues one canceled-by-us text, cancels the v
   await phone.context().close()
 })
 
-// 15. Reports: the home leads with revenue by month and lists the five reports; Aged receivables shows an invoice that is past due; Products
+// 15. Reports: the home leads with revenue by month and lists the six reports; Aged receivables shows an invoice that is past due; Products
 // and services, Quotes and Season Pass open on real data. The invoice and the Season Pass are this test's own (Rhea Calloway), their days
 // counted from today, so no other walk-through and no date changes what they read: the pass is of the season today is in (it rolls on
 // November 1) and its one visit was complete and paid today, which is always inside "This year".
-test("Reports lists five reports; Aged receivables, Products and services, Quotes and Season Pass read real data", async ({ page }) => {
+test("Reports lists six reports; Aged receivables, Products and services, Efficiency, Quotes and Season Pass read real data", async ({ page }) => {
   const RHEA = { id: "cus_e2e_rhea", job: "job_e2e_rhea", visit: "vis_e2e_rhea", invoice: "inv_e2e_rhea", number: "INV-2026-0951" }
   const [svc] = await sql<{ id: string }>("select id from service where key = 'repair'")
   await sql("insert into customer (id, organization_id, first_name, last_name, email, phone) values ($1, $2, 'Rhea', 'Calloway', 'rhea.calloway@e2e-customers.test', '+13035550151')", [RHEA.id, ORG_ID])
@@ -638,9 +638,9 @@ test("Reports lists five reports; Aged receivables, Products and services, Quote
   await expect(page.getByRole("heading", { level: 1, name: "Reports" })).toBeVisible()
   await expect(page.getByRole("link", { name: /Revenue by month/ })).toBeVisible()
   await expect(page.locator("[data-slot=paired-bars]")).toBeVisible()
-  // the five reports, in Jobber's groups, and the Season Passes figure that opens its report
+  // the six reports, in Jobber's groups, and the Season Passes figure that opens its report
   const list = page.getByRole("navigation", { name: "Reports" })
-  await expect(list.getByRole("link")).toHaveCount(5)
+  await expect(list.getByRole("link")).toHaveCount(6)
   await expect(page.getByRole("link", { name: /Season Passes/ })).toHaveAttribute("href", "/admin/reports/season-pass")
 
   await list.getByRole("link", { name: /Products and services/ }).click()
@@ -649,6 +649,12 @@ test("Reports lists five reports; Aged receivables, Products and services, Quote
   await expect(page.getByRole("row", { name: /Spring turn-on/ })).toBeVisible()
   await page.getByRole("radio", { name: "By town" }).click()
   await expect(page.getByRole("row", { name: /Erie/ })).toBeVisible()
+
+  // Efficiency counts the days before today that had a visit: Rhea's repair is one
+  await page.goto("/admin/reports/efficiency")
+  await settled(page)
+  await expect(page.getByRole("heading", { level: 1, name: "Efficiency" })).toBeVisible()
+  await expect(page.getByText("Driving per visit").first()).toBeVisible()
 
   await page.goto("/admin/reports/quotes")
   await settled(page)

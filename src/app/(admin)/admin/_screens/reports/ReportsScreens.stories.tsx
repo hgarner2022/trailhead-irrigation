@@ -50,7 +50,7 @@ export const Home: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const list = within(await canvas.findByRole("navigation", { name: "Reports" }))
-    await expect(list.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin/reports/revenue", "/admin/reports/aged-receivables", "/admin/reports/products-and-services", "/admin/reports/season-pass", "/admin/reports/quotes"])
+    await expect(list.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin/reports/revenue", "/admin/reports/aged-receivables", "/admin/reports/products-and-services", "/admin/reports/season-pass", "/admin/reports/efficiency", "/admin/reports/quotes"])
     // the Season Passes figure is the Season Pass report's own count, and opens that report
     await expect(canvas.getByRole("link", { name: /Season Passes/ })).toHaveAttribute("href", "/admin/reports/season-pass")
     await expect(canvas.getByRole("link", { name: /Season Passes/ })).toHaveTextContent("27")

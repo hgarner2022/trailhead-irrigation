@@ -297,7 +297,7 @@ describe("the three report pages", () => {
     const passes = await SeasonPassReportPage()
     expect(passes.props).toMatchObject({ today: TODAY, season: 2027 })
     const home = await ReportsPage()
-    expect(home.props.reports).toEqual(["revenue", "aged-receivables", "products-services", "season-pass", "quotes"])
+    expect(home.props.reports).toEqual(["revenue", "aged-receivables", "products-services", "season-pass", "efficiency", "quotes"])
     expect(home.props.passes).toEqual(passGlanceOf(await loadPasses(ctx())))
   })
 })

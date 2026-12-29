@@ -102,8 +102,8 @@ describe("every link on an admin screen goes to a page in the left column", () =
   it("Reports", () => {
     const home = wrap(<ReportsHome revenue={WORLD_REVENUE} unpaid={WORLD.unpaid} today={REPORTS_TODAY} reports={LIVE_REPORTS} />)
     expect(hrefs()).toEqual(expect.arrayContaining(["/admin/reports/revenue", "/admin/reports/aged-receivables"]))
-    // all five reports are real, and the home lists each
-    expect(hrefs()).toEqual(expect.arrayContaining(["/admin/reports/quotes", "/admin/reports/season-pass", "/admin/reports/products-and-services"]))
+    // every report is real, and the home lists each
+    expect(hrefs()).toEqual(expect.arrayContaining(["/admin/reports/quotes", "/admin/reports/season-pass", "/admin/reports/products-and-services", "/admin/reports/efficiency"]))
     assertRoutes(hrefs())
     home.unmount()
     const revenue = wrap(<RevenueReport revenue={WORLD_REVENUE} today={REPORTS_TODAY} />)

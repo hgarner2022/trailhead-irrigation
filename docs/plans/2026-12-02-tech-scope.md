@@ -183,6 +183,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `reports.productsAndServices` | GET `read` | No | Refused: Reports is an admin's. A tech's own visits would be a part of the picture, read as the whole. | `keeps the admin-only calls closed to a tech`; sweep |
 | `reports.quotes` | GET `read` | No | Refused: Reports is an admin's. A tech sees only the quotes they made and no request. | `keeps the admin-only calls closed to a tech`; sweep |
 | `reports.seasonPass` | GET `read` | No | Refused: Reports is an admin's. It names every pass holder and what each has paid. | `keeps the admin-only calls closed to a tech`; sweep |
+| `reports.efficiency` | GET `read` | No | Refused: Reports is an admin's. It reads every person's days, hours and driving. | `keeps the admin-only calls closed to a tech`; sweep |
 | `settings.get` | GET `read` | Yes | Read only. The screens price, tax and place from it (windows, billing, templates); it holds no key or secret. Writing is denied. | sweep (answer holds nothing of a colleague's) |
 | `settings.update` | PATCH `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `visits.areaDays` | GET `read` | Yes, own records | Visit checked; the offers are cut to the tech's own starts (`ownOffers`). | `edits, moves, confirms and notes their visit`; `books a visit for a new customer`; sweep |

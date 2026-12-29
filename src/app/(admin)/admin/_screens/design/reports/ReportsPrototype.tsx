@@ -7,6 +7,8 @@ import { ReportsHome } from "./ReportsHome"
 import { SeasonPassReport } from "./SeasonPassReport"
 import { AgedReceivablesReport } from "./AgedReceivablesReport"
 import { ProductsServicesReport } from "./ProductsServicesReport"
+import { EfficiencyReport } from "./EfficiencyReport"
+import { EFFICIENCY_TODAY, SAMPLE_BOOKINGS, SAMPLE_DAYS } from "./efficiency-fixtures"
 import type { ReportId } from "./report-list"
 import { QUOTE_SPECS, REQUEST_SPECS } from "./report-quotes-world"
 import { passTotals } from "./report-models"
@@ -25,6 +27,8 @@ export function ReportsPrototype({ start = null, walk = false }: { start?: Repor
   if (page === "revenue") return <RevenueReport revenue={WORLD_REVENUE} today={TODAY} onBack={back} />
   if (page === "aged-receivables") return <AgedReceivablesReport unpaid={WORLD.unpaid} today={TODAY} onBack={back} />
   if (page === "products-services") return <ProductsServicesReport visits={WORLD_WORK} today={TODAY} since={APP_START} onBack={back} />
+  // its own sample season (fall 2027), so its own today
+  if (page === "efficiency") return <EfficiencyReport days={SAMPLE_DAYS} bookings={SAMPLE_BOOKINGS} today={EFFICIENCY_TODAY} onBack={back} />
   if (page === "quotes") return <QuotesReport quotes={QUOTE_SPECS} requests={REQUEST_SPECS} today={TODAY} since={APP_START} onBack={back} />
   if (page === "season-pass") return <SeasonPassReport passes={WORLD.passes} season={SEASON} today={TODAY} onBack={back} />
   return <ReportsHome revenue={WORLD_REVENUE} unpaid={WORLD.unpaid} today={TODAY} passes={{ season: SEASON, now: passTotals(WORLD.passes, SEASON).passes, then: passTotals(WORLD.passes, SEASON - 1).passes }} onOpen={walk ? setPage : undefined} />

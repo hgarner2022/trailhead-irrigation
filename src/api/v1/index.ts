@@ -43,6 +43,7 @@ import { reportsRevenue } from "./reports/revenue"
 import { reportsProductsAndServices } from "./reports/products-and-services"
 import { reportsQuotes } from "./reports/quotes"
 import { reportsSeasonPass } from "./reports/season-pass"
+import { reportsEfficiency } from "./reports/efficiency"
 import { visitsList, visitsGet, visitsMove, visitsConfirm, visitsStretch, visitsRequestMove, visitsLinkRequest, visitsAreaDays, visitsPick } from "./visits/handlers"
 import { visitsMarkClosed } from "./visits/money"
 import { visitsNotifyMove, visitsNotifyPreview } from "./visits/notify"
@@ -75,7 +76,7 @@ export const handlers: AnyHandler[] = [
   scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove, scheduleTimeOffRequests, scheduleTimeOffWithdraw, scheduleTimeOffDecide,
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate, servicesDelete,
   settingsGet, settingsUpdate, settingsChangesList,
-  reportsRevenue, reportsProductsAndServices, reportsQuotes, reportsSeasonPass,
+  reportsRevenue, reportsProductsAndServices, reportsQuotes, reportsSeasonPass, reportsEfficiency,
   visitsList, visitsGet, visitsMove, visitsConfirm, visitsMarkClosed, visitsStretch, visitsRequestMove, visitsLinkRequest, visitsAreaDays, visitsPick,
   visitsCreate, visitsUpdate, visitsMarkNotDone, visitsCancel, visitsNotifyPreview, visitsNotifyMove,
   webhooksList, webhooksCreate, webhooksDelete, webhooksTest,
