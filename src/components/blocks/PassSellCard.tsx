@@ -6,6 +6,7 @@ import { MIN_ZONES, SEASON_PASS_VISITS, seasonPassFrom, seasonPassPrice, type Se
 import { cn } from "@/lib/utils"
 import { CARD_ART, REST_STYLE, Sheen } from "./PassCard"
 import { Tick } from "./Tick"
+import { COLUMNS } from "@/components/ui/grid"
 
 // The Season Pass offer for a customer who holds none: the Season Pass tab, and Home when nothing is booked (docs/DESIGN.md, Patterns, "Home when nothing is booked").
 // Hannah, Dec 26 2026, of the card it replaces (six lines of one weight, two price rules, a large flat picture): "really crappy. Clean this up, professional minimalism,
@@ -57,7 +58,7 @@ export function PassSellCard({ href = "/season-pass", buttonVariant = "default",
   const price = passSellPrice(zones, visits)
   return (
     <Card data-slot="pass-sell" className={cn("overflow-hidden", className)}>
-      <CardContent className="grid items-center gap-8 p-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12 md:p-8">
+      <CardContent className={cn("grid items-center gap-8 p-6 md:gap-12 md:p-8", COLUMNS["picture-end"])}>
         <div className="max-w-xl">
           {words.eyebrow && <p className="type-caption mb-2 text-primary-deep">{words.eyebrow}</p>}
           <h2 className="type-heading text-navy">{words.heading}</h2>

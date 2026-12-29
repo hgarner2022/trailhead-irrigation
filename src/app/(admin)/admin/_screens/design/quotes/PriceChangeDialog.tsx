@@ -8,6 +8,7 @@ import { priceChangeLead, priceChangeSubject, priceChangeText } from "@/lib/port
 import { CHANNEL_OPTIONS, channelWords, Preview } from "./QuoteDialogs"
 import type { PriceChange } from "./price-change"
 import { money, type ApprovedJob, type Channel } from "./quote-model"
+import { Grid } from "@/components/ui/grid"
 
 // "Tell the customer" after a price change on an approved job (Hannah, Nov 20 2026): Ryan changed the lines, the customer does not approve again, and this
 // dialog says the new total. It is the Send a message pattern: Text, Email or Both preselected from the contact preference, a preview of exactly what the
@@ -37,12 +38,12 @@ export function PriceChangeDialog({ job, change, onClose, onSend }: PriceChangeD
       renderConfirm={({ confirm, pending }) => <SplitButton label={`Tell ${job.first}`} onClick={() => confirm("tell")} disabled={pending} menuLabel="More ways" menu={[{ label: `Keep the change without telling ${job.first}`, onSelect: () => confirm("quiet") }]} />}
     >
       <div className="flex flex-col gap-4 text-sm">
-        <dl data-slot="price-change-totals" className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 rounded-lg border border-border bg-stone px-3 py-2">
+        <Grid as="dl" data-slot="price-change-totals" columns="label-auto" gapX="lg" gapY="xs" className="rounded-lg border border-border bg-stone px-3 py-2">
           <dt className="text-muted-foreground">New total</dt>
           <dd className="font-semibold tabular-nums">{money(change.to)}</dd>
           <dt className="text-muted-foreground">Was</dt>
           <dd className="tabular-nums">{money(change.from)}</dd>
-        </dl>
+        </Grid>
         <div className="flex flex-col gap-2">
           <p className="font-medium">Send by</p>
           <SegmentedControl label="Send by" value={channel} onChange={(v) => setChannel(v as Channel)} options={CHANNEL_OPTIONS(job)} />

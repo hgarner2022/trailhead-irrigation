@@ -12,6 +12,7 @@ import { SegmentedControl } from "./SegmentedControl"
 import { TextLink } from "./TextLink"
 import type { JobPreference, UnscheduledJob } from "./scheduler-panels-types"
 import { NO_FILTERS, filterJobs, filterOptions, groupJobs, isFiltered, type GroupBy, type WorklistFilters, withSeasonYears, type WorklistGroup } from "./unscheduled-worklist-model"
+import { COLUMNS } from "@/components/ui/grid"
 
 // The Unscheduled list as a season's worklist (docs/plans/2026-12-15-season-scheduling-research.md; the design of Dec 15 2026). ONE implementation for the docked panel and the phone's sheet:
 // `UnscheduledPanel` pins `WorklistToolbar` (search, the Service, Town and Preference filters, Group by) under its heading and scrolls `WorklistBody` (the groups and their rows) below it.
@@ -119,7 +120,7 @@ function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dra
       onMouseLeave={(e) => e.buttons !== 1 && onHover?.(null)}
       onFocus={() => onHover?.(job.id)}
       onBlur={() => onHover?.(null)}
-      className={cn("grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 px-4 py-2.5 max-xl:px-6 transition-colors duration-(--motion-fast) hover:bg-row-hover motion-reduce:transition-none", lit && "bg-stone hover:bg-stone")}
+      className={cn("grid items-start gap-x-2 px-4 py-2.5 max-xl:px-6 transition-colors duration-(--motion-fast) hover:bg-row-hover motion-reduce:transition-none", lit && "bg-stone hover:bg-stone", COLUMNS["value-end"])}
     >
       {dragWrap ? dragWrap(job, words) : words}
       <Button type="button" size="sm" variant="outline" className="max-xl:h-(--control-touch)" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>

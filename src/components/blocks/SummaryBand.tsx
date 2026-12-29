@@ -36,10 +36,10 @@ const ROLES = {
 } as const
 type Audience = keyof typeof ROLES
 
-export function SummaryBand({ items, audience = "staff", className }: { items: readonly SummaryItem[]; audience?: Audience; className?: string }) {
+export function SummaryBand({ items, audience = "staff", oneRow, className }: { items: readonly SummaryItem[]; audience?: Audience; /** five cells stay on one row from `lg` (the Quotes list) */ oneRow?: boolean; className?: string }) {
   const odd = items.length % 2 === 1
   return (
-    <div data-slot="summary-band" role="group" aria-label="Summary" className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-sm", LG_COLS[items.length] ?? "lg:grid-cols-4", className)}>
+    <div data-slot="summary-band" role="group" aria-label="Summary" className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border shadow-sm", oneRow && items.length === 5 ? "lg:grid-cols-5" : (LG_COLS[items.length] ?? "lg:grid-cols-4"), className)}>
       {items.map((item, i) => (
         <Cell key={item.label} item={item} audience={audience} wide={odd && i === items.length - 1} />
       ))}

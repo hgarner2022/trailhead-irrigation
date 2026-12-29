@@ -3,6 +3,7 @@ import { themeLayer } from "@/lib/theme-tokens"
 import { cn } from "@/lib/utils"
 import tokensCss from "../../tokens.css?raw"
 import { DsGroup, DsItem, DsPage } from "../ds-kit"
+import { COLUMNS } from "@/components/ui/grid"
 
 // The Foundations page: EVERY token of src/app/tokens.css, read from the file itself and drawn live, so this page is the documentation and can never drift.
 // A token that fits none of the groups below lands in "Other", which the story test holds empty: a new token must be given a home here.
@@ -36,7 +37,7 @@ const COLOUR_GROUPS: [title: string, test: (n: string) => boolean][] = [
 /** One token: its name, the value as written in the file ("#D97706", or the name it points at), and a sample. */
 function Row({ name, children }: { name: string; children?: ReactNode }) {
   return (
-    <li data-token={name} className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)] items-center gap-x-4 gap-y-1 border-b border-border py-2 last:border-b-0 sm:grid-cols-[13rem_14rem_minmax(0,1fr)]">
+    <li data-token={name} className={cn("grid items-center gap-x-4 gap-y-1 border-b border-border py-2 last:border-b-0", COLUMNS["token-row"])}>
       <code className="type-admin-meta font-semibold text-foreground">--{name}</code>
       <span className="type-admin-meta break-words text-muted-foreground">{written(name)}</span>
       <span className="col-span-2 min-w-0 sm:col-span-1">{children}</span>

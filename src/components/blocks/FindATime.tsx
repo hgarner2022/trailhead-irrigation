@@ -13,6 +13,7 @@ import { SegmentedControl } from "./SegmentedControl"
 import { shortDay } from "@/lib/admin/format"
 import { recommendedId, sortOpenings, timeRange, type OpeningSort } from "./find-a-time-model"
 import type { Opening } from "./scheduler-panels-types"
+import { COLUMNS } from "@/components/ui/grid"
 
 // The office's ranked list of openings, inside New job (docs/plans/2026-11-25-scheduler-design.md, 7.7). Ryan types an address and a service and sees the best few
 // times, each with the minutes it adds to his driving. Picking a row selects it (the screen lights the calendar and the map from `onPick`). Rows that break a rule
@@ -59,7 +60,7 @@ const SORTS = [
 ] as const
 
 /** A row is one option of the admin (`optionClass`: navy when chosen, no mark), the same four parts every time: the day (bold), the time, the person, then at the right the one thing that differs (Recommended, "+12 min driving" or the nearby visit). A phone stacks the day and the note over the time and person. */
-const ROW = "type-admin-body grid min-h-14 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-3.5 py-2.5 text-left @lg:grid-cols-[6.5rem_8.5rem_minmax(0,1fr)_auto]"
+const ROW = cn("type-admin-body grid min-h-14 w-full items-center gap-x-3 gap-y-0.5 px-3.5 py-2.5 text-left", COLUMNS["find-row"])
 
 /** The one note a row may carry: the driving it adds, else the visit it is next to; a row that adds nothing says nothing. */
 function noteOf(row: Opening): string | undefined {

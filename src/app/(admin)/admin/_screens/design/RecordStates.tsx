@@ -61,7 +61,7 @@ export function RecordPageLoading() {
           <Skeleton key={n} className={`h-20 ${SHAPE}`} />
         ))}
       </Grid>
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <Grid columns="record-aside" gap="md" align="start">
         <div className="flex flex-col gap-4">
           <CardShape rows={3} />
           <CardShape rows={4} />
@@ -70,7 +70,7 @@ export function RecordPageLoading() {
           <CardShape rows={2} />
           <CardShape rows={3} />
         </div>
-      </div>
+      </Grid>
     </div>
   )
 }

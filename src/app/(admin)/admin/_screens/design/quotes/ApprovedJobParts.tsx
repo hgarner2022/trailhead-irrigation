@@ -11,6 +11,7 @@ import { bandItems } from "../JobPageParts"
 import { QuoteChip, receiptHref } from "../RecordChips"
 import { approvedTotal, currentTotal, isApproved, untoldChange } from "./price-change"
 import { dayOf, lineTotal, money, type ApprovedJob } from "./quote-model"
+import { Grid } from "@/components/ui/grid"
 
 // The cards of the page of a job made from an approved quote (ApprovedJobPage.tsx; Hannah, Nov 22 2026: the job has no quote state, it only says which quote it came from): What's
 // included (the approved lines, Ryan's to change), Billing (once a deposit is paid), From quote (the aside's one link to the quote) and the summary band every job has. Pure props.
@@ -89,10 +90,10 @@ export function LinesCard({ job, onAdd, onEdit, onTell }: { job: ApprovedJob; on
           </li>
         ))}
       </RecordList>
-      <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-6 border-t border-border pt-2 text-sm">
+      <Grid as="dl" columns="value-end" gapX="lg" className="mt-2 border-t border-border pt-2 text-sm">
         <dt className="text-right font-semibold">Total</dt>
         <dd className="text-right font-semibold tabular-nums">{money(total)}</dd>
-      </dl>
+      </Grid>
       <p className="mt-3 text-sm text-muted-foreground">{was !== undefined ? `The approved quote ${job.quoteId} was ${money(was)}.` : `Quote ${job.quoteId} was approved at ${money(job.approvedTotal)}.`} A change to the total is recorded in Notes and history.</p>
       {untold && onTell && (
         <p data-slot="untold-price" className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">

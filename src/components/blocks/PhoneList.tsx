@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { cn } from "@/lib/utils"
 import { EmptyState } from "./EmptyState"
 import { StatusPill, type PillStatus } from "./StatusPill"
+import { Grid } from "@/components/ui/grid"
 
 // The phone form of an office list, the first example of the Everything door tuned for a phone (docs/plans/2026-12-01-field-app-research.md, section 0; Hannah, Dec 1 2026: the Jobs list stacked Search, Status, Who, Billing, Job,
 // Columns and Export over half the screen, repeated "Unscheduled" on a card and drew stray dashes). This is the shape: ONE search box and ONE Filter button (a bottom sheet holding every filter, a count on the button while any
@@ -143,13 +144,15 @@ export function PhoneFilterSheet({ open, onOpenChange, filters, onFilter }: { op
             </fieldset>
           ))}
         </div>
-        <SheetFooter className="grid grid-cols-2 gap-3 border-t border-border px-4 pt-3 pb-4">
-          <Button type="button" variant="outline" className="h-12" disabled={active === 0} onClick={() => filters.forEach((f) => f.value.length && onFilter(f.id, []))}>
-            Clear
-          </Button>
-          <Button type="button" className="h-12" onClick={() => onOpenChange(false)}>
-            Done
-          </Button>
+        <SheetFooter className="border-t border-border px-4 pt-3 pb-4">
+          <Grid cols={{ base: 2 }} gap="snug" align="stretch">
+            <Button type="button" variant="outline" className="h-12" disabled={active === 0} onClick={() => filters.forEach((f) => f.value.length && onFilter(f.id, []))}>
+              Clear
+            </Button>
+            <Button type="button" className="h-12" onClick={() => onOpenChange(false)}>
+              Done
+            </Button>
+          </Grid>
         </SheetFooter>
       </SheetContent>
     </Sheet>

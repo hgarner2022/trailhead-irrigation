@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import { FooterSlotContext } from "./record-slot"
 import { TextLink } from "./TextLink"
+import { COLUMNS } from "@/components/ui/grid"
 
 // The frame of a record that is a page of its own (docs/DESIGN.md, "The recipe"; the rules are in
 // docs/plans/2026-11-19-admin-page-layout-research.md): the job and, later, the customer. On the cream canvas, top to bottom: the header
@@ -89,7 +90,7 @@ export function RecordPage({ title, subtitle, tab, badges, crumb, notice, band, 
             {band}
           </div>
         )}
-        <div data-slot="record-page-body" className="grid items-start gap-4 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div data-slot="record-page-body" className={cn("grid items-start gap-4 lg:col-span-2", COLUMNS["record-aside"])}>
           <div data-slot="record-page-main" className={cn("flex min-w-0 flex-col gap-4")}>
             {children}
           </div>

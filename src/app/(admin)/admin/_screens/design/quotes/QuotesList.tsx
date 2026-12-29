@@ -147,7 +147,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
       <PageHeader title="Quotes" context={rows.length ? `${t.waiting.count} waiting, ${money(t.waiting.total)}.` : "No quotes yet."} primary={onNewQuote ? <Button type="button" onClick={onNewQuote}>New quote</Button> : undefined} />
       <SummaryBand
         items={band}
-        className={band.length === 5 ? "lg:grid-cols-5 [&>:last-child:nth-child(odd)]:col-span-2 lg:[&>:last-child:nth-child(odd)]:col-span-1" : undefined}
+        oneRow
       />
       <Tabs value={tab} onValueChange={(v) => setTab(v as QuoteTab)}>
         <TabsList variant="line" aria-label="Status" className="h-11! w-full max-w-full justify-start overflow-x-auto border-b border-border p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

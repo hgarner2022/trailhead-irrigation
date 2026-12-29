@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Grid } from "@/components/ui/grid"
 
 // One entry of the Field components index: the component's name, one line on when to use it and one on when never, its React Native or Expo equivalent (the build is a translation, not a redesign), and its states side by side,
 // each with a label. `data-ds-targets` marks the stage so the page's play function measures every control in it.
@@ -19,14 +20,14 @@ export function Spec({ name, use, never, rn, children, built = true }: { name: s
         <h3 className="font-sans text-base font-semibold text-foreground">{name}</h3>
         {!built && <span className="rounded-full bg-stone px-2 text-xs font-semibold">Not built yet</span>}
       </div>
-      <dl className="mt-1 grid gap-x-6 gap-y-0.5 text-sm sm:grid-cols-[3rem_1fr]">
+      <Grid as="dl" columns="label-tiny" gapX="lg" className="mt-1 gap-y-0.5 text-sm">
         <dt className="font-semibold">Use</dt>
         <dd>{use}</dd>
         <dt className="font-semibold">Never</dt>
         <dd>{never}</dd>
         <dt className="font-semibold">RN</dt>
         <dd className="text-muted-foreground">{rn}</dd>
-      </dl>
+      </Grid>
       {children && (
         <div data-ds-targets className="mt-3 flex flex-wrap items-start gap-x-6 gap-y-4 rounded-lg bg-cream p-4">
           {children}
