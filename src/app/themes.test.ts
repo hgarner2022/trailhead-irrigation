@@ -57,7 +57,8 @@ describe("everything is a token", () => {
   it("base.css defines no size, colour, duration or easing of its own for the type roles and motion", () => {
     for (const line of base.split("\n").filter((l) => l.startsWith("@utility type-"))) {
       expect(line, line.slice(0, 40)).toMatch(/font-size: var\(--type-/)
-      expect(line).toMatch(/font-weight: var\(--font-weight-/)
+      // the website's running text sets size and line only; weight stays on the element
+      if (!/type-site-(fine|small|body|large|xl) /.test(line)) expect(line).toMatch(/font-weight: var\(--font-weight-/)
       expect(line).not.toMatch(/letter-spacing: [0-9]/)
     }
     expect(base).not.toMatch(/--motion-[\w-]+:\s*[0-9c]/)
