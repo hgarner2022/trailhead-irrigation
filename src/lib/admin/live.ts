@@ -33,7 +33,8 @@ import { ctxFromSession } from "./api-ctx"
 import { canSeeContact, canSeeYard } from "@/api/v1/shared"
 import { sees, seesRow, type VisibleScope } from "@/lib/auth/visible-visits"
 import { failedChargeVisits, shapeAdminData, type ApiCustomer, type ApiMessage, type ApiPass, type ApiVisit } from "./shape"
-import type { AdminData, Person, ServiceItem, Town } from "./types"
+import { serviceItem } from "./service-item"
+import type { AdminData, Person, Town } from "./types"
 
 /** The API's person as the screens hold it: a null field is left out. */
 const personFromApi = (p: PersonOut): Person => ({
@@ -50,11 +51,6 @@ const EVENT_LOAD = 5000
 /** A whole list as its list handler's own output schema leaves it (so a field the schema does not name never reaches a screen), with no page. */
 const whole = <T>(handler: { output: { parse: (value: unknown) => unknown } }, data: unknown[]): T[] => (handler.output.parse({ data, next_cursor: null }) as { data: T[] }).data
 
-const serviceItem = (r: { id: string; taxable: boolean; active: boolean; bookable: boolean; key: string; name: string; description: string | null; kind: string; minZones: number | null; maxZones: number | null; includedZones: number | null; price: number | null; extraZonePrice: number | null; priceUnit: "fixed" | "hour"; slotMinutes: number; quoteOnly: boolean; bookableFrom: string | null; bookableTo: string | null; checklist: string[] }): ServiceItem => ({
-  id: r.id, taxable: r.taxable, active: r.active, bookable: r.bookable, key: r.key, name: r.name, description: r.description, kind: r.kind, priceUnit: r.priceUnit, slotMinutes: r.slotMinutes, quoteOnly: r.quoteOnly, bookableFrom: r.bookableFrom, bookableTo: r.bookableTo, checklist: r.checklist,
-  ...(r.minZones !== null ? { minZones: r.minZones } : {}), ...(r.maxZones !== null ? { maxZones: r.maxZones } : {}), ...(r.includedZones !== null ? { includedZones: r.includedZones } : {}),
-  ...(r.price !== null ? { price: r.price } : {}), ...(r.extraZonePrice !== null ? { extraZonePrice: r.extraZonePrice } : {}),
-})
 
 /**
  * `AdminData` from the database, composed from the API's own handlers (so the caller's scopes and a tech's narrowing apply, and what a

@@ -14,6 +14,7 @@ import { recordOfficePayment } from "../payments/record"
 import { resolveRequestAlert } from "../requests/handlers"
 import { ArchiveReason } from "../requests/schemas"
 import { canSee, isTech, ownProperties } from "../visible"
+import { servicePriceFor } from "../visits/office"
 import { approveQuote, declineQuote } from "./approve"
 import { depositReceipt, settleQuoteDeposit, startQuoteDeposit } from "./deposit"
 import { depositPaidOf, insertQuote, loadQuote, quoteOut, quoteOutPaid, taxRuleFor, type QuoteRow } from "./queries"
@@ -55,7 +56,7 @@ export const quotesCreate = defineHandler({
     const [service] = input.serviceKey ? await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, org), eq(s.service.key, input.serviceKey))) : []
     if (input.serviceKey && (!service || !service.active)) throw new ApiError("invalid", "That service is not offered", [{ path: "serviceKey", message: "No active service has that key" }])
     const name = input.serviceName ?? service!.name
-    const line = { name, description: null, quantity: 1, unitPrice: service?.price ?? 0, taxable: service?.taxable ?? false, ...(service ? { serviceKey: service.key } : {}) }
+    const line = { name, description: null, quantity: 1, unitPrice: (service ? servicePriceFor(service, property.zones) : undefined) ?? 0, taxable: service?.taxable ?? false, ...(service ? { serviceKey: service.key } : {}) }
     const day = today(ctx)
     const quote = await insertQuote(ctx, Number(day.slice(0, 4)), {
       customerId: customer.id, propertyId: property.id, createdBy: whoOf(ctx), serviceName: name, words: input.words ?? null,

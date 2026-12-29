@@ -6,7 +6,8 @@ export interface NewLineInput {
   jobId: string
   serviceKey?: string
   name?: string
-  description?: string
+  /** null for none; left out, a service's own */
+  description?: string | null
   quantity: number
   /** whole dollars; left out for a service, its own price; 0 reads $0 */
   unitPrice?: number
@@ -17,8 +18,8 @@ export interface NewLineInput {
 export interface JobActions {
   /** `lines.add`: answers the job's new total */
   addLine: (input: NewLineInput) => Promise<Outcome<{ jobTotal: number }>>
-  /** `lines.update`: price, quantity or name of a live line */
-  updateLine: (lineId: string, changes: { name?: string; quantity?: number; unitPrice?: number }) => Promise<Outcome<{ jobTotal: number }>>
+  /** `lines.update`: price, quantity, name or description of a live line */
+  updateLine: (lineId: string, changes: { name?: string; description?: string | null; quantity?: number; unitPrice?: number }) => Promise<Outcome<{ jobTotal: number }>>
   /** `lines.cancel` */
   cancelLine: (lineId: string) => Promise<Outcome<{ jobTotal: number }>>
   /** `payments.record` on the job as a whole: money handed over by check, Venmo or cash */

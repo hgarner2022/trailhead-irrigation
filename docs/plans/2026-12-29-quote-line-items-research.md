@@ -1,6 +1,6 @@
 # Adding lines to a quote: Jobber, ours, and the proposal
 
-Dec 29 2026. Status: designed in Storybook for Hannah's review (Admin / Quotes, add a line); nothing live uses it. Read from `origin/main` at `8e48ffe6`, Jobber's help pages, and Trailhead's own Jobber list. The live Settings rows were not read.
+Dec 29 2026. Status: approved by Hannah and built on Dec 29 2026, on quotes and jobs, over the services in Settings. Stories: Admin / Quotes, add a line. Read from `origin/main` at `8e48ffe6`, Jobber's help pages, and Trailhead's own Jobber list. The live Settings rows were not read.
 
 Hannah: "I'm going to need to do both, add a line item, but also add existing services."
 
@@ -50,8 +50,9 @@ Hannah: "I'm going to need to do both, add a line item, but also add existing se
 - Add a line opens one box: "Find an item or type your own". Saved services and products are listed with their prices; the last row keeps what was typed ("Add ...").
 - Picking fills the name, price and description. Change goes back to the list. Edit on a line is the same dialog.
 - Changing the quote's own service line changes what the quote is for, so Change service leaves More.
-- The dialog takes `savedItems`; the live page passes none and is unchanged. The small repairs and products are sample rows from Trailhead's Jobber list.
-- Not designed: saving a typed line to the list, and the same dialog on a job.
+- The live list is the active services in Settings. The small repairs and products in the stories are sample rows from Trailhead's Jobber list.
+- On a job the same dialog adds and edits lines; a sold line keeps its item.
+- Not built: saving a typed line to the list.
 
 ## Hannah decides
 

@@ -16,14 +16,13 @@ import type { PhotoItem } from "@/lib/photos/types"
 import type { TimelineLine } from "@/lib/events/timeline"
 import { NOW, noteOk } from "../job-fixtures"
 import type { QuoteArchiveReason } from "../requests/request-model"
-import type { ServicePick } from "../requests/request-catalogue"
-import { AddLineDialog } from "./AddLineDialog"
-import { ChangeServiceDialog } from "./ChangeServiceDialog"
-import type { SavedItem } from "./saved-items"
+import { AddLineDialog } from "../../AddLineDialog"
+import type { SavedItem } from "../../saved-items"
+import { SAMPLE_SAVED_ITEMS } from "./saved-items"
 import { MISSING_ID, QuoteEditor } from "./QuoteEditor"
-import { ApproveByHandDialog, ArchiveQuoteDialog, LineDialog, QuoteReminderDialog, ReviseDialog, SendQuoteDialog } from "./QuoteDialogs"
+import { ApproveByHandDialog, ArchiveQuoteDialog, QuoteReminderDialog, ReviseDialog, SendQuoteDialog } from "./QuoteDialogs"
 import { JobMadeCard, QuoteCard, QuoteLines, Revisions, VisitCard, historyLines, quoteBand } from "./QuoteParts"
-import { canArchive, canChangeService, canSend, quotePageHeading, quoteTotal, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type ApprovedJob, type Channel, type DepositHow, type DepositInput, type QuoteRecord } from "./quote-model"
+import { canArchive, changesService, canSend, quotePageHeading, quoteTotal, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type ApprovedJob, type Channel, type DepositHow, type DepositInput, type QuoteRecord } from "./quote-model"
 import { useQuoteWorld, type QuoteStore } from "./quote-store"
 import { Notice } from "@/components/blocks/Notice"
 import { listCrumb } from "@/components/blocks/admin-nav"
@@ -34,7 +33,7 @@ import { listCrumb } from "@/components/blocks/admin-nav"
 // locked; Revise marks it Replaced and makes a new Draft from it; Mark approved takes a deposit by check, cash or Venmo and creates the job. Archive asks why and archives the request the
 // quote came from. Every action that reaches the customer confirms and states its effect; a result is a toast and the page changes state, never a message in a section. Pure props over a store.
 
-type Dialog = "send" | "service" | "remind" | "revise" | "approve" | "archive" | { line: string } | null
+type Dialog = "send" | "remind" | "revise" | "approve" | "archive" | { line: string } | null
 
 /** What a dialog's action may answer: nothing (it went through) or the words for why it did not, shown in the dialog. */
 export type ActionOutcome = void | { ok: false; message: string }
@@ -43,11 +42,10 @@ export type ActionOutcome = void | { ok: false; message: string }
 export interface QuoteActions {
   price: (lineId: string, amount: number) => void
   setLineCanceled: (lineId: string, canceled: boolean) => void
-  saveLine: (lineId: string | null, line: { name: string; description?: string; amount: number; quantity?: number }) => ActionOutcome | Promise<ActionOutcome>
+  saveLine: (lineId: string | null, line: { name: string; description?: string; amount: number; quantity?: number; item?: SavedItem | null }) => ActionOutcome | Promise<ActionOutcome>
   removeLine: (lineId: string) => ActionOutcome | Promise<ActionOutcome>
   setDeposit: (input: DepositInput) => void
   send: (o: { via: Channel | "none"; deposit: { amount: number; percent?: number } | null }) => ActionOutcome | Promise<ActionOutcome>
-  changeService: (o: { name: string; price?: number; serviceKey?: string }) => ActionOutcome | Promise<ActionOutcome>
   remind: (o: { via: Channel; line: string }) => ActionOutcome | Promise<ActionOutcome>
   revise: () => ActionOutcome | Promise<ActionOutcome>
   approve: (o: { deposit?: { how: DepositHow; reference?: string }; tell: boolean }) => ActionOutcome | Promise<ActionOutcome>
@@ -72,12 +70,10 @@ export interface QuotePageViewProps {
   onAddNote?: (text: string) => Promise<NoteOutcome>
   /** a dialog a story opens at once; a line is `{ line: "new" }` or a line's id */
   initialDialog?: Dialog
-  /** where Change service's picker starts (a story that shows the service being changed) */
-  initialServicePick?: ServicePick
   /** a quote just made from a request or by hand: the cursor starts in the first empty price box */
   autoFocusPrice?: boolean
-  /** the saved items Add a line searches (the Dec 29 2026 design, for review): given, a line is picked or typed in one dialog and More has no Change service; left out, as the live page does, nothing changes */
-  savedItems?: readonly SavedItem[]
+  /** the saved items Add a line searches: the services in Settings on the live page */
+  savedItems: readonly SavedItem[]
 }
 
 export interface QuotePageProps {
@@ -88,11 +84,9 @@ export interface QuotePageProps {
   photos?: PhotoItem[]
   /** a dialog a story opens at once; a line is `{ line: "new" }` or a line's id */
   initialDialog?: Dialog
-  /** where Change service's picker starts (a story that shows the service being changed) */
-  initialServicePick?: ServicePick
   /** a quote just made from a request or by hand: the cursor starts in the first empty price box */
   autoFocusPrice?: boolean
-  /** the saved items Add a line searches (the Dec 29 2026 design, for review): given, a line is picked or typed in one dialog and More has no Change service; left out, as the live page does, nothing changes */
+  /** the saved items Add a line searches; the sample list when left out */
   savedItems?: readonly SavedItem[]
   /** a quote was archived: the host archives the request it came from, with the same reason */
   onArchived?: (quote: QuoteRecord, reason: QuoteArchiveReason) => void
@@ -106,7 +100,7 @@ const noticeOf = (q: QuoteRecord): string | undefined => {
 }
 
 /** The prototype's page: the view over the store, each action what Ryan's button does in the store, with the toast it earns. */
-export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDialog = null, initialServicePick, autoFocusPrice, savedItems, onArchived }: QuotePageProps) {
+export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDialog = null, autoFocusPrice, savedItems = SAMPLE_SAVED_ITEMS, onArchived }: QuotePageProps) {
   const toast = useToast()
   const world = useQuoteWorld(store)
   const quote = world.quotes[quoteId]
@@ -118,8 +112,8 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
     saveLine: (id, l) => {
       const next = { name: l.name, description: l.description || undefined, amount: l.amount, quantity: l.quantity }
       const was = q.lines.find((x) => x.id === id)
-      // editing the quote's own service line into something else changes what the quote is for, as Change service did
-      if (savedItems && was && was.name === q.service && was.name !== l.name) store.changeService(q.id, { name: l.name, price: l.amount, at: now })
+      // editing the quote's own service line into something else changes what the quote is for
+      if (was && changesService(q, was, l.name)) store.changeService(q.id, { name: l.name, price: l.amount, at: now })
       if (id) store.updateLine(q.id, id, next)
       else store.addLine(q.id, next)
       toast(id ? "Line saved" : "Line added")
@@ -132,10 +126,6 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
     send: ({ via, deposit }) => {
       store.send(q.id, { via, deposit, at: now })
       toast(via === "none" ? `Quote ${q.id} sent without notifying ${q.first}` : `Quote ${q.id} sent to ${q.first} by ${VIA_WORDS[via]}`)
-    },
-    changeService: ({ name, price }) => {
-      store.changeService(q.id, { name, price, at: now })
-      toast(`Service changed from ${q.service} to ${name}`)
     },
     remind: ({ via }) => {
       store.remind(q.id, { via, at: now })
@@ -155,10 +145,10 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
       toast(`Archived as ${reason}`)
     },
   }
-  return <QuotePageView quote={q} job={q.jobId ? world.jobs[q.jobId] : undefined} others={Object.values(world.quotes)} actions={actions} now={now} photos={photos} initialDialog={initialDialog} initialServicePick={initialServicePick} autoFocusPrice={autoFocusPrice} savedItems={savedItems} />
+  return <QuotePageView quote={q} job={q.jobId ? world.jobs[q.jobId] : undefined} others={Object.values(world.quotes)} actions={actions} now={now} photos={photos} initialDialog={initialDialog} autoFocusPrice={autoFocusPrice} savedItems={savedItems} />
 }
 
-export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, onAddNote, initialDialog = null, initialServicePick, autoFocusPrice, savedItems }: QuotePageViewProps) {
+export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, onAddNote, initialDialog = null, autoFocusPrice, savedItems }: QuotePageViewProps) {
   const [dialog, setDialog] = useState<Dialog>(initialDialog)
   // the phone app sets `data-field-type` once it has mounted, so this reads it after the first paint
   const phone = useSyncExternalStore(watchPhone, phoneNow, () => false)
@@ -173,7 +163,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
 
   const draftBar =
     q.state === "draft" ? (
-      <RecordFooter primary={{ ...act(phone ? `Send to ${q.first}, ${money(quoteTotal(q))}` : "Send a quote", () => setDialog("send"), !canSend(q)), ...(canSend(q) ? {} : { describedBy: MISSING_ID }) }} more={canChangeService(q) && !savedItems ? [act("Change service", () => setDialog("service"))] : undefined} destructive={archive} destructiveInMenu />
+      <RecordFooter primary={{ ...act(phone ? `Send to ${q.first}, ${money(quoteTotal(q))}` : "Send a quote", () => setDialog("send"), !canSend(q)), ...(canSend(q) ? {} : { describedBy: MISSING_ID }) }} destructive={archive} destructiveInMenu />
     ) : q.state === "sent" ? (
       <RecordFooter primary={act(remindedToday ? "Reminded today" : "Send a quote reminder", () => setDialog("remind"), remindedToday)} secondary={[act("Mark approved", () => setDialog("approve")), act("Revise", () => setDialog("revise"))]} destructive={archive} destructiveInMenu />
     ) : q.state === "approved" && q.jobId ? (
@@ -249,25 +239,16 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
       </RecordPage>
 
       {dialog === "send" && <SendQuoteDialog quote={q} live={live} onClose={close} onSend={(o) => done(() => actions.send(o))} />}
-      {dialog === "service" && <ChangeServiceDialog quote={q} initialPick={initialServicePick} onClose={close} onChange={(o) => done(() => actions.changeService(o))} />}
       {dialog === "remind" && <QuoteReminderDialog quote={q} live={live} onClose={close} onSend={(o) => done(() => actions.remind(o))} />}
       {dialog === "revise" && <ReviseDialog quote={q} onClose={close} onRevise={() => done(() => actions.revise())} />}
       {dialog === "approve" && <ApproveByHandDialog quote={q} onClose={close} onApprove={(o) => done(() => actions.approve(o))} />}
       {dialog === "archive" && <ArchiveQuoteDialog quote={q} onClose={close} onArchive={(reason) => done(() => actions.archive(reason))} />}
-      {lineId && savedItems && (
+      {lineId && (
         <AddLineDialog
           items={savedItems}
           line={editLine}
           onClose={close}
-          onSave={(l) => done(() => actions.saveLine(editLine?.id ?? null, { name: l.name, description: l.description || undefined, amount: l.amount, quantity: l.quantity }))}
-          onRemove={editLine ? () => (void actions.removeLine(editLine.id), close()) : undefined}
-        />
-      )}
-      {lineId && !savedItems && (
-        <LineDialog
-          line={editLine}
-          onClose={close}
-          onSave={(l) => done(() => actions.saveLine(editLine?.id ?? null, { name: l.name, description: l.description || undefined, amount: l.amount, quantity: l.quantity }))}
+          onSave={(l) => done(() => actions.saveLine(editLine?.id ?? null, { name: l.name, description: l.description || undefined, amount: l.amount, quantity: l.quantity, ...(l.item !== undefined ? { item: l.item } : {}) }))}
           onRemove={editLine ? () => (void actions.removeLine(editLine.id), close()) : undefined}
         />
       )}

@@ -9,32 +9,45 @@ import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@
 import { Grid } from "@/components/ui/grid"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { money } from "@/lib/admin/format"
 import { findSaved, savedPriceWords, type SavedItem } from "./saved-items"
-import { money, type QuoteLine } from "./quote-model"
 
 // Add a line, the one place (docs/plans/2026-12-29-quote-line-items-research.md, after Jobber's and Housecall Pro's line item box): type a name, pick a saved item and its name, description and price are
 // filled in, or keep what was typed as a line of its own. Everything filled in can be changed for this quote only. Edit opens the same dialog on a line, and "Change" beside the name goes back to the list, so
-// swapping the service is the same step as choosing it. Pure props: nothing is saved to the list from here.
+// swapping the service is the same step as choosing it. A quote's lines and a job's use this one dialog. Pure props: nothing is saved to the list from here.
 
 type Outcome = { ok: true } | { ok: false; message: string }
-export type LineDraft = { name: string; description: string; amount: number; quantity: number; serviceKey?: string }
+export type LineDraft = {
+  name: string
+  description: string
+  amount: number
+  quantity: number
+  /** where the name came from this time: the saved item picked, null for one typed by hand, left out when an edited line kept its own */
+  item?: SavedItem | null
+}
 
 export interface AddLineDialogProps {
   items: readonly SavedItem[]
   /** the line being edited; left out for a new one */
-  line?: QuoteLine
+  line?: { name: string; description?: string; amount: number; quantity?: number }
   onClose: () => void
   onSave: (line: LineDraft) => void | Outcome | Promise<void | Outcome>
-  onRemove?: () => void
+  /** takes the line away; what it answers is shown in the dialog when it is refused */
+  onRemove?: () => void | Outcome | Promise<void | Outcome>
+  removeLabel?: string
+  /** false on a sold job's line, whose visit is already the service it was sold as: its words, price and quantity change, the item does not */
+  canChange?: boolean
 }
 
 const GROUPS = ["Services", "Products"] as const
 const whole = (s: string) => /^\d+$/.test(s.trim())
 
-export function AddLineDialog({ items, line, onClose, onSave, onRemove }: AddLineDialogProps) {
+export function AddLineDialog({ items, line, onClose, onSave, onRemove, removeLabel = "Remove this line", canChange = true }: AddLineDialogProps) {
   // the name once it is settled (picked or kept as typed); null while the list is open
   const [name, setName] = useState<string | null>(line?.name ?? null)
-  const [picked, setPicked] = useState<SavedItem | undefined>()
+  const [picked, setPicked] = useState<SavedItem | null | undefined>(line ? undefined : null)
+  const [problem, setProblem] = useState("")
+  const [removing, setRemoving] = useState(false)
   const [query, setQuery] = useState("")
   const [description, setDescription] = useState(line?.description ?? "")
   const [price, setPrice] = useState(line?.amount ? String(line.amount) : "")
@@ -54,11 +67,18 @@ export function AddLineDialog({ items, line, onClose, onSave, onRemove }: AddLin
     setPrice(i.price ? String(i.price) : "")
   }
   const keep = () => {
-    setPicked(undefined)
+    setPicked(null)
     setName(typed)
     // swapping a line for one typed by hand starts it clean, as picking does; a new line has nothing to clear
     setDescription("")
     setPrice("")
+  }
+
+  const remove = async () => {
+    setRemoving(true)
+    const out = await onRemove!()
+    setRemoving(false)
+    if (out && !out.ok) setProblem(out.message)
   }
 
   return (
@@ -72,7 +92,7 @@ export function AddLineDialog({ items, line, onClose, onSave, onRemove }: AddLin
       // while the list is open the row is the choice, so there is no second button that cannot be pressed
       renderConfirm={name === null ? () => null : undefined}
       slot="add-line-dialog"
-      onConfirm={async () => (await onSave({ name: name!.trim(), description: description.trim(), amount, quantity: count, ...(picked ? { serviceKey: picked.key } : {}) })) ?? { ok: true }}
+      onConfirm={async () => (await onSave({ name: name!.trim(), description: description.trim(), amount, quantity: count, ...(picked !== undefined ? { item: picked } : {}) })) ?? { ok: true }}
     >
       {name === null ? (
         <Command label="Find an item" shouldFilter={false} className="h-auto border border-border">
@@ -107,9 +127,11 @@ export function AddLineDialog({ items, line, onClose, onSave, onRemove }: AddLin
             <FormRow label="Name" className="flex-1">
               <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
             </FormRow>
-            <TextLink onClick={() => (setQuery(""), setName(null))} aria-label="Change the item" className="flex h-(--control) items-center max-md:h-(--control-touch)">
-              Change
-            </TextLink>
+            {canChange && (
+              <TextLink onClick={() => (setQuery(""), setName(null))} aria-label="Change the item" className="flex h-(--control) items-center max-md:h-(--control-touch)">
+                Change
+              </TextLink>
+            )}
           </div>
           <Grid cols={{ base: 2 }} gap="snug" align="stretch">
             <FormRow label="Price each" error={badPrice ? "Use whole dollars." : ""} hint={picked && savedPriceWords(picked) !== (picked.price !== undefined ? money(picked.price) : "") ? savedPriceWords(picked) : undefined}>
@@ -127,10 +149,13 @@ export function AddLineDialog({ items, line, onClose, onSave, onRemove }: AddLin
             <span className="tabular-nums">{money(amount * count)}</span>
           </p>
           {onRemove && (
-            <TextLink tone="destructive" onClick={onRemove} className="self-start">
-              Remove this line
+            <TextLink tone="destructive" onClick={() => !removing && void remove()} className="self-start">
+              {removeLabel}
             </TextLink>
           )}
+          <p role="alert" className="type-ui-small text-destructive empty:hidden">
+            {problem}
+          </p>
         </div>
       )}
     </ConfirmDialog>

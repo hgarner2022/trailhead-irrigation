@@ -19,7 +19,7 @@ import { formatPhone } from "@/lib/format/contact"
 import type { JobActions } from "./job-actions-types"
 import { footerPlan, jobBar, soleVisitOf } from "./job-footer-model"
 import { jobCollect, jobFacts, withVisitDone, type JobFacts } from "./job-panel-model"
-import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, openTripOf, pageHeading, showVisitsCard } from "./job-page-model"
+import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, openTripOf, pageHeading, propertyOfJob, showVisitsCard } from "./job-page-model"
 import { Notice } from "@/components/blocks/Notice"
 import { JobFooter, useJobActs } from "./JobFooter"
 import { CancelJobDialog, NewVisitDialog } from "./JobDialogs"
@@ -197,7 +197,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
         )}
         {(!pass || inPlace) && (
           <SectionCard title="What's included" id="included-h">
-            <JobLinesSection bare jobId={job.id} lines={facts.lines} total={row.total} tax={facts.tax} data={data} editable={canAct && facts.canEditLines} actions={actions} adding={addingLine} onAddingChange={setAddingLine} addInFooter />
+            <JobLinesSection bare jobId={job.id} lines={facts.lines} total={row.total} tax={facts.tax} data={data} zones={propertyOfJob(facts, focus).yard?.zones} editable={canAct && facts.canEditLines} actions={actions} adding={addingLine} onAddingChange={setAddingLine} addInFooter />
           </SectionCard>
         )}
         {!inPlace && focus && !canceled && <VisitChecklist key={focus.id} visitId={focus.id} actions={visitActions?.checklist} tech={tech} />}

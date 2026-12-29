@@ -50,7 +50,7 @@ export const ADMIN_COVERS: Record<string, string> = {
   "admin-quotes--ready-to-send": "office:quotes",
   "admin-quotes--deposit-percent": "office:quotes",
   "admin-quotes--install-after-design-visit": "office:quotes",
-  "admin-quotes--change-service-dialog": "office:quotes",
+  "admin-quotes-add-a-line--list": "office:quotes",
   "admin-quotes--send-percent": "office:quotes",
   "admin-quotes--after-send": "office:quotes",
   "admin-quotes--quote-sent": "office:quotes",

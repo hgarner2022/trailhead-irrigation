@@ -124,7 +124,7 @@ export async function addJobLine(db: Database, line: NewJobLine): Promise<typeof
 }
 
 /** Changes a line's name, quantity or unit price; a field left out stays. A visit's price is its lines', so nothing else follows. */
-export async function updateLineRow(db: Database, line: { id: string }, changes: { name?: string; quantity?: number; unitPrice?: number }, now: Date): Promise<typeof s.lineItem.$inferSelect> {
+export async function updateLineRow(db: Database, line: { id: string }, changes: { name?: string; description?: string | null; quantity?: number; unitPrice?: number }, now: Date): Promise<typeof s.lineItem.$inferSelect> {
   const set = Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined))
   const [row] = await db.update(s.lineItem).set({ ...set, updatedAt: now }).where(eq(s.lineItem.id, line.id)).returning()
   return row!

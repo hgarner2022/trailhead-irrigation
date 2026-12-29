@@ -38,6 +38,16 @@ describe("lines.add", () => {
     expect(row!.serviceId).toBe(service!.id)
   })
 
+  it("a service picked and then edited keeps the words given for this line, and still its service and taxable flag", async () => {
+    const v = await install()
+    const [service] = await db.select().from(s.service).where(eq(s.service.key, "turn-on-8"))
+    const line = await callApi(as(), linesAdd, { jobId: v.jobId, serviceKey: "turn-on-8", name: "Spring turn-on", description: null, unitPrice: 165 })
+    expect(line).toMatchObject({ name: "Spring turn-on", description: null, taxable: service!.taxable, unitPrice: 165 })
+    expect((await db.select().from(s.lineItem).where(eq(s.lineItem.id, line.id)))[0]!.serviceId).toBe(service!.id)
+    expect(await callApi(as(), linesUpdate, { id: line.id, description: "Back yard only" })).toMatchObject({ name: "Spring turn-on", description: "Back yard only", unitPrice: 165 })
+    expect(await callApi(as(), linesUpdate, { id: line.id, description: null })).toMatchObject({ description: null })
+  })
+
   it("writes the job's story: one event for each line added, changed and canceled, who did it and what it was", async () => {
     const v = await install()
     const line = await callApi(as(), linesAdd, { jobId: v.jobId, name: "Sensor", quantity: 2, unitPrice: 50 })

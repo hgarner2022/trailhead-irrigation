@@ -83,7 +83,7 @@ const justSent = () => {
   s.send(DANA, { via: "text", deposit: { amount: 150 }, at: QUOTES_NOW })
   return s
 }
-/** Dana's Draft after Change service: the service line takes the new service's name and catalogue price, the notes and the other lines stay. */
+/** Dana's Draft after its service line became another service: the service line takes the new service's name and catalogue price, the notes and the other lines stay. */
 const serviceChanged = () => {
   const s = fresh()
   s.addLine(DANA, { name: "Zone 3 line", amount: 0 })
@@ -166,12 +166,8 @@ const install = () => createQuoteStore([DESIGN_VISIT_QUOTE, ...QUOTE_FIXTURES, .
 export const InstallAfterDesignVisit: Story = { ...q(install, DESIGN_VISIT_QUOTE.id, laptop), name: "Installation after its design visit" }
 export const InstallAfterDesignVisitPhone: Story = { ...q(install, DESIGN_VISIT_QUOTE.id, phone), name: "Installation after its design visit, phone" }
 
-// ---------------------------------------------------------------------------------------------------------------------- Change service (on the Draft)
+// ---------------------------------------------------------------------------------------------------------------------- the service changed (Edit on the service line; the dialog's own stories are Quotes, add a line)
 
-export const ChangeServiceCurrent: Story = { ...q(fresh, DANA, laptop, { initialDialog: "service" }), name: "Change service, current service" }
-/** The picker with a different service chosen: the effect is stated before the button does it. */
-export const ChangeServiceDialog: Story = { ...q(fresh, DANA, laptop, { initialDialog: "service", initialServicePick: { key: "repair", other: "" } }), name: "Change service, a wrong service being changed" }
-export const ChangeServiceDialogPhone: Story = { ...q(fresh, DANA, phone, { initialDialog: "service", initialServicePick: { key: "repair", other: "" } }), name: "Change service, a wrong service being changed, phone" }
 /** After the change: the service line is the new service with its catalogue price, the notes and the other lines stay, and Notes and history says "Service changed from Larger sprinkler repair to Sprinkler repair". */
 export const ServiceChanged: Story = { ...q(serviceChanged, DANA, laptop), name: "Service changed" }
 export const ServiceChangedPhone: Story = { ...q(serviceChanged, DANA, phone), name: "Service changed, phone" }
@@ -382,25 +378,6 @@ export const PriceInCardTest: Story = {
     await expect(card.queryByText("Add a price to a line to send.")).toBeNull()
     await expect(card.getByRole("button", { name: "Send a quote" })).toBeEnabled()
     await expect((await c.findAllByText("$380")).length).toBeGreaterThan(0)
-  },
-}
-
-/** The path: More, Change service, choose another service, confirm; the service line and the history follow, and a quote that is out has no Change service. */
-export const ChangeServiceTest: Story = {
-  name: "Change service (test)",
-  tags: HIDDEN,
-  ...q(fresh, DANA, laptop),
-  play: async ({ canvasElement }) => {
-    const c = within(canvasElement)
-    const body = within(document.body)
-    await userEvent.click(await c.findByRole("button", { name: "More" }))
-    await userEvent.click(await body.findByRole("menuitem", { name: "Change service" }))
-    const dialog = within(await body.findByRole("dialog"))
-    await expect(dialog.getByRole("button", { name: "Change service" })).toBeDisabled()
-    await userEvent.selectOptions(dialog.getByRole("combobox", { name: "What is this for?" }), "repair")
-    await userEvent.click(dialog.getByRole("button", { name: "Change service" }))
-    await expect((await c.findAllByText("Service changed from Larger sprinkler repair to Sprinkler repair")).length).toBeGreaterThan(0)
-    await expect(await c.findByRole("textbox", { name: "Price for Sprinkler repair" })).toHaveValue("145")
   },
 }
 

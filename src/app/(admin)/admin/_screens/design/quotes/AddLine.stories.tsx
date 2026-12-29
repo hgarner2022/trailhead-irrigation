@@ -8,8 +8,8 @@ import { QUOTES_NOW } from "./quote-model"
 import { createQuoteStore } from "./quote-store"
 import { SAMPLE_SAVED_ITEMS } from "./saved-items"
 
-// Add a line, redesigned (Dec 29 2026, docs/plans/2026-12-29-quote-line-items-research.md; FOR REVIEW, nothing live uses it): one place to pick a saved service or product, or type a line of your own.
-// The repairs and products are sample rows from Trailhead's Jobber list.
+// Add a line (Dec 29 2026, docs/plans/2026-12-29-quote-line-items-research.md): one place to pick a saved service or product, or type a line of your own. The live quote and job pages use this same dialog
+// over the services in Settings; the small repairs and products here are sample rows from Trailhead's Jobber list.
 
 function Stage(props: Omit<QuotePageProps, "store" | "quoteId">) {
   const [store] = useState(() => createQuoteStore(QUOTE_FIXTURES, []))
@@ -78,7 +78,7 @@ export const Added: Story = {
     await expect(within(canvasElement).getAllByText("Replace solenoid").length).toBeGreaterThan(0)
   },
 }
-/** Edit, then Change, on the quote's own service line: the quote is for the new service. It replaces Change service, which is gone from More. */
+/** Edit, then Change, on the quote's own service line: the quote is for the new service. It replaced Change service under More. */
 export const ServiceSwapped: Story = {
   globals: laptop,
   play: async ({ canvasElement }) => {

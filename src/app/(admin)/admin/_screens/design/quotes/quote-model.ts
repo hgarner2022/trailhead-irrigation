@@ -26,6 +26,10 @@ export interface QuoteLine {
   quantity?: number
   /** canceled after approval, on the job: struck through, and out of the total */
   canceled?: boolean
+  /** taxed when Billing collects sales tax; not drawn, kept through every edit */
+  taxable?: boolean
+  /** the catalogue service the line was picked from; not drawn, kept through every edit */
+  serviceKey?: string
 }
 
 export interface Deposit {
@@ -165,6 +169,8 @@ export const canSend = (q: QuoteRecord) => isDraft(q) && sendBlock(q) === ""
 export const canArchive = (q: QuoteRecord, job?: Pick<ApprovedJob, "canceled">) => q.state === "draft" || q.state === "sent" || q.state === "declined" || (q.state === "approved" && Boolean(job?.canceled))
 /** The service can be changed on a Draft that is not a revision and was not made from a design visit. */
 export const canChangeService = (q: QuoteRecord) => isDraft(q) && !q.replaces && !q.visit
+/** Whether giving this line a new name changes what the quote is for: it is the line named after the quote's own service, on a quote whose service may still change. */
+export const changesService = (q: QuoteRecord, was: Pick<QuoteLine, "name">, name: string) => canChangeService(q) && was.name === q.service && was.name !== name
 
 // ------------------------------------------------------------------------------------------------------------------------------ words
 
