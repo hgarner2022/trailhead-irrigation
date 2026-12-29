@@ -163,6 +163,15 @@ h1, h2, h3 {
     border-radius: var(--radius-lg);
   }
 }
+/* The app's running text, on office screens and shared pieces: size and line only, so weight, font and colour stay on the element. */
+@utility type-ui-fine { font-size: var(--type-ui-fine); line-height: var(--tw-leading, var(--text-xs--line-height)); }
+@utility type-ui-small { font-size: var(--type-ui-small); line-height: var(--tw-leading, var(--text-sm--line-height)); }
+@utility type-ui-body { font-size: var(--type-ui-body); line-height: var(--tw-leading, var(--text-base--line-height)); }
+@utility type-ui-large { font-size: var(--type-ui-large); line-height: var(--tw-leading, var(--text-lg--line-height)); }
+@utility type-ui-xl { font-size: var(--type-ui-xl); line-height: var(--tw-leading, var(--text-xl--line-height)); }
+@utility type-ui-2xl { font-size: var(--type-ui-2xl); line-height: var(--tw-leading, var(--text-2xl--line-height)); }
+@utility type-ui-3xl { font-size: var(--type-ui-3xl); line-height: var(--tw-leading, var(--text-3xl--line-height)); }
+@utility type-ui-4xl { font-size: var(--type-ui-4xl); line-height: var(--tw-leading, var(--text-4xl--line-height)); }
 @utility type-admin-title { font-family: var(--font-display); font-size: var(--type-admin-title); font-weight: var(--font-weight-semibold); line-height: 1.1; letter-spacing: var(--tracking-display); text-wrap: balance; }
 @utility type-admin-card { font-family: var(--font-display); font-size: var(--type-admin-card); font-weight: var(--font-weight-semibold); line-height: 1.2; letter-spacing: var(--tracking-display); }
 @utility type-admin-section { font-family: var(--font-sans); font-size: var(--type-admin-section); font-weight: var(--font-weight-semibold); line-height: 1.4; }

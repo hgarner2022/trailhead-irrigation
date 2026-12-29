@@ -100,7 +100,7 @@ function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsPro
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">{`${NAMES[done]} canceled.`}</DialogTitle>
-              <DialogDescription className="text-base">Nothing is charged for it and the other visits stay as they are.</DialogDescription>
+              <DialogDescription className="type-ui-body">Nothing is charged for it and the other visits stay as they are.</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
@@ -112,7 +112,7 @@ function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsPro
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">Cancel which visit?</DialogTitle>
-              <DialogDescription className="text-base">The canceled visit comes off the schedule and is not charged. The pass stays.</DialogDescription>
+              <DialogDescription className="type-ui-body">The canceled visit comes off the schedule and is not charged. The pass stays.</DialogDescription>
             </DialogHeader>
             <div role="radiogroup" aria-label="Visit to cancel" className="grid gap-2">
               {choices.map((visit) => {
@@ -127,7 +127,7 @@ function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsPro
                     className={cn(optionClass({ selected: pressed }), "flex items-center justify-between px-4 py-3 text-left")}
                   >
                     <span className="font-medium">{NAMES[visit.kind]}</span>
-                    <span className={cn("text-sm", pressed ? "text-white/80" : "text-muted-foreground")}>{visit.scheduledAt ? writtenDate(visit.scheduledAt) : visit.window}</span>
+                    <span className={cn("type-ui-small", pressed ? "text-white/80" : "text-muted-foreground")}>{visit.scheduledAt ? writtenDate(visit.scheduledAt) : visit.window}</span>
                   </button>
                 )
               })}
@@ -136,7 +136,7 @@ function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsPro
               <Textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} rows={2} />
             </FormRow>
             {error && (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="type-ui-small text-destructive">
                 {error}
               </p>
             )}

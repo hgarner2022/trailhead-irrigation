@@ -98,8 +98,8 @@ function PassPicture({ firstName, season }: { firstName?: string; season?: numbe
       <div className="absolute inset-0 bg-radial-[at_top_left] from-background/80 from-0% via-background/35 via-35% to-transparent to-65%" />
       <div className="absolute left-4 top-4">
         <p className="whitespace-nowrap text-[10px] font-semibold uppercase leading-tight tracking-[0.12em] text-navy">Trailhead Lawn &amp; Irrigation</p>
-        {firstName && <p className="mt-1.5 font-display text-3xl font-semibold leading-none text-navy">{firstName}</p>}
-        <p className="mt-1 font-display text-lg leading-tight text-navy/80">{season ? `Season Pass ${season}` : "Season Pass"}</p>
+        {firstName && <p className="mt-1.5 font-display type-ui-3xl font-semibold leading-none text-navy">{firstName}</p>}
+        <p className="mt-1 font-display type-ui-large leading-tight text-navy/80">{season ? `Season Pass ${season}` : "Season Pass"}</p>
       </div>
     </div>
   )

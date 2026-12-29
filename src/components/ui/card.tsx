@@ -22,14 +22,14 @@ CardHeader.displayName = "CardHeader"
 
 const CardTitle = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} data-slot="card-title" className={cn("text-lg font-semibold leading-none tracking-tight", className)} {...props} />
+    <div ref={ref} data-slot="card-title" className={cn("type-ui-large font-semibold leading-none tracking-tight", className)} {...props} />
   )
 )
 CardTitle.displayName = "CardTitle"
 
 const CardDescription = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} data-slot="card-description" className={cn("text-sm text-muted-foreground", className)} {...props} />
+    <div ref={ref} data-slot="card-description" className={cn("type-ui-small text-muted-foreground", className)} {...props} />
   )
 )
 CardDescription.displayName = "CardDescription"

@@ -27,8 +27,8 @@ export function AccountMenu({ firstName, isStaff = false, onSignOut, className }
           <ChevronDown aria-hidden className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          {isStaff && <AccountMenuLink href="/admin" className="cursor-pointer text-base">Open the admin</AccountMenuLink>}
-          <AccountSignOut action={onSignOut} className="cursor-pointer text-base">Sign out</AccountSignOut>
+          {isStaff && <AccountMenuLink href="/admin" className="cursor-pointer type-ui-body">Open the admin</AccountMenuLink>}
+          <AccountSignOut action={onSignOut} className="cursor-pointer type-ui-body">Sign out</AccountSignOut>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

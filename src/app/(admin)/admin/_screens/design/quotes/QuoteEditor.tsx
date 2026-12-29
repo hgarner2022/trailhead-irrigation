@@ -46,7 +46,7 @@ export function QuoteEditor({ quote, onPrice, onCancelLine, onRestoreLine, onEdi
   const step = total > 0 ? 2 : 1
   return (
     <SectionCard title="Quote" id="quote-h">
-      <ol data-slot="quote-steps" aria-label="Steps" className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+      <ol data-slot="quote-steps" aria-label="Steps" className="mb-4 flex flex-wrap gap-x-5 gap-y-1 type-ui-small text-muted-foreground">
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i + 1 === step ? "step" : undefined} className={cn(i + 1 === step && "font-medium text-foreground")}>
             {i + 1} {s}
@@ -54,7 +54,7 @@ export function QuoteEditor({ quote, onPrice, onCancelLine, onRestoreLine, onEdi
         ))}
       </ol>
       {quote.words && (
-        <div data-slot="what-they-asked" className="mb-4 border-b border-border pb-4 text-sm">
+        <div data-slot="what-they-asked" className="mb-4 border-b border-border pb-4 type-ui-small">
           <p className="text-muted-foreground">What they asked</p>
           <p className="mt-0.5 whitespace-pre-wrap">{quote.words}</p>
         </div>
@@ -66,7 +66,7 @@ export function QuoteEditor({ quote, onPrice, onCancelLine, onRestoreLine, onEdi
       </RecordList>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 border-t border-border pt-2">
         <TextLink onClick={onAddLine}>Add a line</TextLink>
-        <dl className="flex items-baseline gap-6 text-sm font-semibold">
+        <dl className="flex items-baseline gap-6 type-ui-small font-semibold">
           <dt>Total</dt>
           <dd className="tabular-nums">{money(total)}</dd>
         </dl>
@@ -77,7 +77,7 @@ export function QuoteEditor({ quote, onPrice, onCancelLine, onRestoreLine, onEdi
           Send a quote
         </Button>
         {missing && (
-          <p id={MISSING_ID} className="text-sm text-muted-foreground">
+          <p id={MISSING_ID} className="type-ui-small text-muted-foreground">
             {missing}
           </p>
         )}
@@ -146,21 +146,21 @@ function LineRow({ line, onPrice, onCancel, onRestore, onEdit, focusFirst }: { l
           </span>
           {many && !line.canceled && <span className="w-20 text-right tabular-nums text-muted-foreground">{money(lineTotal(line))}</span>}
           {line.canceled ? (
-            <TextLink className="text-sm" aria-label={`Restore ${line.name}`} onClick={() => onRestore(line.id)}>
+            <TextLink className="type-ui-small" aria-label={`Restore ${line.name}`} onClick={() => onRestore(line.id)}>
               Restore
             </TextLink>
           ) : (
             <>
-              <TextLink className="text-sm" aria-label={`Edit ${line.name}`} onClick={() => onEdit(line.id)}>
+              <TextLink className="type-ui-small" aria-label={`Edit ${line.name}`} onClick={() => onEdit(line.id)}>
                 Edit
               </TextLink>
-              <TextLink className="text-sm" aria-label={`Cancel ${line.name}`} onClick={() => onCancel(line.id)}>
+              <TextLink className="type-ui-small" aria-label={`Cancel ${line.name}`} onClick={() => onCancel(line.id)}>
                 Cancel
               </TextLink>
             </>
           )}
         </span>
-        {bad && <span className="block text-sm text-destructive">Use whole dollars.</span>}
+        {bad && <span className="block type-ui-small text-destructive">Use whole dollars.</span>}
       </RecordRowEnd>
     </li>
   )
@@ -170,7 +170,7 @@ function LineRow({ line, onPrice, onCancel, onRestore, onEdit, focusFirst }: { l
 function DepositControl({ total, draft, amount, problem, onChange }: { total: number; draft: DepositInput; amount: number | null; problem: string; onChange: (input: DepositInput) => void }) {
   const mode = draft.mode
   return (
-    <div data-slot="quote-deposit" className="mt-4 flex flex-col gap-2 border-t border-border pt-4 text-sm">
+    <div data-slot="quote-deposit" className="mt-4 flex flex-col gap-2 border-t border-border pt-4 type-ui-small">
       <p className="font-medium">Deposit</p>
       <SegmentedControl
         label="Deposit"

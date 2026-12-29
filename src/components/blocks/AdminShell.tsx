@@ -161,7 +161,7 @@ function Rail({ current, switcher, user, profileHref, helpHref, customerHref, on
             <Image src={MARK} alt="Trailhead Lawn & Irrigation" width={240} height={179} className="h-auto w-8" />
           </span>
           <span className="flex min-w-0 flex-col gap-0.5 group-data-[collapsible=icon]:hidden">
-            <span className="truncate font-display text-lg leading-none font-semibold text-sidebar-foreground">Trailhead</span>
+            <span className="truncate font-display type-ui-large leading-none font-semibold text-sidebar-foreground">Trailhead</span>
             <span className="truncate type-admin-dense leading-none text-sidebar-muted">Lawn &amp; Irrigation</span>
           </span>
         </div>
@@ -258,10 +258,10 @@ export function AdminShell({ current: initial, user, switcher, onSignOut, onSear
   return (
     <MessagesProvider value={messagesValue}>
     <SidebarProvider data-slot="admin-shell" data-phone={phone || undefined} open={open} onOpenChange={setChoice} style={phone ? PHONE_STYLE : RAIL_WIDTH}>
-      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-navy focus:shadow-lg focus:ring-2 focus:ring-ring">Skip to content</a>
+      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-background focus:px-4 focus:py-2 focus:type-ui-small focus:font-medium focus:text-navy focus:shadow-lg focus:ring-2 focus:ring-ring">Skip to content</a>
       {phone ? null : <Rail current={current} tech={tech} without={without} switcher={switcher} requests={requests} quotes={quotes} invoices={invoices} user={user} profileHref={profileHref} helpHref={helpHref} customerHref={customerHref} onSignOut={onSignOut} />}
       <SidebarInset className="min-h-svh min-w-0 bg-cream">
-        {banner && <p role="status" data-slot="practice-banner" className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-center text-sm text-foreground md:px-6">{banner}</p>}
+        {banner && <p role="status" data-slot="practice-banner" className="border-b border-warning/30 bg-warning/10 px-4 py-2 text-center type-ui-small text-foreground md:px-6">{banner}</p>}
         <TopBar
           phone={phone}
           leading={<SidebarTrigger className="-ml-2 shrink-0 text-navy" />}

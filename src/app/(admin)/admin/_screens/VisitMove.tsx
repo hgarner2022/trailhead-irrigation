@@ -103,7 +103,7 @@ export function MoveDialog({ visit, today, cutoffDays, actions, open, onOpenChan
           : undefined
       }
     >
-      {target?.personName && <p className="text-sm text-muted-foreground">{`With ${target.personName}.`}</p>}
+      {target?.personName && <p className="type-ui-small text-muted-foreground">{`With ${target.personName}.`}</p>}
       <DayCalendar
         offers={[]}
         free={{ from: today, timesFor: () => withStarts(OFFICE_STARTS, startTime, target?.time) }}
@@ -123,7 +123,7 @@ export function MoveDialog({ visit, today, cutoffDays, actions, open, onOpenChan
         </FormRow>
       )}
       {conflicts.length > 0 && (
-        <div role="status" data-slot="move-conflicts" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground">
+        <div role="status" data-slot="move-conflicts" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 type-ui-small text-foreground">
           <ul className="list-disc space-y-1 pl-5">
             {conflicts.map((c) => (
               <li key={c}>{c}</li>
@@ -131,9 +131,9 @@ export function MoveDialog({ visit, today, cutoffDays, actions, open, onOpenChan
           </ul>
         </div>
       )}
-      {asks && <p data-slot="move-asks" className="text-sm text-muted-foreground">{`${first} needs to be home, so the text asks them to reply YES or pick another day. The visit reads Waiting on customer until they answer.`}</p>}
+      {asks && <p data-slot="move-asks" className="type-ui-small text-muted-foreground">{`${first} needs to be home, so the text asks them to reply YES or pick another day. The visit reads Waiting on customer until they answer.`}</p>}
       {locked && (
-        <p role="status" data-slot="move-lock" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground">
+        <p role="status" data-slot="move-lock" className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 type-ui-small text-foreground">
           {`This is inside ${first}'s 24-hour window, so they can no longer change the day online. Your text is how they find out. Moving it is your call.`}
         </p>
       )}

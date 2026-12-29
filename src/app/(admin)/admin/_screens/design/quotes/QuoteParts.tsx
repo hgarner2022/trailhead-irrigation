@@ -80,7 +80,7 @@ export function QuoteLines({ quote }: { quote: QuoteRecord }) {
   return (
     <SectionCard title="What's included" id="included-h">
       <LineItemList lines={quote.lines.map((l) => ({ name: (l.quantity ?? 1) > 1 ? `${l.name} × ${l.quantity}` : l.name, description: l.description, amount: money(lineTotal(l)) }))} totals={[["Total", money(quoteTotal(quote)), "strong"]]} />
-      <p className="mt-3 text-sm text-muted-foreground">{words}</p>
+      <p className="mt-3 type-ui-small text-muted-foreground">{words}</p>
     </SectionCard>
   )
 }
@@ -108,7 +108,7 @@ export function JobMadeCard({ quote, job }: { quote: QuoteRecord; job?: Approved
   const stage = job ? STAGE_PILL[jobStageOf(job)] : STAGE_PILL.open
   return (
     <SectionCard title="Job" id="job-h">
-      <div data-slot="job-created" className="flex flex-wrap items-center gap-2 text-sm">
+      <div data-slot="job-created" className="flex flex-wrap items-center gap-2 type-ui-small">
         <JobChip id={quote.jobId} name={quote.service} customer={quote.customer} status={stage.status} total={money(job ? job.approvedTotal : quote.total)} />
         <StatusPill status={stage.status} label={stage.label} />
         <span className="text-muted-foreground">Job created {quote.decidedOn ? dayOf(quote.decidedOn) : ""}</span>

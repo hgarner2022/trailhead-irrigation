@@ -41,7 +41,7 @@ export function LineDialog({ line, onClose, onSave, onRemove, approved }: LineDi
       slot="line-dialog"
       onConfirm={async () => (await onSave({ name: name.trim(), description: description.trim(), amount, ...(count > 1 ? { quantity: count } : {}) })) ?? { ok: true }}
     >
-      <div className="flex flex-col gap-3 text-sm">
+      <div className="flex flex-col gap-3 type-ui-small">
         <FormRow label="Name">
           <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         </FormRow>

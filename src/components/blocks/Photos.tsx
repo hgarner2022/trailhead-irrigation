@@ -95,9 +95,9 @@ function Tile({ photo, audience, customerName, canShow, onShow, onRemove, onAsk 
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo.url} alt={`Photo added ${caption(photo, audience, customerName)}`} loading="lazy" />
       </PhotoFrame>
-      <p className="text-xs text-muted-foreground">{caption(photo, audience, customerName)}</p>
+      <p className="type-ui-fine text-muted-foreground">{caption(photo, audience, customerName)}</p>
       {staffOwn && (
-        <label htmlFor={box} className="flex min-h-(--control-touch) cursor-pointer items-center gap-2 text-sm">
+        <label htmlFor={box} className="flex min-h-(--control-touch) cursor-pointer items-center gap-2 type-ui-small">
           <input id={box} type="checkbox" checked={shown} onChange={(e) => void toggle(e.target.checked)} aria-labelledby={`${box}-text`} className="size-5 shrink-0 accent-primary" />
           <span id={`${box}-text`}>Show to customer</span>
         </label>
@@ -107,7 +107,7 @@ function Tile({ photo, audience, customerName, canShow, onShow, onRemove, onAsk 
           Remove
         </Button>
       )}
-      <p role="alert" className="text-xs text-destructive empty:hidden">
+      <p role="alert" className="type-ui-fine text-destructive empty:hidden">
         {problem}
       </p>
     </li>
@@ -118,7 +118,7 @@ function PendingTile({ item, onRetry, onDismiss }: { item: PendingPhoto; onRetry
   const failed = item.state === "problem"
   return (
     <li data-slot="photo-pending" data-state={item.state} className="flex min-w-0 flex-col gap-1.5">
-      <div className={cn("flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border p-2 text-center text-sm", failed ? "border-destructive/50 bg-destructive/5" : "border-dashed border-border bg-stone")}>
+      <div className={cn("flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-lg border p-2 text-center type-ui-small", failed ? "border-destructive/50 bg-destructive/5" : "border-dashed border-border bg-stone")}>
         {failed ? (
           <p role="alert" className="font-medium text-destructive">
             {item.message ?? PHOTO_WORDS.uploadFailed}
@@ -128,7 +128,7 @@ function PendingTile({ item, onRetry, onDismiss }: { item: PendingPhoto; onRetry
             Uploading
           </p>
         )}
-        <p className={cn("max-w-full truncate text-xs", failed ? "text-foreground" : "text-muted-foreground")}>{item.name}</p>
+        <p className={cn("max-w-full truncate type-ui-fine", failed ? "text-foreground" : "text-muted-foreground")}>{item.name}</p>
       </div>
       {failed && (
         <div className="flex gap-1">
@@ -197,17 +197,17 @@ export function Photos({ photos, audience = "staff", configured = true, onAdd, o
     <section {...(bare ? { "aria-label": heading } : { "aria-labelledby": `${id}-heading` })} data-slot="photos" className={className}>
       {!bare && <SectionHeading id={`${id}-heading`}>{heading}</SectionHeading>}
       {!configured ? (
-        <p className="mt-2 text-sm text-muted-foreground">{PHOTO_WORDS.notSetUp}</p>
+        <p className="mt-2 type-ui-small text-muted-foreground">{PHOTO_WORDS.notSetUp}</p>
       ) : (
         <>
           {audience === "staff" && canShow && shown.some((p) => !p.byCustomer) && (
-            <p className="mt-2 text-sm text-muted-foreground">{visitDone ? "A photo you show reaches the customer now." : "A photo you show reaches the customer once the visit is Complete."}</p>
+            <p className="mt-2 type-ui-small text-muted-foreground">{visitDone ? "A photo you show reaches the customer now." : "A photo you show reaches the customer once the visit is Complete."}</p>
           )}
           {empty ? (
             audience === "customer" ? (
               <EmptyState scene="photo" size="sm" title={PHOTO_WORDS.empty} className="mt-3" />
             ) : (
-              <p className="mt-2 text-sm text-muted-foreground">{PHOTO_WORDS.empty}</p>
+              <p className="mt-2 type-ui-small text-muted-foreground">{PHOTO_WORDS.empty}</p>
             )
           ) : (
             <PhotoGrid wide className="mt-3">

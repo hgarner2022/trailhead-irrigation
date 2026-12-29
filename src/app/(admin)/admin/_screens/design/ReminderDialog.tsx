@@ -39,7 +39,7 @@ export function ReminderDialog({ who, invoice, onClose, onSend }: ReminderDialog
   const showEmail = channel !== "text"
   return (
     <ConfirmDialog open onOpenChange={(o) => !o && onClose()} title="Send a payment reminder" message={sentence} confirmLabel="Send the reminder" size="md" slot="reminder-dialog" onConfirm={async () => (onSend({ line: line.trim(), channel }), { ok: true })}>
-      <div className="flex flex-col gap-3 text-sm">
+      <div className="flex flex-col gap-3 type-ui-small">
         <SegmentedControl
           label="Send by"
           value={channel}

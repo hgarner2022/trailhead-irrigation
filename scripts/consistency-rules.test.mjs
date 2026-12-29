@@ -49,7 +49,7 @@ test("customer-raw-size: a raw text size fails in the customer's route groups on
   assert.match(check(ACCOUNT, "Screen.tsx", cls("sm:text-2xl")).join(), /customer-raw-size/)
   assert.deepEqual(check(ACCOUNT, "Screen.tsx", cls("type-meta text-muted-foreground text-navy text-center")), [])
   assert.deepEqual(check(SITE, "page.tsx", cls("type-site-small")), [])
-  assert.deepEqual(check(ADMIN, "Screen.tsx", cls("text-sm")), [])
+  assert.deepEqual(check(ADMIN, "Screen.tsx", cls("type-ui-small")), [])
 })
 
 test("customer-office-roles: type-admin-* fails on a customer screen and in a customer block, never in the admin or a shared block", () => {
@@ -158,7 +158,7 @@ test("site-display-size: every text size is a role on the website (sections and 
     assert.match(check(dirs, "Thing.tsx", cls("text-sm")).join(), /site-display-size: .*text-sm/)
     assert.doesNotMatch(check(dirs, "Thing.tsx", cls("type-site-heading text-navy type-site-small type-site-xl")).join(), /site-display-size/)
   }
-  for (const dirs of [ADMIN, BLOCKS, UI]) assert.doesNotMatch(check(dirs, "Thing.tsx", cls("text-3xl")).join(), /site-display-size/)
+  for (const dirs of [ADMIN, BLOCKS, UI]) assert.match(check(dirs, "Thing.tsx", cls("text-sm")).join(), /site-display-size/)
 })
 
 test("raw-button: a hand-made <button> fails everywhere but components/ui", () => {

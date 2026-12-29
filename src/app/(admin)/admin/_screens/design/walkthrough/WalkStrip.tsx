@@ -10,7 +10,7 @@ import { routeTitle, type Route } from "./routes"
 export function Strip({ stack, onJump, onStartOver, owner }: { stack: Route[]; onJump: (index: number) => void; onStartOver: () => void; owner: string }) {
   const nameOf = (r: Route) => (r.screen === "receipt" ? `${owner}'s receipt` : nameOfRoute(r))
   return (
-    <nav aria-label="Prototype" data-slot="walkthrough-strip" className="mb-4 flex items-center gap-x-2 gap-y-1 rounded-lg md:flex-wrap border border-border bg-card px-4 py-2 text-sm shadow-sm">
+    <nav aria-label="Prototype" data-slot="walkthrough-strip" className="mb-4 flex items-center gap-x-2 gap-y-1 rounded-lg md:flex-wrap border border-border bg-card px-4 py-2 type-ui-small shadow-sm">
       <span className="font-semibold text-navy max-md:sr-only">Prototype</span>
       <ol className="flex min-w-0 flex-1 items-center gap-x-1.5 text-muted-foreground max-md:overflow-hidden md:flex-wrap">
         {stack.map((route, i) => {

@@ -47,7 +47,7 @@ export function EmptyView({ initial = "requests" }: { initial?: EmptyKey }) {
   return (
     <div data-slot="walk-empty" className="space-y-4">
       <PageHeader title="Empty and error states" />
-      <p className="text-sm text-muted-foreground">Prototype only: each screen as it reads with nothing in it, and the pages for an error, an unknown address and a page loading.</p>
+      <p className="type-ui-small text-muted-foreground">Prototype only: each screen as it reads with nothing in it, and the pages for an error, an unknown address and a page loading.</p>
       <Chips label="Empty screen" value={which} onChange={(v) => setWhich(v as EmptyKey)} options={EMPTY.map((e) => ({ value: e.value, label: e.label }))} />
       <div key={which} className="pointer-events-none select-none" aria-label="Empty screen, not clickable">
         {which === "home" && <HomeScreen data={{ ...NO_DATA, settings: LIVE.settings }} today={LIVE_TODAY} />}

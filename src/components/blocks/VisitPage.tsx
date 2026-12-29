@@ -35,7 +35,7 @@ const moneyStatus: Record<VisitPageModel["money"]["tone"], PillStatus> = { paid:
 
 function Fact({ icon: Icon, children }: { icon: typeof Home; children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 text-base text-foreground">
+    <p className="flex items-start gap-2 type-ui-body text-foreground">
       <Icon aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground" />
       <span>{children}</span>
     </p>
@@ -56,7 +56,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
             <h1 className="type-title text-navy">{m.service}</h1>
             <StatusPill status={m.pill.status} label={m.pill.label} />
           </div>
-          {m.label && <p className="text-sm font-semibold text-navy-light">{m.label}</p>}
+          {m.label && <p className="type-ui-small font-semibold text-navy-light">{m.label}</p>}
         </div>
         {m.reschedule === "yes" && <div data-slot="visit-primary">{rescheduleSlot}</div>}
       </header>
@@ -71,7 +71,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
         ]}
       />
       {m.dayDetail && !m.who && (
-        <p data-slot="day-line" className="text-base text-foreground">
+        <p data-slot="day-line" className="type-ui-body text-foreground">
           {m.dayDetail}
         </p>
       )}
@@ -81,15 +81,15 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
             {m.mustBeHome && <Fact icon={Home}>Someone must be home</Fact>}
             {m.included && (
               <div className="space-y-1">
-                <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{"What's included"}</h2>
-                <p className="text-base text-foreground">{m.included}</p>
+                <h2 className="type-ui-small font-semibold uppercase tracking-wide text-muted-foreground">{"What's included"}</h2>
+                <p className="type-ui-body text-foreground">{m.included}</p>
               </div>
             )}
-            {m.priceLine && <p className="text-base text-foreground">{m.priceLine}</p>}
+            {m.priceLine && <p className="type-ui-body text-foreground">{m.priceLine}</p>}
             {m.receipts.length > 0 && (
               <ul className="space-y-1">
                 {m.receipts.map((r) => (
-                  <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-4 text-base text-foreground">
+                  <li key={r.id} className="flex flex-wrap items-baseline justify-between gap-x-4 type-ui-body text-foreground">
                     <span className="inline-flex items-center gap-2">
                       <Tick />
                       {r.words}
@@ -114,7 +114,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
               {/* only a visit whose day is changed by text; a visit with no day yet is never told to pick another day */}
               {m.reschedule === "text" && (
                 <>
-                  <p className="text-base text-muted-foreground">
+                  <p className="type-ui-body text-muted-foreground">
                     To pick another day, text <ContactName />.
                   </p>
                   <TextRyan textHref={m.textHref} why={false} quiet={Boolean(m.invoice)} />
@@ -124,7 +124,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
           )}
           {m.cancel === "text" && <TextRyan textHref={m.textHref} why quiet={Boolean(m.invoice)} />}
           {m.canCalendar && m.cancel !== "text" && <div>{calendarSlot}</div>}
-          {m.changeLine && <p className="text-sm text-muted-foreground">{m.changeLine}</p>}
+          {m.changeLine && <p className="type-ui-small text-muted-foreground">{m.changeLine}</p>}
           {inside && m.canCalendar && <div>{calendarSlot}</div>}
         </section>
       )}
@@ -132,7 +132,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
       {(m.pill.status === "cancelled" || m.pill.status === "skipped") && (
         // The cancel email's words: after a cancel the customer asks how to undo it or book again.
         <section aria-label="Book again" data-slot="visit-canceled-next" className="space-y-3">
-          <p className="text-base text-foreground">
+          <p className="type-ui-body text-foreground">
             {`${CANCEL_CHANGED_MIND} `}
             <a href={m.textHref} className="-my-3 inline-block py-3 font-semibold text-primary-deep underline underline-offset-2">
               <TextName />

@@ -106,7 +106,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
           <div className="grid gap-4 p-6">
             <DialogHeader>
               <DialogTitle className={DIALOG_TITLE}>{moving ? `Moved to ${done}.` : `You're booked for ${done}.`}</DialogTitle>
-              <DialogDescription className="text-base">{timed ? "We sent you the new time." : moving ? "We sent you the new day." : `We sent you the day. ${timeLaterLine(channel)}`}</DialogDescription>
+              <DialogDescription className="type-ui-body">{timed ? "We sent you the new time." : moving ? "We sent you the new day." : `We sent you the day. ${timeLaterLine(channel)}`}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
@@ -118,11 +118,11 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
           <>
             <DialogHeader className="px-4 pt-6 pb-4 pr-12 sm:px-6">
               <DialogTitle className={DIALOG_TITLE}>{title}</DialogTitle>
-              <DialogDescription className="text-base">{`${service}, ${address}`}</DialogDescription>
+              <DialogDescription className="type-ui-body">{`${service}, ${address}`}</DialogDescription>
             </DialogHeader>
             {calendar.length === 0 || (timed && !calendar.some((o) => o.times.length > 0)) ? (
               <div className="space-y-3 px-4 pb-6 sm:px-6">
-                <p data-slot="no-open-days" className="text-base text-foreground">
+                <p data-slot="no-open-days" className="type-ui-body text-foreground">
                   {`No open days left. ${textName(company)}.`}
                 </p>
                 <TextRyan textHref={textHref} why={false} />
@@ -142,14 +142,14 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
                     current={currentDay ?? null}
                     timesHint={ownTimeOffered && currentStart ? `Your own time, ${clock12(currentStart)}, is offered again.` : undefined}
                   />
-                  <p className="text-base text-muted-foreground">
+                  <p className="type-ui-body text-muted-foreground">
                     {"None of these? "}
                     <a href={textHref} className="-my-3 inline-block py-3 font-semibold text-primary-deep underline underline-offset-2">
                       {textName(company)}
                     </a>
                   </p>
                   {error && (
-                    <p role="alert" className="text-sm text-destructive">
+                    <p role="alert" className="type-ui-small text-destructive">
                       {error === DAY_FAILED ? `${error} Try again, or text ${company.contactName}.` : error}
                     </p>
                   )}

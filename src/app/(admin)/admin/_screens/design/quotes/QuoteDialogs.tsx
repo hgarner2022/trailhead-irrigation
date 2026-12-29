@@ -34,7 +34,7 @@ export const factsOf = (job: Party, number: string, total: number, deposit?: num
 
 export function Preview({ job, channel, text, subject, lead }: { job: Party; channel: Channel; text: string; subject: string; lead: string }) {
   return (
-    <div className="flex flex-col gap-2 text-sm">
+    <div className="flex flex-col gap-2 type-ui-small">
       <p className="text-muted-foreground">What {job.first} will {channel === "text" ? "read" : channel === "email" ? "get" : "read and get"}</p>
       {channel !== "email" && (
         <p data-slot="quote-preview" data-channel="text" className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-stone px-3 py-2">
@@ -89,7 +89,7 @@ export function SendQuoteDialog({ quote, onClose, onSend, live = false }: SendQu
       onConfirm={(v) => go(v === "quiet" ? "none" : channel)}
       renderConfirm={({ confirm, pending }) => <SplitButton label="Send the quote" onClick={() => confirm("send")} disabled={pending} menuLabel="More ways" menu={[{ label: `Send without telling ${quote.first}`, onSelect: () => confirm("quiet") }]} />}
     >
-      <div className="flex flex-col gap-4 text-sm">
+      <div className="flex flex-col gap-4 type-ui-small">
         {!live && (
           <div className="flex flex-col gap-2">
             <p className="font-medium">Send by</p>
@@ -130,7 +130,7 @@ export function QuoteReminderDialog({ quote, onClose, onSend, live = false }: Qu
       slot="quote-reminder-dialog"
       onConfirm={async () => (await onSend({ via: channel, line: add })) ?? { ok: true }}
     >
-      <div className="flex flex-col gap-3 text-sm">
+      <div className="flex flex-col gap-3 type-ui-small">
         {!live && (
           <div className="flex flex-col gap-2">
             <p className="font-medium">Send by</p>
@@ -230,7 +230,7 @@ export function ApproveByHandDialog({ quote, onClose, onApprove }: ApproveByHand
       renderConfirm={({ confirm, pending }) => <SplitButton label={`Mark approved and tell ${quote.first}`} onClick={() => confirm("tell")} disabled={pending} menuLabel="More ways" menu={[{ label: `Mark approved without telling ${quote.first}`, onSelect: () => confirm("quiet") }]} />}
     >
       {dep ? (
-        <div className="flex flex-col gap-3 text-sm">
+        <div className="flex flex-col gap-3 type-ui-small">
           <FormRow label={`How was the ${money(dep)} deposit paid?`}>
             <SelectField value={how} onChange={(e) => (setHow(e.target.value as DepositHow | ""), setRef(""))}>
               <option value="">Choose how it was paid</option>

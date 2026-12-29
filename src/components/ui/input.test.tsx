@@ -8,13 +8,13 @@ describe("Input and Textarea font size", () => {
   it("renders text-base with md:text-sm, so a phone field is 16px", () => {
     render(<Input label="Email" />)
     const input = screen.getByLabelText("Email")
-    expect(input.className).toContain("text-base")
-    expect(input.className).toContain("md:text-sm")
-    expect(input.className.split(" ")).not.toContain("text-sm")
+    expect(input.className).toContain("type-ui-body")
+    expect(input.className).toContain("md:type-ui-small")
+    expect(input.className.split(" ")).not.toContain("type-ui-small")
   })
   it("keeps the phone size when a caller passes its own colour or width", () => {
     render(<Input label="Zones" className="w-24 text-navy" />)
-    expect(screen.getByLabelText("Zones").className).toContain("text-base")
+    expect(screen.getByLabelText("Zones").className).toContain("type-ui-body")
   })
   it("is at least 44 high on a phone and keeps a caller's own height (visual audit, Dec 26 2026)", () => {
     render(<Input label="Email" />)
@@ -28,7 +28,7 @@ describe("Input and Textarea font size", () => {
   it("the textarea follows the same rule", () => {
     render(<Textarea label="Access note" />)
     const area = screen.getByLabelText("Access note")
-    expect(area.className).toContain("text-base")
-    expect(area.className).toContain("md:text-sm")
+    expect(area.className).toContain("type-ui-body")
+    expect(area.className).toContain("md:type-ui-small")
   })
 })

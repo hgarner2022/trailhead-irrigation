@@ -109,15 +109,15 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
   if (days.length === 0 && !free)
     return (
       <div data-slot="day-calendar" data-state="full" className={cn("space-y-3", className)}>
-        <p role="status" className="text-base text-foreground">
+        <p role="status" className="type-ui-body text-foreground">
           {DAYS_FULL}
         </p>
         {onNote && (
           <FormRow label="When would suit you?" hint="Optional.">
-            <Textarea value={note} onChange={(e) => onNote(e.target.value)} className="min-h-24 text-base" />
+            <Textarea value={note} onChange={(e) => onNote(e.target.value)} className="min-h-24 type-ui-body" />
           </FormRow>
         )}
-        <p className="text-base text-muted-foreground">
+        <p className="type-ui-body text-muted-foreground">
           {`Or call ${company.contactName} at `}
           <a href={company.phoneTel} className={LINK}>
             {company.phoneDisplay}
@@ -173,7 +173,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
             <thead>
               <tr>
                 {WEEK.map((w) => (
-                  <th key={w} scope="col" abbr={w} className="pb-1 text-center text-sm font-medium text-muted-foreground">
+                  <th key={w} scope="col" abbr={w} className="pb-1 text-center type-ui-small font-medium text-muted-foreground">
                     {w.slice(0, 3)}
                   </th>
                 ))}
@@ -206,7 +206,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
                         onKeyDown={(e) => onKey(e, day)}
                         onFocus={() => setFocus(day)}
                         className={cn(
-                          "relative mx-auto flex h-11 w-full max-w-11 flex-col items-center justify-center rounded-lg text-base tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                          "relative mx-auto flex h-11 w-full max-w-11 flex-col items-center justify-center rounded-lg type-ui-body tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
                           selected ? "settle bg-navy font-semibold text-white" : enabled ? "cursor-pointer border border-border bg-background text-navy hover:border-navy/50" : "cursor-not-allowed text-muted-foreground/50",
                           yours && (selected ? "ring-2 ring-inset ring-white/70" : "border-2 border-navy font-semibold text-navy"),
                         )}
@@ -222,7 +222,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
           </tbody>
         </table>
         {(soonest !== null || yourDay) && (
-          <p data-slot="calendar-legend" className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+          <p data-slot="calendar-legend" className="mt-2 flex flex-wrap gap-x-5 gap-y-1 type-ui-small text-muted-foreground">
             {soonest !== null && (
               <>
                 <span className="inline-flex items-center gap-1.5">
@@ -248,7 +248,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
       {showTimes && held && (
         <div key={held} ref={times} data-slot="day-times" className={sheet ? "scroll-my-4" : "scroll-mt-16 scroll-mb-28 sm:scroll-mb-6"}>
           <TimeChips options={heldTimes} value={value.start} onChange={(start) => onChange({ day: held, start })} anyTime={anyTime} legend={longDay(held)} hint={timesHint} density={density} error={error} recommendedStart={(!recommendedDay || recommendedDay === held ? recommendedStart : null) ?? (markBest ? (heldTimes.find((t) => t.best)?.start ?? null) : null)} />
-          {heldTimes.length === 0 && !anyTime && <p className="mt-3 text-base text-muted-foreground">No times are left on this day. Pick another day.</p>}
+          {heldTimes.length === 0 && !anyTime && <p className="mt-3 type-ui-body text-muted-foreground">No times are left on this day. Pick another day.</p>}
         </div>
       )}
     </div>

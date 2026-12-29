@@ -26,7 +26,7 @@ import { shortDate, money } from "@/lib/admin/format"
 // payment is under its More. Remind confirms with the exact text, Collect payment opens "How is this paid?"; a result is a toast. Pure props: the rows come in.
 
 /** a row action: a quiet text link that never wraps (Remind) */
-const ROW_ACTION = "whitespace-nowrap px-2 text-sm"
+const ROW_ACTION = "whitespace-nowrap px-2 type-ui-small"
 
 const reachOf = (r: InvoiceListRow): Reach => ({ first: r.customer.split(" ")[0]!, channel: "text", phone: "(970) 555-0123", email: `${r.customer.split(" ")[0]!.toLowerCase()}@example.com` })
 const CARD: GridCardSlots = { line: ["customer", "jobName"], state: "status", when: ["datesText"], money: "amount", actions: "actions" }

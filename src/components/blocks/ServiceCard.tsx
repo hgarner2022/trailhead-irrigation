@@ -109,14 +109,14 @@ export function ServiceCard({ entry, index = 0, selected, onToggle }: ServiceCar
         <div>
           <div className="space-y-4 p-4">
             {lead && (
-              <p {...line(0)} className="text-base leading-relaxed text-foreground">
+              <p {...line(0)} className="type-ui-body leading-relaxed text-foreground">
                 {lead}
               </p>
             )}
             {benefits && (
               <div {...line(0)} className="space-y-2">
                 {benefits.map((b) => (
-                  <p key={b} className="text-base leading-relaxed text-foreground">
+                  <p key={b} className="type-ui-body leading-relaxed text-foreground">
                     {b}
                   </p>
                 ))}
@@ -131,7 +131,7 @@ export function ServiceCard({ entry, index = 0, selected, onToggle }: ServiceCar
               ) : (
                 <ul data-slot="service-included" className="space-y-2">
                   {items.map((item, i) => (
-                    <li key={item.text} {...line(i + 1)} className="flex items-start gap-2 text-base leading-snug text-foreground">
+                    <li key={item.text} {...line(i + 1)} className="flex items-start gap-2 type-ui-body leading-snug text-foreground">
                       <Tick className="mt-1" />
                       <span className="flex-1">{item.text}</span>
                     </li>
@@ -139,7 +139,7 @@ export function ServiceCard({ entry, index = 0, selected, onToggle }: ServiceCar
                 </ul>
               ))}
             {(facts.length || facts.rule) && (
-              <ul data-slot="service-facts" {...line(items.length + 1)} className="space-y-2 text-sm text-navy">
+              <ul data-slot="service-facts" {...line(items.length + 1)} className="space-y-2 type-ui-small text-navy">
                 {facts.length && (
                   <li className="flex items-center gap-2">
                     <Clock aria-hidden className="size-4 shrink-0 text-muted-foreground" />

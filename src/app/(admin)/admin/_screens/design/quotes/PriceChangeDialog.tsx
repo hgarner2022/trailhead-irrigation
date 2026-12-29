@@ -37,7 +37,7 @@ export function PriceChangeDialog({ job, change, onClose, onSend }: PriceChangeD
       onConfirm={async (v) => (onSend({ via: v === "quiet" ? "none" : channel }), { ok: true })}
       renderConfirm={({ confirm, pending }) => <SplitButton label={`Tell ${job.first}`} onClick={() => confirm("tell")} disabled={pending} menuLabel="More ways" menu={[{ label: `Keep the change without telling ${job.first}`, onSelect: () => confirm("quiet") }]} />}
     >
-      <div className="flex flex-col gap-4 text-sm">
+      <div className="flex flex-col gap-4 type-ui-small">
         <Grid as="dl" data-slot="price-change-totals" columns="label-auto" gapX="lg" gapY="xs" className="rounded-lg border border-border bg-stone px-3 py-2">
           <dt className="text-muted-foreground">New total</dt>
           <dd className="font-semibold tabular-nums">{money(change.to)}</dd>

@@ -55,7 +55,7 @@ export function PreferenceDialog({ timing, kind, value, onSave, label = "Change"
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">{`Got it. You asked for ${preferencePhrase(kind, chosen, timing)} for your ${NAMES[kind]}.`}</DialogTitle>
-              <DialogDescription className="text-base">{SCHEDULE_NOTE}</DialogDescription>
+              <DialogDescription className="type-ui-body">{SCHEDULE_NOTE}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
@@ -67,7 +67,7 @@ export function PreferenceDialog({ timing, kind, value, onSave, label = "Change"
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">{QUESTIONS[kind]}</DialogTitle>
-              <DialogDescription className="text-base">You can change this until we set the day.</DialogDescription>
+              <DialogDescription className="type-ui-body">You can change this until we set the day.</DialogDescription>
             </DialogHeader>
             <TimingChoice timing={timing} kind={kind} label={QUESTIONS[kind]} value={chosen} onChange={setChosen} />
             <DialogFooter>

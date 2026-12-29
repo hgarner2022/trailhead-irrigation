@@ -42,7 +42,7 @@ export function RecordChip({ kind, name, href, size = "row", noMark, flag, short
   const [open, setOpen] = useState(Boolean(previewOpen))
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pressed = useRef(false)
-  const cls = cn("inline-flex max-w-full items-center gap-2 align-middle", size === "row" ? "min-h-(--control-touch) text-base font-semibold" : "min-h-(--control-touch) text-2xl font-semibold leading-tight", className)
+  const cls = cn("inline-flex max-w-full items-center gap-2 align-middle", size === "row" ? "min-h-(--control-touch) type-ui-body font-semibold" : "min-h-(--control-touch) type-ui-2xl font-semibold leading-tight", className)
 
   const inner = (
     <>

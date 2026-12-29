@@ -21,7 +21,7 @@ export * from "./job-grid-words"
 const CustomerCell = ({ name, street }: { name: string; street: string }) => (
   <span className="block leading-tight">
     <span className="block">{name}</span>
-    {street && <span className="block text-xs text-muted-foreground">{street}</span>}
+    {street && <span className="block type-ui-fine text-muted-foreground">{street}</span>}
   </span>
 )
 

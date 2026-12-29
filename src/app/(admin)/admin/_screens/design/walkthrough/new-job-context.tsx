@@ -77,7 +77,7 @@ export function NewJobContext({ focusWhat }: { focusWhat: boolean }) {
   if (!host || !facts) return null
   const dns = customerPage(customerIdOf(facts.name))?.doNotService
   return createPortal(
-    <section data-slot="new-job-customer" aria-label={`${facts.name}'s property`} className="mt-3 rounded-lg bg-stone p-3 text-sm">
+    <section data-slot="new-job-customer" aria-label={`${facts.name}'s property`} className="mt-3 rounded-lg bg-stone p-3 type-ui-small">
       <Grid as="dl" columns="label-short" gapX="snug" gapY="xs">
         <dt className="text-navy-light">Property</dt>
         <dd className="font-medium text-foreground">{facts.street}</dd>

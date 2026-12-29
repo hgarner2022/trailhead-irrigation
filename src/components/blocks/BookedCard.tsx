@@ -57,16 +57,16 @@ export function BookedCard({ service, day, time, detail, where, who, status = "B
       <div aria-hidden className="absolute inset-0 bg-radial-[at_top_left] from-background/80 from-0% via-background/35 via-35% to-transparent to-65%" />
       <div className="absolute left-5 top-5 max-w-[60%] @max-[440px]:left-4 @max-[440px]:top-4">
         <p className="whitespace-nowrap text-[11px] font-semibold uppercase leading-tight tracking-[0.16em] text-navy @max-[440px]:text-[10px] @max-[440px]:tracking-[0.12em]">Trailhead Lawn &amp; Irrigation</p>
-        <p className="mt-2 font-display text-4xl font-semibold leading-none text-navy @max-[440px]:mt-1.5 @max-[440px]:text-3xl">{service}</p>
-        <p className="mt-1 font-display text-xl leading-tight text-navy/80 @max-[440px]:text-lg">{status}</p>
+        <p className="mt-2 font-display type-ui-4xl font-semibold leading-none text-navy @max-[440px]:mt-1.5 @max-[440px]:type-ui-3xl">{service}</p>
+        <p className="mt-1 font-display type-ui-xl leading-tight text-navy/80 @max-[440px]:type-ui-large">{status}</p>
         {detail && <p className="mt-1.5 text-[11px] font-semibold uppercase leading-tight tracking-[0.16em] text-navy/80 @max-[440px]:text-[10px]">{detail}</p>}
       </div>
       {pass ? null : (
         <div data-slot="booked-card-band" className="absolute inset-x-0 bottom-0 space-y-0.5 bg-navy/85 px-5 py-3 text-white backdrop-blur-sm @max-[440px]:px-4 @max-[440px]:py-2.5">
-          <p className="font-display text-3xl leading-none @max-[440px]:text-2xl">
+          <p className="font-display type-ui-3xl leading-none @max-[440px]:type-ui-2xl">
             {day} <span className="text-primary-light">{`at ${time}`}</span>
           </p>
-          <p className="text-sm text-white/85 @max-[440px]:text-xs">{`${where}. ${fillTemplate("{who} is coming.", { who: whoIsComingFirst({ who }) })}`}</p>
+          <p className="type-ui-small text-white/85 @max-[440px]:type-ui-fine">{`${where}. ${fillTemplate("{who} is coming.", { who: whoIsComingFirst({ who }) })}`}</p>
         </div>
       )}
     </article>

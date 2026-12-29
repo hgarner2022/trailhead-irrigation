@@ -142,7 +142,7 @@ export function SchedulePicker({ minutes = 60, firstName, channel = "text", onCh
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rowKey])
   return (
-    <div data-slot="schedule-picker" className="flex flex-col gap-4 text-sm">
+    <div data-slot="schedule-picker" className="flex flex-col gap-4 type-ui-small">
       {best && !best.free && !another && (
         <FindATime bare state={best.rows.length ? "results" : "none"} openings={best.rows} forced={best.forced} sort={sort} onSort={setSort} selectedId={pickedId} onPick={pickRow} estimated onAnotherDay={() => setAnother(true)} />
       )}

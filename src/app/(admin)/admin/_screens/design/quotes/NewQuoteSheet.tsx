@@ -67,12 +67,12 @@ export function NewQuoteSheet({ data, open, onOpenChange, customerId, initial, o
             New quote
           </Button>
           {missing && (
-            <p id="new-quote-missing" className="text-sm text-muted-foreground">
+            <p id="new-quote-missing" className="type-ui-small text-muted-foreground">
               {missing}
             </p>
           )}
           {!missing && refused && (
-            <p id="new-quote-refused" role="alert" className="text-sm text-destructive">
+            <p id="new-quote-refused" role="alert" className="type-ui-small text-destructive">
               {refused}
             </p>
           )}

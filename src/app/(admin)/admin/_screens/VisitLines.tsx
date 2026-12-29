@@ -21,7 +21,7 @@ export function JobLines({ lines, visitId }: { lines: JobLine[]; visitId: string
 export function Included({ text }: { text: string }) {
   return (
     <section aria-labelledby="visit-included" data-slot="visit-included">
-      <h3 id="visit-included" className="font-display text-lg leading-tight text-navy">
+      <h3 id="visit-included" className="font-display type-ui-large leading-tight text-navy">
         What&apos;s included
       </h3>
       <p className="mt-2 type-admin-body">{text}</p>

@@ -51,18 +51,18 @@ export function PhotoPicker({ photos, onAdd, onRemove, samples, max = 6, hint, c
             }}
             className="peer sr-only"
           />
-          <span className="inline-flex min-h-(--control-touch) cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 text-base font-medium text-foreground transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 hover:bg-stone">
+          <span className="inline-flex min-h-(--control-touch) cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 type-ui-body font-medium text-foreground transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 hover:bg-stone">
             <Camera aria-hidden className="size-5 text-navy" />
             Add photos
           </span>
         </label>
         {samples && samples.length > 0 && (
-          <Button type="button" variant="outline" className="text-base" onClick={() => onAdd(fresh(samples))}>
+          <Button type="button" variant="outline" className="type-ui-body" onClick={() => onAdd(fresh(samples))}>
             {`Add ${samples.length} sample photos`}
           </Button>
         )}
       </div>
-      <p role="status" className="text-base text-muted-foreground">
+      <p role="status" className="type-ui-body text-muted-foreground">
         {photos.length > 0 ? `${photoCount(photos.length)} added.` : hint}
       </p>
       {photos.length > 0 && (

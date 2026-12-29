@@ -97,11 +97,11 @@ export function ScheduleDialog({ verb, first, channel = "text", address, service
       )}
       {lengthField && (
         <div data-slot="length-field" role="group" aria-label="Length" className="flex flex-wrap items-center gap-3">
-          <span className="text-sm font-medium text-foreground">Length</span>
+          <span className="type-ui-small font-medium text-foreground">Length</span>
           <Button type="button" variant="outline" size="icon" className="size-11" aria-label="15 minutes shorter" disabled={length <= LENGTH_MIN} onClick={() => setLength((l) => Math.max(LENGTH_MIN, l - LENGTH_STEP))}>
             <Minus className="size-4" aria-hidden />
           </Button>
-          <span aria-live="polite" className="min-w-16 text-center text-sm tabular-nums text-foreground">{hoursWords(length)}</span>
+          <span aria-live="polite" className="min-w-16 text-center type-ui-small tabular-nums text-foreground">{hoursWords(length)}</span>
           <Button type="button" variant="outline" size="icon" className="size-11" aria-label="15 minutes longer" disabled={length >= LENGTH_MAX} onClick={() => setLength((l) => Math.min(LENGTH_MAX, l + LENGTH_STEP))}>
             <Plus className="size-4" aria-hidden />
           </Button>

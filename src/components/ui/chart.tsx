@@ -64,7 +64,7 @@ function ChartContainer({
         data-slot="chart"
         data-chart={chartId}
         className={cn(
-          "flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-layer]:outline-hidden [&_.recharts-radial-bar-background-sector]:fill-stone [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-stone [&_.recharts-sector]:outline-hidden [&_.recharts-surface]:outline-hidden",
+          "flex aspect-video justify-center type-ui-fine [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-layer]:outline-hidden [&_.recharts-radial-bar-background-sector]:fill-stone [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-stone [&_.recharts-sector]:outline-hidden [&_.recharts-surface]:outline-hidden",
           // Recharts writes its default greys as stroke attributes (ccc and fff). These
           // selectors match that default only, so an explicit stroke prop still wins.
           // The hash is CSS-escaped and String.raw keeps the backslash in the DOM, so
@@ -196,7 +196,7 @@ function ChartTooltipContent({
     <div
       data-slot="chart-tooltip-content"
       className={cn(
-        "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-md",
+        "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 type-ui-fine shadow-md",
         className
       )}
     >

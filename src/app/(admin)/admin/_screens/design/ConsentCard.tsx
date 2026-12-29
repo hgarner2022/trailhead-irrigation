@@ -121,7 +121,7 @@ export function ConsentCard({ consent, firstName, initial = null, onOptOut, read
   return (
     <>
       <SectionCard title="Consent" id="consent-h" action={<TextLink onClick={() => setOpen("history")}>Consent history</TextLink>}>
-        <div className="flex flex-col divide-y divide-border text-sm [&>section]:py-4 [&>section:first-child]:pt-0 [&>section:last-child]:pb-0">
+        <div className="flex flex-col divide-y divide-border type-ui-small [&>section]:py-4 [&>section:first-child]:pt-0 [&>section:last-child]:pb-0">
           <section aria-labelledby={`${id}-tx`}>
             <h3 id={`${id}-tx`} className="text-muted-foreground">Texts and email about your visits and billing</h3>
             <p className="mt-1 font-semibold">{state.agreed ? "Allowed" : "Not asked yet"}</p>

@@ -215,6 +215,14 @@
   --type-site-xl: var(--text-xl);                  /* 20: the website's running text */
 
   /* TYPE ROLES, the admin: the same idea one step denser (meta 13 is in the values block) */
+  --type-ui-fine: var(--text-xs);                  /* 12: the app's running text and figures */
+  --type-ui-small: var(--text-sm);                 /* 14: the app's running text and figures */
+  --type-ui-body: var(--text-base);                /* 16: the app's running text and figures */
+  --type-ui-large: var(--text-lg);                 /* 18: the app's running text and figures */
+  --type-ui-xl: var(--text-xl);                    /* 20: the app's running text and figures */
+  --type-ui-2xl: var(--text-2xl);                  /* 24: the app's running text and figures */
+  --type-ui-3xl: var(--text-3xl);                  /* 30: the app's running text and figures */
+  --type-ui-4xl: var(--text-4xl);                  /* 36: the app's running text and figures */
   --type-admin-title: var(--text-2xl);   /* 24: the one h1 of a list page and of a record page */
   --type-admin-card: var(--text-lg);     /* 18: the title of a card, a Settings entry, an empty state */
   --type-admin-section: var(--text-base);/* 16: a part inside a card or a panel */

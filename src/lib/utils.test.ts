@@ -7,7 +7,7 @@ describe("cn and the type roles", () => {
   it("knows every type role the CSS defines", () => {
     const dir = join(process.cwd(), "src/app")
     const css = readdirSync(dir).filter((f) => f.endsWith(".css")).map((f) => readFileSync(join(dir, f), "utf8")).join("\n")
-    const defined = [...new Set([...css.matchAll(/@utility (type-[a-z-]+)/g)].map((m) => m[1]!))].sort()
+    const defined = [...new Set([...css.matchAll(/@utility (type-[a-z0-9-]+)/g)].map((m) => m[1]!))].sort()
     expect([...TYPE_ROLES].sort()).toEqual(defined)
   })
   it("lets a role replace a component's own size and line height, and the later of a role and a raw size win", () => {

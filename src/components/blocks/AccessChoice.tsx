@@ -41,14 +41,14 @@ export function AccessChoice({ value, onChange, error, compact, className }: Acc
                 className={cn(optionClass({ selected: checked, error: Boolean(error), focus: "peer" }), "flex flex-col justify-center px-4 py-3 text-left", compact ? "min-h-14" : "min-h-20")}
               >
                 <span className="type-option">{compact ? choice.short : choice.name}</span>
-                {!compact && <span className={cn("mt-1.5 text-sm", optionDetailClass(checked))}>{choice.detail}</span>}
+                {!compact && <span className={cn("mt-1.5 type-ui-small", optionDetailClass(checked))}>{choice.detail}</span>}
               </span>
             </label>
           )
         })}
       </Grid>
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-3 text-sm text-destructive">
+        <p id={`${id}-error`} role="alert" className="mt-3 type-ui-small text-destructive">
           {error}
         </p>
       )}

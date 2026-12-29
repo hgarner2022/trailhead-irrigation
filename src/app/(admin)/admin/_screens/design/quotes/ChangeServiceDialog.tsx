@@ -37,7 +37,7 @@ export function ChangeServiceDialog({ quote, onClose, onChange, initialPick }: C
     >
       <div className="flex flex-col gap-3">
         <ServicePicker value={pick} onChange={setPick} />
-        {missing && <p className="text-sm text-muted-foreground">{missing}</p>}
+        {missing && <p className="type-ui-small text-muted-foreground">{missing}</p>}
       </div>
     </ConfirmDialog>
   )

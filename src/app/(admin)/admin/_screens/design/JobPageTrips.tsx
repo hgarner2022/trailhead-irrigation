@@ -116,7 +116,7 @@ export function TripsPage({ data, customer, onTripDo, tripHandlers, onDo, onTrip
         <SectionCard title="Season Pass" id="pass-h">
           <PassCard pass={data.pass} size="full" interactive={false} className="max-w-full" />
           {data.renewal && (
-            <p data-slot="pass-renewal" className="mt-3 text-sm">
+            <p data-slot="pass-renewal" className="mt-3 type-ui-small">
               {data.renewal.kind === "from" ? "Renewed from " : "Renewed as "}
               <TextLink href={`/admin/jobs?job=${data.renewal.number}`} touch="inline" weight="medium">
                 {data.renewal.number}

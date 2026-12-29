@@ -134,7 +134,7 @@ export function AddressSearch({ value, picked, provider, onChange, onPick, onNoM
           onKeyDown={onKeyDown}
           onBlur={() => setOpen(false)}
           onFocus={() => setOpen(true)}
-          className={cn("h-14 rounded-lg bg-background px-4 text-base shadow-sm", picked && "pr-12", problem && "border-destructive")}
+          className={cn("h-14 rounded-lg bg-background px-4 type-ui-body shadow-sm", picked && "pr-12", problem && "border-destructive")}
         />
         {picked && !problem && <Tick className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2" />}
       </div>
@@ -154,7 +154,7 @@ export function AddressSearch({ value, picked, provider, onChange, onPick, onNoM
             onMouseDown={(event) => event.preventDefault()}
             onMouseEnter={() => setActive(i)}
             onClick={() => pick(place)}
-            className={cn("cursor-pointer px-4 py-3 text-base", i === active ? "bg-cream text-navy" : "text-foreground")}
+            className={cn("cursor-pointer px-4 py-3 type-ui-body", i === active ? "bg-cream text-navy" : "text-foreground")}
           >
             <span className="font-medium">{place.line1}</span>
             <span className="text-muted-foreground">{`, ${place.town}, ${place.state} ${place.zip}`}</span>
@@ -165,7 +165,7 @@ export function AddressSearch({ value, picked, provider, onChange, onPick, onNoM
         {expanded ? `${suggestions.length} matching ${suggestions.length === 1 ? "address" : "addresses"}, use the arrow keys` : ""}
       </p>
       {note && (
-        <p id={noteId} className="mt-3 text-sm text-destructive">
+        <p id={noteId} className="mt-3 type-ui-small text-destructive">
           {note}
         </p>
       )}

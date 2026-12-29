@@ -65,7 +65,7 @@ export function StatTile({ label, value, delta, sparkline, href, className }: St
         </p>
         {href && <ArrowUpRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
       </div>
-      <p data-slot="stat-value" className="type-admin-figure mt-1 text-navy @max-[220px]:text-3xl">
+      <p data-slot="stat-value" className="type-admin-figure mt-1 text-navy @max-[220px]:type-ui-3xl">
         {value}
       </p>
       {delta && (

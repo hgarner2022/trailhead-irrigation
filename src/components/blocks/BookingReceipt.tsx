@@ -67,7 +67,7 @@ export function BookingReceipt({ title, detail, when, facts, lines, due, happens
           />
         )}
       </div>
-      <p data-slot="review-happens" className="text-base text-foreground">{happens}</p>
+      <p data-slot="review-happens" className="type-ui-body text-foreground">{happens}</p>
     </div>
   )
 }

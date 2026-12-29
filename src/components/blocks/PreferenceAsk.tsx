@@ -49,7 +49,7 @@ export function TimingDialog({ timing, kind, value, onSave, label = "Change", as
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">{`Saved: ${timingLine(kind, chosen, timing)}.`}</DialogTitle>
-              <DialogDescription className="text-base">{TIMING_NEXT}</DialogDescription>
+              <DialogDescription className="type-ui-body">{TIMING_NEXT}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
@@ -61,7 +61,7 @@ export function TimingDialog({ timing, kind, value, onSave, label = "Change", as
           <>
             <DialogHeader>
               <DialogTitle className="type-heading text-navy">{timingQuestion(kind)}</DialogTitle>
-              <DialogDescription className="text-base">{asking ? `${TIMING_NEXT} ${TIMING_UNANSWERED}` : TIMING_NEXT}</DialogDescription>
+              <DialogDescription className="type-ui-body">{asking ? `${TIMING_NEXT} ${TIMING_UNANSWERED}` : TIMING_NEXT}</DialogDescription>
             </DialogHeader>
             <PreferencePicker timing={timing} kind={kind} value={chosen} onChange={setChosen} />
             <DialogFooter>
@@ -92,8 +92,8 @@ export function PreferenceAsk({ timing, kind, value, onSave, className }: Prefer
     <section data-slot="preference-ask" data-kind={kind} aria-label="Timing for your next visit" className={`rounded-lg border border-primary-dark/30 bg-primary/5 p-4 ${className ?? ""}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="text-base font-semibold text-foreground">{timingQuestion(kind)}</p>
-          <p className="text-base text-foreground">{`${TIMING_NEXT} ${TIMING_UNANSWERED}`}</p>
+          <p className="type-ui-body font-semibold text-foreground">{timingQuestion(kind)}</p>
+          <p className="type-ui-body text-foreground">{`${TIMING_NEXT} ${TIMING_UNANSWERED}`}</p>
         </div>
         <TimingDialog timing={timing} kind={kind} value={value} onSave={onSave} label="Pick when" asButton asking />
       </div>

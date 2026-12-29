@@ -55,7 +55,7 @@ export function depositPayments(job: ApprovedJob): PaymentRowData[] {
 export function FromQuoteCard({ job }: { job: ApprovedJob }) {
   return (
     <SectionCard title="From quote" id="from-quote-h">
-      <div data-slot="from-quote" className="flex flex-wrap items-center gap-2 text-sm">
+      <div data-slot="from-quote" className="flex flex-wrap items-center gap-2 type-ui-small">
         <QuoteChip number={job.quoteId} />
         <span className="text-muted-foreground">{job.decidedBy === "customer" ? `Approved by ${job.first}` : "Marked approved by Ryan"} on {dayOf(job.soldOn)}</span>
       </div>
@@ -80,9 +80,9 @@ export function LinesCard({ job, onAdd, onEdit, onTell }: { job: ApprovedJob; on
             <RecordRowEnd>
               <span className={cn("font-medium tabular-nums", (l.amount === 0 || l.canceled) && "text-muted-foreground", l.canceled && "line-through")}>{l.amount ? money(lineTotal(l)) : "No price yet"}</span>
               {l.canceled ? (
-                <span className="ml-3 text-sm text-muted-foreground">Canceled</span>
+                <span className="ml-3 type-ui-small text-muted-foreground">Canceled</span>
               ) : (
-                <TextLink className="ml-3 text-sm" aria-label={`Edit ${l.name}`} onClick={() => onEdit(l.id)}>
+                <TextLink className="ml-3 type-ui-small" aria-label={`Edit ${l.name}`} onClick={() => onEdit(l.id)}>
                   Edit
                 </TextLink>
               )}
@@ -90,13 +90,13 @@ export function LinesCard({ job, onAdd, onEdit, onTell }: { job: ApprovedJob; on
           </li>
         ))}
       </RecordList>
-      <Grid as="dl" columns="value-end" gapX="lg" className="mt-2 border-t border-border pt-2 text-sm">
+      <Grid as="dl" columns="value-end" gapX="lg" className="mt-2 border-t border-border pt-2 type-ui-small">
         <dt className="text-right font-semibold">Total</dt>
         <dd className="text-right font-semibold tabular-nums">{money(total)}</dd>
       </Grid>
-      <p className="mt-3 text-sm text-muted-foreground">{was !== undefined ? `The approved quote ${job.quoteId} was ${money(was)}.` : `Quote ${job.quoteId} was approved at ${money(job.approvedTotal)}.`} A change to the total is recorded in Notes and history.</p>
+      <p className="mt-3 type-ui-small text-muted-foreground">{was !== undefined ? `The approved quote ${job.quoteId} was ${money(was)}.` : `Quote ${job.quoteId} was approved at ${money(job.approvedTotal)}.`} A change to the total is recorded in Notes and history.</p>
       {untold && onTell && (
-        <p data-slot="untold-price" className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
+        <p data-slot="untold-price" className="mt-2 flex flex-wrap items-center gap-x-3 type-ui-small">
           <span>{job.first} has not been told the new total, {money(untold.to)}.</span>
           <TextLink onClick={onTell}>Tell {job.first}</TextLink>
         </p>
