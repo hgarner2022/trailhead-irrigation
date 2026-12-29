@@ -145,12 +145,30 @@ describe("canceling the only line of a job", () => {
 })
 
 describe("a request for a yard with more zones than the base price covers", () => {
-  it("Send a quote starts at the yard's price, as Create job does, under the service's short name", async () => {
+  it("Send a quote starts at the yard's price, as Create job does, with no zone band in its name", async () => {
     await db.update(s.property).set({ zones: 12 }).where(eq(s.property.customerId, "c100"))
     const request = await callApi(office(), requestsCreate, { firstName: "Dana", email: "dana@example.com", contact: "email", serviceKey: "turn-on-8", source: "booking-quote" } as never)
     const quote = await callApi(office(), requestsSendQuote, { id: request.id })
-    expect(quote.serviceName).toBe("Spring turn-on")
+    expect(quote.serviceName).toBe("Spring turn-on & system check")
     expect(quote.lines).toMatchObject([{ name: "Spring turn-on", unitPrice: 185 }])
+  })
+})
+
+describe("a request whose address was typed in one box", () => {
+  it("keeps the street, the town and the ZIP apart, and the quote's yard is in that town", async () => {
+    const request = await callApi(office(), requestsCreate, { firstName: "Rosa", email: "rosa.box@example.com", contact: "email", serviceName: "Repair", street: "200 Spruce Ct, Lafayette, CO 80026", source: "contact-form" } as never)
+    expect((await db.select().from(s.request).where(eq(s.request.id, request.id)))[0]).toMatchObject({ street: "200 Spruce Ct", town: "Lafayette", zip: "80026" })
+    const quote = await callApi(office(), requestsSendQuote, { id: request.id })
+    const [row] = await db.select().from(s.quote).where(eq(s.quote.id, quote.id))
+    expect((await db.select().from(s.property).where(eq(s.property.id, row!.propertyId)))[0]).toMatchObject({ address: "200 Spruce Ct", town: "Lafayette" })
+  })
+
+  it("a request kept before that is read the same way when it becomes a quote", async () => {
+    const request = await callApi(office(), requestsCreate, { firstName: "Old", email: "old.box@example.com", contact: "email", serviceName: "Repair", street: "9 Pine St", source: "contact-form" } as never)
+    await db.update(s.request).set({ street: "9 Pine St, Longmont, CO 80501", town: null, zip: null }).where(eq(s.request.id, request.id))
+    const quote = await callApi(office(), requestsSendQuote, { id: request.id })
+    const [row] = await db.select().from(s.quote).where(eq(s.quote.id, quote.id))
+    expect((await db.select().from(s.property).where(eq(s.property.id, row!.propertyId)))[0]).toMatchObject({ address: "9 Pine St", town: "Longmont" })
   })
 })
 

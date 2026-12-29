@@ -1,4 +1,7 @@
 import "server-only"
+import { withoutBand } from "@/lib/jobs/lines"
+import { splitTypedAddress } from "@/lib/places/typed-address"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { and, eq, gt } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Ctx } from "../../core/context"
@@ -34,11 +37,14 @@ export async function createRequest(ctx: Ctx, input: RequestCreateInput) {
     const [service] = await ctx.db.select({ key: s.service.key, name: s.service.name, active: s.service.active }).from(s.service).where(and(eq(s.service.organizationId, org), eq(s.service.key, input.serviceKey)))
     if (!service || !service.active) throw new ApiError("invalid", "That service is not offered", [{ path: "serviceKey", message: "No active service has that key" }])
     serviceKey = service.key
-    serviceName = service.name
+    serviceName = withoutBand(service.name)
   }
 
-  const street = input.street ? cleanText(input.street) : null
-  const zip = input.zip ?? null
+  // One box for the whole address (the website contact form): its town and ZIP are read out of it, so the yard is not put in the wrong town later.
+  const read = input.street && !input.town && !input.zip ? splitTypedAddress(cleanText(input.street), await loadServiceArea(ctx.db, org)) : null
+  const street = read ? read.street : input.street ? cleanText(input.street) : null
+  const zip = read?.zip ?? input.zip ?? null
+  const town = read?.town ?? (input.town ? cleanText(input.town) : null)
   if (visitor) {
     await assertPublicRequestRoom(ctx)
     const limits = await loadBookingLimits(ctx.db, org)
@@ -55,7 +61,7 @@ export async function createRequest(ctx: Ctx, input: RequestCreateInput) {
     .insert(s.request)
     .values({
       organizationId: org, firstName: cleanName(input.firstName), lastName: input.lastName ? cleanName(input.lastName) : null, phone, email, contact: input.contact,
-      street, town: input.town ? cleanText(input.town) : null, zip, serviceKey, serviceName, words: input.words ?? null, source: input.source, receivedAt: ctx.now,
+      street, town, zip, serviceKey, serviceName, words: input.words ?? null, source: input.source, receivedAt: ctx.now,
     })
     .returning()
   await emitEvent(ctx.db, org, "request.received", { requestId: row!.id, source: row!.source }, { about: "request", aboutId: row!.id, who: whoOf(ctx), at: ctx.now, detail: { source: row!.source, service: serviceName } })

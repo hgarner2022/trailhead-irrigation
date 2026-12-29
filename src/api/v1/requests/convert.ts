@@ -1,4 +1,5 @@
 import "server-only"
+import { splitTypedAddress } from "@/lib/places/typed-address"
 import { and, eq, isNull, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { normalizeStreet } from "@/lib/booking/known-address"
@@ -44,9 +45,12 @@ async function customerFor(ctx: Ctx, r: RequestRow): Promise<string> {
 }
 
 /** The property the work is at: the customer's own property on the same normalized street, else a new one (a placeholder street when the request gave none). */
-async function propertyFor(ctx: Ctx, customerId: string, r: RequestRow): Promise<string> {
+async function propertyFor(ctx: Ctx, customerId: string, request: RequestRow): Promise<string> {
   const org = ctx.organizationId
-  const town = townOf(r, await loadServiceArea(ctx.db, ctx.organizationId))
+  const area = await loadServiceArea(ctx.db, org)
+  // a request kept before its address was read apart still has the town and ZIP in the street
+  const r = request.street && !request.town && !request.zip ? { ...request, ...splitTypedAddress(request.street, area) } : request
+  const town = townOf(r, area)
   const existing = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org)))
   if (r.street) {
     const same = existing.find((p) => normalizeStreet(p.address) === normalizeStreet(r.street!))
@@ -64,9 +68,6 @@ async function startingLine(ctx: Ctx, r: RequestRow, propertyId: string) {
   const name = service ? lineNameOf(service) : (r.serviceName ?? "Quote")
   return { name, description: null, quantity: 1, unitPrice: (service ? servicePriceFor(service, yard?.zones ?? null) : undefined) ?? 0, taxable: service?.taxable ?? false, serviceKey: service?.key ?? null }
 }
-
-/** What the quote is for: the service as the request names it, never a zone band's catalogue name ("Spring turn-on, up to 8 zones"), which is only a price. */
-const quoteNameOf = (r: RequestRow, line: { name: string; serviceKey: string | null }) => (r.serviceName && !(line.serviceKey && withoutBand(r.serviceName) !== r.serviceName) ? r.serviceName : line.name)
 
 /**
  * Starts a quote from a request: the person is added to Customers right now (found by email or phone, else made), the property is found or made, and one Draft quote is made with the
@@ -99,7 +100,7 @@ export async function startQuoteFromRequest(ctx: Ctx, requestId: string): Promis
   const money = quoteMoney([line], await taxRuleFor(ctx))
   const day = today(ctx)
   const quote = await insertQuote(ctx, Number(day.slice(0, 4)), {
-    id: quoteId, customerId, propertyId, requestId: request.id, createdBy: whoOf(ctx), serviceName: quoteNameOf(request, line), words: request.words,
+    id: quoteId, customerId, propertyId, requestId: request.id, createdBy: whoOf(ctx), serviceName: request.serviceName ? withoutBand(request.serviceName) : line.name, words: request.words,
     lines: [line], ...money, createdOn: day, createdAt: ctx.now, updatedAt: ctx.now,
   })
   await ctx.db.update(s.request).set({ customerId, updatedAt: ctx.now }).where(eq(s.request.id, request.id))
