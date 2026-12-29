@@ -1,29 +1,13 @@
 import { inRange, type DateRange } from "@/components/blocks/date-range"
+import type { BookingFact, DayFact } from "@/lib/reports/efficiency-facts"
 
-// The pure model of the efficiency report, a PROTOTYPE (docs/plans/2026-12-28-scheduling-efficiency-research.md, step 4; nothing is wired). It turns two lists into the
-// figures: a person's days with their visits, and the times customers booked. A later reader in `src/lib/reports/` answers the same two lists from the database:
-// days from `visit` (person, day, minutes, town) and the person's hours less time off, with driving worked out from the property points; bookings from the
-// `recommended` and `tookRecommended` fields of the `visit.scheduled` and `visit.moved` events. Every figure is a sum over a sum, so a week, the total row and
-// the tiles can never disagree. Only days before today count, and only days with a visit.
+export type { BookingFact, DayFact }
 
-/** one person's one day */
-export interface DayFact {
-  /** "2027-10-04" */
-  day: string
-  personId: string
-  visits: readonly { minutes: number; town: string }[]
-  /** planned driving for the whole day, in minutes */
-  driveMinutes: number
-  /** the person's working hours that day, less time off, in minutes */
-  workMinutes: number
-}
-
-/** a time a customer booked or changed to, where what was recommended was recorded (a booking with no record is left out) */
-export interface BookingFact {
-  /** the day of the visit */
-  day: string
-  tookRecommended: boolean
-}
+// The pure model of the Efficiency report (docs/plans/2026-12-28-scheduling-efficiency-research.md, step 4). It turns two lists into the figures: a person's
+// days with their visits, and the times customers booked, both read from the database by `efficiencyFacts` (`src/lib/reports/`). Every figure is a sum over
+// a sum, so a week, the total row and the tiles can never disagree. Only days before today count, and only days with a visit.
+// Time at visits counts only days with working time left (not a day off, a weekday not worked or a closed day), and a day never counts more time at visits
+// than it had to work, so it is never over 100 percent or a division by nothing.
 
 export interface Figures {
   visits: number
@@ -33,7 +17,7 @@ export interface Figures {
   visitsPerDay: number | null
   /** whole minutes; null when there is no visit */
   drivePerVisit: number | null
-  /** whole percent of the working hours spent at visits; null when there are no working hours */
+  /** whole percent of the working hours spent at visits, 0 to 100; null when there are no working hours */
   onSite: number | null
   booked: number
   took: number
@@ -59,12 +43,12 @@ export function mondayOf(day: string): string {
 export function figuresOf(days: readonly DayFact[], bookings: readonly BookingFact[]): Figures {
   const worked = days.filter((d) => d.visits.length > 0)
   let visits = 0
-  let visitMinutes = 0
+  let atVisits = 0
   let drive = 0
   let work = 0
   for (const d of worked) {
     visits += d.visits.length
-    visitMinutes += d.visits.reduce((n, v) => n + v.minutes, 0)
+    if (d.workMinutes > 0) atVisits += Math.min(d.workMinutes, d.visits.reduce((n, v) => n + v.minutes, 0))
     drive += d.driveMinutes
     work += d.workMinutes
   }
@@ -74,7 +58,7 @@ export function figuresOf(days: readonly DayFact[], bookings: readonly BookingFa
     days: worked.length,
     visitsPerDay: worked.length ? Math.round((visits / worked.length) * 10) / 10 : null,
     drivePerVisit: visits ? Math.round(drive / visits) : null,
-    onSite: work ? Math.round((visitMinutes / work) * 100) : null,
+    onSite: work ? Math.round((atVisits / work) * 100) : null,
     booked: bookings.length,
     took,
     takenShare: bookings.length ? Math.round((took / bookings.length) * 100) : null,

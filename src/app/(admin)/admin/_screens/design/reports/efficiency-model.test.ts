@@ -15,6 +15,14 @@ describe("the efficiency figures", () => {
     expect(figuresOf([day("2027-10-04", [], 0)], [])).toMatchObject({ visits: 0, days: 0, visitsPerDay: null, drivePerVisit: null, onSite: null, takenShare: null })
   })
 
+  it("leaves a day with no working time out of the share and never counts past the hours there were", () => {
+    const off = { ...day("2027-10-09", ["Erie", "Erie"], 20), workMinutes: 0 }
+    const short = { ...day("2027-10-11", ["Erie", "Erie"], 20), workMinutes: 15 }
+    expect(figuresOf([off], [])).toMatchObject({ visits: 2, days: 1, drivePerVisit: 10, onSite: null })
+    expect(figuresOf([off, day("2027-10-04", ["Erie"], 20)], []).onSite).toBe(6)
+    expect(figuresOf([short], []).onSite).toBe(100)
+  })
+
   it("starts a week on Monday", () => {
     expect(mondayOf("2027-10-04")).toBe("2027-10-04")
     expect(mondayOf("2027-10-10")).toBe("2027-10-04")

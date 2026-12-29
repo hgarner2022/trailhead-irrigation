@@ -5,9 +5,9 @@ import { EfficiencyReport } from "./EfficiencyReport"
 import { EARLY_DAYS, EARLY_TODAY, EFFICIENCY_TODAY, SAMPLE_BOOKINGS, SAMPLE_DAYS } from "./efficiency-fixtures"
 import { counted, figuresOf, type BookingFact, type DayFact } from "./efficiency-model"
 
-// The efficiency report, a prototype (docs/plans/2026-12-28-scheduling-efficiency-research.md, step 4): sample days, nothing fetched.
+// The Efficiency report (docs/plans/2026-12-28-scheduling-efficiency-research.md, step 4) over sample days: nothing fetched.
 
-const meta = { title: "Admin/Efficiency report", parameters: { layout: "fullscreen", docs: { description: { component: "How full the days are, by week. A prototype for review: not on any route." } } } } satisfies Meta
+const meta = { title: "Admin/Efficiency report", parameters: { layout: "fullscreen", docs: { description: { component: "How full the days are, by week. The live page is /admin/reports/efficiency; these are sample days." } } } } satisfies Meta
 export default meta
 type Story = StoryObj<typeof meta>
 

@@ -11,10 +11,10 @@ import { choiceOf, rangePresets, type RangeChoice } from "@/components/blocks/da
 import { monthShort } from "@/lib/admin/format"
 import { counted, figuresOf, weekRows, type BookingFact, type DayFact, type Figures, type WeekFigures } from "./efficiency-model"
 import { PhoneLabel, RowName } from "./report-cells"
-import { plural, reportsCrumb } from "./report-list"
+import { REPORTS, plural, reportsCrumb } from "./report-list"
 
-// The efficiency report, a PROTOTYPE for the owner's review (docs/plans/2026-12-28-scheduling-efficiency-research.md, step 4). No route, no handler, and it is not in
-// `REPORTS` or `LIVE_REPORTS`. Four figures, then one row a week. No target, score or advice. Every word on it is a proposal. Pure props.
+// The Efficiency report (docs/plans/2026-12-28-scheduling-efficiency-research.md, step 4; built as the owner reviewed it). Four figures, then one row a week.
+// No target, score or advice. Pure props: the days and bookings `reports.efficiency` answers (the live page), or sample ones in the same shape (the story).
 
 const NOT_YET = "Not enough yet"
 const CARD: GridCardSlots = { line: ["visits", "perDay", "drive"], when: ["onSite", "taken", "oneTown"] }
@@ -32,10 +32,12 @@ export interface EfficiencyReportProps {
   days: readonly DayFact[]
   bookings: readonly BookingFact[]
   today: string
+  /** the first day the range may reach back to: the first counted day */
+  since?: string | null
   onBack?: () => void
 }
 
-export function EfficiencyReport({ days, bookings, today, onBack }: EfficiencyReportProps) {
+export function EfficiencyReport({ days, bookings, today, since, onBack }: EfficiencyReportProps) {
   const presets = useMemo(() => rangePresets(today), [today])
   const [choice, setChoice] = useState<RangeChoice>(() => choiceOf(presets, "this-year"))
   const rows = useMemo(() => weekRows(days, bookings, choice.range, today), [days, bookings, choice, today])
@@ -82,10 +84,10 @@ export function EfficiencyReport({ days, bookings, today, onBack }: EfficiencyRe
   ]
   return (
     <ReportPage
-      title="Efficiency"
-      question="How full the days are, and how much of them is driving."
+      title={REPORTS.efficiency.name}
+      question={REPORTS.efficiency.line}
       crumb={reportsCrumb(onBack)}
-      range={<DateRangeField presets={presets} value={choice} onChange={setChoice} min={days[0]?.day ?? today} max={today} />}
+      range={<DateRangeField presets={presets} value={choice} onChange={setChoice} min={since ?? days[0]?.day ?? today} max={today} />}
       counted="Counts days before today that had a visit. A day is one person's day."
     >
       {rows.length > 0 && <SummaryBand items={band} />}

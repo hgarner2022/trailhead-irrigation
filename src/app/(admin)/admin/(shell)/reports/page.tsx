@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Reports" }
 // Always the live numbers, read fresh for the signed-in admin.
 export const dynamic = "force-dynamic"
 
-/** The Reports home: revenue by month, the figures worth a glance (the Season Passes of this season among them), and the five reports. */
+/** The Reports home: revenue by month, the figures worth a glance (the Season Passes of this season among them), and the reports. */
 export default async function ReportsPage() {
   const principal = await requireAdmin()
   // Reports are admin-only: a tech is sent Home (their own data would be a part of the picture, read as the whole).

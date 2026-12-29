@@ -171,7 +171,7 @@ describe("the gate", () => {
 
   it("keeps the admin-only calls closed to a tech, whatever scope they carry", async () => {
     const adminOnly = [
-      "settings.update", "settings.changes.list", "reports.revenue", "reports.productsAndServices", "reports.quotes", "reports.seasonPass", "people.create", "people.update", "people.deactivate", "services.create", "services.update", "services.deactivate", "services.delete",
+      "settings.update", "settings.changes.list", "reports.revenue", "reports.productsAndServices", "reports.quotes", "reports.seasonPass", "reports.efficiency", "people.create", "people.update", "people.deactivate", "services.create", "services.update", "services.deactivate", "services.delete",
       "apiKeys.list", "apiKeys.create", "apiKeys.revoke", "webhooks.list", "webhooks.create", "webhooks.delete", "webhooks.test", "mirror.upsert", "schedule.hold", "schedule.timeOff.decide",
       "areas.create", "areas.update", "areas.delete", "customers.delete", "organization.get", "alerts.dismiss", "photos.update", "passes.create", "passes.activate", "passes.consent",
       "bookings.create", "bookings.createPass", "bookings.passDays", "bookings.cardSession", "bookings.cardSaved", "bookings.cancel", "bookings.addPhoto", "bookings.knownAddress", "bookings.knownEmail", "requests.photos", "requests.addPhoto", "requests.create", "requests.list", "requests.get", "requests.markSeen", "requests.sendQuote", "requests.createJob", "requests.archive", "quotes.createFromJob", "quotes.markApproved", "quotes.view", "quotes.approve", "quotes.decline", "quotes.startDeposit", "quotes.finishDeposit", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "consent.setEmailMarketing", "consent.unsubscribe", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "invoices.payWithSavedCard", "properties.updateSelf", "customers.archive", "customers.unarchive", "customers.setDoNotService", "customers.setContactBy", "customers.setEmailMarketing",
@@ -638,7 +638,7 @@ const attempts = (): Record<string, Attempt[]> => ({
   "people.updateMe": [one({}), one({ email: "someone@example.com" })],
   "services.list": [one({})], "services.create": [one({})], "services.update": [one({ id: "any", price: 1 })], "services.deactivate": [one({ id: "any" })], "services.delete": [one({ id: "any" })],
   "settings.get": [one({})], "settings.update": [one({ section: "billing", value: { dueDays: 1, collectsSalesTax: true, salesTaxPercent: 9 } })], "settings.changes.list": [one({ limit: 100 })],
-  "reports.revenue": [one({})], "reports.productsAndServices": [one({})], "reports.quotes": [one({})], "reports.seasonPass": [one({})],
+  "reports.revenue": [one({})], "reports.productsAndServices": [one({})], "reports.quotes": [one({})], "reports.seasonPass": [one({})], "reports.efficiency": [one({})],
   "visits.list": [one({ limit: 100 }), one({ personId: f.person, limit: 100 }), one({ truckId: "tech_b", limit: 100 }), one({ passId: f.pass, limit: 100 })],
   "visits.get": [one({ id: f.visit })],
   "visits.move": [one({ id: f.visit, personId: ME, scheduledOn: "2027-04-23" }), one({ id: mine.id, personId: f.person, scheduledOn: "2027-04-23" }), one({ id: mine.id, truckId: "tech_b", scheduledOn: "2027-04-23" })],
