@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest"
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { UndoToastProvider } from "@/components/blocks/Toast"
+import { SERVICE_LIST } from "@/lib/services"
 import type { JobActions } from "./job-actions-types"
 import type { AdminData } from "@/lib/admin/types"
 import { VisitPanel } from "./VisitPanel"
@@ -294,6 +295,19 @@ describe("the job page", () => {
     await userEvent.selectOptions(ask().getByLabelText("What is the visit for?"), "repair")
     await userEvent.click(ask().getByRole("button", { name: "New visit" }))
     expect(actions.addVisit).toHaveBeenCalledWith("job-a", { serviceKey: "repair" })
+  })
+
+  it("New visit and Add a line list every service once, by the names New job uses, an added one included", async () => {
+    const actions = jobActions()
+    const services = [...SERVICE_LIST.map((s) => ({ ...s, id: s.key })), { id: "drip-check", key: "drip-check", name: "Drip check", description: null, kind: "other", price: 80, slotMinutes: 60, quoteOnly: false }]
+    view("job-a", { actions, data: { ...jobPageData, services } as unknown as AdminData })
+    await more("New visit")
+    const names = within(ask().getByLabelText("What is the visit for?")).getAllByRole("option").map((o) => o.textContent)
+    for (const name of ["Water efficiency and drip", "Christmas lights", "Drip check"]) expect(names).toContain(name)
+    expect(names.filter((n) => /zones/.test(n ?? ""))).toEqual([])
+    await userEvent.keyboard("{Escape}")
+    await more("Add a line")
+    expect(within(ask().getByLabelText("What was added")).getAllByRole("option").map((o) => o.textContent).slice(1)).toEqual(names.slice(1))
   })
 
   it("a job with one visit has ONE cancel under More, Cancel job: the visit's own dialog, and it cancels the whole job, told or not", async () => {

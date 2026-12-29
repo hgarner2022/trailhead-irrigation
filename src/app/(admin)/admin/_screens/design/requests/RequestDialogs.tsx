@@ -68,7 +68,7 @@ export function CreateJobDialog({ request, match, mode, onClose, onCreate, initi
   const chosen = liveJob && pick.key !== SOMETHING_ELSE.key ? (liveChoice ? { name: liveChoice.name, price: undefined as number | undefined } : null) : pickedService(pick)
   // a job is made at once only for a service with a price; one without is quoted first
   const unpriced = liveJob ? Boolean(chosen) && !liveChoice?.priced : mode === "job" && chosen && chosen.price === undefined
-  const missing = live && !liveJob ? "" : pickMissing(pick) || (unpriced ? NEEDS_A_PRICE : "")
+  const missing = live && !liveJob ? "" : (liveChoice ? "" : pickMissing(pick)) || (unpriced ? NEEDS_A_PRICE : "")
   const confirm = async () => {
     if (liveJob) return liveChoice ? await onCreate({ asNew: false, mode, service: { name: liveChoice.name, serviceKey: liveChoice.serviceKey } }) : undefined
     if (live) return await onCreate({ asNew: false, mode, service: { name: request.service || "Quote" } })

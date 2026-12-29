@@ -1,5 +1,6 @@
 "use client"
 
+import { officeServices, type OfficeService } from "./new-job-model"
 import { Grid } from "@/components/ui/grid"
 import { EmptyState } from "@/components/blocks/EmptyState"
 import { useState } from "react"
@@ -74,12 +75,12 @@ function EditLineDialog({ line, actions, open, onOpenChange }: { line: JobLine; 
 }
 
 /** Add a line from the active catalogue or as a free line with its own name; one dialog. */
-function AddLineDialog({ jobId, services, actions, open, onOpenChange }: { jobId: string; services: readonly ServiceItem[]; actions?: JobActions; open: boolean; onOpenChange: (open: boolean) => void }) {
+function AddLineDialog({ jobId, services, actions, open, onOpenChange }: { jobId: string; services: readonly OfficeService[]; actions?: JobActions; open: boolean; onOpenChange: (open: boolean) => void }) {
   const [what, setWhat] = useState(FREE)
   const [name, setName] = useState("")
   const [quantity, setQuantity] = useState("1")
   const [price, setPrice] = useState<string | null>(null)
-  const service = services.find((s) => s.key === what)
+  const service = services.find((s) => s.service.key === what)
   const shownPrice = price ?? (service?.price !== undefined ? String(service.price) : "")
   const ready = service ? true : name.trim().length > 0
   const add = async () => {
@@ -87,7 +88,7 @@ function AddLineDialog({ jobId, services, actions, open, onOpenChange }: { jobId
       jobId,
       quantity: Math.max(1, Number(quantity) || 1),
       unitPrice: Number(shownPrice) || 0,
-      ...(service ? { serviceKey: service.key } : { name: name.trim() }),
+      ...(service ? { serviceKey: service.service.key } : { name: name.trim() }),
     }
     if (!actions) return (console.info("add line", input), { ok: true as const })
     return actions.addLine(input)
@@ -98,7 +99,7 @@ function AddLineDialog({ jobId, services, actions, open, onOpenChange }: { jobId
         <SelectField value={what} onChange={(e) => (setWhat(e.target.value), setPrice(null))}>
           <option value={FREE}>Something else, with its own name</option>
           {services.map((s) => (
-            <option key={s.key} value={s.key}>
+            <option key={s.service.key} value={s.service.key}>
               {s.name}
             </option>
           ))}
@@ -129,6 +130,8 @@ export interface JobLinesSectionProps {
   /** the sales tax in `total`; the Tax line shows only above zero */
   tax?: number
   data: Pick<AdminData, "services">
+  /** the yard's zones: the band and the price a service has here */
+  zones?: number
   /** a manager of an open one-off job may change the lines; everyone else reads the list */
   editable: boolean
   actions?: JobActions
@@ -141,12 +144,12 @@ export interface JobLinesSectionProps {
   bare?: boolean
 }
 
-export function JobLinesSection({ jobId, lines, total, tax = 0, data, editable, actions, adding: addingProp, onAddingChange, addInFooter = false, bare = false }: JobLinesSectionProps) {
+export function JobLinesSection({ jobId, lines, total, tax = 0, data, zones, editable, actions, adding: addingProp, onAddingChange, addInFooter = false, bare = false }: JobLinesSectionProps) {
   const [editing, setEditing] = useState<string | null>(null)
   const [own, setOwn] = useState(false)
   const adding = addingProp ?? own
   const setAdding = onAddingChange ?? setOwn
-  const services = (data.services ?? (SERVICE_LIST as readonly ServiceItem[])).filter((s) => s.active !== false)
+  const services = officeServices(data.services ?? (SERVICE_LIST as readonly ServiceItem[]), zones)
   return (
     <section aria-labelledby={bare ? undefined : "job-lines"} data-slot="job-lines">
       {!bare && <SectionHeading id="job-lines">Lines</SectionHeading>}

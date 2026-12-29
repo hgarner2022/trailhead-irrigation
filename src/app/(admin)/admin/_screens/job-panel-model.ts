@@ -88,6 +88,9 @@ export function paymentWords(p: Pick<AdminPayment, "method" | "reference" | "amo
   return `${p.amount < 0 ? "Refund, " : ""}${label}${p.reference ? ` ${p.reference}` : ""}`
 }
 
+/** Priced work with no visit yet (an approved quote's lines): the first visit takes those lines and no price of its own (`visits.create`). */
+export const waitsForVisit = (facts: Pick<JobFacts, "lines" | "visits">): boolean => !facts.visits.some((v) => v.status !== "cancelled") && facts.lines.some((l) => !l.cancelledAt && !l.visitId)
+
 /**
  * What How is this paid? offers for a job (the same choices as a visit's, `collectPlan`). A card on file is offered only when exactly one done
  * visit is unpaid: that visit is the one charged (`visitId`); with several, each is charged from its own panel and neither the card nor Pay

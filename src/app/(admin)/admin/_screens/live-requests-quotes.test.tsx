@@ -141,6 +141,15 @@ describe("the Request page", () => {
     expect(picker).toHaveValue("")
     expect(within(picker).getAllByRole("option").map((o) => o.textContent)).toEqual(["Choose one", "Fall blowout", "Something else"])
   })
+  it("makes a job of a service that was added in Settings", async () => {
+    const jobChoices = [{ key: "drip-check", name: "Drip check", serviceKey: "drip-check", priced: true }]
+    render(<RequestScreen request={requestDataOf(request({ state: "seen" }))} known={[]} timeline={[]} now={NOW} jobChoices={jobChoices} />)
+    fireEvent.click(screen.getByRole("button", { name: "Create job" }))
+    const dialog = within(screen.getByRole("dialog"))
+    fireEvent.change(dialog.getByLabelText("What is this for?"), { target: { value: "drip-check" } })
+    expect(dialog.queryByText("Choose what this is for.")).toBeNull()
+    expect(dialog.getByRole("button", { name: "Create job" })).toBeEnabled()
+  })
   it("a request that became a job opens the plain page that links the job", () => {
     render(<RequestScreen request={requestDataOf(request({ state: "seen", becameJobId: "j7", customerId: "c1", serviceName: "Sprinkler repair visit" }))} known={[]} timeline={[]} now={NOW} />)
     expect(screen.getByRole("heading", { level: 1, name: "This request became a job" })).toBeInTheDocument()
