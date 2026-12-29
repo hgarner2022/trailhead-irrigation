@@ -124,11 +124,7 @@ function namesOf(group: ServiceGroup): string[] {
   return [group.name, ...group.bands.flatMap((b) => [b.name, withoutBand(b.name)]), ...(own ? [own] : [])].map(norm)
 }
 
-/**
- * The service a job is: a Season Pass, else the service its first live line was sold from (the row's id, which a rename in Settings does not
- * change), else the catalogue service that line names (a line typed by hand; a banded service matches any of its bands), else, for repair or installation work whose lines are custom (Ryan priced it after the walk), the kind the job already
- * has, else "other". `groups` is the catalogue's one-entry-per-service list.
- */
+/** The service a job is: a Season Pass, else the row its naming line was sold from (a rename in Settings does not change it), else the service that line names (any of its bands), else the job's own kind (repair, install), else "other". */
 export function jobService(job: Pick<SoldJob, "kind" | "lines">, groups: readonly ServiceGroup[]): string {
   if (job.kind === "pass") return "pass"
   const line = namingLine(job)
