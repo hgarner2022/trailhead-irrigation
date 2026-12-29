@@ -245,11 +245,16 @@ export function shapeAdminData(i: ShapeInput): AdminData {
   // A pending pass is an unpaid attempt: its visits are never a job anywhere on the Schedule or in the counts.
   const pending = new Set(i.passes.filter((p) => p.status === "pending").map((p) => p.id))
 
+  // What a visit of kind "other" was sold as: its first live line's name, else its first line's (a canceled visit). The other kinds have a name of their own.
+  const firstLine = new Map<string, string>()
+  for (const l of [...(i.lineRows ?? [])].sort((a, b) => Number(Boolean(a.cancelledAt)) - Number(Boolean(b.cancelledAt)))) if (l.visitId && !firstLine.has(l.visitId)) firstLine.set(l.visitId, l.name)
+  const soldAs = (v: ApiVisit) => (toKind(v.kind) === "other" ? firstLine.get(v.id) : undefined)
+
   // Visits the app owns (pass and booked), then the mirror's: the calendar feed's visits, and open jobs with no visit.
   const appVisits: Visit[] = i.visits.filter((v) => !(v.passId && pending.has(v.passId))).map((v) => {
     const point = v.lat !== null && v.lng !== null ? { lat: v.lat, lng: v.lng } : {}
     return {
-      id: v.id, clientId: v.customerId, clientName: fullName(v.firstName, lastNameOf(v.customerId)), town: v.town, kind: toKind(v.kind), status: toStatus(v.status),
+      id: v.id, clientId: v.customerId, clientName: fullName(v.firstName, lastNameOf(v.customerId)), town: v.town, kind: toKind(v.kind), ...(soldAs(v) ? { serviceName: soldAs(v) } : {}), status: toStatus(v.status),
       ...(v.scheduledOn ? { startAt: instantOf(v.scheduledOn, v.startTime), scheduledOn: v.scheduledOn } : {}),
       ...(v.startTime ? { startTime: v.startTime } : {}), ...(v.startedAt ? { startedAt: v.startedAt } : {}), ...(v.completedOn ? { completedOn: v.completedOn } : {}), payments: paymentsOfVisit(v.id),
       ...(failed.has(v.id) ? { chargeFailed: true } : {}), ...(v.status === "skipped" ? { skipped: true } : {}), ...(v.passId ? { passId: v.passId } : {}),

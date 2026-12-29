@@ -6,7 +6,7 @@ import { preferenceLabel, preferenceOf, TIME_ZONE } from "@/lib/admin/format"
 import { preferenceDates } from "@/lib/booking/pass-visits"
 import { SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/season-windows"
 import type { JobPreference } from "@/components/blocks/scheduler-panels-types"
-import { KIND_LABEL } from "@/lib/admin/visit-defaults"
+import { visitLabel } from "@/lib/admin/visit-defaults"
 import { routePeople } from "@/lib/admin/people"
 import { placeOf } from "@/lib/admin/properties"
 import { cutoffDaysOf } from "@/lib/portal/change-day"
@@ -84,7 +84,7 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     if (v.status === "cancelled" || v.skipped || !v.startAt || !v.personId || !onSchedule.has(v.personId)) continue
     visits.push({
       id: v.id, day: dayOf(v.startAt, TIME_ZONE), personId: v.personId, start: clockToMinutes(v.startTime), minutes: v.minutes ?? defaultMinutes(v.kind), title: titleOf(v),
-      name: v.clientName.split(" ")[0] ?? v.clientName, kind: v.kind, town: v.town, service: KIND_LABEL[v.kind], done: v.status === "completed" || undefined, waiting: v.waiting || undefined,
+      name: v.clientName.split(" ")[0] ?? v.clientName, kind: v.kind, town: v.town, service: visitLabel(v), done: v.status === "completed" || undefined, waiting: v.waiting || undefined,
     })
     meta[v.id] = metaOf(v)
   }
@@ -111,7 +111,7 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     const m: Meta = metaOf(v)
     meta[item.id] = m
     unscheduled.push({
-      id: item.id, customer: item.clientName, town: item.town, service: KIND_LABEL[item.kind], length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
+      id: item.id, customer: item.clientName, town: item.town, service: visitLabel(v), length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
       street: titleOf(v), ...(m.address ? { address: m.address } : {}), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng, preference: preferenceOfVisit(v),
     })
   }

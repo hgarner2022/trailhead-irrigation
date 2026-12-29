@@ -15,7 +15,7 @@ import { cutoffDaysOf, cutoffShortWords, withinCutoff } from "@/lib/portal/chang
 import { picksOnline } from "@/lib/portal/pick-online"
 import { SERVICE_LIST } from "@/lib/services"
 import { jobMoney, visitJob, type Job } from "@/lib/admin/jobs"
-import { KIND_LABEL, type OfficeKind } from "@/lib/admin/visit-defaults"
+import { visitLabel } from "@/lib/admin/visit-defaults"
 import { billState, type BillState } from "./bill-model"
 import type { AdminData, Client, JobLine, Message, Pass, SoldJob, Visit } from "@/lib/admin/types"
 
@@ -29,7 +29,7 @@ export function clockLabel(time: string): string {
   return `${h % 12 === 0 ? 12 : h % 12}:${time.slice(3, 5)} ${h < 12 ? "am" : "pm"}`
 }
 
-export const kindLabel = (visit: Pick<Visit, "kind">) => KIND_LABEL[visit.kind as OfficeKind] ?? "Visit"
+export const kindLabel = (visit: Pick<Visit, "kind" | "serviceName">) => visitLabel(visit)
 
 /** The day a visit has, or nothing: a done visit by the day it was done, any other by its scheduled day (`visitDayOf`). */
 export const dayOfVisit = (visit: Visit): string | undefined => visitDayOf(visit)

@@ -5,6 +5,8 @@ import { and, eq, isNull } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
 import { getLiveAdminData } from "@/lib/admin/live"
+import { scheduleWorldOf } from "@/lib/admin/schedule-live"
+import { kindLabel } from "@/app/(admin)/admin/_screens/visit-panel-model"
 import { jobCollect, jobFacts } from "@/app/(admin)/admin/_screens/job-panel-model"
 import { callApi } from "../core/call"
 import { resetPublicRate } from "../core/public-rate"
@@ -129,6 +131,20 @@ describe("a line added to a job with one visit", () => {
     await callApi(office(), visitsMarkClosed, { id: visit.id })
     await callApi(office(), paymentsRecord, { jobId: visit.jobId, visitId: visit.id, amount: 400, method: "check" })
     expect((await facts(visit.jobId)).job.row).toMatchObject({ total: 400, owed: 0 })
+  })
+})
+
+describe("a visit of a service added in Settings", () => {
+  it("is called by the service's name on the Schedule and every visit screen, never Other", async () => {
+    const [like] = await db.select().from(s.service).where(eq(s.service.key, "water-efficiency"))
+    await db.insert(s.service).values({ ...like!, id: "svc_valve", key: "valve-check", name: "Valve check", price: 80, active: true })
+    const placed = await callApi(office(), visitsCreate, { customerId: "c100", serviceKey: "valve-check", scheduledOn: TODAY, confirm: true })
+    const waiting = await callApi(office(), visitsCreate, { customerId: "c100", serviceKey: "valve-check" })
+    const data = await getLiveAdminData(office())
+    const world = scheduleWorldOf(data, NOW)
+    expect(kindLabel(data.visits.find((v) => v.id === placed.id)!)).toBe("Valve check")
+    expect(world.visits.find((v) => v.id === placed.id)!.service).toBe("Valve check")
+    expect(world.unscheduled.find((v) => v.id === waiting.id)!.service).toBe("Valve check")
   })
 })
 
