@@ -148,6 +148,32 @@ describe("a visit of a service added in Settings", () => {
   })
 })
 
+describe("a Season Pass sold with no days", () => {
+  it.each([
+    ["in winter", "2026-12-29", ["turn-on", "blowout"]],
+    ["in July", "2026-07-10", ["blowout", "turn-on"]],
+  ])("sold %s, its visits read in the order they come", async (_when, soldOn, order) => {
+    const [yard] = await db.select().from(s.property).where(eq(s.property.customerId, "c100"))
+    const own = { organizationId: yard!.organizationId, customerId: "c100", propertyId: yard!.id }
+    const id = `job_order_${soldOn}`
+    await db.insert(s.job).values({ ...own, id, source: "office", season: 2027, passNumber: `TH-2027-${soldOn.slice(5).replace("-", "")}`, soldOn })
+    // the rows come back by id, so whichever kind has the lower id would lead
+    const visit = { ...own, jobId: id, status: "unscheduled" as const, durationMinutes: 60 }
+    await db.insert(s.visit).values([{ ...visit, id: `${id}_1`, kind: order[1] as "blowout" }, { ...visit, id: `${id}_2`, kind: order[0] as "blowout" }])
+    const data = await getLiveAdminData(office())
+    expect(jobFacts(data, id, NOW)!.visits.map((v) => v.kind)).toEqual(order)
+  })
+})
+
+describe("a line sold from a service", () => {
+  it("reaches the office's screens with the service it came from", async () => {
+    const made = await callApi(office(), visitsCreate, { customerId: "c100", serviceKey: "repair" })
+    const [service] = await db.select().from(s.service).where(eq(s.service.key, "repair"))
+    const data = await getLiveAdminData(office())
+    expect(data.jobs!.find((j) => j.id === made.jobId)!.lines![0]!.serviceId).toBe(service!.id)
+  })
+})
+
 describe("canceling the only line of a job", () => {
   it("leaves a job whose visit is still ahead open, so another line can go on it", async () => {
     const visit = await callApi(office(), visitsCreate, { customerId: "c100", serviceKey: "repair" })

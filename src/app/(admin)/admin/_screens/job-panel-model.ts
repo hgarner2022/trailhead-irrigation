@@ -7,6 +7,7 @@ import type { AdminData, AdminPayment, Client, JobLine, Pass, SoldJob, Visit, Ya
 import { collectAmount } from "./jobs-model"
 import { jobTax } from "@/lib/jobs/tax"
 import { METHOD_WORDS } from "@/lib/money/words"
+import { seasonTiming, type SeasonKind } from "@/lib/settings/season-windows"
 import { collectPlan, type CollectPlan } from "@/lib/money/collect"
 import { billState, type BillState } from "./bill-model"
 import { jobHeading, jobRows, type JobRow } from "./jobs-model"
@@ -49,6 +50,13 @@ export function withVisitDone(data: AdminData, visitId: string, day: string): Ad
   return { ...data, visits: data.visits.map((v) => (v.id === visitId && v.status !== "completed" ? { ...v, status: "completed" as const, completedOn: day } : v)) }
 }
 
+/** The day a season next ends, counted from the sale: "11-15" for a pass sold on 2026-07-10 is 2026-11-15, "05-31" is 2027-05-31. */
+const nextClose = (closes: string, soldOn: string | undefined): string => {
+  const from = soldOn ?? ""
+  const year = from.slice(0, 4)
+  return `${year}-${closes}` < from ? `${Number(year) + 1}-${closes}` : `${year}-${closes}`
+}
+
 /** Everything the panel shows about one job; undefined when the job is not in `data`. */
 export function jobFacts(data: AdminData, jobId: string, today: string): JobFacts | undefined {
   const job = data.jobs?.find((j) => j.id === jobId)
@@ -57,7 +65,10 @@ export function jobFacts(data: AdminData, jobId: string, today: string): JobFact
   if (!row) return undefined
   const client = data.clients.find((c) => c.id === job.customerId)
   const pass = job.passId ? data.passes.find((p) => p.id === job.passId) : undefined
-  const visits = data.visits.filter((v) => v.jobId === job.id || job.visitIds.includes(v.id)).sort((a, b) => (dayOfVisit(a) ?? "0").localeCompare(dayOfVisit(b) ?? "0"))
+  // two visits with no day (a Season Pass just sold) go by the season dates that come next after the sale: the turn-on before the blowout, a July buyer's blowout before next spring's turn-on
+  const timing = pass?.timing ?? seasonTiming({ services: data.services, windows: data.settings?.windows, seasonPass: data.settings?.seasonPass })
+  const waitsUntil = (v: Visit) => (job.passId && v.kind in timing.windows ? nextClose(timing.windows[v.kind as SeasonKind].closes, job.soldOn) : "")
+  const visits = data.visits.filter((v) => v.jobId === job.id || job.visitIds.includes(v.id)).sort((a, b) => (dayOfVisit(a) ?? "0").localeCompare(dayOfVisit(b) ?? "0") || waitsUntil(a).localeCompare(waitsUntil(b)))
   const mine = client ? propertiesOf(client, data.passes) : []
   const yard = visits.find((v) => v.property)?.property ?? (client ? ((mine.find((p) => p.id === job.propertyId) ?? mine[0]) as Yard | undefined) : undefined)
   const payments = [...(job.payments ?? visits.flatMap((v) => v.payments ?? []))].reverse()
