@@ -12,7 +12,7 @@ import { placeLine } from "@/lib/admin/properties"
 import { visitJob } from "@/lib/admin/jobs"
 import type { AdminData, AdminInvoice, Client, ServiceItem, SoldJob, SoldJobMoney, Visit } from "@/lib/admin/types"
 import { jobMoney as moneyOfJob, METHOD_WORDS, refundedInFull } from "@/lib/money/words"
-import { LINE_NAMES } from "@/lib/jobs/lines"
+import { LINE_NAMES, withoutBand } from "@/lib/jobs/lines"
 import { SERVICE_LIST, type ServiceKind } from "@/lib/services"
 import { serviceGroups, type ServiceGroup } from "./new-job-model"
 import { STAGE_WORDS, type JobStage } from "@/lib/jobs/stage"
@@ -113,13 +113,12 @@ export function jobTitle(job: Pick<SoldJob, "kind" | "passNumber" | "lines">): s
 }
 
 const norm = (s: string) => s.trim().toLowerCase()
-const BAND = /,\s*(?:up to \d+|\d+ to \d+) zones$/i
 
 /** The names a service's lines go by: its catalogue name, each band's name, and the short line name the sales write ("Repair", "Spring turn-on"). */
 function namesOf(group: ServiceGroup): string[] {
   const first = group.bands[0]
   const own = first && group.id === first.kind ? LINE_NAMES[first.kind as ServiceKind] : undefined
-  return [group.name, ...group.bands.flatMap((b) => [b.name, b.name.replace(BAND, "")]), ...(own ? [own] : [])].map(norm)
+  return [group.name, ...group.bands.flatMap((b) => [b.name, withoutBand(b.name)]), ...(own ? [own] : [])].map(norm)
 }
 
 /**
