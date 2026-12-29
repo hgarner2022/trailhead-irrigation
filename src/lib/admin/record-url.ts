@@ -24,6 +24,8 @@ const NEWEST_FIRST: RecordKey[] = ["conversation", "visit", "job", "customer", "
 /** The record a query string names (`?job=j1`), or nothing. */
 export function recordOf(search: string): RecordRef | undefined {
   const params = new URLSearchParams(search)
+  // `?new=1&customer=<id>` starts something new for that customer (New quote on their page): the id is who it is for, not a record to open
+  if (params.has("new")) return undefined
   for (const key of NEWEST_FIRST) {
     const id = params.get(key)
     if (id) return { key, id }

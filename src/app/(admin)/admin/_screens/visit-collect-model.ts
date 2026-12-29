@@ -5,6 +5,7 @@
  */
 import { paidTotal } from "@/lib/money/words"
 import { collectPlan, refundable, type CollectPlan } from "@/lib/money/collect"
+import type { AdminPayment } from "@/lib/admin/types"
 import { dayOfVisit, type VisitFacts } from "./visit-panel-model"
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -31,6 +32,17 @@ export interface VisitFooterPlan {
 /** The unpaid whole dollars of a visit: its price less what its own rows paid. */
 export const unpaidOf = (facts: Pick<VisitFacts, "visit" | "price">): number => Math.max(0, facts.price - paidTotal(facts.visit.payments ?? []))
 
+/**
+ * What a Refund here takes back. A payment on the job as a whole (a check recorded on the job's page, a paid invoice) reaches the visit as a slice with an id of its own
+ * (`allocateJobPayments`), which is no payment to refund: the payment it was cut from is, with all that is left of it.
+ */
+function refundOf(own: readonly AdminPayment[], ofJob: readonly AdminPayment[]) {
+  const hit = refundable(own)
+  if (!hit || ofJob.some((p) => p.id === hit.payment.id)) return hit
+  const whole = ofJob.find((p) => hit.payment.id.startsWith(`${p.id}@`))
+  return whole ? refundable(ofJob.filter((p) => p === whole || p.refundsPaymentId === whole.id)) : undefined
+}
+
 /** What the footer shows for this visit. `all` is an owner, admin or manager; `collect` is a tech, who may Mark complete, undo it and take the money but not refund; `none` sees nothing. */
 export function visitFooter(facts: VisitFacts, access: "all" | "collect" | "none", dueDays = 14): VisitFooterPlan {
   const canAct = access !== "none"
@@ -42,7 +54,7 @@ export function visitFooter(facts: VisitFacts, access: "all" | "collect" | "none
   const payments = visit.payments ?? []
   const jobPayments = facts.job?.payments ?? payments
   // Refund is for the people who may change money after the fact (owner, admin, manager), never for a tech who collects.
-  const refund = access === "all" ? refundable(payments) : undefined
+  const refund = access === "all" ? refundOf(payments, jobPayments) : undefined
   const owes = states.money === "owed" || states.money === "failed" || states.money === "bill-sent"
   const base: VisitFooterPlan = { ...none, canUndo: jobPayments.length === 0, ...(refund ? { refund: { paymentId: refund.payment.id, left: refund.left, method: refund.payment.method } } : {}) }
   // Refunded in full: nothing is asked for, but the money can still be taken again, from More and never as the lead (the prototype's Refunded job page)

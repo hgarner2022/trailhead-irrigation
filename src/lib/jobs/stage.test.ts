@@ -44,9 +44,10 @@ describe("stageOf", () => {
   it("a done job is Done even when nobody priced it", () => {
     expect(stageOf(job({ lines: [line(0)], visits: [{ status: "completed" }] }))).toBe("done")
   })
-  it("Canceled when the job, all its lines or all its visits are", () => {
+  it("Canceled when the job or all its visits are, never because its last line was taken off", () => {
     expect(stageOf(job({ cancelledAt: new Date() }))).toBe("cancelled")
-    expect(stageOf(job({ lines: [line(145, new Date())] }))).toBe("cancelled")
+    expect(stageOf(job({ lines: [line(145, new Date())] }))).toBe("needs-a-quote")
+    expect(stageOf(job({ lines: [line(145, new Date())], visits: [{ status: "cancelled" }] }))).toBe("cancelled")
     expect(stageOf(job({ visits: [{ status: "cancelled" }] }))).toBe("cancelled")
     expect(stageOf(job({ kind: "pass", visits: [{ status: "cancelled", skipped: true }] }))).toBe("cancelled")
   })

@@ -8,7 +8,7 @@ import { recordEvent, whoOf } from "@/lib/events/record"
 import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { enqueueGeocode } from "@/lib/geocode"
 import { defaultVisitPrice, jobSubtotal, lineNameOf, lineForVisitKind } from "@/lib/jobs/lines"
-import { cancelVisitLines, deleteVisitLines, insertLines, setVisitLinePrice } from "@/lib/jobs/write-lines"
+import { cancelVisitLines, deleteVisitLines, hasWaitingLines, insertLines, moveWaitingLines, setVisitLinePrice } from "@/lib/jobs/write-lines"
 import { loadVisitPrice } from "@/lib/money/record"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { serviceCost } from "@/lib/services"
@@ -87,7 +87,7 @@ export const visitsUpdate = defineHandler({
       // The visit's price is its line's: this edits the line (making one when the visit has none).
       // `input.price` is the line's own price, so it is compared with the visit's lines before tax.
       const before = jobSubtotal(await ctx.db.select().from(s.lineItem).where(and(eq(s.lineItem.organizationId, ctx.organizationId), eq(s.lineItem.visitId, visit.id))))
-      await setVisitLinePrice(ctx.db, visit, input.price, ctx.now)
+      if (!(await setVisitLinePrice(ctx.db, visit, input.price, ctx.now))) throw new ApiError("unprocessable", "This visit has other lines that come to more. Change the job's lines.", [{ path: "price", message: "Below the visit's other lines" }])
       if (input.price !== before) changed.price = { from: before, to: input.price }
     }
     let reorder: { personId: string; day: string }[] = []
@@ -183,7 +183,7 @@ export const visitsCreate = defineHandler({
   status: 201,
   summary: "Add a visit for work taken by phone: makes the job (kind repair, install or other, source office), its first visit and the job's one line from the service of that kind. Give an existing customer or a new one. With a day it goes through the same checks as a move (a problem is a 409 `conflict` until `confirm` is true) and the customer is texted the date; with none it waits as Unscheduled. Minutes default from the kind, the price from the service when it has a fixed one (a repair visit), the person from the first on the schedule (the owner, else by name).",
   input: z.object({
-    jobId: Id.optional().describe("Add the visit to this open job (its customer and property are the job's) instead of making a new job; a Season Pass takes no visit this way."),
+    jobId: Id.optional().describe("Add the visit to this open job (its customer and property are the job's) instead of making a new job; the first visit of a job that waits with its lines (an approved quote) takes those lines and adds none; a Season Pass takes no visit this way."),
     customerId: Id.optional(),
     propertyId: Id.optional().describe("One of the customer's properties; the first when left out."),
     newCustomer: NewCustomer.optional(),
@@ -266,6 +266,8 @@ export const visitsCreate = defineHandler({
           .values({ organizationId: org, customerId, propertyId, source: "office", soldOn: today(ctx) })
           .returning()
     if (!existingJob) await bringBackForNewWork(ctx.db, { organizationId: org, customerId, who: whoOf(ctx), now: ctx.now })
+    // The first visit of a job sold by a quote is the quoted work: it takes the quote's lines and no price of its own (unless the call gives one).
+    const waiting = existingJob !== undefined && input.price === undefined && (await hasWaitingLines(ctx.db, existingJob.id))
     const [made] = await ctx.db
       .insert(s.visit)
       .values({ organizationId: org, jobId: job!.id, customerId, propertyId, kind, status: "unscheduled", durationMinutes: input.durationMinutes ?? service?.slotMinutes ?? KIND_MINUTES[kind as (typeof OFFICE_KINDS)[number]] })
@@ -273,13 +275,15 @@ export const visitsCreate = defineHandler({
     // a tech sees the visit they have just made, with its job, customer and property (the event below says so from the next call on)
     admitCreated(ctx, { visitId: made!.id, jobId: job!.id, customerId, propertyId })
     const line = service ? { name: lineNameOf(service), description: service.description, quantity: 1, unitPrice: price ?? 0, taxable: service.taxable, serviceKey: service.key, visitKind: kind } : lineForVisitKind(kind, price ?? 0)
-    await insertLines(ctx.db, { organizationId: org, jobId: job!.id, now: ctx.now }, [{ ...line, visitId: made!.id }])
+    if (waiting) await moveWaitingLines(ctx.db, job!.id, { from: null, to: made!.id }, ctx.now)
+    else await insertLines(ctx.db, { organizationId: org, jobId: job!.id, now: ctx.now }, [{ ...line, visitId: made!.id }])
     if (input.scheduledOn) {
       try {
         await placeVisit(ctx, { id: made!.id, personId: personId!, scheduledOn: input.scheduledOn, startTime: input.startTime, confirm: input.confirm })
       } catch (error) {
         // A refused day leaves nothing behind: the line, the visit, its job and a customer made for it are taken back.
-        await deleteVisitLines(ctx.db, [made!.id])
+        if (waiting) await moveWaitingLines(ctx.db, job!.id, { from: made!.id, to: null }, ctx.now)
+        else await deleteVisitLines(ctx.db, [made!.id])
         await ctx.db.delete(s.visit).where(eq(s.visit.id, made!.id))
         if (!existingJob) await ctx.db.delete(s.job).where(eq(s.job.id, job!.id))
         if (created) {

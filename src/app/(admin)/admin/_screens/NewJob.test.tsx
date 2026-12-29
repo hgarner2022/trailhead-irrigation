@@ -70,6 +70,15 @@ describe("a customer with two properties", () => {
     await waitFor(() => expect(actions.createVisit).toHaveBeenCalledWith(expect.objectContaining({ customerId: "c100", propertyId: "pr-2" })))
   })
 
+  it("a service priced by zones starts at the yard's own zones: its band and its price, with nothing typed", async () => {
+    const actions = await find("Moffat")
+    await userEvent.click(screen.getByRole("button", { name: /675 Moffat St/ }))
+    await choose("turn-on")
+    expect(screen.getByLabelText("Zones")).toHaveValue(11)
+    await userEvent.click(screen.getByRole("button", { name: "Add job" }))
+    await waitFor(() => expect(actions.createVisit).toHaveBeenCalledWith(expect.objectContaining({ serviceKey: "turn-on-12", price: 175 })))
+  })
+
   it("a Season Pass takes the zones of the property the search named and is sold there", async () => {
     const actions = await find("Moffat")
     await userEvent.click(screen.getByRole("button", { name: /675 Moffat St/ }))

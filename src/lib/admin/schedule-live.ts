@@ -6,11 +6,11 @@ import { preferenceLabel, preferenceOf, TIME_ZONE } from "@/lib/admin/format"
 import { preferenceDates } from "@/lib/booking/pass-visits"
 import { SEASON_KINDS, seasonTiming, type SeasonKind } from "@/lib/settings/season-windows"
 import type { JobPreference } from "@/components/blocks/scheduler-panels-types"
-import { KIND_LABEL } from "@/lib/admin/visit-defaults"
+import { visitLabel } from "@/lib/admin/visit-defaults"
 import { routePeople } from "@/lib/admin/people"
 import { placeOf } from "@/lib/admin/properties"
 import { cutoffDaysOf } from "@/lib/portal/change-day"
-import type { AdminData, BusyBlock, Client, TimeOffItem, Visit } from "@/lib/admin/types"
+import type { AdminData, BusyBlock, Client, Person, TimeOffItem, Visit } from "@/lib/admin/types"
 import { defaultMinutes } from "@/lib/scheduling/types"
 import { trayItems } from "@/app/(admin)/admin/_screens/schedule-model"
 import type { Meta, ProtoJob, ProtoWorld } from "@/app/(admin)/admin/_screens/design/schedule-prototype-model"
@@ -63,9 +63,29 @@ export function timeOffRowsOf(items: readonly TimeOffItem[]): TimeOff[] {
 const streetAt = (c: Client | undefined, propertyId: string | undefined): string | undefined =>
   propertyId ? placeOf(c, propertyId).address : (c?.properties?.find((p) => p.address)?.address ?? c?.address)
 
+/**
+ * People off the schedule who still hold a visit nobody has done: "Visits already theirs keep their day until you move them" (Settings, People, Remove
+ * person), so those visits must stay on the calendar, in a column under their own name, last. The column goes when the last one is moved, done or canceled.
+ */
+function formerPeople(data: Pick<AdminData, "visits" | "settings">, active: readonly Person[]): Person[] {
+  const on = new Set(active.map((p) => p.id))
+  const out = new Map<string, Person>()
+  for (const v of data.visits) {
+    if (!v.personId || on.has(v.personId) || out.has(v.personId) || !v.startAt || v.status !== "scheduled" || v.skipped) continue
+    const known = data.settings.people.find((p) => p.id === v.personId)
+    const name = known?.name ?? v.personName
+    if (!name) continue
+    const initials = name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()
+    out.set(v.personId, known ?? { id: v.personId, name, initials, role: "tech", workingDays: [], capacityByKind: { "turn-on": 0, inspection: 0, blowout: 0, repair: 0, other: 0 } })
+  }
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** The calendar the live Schedule opens over. `today` is an ISO instant. */
 export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "passes" | "blocks" | "settings" | "timeOff" | "services">, today: string): ProtoWorld {
-  const people = routePeople(data.settings.people)
+  const active = routePeople(data.settings.people)
+  const former = formerPeople(data, active)
+  const people = [...active, ...former]
   const onSchedule = new Set(people.map((p) => p.id))
   const clientOf = (id: string) => data.clients.find((c) => c.id === id)
   const meta: Record<string, Meta> = {}
@@ -84,7 +104,7 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     if (v.status === "cancelled" || v.skipped || !v.startAt || !v.personId || !onSchedule.has(v.personId)) continue
     visits.push({
       id: v.id, day: dayOf(v.startAt, TIME_ZONE), personId: v.personId, start: clockToMinutes(v.startTime), minutes: v.minutes ?? defaultMinutes(v.kind), title: titleOf(v),
-      name: v.clientName.split(" ")[0] ?? v.clientName, kind: v.kind, town: v.town, service: KIND_LABEL[v.kind], done: v.status === "completed" || undefined, waiting: v.waiting || undefined,
+      name: v.clientName.split(" ")[0] ?? v.clientName, kind: v.kind, town: v.town, service: visitLabel(v), done: v.status === "completed" || undefined, waiting: v.waiting || undefined,
     })
     meta[v.id] = metaOf(v)
   }
@@ -111,10 +131,10 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     const m: Meta = metaOf(v)
     meta[item.id] = m
     unscheduled.push({
-      id: item.id, customer: item.clientName, town: item.town, service: KIND_LABEL[item.kind], length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
+      id: item.id, customer: item.clientName, town: item.town, service: visitLabel(v), length: hoursWords(minutes), minutes, kind: item.kind, addedOn: dayOf(today, TIME_ZONE),
       street: titleOf(v), ...(m.address ? { address: m.address } : {}), phone: m.phone, email: m.email, lat: m.lat, lng: m.lng, preference: preferenceOfVisit(v),
     })
   }
   const now = nowIn(today)
-  return { today: now.day, now, people, visits, meta, unscheduled, timeOff: [...timeOffOf(data.blocks ?? []), ...timeOffRowsOf(data.timeOff ?? [])], was: {}, ...(data.settings?.changeOnline ? { cutoffDays: cutoffDaysOf(data.settings) } : {}) }
+  return { today: now.day, now, people, ...(former.length ? { former: former.map((p) => p.id) } : {}), visits, meta, unscheduled, timeOff: [...timeOffOf(data.blocks ?? []), ...timeOffRowsOf(data.timeOff ?? [])], was: {}, ...(data.settings?.changeOnline ? { cutoffDays: cutoffDaysOf(data.settings) } : {}) }
 }

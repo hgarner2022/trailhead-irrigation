@@ -20,6 +20,8 @@ import { textConsentLine } from "./VisitEditText"
 // unread and does not mark a thread read by opening it. Client component.
 
 export const POLL_MS = 30_000
+/** A text just sent waits in the queue for a moment: the open thread is read again after each of these waits until it no longer says Queued, then the poll has it. */
+const QUEUED_MS = [1_000, 2_000, 4_000, 8_000]
 
 export interface MessagesPanelProps {
   open: boolean
@@ -127,6 +129,20 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
 
   const here = conversationId && loaded?.id === conversationId ? loaded : undefined
   const thread = here?.read
+  const queued = Boolean(thread?.messages.some((m) => m.delivery?.label === "Queued"))
+  useEffect(() => {
+    if (!open || !conversationId || !queued) return
+    let stopped = false
+    let wait: ReturnType<typeof setTimeout>
+    const again = (n: number) => {
+      if (!stopped && n < QUEUED_MS.length) wait = setTimeout(() => void loadThread(conversationId).then(() => again(n + 1)), QUEUED_MS[n])
+    }
+    again(0)
+    return () => {
+      stopped = true
+      clearTimeout(wait)
+    }
+  }, [open, conversationId, queued, loadThread])
   const summary = thread?.conversation
   const emailOf = useCallback((customerId: string) => data.clients.find((c) => c.id === customerId)?.email, [data.clients])
   const people = useMemo(() => drawerPeople(rows, thread, emailOf), [rows, thread, emailOf])

@@ -18,7 +18,7 @@ import type { AdminData } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
 import type { JobActions } from "./job-actions-types"
 import { footerPlan, jobBar, soleVisitOf } from "./job-footer-model"
-import { jobCollect, jobFacts, withVisitDone, type JobFacts } from "./job-panel-model"
+import { jobCollect, jobFacts, waitsForVisit, withVisitDone, type JobFacts } from "./job-panel-model"
 import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, openTripOf, pageHeading, propertyOfJob, showVisitsCard } from "./job-page-model"
 import { Notice } from "@/components/blocks/Notice"
 import { JobFooter, useJobActs } from "./JobFooter"
@@ -106,6 +106,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
     onCancelJob: () => setCancellingJob(true),
   })
   const { job, row, pass } = facts
+  const yardZones = propertyOfJob(facts).yard?.zones ?? undefined
   const dayToday = dayOf(today, TIME_ZONE)
   const active = activeHeader(data, focus, dayToday), late = row.stage === "cancelled" ? undefined : lateNoticeOf(focus, dayToday)
   const say = (call: () => Promise<{ ok: boolean }>, said?: string) => run(call as never, undefined, said ?? "")
@@ -197,7 +198,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
         )}
         {(!pass || inPlace) && (
           <SectionCard title="What's included" id="included-h">
-            <JobLinesSection bare jobId={job.id} lines={facts.lines} total={row.total} tax={facts.tax} data={data} zones={propertyOfJob(facts, focus).yard?.zones} editable={canAct && facts.canEditLines} actions={actions} adding={addingLine} onAddingChange={setAddingLine} addInFooter />
+            <JobLinesSection bare jobId={job.id} lines={facts.lines} total={row.total} tax={facts.tax} data={data} zones={yardZones} editable={canAct && facts.canEditLines} actions={actions} adding={addingLine} onAddingChange={setAddingLine} addInFooter />
           </SectionCard>
         )}
         {!inPlace && focus && !canceled && <VisitChecklist key={focus.id} visitId={focus.id} actions={visitActions?.checklist} tech={tech} />}
@@ -215,7 +216,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
       {pass && canAct && <CancelDialog pass={pass} open={cancelling} onOpenChange={setCancelling} onCancel={actions?.pass?.cancel} />}
       {collect && <JobCollectDialog facts={collect.facts} {...collect.plan} open onOpenChange={(o) => !o && setCollect(null)} actions={actions} visitActions={visitActions} />}
       {canAct && facts.canCancel && <CancelJobDialog jobId={job.id} held={facts.held} open={cancellingJob} onOpenChange={setCancellingJob} onCancel={actions?.cancelJob} />}
-      {canAct && facts.canAddVisit && <NewVisitDialog jobId={job.id} data={data} today={today} open={adding} onOpenChange={setAdding} actions={actions} />}
+      {canAct && facts.canAddVisit && <NewVisitDialog jobId={job.id} data={data} zones={yardZones} quoted={waitsForVisit(facts)} today={today} open={adding} onOpenChange={setAdding} actions={actions} />}
       {reminding && facts.bill.invoice && visitActions?.remindBill && (
         <ReminderConfirm
           contact={{ first: row.name.split(" ")[0] ?? row.name, channel: facts.client?.phone ? "text" : "email", phone: facts.client?.phone ? formatPhone(facts.client.phone) : "", email: facts.client?.email ?? "" }}

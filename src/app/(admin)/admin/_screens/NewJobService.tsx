@@ -82,9 +82,9 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
   const { pending, error, run } = useRunner()
   // A service with bands or a per-zone rule asks for the zones: they pick the band and the prefilled price follows them; the zones go no further than this box.
   const banded = asksZones(group)
-  // the phone starts the zones from the customer's property when it has a count (the office's box starts from the service's default, as it always did)
+  // the zones start from the customer's property when it has a count, so a 12-zone yard is priced as one (NewJob's band reads the same); else the service's default
   const property = propertyOfChoice(choice, data.clients)
-  const propertyZones = field ? property?.zones : undefined
+  const propertyZones = property?.zones
   const shownZones = zones ?? String(propertyZones ?? defaultZones(group))
   const zoneCount = zoneCountOf(shownZones, group)
   const ruled = banded ? serviceCost(service, zoneCount) : service.price
