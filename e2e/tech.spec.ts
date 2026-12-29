@@ -133,8 +133,9 @@ test("a tech answers their own customer's text and practice mode keeps it from g
   await expect.poll(async () => (await sql<{ status: string; error: string }>("select status::text, error from message_log where customer_id = $1 and kind = 'note'", [grace.id]))[0]).toEqual({ status: "skipped", error: "contact nobody" })
 })
 
-// A tech sets their own time off from their name at the top of their column on the Schedule (docs/ROLES.md); a colleague's name stays plain text.
-test("a tech presses their own name on the Schedule, adds a day off, sees the band and removes it", async ({ page }) => {
+// A tech asks for time off from their name at the top of their column on the Schedule; it is a request until an admin approves it (docs/ROLES.md). A colleague's name stays plain text.
+test("a tech asks for a day off from the Schedule, the owner approves it on Home, and the tech sees the band and removes it", async ({ page, browser }) => {
+  test.setTimeout(150_000)
   await signIn(page, TECH.email, "/admin/schedule")
   await page.goto("/admin/schedule?view=day")
   await settled(page)
@@ -142,18 +143,31 @@ test("a tech presses their own name on the Schedule, adds a day off, sees the ba
   const mine = page.getByRole("button", { name: "Time off for Tech Two" })
   await expect(mine).toBeVisible()
   await mine.click()
-  const dialog = page.getByRole("dialog", { name: "Time off" })
+  const dialog = page.getByRole("dialog", { name: "Request time off" })
   await expect(dialog.getByRole("combobox", { name: "Person" })).toHaveCount(0)
-  await dialog.getByRole("button", { name: "Add time off" }).click()
+  await dialog.getByRole("button", { name: "Request time off" }).click()
   await expect(dialog).toHaveCount(0)
+  // nothing is blocked while it waits
+  await expect(page.getByText("Request sent")).toBeVisible()
+  await expect(page.locator('[data-slot="time-off-band"]')).toHaveCount(0)
+  const rows = async () => sql<{ status: string }>("select status from time_off where person_id = $1 and removed_at is null", [TECH.id])
+  await expect.poll(async () => (await rows()).map((r) => r.status)).toEqual(["pending"])
+
+  const owner = await (await browser.newContext()).newPage()
+  await signIn(owner, OWNER.email, "/admin")
+  await owner.getByRole("button", { name: "Review" }).click()
+  await owner.getByRole("dialog", { name: "Time off request" }).getByRole("button", { name: "Approve" }).click()
+  await expect.poll(async () => (await rows()).map((r) => r.status)).toEqual(["approved"])
+
+  await page.reload()
+  await settled(page)
   await expect(page.locator('[data-slot="time-off-band"]')).toHaveCount(1)
-  await expect.poll(async () => (await sql<{ n: string }>("select count(*)::text as n from time_off where person_id = $1 and removed_at is null", [TECH.id]))[0]!.n).toBe("1")
   await page.screenshot({ path: "test-results/tech-time-off-1280.png" })
   // the name opens the dialog again, and the saved day is listed with Remove
   await mine.click()
   await dialog.getByRole("button", { name: /^Remove time off .* for Tech Two$/ }).click()
   await expect(page.locator('[data-slot="time-off-band"]')).toHaveCount(0)
-  await expect.poll(async () => (await sql<{ n: string }>("select count(*)::text as n from time_off where person_id = $1 and removed_at is null", [TECH.id]))[0]!.n).toBe("0")
+  await expect.poll(async () => (await rows()).length).toBe(0)
   // on a phone the name is a 44 px target
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto("/admin/schedule?view=day")
