@@ -71,6 +71,21 @@ async function draft(price = 1200) {
 }
 const sent = async (price = 1200) => callApi(staff(), quotesSend, { id: (await draft(price)).id })
 
+describe("the job an approved quote makes", () => {
+  it("has the quote's lines as the customer approved them: in their order, with their own words and tax flag, still tied to the service", async () => {
+    const q = await draft()
+    const names = ["Zone 9 rebuild", "Spring turn-on", "Backflow cover", "Valve", "Another valve"]
+    await callApi(staff(), quotesUpdateLines, { id: q.id, lines: names.map((name, i) => ({ name, quantity: 1, unitPrice: 100 + i, taxable: false, ...(i === 1 ? { description: "Back yard only", serviceKey: "turn-on-8" } : {}) })) })
+    await db.update(s.service).set({ taxable: true }).where(eq(s.service.key, "turn-on-8"))
+    await callApi(staff(), quotesSend, { id: q.id })
+    const { jobId } = await callApi(staff(), quotesMarkApproved, { id: q.id })
+    await db.update(s.service).set({ taxable: false }).where(eq(s.service.key, "turn-on-8"))
+    const rows = await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, jobId!)).orderBy(s.lineItem.createdAt, s.lineItem.id)
+    expect(rows.map((l) => l.name)).toEqual(names)
+    expect(rows[1]).toMatchObject({ description: "Back yard only", taxable: false, serviceId: expect.any(String) })
+  })
+})
+
 describe("requests.create", () => {
   it("keeps what was sent, makes no customer, job or visit, sends nothing to the person, and tells the office with a Home row and an email only", async () => {
     const customers = (await db.select().from(s.customer)).length

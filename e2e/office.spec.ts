@@ -337,6 +337,25 @@ test("A contact form post becomes a request, a quote the customer approves, and 
   await settled(page)
   await page.getByRole("link", { name: new RegExp(`Gwen Alder approved quote ${made!.number}, \\$1,200`) }).click()
   await expect(page).toHaveURL(new RegExp(`/admin/quotes/${made!.id}$`))
+
+  // on the job, the same dialog adds a saved service at the price in Settings, and Edit changes the line
+  await page.goto(`/admin/jobs/${job!.id}`)
+  await settled(page)
+  await page.getByRole("button", { name: "Add a line" }).click()
+  await line.getByRole("combobox").fill("blowout")
+  await line.getByRole("option", { name: /^Fall blowout/ }).click()
+  const [blowout] = await sql<{ price: number }>("select price from service where key = 'blowout'")
+  await expect(line.getByRole("textbox", { name: "Price each" })).toHaveValue(String(blowout!.price))
+  await line.getByRole("button", { name: "Add a line" }).click()
+  const added = () => sql<{ name: string; quantity: number; unit_price: number; service: string }>("select l.name, l.quantity, l.unit_price, v.key as service from line_item l join service v on v.id = l.service_id where l.job_id = $1 and l.name = 'Fall blowout'", [job!.id])
+  await expect.poll(added).toEqual([{ name: "Fall blowout", quantity: 1, unit_price: blowout!.price, service: "blowout" }])
+  await page.reload()
+  await settled(page)
+  await page.getByRole("button", { name: "Edit Fall blowout" }).click()
+  const edit = page.getByRole("dialog", { name: "Edit line" })
+  await edit.getByRole("textbox", { name: "Quantity" }).fill("2")
+  await edit.getByRole("button", { name: "Save" }).click()
+  await expect.poll(async () => (await added())[0]?.quantity).toBe(2)
 })
 
 // 12. The Schedule: each view opens; a drag moves the visit and texts no one (the server's warning, when there is one, asks "Move anyway?" first), and the toast's Notify the customer opens the ready message and Send queues it; the peek's Open job goes to the job.

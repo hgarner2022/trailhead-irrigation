@@ -30,15 +30,21 @@ const lineName = (g: ServiceGroup, all: readonly ServiceGroup[]) => {
   return SEASONAL.includes(kind) && all.filter((x) => x.rows[0]!.kind === kind).length === 1 ? (LINE_NAMES[kind as ServiceKind] ?? g.name) : g.name
 }
 
+/** What Trailhead does most comes first, then everything else by name: Settings hands its rows over in the order of a key nobody sees. */
+const FIRST = ["turn-on", "blowout", "inspection", "repair"]
+// a quoted one (Larger sprinkler repair) follows the priced one of its kind
+const rank = (s: ServiceItem) => (FIRST.includes(s.kind) ? FIRST.indexOf(s.kind) + (s.quoteOnly ? 0.5 : 0) : FIRST.length)
+
 /** The services in Settings that are offered, as saved items, each priced for this yard's zones. */
 export function savedItemsOf(services: readonly ServiceItem[], zones?: number | null): SavedItem[] {
-  return groupServices(services.filter((s) => s.active !== false)).map((g, _i, all) => {
+  const groups = groupServices(services.filter((s) => s.active !== false)).map((g, _i, all) => ({ g, name: lineName(g, all), rank: rank(g.rows[0]!) }))
+  return groups.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name)).map(({ g, name }) => {
     const row = bandFor(g.rows, zones)
     const price = row.price === undefined ? undefined : serviceCost(row, zones ?? row.includedZones ?? 0)
     const words = priceRuleWords(row)
     return {
       key: row.key,
-      name: lineName(g, all),
+      name,
       group: "Services",
       ...(row.description ? { description: row.description } : {}),
       ...(price !== undefined ? { price } : {}),
