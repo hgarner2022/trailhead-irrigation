@@ -48,3 +48,6 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
     value: (query: string) => ({ matches: false, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }),
   })
 }
+
+// The test runner leaves this Next.js build flag as the text "false", which `next/og` reads as on and then fails to draw. A real build writes the boolean in.
+if (process.env.__NEXT_CACHE_COMPONENTS === "false") delete process.env.__NEXT_CACHE_COMPONENTS
