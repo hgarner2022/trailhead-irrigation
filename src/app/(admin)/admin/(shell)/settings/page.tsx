@@ -7,14 +7,14 @@ import { requireAdmin } from "@/lib/auth/guard"
 import { isAdminRole } from "@/lib/roles"
 import { createApiKey, removeService, revokeApiKey, saveSettings } from "../actions"
 import { loadKeys } from "../settings-keys"
-import { addTimeOff, removeTimeOff } from "../time-off-actions"
+import { addTimeOff, answerTimeOff, removeTimeOff } from "../time-off-actions"
 
 export const metadata: Metadata = { title: "Settings" }
 // Always the live numbers, read fresh for the signed-in admin.
 export const dynamic = "force-dynamic"
 
 const actions = { save: saveSettings, createKey: createApiKey, revokeKey: revokeApiKey, removeService }
-const timeOffActions = { add: addTimeOff, remove: removeTimeOff }
+const timeOffActions = { add: addTimeOff, remove: removeTimeOff, answer: answerTimeOff }
 
 export default async function SettingsPage() {
   const principal = await requireAdmin()

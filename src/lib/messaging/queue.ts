@@ -112,6 +112,11 @@ export async function queueStaffMessage(db: Database, organizationId: string, ki
   return queued
 }
 
+/** The same kind of note to ONE person who works here (the answer to their time off request). `key` makes it once per event. */
+export async function queueStaffNote(db: Database, organizationId: string, to: string, key: string, data: Record<string, unknown>): Promise<void> {
+  await enqueue(db, organizationId, "message", `admin-alert:${key}:${to}`, { staff: true, kind: "admin-alert", to, data })
+}
+
 /**
  * A text to the office: one `message` queue item per active owner or admin with a mobile number (a tech hears nothing), sent through the same sender as a customer's
  * text but with no `message_log` row and no opt-out line (it is a note to staff, not a customer message). `key` makes it once per event and person. Nothing is queued for

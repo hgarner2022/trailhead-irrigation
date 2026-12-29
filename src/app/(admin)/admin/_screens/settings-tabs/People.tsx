@@ -11,6 +11,8 @@ import { TimeField } from "@/components/blocks/TimeField"
 import { TimeOffDialog, type TimeOffValue } from "@/components/blocks/TimeOffDialog"
 import { TimeOffList } from "@/components/blocks/TimeOffList"
 import type { TimeOff } from "@/components/blocks/time-grid-model"
+import { TimeOffRequests } from "@/components/blocks/TimeOffRequests"
+import type { TimeOffRequest } from "@/components/blocks/time-off-requests"
 import { WEEKDAYS } from "@/lib/admin/calendar"
 import { ROLES, ROLE_WORDS, hoursOf } from "@/lib/admin/people"
 import type { CapacityKind, Person, PersonRole, Weekday } from "@/lib/admin/types"
@@ -40,6 +42,9 @@ export interface PeopleTimeOff {
   today: string
   onAdd: (v: TimeOffValue) => void | Promise<void>
   onRemove: (id: string) => void | Promise<void>
+  /** requests waiting on an admin, and what opens one */
+  waiting?: readonly TimeOffRequest[]
+  onReview?: (request: TimeOffRequest) => void
 }
 
 function TimeOffRow({ person, t }: { person: Person; t: PeopleTimeOff }) {
@@ -47,7 +52,8 @@ function TimeOffRow({ person, t }: { person: Person; t: PeopleTimeOff }) {
   return (
     <FormRow className="lg:col-span-2" label="Time off" inline htmlFor={`${person.id}-time-off-add`} hint="Days off and hours blocked. The Schedule draws them and offers nothing in them.">
       <div className="flex flex-col items-start gap-1">
-        <TimeOffList person={person} list={t.list} words={t.words} onRemove={t.onRemove} none="None" />
+        <TimeOffRequests list={(t.waiting ?? []).filter((r) => r.personId === person.id)} audience="approver" unnamed onReview={t.onReview} />
+        <TimeOffList person={person} list={t.list} words={t.words} onRemove={t.onRemove} none={(t.waiting ?? []).some((r) => r.personId === person.id) ? undefined : "None"} />
         <Button id={`${person.id}-time-off-add`} type="button" variant="outline" aria-label={`Add time off for ${person.name}`} onClick={() => setOpen(true)}>
           <Plus className="size-4" aria-hidden />
           Add time off

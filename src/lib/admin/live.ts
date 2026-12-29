@@ -15,7 +15,8 @@ import { windowTold } from "@/lib/portal/window-told"
 import { allMessages, messagesList } from "@/api/v1/messages/handlers"
 import { allPasses, passesList } from "@/api/v1/passes/handlers"
 import { allSettingsChanges, settingsChangesList, settingsGet } from "@/api/v1/settings/handlers"
-import { scheduleTimeOffList } from "@/api/v1/schedule/time-off"
+import { timeOffRequestOf } from "./time-off-request-of"
+import { scheduleTimeOffList, scheduleTimeOffRequests } from "@/api/v1/schedule/time-off"
 import { servicesList } from "@/api/v1/services/handlers"
 import { dayOf } from "./calendar"
 import { TIME_ZONE } from "./format"
@@ -93,7 +94,7 @@ async function loadAdminData(ctx: Ctx, scope: VisibleScope | null): Promise<Admi
     return { jobRows, kinds: await loadJobKinds(db, org, jobRows) }
   }
   const [
-    customers, { visits, told }, passes, messages, people, areas, settings, changes, serviceRows, timeOffRows,
+    customers, { visits, told }, passes, messages, people, areas, settings, changes, serviceRows, timeOffRows, requestRows,
     allConsents, allLinks, allClients, allMirrorVisits, allMirrorJobs, allQuotes, allMirrorInvoices, allProblems, blocks, synced, allAlerts, allCharges, allDismissed, { jobRows, kinds }, allLineRows, allPropertyRows, allBillRows, events, photos,
   ] = await Promise.all([
     allCustomers(ctx).then((rows) => whole<ApiCustomer>(customersList, rows)),
@@ -108,6 +109,7 @@ async function loadAdminData(ctx: Ctx, scope: VisibleScope | null): Promise<Admi
     readWithin(ctx, servicesList, {}),
     // time off from a week ago on (the Schedule draws it, Settings, People lists it); a tech is given only their own
     readWithin(ctx, scheduleTimeOffList, { from: dayOf(new Date(ctx.now.getTime() - 7 * 86_400_000).toISOString(), TIME_ZONE) }),
+    readWithin(ctx, scheduleTimeOffRequests, { from: todayOf(ctx) }),
     db.select({ customerId: s.consent.customerId, termsAcceptedAt: s.consent.termsAcceptedAt, termsVersion: s.consent.termsVersion, marketingOptIn: s.consent.marketingOptIn, marketingChannels: s.consent.marketingChannels, source: s.consent.source, recordedAt: s.consent.recordedAt }).from(s.consent).where(eq(s.consent.organizationId, org)),
     db.select({ id: s.customer.id, jobberClientId: s.customer.jobberClientId }).from(s.customer).where(and(eq(s.customer.organizationId, org), isNotNull(s.customer.jobberClientId))),
     db.select({ id: s.jobberClient.id, firstName: s.jobberClient.firstName, lastName: s.jobberClient.lastName, email: s.jobberClient.email, phone: s.jobberClient.phone, town: s.jobberClient.town, jobberUrl: s.jobberClient.jobberUrl }).from(s.jobberClient).where(eq(s.jobberClient.organizationId, org)),
@@ -190,6 +192,7 @@ async function loadAdminData(ctx: Ctx, scope: VisibleScope | null): Promise<Admi
     // a colleague's busy time is part of their schedule: a tech reads only their own
     blocks: scope ? busy.filter((b) => scope.personIds.has(b.personId)) : busy,
     services: serviceRows.data.map(serviceItem),
+    timeOffRequests: requestRows.data.map(timeOffRequestOf),
     timeOff: timeOffRows.data.map(({ id, personId, fromDay, startTime, endTime, note }) => ({ id, personId, day: fromDay, startTime, endTime, note })),
   })
   // a tech's own customers are the ones inside their scope (the visits they have had and what they made); main's rule, read from the one scope

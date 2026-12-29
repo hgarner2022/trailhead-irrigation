@@ -1,10 +1,12 @@
 import "server-only"
+import { and, eq, sql } from "drizzle-orm"
+import * as s from "@/db/schema"
 import type { Ctx } from "@/api/core/context"
 import { countUnreadConversations } from "@/api/v1/conversations/unread"
 import { countPastDueInvoices } from "@/api/v1/invoices/past-due"
 import { isTech, loadVisibleScope } from "@/api/v1/visible"
 import { railCounts } from "@/lib/admin/requests-quotes-data"
-import { typedBy } from "@/lib/messaging/texter"
+import { customerFacingFirstName } from "@/lib/portal/words"
 import { loadCompany } from "@/lib/settings/server/company"
 import type { Company } from "@/lib/settings/company"
 
@@ -18,6 +20,8 @@ export interface ShellData {
   company: Company
   /** the first name a text typed here opens with, or null */
   texter: string | null
+  /** the signed-in person's own row, for the account menu and its Profile row; null when their email is nobody's */
+  me: { name: string; initials: string } | null
 }
 
 /**
@@ -31,12 +35,18 @@ export async function loadShellData(ctx: Ctx): Promise<ShellData> {
   const tech = isTech(ctx)
   // the two counts below read the tech's scope; nobody else has one
   const scope = tech ? loadVisibleScope(ctx) : Promise.resolve(null)
-  const [counts, unread, pastDue, company, texter] = await Promise.all([
+  // one read of the person's own row gives the account menu their name and the message boxes the first name a text opens with
+  const [counts, unread, pastDue, company, me] = await Promise.all([
     railCounts(ctx, { tech, email }),
     scope.then(() => countUnreadConversations(ctx)).catch(() => 0),
     scope.then(() => countPastDueInvoices(ctx)).catch(() => 0),
     loadCompany(ctx.db, ctx.organizationId),
-    typedBy(ctx.db, ctx.organizationId, email).catch(() => null),
+    ctx.db
+      .select({ name: s.person.name, initials: s.person.initials })
+      .from(s.person)
+      .where(and(eq(s.person.organizationId, ctx.organizationId), sql`lower(${s.person.email}) = ${email.toLowerCase()}`, eq(s.person.active, true)))
+      .then((rows) => rows[0] ?? null)
+      .catch(() => null),
   ])
-  return { counts, unread, pastDue, company, texter }
+  return { counts, unread, pastDue, company, texter: customerFacingFirstName(me?.name), me }
 }

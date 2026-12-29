@@ -40,10 +40,20 @@ export interface ProfileScreenProps {
   places?: PlaceProvider
   /** the request dialog starts open (a story) */
   defaultAsking?: boolean
+  /** the live page's writes; left out, the screen keeps its own copy (the prototype) */
+  actions?: ProfileActions
+}
+
+export interface ProfileActions {
+  /** only the fields that changed */
+  save: (fields: Partial<Pick<ProfilePerson, "name" | "phone" | "email" | "startAddress">>) => Promise<{ ok: true } | { ok: false; message: string }>
+  ask: (value: TimeOffValue) => Promise<{ ok: true } | { ok: false; message: string }>
+  withdraw: (id: string) => Promise<{ ok: true } | { ok: false; message: string }>
 }
 
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3))
 const FIELDS = ["name", "phone", "email", "startAddress"] as const
+const FIELDS_CHANGED = (a: ProfilePerson, b: ProfilePerson) => FIELDS.some((f) => a[f] !== b[f])
 const FIELD_WORDS: Record<(typeof FIELDS)[number], string> = { name: "Name", phone: "Phone", email: "Email", startAddress: "Start point" }
 
 export function ProfileScreen(props: ProfileScreenProps) {
@@ -54,13 +64,23 @@ export function ProfileScreen(props: ProfileScreenProps) {
   )
 }
 
-function Profile({ me, requests: initial, today, places = fixturePlaces, defaultAsking = false }: ProfileScreenProps) {
+function Profile({ me, requests: initial, today, places = fixturePlaces, defaultAsking = false, actions }: ProfileScreenProps) {
   const tech = me.role === "tech"
   const toast = useToast()
   const [saved, setSaved] = useState(me)
   const [draft, setDraft] = useState(me)
   const [message, setMessage] = useState("")
-  const [requests, setRequests] = useState(initial)
+  const [held, setRequests] = useState(initial)
+  // live, the page reads them again after every write
+  const requests = actions ? initial : held
+  const [seen, setSeen] = useState(me)
+  const [failed, setFailed] = useState(false)
+  // live, what the server holds after a save replaces what the screen holds
+  if (actions && FIELDS_CHANGED(me, seen)) {
+    setSeen(me)
+    setSaved(me)
+    setDraft(me)
+  }
   const [asking, setAsking] = useState(defaultAsking)
   const changed = FIELDS.filter((f) => draft[f].trim() !== saved[f].trim())
   const problems = draft.name.trim() ? [] : ["Name cannot be empty."]
@@ -68,7 +88,11 @@ function Profile({ me, requests: initial, today, places = fixturePlaces, default
     setMessage("")
     setDraft((d) => ({ ...d, [field]: value }))
   }
-  const add = (v: TimeOffValue) => {
+  const add = async (v: TimeOffValue) => {
+    if (actions) {
+      const out = await actions.ask(v)
+      return toast(!out.ok ? out.message : tech ? "Request sent" : "Time off added")
+    }
     const request: TimeOffRequest = {
       id: `req-${requests.length + 1}-${v.from}`,
       personId: me.id,
@@ -83,7 +107,11 @@ function Profile({ me, requests: initial, today, places = fixturePlaces, default
     setRequests((list) => [...list, request])
     toast(tech ? "Request sent" : "Time off added")
   }
-  const remove = (r: TimeOffRequest) => {
+  const remove = async (r: TimeOffRequest) => {
+    if (actions) {
+      const out = await actions.withdraw(r.id)
+      return toast(!out.ok ? out.message : r.state === "pending" ? "Request withdrawn" : "Time off removed")
+    }
     setRequests((list) => list.filter((x) => x.id !== r.id))
     toast(r.state === "pending" ? "Request withdrawn" : "Time off removed")
   }
@@ -143,8 +171,18 @@ function Profile({ me, requests: initial, today, places = fixturePlaces, default
         lines={changed.map((f) => `${FIELD_WORDS[f]} from ${saved[f] || "None"} to ${draft[f].trim() || "None"}`)}
         problems={changed.length ? problems : []}
         message={message}
-        onDiscard={() => setDraft(saved)}
-        onSave={() => {
+        failed={failed}
+        onDiscard={() => {
+          setDraft(saved)
+          setFailed(false)
+          setMessage("")
+        }}
+        onSave={async () => {
+          if (actions) {
+            const out = await actions.save(Object.fromEntries(changed.map((f) => [f, draft[f]])))
+            setFailed(!out.ok)
+            if (!out.ok) return setMessage(out.message)
+          }
           setSaved(draft)
           setMessage("Saved just now")
         }}

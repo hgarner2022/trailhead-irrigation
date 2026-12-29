@@ -13,7 +13,7 @@ vi.mock("./search-action", () => ({ searchAdmin: vi.fn() }))
 vi.mock("@/lib/admin/api-ctx", () => ({ ctxFromSession: async () => ({}) }))
 // what the frame reads (`shell-data.ts`, which has its own test on a database): here only what the layout does with it
 vi.mock("./shell-data", () => ({
-  loadShellData: async () => ({ counts: { requests: state.role === "tech" ? 0 : 2, quotes: 3 }, unread: 0, pastDue: 0, company: companyOf({ textsName: "Front Range Sprinklers" }), texter: null }),
+  loadShellData: async () => ({ counts: { requests: state.role === "tech" ? 0 : 2, quotes: 3 }, unread: 0, pastDue: 0, company: companyOf({ textsName: "Front Range Sprinklers" }), texter: null, me: null }),
 }))
 
 import { companyOf, type Company } from "@/lib/settings/company"

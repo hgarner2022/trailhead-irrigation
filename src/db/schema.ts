@@ -741,6 +741,14 @@ export const timeOff = pgTable(
     createdBy: text("created_by").notNull(),
     createdAt: createdAt(),
     removedAt: ts("removed_at"),
+    /** "approved" is time off; "pending" is a tech's request nobody has answered and "declined" one refused. Only approved time blocks the Schedule. */
+    status: text("status", { enum: ["pending", "approved", "declined"] }).notNull().default("approved"),
+    /** the days of one Add or one request share it; null on rows older than requests */
+    requestId: text("request_id"),
+    decidedBy: text("decided_by"),
+    decidedAt: timestamp("decided_at", { withTimezone: true }),
+    /** the line an admin gave with Decline, at most 140 characters */
+    declineNote: text("decline_note"),
   },
   (t) => [index("time_off_person_day_idx").on(t.organizationId, t.personId, t.fromDay)],
 )

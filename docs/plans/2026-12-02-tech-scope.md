@@ -164,9 +164,14 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `jev.pickTime` | POST `read` | Yes, own records | Behind `APP_JEV`, not in the registry. `refs` names the property; the times come from `schedule.findTime` and `schedule.check` called as the same tech, so only their own schedule. Writes nothing. | `Jev, which is on no list of calls` |
 | `schedule.suggest` | POST `read` | Yes, own records | Each `visitIds` entry is checked (`refs`: a colleague's visit answers not found for the whole call); the days are cut to the tech's own starts (`ownOffers`). Writes nothing. | sweep |
 | `schedule.slots` | GET `read` | Yes, own rows | Open days and starts, cut to the tech's own (`canSeePerson`): no colleague is named. | sweep (answer holds nothing of a colleague's) |
-| `schedule.timeOff.add` | POST `write` | Yes, own records | `personId` as a `person` ref: a colleague (and a person who does not exist) answers not found before the handler runs; an admin adds anyone's. Adding over visits lists them in `visitsInside` and moves nothing. | `schedule.timeOff` tests; sweep |
+| `schedule.timeOff.add` | POST `write` | Yes, own records, as a request (pending) | `personId` as a `person` ref: a colleague (and a person who does not exist) answers not found before the handler runs; an admin adds anyone's. Adding over visits lists them in `visitsInside` and moves nothing. | `schedule.timeOff` tests; sweep |
 | `schedule.timeOff.list` | GET `read` | Yes, own rows | An optional `personId` is a `person` ref; the rows are cut to the tech's own (`canSeePerson`). | `schedule.timeOff` tests; sweep |
 | `schedule.timeOff.remove` | DELETE `write` | Yes, own rows | The row's person must be one they may open (`canSeePerson`); a colleague's, a removed row and a missing id all answer not found. | `schedule.timeOff` tests; sweep |
+| `schedule.timeOff.requests` | GET `read` | Yes, own rows | An optional `personId` is a `person` ref; the requests are cut to the tech's own (`canSeePerson`). | `time-off` tests; sweep |
+| `schedule.timeOff.withdraw` | DELETE `write` | Yes, own requests | The request's person must be one they may open; a colleague's and a missing id answer not found. | `time-off` tests; sweep |
+| `schedule.timeOff.decide` | POST `write` | No | An admin answers. | `time-off` tests; sweep |
+| `people.me` | GET `read` | Yes, own record | Reads the signed-in person's own row, found by their email; names no record. | `people` tests; sweep |
+| `people.updateMe` | PATCH `write` | Yes, own record | Name, phone, start point. A new email is refused for a tech. | `people` tests; sweep |
 | `schedule.week` | GET `read` | Yes, own rows | `inScope` on the visits and the tray; `people` is cut to themselves. | `edits, moves, confirms and notes their visit`; sweep |
 | `services.create` | POST `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `services.deactivate` | DELETE `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |

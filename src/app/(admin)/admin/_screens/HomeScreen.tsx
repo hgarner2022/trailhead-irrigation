@@ -1,7 +1,9 @@
 import { Grid } from "@/components/ui/grid"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { SectionHeading } from "@/components/blocks/SectionHeading"
-import { NeedsAttention, type NeedsAttentionProps } from "@/components/blocks/NeedsAttention"
+import type { NeedsAttentionProps } from "@/components/blocks/NeedsAttention"
+import { HomeNeeds } from "./HomeNeeds"
+import type { AnswerTimeOff } from "./use-time-off-answer"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import { TodayMoney } from "@/components/blocks/TodayMoney"
 import { formatMoney } from "@/lib/admin/metrics"
@@ -37,6 +39,8 @@ export interface HomeScreenProps {
   onAttentionAction?: NeedsAttentionProps["onAction"]
   /** Dismiss on a Needs action row, and its Undo; a server action in the app */
   onDismiss?: NeedsAttentionProps["onDismiss"]
+  /** Approve or Decline on a time off request's Review; a server action in the app */
+  onAnswerTimeOff?: AnswerTimeOff
   /** the visit panel a stop opens, and New job; server actions in the app */
   visitActions?: VisitActions
   /** the job panel a record opens; server actions in the app */
@@ -52,7 +56,7 @@ export interface HomeScreenProps {
   onOpenVisit?: (visitId: string) => void
 }
 
-export function HomeScreen({ data, today, readOnly = false, onAttentionAction, onDismiss, visitActions, jobActions, needsActionLead, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
+export function HomeScreen({ data, today, readOnly = false, onAttentionAction, onDismiss, onAnswerTimeOff, visitActions, jobActions, needsActionLead, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
   const view = todayView(data, today)
   const money = todayMoney(data.visits, (v) => visitPrice(data, v), today)
   // With nothing today the screen says when the next visits are, once, as a link to that day.
@@ -91,7 +95,7 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
             </CardHeader>
             <CardContent>
               {needsActionLead}
-              <NeedsAttention items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} />
+              <HomeNeeds requests={data.timeOffRequests} onAnswer={onAnswerTimeOff} items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} />
             </CardContent>
           </Card>
         </Grid>
