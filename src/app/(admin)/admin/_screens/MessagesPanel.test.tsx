@@ -120,6 +120,24 @@ describe("the Messages drawer", () => {
     expect(await box()).toHaveValue("")
   })
 
+  it("reads the thread again while the text just sent says Queued, so what became of it shows without waiting for the poll", async () => {
+    open("?conversation=customer%3Ac-andrea")
+    const actions = fakeActions()
+    const get = actions.get
+    let reads = 0
+    actions.get = async (id) => {
+      const res = await get(id)
+      const label = ++reads > 1 ? "Not sent" : "Queued"
+      return res.ok ? { ...res, data: { ...res.data, messages: res.data.messages.map((m) => (m.id === "m3" ? { ...m, delivery: { label, reason: null, trouble: false } } : m)) } } : res
+    }
+    render(<Unread actions={actions}><p>page</p></Unread>)
+    const panel = within(await screen.findByRole("dialog"))
+    const bubble = async () => (await panel.findAllByRole("listitem")).find((li) => li.textContent?.includes("Thursday works. Ryan will be there"))
+    await waitFor(async () => expect(await bubble()).toHaveTextContent("Queued"))
+    await waitFor(async () => expect(await bubble()).toHaveTextContent("Not sent"), { timeout: 4_000 })
+    expect(reads).toBe(2)
+  })
+
   it("shows a refused send under the box and keeps the words", async () => {
     open("?conversation=customer%3Ac-andrea")
     render(<Unread actions={fakeActions({ failSend: "This customer has no mobile number to text." })}><p>page</p></Unread>)

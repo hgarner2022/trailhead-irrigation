@@ -31,6 +31,7 @@ Every "Fixed" row was pressed and seen, then fixed on branch `claude/office-bug-
 | 21 | Low | Jobs, filter by a service renamed in Settings | Its older jobs moved to "Other". The live page never loaded which service a line was sold from | They stay under the service | `src/lib/admin/live.ts`, `_screens/jobs-model.ts` `jobService` |
 | 22 | Medium | As a technician, open one of their customers | The history showed quotes other people made, with their dollar amounts | A technician sees only the quotes they made (`docs/ROLES.md`) | `src/api/v1/events/queries.ts` `loadEvents` |
 | 23 | Medium | Cancel a customer's Season Pass, then More on their page | Sell a Season Pass was gone for good | It is offered again; the API already allowed it | `_screens/design/CustomerPage.tsx` read a canceled pass as held |
+| 24 | Low | Answer a customer in Messages | The text just sent read "Queued" for up to 30 seconds, whatever had become of it | The thread is read again after a second or so until the text has gone or been refused | `_screens/MessagesPanel.tsx` read it once, before the queue ran |
 
 ## Not fixed: the owner decides
 
