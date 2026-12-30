@@ -36,12 +36,13 @@ export default async function PassPage() {
   const inspection = await loadInspectionChoice(ctx, pass)
   // a customer with a pass for each of two homes: every pass has its own actions, bound to it
   const boundTo = async (p: typeof pass, choice: Awaited<ReturnType<typeof loadInspectionChoice>>) => ({ pass: p, onCancel: cancelPass.bind(null, p.id), onUpdateCard: startCardUpdate.bind(null, p.id), onChangePreference: changePreference.bind(null, p.id), timing: choice.timing, inspectionDays: choice.days })
+  const otherHomes = await Promise.all(others.map(async (p) => boundTo(p, await loadInspectionChoice(ctx, p))))
   // how many days before a visit it can no longer be canceled online (Settings › Services, "Changes online")
   const cutoffDays = await loadCutoffDays(ctx.db, ctx.organizationId)
   return (
     <PassPageScreen
       {...await boundTo(pass, inspection)}
-      others={await Promise.all(others.map(async (p) => boundTo(p, await loadInspectionChoice(ctx, p))))}
+      others={otherHomes}
       passes={passes}
       today={today}
       cutoffDays={cutoffDays}
