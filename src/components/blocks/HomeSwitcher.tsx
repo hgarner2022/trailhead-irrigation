@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react"
 import { ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Stack } from "@/components/ui/grid"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 // One dropdown that switches between a customer's homes (Hannah, Dec 30 2026: "Drop down a caret. It can switch to different properties."): the street with a caret, and under it only the chosen
@@ -20,7 +21,7 @@ export function HomeSwitcher({ homes }: HomeSwitcherProps) {
   if (!shown) return null
   if (homes.length === 1) return <>{shown.panel}</>
   return (
-    <div data-slot="home-switcher" className="flex flex-col gap-3">
+    <Stack data-slot="home-switcher" gap="snug">
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" className="w-full justify-between">
@@ -42,6 +43,6 @@ export function HomeSwitcher({ homes }: HomeSwitcherProps) {
       <div key={shown.id} data-slot="home-panel">
         {shown.panel}
       </div>
-    </div>
+    </Stack>
   )
 }

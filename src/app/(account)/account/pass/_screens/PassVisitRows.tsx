@@ -1,3 +1,4 @@
+import { Stack } from "@/components/ui/grid"
 import { CancelVisitSheet } from "@/components/blocks/CancelVisitSheet"
 import type { SheetResult } from "@/components/blocks/RescheduleSheet"
 import { StatusPill } from "@/components/blocks/StatusPill"
@@ -36,7 +37,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
   const rows = visitRows(pass)
   const asking = pass.visits.some((v) => canChange(v))
   return (
-    <div data-slot="pass-visit-list" className="space-y-1">
+    <Stack data-slot="pass-visit-list" gap="xs">
       <ul data-slot="pass-visit-rows" className="divide-y divide-border">
         {pass.visits.map((visit) => {
           const row = rows.find((r) => r.kind === visit.kind)!
@@ -69,7 +70,6 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
                 <AddToCalendar pass={pass} visit={visit} name={row.name} />
                 {today && visit.id && cancelsOnline(visit, today, cutoffDays) && (
                   <CancelVisitSheet
-                    className="-my-2 h-auto px-0 py-2 text-destructive"
                     service={row.name}
                     dayWords={visit.scheduledOn ? longDay(visit.scheduledOn) : "No day yet"}
                     consequence={cancelConsequence({ pass: true, otherVisits: 0, paid: 0 })}
@@ -87,6 +87,6 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
           {TIMING_NEXT}
         </p>
       )}
-    </div>
+    </Stack>
   )
 }

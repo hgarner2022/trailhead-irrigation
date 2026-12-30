@@ -1,5 +1,6 @@
 "use client"
 
+import { Stack } from "@/components/ui/grid"
 import { HomeSwitcher } from "@/components/blocks/HomeSwitcher"
 import { PassSeason } from "@/components/blocks/PassSeason"
 import { SectionCard } from "@/components/blocks/SectionCard"
@@ -42,7 +43,7 @@ function Earlier({ area, customer }: { area: PassArea; customer: string }) {
 /** One home's pass: the pass block and how it was renewed. */
 function HomePass({ home, today, customer, idPrefix }: { home: PassHome; today: string; customer: string; idPrefix: string }) {
   return (
-    <div className="flex flex-col gap-3">
+    <Stack gap="snug">
       <PassSeason variant="customer" idPrefix={idPrefix} pass={home.pass} today={today} facts={home.facts} card={home.card} visits={[]} charges={[]} className="sm:[&>div:first-child]:flex-col" />
       {home.renewedFrom && (
         <p className="flex flex-wrap items-center gap-x-2 type-ui-small text-muted-foreground">
@@ -54,7 +55,7 @@ function HomePass({ home, today, customer, idPrefix }: { home: PassHome; today: 
           Renewed as {seasonChip(home.renewedAs, customer)}
         </p>
       )}
-    </div>
+    </Stack>
   )
 }
 

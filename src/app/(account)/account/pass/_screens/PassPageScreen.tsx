@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { Stack } from "@/components/ui/grid"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { HomeSwitcher } from "@/components/blocks/HomeSwitcher"
@@ -105,10 +106,10 @@ function YourSeason({ pass, today, cutoffDays, onCancel, onChangePreference, onA
 /** One home's pass: the card, then its plan. */
 function PassPanel({ first = false, ...props }: SeasonProps & { first?: boolean }) {
   return (
-    <div className="space-y-6">
+    <Stack gap="lg">
       <PassCard pass={props.pass} priority={first} className="w-full" />
       {props.pass.status !== "cancelled" && <YourSeason {...props} />}
-    </div>
+    </Stack>
   )
 }
 
