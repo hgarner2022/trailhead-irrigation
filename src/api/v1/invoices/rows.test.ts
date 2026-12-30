@@ -33,6 +33,18 @@ const rows = (input: Record<string, unknown> = {}, p = adminKey) => callApi(as(p
 const set = (id: string, v: Partial<typeof s.invoice.$inferInsert>) => db.update(s.invoice).set(v).where(eq(s.invoice.id, id))
 
 describe("invoices.rows", () => {
+  it("takes money that arrived since the invoice was sent off what is still to pay, in the row and in the tiles", async () => {
+    const before = (await rows()).totals
+    const part = await bill(200)
+    const { paymentsRecord } = await import("../payments/handlers")
+    await callApi(as(writeKey), paymentsRecord, { jobId: part.v.jobId, visitId: part.v.id, amount: 50, method: "cash" })
+    const r = await rows()
+    // the invoice still asks $200 and is still open, and $150 of it is still to pay: what the job itself says is unpaid
+    expect(r.data.find((x) => x.id === part.inv.id)).toMatchObject({ status: "sent", amount: 200, balance: 150 })
+    expect(r.totals.unpaid.total - before.unpaid.total).toBe(150)
+    await callApi(as(writeKey), paymentsRecord, { jobId: part.v.jobId, visitId: part.v.id, amount: 150, method: "cash" })
+  })
+
   it("reads each invoice with customer, street, service, balance, status and who, and the tiles", async () => {
     const out = await bill(145)
     const pastDue = await bill(120)

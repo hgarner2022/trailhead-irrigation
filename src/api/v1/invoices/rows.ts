@@ -1,5 +1,5 @@
 import "server-only"
-import { and, asc, eq, inArray, isNotNull } from "drizzle-orm"
+import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { invoiceListStatus, type InvoiceListStatus } from "@/lib/money/words"
@@ -42,7 +42,8 @@ export const invoicesRows = defineHandler({
       .innerJoin(s.job, eq(s.job.id, s.invoice.jobId))
       .leftJoin(s.property, eq(s.property.id, s.job.propertyId))
       .where(and(eq(s.invoice.organizationId, org), inScope(ctx, s.invoice.jobId, "job")))
-      .orderBy(asc(s.invoice.createdAt), asc(s.invoice.id))
+      // newest first: past the read limit it is the oldest invoices that are left out, never the ones just sent (the rows are sorted for the screen below)
+      .orderBy(desc(s.invoice.createdAt), desc(s.invoice.id))
       .limit(READ_LIMIT)
     const ids = found.map((r) => r.inv.id)
     const jobIds = [...new Set(found.map((r) => r.inv.jobId))]
@@ -58,6 +59,16 @@ export const invoicesRows = defineHandler({
     const settled = new Map<string, number>()
     for (const p of money) settled.set(p.id, p.amount)
     for (const r of refunds) settled.set(r.of!, (settled.get(r.of!) ?? 0) + r.amount)
+
+    // what arrived on an open invoice's job since the invoice was made (a part payment by check, Venmo or cash leaves it open): it comes off what is still to pay, the rule the pay page reads (`invoicePayable`)
+    const openJobIds = [...new Set(found.filter((r) => !r.inv.paidOn && !r.inv.cancelledAt).map((r) => r.inv.jobId))]
+    const since = openJobIds.length
+      ? await ctx.db.select({ jobId: s.charge.jobId, amount: s.charge.amount, createdAt: s.charge.createdAt }).from(s.charge).where(and(eq(s.charge.organizationId, org), eq(s.charge.status, "succeeded"), inArray(s.charge.jobId, openJobIds)))
+      : []
+    const stillToPay = (inv: (typeof found)[number]["inv"]) => {
+      const arrived = since.filter((p) => p.jobId === inv.jobId && p.createdAt > inv.createdAt).reduce((n, p) => n + p.amount, 0)
+      return Math.max(0, inv.total - Math.max(0, arrived))
+    }
 
     // who: the person on the visit the invoice was sent after, else the job's first visit
     const visits = jobIds.length
@@ -85,7 +96,7 @@ export const invoicesRows = defineHandler({
         inv,
         row: {
           id: inv.id, number: inv.number, customerId: inv.customerId, customerName: [firstName, lastName].filter(Boolean).join(" "), doNotService: Boolean(doNotServiceAt), street: street ?? null, jobId: inv.jobId,
-          jobName: inv.lines[0]?.name ?? "", amount: inv.total, balance: OPEN.includes(status) ? inv.total : 0, sentOn: inv.sentOn, dueOn: inv.dueOn, paidOn: inv.paidOn,
+          jobName: inv.lines[0]?.name ?? "", amount: inv.total, balance: OPEN.includes(status) ? stillToPay(inv) : 0, sentOn: inv.sentOn, dueOn: inv.dueOn, paidOn: inv.paidOn,
           status, who: whoId ? (people.get(whoId) ?? null) : null, whoId, remindedToday: reminded.has(`invoice-${inv.id}-${day}`),
         },
       }

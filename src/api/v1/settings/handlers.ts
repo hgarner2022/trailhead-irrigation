@@ -1,5 +1,5 @@
 import "server-only"
-import { desc, eq, and } from "drizzle-orm"
+import { desc, eq, and, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { ApiError } from "../../core/errors"
@@ -363,7 +363,8 @@ export const settingsUpdate = defineHandler({
     const leaves = changedLeaves(input.section, before, value)
     if (leaves.length === 0) return settingsOut(org, await isConfirmed(ctx))
     const settings = { ...org.settings, [input.section]: value }
-    await ctx.db.update(s.organization).set({ settings }).where(eq(s.organization.id, org.id))
+    // only this section's key is written (jsonb merge in the database): a whole-value write took every other key back to what this call read, losing a save made in between
+    await ctx.db.update(s.organization).set({ settings: sql`${s.organization.settings} || ${JSON.stringify({ [input.section]: value })}::jsonb` }).where(eq(s.organization.id, org.id))
     await logSettingsChanges(ctx, leaves)
     if (input.section === "bookingLimits") forgetBrakeLimits() // the in-memory brakes keep them for a minute
     if (input.section === "company" || input.section === "reviewCount") revalidateSiteFacts() // the website shows the company's details (src/lib/site/facts.ts)

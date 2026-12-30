@@ -371,6 +371,52 @@ describe("settings", () => {
   })
 })
 
+describe("a Save from a Settings page opened before somebody else's change", () => {
+  // The screen holds every setting, every person and every service as they were when the page was read, and Save sends them all.
+  // `seen` is what the page was read with: only what the person changed on this screen is written.
+  it("writes only what was changed on this screen: another section, another person's own edit, a person added since and another service's price all stay", async () => {
+    const ctx = ctxFor(db, owner)
+    const seenSettings = await settingsOf()
+    const rows = (await callApi(ctx, servicesList, {})).data
+    const seenServices = rows.map((r) => ({ ...liveService(r) }))
+    const ryan = seenSettings.people.find((p) => p.role === "admin")!
+
+    // meanwhile, elsewhere: Billing is saved, a person changes their own phone, a person is added, a price changes
+    await callApi(ctx, (await import("@/api/v1/settings/handlers")).settingsUpdate, { section: "billing", value: { dueDays: 30, collectsSalesTax: false, salesTaxPercent: 0 } })
+    const { peopleUpdate, peopleCreate } = await import("@/api/v1/people/handlers")
+    const theirPhone = (await callApi(ctx, peopleUpdate, { id: ryan.id, phone: "303-555-0177" })).phone
+    const added = await callApi(ctx, peopleCreate, { name: "Added Since" })
+    const { servicesUpdate } = await import("@/api/v1/services/handlers")
+    const blowout = rows.find((r) => r.key === "blowout")!
+    await callApi(ctx, servicesUpdate, { id: blowout.id, price: (blowout.price ?? 0) + 20 })
+
+    // the old page now changes the closed days, the same person's name and the repair's description, and saves
+    const repair = rows.find((r) => r.key === "repair")!
+    const after = { ...seenSettings, changeOnline: { closedDays: 3 }, people: seenSettings.people.map((p) => (p.id === ryan.id ? { ...p, name: `${p.name} Jr` } : p)) }
+    const services = seenServices.map((i) => (i.key === "repair" ? { ...i, description: "Edited on the old page." } : i))
+    expect(await actions.saveSettings(after, services, { settings: seenSettings, services: seenServices })).toEqual({ ok: true, data: undefined })
+
+    const now = await live()
+    expect(now.settings.changeOnline).toEqual({ closedDays: 3 })
+    expect(now.settings.billing.dueDays).toBe(30)
+    const person = (await callApi(ctx, peopleList, { active: "true" })).data
+    expect(person.find((p) => p.id === ryan.id)).toMatchObject({ name: `${ryan.name} Jr`, phone: theirPhone })
+    expect(person.some((p) => p.id === added.id)).toBe(true)
+    const list = (await callApi(ctx, servicesList, {})).data
+    expect(list.find((r) => r.key === "blowout")!.price).toBe((blowout.price ?? 0) + 20)
+    expect(list.find((r) => r.key === "repair")!.description).toBe("Edited on the old page.")
+
+    // put back
+    await callApi(ctx, servicesUpdate, { id: blowout.id, price: blowout.price! })
+    await callApi(ctx, servicesUpdate, { id: repair.id, description: repair.description })
+    const { peopleDeactivate } = await import("@/api/v1/people/handlers")
+    await callApi(ctx, peopleDeactivate, { id: added.id })
+    await callApi(ctx, peopleUpdate, { id: ryan.id, name: ryan.name, phone: ryan.phone ?? null })
+    const fresh = await settingsOf()
+    expect((await actions.saveSettings({ ...fresh, billing: seenSettings.billing, changeOnline: seenSettings.changeOnline })).ok).toBe(true)
+  })
+})
+
 describe("services", () => {
   it("saves a changed description and price through services.update, one call per changed service, and leaves the rest", async () => {
     const ctx = ctxFor(db, owner)

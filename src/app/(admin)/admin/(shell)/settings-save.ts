@@ -73,10 +73,25 @@ const apiFields = (p: PersonOut) => ({
   workingDays: p.workingDays, capacityByKind: p.capacityByKind, seasonStart: p.seasonStart, seasonEnd: p.seasonEnd, hoursStart: p.hoursStart, hoursEnd: p.hoursEnd,
   startAddress: p.startAddress ?? null,
 })
-/** One people.update, then a check that the row the API read back is the one sent: a save that did not take is an error the screen shows, never "Saved". */
-async function updateOnePerson(ctx: Ctx, p: Person): Promise<void> {
-  const now = await callApi(ctx, peopleUpdate, { id: p.id, ...personFields(p), ...linkField(p) })
-  if (now.name !== p.name.trim()) throw new ApiError("conflict", `${p.name.trim()} was not saved. Reload the page and try again.`)
+/**
+ * What the Settings page was read with, when the screen sends it (`SettingsScreen`'s `seen`). The screen holds every section, person and service and Save sends them all, so
+ * without it a page opened before somebody else's change wrote the old values back over theirs (a person's own Profile edit, a section saved on another device, a person
+ * added since, who was removed). With it, only what differs from what the page was read with is written. Absent (the fixtures, an older caller), everything that differs
+ * from the API is written, as before.
+ */
+export interface SeenSettings {
+  settings: OrganizationSettings
+  services?: ServiceItem[]
+}
+
+/** One people.update, then a check that the row the API read back is the one sent: a save that did not take is an error the screen shows, never "Saved". With `was` (the person as the page was read), only the fields changed on the screen travel. */
+async function updateOnePerson(ctx: Ctx, p: Person, was?: Person): Promise<void> {
+  const fields = personFields(p)
+  const old = was ? personFields(was) : null
+  const sent = old ? (Object.fromEntries(Object.entries(fields).filter(([k, v]) => !same(old[k as keyof typeof old], v))) as Partial<typeof fields>) : fields
+  const now = await callApi(ctx, peopleUpdate, { id: p.id, ...sent, ...linkField(p) })
+  // a name this save did not send may have been changed elsewhere since the page was read: that is not this save failing
+  if ("name" in sent && now.name !== p.name.trim()) throw new ApiError("conflict", `${p.name.trim()} was not saved. Reload the page and try again.`)
 }
 /** people.create takes no nulls: a field the person does not have is left out. */
 const defined = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined)) as T
@@ -92,9 +107,16 @@ const CLEARABLE = new Set<string>(["description", "bookableFrom", "bookableTo"])
  * leave empty (a description, a price) is only sent when the screen holds a value for it: the API cannot clear a
  * price, and a cleared description goes as null.
  */
-async function saveServices(ctx: Ctx, after: ServiceItem[]): Promise<void> {
+async function saveServices(ctx: Ctx, after: ServiceItem[], seen?: ServiceItem[]): Promise<void> {
   const rows = (await callApi(ctx, servicesList, {})).data
   const have = new Map(rows.map((r) => [r.id, r]))
+  // the service as the page was read: a field the screen did not change is not written over what the API holds now
+  const was = new Map((seen ?? []).flatMap((x) => (x.id ? [[x.id, x] as const] : [])))
+  const untouched = (id: string, field: (typeof SERVICE_FIELDS)[number] | "checklist", now: unknown) => {
+    const old = was.get(id)
+    if (!old || (field === "checklist" && old.checklist === undefined)) return false
+    return same(CLEARABLE.has(field) ? (old[field] ?? null) : old[field], field === "checklist" ? now : CLEARABLE.has(field) ? (now ?? null) : now)
+  }
   const keys = new Set(rows.map((r) => r.key))
   for (const edited of after) {
     // A service added on the screen has no row: it is made first, then its checklist, which services.create does not take.
@@ -110,11 +132,12 @@ async function saveServices(ctx: Ctx, after: ServiceItem[]): Promise<void> {
     for (const field of SERVICE_FIELDS) {
       const was = row[field]
       const now = CLEARABLE.has(field) ? (edited[field] ?? null) : edited[field]
+      if (untouched(row.id, field, now)) continue
       if (now === undefined || now === null) {
         if (CLEARABLE.has(field) && (was ?? null) !== null) changes[field] = null
       } else if (was !== now) changes[field] = now
     }
-    if (edited.checklist && !same(row.checklist, [...edited.checklist])) changes.checklistTemplate = [...edited.checklist]
+    if (edited.checklist && !untouched(row.id, "checklist", [...edited.checklist]) && !same(row.checklist, [...edited.checklist])) changes.checklistTemplate = [...edited.checklist]
     if (Object.keys(changes).length) await callApi(ctx, servicesUpdate, { id: row.id, ...changes })
   }
 }
@@ -153,8 +176,8 @@ function newServiceInput(edited: ServiceItem, taken: ReadonlySet<string>) {
   }
 }
 
-/** Writes the difference between the API's settings and `after`, then the catalogue's edits; throws the API's own error on the first refusal. */
-export async function saveSettings(ctx: Ctx, after: OrganizationSettings, services?: ServiceItem[]): Promise<void> {
+/** Writes the difference between the API's settings and `after`, then the catalogue's edits; throws the API's own error on the first refusal. With `seen`, only what the screen itself changed (`SeenSettings`). */
+export async function saveSettings(ctx: Ctx, after: OrganizationSettings, services?: ServiceItem[], seen?: SeenSettings): Promise<void> {
   const problems = settingsProblems(after)
   if (problems.length) throw new ApiError("unprocessable", problems[0]!)
   const [people, areas, current] = await Promise.all([callApi(ctx, peopleList, { active: "true" }), callApi(ctx, areasList, {}), callApi(ctx, settingsGet, {})])
@@ -163,27 +186,37 @@ export async function saveSettings(ctx: Ctx, after: OrganizationSettings, servic
   // before anything else, then a promotion), then every other change, and whoever leaves goes last: a new owner plus
   // the old owner's demotion in one save succeeds in that order and in no other.
   const havePeople = new Map(people.data.map((p) => [p.id, p]))
-  const created = after.people.filter((x) => !havePeople.has(x.id))
-  const edited = after.people.filter((p) => havePeople.has(p.id) && (p.calendarFeedUrl !== undefined || !same(apiFields(havePeople.get(p.id)!), personFields(p))))
+  const seenPeople = seen ? new Map(seen.settings.people.map((p) => [p.id, p])) : null
+  // the person as the page was read, and whether the screen changed them
+  const wasPerson = (p: Person) => seenPeople?.get(p.id)
+  const touched = (p: Person) => !wasPerson(p) || !same(personFields(wasPerson(p)!), personFields(p))
+  // a person the page was read with who has since been removed elsewhere is not made again
+  const created = after.people.filter((x) => !havePeople.has(x.id) && !seenPeople?.has(x.id))
+  const edited = after.people.filter((p) => havePeople.has(p.id) && (p.calendarFeedUrl !== undefined || (touched(p) && !same(apiFields(havePeople.get(p.id)!), personFields(p)))))
   const isAdmin = (p: Person) => p.role === "admin"
   const promoted = (p: Person) => isAdmin(p) && havePeople.get(p.id)!.role !== "admin"
   for (const p of created.filter(isAdmin)) await callApi(ctx, peopleCreate, defined({ ...personFields(p), ...linkField(p) }))
-  for (const p of edited.filter(promoted)) await updateOnePerson(ctx, p)
-  for (const p of edited.filter((x) => !promoted(x))) await updateOnePerson(ctx, p)
+  for (const p of edited.filter(promoted)) await updateOnePerson(ctx, p, wasPerson(p))
+  for (const p of edited.filter((x) => !promoted(x))) await updateOnePerson(ctx, p, wasPerson(p))
   for (const p of created.filter((x) => !isAdmin(x))) await callApi(ctx, peopleCreate, defined({ ...personFields(p), ...linkField(p) }))
-  for (const id of havePeople.keys()) if (!after.people.some((p) => p.id === id)) await callApi(ctx, peopleDeactivate, { id })
+  // a person added elsewhere since the page was read is not on the screen, and is not removed for it
+  for (const id of havePeople.keys()) if (!after.people.some((p) => p.id === id) && (!seenPeople || seenPeople.has(id))) await callApi(ctx, peopleDeactivate, { id })
 
   // A town can belong to one area at a time, so areas that give towns up are written before the ones that take them.
   const haveAreas = new Map(areas.data.map((a) => [a.id, a]))
-  const gone = [...haveAreas.keys()].filter((id) => !after.areas.some((a) => a.id === id))
-  const changed = after.areas.filter((a) => haveAreas.has(a.id) && !same({ name: haveAreas.get(a.id)!.name, towns: haveAreas.get(a.id)!.towns }, { name: a.name, towns: a.towns }))
+  const seenAreas = seen ? new Map(seen.settings.areas.map((a) => [a.id, a])) : null
+  const areaTouched = (a: AreaGroup) => !seenAreas?.has(a.id) || !same({ name: seenAreas.get(a.id)!.name, towns: seenAreas.get(a.id)!.towns }, { name: a.name, towns: a.towns })
+  const gone = [...haveAreas.keys()].filter((id) => !after.areas.some((a) => a.id === id) && (!seenAreas || seenAreas.has(id)))
+  const changed = after.areas.filter((a) => haveAreas.has(a.id) && areaTouched(a) && !same({ name: haveAreas.get(a.id)!.name, towns: haveAreas.get(a.id)!.towns }, { name: a.name, towns: a.towns }))
   const shrinks = (a: AreaGroup) => a.towns.every((t) => haveAreas.get(a.id)!.towns.includes(t))
   for (const a of changed.filter(shrinks)) await callApi(ctx, areasUpdate, { id: a.id, name: a.name, towns: a.towns })
   for (const id of gone) await callApi(ctx, areasDelete, { id })
   for (const a of changed.filter((x) => !shrinks(x))) await callApi(ctx, areasUpdate, { id: a.id, name: a.name, towns: a.towns })
-  for (const a of after.areas.filter((x) => !haveAreas.has(x.id))) await callApi(ctx, areasCreate, { name: a.name, towns: a.towns, springOrder: 0, fallOrder: 0 })
+  for (const a of after.areas.filter((x) => !haveAreas.has(x.id) && !seenAreas?.has(x.id))) await callApi(ctx, areasCreate, { name: a.name, towns: a.towns, springOrder: 0, fallOrder: 0 })
 
   // A save from data that carries no billing settings (the fixtures) leaves them as they are.
-  for (const section of SECTIONS) if (after[section] !== undefined && !same(current[section], after[section])) await callApi(ctx, settingsUpdate, { section, value: after[section] })
-  if (services) await saveServices(ctx, services)
+  // A section the screen did not change keeps what the API holds now. One the page was read without (billing before its first save) is compared with the API alone, as before.
+  const sectionTouched = (section: (typeof SECTIONS)[number]) => !seen || seen.settings[section] === undefined || !same(seen.settings[section], after[section])
+  for (const section of SECTIONS) if (after[section] !== undefined && sectionTouched(section) && !same(current[section], after[section])) await callApi(ctx, settingsUpdate, { section, value: after[section] })
+  if (services) await saveServices(ctx, services, seen?.services)
 }
