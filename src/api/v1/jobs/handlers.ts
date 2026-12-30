@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, sql } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { changedFields } from "@/lib/events/diff"
@@ -16,6 +16,7 @@ import { customerFields, propertyInput } from "../customers/schemas"
 import { emitEvent } from "../webhooks/deliver"
 import { Day, Id, Iso, today } from "../shared"
 import { admitCreated, canSee, ownProperties } from "../visible"
+import { propertiesOfCustomer } from "../properties/queries"
 
 /** The street line of the property a job gets when nothing says where the work is (the website form's address is optional). The notes carry the real words. */
 export const PLACEHOLDER_ADDRESS = ADDRESS_NEEDED
@@ -80,7 +81,7 @@ export const jobsCreate = defineHandler({
       }
     }
 
-    const everyProperty = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org))).orderBy(desc(s.property.createdAt), desc(s.property.id))
+    const everyProperty = await propertiesOfCustomer(ctx, customerId)
     // a tech books only at a yard they already see (or a new address): never the customer's other properties
     const properties = ownProperties(ctx, everyProperty)
     let propertyId: string

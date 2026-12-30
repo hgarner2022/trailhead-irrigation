@@ -1,6 +1,6 @@
 # A customer's second property: research, prototype and what the build needs
 
-Dec 30 2026. Status: a Storybook prototype for Hannah's review, nothing wired. Row D of `docs/audit/2026-12-29-office-bug-hunt.md`, and the "Not in this" of `2026-12-30-correct-an-address-research.md`, which is live: correcting one address, Add address where there is none, and never printing "Address needed" to a customer. This is the next piece, on the same components.
+Dec 30 2026. Status: BUILT Dec 30 2026 (Hannah approved the screens and the four new words that day: "ok sure do it"), except "One Season Pass per home" below, which waits on a design she has not seen. Row D of `docs/audit/2026-12-29-office-bug-hunt.md`, and the "Not in this" of `2026-12-30-correct-an-address-research.md`, which is live: correcting one address, Add address where there is none, and never printing "Address needed" to a customer. This is the next piece, on the same components.
 
 **The job of the screen:** a customer has two homes, or moved. Both houses are on their page, and new work goes to the right one.
 
@@ -27,6 +27,12 @@ Storybook, **Admin / Second property**, each at 1280 and 375 (the technician at 
 Components: `PropertiesCard` is new. `PropertyFields` (`add`, `moved`), `CustomerPicker` and `NewJob` (`chooseProperty`), `CustomerPage` (`propertyCard`, `onNewJob`) and the Jobs table (`at`) gained optional props that no live screen passes.
 
 **New words to approve:** "Add property", "Properties", "No property yet", "The 3 visits already complete here will show the new address. If they moved, add a property instead."
+
+## What was built differently from the two lists below
+
+- **One order, the first property first, not the newest.** The approved screens open on the first property, so a call that names none gets that one too (`propertiesOfCustomer`, `src/api/v1/properties/queries.ts`). The office's sheets always send the one chosen.
+- **`PropertiesCard` is the live card for every customer.** The stories (Admin / Second property) draw the live page over sample data.
+- **Correcting an address on the job's page** does not offer Add property: the notice about past visits is the customer page's only.
 
 ## What the API needs
 

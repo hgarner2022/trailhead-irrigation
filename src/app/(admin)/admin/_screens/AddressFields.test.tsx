@@ -4,7 +4,7 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { PlaceSuggestion } from "@/lib/places"
 import { AddressFields, addressValueOf, type AddressEdit } from "./AddressFields"
-import { addressEditOf } from "./address-edit"
+import { addressEditOf, newAddressOf } from "./address-edit"
 
 afterEach(cleanup)
 const google = (over: Partial<PlaceSuggestion> = {}): PlaceSuggestion => ({ id: "g1", label: "950 Spruce St, Louisville, CO", line1: "950 Spruce St", town: "Louisville", state: "CO", zip: "", ...over })
@@ -57,5 +57,15 @@ describe("addressEditOf", () => {
     await e.save({ address: "2 A St", town: "Erie" })
     expect(updateProperty).toHaveBeenCalledWith("p", { address: "2 A St", town: "Erie" })
     expect(await e.onFile!("2 A St", "Erie")).toBeUndefined()
+    expect(whoIsAt).toHaveBeenCalledWith({ propertyId: "p" }, "2 A St", "Erie")
+    // one being added starts empty, asks for the customer and saves as a new property
+    const addProperty = vi.fn().mockResolvedValue({ ok: true, data: undefined })
+    expect(newAddressOf("c", "Erie", { addProperty })).toBeUndefined()
+    const n = newAddressOf("c", "Lafayette", { addProperty, whoIsAt })!
+    expect([n.street, n.town]).toEqual(["", "Lafayette"])
+    await n.onFile!("3 A St", "Lafayette")
+    expect(whoIsAt).toHaveBeenLastCalledWith({ customerId: "c" }, "3 A St", "Lafayette")
+    await n.save({ address: "3 A St", town: "Lafayette" })
+    expect(addProperty).toHaveBeenCalledWith("c", { address: "3 A St", town: "Lafayette" }, {})
   })
 })

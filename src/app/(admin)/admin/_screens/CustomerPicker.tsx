@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { emailProblem, emailSuggestion } from "@/lib/email-check"
 import { formatPhone } from "@/lib/format/contact"
+import { needsAddress } from "@/lib/admin/address-needed"
 import { matchedProperty, placeOf, streetsOf } from "@/lib/admin/properties"
 import { TOWN_NAMES, type AdminData, type Client, type Property, type Town } from "@/lib/admin/types"
 import { SelectField } from "@/components/blocks/SelectField"
@@ -121,18 +122,17 @@ export interface CustomerPickerProps {
   onChange: (next: CustomerChoice) => void
   /** the sheet needs an email: the new-customer box says so and an existing customer with none is asked for one */
   emailRequired?: boolean
-  /** list the properties of a customer who has several, to choose which the work is at. PROTOTYPE (docs/plans/2026-12-30-second-property-plan.md): no live screen passes it */
-  chooseProperty?: boolean
   /** a prefix for the field ids, so two sheets on one page never share one */
   idPrefix: string
 }
 
-export function CustomerPicker({ data, customerId, value, onChange, emailRequired = false, chooseProperty = false, idPrefix }: CustomerPickerProps) {
+export function CustomerPicker({ data, customerId, value, onChange, emailRequired = false, idPrefix }: CustomerPickerProps) {
   const { chosen, isNew, person, query } = value
   const matches = useMemo(() => findCustomers(data.clients, query), [data.clients, query])
   const client = data.clients.find((c) => c.id === chosen)
   const at = placeOf(client, value.propertyId)
-  const several = chooseProperty && (client?.properties?.length ?? 0) > 1 ? client!.properties! : undefined
+  // a customer with several homes: which one the work is at is chosen here, the first (or the one the search named) to begin with
+  const several = (client?.properties?.length ?? 0) > 1 ? client!.properties! : undefined
   const setPerson = (next: Partial<Person>) => onChange({ ...value, person: { ...person, ...next } })
   return (
     <fieldset data-slot="customer-picker">
@@ -157,7 +157,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
                 legend="Property"
                 value={propertyOfChoice(value, data.clients)?.id ?? ""}
                 onChange={(propertyId) => onChange({ ...value, propertyId })}
-                options={several.map((p) => ({ value: p.id, label: p.address ? `${p.address}, ${p.town}` : "Address needed", detail: p.zones ? `${p.zones} zones` : undefined }))}
+                options={several.map((p) => ({ value: p.id, label: needsAddress(p.address) ? (p.address ?? p.town) : `${p.address}, ${p.town}`, detail: p.zones ? `${p.zones} zones` : undefined }))}
               />
             </div>
           )}

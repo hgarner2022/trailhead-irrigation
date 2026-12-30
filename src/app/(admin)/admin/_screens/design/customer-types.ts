@@ -1,11 +1,11 @@
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
-import type { ReactNode } from "react"
 import type { Message, Pass } from "@/lib/admin/types"
 import type { TimelineLine } from "@/lib/events/timeline"
 import type { PhotoItem } from "@/lib/photos/types"
 import type { RecordFact } from "@/components/blocks/RecordPanel"
 import type { PillStatus } from "@/components/blocks/StatusPill"
 import type { CustomerStatus, CustomerStatusFacts } from "@/lib/customers/status"
+import type { PropertyAt } from "../customer-properties"
 import type { PillData } from "./job-fixtures"
 
 // The shapes the customer page takes (docs/plans/2026-11-19-admin-page-layout-research.md): pure data, kept apart from the fixtures that fill them.
@@ -196,13 +196,10 @@ export interface CustomerPageData {
   messages: Message[]
   photos: PhotoItem[]
   notes: TimelineLine[]
+  /** the first property's facts, as the prototype's own page draws them */
   property: RecordFact[]
+  /** every property the customer has, the first they had first: what the live page's Property card lists */
+  properties?: PropertyAt[]
   consent: ConsentData
   area: PassArea
-}
-
-/** PROTOTYPE (docs/plans/2026-12-30-second-property-plan.md): the Properties card in place of Property, and New job opened on the page; no live screen passes them. */
-export interface PropertyPrototype {
-  propertyCard?: ReactNode
-  onNewJob?: () => void
 }

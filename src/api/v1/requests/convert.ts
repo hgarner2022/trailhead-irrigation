@@ -21,6 +21,7 @@ import { PLACEHOLDER_ADDRESS, PLACEHOLDER_TOWN } from "../jobs/handlers"
 import { recordChange } from "../passes/queries"
 import { insertQuote, loadQuote, taxRuleFor, type QuoteRow } from "../quotes/queries"
 import { servicePriceFor } from "../visits/office"
+import { propertiesOfCustomer } from "../properties/queries"
 import type { RequestRow } from "./queries"
 import { loadRequest } from "./queries"
 
@@ -51,7 +52,7 @@ async function propertyFor(ctx: Ctx, customerId: string, request: RequestRow): P
   // a request kept before its address was read apart still has the town and ZIP in the street
   const r = request.street && !request.town && !request.zip ? { ...request, ...splitTypedAddress(request.street, area) } : request
   const town = townOf(r, area)
-  const existing = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org)))
+  const existing = await propertiesOfCustomer(ctx, customerId)
   if (r.street) {
     const same = existing.find((p) => normalizeStreet(p.address) === normalizeStreet(r.street!))
     if (same) return same.id

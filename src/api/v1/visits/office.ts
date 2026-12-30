@@ -28,6 +28,7 @@ import { tellCanceledByUs } from "./tell-cancel"
 import { VisitOut } from "./schemas"
 import { assignee, PersonIdAlias, placeVisit } from "./handlers"
 import { admitCreated, canSee, isTech, ownPersonId, ownProperties } from "../visible"
+import { propertiesOfCustomer } from "../properties/queries"
 
 // A Late visit (`not-closed`: its day passed and nobody marked it complete) is still open work: the office's screens keep Not complete, Edit and Cancel visit on it.
 const OPEN_STATES = ["unscheduled", "scheduled", "not-closed"] as const
@@ -247,7 +248,7 @@ export const visitsCreate = defineHandler({
     } else {
       const [c] = await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.id, customerId), eq(s.customer.organizationId, org)))
       if (!c || !canSee(ctx, "customer", c.id)) throw notFound("Customer")
-      const everyProp = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org)))
+      const everyProp = await propertiesOfCustomer(ctx, customerId)
       // a tech books only at a yard they already see: never the customer's other properties
       const props = ownProperties(ctx, everyProp)
       const prop = input.propertyId ? props.find((p) => p.id === input.propertyId) : props[0]

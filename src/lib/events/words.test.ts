@@ -174,7 +174,7 @@ describe("techEvent", () => {
     for (const kind of ["note", "job.sold", "pass.cancelled", "pass.inspection-added", "visit.done", "visit.edited", "visit.cancelled"]) expect(techEvent({ kind, detail: {} }), kind).not.toBeNull()
   })
   it("drops money, card, consent, contact and unknown kinds", () => {
-    for (const kind of ["payment.succeeded", "payment.failed", "payment.refunded", "invoice.sent", "invoice.paid", "card.saved", "card.failed", "consent", "customer.edited", "property.edited", "job.cancelled", "widget.exploded"])
+    for (const kind of ["payment.succeeded", "payment.failed", "payment.refunded", "invoice.sent", "invoice.paid", "card.saved", "card.failed", "consent", "customer.edited", "property.added", "property.edited", "job.cancelled", "widget.exploded"])
       expect(techEvent({ kind, detail: {} }), kind).toBeNull()
   })
   it("strips amount, price, total, reference, gate, access and contact fields from the detail it keeps, and changes nothing else", () => {

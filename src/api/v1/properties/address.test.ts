@@ -7,8 +7,9 @@ import { ADDRESS_NEEDED } from "@/lib/admin/address-needed"
 import { eventWords } from "@/lib/events/words"
 import { enqueueMissingGeocodes, geocodeProperty } from "@/lib/geocode"
 import { callApi } from "../../core/call"
+import { visitsCreate } from "../visits/office"
 import { apiDb, ctxFor, eventsOf, ORG, owner, writeKey } from "../../test-helpers"
-import { propertiesAtAddress, propertiesUpdate } from "./handlers"
+import { propertiesAtAddress, propertiesCreate, propertiesUpdate } from "./handlers"
 
 let db: TestDb
 let id: string
@@ -64,6 +65,38 @@ describe("properties.atAddress", () => {
     expect((await ask("500 briggs st.")).customer).toEqual({ id: c!.id, name: "Nora Neighbor" })
     expect((await ask("500 briggs st.", "Lafayette")).customer).toBeNull()
     expect((await ask("480 Briggs St")).customer).toBeNull()
+  })
+})
+
+describe("properties.create", () => {
+  const add = (over: object = {}) => callApi(ctxFor(db, owner), propertiesCreate, { customerId: "c100", address: " 311  S Public Rd ", town: "Lafayette", zones: 5, contactPhone: "303 555 0148", ...over })
+  const count = async () => (await db.select().from(s.property).where(eq(s.property.customerId, "c100"))).length
+
+  it("adds a second property beside the first, looks it up and says so once in the customer's story", async () => {
+    const before = await row()
+    const out = await add()
+    expect(out).toMatchObject({ customerId: "c100", address: "311 S Public Rd", town: "Lafayette", zones: 5, mustBeHome: false, contactPhone: "+13035550148" })
+    expect(await row()).toEqual(before)
+    expect((await lookups()).map((q) => q.payload)).toEqual([{ propertyId: out.id }])
+    const events = await eventsOf(db, { aboutId: out.id })
+    expect(events.map((e) => [e.kind, e.customerId, eventWords(e as never).what])).toEqual([["property.added", "c100", "Property added: 311 S Public Rd, Lafayette"]])
+    // work goes to the property named, and to the first when none is
+    const named = await callApi(ctxFor(db, owner), visitsCreate, { customerId: "c100", kind: "repair", propertyId: out.id })
+    const unnamed = await callApi(ctxFor(db, owner), visitsCreate, { customerId: "c100", kind: "repair" })
+    expect([named.propertyId, unnamed.propertyId]).toEqual([out.id, id])
+  })
+  it("refuses an address this customer already has, one that is not an address, and a customer who is not there", async () => {
+    const had = await count()
+    await expect(add({ address: "480 briggs street", town: "Erie" })).rejects.toMatchObject({ code: "conflict", message: "This customer already has that address." })
+    await expect(add({ address: ADDRESS_NEEDED })).rejects.toMatchObject({ code: "invalid" })
+    await expect(add({ customerId: "c-nope" })).rejects.toMatchObject({ code: "not_found" })
+    expect(await count()).toBe(had)
+  })
+  it("asks who else is there for the customer a property is being added to, and needs one of the two ids", async () => {
+    const ask = (of: object, address: string) => callApi(ctxFor(db, owner), propertiesAtAddress, { ...of, address, town: "Erie" })
+    expect((await ask({ customerId: "c100" }, "500 Briggs St")).customer?.name).toBe("Nora Neighbor")
+    expect((await ask({ customerId: "c100" }, "480 Briggs St")).customer).toBeNull()
+    await expect(ask({}, "500 Briggs St")).rejects.toMatchObject({ code: "invalid" })
   })
 })
 

@@ -57,7 +57,7 @@ export interface PropertyFieldsProps {
   /** the property's address, first in the form; left out, the form is the yard alone */
   address?: AddressEdit
   actions?: VisitActions
-  /** a property being added: an address is needed and `save` makes it. PROTOTYPE (docs/plans/2026-12-30-second-property-plan.md): no live screen passes it, nor `moved` */
+  /** a property being added: an address is needed and `save` makes it. (`properties.create`) */
   add?: (address: { address: string; town: Town }, yard: YardChanges) => Promise<Outcome>
   /** the visits already complete here, which a changed address would rewrite, and the way to add the new house instead */
   moved?: { complete: number; onAdd: () => void }

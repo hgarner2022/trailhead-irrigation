@@ -4,7 +4,7 @@ import { DesignShell } from "../DesignShell"
 import { expectTablesFitTheirCards } from "../fit-the-card"
 import { CustomerProperties } from "./CustomerProperties"
 
-// A customer with more than one property, for Hannah's review (docs/plans/2026-12-30-second-property-plan.md): two homes, or a customer who moved. Clickable, and nothing is saved anywhere.
+// A customer with more than one property (docs/plans/2026-12-30-second-property-plan.md): two homes, or a customer who moved. The live customer page over sample data: clickable, and nothing is saved anywhere.
 // Correcting one address is already live (Admin / Customer address). Type "950", "123" or "311" in the Address box to see the list. At 1280 and at 375.
 
 const meta = {
@@ -32,6 +32,7 @@ const toTheCard = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   window.scrollBy(0, -80)
 }
 const card = async (name: string) => within((await screen.findByRole("heading", { name })).closest("section")!)
+const press = async (name: string) => userEvent.click((await card("Property")).getByRole("button", { name }))
 const retype = async (box: HTMLElement, words: string) => (await userEvent.clear(box), await userEvent.type(box, words))
 
 /** 1. One property, as today, with Add property under it. */
@@ -39,7 +40,7 @@ export const OneProperty: Story = { name: "1. One property", globals: laptop }
 export const OnePropertyPhone: Story = { ...OneProperty, name: "1. One property, phone", globals: phone, play: toTheCard }
 
 /** 2. Add property: the page's own fields, empty, the address first. */
-export const AddProperty: Story = { name: "2. Add a property", args: { editing: "new" }, globals: laptop, play: toTheCard }
+export const AddProperty: Story = { name: "2. Add a property", globals: laptop, play: async (ctx) => (await press("Add property"), await toTheCard(ctx)) }
 export const AddPropertyPhone: Story = { ...AddProperty, name: "2. Add a property, phone", globals: phone }
 
 /** 3. Two properties: one row each, one open at a time. Each job says which property it is at. */
@@ -53,9 +54,9 @@ export const NewJobChoosePhone: Story = { ...NewJobChoose, name: "4. New job, ch
 /** 5. Changing the address of a home with visits already complete: it says they will show the new address, and offers Add property for somebody who moved. */
 export const Moved: Story = {
   name: "5. They moved",
-  args: { editing: "pr-home" },
   globals: laptop,
   play: async (ctx) => {
+    await press("Edit")
     await retype(await (await card("Property")).findByRole("combobox", { name: "Address" }), "950 spruce")
     await userEvent.click(await screen.findByRole("option", { name: /950 Spruce St/ }))
     await expect(await screen.findByText(/The 3 visits already complete here will show the new address/)).toBeInTheDocument()
@@ -82,10 +83,10 @@ export const Tech: Story = {
 // The paths, pressed (not in the sidebar, run by `npm run test:stories`).
 
 export const PlayAddASecond: Story = {
-  args: { editing: "new" },
   globals: laptop,
   tags: HIDDEN,
   play: async () => {
+    await press("Add property")
     const c = await card("Property")
     const add = c.getByRole("button", { name: "Add property" })
     const box = c.getByRole("combobox", { name: "Address" })

@@ -16,16 +16,15 @@ import { CustomerCard } from "@/components/blocks/CustomerCard"
 import { SectionCard } from "@/components/blocks/SectionCard"
 import { StatusPill } from "@/components/blocks/StatusPill"
 import { SummaryBand, type SummaryItem } from "@/components/blocks/SummaryBand"
-import { useToast } from "@/components/blocks/Toast"
-import { useUndoToast } from "@/components/blocks/Toast"
+import { useToast, useUndoToast } from "@/components/blocks/Toast"
 import { DoNotServiceTag } from "@/components/blocks/DoNotServiceTag"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { customerStatusOf } from "@/lib/customers/status"
-import type { AdminData, Yard } from "@/lib/admin/types"
+import type { AdminData } from "@/lib/admin/types"
 import { NewJob } from "../NewJob"
 import { needsAddress } from "@/lib/admin/address-needed"
-import { AddressNeeded, backToProperty, type AddressEdit } from "../AddressFields"
-import { PropertyFields } from "../PropertyFields"
+import { AddressNeeded, type AddressEdit } from "../AddressFields"
+import type { PropertyAt } from "../customer-properties"
 import { TextDialog } from "../VisitEditText"
 import { ReminderConfirm } from "../invoices/InvoiceDialogs"
 import type { Outcome } from "../action-types"
@@ -37,7 +36,7 @@ import { LiveCollect, LiveRefund, type RecordPayment } from "./CustomerMoneyDial
 import { CollectDialog, CopyDialog, EditDetailsDialog, LiveDelete, MergeDialog, contactOf, type EditedDetails } from "./CustomerDialogs"
 import { MessagesTable, JobsTable } from "./CustomerTables"
 import { cardLinkCopy, deleteCustomerCopy, mergeCopy, refundCopy } from "./confirm-copy"
-import { AS_OF, STATUS_PILL, type CustomerPageData, type PropertyPrototype } from "./customer-fixtures"
+import { AS_OF, STATUS_PILL, type CustomerPageData } from "./customer-fixtures"
 import { CustomerQuotes } from "./CustomerQuotes"
 import { MessageDialog } from "./MessageDialog"
 import { ReminderDialog } from "./ReminderDialog"
@@ -46,6 +45,7 @@ import { TextLink } from "@/components/blocks/TextLink"
 import { customerHeading } from "@/lib/admin/record-title"
 import { listCrumb } from "@/components/blocks/admin-nav"
 import { jobUrl } from "@/lib/admin/links"
+import { PropertiesCard } from "./properties/PropertiesCard"
 import { customerHeader, type CustomerDialog, type HeaderAct } from "./customer-page-actions"
 import { TECH_HIDDEN_FACTS } from "./record-page-model"
 
@@ -62,7 +62,7 @@ export type { CustomerDialog }
 /**
  * The live admin's side of the page (docs/plans/2026-12-07-build-plan.md, stage 4): the reviewed page on real data. Every button of the old customer panel is here,
  * on the page: New job and Sell a Season Pass open the New job sheet (`data`, `actions.createVisit`, `actions.sellPass`), Send a text is the live text dialog,
- * Edit saves name, phone and email (`onSaveDetails`), the Property card's Edit opens the yard's fields in place (`actions.updateProperty`), Send card link
+ * Edit saves name, phone and email (`onSaveDetails`), the Property card lists every property, each with its Edit in place (`actions.updateProperty`), and Add property (`actions.addProperty`), Send card link
  * and Check delivery and Add note and Record phone opt-out run their actions, and Remind runs `onRemind`. Since Dec 16 2026: Archive customer and Unarchive
  * (`onArchive`, `onUnarchive`), the Do not service box of Edit (saved by `onSaveDetails`) and the Consent card's Contact by (`onContactBy`). What has no backend
  * yet stays out (Merge, and the marketing text switch: nothing sends marketing texts). The email marketing switch (`onEmailOffers`) is live since Dec 17 2026, and the customer's own Photos (`customerPhotosOf`, no Remove). Since Dec 17 2026: Delete customer (`onDelete`, `customers.delete`), offered as in the
@@ -74,10 +74,8 @@ export interface LiveCustomer {
   /** ISO datetime of now: the status, the season and the notes read from it */
   today: string
   actions: VisitActions
-  /** the first property, for Edit property; absent when the customer has none */
-  property?: { id: string; yard: Yard }
-  /** that property's address, corrected in Edit property and added from the notice (`addressEditOf`); a technician's page hands none in */
-  address?: AddressEdit
+  /** the address box of one of the customer's properties (its Edit, and the notice of one that has none), or of one being added (`address-edit.ts`); a technician's page hands none in */
+  addressOf?: (property?: PropertyAt) => AddressEdit | undefined
   /** the pass the card link hangs on (the customer's newest) */
   passId?: string
   onSaveDetails: (v: EditedDetails) => Promise<Outcome>
@@ -114,7 +112,7 @@ export function bandOf(d: CustomerPageData, tech = false): SummaryItem[] {
   return tech ? all.filter((i) => i.label !== "Unpaid" && i.label !== "Card on file") : all
 }
 
-export interface CustomerPageProps extends PropertyPrototype {
+export interface CustomerPageProps {
   customer: CustomerPageData
   /** the dialog open on first render (the stories that show one) */
   initialDialog?: CustomerDialog
@@ -134,9 +132,8 @@ export interface CustomerPageProps extends PropertyPrototype {
   live?: LiveCustomer
 }
 
-export function CustomerPage({ customer: d, initialDialog = null, initialConsent = null, unbuilt = false, readOnly = false, tech = false, onCheckDelivery, onOptOut, propertyCard, onNewJob, live }: CustomerPageProps) {
+export function CustomerPage({ customer: d, initialDialog = null, initialConsent = null, unbuilt = false, readOnly = false, tech = false, onCheckDelivery, onOptOut, live }: CustomerPageProps) {
   const router = useRouter()
-  const [editingYard, setEditingYard] = useState(false)
   const [dialog, setDialog] = useState<CustomerDialog>(initialDialog)
   // the payment or invoice row a refund or a reminder was opened from
   const [row, setRow] = useState<{ id?: string; number?: string; amount: string; how?: string; methodLabel?: string; due?: string; pastDue?: boolean } | null>(null)
@@ -163,8 +160,11 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const open = (which: CustomerDialog) => () => setDialog(which)
   // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
   const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined || Boolean(d.collect), tech, hasPass: d.area.kind === "pass" && d.area.pass.status === "active", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId || live?.actions.sendCustomerCardLink), canArchive: Boolean(live?.onArchive), canDelete: Boolean(live?.onDelete), canCollect: Boolean(live?.onRecordPayment && d.collect) })
-  const act = (a: HeaderAct): FooterAction => (onNewJob && a.label === "New job" ? { label: a.label, onClick: onNewJob } : a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
+  const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
   const property = tech || readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
+  // the first of their properties nobody has given an address for
+  const unplaced = tech ? undefined : d.properties?.find((p) => p.address && needsAddress(p.address))
+  const needed = unplaced && live?.addressOf?.(unplaced)
   const optOut = async () => {
     const out = await onOptOut!()
     toast(out.ok ? "Marketing opt-out recorded." : out.message)
@@ -196,8 +196,8 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
                 </Button>
               )}
             </p>
-          ) : live?.address && !tech && needsAddress(live.address.street) ? (
-            <AddressNeeded edit={live.address} />
+          ) : needed ? (
+            <AddressNeeded key={unplaced!.id} edit={needed} />
           ) : undefined
         }
         band={<SummaryBand items={bandOf(d, tech)} />}
@@ -206,13 +206,13 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
         aside={
           <>
             <CustomerCard title="Contact" id="contact-h" phone={d.contact.phone.text} email={d.contact.email} action={readOnly || tech ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>} />
-            {propertyCard ?? <SectionCard title="Property" id="property-h" action={readOnly || tech ? undefined : live ? (live.property && !editingYard ? <TextLink onClick={() => setEditingYard(true)}>Edit</TextLink> : undefined) : <TextLink onClick={open("edit")}>Edit</TextLink>}>
-              {live?.property && editingYard ? (
-                <PropertyFields propertyId={live.property.id} yard={live.property.yard} address={live.address} actions={live.actions} onDone={() => (setEditingYard(false), live.address && backToProperty())} onCancel={() => setEditingYard(false)} />
-              ) : (
-                <RecordFacts divided rows={[["Address", live?.address && needsAddress(d.address[0]) ? "Address needed" : d.address.filter(Boolean).join(", ")], ...property]} />
-              )}
-            </SectionCard>}
+            {live ? (
+              <PropertiesCard properties={d.properties ?? []} addressOf={live.addressOf} actions={live.actions} onAdd={live.actions.addProperty && ((at, yard) => live.actions.addProperty!(d.id, at, yard))} tech={tech || readOnly} />
+            ) : (
+              <SectionCard title="Property" id="property-h" action={readOnly || tech ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>}>
+                <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
+              </SectionCard>
+            )}
             {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} onContactBy={live?.onContactBy} onEmailMarketing={live?.onEmailOffers} />}
           </>
         }

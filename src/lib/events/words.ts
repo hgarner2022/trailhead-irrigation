@@ -274,6 +274,7 @@ function whatOf(e: EventForWords, whoName?: string | null, timing?: SeasonTiming
       const fields = fieldList(d.changed)
       return fields.length ? `Customer details changed: ${fields.join(", ")}` : "Customer details changed"
     }
+    case "property.added": return str(d.address) ? `Property added: ${str(d.address)}` : "Property added"
     case "property.edited": {
       const at = obj(d.address)
       const moved = str(at.to) ? (str(at.from) ? `Address changed from ${str(at.from)} to ${str(at.to)}` : `Address added: ${str(at.to)}`) : null
@@ -314,7 +315,7 @@ const TECH_STRIPPED = ["amount", "price", "total", "reference", "gateCode", "acc
 
 /**
  * An event as a tech may read it: null for a kind they do not see (`payment.*`, `invoice.*`, `card.*`, `consent`,
- * `customer.edited`, `property.edited`, anything unknown), and for the rest the detail without money, gate, access or contact
+ * `customer.edited`, `property.added`, `property.edited`, anything unknown), and for the rest the detail without money, gate, access or contact
  * fields and a `who` that is never an email.
  */
 export function techEvent<T extends { kind: string; detail: Record<string, unknown>; who?: string; whoName?: string | null }>(event: T): T | null {

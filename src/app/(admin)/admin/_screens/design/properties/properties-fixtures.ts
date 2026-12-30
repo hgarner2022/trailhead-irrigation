@@ -2,9 +2,9 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, Client } from "@/lib/admin/types"
 import { customerPageOf } from "../customer-fixtures"
 import type { CustomerPageData } from "../customer-types"
-import type { PropertyAt } from "./PropertiesCard"
+import type { PropertyAt } from "../../customer-properties"
 
-// Sample data for the second property prototype (docs/plans/2026-12-30-second-property-plan.md): Andrea Dalton with one property and with two, and a new customer with none.
+// Sample data for the second property stories (docs/plans/2026-12-30-second-property-plan.md): Andrea Dalton with one property and with two, and a new customer with none.
 // Nothing here is read by a live screen.
 
 export type PropertiesStart = "one" | "two" | "none"
@@ -23,7 +23,7 @@ export function customerWith(start: PropertiesStart, properties: readonly Proper
   const second = properties.find((p) => p.id === RENTAL.id)
   const rental = second && { id: "j-rental", name: "Sprinkler repair", open: true, sortDay: "2026-11-20", day: { iso: "2026-11-20", label: "Nov 20, 2026", time: "11:00 am", stops: 2 }, who: "Ryan Garner", status: "scheduled" as const, statusLabel: "Scheduled", money: null, at: second.address }
   const jobs = [...page.jobs, ...(rental ? [rental] : [])]
-  return { ...page, subtitle: [since, where].filter(Boolean).join(" · "), jobs: properties.length > 1 ? jobs.map((j) => ({ ...j, at: j.at ?? first!.address })) : jobs }
+  return { ...page, properties: [...properties], subtitle: [since, where].filter(Boolean).join(" · "), jobs: properties.length > 1 ? jobs.map((j) => ({ ...j, at: j.at ?? first!.address })) : jobs }
 }
 
 /** The admin data New job reads, holding this one customer and their properties. */

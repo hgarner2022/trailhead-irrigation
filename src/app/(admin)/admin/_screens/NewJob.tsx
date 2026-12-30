@@ -50,8 +50,6 @@ export interface NewJobProps {
   onOpenChange: (open: boolean) => void
   /** the customer already chosen, when it opens from a customer */
   customerId?: string
-  /** list a customer's properties when they have several (`CustomerPicker`). PROTOTYPE: no live screen passes it */
-  chooseProperty?: boolean
   actions?: VisitActions
   /** what the sheet opens with; the catalog's filled-in stories */
   initial?: NewJobInitial
@@ -76,7 +74,7 @@ export const sheetDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDa
 /** The active services the sheet offers: the screen's own, else the site's catalogue. */
 const offered = (data: AdminData): readonly ServiceItem[] => (data.services ?? (SERVICE_LIST as readonly ServiceItem[])).filter((s) => s.active !== false)
 
-export function NewJob({ data, today, open, onOpenChange, customerId, actions, initial = {}, onCreated, day, quotes, onNewQuote, bestTimes, field, chooseProperty }: NewJobProps) {
+export function NewJob({ data, today, open, onOpenChange, customerId, actions, initial = {}, onCreated, day, quotes, onNewQuote, bestTimes, field }: NewJobProps) {
   const host = useOpenRecord()
   const [choice, setChoice] = useState<CustomerChoice>(initial.customer ?? emptyChoice(customerId))
   const startWith = initial.choice === SEASON_PASS ? SEASON_PASS : initial.choice ? serviceGroupId(initial.choice) : ""
@@ -118,7 +116,7 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
           <SheetDescription>Work taken by phone or at the door. It needs a customer and what we are doing.</SheetDescription>
         </SheetHeader>
         <div className={cn("flex flex-1 flex-col gap-5 overflow-y-auto p-4", field && "pb-0")}>
-          <CustomerPicker data={data} customerId={customerId} value={choice} onChange={(next) => (chooseProperty && next.propertyId !== choice.propertyId && setZones(null), setChoice(next))} chooseProperty={chooseProperty} emailRequired={isPass} idPrefix="nj" />
+          <CustomerPicker data={data} customerId={customerId} value={choice} onChange={(next) => (next.propertyId !== choice.propertyId && setZones(null), setChoice(next))} emailRequired={isPass} idPrefix="nj" />
 
           <div>
             {field ? (
