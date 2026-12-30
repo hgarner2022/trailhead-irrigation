@@ -118,6 +118,35 @@ describe("carryPassesOn", () => {
     expect((await jobsOf(customer.id)).length).toBe(2)
   })
 
+  it("does not make next season's pass again after somebody canceled it", async () => {
+    const { customer, pass } = await customerWithPass("Gus")
+    await finish(pass.jobId)
+    await carryPassesOn(db, { organizationId: ORG, today: TODAY, now: NOW })
+    await db.update(s.job).set({ cancelledAt: NOW }).where(eq(s.job.renewsJobId, pass.jobId))
+    await carryPassesOn(db, { organizationId: ORG, today: "2027-11-21", now: new Date("2027-11-21T17:00:00Z") })
+    await carryPassesOn(db, { organizationId: ORG, today: "2028-03-01", now: new Date("2028-03-01T17:00:00Z") })
+    expect((await jobsOf(customer.id)).map((j) => j.season).sort()).toEqual([2027, 2028])
+  })
+
+  it("does not go back to an older pass when a later one sold by hand was canceled", async () => {
+    const { customer, pass } = await customerWithPass("Ida", { season: 2026 })
+    await finish(pass.jobId)
+    const later = await passFixture(db, { customerId: customer.id, season: 2027, zones: 7 })
+    await db.update(s.job).set({ cancelledAt: NOW }).where(eq(s.job.id, later.jobId))
+    await carryPassesOn(db, { organizationId: ORG, today: TODAY, now: NOW })
+    expect((await jobsOf(customer.id)).length).toBe(2)
+  })
+
+  it("carries on the pass a mover bought for the new house, and not the canceled one", async () => {
+    const { customer, pass: old } = await customerWithPass("Jo")
+    await finish(old.jobId)
+    await db.update(s.job).set({ cancelledAt: NOW }).where(eq(s.job.id, old.jobId))
+    const bought = await passFixture(db, { customerId: customer.id, season: 2027, zones: 9 })
+    await finish(bought.jobId)
+    await carryPassesOn(db, { organizationId: ORG, today: TODAY, now: NOW })
+    expect((await jobsOf(customer.id)).filter((j) => j.season === 2028).map((j) => j.renewsJobId)).toEqual([bought.jobId])
+  })
+
   it("queues no message for anyone", async () => {
     expect((await db.select().from(s.messageLog).where(eq(s.messageLog.kind, "purchase-confirmation"))).filter((m) => m.createdAt >= NOW).length).toBe(0)
   })
