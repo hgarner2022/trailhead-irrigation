@@ -29,6 +29,8 @@ async function activePass() {
   await setPass(db, pass.id, { status: "active" })
   await db.update(s.customer).set({ stripeCustomerId: "cus_1", ...card }).where(eq(s.customer.id, pass.customer!.id))
   const visit = (kind: string) => pass.visits.find((v) => v.kind === kind)!.id
+  // only work marked done is charged
+  await db.update(s.visit).set({ status: "completed", completedOn: "2027-05-06" }).where(eq(s.visit.jobId, pass.id))
   return { passId: pass.id, customerId: pass.customer!.id, turnOn: visit("turn-on"), blowout: visit("blowout") }
 }
 const messages = (customerId: string) => db.select().from(s.messageLog).where(eq(s.messageLog.customerId, customerId))
@@ -36,6 +38,7 @@ const messages = (customerId: string) => db.select().from(s.messageLog).where(eq
 describe("chargeVisit", () => {
   it("charges the card, marks the visit, and queues a receipt naming the next visit and its preference words", async () => {
     const p = await activePass()
+    await db.update(s.visit).set({ status: "unscheduled", completedOn: null }).where(eq(s.visit.id, p.blowout))
     await db.update(s.customer).set({ cardFailedAt: new Date("2027-05-01T00:00:00Z") }).where(eq(s.customer.id, p.customerId))
     const { stripe, calls } = stubStripe()
     expect(await chargeVisit(db, stripe, p.turnOn, opts)).toBe("charged")
@@ -144,6 +147,14 @@ describe("chargeVisit", () => {
     expect(await messages(p.customerId)).toHaveLength(0)
   })
 
+  it("charges nothing for a visit that is not marked done", async () => {
+    const p = await activePass()
+    await db.update(s.visit).set({ status: "scheduled", completedOn: null }).where(eq(s.visit.id, p.turnOn))
+    const { stripe, calls } = stubStripe()
+    expect(await chargeVisit(db, stripe, p.turnOn, opts)).toBe("not-done")
+    expect(calls.paymentIntentsCreate).not.toHaveBeenCalled()
+  })
+
   it("charges nothing on a canceled pass and nothing for a booking visit", async () => {
     const p = await activePass()
     await setPass(db, p.passId, { status: "cancelled" })
@@ -167,8 +178,6 @@ describe("applyCardUpdate", () => {
     const p = await activePass()
     const failing = stubStripe({ charge: () => { throw declined() } })
     await chargeVisit(db, failing.stripe, p.turnOn, opts)
-    // the retry is only for a visit that is Done and not paid
-    await db.update(s.visit).set({ status: "completed", completedOn: "2027-05-06" }).where(eq(s.visit.id, p.turnOn))
     const sessions = { cs_up: completeSession("cs_up", { purpose: "card-update", passId: p.passId }, { pm: "pm_new", last4: "1111", expYear: 2031, expMonth: 1 }) }
     const { stripe, calls } = stubStripe({ sessions })
     expect(await applyCardUpdate(db, stripe, "cs_up", NOW)).toBe("applied")
@@ -206,8 +215,8 @@ describe("applyCardUpdate across passes", () => {
     expect(second.id).not.toBe(p.passId)
     await setPass(db, second.id, { status: "active" })
     const otherVisit = second.visits.find((v) => v.kind === "turn-on")!.id
-    await chargeVisit(db, stubStripe({ charge: () => { throw declined() } }).stripe, otherVisit, opts)
     await db.update(s.visit).set({ status: "completed", completedOn: "2027-05-06" }).where(eq(s.visit.id, otherVisit))
+    await chargeVisit(db, stubStripe({ charge: () => { throw declined() } }).stripe, otherVisit, opts)
     const { stripe } = stubStripe({ sessions: { cs_two: completeSession("cs_two", { purpose: "card-update", passId: p.passId }, { pm: "pm_new2", last4: "9999" }) } })
     expect(await applyCardUpdate(db, stripe, "cs_two", NOW)).toBe("applied")
     expect(await db.select().from(s.job).where(eq(s.job.customerId, p.customerId))).toHaveLength(2)
