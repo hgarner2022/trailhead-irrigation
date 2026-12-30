@@ -3,7 +3,7 @@ import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { jevMode } from "@/lib/flags"
 import { reportError } from "@/lib/sentry/report"
-import { jevModel } from "./limits"
+import { JEV_MODEL } from "./limits"
 import type { OpenTime } from "./options"
 
 // The log of what Jev would have chosen beside what our own rule chose (docs/JEV.md, "The log"). It is the only thing Jev's code writes besides its money counter, it is written in
@@ -39,7 +39,7 @@ export async function logSuggestions(ctx: { db: Database; organizationId: string
           organizationId: ctx.organizationId,
           runId,
           mode,
-          model: jevModel(),
+          model: JEV_MODEL,
           question: row.question,
           visitId: row.visitId ?? null,
           propertyId: row.propertyId ?? null,

@@ -43,16 +43,3 @@ export function shownTimes<T extends OpenTime>() {
     },
   }
 }
-
-export const REASON_MAX = 160
-
-/** Jev's one line of why, kept only when it is short, one line, and every number in it is one of the time's own. Jev does no arithmetic, so any other number is a guess. */
-export function reasonOf(raw: string, time: OpenTime): string | null {
-  const reason = raw.trim()
-  if (!reason || reason.length > REASON_MAX || /[\n\r<>@]/.test(reason)) return null
-  const hour = (hhmm: string) => Number(hhmm.slice(0, 2))
-  const own = new Set([...`${time.day} ${time.start} ${time.end}`.matchAll(/\d+/g)].map((m) => Number(m[0])))
-  for (const t of [time.start, time.end]) own.add(hour(t) % 12 || 12)
-  own.add(Math.round(time.added))
-  return [...reason.matchAll(/\d+/g)].every((m) => own.has(Number(m[0]))) ? reason : null
-}
