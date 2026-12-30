@@ -23,6 +23,7 @@ import { today } from "../shared"
 import { finishPurchase, tellTomorrow } from "./finish"
 import { loadPass, passDetail, recordChange } from "./queries"
 import { admitCreated, canSee, isTech, ownProperties } from "../visible"
+import { propertiesOfCustomer } from "../properties/queries"
 import { PassDetail, passSellInput } from "./schemas"
 
 export const passesSell = defineHandler({
@@ -61,7 +62,7 @@ export const passesSell = defineHandler({
         if (!input.email) throw new ApiError("invalid", "This customer has no email on file. Add one: the confirmation and the pass card go by email", [{ path: "email", message: "An email is needed" }])
         ;[customer] = (await ctx.db.update(s.customer).set({ ...cleanContact({ email: input.email }), updatedAt: ctx.now }).where(eq(s.customer.id, known.id)).returning()) as [typeof s.customer.$inferSelect]
       }
-      const everyProp = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customer.id), eq(s.property.organizationId, org)))
+      const everyProp = await propertiesOfCustomer(ctx, customer.id)
       // a tech sells only for a yard they already see: never the customer's other properties, whose zone count this call would overwrite
       const props = ownProperties(ctx, everyProp)
       const found = input.propertyId ? props.find((p) => p.id === input.propertyId) : props[0]

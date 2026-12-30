@@ -50,10 +50,9 @@ function render(id: "c-dana" | "c-nora", tech: boolean, invoices: ApiInvoiceRow[
   // Dana has texted back once: her reply sits in the Messages card as Replied by text (from the shared inbox, `conversations.get`)
   const replies = id === "c-dana" ? [{ id: "in-dana", direction: "in" as const, body: "Gate will be unlocked.", at: "2026-11-11T18:20:00Z" }] : []
   const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices, quotes: [], replies, createdAt: "2026-04-14T15:00:00Z", tech, deletable })
-  const first = client.properties?.[0]
   return (
     <AdminShell current="customers" user={{ initials: "HG", name: "Hannah" }} tech={tech}>
-      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : undefined, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok, onEmailOffers: ok, onRecordPayment: ok, onDelete }) }} />
+      <CustomerPage customer={customer} tech={tech} initialDialog={dialog} onOptOut={tech ? undefined : ok} live={{ data, today: JOBS_TODAY, actions, passId: id === "c-dana" ? "p-office" : undefined, onSaveDetails: ok, onRemind: ok, ...(tech ? {} : { onArchive: ok, onUnarchive: ok, onContactBy: ok, onEmailOffers: ok, onRecordPayment: ok, onDelete }) }} />
     </AdminShell>
   )
 }

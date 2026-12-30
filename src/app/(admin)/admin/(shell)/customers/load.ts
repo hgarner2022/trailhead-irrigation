@@ -10,13 +10,11 @@ import { quotesList } from "@/api/v1/quotes/handlers"
 import { customerPageOf } from "@/app/(admin)/admin/_screens/customer-page-model"
 import type { CustomerPageData } from "@/app/(admin)/admin/_screens/design/customer-types"
 import { getLiveAdminData } from "@/lib/admin/live"
-import type { AdminData, Property } from "@/lib/admin/types"
+import type { AdminData } from "@/lib/admin/types"
 
 export interface CustomerPageLoad {
   page: CustomerPageData
   data: AdminData
-  /** the first property, for Edit property */
-  property?: { id: string; yard: Property }
   /** the customer's newest pass, which the card link hangs on */
   passId?: string
 }
@@ -42,12 +40,10 @@ export async function loadCustomerPage(ctx: Ctx, id: string, who: { tech: boolea
   ])
   const client = data.clients.find((c) => c.id === id)
   if (!client) return null
-  const first = client.properties?.[0]
   const pass = data.passes.find((p) => p.clientId === id && p.status === "active") ?? data.passes.find((p) => p.clientId === id && p.status !== "pending")
   return {
     page: customerPageOf({ client, data, today: ctx.now.toISOString(), invoices, quotes, replies, createdAt: customer.createdAt, tech: who.tech, deletable: customer.deletable }),
     data,
-    ...(first ? { property: { id: first.id, yard: first } } : {}),
     ...(pass ? { passId: pass.id } : {}),
   }
 }

@@ -420,6 +420,42 @@ test("a missing address is added on the quote, then corrected on the customer's 
   await expect(page.getByText("16 Fern Hollow Ln").first()).toBeVisible()
 })
 
+// 11c. A second home: Add property on the customer's page, New job at it, and the job's page names it. The first home keeps its own work and address.
+test("a second property is added on the customer's page and New job goes to it", async ({ page }) => {
+  const [who] = [{ id: "cust_two_homes", first: "Opal", last: "Marsh" }]
+  await sql("insert into customer (id, organization_id, first_name, last_name) values ($1, $2, $3, $4)", [who!.id, ORG_ID, who!.first, who!.last])
+  await sql("insert into property (id, organization_id, customer_id, address, town, zones) values ($1, $2, $3, '21 Cedar Bend Ln', 'Erie', 8)", ["prop_opal_1", ORG_ID, who!.id])
+  await page.goto(`/admin/customers/${who!.id}`)
+  await settled(page)
+  const card = page.locator('section, [data-slot="section-card"]').filter({ has: page.locator("#property-h") }).last()
+  await card.getByRole("button", { name: "Add property" }).click()
+  await card.getByRole("combobox", { name: "Address" }).fill("33 Cottonwood Pl")
+  await card.getByRole("combobox", { name: "Town" }).selectOption("Lafayette")
+  await card.getByLabel("Zones").fill("5")
+  await card.getByRole("button", { name: "Add property" }).click()
+  const properties = () => sql<{ id: string; address: string; town: string; zones: number }>("select id, address, town, zones from property where customer_id = $1 order by created_at, id", [who!.id])
+  await expect.poll(async () => (await properties()).map(({ address, town, zones }) => ({ address, town, zones }))).toEqual([{ address: "21 Cedar Bend Ln", town: "Erie", zones: 8 }, { address: "33 Cottonwood Pl", town: "Lafayette", zones: 5 }])
+  await page.reload()
+  await settled(page)
+  await expect(page.getByRole("heading", { name: "Properties" })).toBeVisible()
+  await expect(page.getByText("Property added: 33 Cottonwood Pl, Lafayette")).toBeVisible()
+
+  // New job lists both; the zones follow the one chosen, and the job is made there
+  await page.getByRole("button", { name: "New job" }).first().click()
+  const sheet = page.getByRole("dialog", { name: "New job" })
+  await expect(sheet.getByRole("radio", { name: /21 Cedar Bend Ln, Erie/ })).toBeChecked()
+  await sheet.getByLabel("What are we doing?").selectOption({ label: "Spring turn-on & system check" })
+  await expect(sheet.getByLabel("Zones")).toHaveValue("8")
+  await sheet.getByRole("radio", { name: /33 Cottonwood Pl, Lafayette/ }).check({ force: true })
+  await expect(sheet.getByLabel("Zones")).toHaveValue("5")
+  await sheet.getByRole("button", { name: "Add job" }).click()
+  await expect(page).toHaveURL(/\/admin\/jobs\/[^/?]+/)
+  await settled(page)
+  await expect(page.getByText("33 Cottonwood Pl").first()).toBeVisible()
+  const [job] = await sql<{ property_id: string }>("select property_id from job where customer_id = $1", [who!.id])
+  expect(job!.property_id).toBe((await properties())[1]!.id)
+})
+
 // 12. The Schedule: each view opens; a drag moves the visit and texts no one (the server's warning, when there is one, asks "Move anyway?" first), and the toast's Notify the customer opens the ready message and Send queues it; the peek's Open job goes to the job.
 test("the Schedule opens its views, moves on a drag without texting, notifies from the toast and opens the job from the peek", async ({ page }) => {
   // Kit's visit is today, or Monday when today is a Sunday (Ryan works Monday to Friday, Tech Two Saturday too), so the walk never skips
