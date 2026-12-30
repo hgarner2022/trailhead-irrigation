@@ -53,8 +53,28 @@ No migration: `property` already holds many rows a customer, and jobs, visits an
 
 ## Questions for Hannah, one at a time
 
-1. **May a customer with two homes have a Season Pass at each?** Today the second is refused: one pass per customer per season, and the yearly carry-on follows the same rule (`passes.sell`, `carryPassesOn`; row G). Recommended: yes, one pass per property per season. Until it is answered, Sell a Season Pass at the second house is refused as today.
+1. **May a customer with two homes have a Season Pass at each?** ANSWERED, Hannah, Dec 30 2026: "Yes, one per home." What it changes is "One Season Pass per home" below. Until that is built the second is still refused.
 2. **When a customer moves, what happens to their Season Pass?** It stays at the old house, and the carry-on would make next year's visits there. Recommended: the office cancels the old pass and sells one at the new house, as it can today; nothing moves by itself.
+
+## One Season Pass per home (decided Dec 30 2026, not built)
+
+One pass per PROPERTY per season, in place of one per customer. No migration: a pass is a job and a job has its `property_id`.
+
+**The rule, three places, best held in one shared check:**
+1. `passes.sell` (`src/api/v1/passes/sell.ts`): the refusal looks at the property chosen too. A second pass at the SAME home stays refused.
+2. `bookings.createPass` (`src/api/v1/bookings/pass.ts`, "already-held"): the same, so a customer can buy one for the second home on the website.
+3. `carryPassesOn` (`src/lib/pass/server/carry-on.ts`): `newest` is keyed by property, so each home's pass carries on by itself. **Careful:** today a customer who moved and holds a newer pass at the new house has nothing carried on at the old one, because the rule is per customer. Per property, a finished old pass would start again at the old house. Question 2 must be answered before this one is built.
+
+**Screens that take the newest pass as the only one.** With two homes the other home's current pass would be listed under earlier seasons:
+- The office's customer page (`customerPageOf`: one current pass, every other goes in `earlier`; the header's pill and the band name one pass).
+- The customer's Season Pass page (`loadPassPage`, `earlierSeasons`): only one pass's visits, changes and cancel can be reached from it.
+- The account Home's offers (`holdsPass`): a pass at one home hides the turn-on, the blowout and the Season Pass offer for the other. Can stay as it is to begin with.
+
+The first two need a design for two current passes, each named by its street, reviewed in Storybook before the rule changes.
+
+**Messages that pick the newest pass:** Resend confirmation (`messages.send`) must take the pass it was pressed on. The removed-card email (`src/lib/stripe/webhook.ts`) counts what is left to charge on one pass and must count both. The card-expiring email is already one per customer.
+
+**Tests:** sell at a second home, refuse twice at the same one, buy the second on the website, carry both on, and a customer who moved.
 
 ## Not in this
 
