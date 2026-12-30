@@ -1,58 +1,41 @@
-// Test helper (tests import it): a pretend Anthropic SDK that plays a script of turns, so no test reaches a model. Use with `vi.mock("@anthropic-ai/sdk", () => pretendSdk)`.
-import type Anthropic from "@anthropic-ai/sdk"
+// Test helper (tests import it): a pretend Vercel AI Gateway that plays a script of answers, so no test reaches a model. Use with `vi.stubGlobal("fetch", pretendFetch)`.
 
-type Params = Anthropic.MessageCreateParamsNonStreaming
-/** what the tools answered so far, newest last, already parsed */
-export type Seen = unknown[]
-type Turn = (seen: Seen, params: Params) => Partial<Anthropic.Message> | Error
+export interface Sent {
+  model: string
+  input: string
+  questions: { type: string; name: string; instructions: string; choices: { value: string; description: string }[] }[]
+  providerOptions: unknown
+}
+/** the choice for each question by name, an HTTP status to fail with, a whole response, or an error the network throws */
+type Reply = (sent: Sent) => Record<string, string> | number | Response | Error
 
-export const model: { calls: Params[]; turns: Turn[]; options: unknown[] } = { calls: [], turns: [], options: [] }
+export const model: { calls: Sent[]; replies: Reply[]; requests: { url: string; headers: Record<string, string> }[]; tokens: number } = { calls: [], replies: [], requests: [], tokens: 1000 }
 
-export function play(...turns: Turn[]): void {
-  model.calls = []
-  model.options = []
-  model.turns = turns
+export function play(...replies: Reply[]): void {
+  Object.assign(model, { calls: [], requests: [], replies, tokens: 1000 })
 }
 
-let n = 0
-export const useTool = (name: string, input: unknown): Turn => () => ({ stop_reason: "tool_use", content: [{ type: "tool_use", id: `tu_${++n}`, name, input } as Anthropic.ToolUseBlock] })
-export const say = (answer: unknown | ((seen: Seen) => unknown)): Turn => (seen) => ({
-  stop_reason: "end_turn",
-  content: [{ type: "text", text: JSON.stringify(typeof answer === "function" ? (answer as (s: Seen) => unknown)(seen) : answer), citations: null }],
-})
+export const choose = (answers: Record<string, string> | ((sent: Sent) => Record<string, string>)): Reply => (sent) => (typeof answers === "function" ? answers(sent) : answers)
+export const fail = (status: number): Reply => () => status
+export const raw = (body: string): Reply => () => new Response(body, { status: 200 })
+export const broken = (name: string): Reply => () => Object.assign(new Error("refused: 777 Hidden Ln"), { name })
 
-const seenIn = (params: Params): Seen =>
-  params.messages.flatMap((m) => (Array.isArray(m.content) ? m.content : [])).flatMap((b) => {
-    if (b.type !== "tool_result") return []
-    try {
-      return [JSON.parse(String(b.content))]
-    } catch {
-      return [{ error: b.content }]
-    }
+/** The value of a question's first choice that is, or is not, the software's own. */
+export const own = (sent: Sent, question: string, is = true): string => sent.questions.find((q) => q.name === question)!.choices.find((c) => c.description.includes("software's own choice") === is)!.value
+
+export const pretendFetch = async (url: string, init: { headers: Record<string, string>; body: string }): Promise<Response> => {
+  const sent = JSON.parse(init.body) as Sent
+  model.calls.push(sent)
+  model.requests.push({ url, headers: init.headers })
+  const reply = model.replies.shift()
+  if (!reply) throw new Error("the pretend model has no more answers")
+  const out = reply(sent)
+  if (out instanceof Error) throw out
+  if (out instanceof Response) return out
+  if (typeof out === "number") return new Response("refused: 777 Hidden Ln", { status: out })
+  return Response.json({
+    model: sent.model,
+    answers: Object.entries(out).map(([name, choice]) => ({ type: "choice", name, choice })),
+    usage: { input_tokens: model.tokens, output_tokens: 0 },
   })
-
-export class APIError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message)
-  }
-}
-
-export const pretendSdk = {
-  default: class {
-    static APIError = APIError
-    constructor(options: unknown) {
-      model.options.push(options)
-    }
-    messages = {
-      create: async (params: Params): Promise<Anthropic.Message> => {
-        // a copy: the loop appends to the same array
-        model.calls.push(JSON.parse(JSON.stringify(params)))
-        const turn = model.turns.shift()
-        if (!turn) throw new Error("the pretend model has no more turns")
-        const out = turn(seenIn(params), params)
-        if (out instanceof Error) throw out
-        return { usage: { input_tokens: 1000, output_tokens: 200 }, ...out } as Anthropic.Message
-      },
-    }
-  },
 }

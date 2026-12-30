@@ -1,7 +1,8 @@
 import "server-only"
-import { eq } from "drizzle-orm"
+import { and, eq, gte, isNotNull, isNull, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { baseData } from "@/lib/messaging/data"
 import { queueMessage } from "@/lib/messaging/queue"
 import { loadPassRecord } from "./record"
@@ -13,7 +14,7 @@ async function loadPass(db: Database, passId: string, organizationId?: string) {
   const pass = await loadPassRecord(db, passId, organizationId)
   if (!pass) throw new Error(`Pass ${passId} not found`)
   const [row] = await db
-    .select({ customer: s.customer, town: s.property.town })
+    .select({ customer: s.customer, town: s.property.town, address: s.property.address })
     .from(s.customer)
     .innerJoin(s.property, eq(s.property.id, pass.propertyId))
     .where(eq(s.customer.id, pass.customerId))
@@ -40,7 +41,10 @@ export async function cancelPassTask(db: Database, passId: string, organizationI
 
 /** The `cancelled` email row: nothing further is charged, with the pass page link. A customer with no email gets none. The message is once per pass (its key is the job id, which the old pass id resolves to). */
 export async function queueCancelledEmail(db: Database, passId: string, origin: string, organizationId?: string): Promise<boolean> {
-  const { pass, customer } = await loadPass(db, passId, organizationId)
+  const { pass, customer, address } = await loadPass(db, passId, organizationId)
   if (!customer.email) return false
-  return queueMessage(db, { organizationId: pass.organizationId, customerId: customer.id, kind: "cancelled", key: pass.jobId, data: { ...baseData(origin, customer), season: pass.season } })
+  // Another home's pass goes on, and is still charged: the email then says which home this one was for.
+  const others = await db.select({ id: s.job.id }).from(s.job).where(and(eq(s.job.organizationId, pass.organizationId), eq(s.job.customerId, customer.id), ne(s.job.propertyId, pass.propertyId), isNotNull(s.job.season), isNotNull(s.job.soldOn), isNull(s.job.cancelledAt), gte(s.job.season, pass.season))).limit(1)
+  const street = others.length ? customerStreet(address) : ""
+  return queueMessage(db, { organizationId: pass.organizationId, customerId: customer.id, kind: "cancelled", key: pass.jobId, data: { ...baseData(origin, customer), season: pass.season, ...(street ? { address: street } : {}) } })
 }

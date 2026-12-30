@@ -14,7 +14,9 @@ import { INVOICE_LIST_WORDS } from "@/lib/money/words"
 import { STAGE_WORDS } from "@/lib/jobs/stage"
 import { receiptNumber } from "@/emails/format"
 import type { PillData } from "./design/job-fixtures"
-import type { ConsentData, ConsentEventRow, CustomerBillingData, CustomerInvoiceRow, CustomerJobRow, CustomerPageData, CustomerPaymentRow, CustomerQuoteRow, EarlierSeason, MoneyWord, PassArea, SeasonLink } from "./design/customer-types"
+import type { ConsentData, ConsentEventRow, CustomerBillingData, CustomerInvoiceRow, CustomerJobRow, CustomerPageData, CustomerPaymentRow, CustomerQuoteRow, EarlierSeason, MoneyWord, PassArea, PassHome, SeasonLink } from "./design/customer-types"
+import { placeLine } from "@/lib/admin/properties"
+import { currentPasses } from "@/lib/pass/current"
 import { propertiesAtOf, propertyFacts, whereLine, withStreets } from "./customer-properties"
 import { INVOICE_PILL } from "./invoices/invoices-model"
 import { jobRows, type JobRow } from "./jobs-model"
@@ -208,7 +210,14 @@ export function customerPageOf({ client, data, today, invoices, quotes, replies 
   const mineRows = jobRows(data, today).filter((j) => j.customerId === client.id)
   const titles = new Map(mineRows.map((r) => [r.id, r.title]))
   const passes = data.passes.filter((p) => p.clientId === client.id && p.status !== "pending").sort((a, b) => b.season - a.season)
-  const pass: Pass | undefined = passes.find((p) => p.status === "active") ?? passes[0]
+  // One pass per home (Hannah, Dec 30 2026): with passes for more than one, each says its street and every home's current one is on the page.
+  const homes = properties.map((p) => p.id)
+  const manyHomes = new Set(passes.map((p) => p.propertyId)).size > 1
+  const at = (p: Pass) => (manyHomes ? { at: placeLine(client, p.propertyId) } : {})
+  const current = currentPasses(passes, { homes, activeFirst: true })
+  const pass: Pass | undefined = current[0]
+  // a home with no active pass may still be sold one, though another has its own
+  const sellPass = properties.length > 1 && Boolean(pass?.propertyId) && homes.some((h) => !current.some((p) => p.propertyId === h && p.status === "active"))
   const name = fullName(client.firstName, client.lastName)
   const street = client.address ?? property?.address ?? ""
   const town = client.town || property?.town || ""
@@ -238,13 +247,14 @@ export function customerPageOf({ client, data, today, invoices, quotes, replies 
   const { status, statusFacts, nextVisit } = customerFactsOf({ rows: mineRows, visits, pass, today, archivedAt: client.archivedAt })
 
   const { from, as } = seasonLinksOf(passes, soldJobs)
-  const earlier: EarlierSeason[] = passes.filter((p) => p.id !== pass?.id).map((p) => ({ season: p.season, number: p.number, jobId: p.id, state: statusLabel(p.status), ...(as(p.id) ? { renewedAs: as(p.id)! } : {}) }))
+  const earlier: EarlierSeason[] = passes.filter((p) => !current.includes(p)).map((p) => ({ season: p.season, number: p.number, jobId: p.id, state: statusLabel(p.status), ...at(p), ...(as(p.id) ? { renewedAs: as(p.id)! } : {}) }))
+  const homeOf = (p: Pass): PassHome => ({ jobId: p.id, pass: { ...p, ...at(p) }, facts: seasonFacts(p, undefined, false) as RecordFact[], card: cardWords(p), ...(from(p.id) ? { renewedFrom: from(p.id)! } : {}), ...(as(p.id) ? { renewedAs: as(p.id)! } : {}) })
   const area: PassArea = pass
-    ? { kind: "pass", jobId: pass.id, pass, facts: seasonFacts(pass, undefined, false) as RecordFact[], card: cardWords(pass), earlier, ...(from(pass.id) ? { renewedFrom: from(pass.id)! } : {}), ...(as(pass.id) ? { renewedAs: as(pass.id)! } : {}) }
+    ? { kind: "pass", ...homeOf(pass), earlier, ...(current.length > 1 ? { others: current.slice(1).map(homeOf) } : {}) }
     : { kind: "sell", label: "Get a Season Pass", line: "", earlier }
 
   const phone = client.phone ?? ""
-  const pills: PillData[] = pass && pass.status === "active" ? [{ status: "active", label: `Season Pass ${pass.season}` }] : []
+  const pills: PillData[] = [...new Set(current.filter((p) => p.status === "active").map((p) => p.season))].map((season) => ({ status: "active", label: `Season Pass ${season}` }))
   const lastVisit = client.lastVisitAt ? shortDate(client.lastVisitAt, TIME_ZONE) : ""
   const customerQuotes: CustomerQuoteRow[] = quotes.map((q) => ({ id: q.number, service: q.serviceName, amount: dollars(q.total), status: `quote-${q.state}` as PillStatus, statusLabel: statusLabel(`quote-${q.state}` as PillStatus), sortDay: q.createdOn }))
 
@@ -264,13 +274,14 @@ export function customerPageOf({ client, data, today, invoices, quotes, replies 
     band: {
       next: nextVisit ? { value: shortDay(nextVisit.d), sub: [timeOf(nextVisit.v), nextVisit.v.personName?.split(" ")[0]].filter(Boolean).join(", "), ...(nextVisit.v.jobId ? { jobId: nextVisit.v.jobId } : {}) } : { value: "None", sub: "Nothing scheduled" },
       unpaid: unpaidNow > 0 ? { value: dollars(unpaidNow), sub: open ? `${INVOICE_LIST_WORDS[open.status]}, due ${shortDate(open.dueOn)}` : "Not invoiced yet", alert: pastDue, ...(open ? { invoiceId: open.id } : {}) } : { value: "$0", sub: "Nothing unpaid" },
-      pass: pass ? { value: `Season Pass ${pass.season}`, sub: `${pass.number}, ${statusLabel(pass.status).toLowerCase()}`, jobId: pass.id } : { value: "None", sub: "No Season Pass" },
+      pass: pass ? { value: `Season Pass ${pass.season}`, sub: `${current.map((p) => p.number).join(", ")}, ${statusLabel(pass.status).toLowerCase()}`, jobId: pass.id } : { value: "None", sub: "No Season Pass" },
       card: card ? { value: `${card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : "Card"} ${card.last4}`, sub: card.expires ? `Expires ${card.expires.slice(5, 7)}/${card.expires.slice(2, 4)}` : "" } : { value: "No card", sub: "Add one when you collect" },
     },
     ...(unpaidNow > 0 ? { unpaid: dollars(unpaidNow) } : {}),
     ...(collect ? { collect } : {}),
     ...(open ? { openInvoice: { id: open.id, number: open.number, amount: dollars(open.amount), jobName: open.jobName, due: shortDate(open.dueOn) } } : {}),
     lastVisit,
+    ...(sellPass ? { sellPass } : {}),
     jobs,
     quotes: customerQuotes,
     billing,

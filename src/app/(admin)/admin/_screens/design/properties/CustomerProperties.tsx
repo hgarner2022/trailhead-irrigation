@@ -20,12 +20,14 @@ const keyOf = (p: { address?: string; town: string }) => `${addressKey({ line1: 
 export interface CustomerPropertiesProps {
   start: PropertiesStart
   newJob?: boolean
+  /** a Season Pass at each of the two homes */
+  passes?: boolean
   tech?: boolean
 }
 
-export function CustomerProperties({ start, newJob = false, tech = false }: CustomerPropertiesProps) {
+export function CustomerProperties({ start, newJob = false, passes = false, tech = false }: CustomerPropertiesProps) {
   const [properties, setProperties] = useState(() => propertiesOfStart(start))
-  const page = customerWith(start, properties)
+  const page = customerWith(start, properties, passes)
   // the API's own refusal and words (`assertAddress`)
   const taken = (id: string | undefined, at: { address?: string; town: string }) => (properties.some((p) => p.id !== id && keyOf(p) === keyOf(at)) ? { ok: false as const, message: "This customer already has that address." } : undefined)
   const updateProperty = async (id: string, changes: YardChanges) => {
