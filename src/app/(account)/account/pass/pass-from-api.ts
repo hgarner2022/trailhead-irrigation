@@ -91,7 +91,7 @@ export function passFromApi(
     visits,
     stripeUrl: "",
     jobberUrl: "",
-    ...(d.cardLast4 ? { cardLast4: d.cardLast4 } : {}),
+    ...(d.cardLast4 ? { cardLast4: d.cardLast4, cardBrand: d.cardBrand } : {}),
     ...(d.cardExpires ? { cardExpires: d.cardExpires } : {}),
     ...(d.cardFailedAt ? { cardFailedAt: d.cardFailedAt } : {}),
     ...(d.needsCustomerHome ? { needsCustomerHome: true } : {}),

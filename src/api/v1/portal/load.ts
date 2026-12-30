@@ -128,7 +128,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
         status: v.status,
         scheduledOn: v.scheduledOn,
         completedOn: v.completedOn,
-        canceledOn: goneAt.has(v.id) ? mountainDayOf(goneAt.get(v.id)!) : null,
+        canceledOn: goneAt.has(v.id) ? mountainDayOf(goneAt.get(v.id)!) : v.status === "cancelled" && j.cancelledAt ? mountainDayOf(j.cancelledAt) : null,
         windowTold: told.has(v.id),
         window: (told.has(v.id) || chosen.has(v.id)) && v.status === "scheduled" ? timePhrase(v.startTime) : null,
         month: v.window,
@@ -154,6 +154,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
         paidOn: i.paidOn,
         status: invoiceStatus(i, day) as "sent" | "paid" | "overdue",
         payUrl: seeMoney && !i.paidOn && owed > 0 ? payPath(i.id) : null,
+        visitIds: [...new Set(i.lines.flatMap((l) => (l.visitId ? [l.visitId] : [])))],
       })),
     }
   })
