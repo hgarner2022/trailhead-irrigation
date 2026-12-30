@@ -214,7 +214,7 @@ describe("elements per search", () => {
     const built = await buildDrive(make((async () => json({}, 429)) as unknown as typeof fetch), [START_POINT, B, C], 1500, { place: B, starts: [START_POINT] })
     expect(built.roadTimes).toBe(false)
   })
-  it("the demo stop refuses at 5,000", async () => {
+  it("the month's stop refuses at 80,000", async () => {
     await reserve(db, ORG, "mapbox-matrix", STOP, NOW)
     const { f } = okStub()
     const built = await buildDrive(make(f), [START_POINT, B, C], 1500, { place: B, starts: [START_POINT] })
@@ -244,7 +244,7 @@ describe("the minute bucket", () => {
 describe("the counter", () => {
   it("stops at 80 percent of the free allowance", () => {
     expect(stopAtFor("mapbox-matrix")).toBe(STOP)
-    expect(STOP).toBe(5_000)
+    expect(STOP).toBe(80_000)
   })
   it("refuses the call that would pass the limit, counts what it reserved, and raises one row", async () => {
     expect(await reserve(db, ORG, "mapbox-matrix", STOP - 10, NOW)).toBe(true)
