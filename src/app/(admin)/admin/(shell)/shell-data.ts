@@ -8,6 +8,8 @@ import { isTech, loadVisibleScope } from "@/api/v1/visible"
 import { railCounts } from "@/lib/admin/requests-quotes-data"
 import { customerFacingFirstName } from "@/lib/portal/words"
 import { loadCompany } from "@/lib/settings/server/company"
+import { loadServiceArea } from "@/lib/settings/server/service-area"
+import type { ServiceArea } from "@/lib/settings/service-area"
 import type { Company } from "@/lib/settings/company"
 
 export interface ShellData {
@@ -18,6 +20,8 @@ export interface ShellData {
   /** invoices past due: the count beside Invoices */
   pastDue: number
   company: Company
+  /** the towns and ZIP codes served, for the address box */
+  area: ServiceArea
   /** the first name a text typed here opens with, or null */
   texter: string | null
   /** the signed-in person's own row, for the account menu and its Profile row; null when their email is nobody's */
@@ -36,11 +40,12 @@ export async function loadShellData(ctx: Ctx): Promise<ShellData> {
   // the two counts below read the tech's scope; nobody else has one
   const scope = tech ? loadVisibleScope(ctx) : Promise.resolve(null)
   // one read of the person's own row gives the account menu their name and the message boxes the first name a text opens with
-  const [counts, unread, pastDue, company, me] = await Promise.all([
+  const [counts, unread, pastDue, company, area, me] = await Promise.all([
     railCounts(ctx, { tech, email }),
     scope.then(() => countUnreadConversations(ctx)).catch(() => 0),
     scope.then(() => countPastDueInvoices(ctx)).catch(() => 0),
     loadCompany(ctx.db, ctx.organizationId),
+    loadServiceArea(ctx.db, ctx.organizationId),
     ctx.db
       .select({ name: s.person.name, initials: s.person.initials })
       .from(s.person)
@@ -48,5 +53,5 @@ export async function loadShellData(ctx: Ctx): Promise<ShellData> {
       .then((rows) => rows[0] ?? null)
       .catch(() => null),
   ])
-  return { counts, unread, pastDue, company, texter: customerFacingFirstName(me?.name), me }
+  return { counts, unread, pastDue, company, area, texter: customerFacingFirstName(me?.name), me }
 }

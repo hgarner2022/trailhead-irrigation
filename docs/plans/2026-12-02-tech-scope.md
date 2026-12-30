@@ -148,7 +148,8 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `photos.listForJob` | GET `read` | Yes, own records | Job checked; of its visits only the ones whose person is them. | `reads their pass and changes it`; sweep |
 | `photos.remove` | DELETE `read` | Yes, own records | Photo resolved to its visit; then `mayRemove`: only a photo they added. | `reads their pass and changes it`; sweep |
 | `photos.update` | PATCH `write` | No | Refused: showing a photo to the customer stays the office's (`access.ts`). | `keeps the admin-only calls closed to a tech`; sweep |
-| `properties.update` | PATCH `write` | Yes, own records | `id` as a property: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
+| `properties.update` | PATCH `write` | Yes, own records, not the address | `id` as a property: checked by `callApi` before the handler runs. `address` and `town` are refused ("Only the office can change an address"). | `reads and edits their customer and its property`; sweep |
+| `properties.atAddress` | POST `read` | No | Refused: only the office corrects an address, so only it asks who else is there. | `keeps the admin-only calls closed to a tech`; sweep |
 | `properties.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `requests.addPhoto` | POST `write` | No | Refused: a tech sees no request, so adds no photo to one. | `keeps the admin-only calls closed to a tech`; sweep |
 | `quotes.finishDeposit` | POST `admin` | No | Refused: only the visitor of the customer's signed quote link calls it (the return from Stripe's card page). | `keeps the admin-only calls closed to a tech`; sweep |

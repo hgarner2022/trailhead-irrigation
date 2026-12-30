@@ -74,7 +74,7 @@ export interface QuotePageViewProps {
   initialDialog?: Dialog
   /** a quote just made from a request or by hand: the cursor starts in the first empty price box */
   autoFocusPrice?: boolean
-  /** PROTOTYPE (Dec 30 2026): the property's address while the quote has none, added from the notice */
+  /** the property's address while the quote has none, added from the notice */
   address?: AddressEdit
   /** the saved items Add a line searches: the services in Settings on the live page */
   savedItems: readonly SavedItem[]

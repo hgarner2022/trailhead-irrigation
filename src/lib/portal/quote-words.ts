@@ -26,7 +26,9 @@ export interface QuoteFacts {
 
 export const quoteLink = (number: string) => `trailheadirrigation.com/quote/${number}`
 
-const OF = (f: QuoteFacts) => `${f.service} at ${f.address}`
+/** The service and the street; the service alone while the property has no address. */
+export const serviceAt = (f: { service: string; address: string }) => (f.address ? `${f.service} at ${f.address}` : f.service)
+const OF = serviceAt
 
 /** The text that carries the quote's link. One ask, last. */
 export const quoteText = (f: QuoteFacts, company?: Company) => openText(`your quote for ${OF(f)} is ready: ${f.total}${f.deposit ? `, and a ${f.deposit} deposit is due when you approve` : ""}. Take a look and approve here: ${f.link}`, company)
@@ -62,9 +64,9 @@ export interface PriceChangeFacts {
   /** "$1,200" */
   was: string
 }
-export const priceChangeText = (f: PriceChangeFacts, company?: Company) => openText(`the total for your ${f.service} at ${f.address} changed from ${f.was} to ${f.total}.`, company)
-export const priceChangeSubject = (f: PriceChangeFacts) => `New total: ${f.total} for ${f.service} at ${f.address}`
-export const priceChangeLead = (f: PriceChangeFacts) => `The total for your ${f.service} at ${f.address} changed from ${f.was} to ${f.total}.`
+export const priceChangeText = (f: PriceChangeFacts, company?: Company) => openText(`the total for your ${serviceAt(f)} changed from ${f.was} to ${f.total}.`, company)
+export const priceChangeSubject = (f: PriceChangeFacts) => `New total: ${f.total} for ${serviceAt(f)}`
+export const priceChangeLead = (f: PriceChangeFacts) => `The total for your ${serviceAt(f)} changed from ${f.was} to ${f.total}.`
 
 /** The one line after a request: Hannah's answer 9. Nothing about when, nothing promised. */
 export const REQUEST_THANKS = "Thanks. We've got your request."

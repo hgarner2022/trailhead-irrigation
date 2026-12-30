@@ -115,13 +115,15 @@ export function summary(s: SummaryInput): Part {
     text.push(s.title)
   }
   const rule = `border-top:1px solid ${C.border}`
-  if (s.facts?.length) {
-    const rows = s.facts
+  // a row with nothing to say is left out (Where, while the property has no address)
+  const facts = (s.facts ?? []).filter(([, value]) => value)
+  if (facts.length) {
+    const rows = facts
       .map(([k, v]) => `<tr><td class="k q" width="104" style="width:104px;padding:6px 12px 6px 0;${t(SIZES.small, LINES.body, C.quiet, "vertical-align:top")}">${dot(k)}</td><td class="v ink" style="padding:6px 0;${t(SIZES.body, LINES.body, C.text, `vertical-align:top;${TNUM}`)}">${dot(v)}</td></tr>`)
       .join("")
     const notes = (s.notes ?? []).map((n) => `<p class="q" style="margin:6px 0 4px;${t(SIZES.small, LINES.small, C.quiet)}">${dot(n)}</p>`).join("")
     sections.push(`<td class="sp rl" style="padding:10px 20px 10px;${s.key ? rule : ""}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table>${notes}</td>`)
-    text.push(...s.facts.map(([k, v]) => `${k}: ${v}`), ...(s.notes ?? []))
+    text.push(...facts.map(([k, v]) => `${k}: ${v}`), ...(s.notes ?? []))
   }
   if (s.lines?.length) {
     const money = (extra: string) => t(SIZES.body, LINES.body, C.text, `${extra};${TNUM}`)

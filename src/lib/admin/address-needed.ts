@@ -2,3 +2,6 @@
 export const ADDRESS_NEEDED = "Address needed"
 
 export const needsAddress = (street: string | undefined): boolean => !street?.trim() || street.trim() === ADDRESS_NEEDED
+
+/** The street as a customer reads it: nothing while the address is needed, so every message and page that names it leaves the place out. */
+export const customerStreet = (street: string | null | undefined): string => (needsAddress(street ?? undefined) ? "" : street!)

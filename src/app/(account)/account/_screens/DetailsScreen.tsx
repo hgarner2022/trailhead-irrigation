@@ -85,7 +85,7 @@ export function DetailsScreen({ company = DEFAULT_COMPANY_DETAILS, customer, tim
         <Card key={p.id} data-slot="details-property">
           <CardHeader>
             <Title id={`details-${p.id}`}>Service address</Title>
-            <p className="type-body text-foreground">{`${p.address}, ${p.town}`}</p>
+            <p className="type-body text-foreground">{[p.address, p.town].filter(Boolean).join(", ")}</p>
             <p className="type-meta text-muted-foreground">
               {"To change the address, "}
               <a href={company.phoneSms} className="-my-3 inline-block min-w-11 py-3 text-center font-semibold text-primary-deep underline underline-offset-2">

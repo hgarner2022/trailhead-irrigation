@@ -17,7 +17,9 @@ import { withoutTextsForOthers, visitBar } from "./visit-bar-model"
 import type { AdminData } from "@/lib/admin/types"
 import { formatPhone } from "@/lib/format/contact"
 import { needsAddress } from "@/lib/admin/address-needed"
+import { placeOf } from "@/lib/admin/properties"
 import { AddressNeeded, type AddressEdit } from "./AddressFields"
+import { addressEditOf } from "./address-edit"
 import type { JobActions } from "./job-actions-types"
 import { footerPlan, jobBar, soleVisitOf } from "./job-footer-model"
 import { jobCollect, jobFacts, waitsForVisit, withVisitDone, type JobFacts } from "./job-panel-model"
@@ -64,13 +66,13 @@ export interface JobScreenProps {
   readOnly?: boolean
   /** a technician: the page shows no Edit on the Property (docs/ROLES.md) */
   tech?: boolean
-  /** PROTOTYPE (Dec 30 2026): the property's address, corrected in the Property card's Edit and added from the notice; the live page hands none in */
+  /** the property's address, corrected in the Property card's Edit and added from the notice; left out it is built from `visitActions` (`addressEditOf`), and a technician's page has none */
   address?: AddressEdit
   actions?: JobActions
   visitActions?: VisitActions
 }
 
-function JobPageBody({ facts, data, today, readOnly = false, tech = false, address, actions, visitActions, openTrip, onOpenTrip, scrollToTrip, onVisitDone }: Omit<JobScreenProps, "defaultVisitId" | "jobId"> & { onVisitDone: (visitId: string) => void; facts: JobFacts; openTrip: string | null; onOpenTrip: (id: string | null) => void; scrollToTrip: boolean }) {
+function JobPageBody({ facts, data, today, readOnly = false, tech = false, address: given, actions, visitActions, openTrip, onOpenTrip, scrollToTrip, onVisitDone }: Omit<JobScreenProps, "defaultVisitId" | "jobId"> & { onVisitDone: (visitId: string) => void; facts: JobFacts; openTrip: string | null; onOpenTrip: (id: string | null) => void; scrollToTrip: boolean }) {
   const { pending, error, done, run } = useRunner()
   const [adding, setAdding] = useState(false)
   const [cancelling, setCancelling] = useState(false)
@@ -89,6 +91,9 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, addre
   const passOpen = Boolean(canAct && facts.pass?.status === "active")
   const bar = jobBar(facts, plan, canAct, facts.pass, passOpen)
   const focus = focusVisitOf(facts.visits)
+  const at = propertyOfJob(facts, focus).id
+  const place = placeOf(facts.client, at)
+  const address = given ?? (readOnly || tech ? undefined : addressEditOf({ propertyId: at, street: place.address, town: place.town }, visitActions))
   // Mark complete asks what is paid next, with the visit just marked read as complete whether or not the refreshed data is here yet
   const askPaid = (visitId: string) => {
     onVisitDone(visitId)

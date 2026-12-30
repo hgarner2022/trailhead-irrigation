@@ -25,7 +25,7 @@ import { createQuoteStore } from "./quotes/quote-store"
 
 const ok = async () => ({ ok: true as const, data: undefined })
 const note = async () => ({ ok: true as const, data: { id: "n", at: JOBS_TODAY, actor: "Ryan", what: "Note", kind: "note" as const } })
-const onFile = (street: string) => (street.toLowerCase() === "480 briggs st" ? "Andrea Dalton" : undefined)
+const onFile = async (street: string) => (street.toLowerCase() === "480 briggs st" ? "Andrea Dalton" : undefined)
 
 const CLIENT = "c-dana"
 const JOB = "job-a"
@@ -154,7 +154,7 @@ export const SomebodyElse: Story = {
   render: () => <OnCustomer />,
   play: async () => {
     await pick("480 Bri", /480 Briggs St/)
-    await expect((await card()).getByText("Andrea Dalton is already at this address.")).toBeInTheDocument()
+    await expect(await (await card()).findByText("Andrea Dalton is already at this address.")).toBeInTheDocument()
     await expect((await card()).getByRole("button", { name: "Save" })).toBeEnabled()
   },
 }

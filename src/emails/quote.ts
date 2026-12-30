@@ -1,5 +1,5 @@
 import { ryanSetsDayLine } from "@/lib/portal/channel-words"
-import { quoteApprovedLead, quoteApprovedSubject, quoteLead, quoteReminderLead, quoteReminderSubject, quoteSubject, type QuoteFacts } from "@/lib/portal/quote-words"
+import { quoteApprovedLead, quoteApprovedSubject, quoteLead, quoteReminderLead, quoteReminderSubject, quoteSubject, serviceAt, type QuoteFacts } from "@/lib/portal/quote-words"
 import { dollars } from "./format"
 import { moneyBlock } from "./account-messages"
 import { button, customerDoc, paragraph, summary, type Part } from "./layout"
@@ -12,7 +12,7 @@ import type { QuoteData, RenderedEmail } from "./types"
 const facts = (d: QuoteData): QuoteFacts & { depositPaid?: boolean } => ({ first: d.firstName, service: d.serviceName, address: d.address, total: dollars(d.total), ...(d.deposit ? { deposit: dollars(d.deposit) } : {}), number: d.number, link: d.quoteUrl, depositPaid: d.depositPaid })
 
 const WHY_QUOTE = (d: QuoteData) => `You are getting this about quote ${d.number} for your ${d.serviceName}.`
-const preheader = (d: QuoteData) => `${dollars(d.total)} for ${d.serviceName} at ${d.address}.`
+const preheader = (d: QuoteData) => `${dollars(d.total)} for ${serviceAt({ service: d.serviceName, address: d.address })}.`
 
 /** The quote as the customer reads it: the total as the key figure, the number and the street under it, then the lines with Sales tax only when the quote carries tax. */
 const quoteSummary = (d: QuoteData): Part[] => [

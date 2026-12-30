@@ -76,7 +76,7 @@ export interface LiveCustomer {
   actions: VisitActions
   /** the first property, for Edit property; absent when the customer has none */
   property?: { id: string; yard: Yard }
-  /** PROTOTYPE (Dec 30 2026): that property's address, corrected in Edit property and added from the notice; the live page hands none in */
+  /** that property's address, corrected in Edit property and added from the notice (`addressEditOf`); a technician's page hands none in */
   address?: AddressEdit
   /** the pass the card link hangs on (the customer's newest) */
   passId?: string

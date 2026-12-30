@@ -2,6 +2,7 @@
 // of Nov 20 2026): one quote behind a signed link, in the customer's words. A quote has a total and its lines, a deposit only when Ryan set one, and two buttons.
 // A customer reads "quote", never "job", "line" or "stage". Pure data and functions, no React.
 import type { ContactChannel } from "@/lib/portal/channel-words"
+import { serviceAt } from "@/lib/portal/quote-words"
 
 export interface QuoteLineView {
   name: string
@@ -38,7 +39,7 @@ export type QuoteStatus = "open" | "approved" | "declined" | "replaced" | "old-l
 export const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`
 
 /** The quote in one phrase: "Christmas lights at 33 Aspen Ct". */
-export const quoteOf = (q: Pick<QuoteView, "service" | "address">) => `${q.service} at ${q.address}`
+export const quoteOf = (q: Pick<QuoteView, "service" | "address">) => serviceAt(q)
 
 /** The Approve button: one tap with no deposit, "Approve and pay $300" when a deposit is due. */
 export const approveLabel = (q: Pick<QuoteView, "deposit">) => (q.deposit ? `Approve and pay ${money(q.deposit)}` : "Approve")

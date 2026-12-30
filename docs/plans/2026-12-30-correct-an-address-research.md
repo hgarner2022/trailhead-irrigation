@@ -1,6 +1,6 @@
 # Correcting a customer's address: Jobber, ours, and the proposal
 
-Dec 30 2026. Status: designed in Storybook for Hannah's review (Admin / Customer address). Nothing is wired. Read from `origin/main` after #461. Jobber's help site refuses automated reading, so its rules below come from search summaries; Housecall Pro's page was read in full.
+Dec 30 2026. Status: approved and built on real data the same day (Storybook: Admin / Customer address). Read from `origin/main` after #461. Jobber's help site refuses automated reading, so its rules below come from search summaries; Housecall Pro's page was read in full.
 
 **The job of the screen:** a wrong or missing address is put right once, where you notice it, and every place that uses it follows.
 
@@ -31,7 +31,7 @@ Ours is built as Jobber's: jobs, quotes and visits point at one property, so the
 4. **No address:** the customer, job and quote pages say "Address needed" at the top with **Add address**, a small dialog with the same two fields. The town is not shown beside "Address needed", because it was a guess.
 5. **The customer is not told** when the office corrects an address, and no visit moves.
 
-## To build once approved
+## What was built
 
 - `properties.update` takes `address` and `town` (admin only; a tech is refused). It clears `lat`, `lng` and `geocoded_at`, then queues the lookup, whose key must be new for each change (the queue keeps one per key). It refuses an address this customer already has as another property, and writes "Address changed from ... to ..." in the history.
 - A read for "who else is at this address", by the same normalized street the booking form uses.

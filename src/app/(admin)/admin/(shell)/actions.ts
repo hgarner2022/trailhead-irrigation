@@ -11,7 +11,7 @@ import { apiKeysCreate, apiKeysRevoke } from "@/api/v1/apikeys/handlers"
 import { consentsRecord } from "@/api/v1/customers/handlers"
 import { eventsNote } from "@/api/v1/events/handlers"
 import { invoicesRemind } from "@/api/v1/invoices/handlers"
-import { propertiesUpdate } from "@/api/v1/properties/handlers"
+import { propertiesAtAddress, propertiesUpdate } from "@/api/v1/properties/handlers"
 import { customersSendCardUpdateLink } from "@/api/v1/customers/card-link"
 import { passesAddInspection, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesSkipVisit, passesUpdatePreference } from "@/api/v1/passes/handlers"
 import { servicesDeactivate, servicesDelete, servicesUpdate } from "@/api/v1/services/handlers"
@@ -21,12 +21,13 @@ import { visitsGet, visitsMove } from "@/api/v1/visits/handlers"
 import { visitsMarkClosed } from "@/api/v1/visits/money"
 import { webhooksCreate, webhooksDelete, webhooksTest } from "@/api/v1/webhooks/handlers"
 import type { YardChanges } from "@/app/(admin)/admin/_screens/visit-actions-types"
-import type { Attention, OrganizationSettings, ServiceItem, TimingPreference } from "@/lib/admin/types"
+import type { Attention, OrganizationSettings, ServiceItem, TimingPreference, Town } from "@/lib/admin/types"
+import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { requireAdmin } from "@/lib/auth/guard"
 import { jobUrl } from "@/lib/admin/links"
 import { retryQueueTasks } from "@/lib/admin/queue-retry"
 import { timelineOf, type TimelineLine } from "@/lib/events/timeline"
-import { act, adminOnly, nothing, type ActionOutcome } from "./act"
+import { act, adminOnly, failure, nothing, type ActionOutcome } from "./act"
 import { NUMBER_ROW_KEY } from "@/lib/admin/undelivered"
 import { chargeCard } from "./visit-actions"
 import { toApiScopes } from "./key-scopes"
@@ -53,8 +54,18 @@ export const changePreference = async (passId: string, kind: "turn-on" | "blowou
 
 export const skipVisit = async (passId: string, kind: "turn-on" | "inspection" | "blowout", reason?: string) => act((ctx) => nothing(callApi(ctx, passesSkipVisit, { id: passId, kind, ...(reason ? { reason } : {}) })))
 
-/** The Property block's Save: the yard's nine facts, written on the property through `properties.update`. */
+/** The Property block's Save: the yard's facts and, for the office, its corrected address, written on the property through `properties.update`. */
 export const updateProperty = async (propertyId: string, changes: YardChanges) => act((ctx) => nothing(callApi(ctx, propertiesUpdate, { id: propertyId, ...changes })))
+
+/** Who else is at the address being typed for a property; a read, so nothing is refreshed. */
+export const whoIsAt = async (propertyId: string, address: string, town: Town): Promise<ActionOutcome<string | null>> => {
+  await requireAdmin("tech")
+  try {
+    return { ok: true, data: (await callApi(await ctxFromSession(), propertiesAtAddress, { propertyId, address, town })).customer?.name ?? null }
+  } catch (error) {
+    return failure(error)
+  }
+}
 
 /** The Messages block's Check delivery: asks Twilio about the newest texts with no final report and answers how many it checked. Anyone who may collect may press it. */
 export const checkDelivery = async (): Promise<ActionOutcome<number>> =>

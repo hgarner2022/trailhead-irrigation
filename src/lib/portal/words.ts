@@ -205,7 +205,7 @@ export const CANCEL_CHANGED_MIND = "Changed your mind?"
 export const ADD_IT_BACK = "to add it back."
 
 /** The body of the text Text Ryan opens: who, where and what, with no ids. */
-export const textRyanBody = (p: { name: string; address: string; service: string; day: string | null }, c: Company = DEFAULT_COMPANY_DETAILS): string => `Hi ${c.contactName}, it's ${p.name} at ${p.address} about my ${p.service.toLowerCase()}${p.day ? ` on ${longDay(p.day)}` : ""}.`
+export const textRyanBody = (p: { name: string; address: string; service: string; day: string | null }, c: Company = DEFAULT_COMPANY_DETAILS): string => `Hi ${c.contactName}, it's ${p.name}${p.address ? ` at ${p.address}` : ""} about my ${p.service.toLowerCase()}${p.day ? ` on ${longDay(p.day)}` : ""}.`
 
 /** The `sms:` link for Text Ryan, to the number customers text (`Company.textPhone`); the text lands in the two-way thread by phone number. */
 export const textRyanHref = (body: string, c: Company = DEFAULT_COMPANY_DETAILS): string => `sms:${c.textPhone}?&body=${encodeURIComponent(body)}`

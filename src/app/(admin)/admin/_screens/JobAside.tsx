@@ -22,7 +22,7 @@ import type { VisitActions } from "./visit-actions-types"
 // The job page's aside (`JobScreen`): the one CustomerCard, the Quote while the job waits on one, the Property with a manager's Edit in place,
 // Past visits at the street, and Notes and history, last. Client.
 
-export function JobAside({ facts, data, today, focus, readOnly, tech, address, actions, visitActions }: { /** PROTOTYPE: the property's address, corrected in Edit */ address?: AddressEdit; facts: JobFacts; data: AdminData; today: string; focus: Visit | undefined; readOnly: boolean; tech: boolean; actions?: JobActions; visitActions?: VisitActions }) {
+export function JobAside({ facts, data, today, focus, readOnly, tech, address, actions, visitActions }: { /** the property's address, corrected in Edit */ address?: AddressEdit; facts: JobFacts; data: AdminData; today: string; focus: Visit | undefined; readOnly: boolean; tech: boolean; actions?: JobActions; visitActions?: VisitActions }) {
   const router = useRouter()
   const [editingYard, setEditingYard] = useState(false)
   const { row, client, job } = facts
@@ -45,12 +45,12 @@ export function JobAside({ facts, data, today, focus, readOnly, tech, address, a
           <JobQuoteLink jobId={row.id} openQuote={actions!.openQuote!} />
         </SectionCard>
       )}
-      {(rows.length > 0 || editingYard) && (
+      {(rows.length > 0 || editingYard || (canEditYard && address)) && (
         <SectionCard title="Property" id="property-h" action={canEditYard && !editingYard ? <TextLink onClick={() => setEditingYard(true)}>Edit</TextLink> : undefined}>
           {editingYard && propertyId && yard ? (
             <PropertyFields propertyId={propertyId} yard={yard} address={address} actions={visitActions} onDone={() => (setEditingYard(false), address && backToProperty())} onCancel={() => setEditingYard(false)} />
           ) : (
-            <RecordFacts divided rows={rows} />
+            <RecordFacts divided rows={rows.length ? rows : [["Address", needsAddress(street) ? "Address needed" : row.property]]} />
           )}
         </SectionCard>
       )}

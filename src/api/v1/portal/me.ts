@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { and, eq, isNotNull } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
@@ -41,7 +42,7 @@ export async function view(ctx: Ctx, customerId: string) {
     emailOffers: await emailMarketingOn(ctx.db, customerId),
     hasHeldPass: passes.length > 0,
     card: customerHasCard(row) ? { brand: row.cardBrand, last4: row.cardLast4, expires: row.cardExpires, failedAt: row.cardFailedAt?.toISOString() ?? null } : null,
-    properties: properties.map((p) => ({ id: p.id, address: p.address, town: p.town, zones: p.zones, controller: p.controller, backflowLocation: p.backflowLocation, gateCode: p.gateCode, mustBeHome: p.mustBeHome, accessNote: p.accessNote, contactName: p.contactName, contactPhone: p.contactPhone })),
+    properties: properties.map((p) => ({ id: p.id, address: customerStreet(p.address), town: p.town, zones: p.zones, controller: p.controller, backflowLocation: p.backflowLocation, gateCode: p.gateCode, mustBeHome: p.mustBeHome, accessNote: p.accessNote, contactName: p.contactName, contactPhone: p.contactPhone })),
   }
 }
 

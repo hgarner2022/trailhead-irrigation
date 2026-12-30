@@ -25,7 +25,7 @@ import { paymentsChargeCard } from "./payments/charge"
 import { peopleList, peopleCreate, peopleUpdate, peopleDeactivate, peopleMe, peopleUpdateMe } from "./people/handlers"
 import { photosAdd, photosList, photosListForJob, photosRemove, photosUpdate } from "./photos/handlers"
 import { bookingsAddPhoto, requestsAddPhoto, requestsPhotos } from "./photos/request-handlers"
-import { propertiesUpdate } from "./properties/handlers"
+import { propertiesAtAddress, propertiesUpdate } from "./properties/handlers"
 import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesFinishDeposit, quotesRemind, quotesRevise, quotesSend, quotesSetDeposit, quotesStartDeposit, quotesUpdateLines, quotesView } from "./quotes/handlers"
 import { requestsArchive, requestsCreate, requestsCreateJob, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "./requests/handlers"
 import { visitsCancelSelf } from "./portal/cancel"
@@ -70,7 +70,7 @@ export const handlers: AnyHandler[] = [
   paymentsList, paymentsRecord, paymentsRefund, paymentsChargeCard, paymentsReceipt,
   peopleList, peopleCreate, peopleUpdate, peopleDeactivate, peopleMe, peopleUpdateMe,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,
-  propertiesUpdate, propertiesUpdateSelf,
+  propertiesUpdate, propertiesAtAddress, propertiesUpdateSelf,
   requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive, requestsPhotos, requestsAddPhoto,
   quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesSetDeposit, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesView, quotesApprove, quotesDecline, quotesStartDeposit, quotesFinishDeposit,
   scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove, scheduleTimeOffRequests, scheduleTimeOffWithdraw, scheduleTimeOffDecide,

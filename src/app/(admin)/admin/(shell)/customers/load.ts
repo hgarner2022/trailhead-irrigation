@@ -10,13 +10,13 @@ import { quotesList } from "@/api/v1/quotes/handlers"
 import { customerPageOf } from "@/app/(admin)/admin/_screens/customer-page-model"
 import type { CustomerPageData } from "@/app/(admin)/admin/_screens/design/customer-types"
 import { getLiveAdminData } from "@/lib/admin/live"
-import type { AdminData, Yard } from "@/lib/admin/types"
+import type { AdminData, Property } from "@/lib/admin/types"
 
 export interface CustomerPageLoad {
   page: CustomerPageData
   data: AdminData
   /** the first property, for Edit property */
-  property?: { id: string; yard: Yard }
+  property?: { id: string; yard: Property }
   /** the customer's newest pass, which the card link hangs on */
   passId?: string
 }

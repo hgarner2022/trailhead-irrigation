@@ -275,8 +275,11 @@ function whatOf(e: EventForWords, whoName?: string | null, timing?: SeasonTiming
       return fields.length ? `Customer details changed: ${fields.join(", ")}` : "Customer details changed"
     }
     case "property.edited": {
-      const fields = fieldList(d.changed)
-      return fields.length ? `Property details changed: ${fields.join(", ")}` : "Property details changed"
+      const at = obj(d.address)
+      const moved = str(at.to) ? (str(at.from) ? `Address changed from ${str(at.from)} to ${str(at.to)}` : `Address added: ${str(at.to)}`) : null
+      const fields = fieldList(d.changed).filter((f) => !moved || (f !== "address" && f !== "town"))
+      const rest = fields.length ? `Property details changed: ${fields.join(", ")}` : "Property details changed"
+      return moved ? (fields.length ? `${moved}. ${rest}` : moved) : rest
     }
     case "message.received": return str(d.preview) ? `Replied by text: ${str(d.preview)}` : "Replied by text"
     // A message to somebody who is not the customer on the record (src/lib/messaging/booker.ts), in the words a `message_log` row reads in the same story.
