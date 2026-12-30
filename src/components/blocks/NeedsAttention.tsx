@@ -32,6 +32,8 @@ export interface NeedsAttentionProps {
   onDismiss?: (item: Attention, undo: boolean) => Promise<ActionResult | void>
   /** a tech reads the list; the rows keep their links and lose their buttons */
   readOnly?: boolean
+  /** a tech's rows: each keeps its button and has no Dismiss */
+  noDismiss?: boolean
   className?: string
 }
 
@@ -93,7 +95,7 @@ export function attentionHref(item: Attention): string | undefined {
   return undefined
 }
 
-function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; now: string; onAction?: NeedsAttentionProps["onAction"]; onDismiss?: NeedsAttentionProps["onDismiss"]; readOnly?: boolean }) {
+function Row({ item, now, onAction, onDismiss, readOnly, noDismiss }: { item: Attention; now: string; onAction?: NeedsAttentionProps["onAction"]; onDismiss?: NeedsAttentionProps["onDismiss"]; readOnly?: boolean; noDismiss?: boolean }) {
   const { icon: Icon, tone, name: kindName } = KINDS[item.kind]
   const name = isJevRow(item) ? undefined : kindName
   const body = (
@@ -129,12 +131,12 @@ function Row({ item, now, onAction, onDismiss, readOnly }: { item: Attention; no
       ) : (
         <div className={layout}>{body}</div>
       )}
-      {!readOnly && <AttentionAction item={item} onAction={onAction} onDismiss={onDismiss} />}
+      {!readOnly && <AttentionAction item={item} onAction={onAction} onDismiss={onDismiss} noDismiss={noDismiss} />}
     </li>
   )
 }
 
-export function NeedsAttention({ items, now, onAction, onDismiss, readOnly, className }: NeedsAttentionProps) {
+export function NeedsAttention({ items, now, onAction, onDismiss, readOnly, noDismiss, className }: NeedsAttentionProps) {
   if (items.length === 0) {
     return <EmptyState className={className} title="Nothing needs you." line="Failed cards, jobs with no day and late jobs show up here." />
   }
@@ -142,7 +144,7 @@ export function NeedsAttention({ items, now, onAction, onDismiss, readOnly, clas
   return (
     <ul data-slot="needs-attention" className={cn("divide-y divide-border", className)}>
       {items.map((item, i) => (
-        <Row key={`${item.kind}-${item.key ?? item.passId ?? i}`} item={item} now={at} onAction={onAction} onDismiss={onDismiss} readOnly={readOnly} />
+        <Row key={`${item.kind}-${item.key ?? item.passId ?? i}`} item={item} now={at} onAction={onAction} onDismiss={onDismiss} readOnly={readOnly} noDismiss={noDismiss} />
       ))}
     </ul>
   )

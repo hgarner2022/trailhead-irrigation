@@ -32,7 +32,7 @@ export function JobAside({ facts, data, today, focus, readOnly, tech, address, a
   const past = pastVisitsOf(data, job.id, propertyId, today)
   const street = row.property.split(", ")[0] ?? ""
   const town = row.property.split(", ").slice(1).join(", ")
-  const quote = !readOnly && actions?.openQuote && (row.stage === "needs-a-quote" || row.stage === "quoted")
+  const quote = !readOnly && !tech && actions?.openQuote && (row.stage === "needs-a-quote" || row.stage === "quoted")
   return (
     <>
       <CustomerCard

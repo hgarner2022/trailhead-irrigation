@@ -170,3 +170,17 @@ describe("HomeScreen", () => {
     })
   })
 })
+
+describe("HomeScreen for a tech", () => {
+  const alert: Attention = { kind: "not-closed", key: "v1@2026-11-10", message: "1 job is late", since: "2026-11-11T00:00:00Z" } as Attention
+  const withAlert = { ...withDay(dayVisits), attention: [alert] }
+
+  it("offers no Dismiss, which is the office's", () => {
+    const onDismiss = vi.fn()
+    const { unmount } = render(<UndoToastProvider><HomeScreen data={withAlert} today={TODAY} onDismiss={onDismiss} /></UndoToastProvider>)
+    expect(screen.getByRole("button", { name: /^Dismiss/ })).toBeInTheDocument()
+    unmount()
+    render(<UndoToastProvider><HomeScreen data={withAlert} today={TODAY} onDismiss={onDismiss} tech /></UndoToastProvider>)
+    expect(screen.queryByRole("button", { name: /^Dismiss/ })).toBeNull()
+  })
+})
