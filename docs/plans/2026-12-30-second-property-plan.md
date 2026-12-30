@@ -54,7 +54,7 @@ No migration: `property` already holds many rows a customer, and jobs, visits an
 ## Questions for Hannah, one at a time
 
 1. **May a customer with two homes have a Season Pass at each?** ANSWERED, Hannah, Dec 30 2026: "Yes, one per home." What it changes is "One Season Pass per home" below. Until that is built the second is still refused.
-2. **When a customer moves, what happens to their Season Pass?** It stays at the old house, and the carry-on would make next year's visits there. Recommended: the office cancels the old pass and sells one at the new house, as it can today; nothing moves by itself.
+2. **When a customer moves, what happens to their Season Pass?** ANSWERED, Hannah, Dec 30 2026: "Yes, I cancel it." It stays with the old house until the office cancels it, and the office sells one at the new house. Nothing moves or cancels by itself.
 
 ## One Season Pass per home (decided Dec 30 2026, not built)
 
@@ -63,7 +63,9 @@ One pass per PROPERTY per season, in place of one per customer. No migration: a 
 **The rule, three places, best held in one shared check:**
 1. `passes.sell` (`src/api/v1/passes/sell.ts`): the refusal looks at the property chosen too. A second pass at the SAME home stays refused.
 2. `bookings.createPass` (`src/api/v1/bookings/pass.ts`, "already-held"): the same, so a customer can buy one for the second home on the website.
-3. `carryPassesOn` (`src/lib/pass/server/carry-on.ts`): `newest` is keyed by property, so each home's pass carries on by itself. **Careful:** today a customer who moved and holds a newer pass at the new house has nothing carried on at the old one, because the rule is per customer. Per property, a finished old pass would start again at the old house. Question 2 must be answered before this one is built.
+3. `carryPassesOn` (`src/lib/pass/server/carry-on.ts`): `newest` is keyed by property, so each home's pass carries on by itself. **Careful:** today a customer who moved and holds a newer pass at the new house has nothing carried on at the old one, because the rule is per customer. Per property, a finished old pass would start again at the old house. Decided (question 2): that is right, the office cancels the old pass. It only works once the bug below is fixed.
+
+**A bug on main that this depends on (found Dec 30 2026, not fixed).** Cancel next season's pass after the daily job made it, and the next daily run makes it again, every day, with a new number. `carryPassesOn` reads only jobs that are not canceled, so it sees the finished old pass with nothing after it. Shown by a throwaway test: three runs, each canceled after, made TH-2028-0001, 0002 and 0003. It happens today to any customer, moved or not, whoever cancels. The fix: a pass already carried on once (any job whose `renews_job_id` is it, canceled or not) is never carried on again. One file and one test, no migration. Canceling this year's finished pass before the job runs already stops it.
 
 **Screens that take the newest pass as the only one.** With two homes the other home's current pass is mislabeled or missing:
 - The office's customer page (`customerPageOf`: one current pass, every other goes in `earlier`, so this year's second pass reads as an earlier season; the header's pill and the band name one pass).
