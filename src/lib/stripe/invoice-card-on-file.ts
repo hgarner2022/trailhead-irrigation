@@ -21,10 +21,11 @@ import { paidCardOf } from "./kept-card"
 export const INVOICE_CARD_PURPOSE = "invoice-card"
 
 /**
- * One charge per invoice and card: a double tap, a retry after a lost answer and the office pressing while the customer taps all send this key, so Stripe makes one
- * payment. A new card (fixed after a decline) is a new key, so it is tried afresh.
+ * One charge per invoice, card and attempt: a double tap, a retry after a lost answer and the office pressing while the customer taps all send this key, so Stripe
+ * makes one payment. A new card, or a press after a decline (`declines`, read from the invoice's story), is a new key, so it is tried afresh: Stripe answers a
+ * repeated key with the old decline for a day.
  */
-export const invoiceCardKey = (invoiceId: string, paymentMethodId: string) => `invoice-${invoiceId}-card-${paymentMethodId}`
+export const invoiceCardKey = (invoiceId: string, paymentMethodId: string, declines = 0) => `invoice-${invoiceId}-card-${paymentMethodId}${declines ? `-${declines}` : ""}`
 
 export type InvoiceCardOutcome =
   | { ok: true; paymentId: string }
@@ -56,6 +57,7 @@ export async function chargeInvoiceOnFile(db: Database, stripe: Stripe, input: I
   // Practice mode with a live Stripe key: nothing is charged and nothing is written (docs/PRACTICE_MODE.md).
   if (stripeMoneyBlockedNow()) return { ok: false, reason: "blocked", message: CONTACT_NOBODY_REASON }
 
+  const declines = await db.select({ id: s.event.id }).from(s.event).where(and(eq(s.event.organizationId, organizationId), eq(s.event.aboutId, invoice.id), eq(s.event.kind, "payment.failed")))
   let intent: Stripe.PaymentIntent
   try {
     intent = await stripe.paymentIntents.create(
@@ -70,7 +72,7 @@ export async function chargeInvoiceOnFile(db: Database, stripe: Stripe, input: I
         metadata: { purpose: INVOICE_CARD_PURPOSE, invoiceId: invoice.id },
         expand: ["latest_charge"],
       },
-      { idempotencyKey: invoiceCardKey(invoice.id, customer.stripePaymentMethodId) },
+      { idempotencyKey: invoiceCardKey(invoice.id, customer.stripePaymentMethodId, declines.length) },
     )
   } catch (error) {
     if (!isCardError(error)) throw error

@@ -167,6 +167,16 @@ describe("the pay page's card on file", () => {
     expect(await receiptsFor(rows[0]!.id)).toHaveLength(1)
   })
 
+  it("tries the card again after a decline: a new attempt is a new request to Stripe", async () => {
+    const { invoice } = await sentBill()
+    stripe.calls.paymentIntentsCreate.mockRejectedValueOnce(declined())
+    await tap(invoice.id)
+    await expect(tap(invoice.id)).rejects.toThrow(`NEXT_REDIRECT /pay/${invoice.id}/paid`)
+    const keys = stripe.calls.paymentIntentsCreate.mock.calls.map(([, options]) => options.idempotencyKey)
+    expect(keys).toHaveLength(2)
+    expect(keys[1]).not.toBe(keys[0])
+  })
+
   it("a declined card says the account's sentence, writes no payment and leaves the invoice open with the card form", async () => {
     const { visit, invoice } = await sentBill()
     stripe.calls.paymentIntentsCreate.mockRejectedValue(declined())
