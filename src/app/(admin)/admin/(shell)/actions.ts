@@ -30,7 +30,7 @@ import { act, adminOnly, nothing, type ActionOutcome } from "./act"
 import { NUMBER_ROW_KEY } from "@/lib/admin/undelivered"
 import { chargeCard } from "./visit-actions"
 import { toApiScopes } from "./key-scopes"
-import { saveSettings as writeSettings } from "./settings-save"
+import { saveSettings as writeSettings, type SeenSettings } from "./settings-save"
 
 // The admin's server actions for passes, the schedule, settings and Home (the visit and customer actions are in
 // visit-actions.ts). The shape of every action is in act.ts.
@@ -71,7 +71,7 @@ export const markVisitClosed = async (visitId: string, completedOn?: string) => 
 // Settings ----------------------------------------------------------------------------------------------------------
 
 /** Save on the Settings page: the whole screen's settings, written as people, areas and sections. */
-export const saveSettings = async (settings: OrganizationSettings, services?: ServiceItem[]) => act((ctx) => nothing(writeSettings(ctx, settings, services)))
+export const saveSettings = async (settings: OrganizationSettings, services?: ServiceItem[], seen?: SeenSettings) => act((ctx) => nothing(writeSettings(ctx, settings, services, seen)))
 
 /**
  * Remove a service from Settings, at once: every row of it (a service sold by zone band is several). Each is deleted when the API allows it (nothing has used it and

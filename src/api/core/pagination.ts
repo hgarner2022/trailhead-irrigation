@@ -24,12 +24,17 @@ export function cursorPage<T>(rows: T[], limit: number, cursorOf: (row: T) => st
 /** A cursor for rows ordered by (created_at desc, id desc). */
 export const timeCursor = (row: { createdAt: Date; id: string }) => `${row.createdAt.toISOString()}|${row.id}`
 
-/** The WHERE fragment for the rows after a `timeCursor`; undefined for the first page or a cursor that does not parse. */
+/**
+ * The WHERE fragment for the rows after a `timeCursor`; undefined for the first page or a cursor that does not parse.
+ * The database keeps a time to the microsecond and the cursor (a JavaScript date) to the millisecond, so the cursor row's own stored time is
+ * read back by its id: compared with the rounded time, the rows written in the same statement as the cursor row (one database time) and any
+ * other row inside its millisecond were skipped. The cursor's time stands in only when that row is gone.
+ */
 export function afterTimeCursor(createdAt: AnyColumn, id: AnyColumn, cursor: string | undefined): SQL | undefined {
   if (!cursor) return undefined
   const [at, rowId] = cursor.split("|")
   if (!at || !rowId || Number.isNaN(Date.parse(at))) return undefined
-  return sql`(${createdAt}, ${id}) < (${at}::timestamptz, ${rowId})`
+  return sql`(${createdAt}, ${id}) < (coalesce((select ${createdAt} from ${createdAt.table} where ${id} = ${rowId}), ${at}::timestamptz), ${rowId})`
 }
 
 /**

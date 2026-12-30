@@ -9,6 +9,7 @@ import { callApi } from "../../core/call"
 import { alertsDismiss } from "../alerts/handlers"
 import { customersGet } from "../customers/handlers"
 import { messagesSend } from "../messages/handlers"
+import { paymentsRecord } from "../payments/handlers"
 import { adminKey, apiDb, ctxFor, eventsOf, jobIdOfPassId, linesOfJob, ORG, owner, passViewOf, readKey, writeKey } from "../../test-helpers"
 import { SERVICES } from "@/lib/services"
 import { visitsCancel, visitsCreate, visitsMarkNotDone, visitsUpdate } from "./office"
@@ -305,6 +306,20 @@ describe("visits.cancel", () => {
     // The emptied job is canceled by a `job.cancelled` event of its own, beside the visit's.
     expect(await eventsOf(db, { kind: "job.cancelled", jobId: v.jobId })).toMatchObject([{ about: "job", aboutId: v.jobId, customerId: "c100", visitId: null }])
     await expect(callApi(as(readKey), visitsCancel, { id: v.id })).rejects.toMatchObject({ code: "forbidden" })
+  })
+  it("leaves a job that holds a payment open when its last visit is canceled (the jobs.cancel rule: refund it first), and cancels a line of the job that is on no visit", async () => {
+    // paid ahead: the visit goes, the money is still held on the job, so the job is not canceled around it
+    const paid = await create({ customerId: "c100", kind: "repair", scheduledOn: "2027-05-11" })
+    await callApi(as(), paymentsRecord, { jobId: paid.jobId, amount: 145, method: "check" })
+    await callApi(as(), visitsCancel, { id: paid.id })
+    expect((await db.select().from(s.job).where(eq(s.job.id, paid.jobId)))[0]).toMatchObject({ cancelledAt: null })
+    expect(await eventsOf(db, { kind: "job.cancelled", jobId: paid.jobId })).toHaveLength(0)
+    // nothing held: the job is canceled with everything it has, a line on no visit included
+    const v = await create({ customerId: "c100", kind: "repair", scheduledOn: "2027-05-12" })
+    await db.insert(s.lineItem).values({ organizationId: ORG, jobId: v.jobId, visitId: null, name: "Parts", quantity: 1, unitPrice: 20, taxable: false })
+    await callApi(as(), visitsCancel, { id: v.id })
+    expect((await db.select().from(s.job).where(eq(s.job.id, v.jobId)))[0]).toMatchObject({ cancelledAt: expect.any(Date) })
+    expect((await linesOfJob(db, v.jobId)).every((l) => l.cancelledAt)).toBe(true)
   })
 })
 

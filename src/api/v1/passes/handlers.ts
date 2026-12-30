@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, exists, gte, isNotNull, isNull, lt, notInArray, sql } from "drizzle-orm"
+import { and, desc, eq, exists, gte, inArray, isNotNull, isNull, lt, notInArray, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { recordEvent, whoOf } from "@/lib/events/record"
@@ -468,17 +468,24 @@ export const passesAddInspection = defineHandler({
     }
     const addOn = addOnOf(await loadPassVisits(ctx.organizationId, { database: () => ctx.db }))
     const amount = visitPrice(addOn, zones)
-    const [visit] = await ctx.db
-      .insert(s.visit)
-      .values({ organizationId: ctx.organizationId, jobId: row.pass.id, customerId: row.pass.customerId, propertyId: row.pass.propertyId, kind: "inspection", window: windowLabel("inspection", timing), ...(input.preference ? { preference: input.preference } : {}) })
-      .returning({ id: s.visit.id })
+    // An inspection that was canceled or skipped is still the pass's one inspection visit (one visit of each pass kind to a job, `visit_job_pass_kind_unique`): adding it back opens that visit again
+    // with a new line, where a second visit would be refused by the index.
+    const [gone] = await ctx.db.select().from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), eq(s.visit.kind, "inspection"), inArray(s.visit.status, ["cancelled", "skipped"])))
+    const fresh = { status: "unscheduled" as const, window: windowLabel("inspection", timing), preference: input.preference ?? null, personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null, awaitingPick: false, notDoneReason: null, exception: null }
+    const [visit] = gone
+      ? await ctx.db.update(s.visit).set(fresh).where(eq(s.visit.id, gone.id)).returning({ id: s.visit.id })
+      : await ctx.db
+          .insert(s.visit)
+          .values({ organizationId: ctx.organizationId, jobId: row.pass.id, customerId: row.pass.customerId, propertyId: row.pass.propertyId, kind: "inspection", window: windowLabel("inspection", timing), ...(input.preference ? { preference: input.preference } : {}) })
+          .returning({ id: s.visit.id })
     if (slot && input.day && input.start) {
       try {
         // the one writer of a booked time, with the race guard: two callers who take the same time at once cannot both have it
         await bookVisitTime(ctx.db, { visitId: visit!.id, personId: slot.personId, day: input.day, start: input.start, by: isCustomerCaller(ctx) ? "customer" : "office", guardRace: true })
       } catch (error) {
-        // lost the time a moment ago: nothing of the inspection stays
-        await ctx.db.delete(s.visit).where(eq(s.visit.id, visit!.id))
+        // lost the time a moment ago: nothing of the inspection stays (a visit opened again goes back to canceled or skipped, as it was)
+        if (gone) await ctx.db.update(s.visit).set({ status: gone.status, window: gone.window, preference: gone.preference, notDoneReason: gone.notDoneReason, exception: gone.exception, awaitingPick: gone.awaitingPick }).where(eq(s.visit.id, gone.id))
+        else await ctx.db.delete(s.visit).where(eq(s.visit.id, visit!.id))
         throw error
       }
       await consumeHold(ctx.db, ctx, { personId: slot.personId, day: input.day, start: input.start })
@@ -508,7 +515,9 @@ export const passesSkipVisit = defineHandler({
     // a colleague's visit of the same pass is not a tech's to skip
     assertNoColleagueVisit(ctx, [visit], "Pass")
     if (visit.status === "skipped") return { id: row.pass.id, visitId: visit.id, status: "skipped" as const }
-    if (!(["unscheduled", "scheduled"] as string[]).includes(visit.status)) throw new ApiError("unprocessable", "This visit can no longer be skipped")
+    // a Late visit (`not-closed`) is still open work for the office; a customer's own skip stays for a visit that has not happened
+    const open = isCustomerCaller(ctx) ? ["unscheduled", "scheduled"] : ["unscheduled", "scheduled", "not-closed"]
+    if (!open.includes(visit.status)) throw new ApiError("unprocessable", "This visit can no longer be skipped")
     await assertBeforeCutoff(ctx, visit)
     await ctx.db.update(s.visit).set({ status: "skipped", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null }).where(eq(s.visit.id, visit.id))
     await cancelVisitLines(ctx.db, [visit.id], ctx.now)

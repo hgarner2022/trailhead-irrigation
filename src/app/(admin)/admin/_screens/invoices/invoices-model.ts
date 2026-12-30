@@ -104,13 +104,15 @@ export function paymentRowsOf(invoice: Pick<PageInvoice, "paymentId">, payments:
 }
 
 /** The frozen lines in the line list's shape, and the totals under them: Subtotal, Tax, Total, then Paid and Unpaid (or Refunded once the payment was all refunded). */
-export function linesOf(invoice: PageInvoice, status: InvoiceListStatus, settled: number | null): { lines: LineItem[]; totals: LineTotal[] } {
+export function linesOf(invoice: PageInvoice, status: InvoiceListStatus, settled: number | null, balance: number = invoice.total): { lines: LineItem[]; totals: LineTotal[] } {
   const lines = invoice.lines.map((l): LineItem => ({ name: l.name, ...(l.description ? { description: l.description } : {}), amount: moneySigned(l.quantity * l.unitPrice) }))
   const base: LineTotal[] = [["Subtotal", money(invoice.amount)], ["Tax", money(invoice.tax)], ["Total", money(invoice.total), "strong"]]
   if (status === "refunded") return { lines, totals: [...base, ["Paid", "$0"], ["Refunded", money(invoice.total)]] }
   if (status === "paid") return { lines, totals: [...base, ["Paid", money(invoice.total)], ["Unpaid", "$0"]] }
   void settled
-  return { lines, totals: [...base, ["Paid", "$0"], ["Unpaid", status === "canceled" ? "$0" : money(invoice.total), status === "canceled" ? undefined : "alert"]] }
+  if (status === "canceled") return { lines, totals: [...base, ["Paid", "$0"], ["Unpaid", "$0", undefined]] }
+  // an open invoice: what arrived since it was sent (a part payment) is paid, the rest is still to pay
+  return { lines, totals: [...base, ["Paid", money(invoice.total - balance)], ["Unpaid", money(balance), "alert"]] }
 }
 
 /** The messages that are about this invoice: the invoice text or email, its reminders and the receipt of the payment that settled it. */

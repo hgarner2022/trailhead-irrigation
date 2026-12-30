@@ -17,6 +17,7 @@ import { defineHandler } from "../../core/handler"
 import { customerFields, propertyInput } from "../customers/schemas"
 import { cleanText } from "@/lib/format/contact"
 import { cleanContact, cleanYard } from "../customers/handlers"
+import { cancelJobRows, heldMoney } from "../jobs/cancel"
 import { recordChange } from "../passes/queries"
 import { routePeople } from "../people/handlers"
 import { Day, Id, today } from "../shared"
@@ -27,7 +28,10 @@ import { VisitOut } from "./schemas"
 import { assignee, PersonIdAlias, placeVisit } from "./handlers"
 import { admitCreated, canSee, isTech, ownPersonId, ownProperties } from "../visible"
 
-const OPEN_STATES = ["unscheduled", "scheduled"] as const
+// A Late visit (`not-closed`: its day passed and nobody marked it complete) is still open work: the office's screens keep Not complete, Edit and Cancel visit on it.
+const OPEN_STATES = ["unscheduled", "scheduled", "not-closed"] as const
+/** On a day: scheduled, or Late on the day that passed. */
+const hasDay = (status: string) => status === "scheduled" || status === "not-closed"
 
 async function loadOpen(ctx: Parameters<typeof loadVisit>[0], id: string, what: string) {
   const row = await loadVisit(ctx, id)
@@ -46,7 +50,7 @@ export const visitsMarkNotDone = defineHandler({
   output: VisitOut,
   async run(ctx, input) {
     const { visit } = await loadOpen(ctx, input.id, "marked not done")
-    if (visit.status !== "scheduled") throw new ApiError("unprocessable", "This visit has no day yet, so there is nothing to mark not done")
+    if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit has no day yet, so there is nothing to mark not done")
     if (input.reason === "other" && !input.note) throw new ApiError("invalid", "Say what happened when the reason is something else", [{ path: "note", message: "Add a short note" }])
     await ctx.db.update(s.visit).set({ status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null, awaitingPick: false, notDoneReason: input.reason }).where(eq(s.visit.id, visit.id))
     if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
@@ -92,7 +96,7 @@ export const visitsUpdate = defineHandler({
     }
     let reorder: { personId: string; day: string }[] = []
     if (input.unscheduled) {
-      if (visit.status !== "scheduled") throw new ApiError("unprocessable", "This visit has no day to take back")
+      if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit has no day to take back")
       Object.assign(set, { status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null })
       changed.unscheduled = { from: visit.scheduledOn }
       if (visit.personId && visit.scheduledOn) reorder = [{ personId: visit.personId, day: visit.scheduledOn }]
@@ -153,9 +157,11 @@ export const visitsCancel = defineHandler({
     await ctx.db.update(s.adminAlert).set({ resolvedAt: ctx.now }).where(and(eq(s.adminAlert.organizationId, ctx.organizationId), eq(s.adminAlert.kind, "unplaced"), eq(s.adminAlert.key, visit.id)))
     if (!isPassVisit) {
       const left = await ctx.db.select({ id: s.visit.id }).from(s.visit).where(and(eq(s.visit.jobId, visit.jobId), notInArray(s.visit.status, ["cancelled", "skipped"])))
-      if (left.length === 0) {
-        await ctx.db.update(s.job).set({ cancelledAt: ctx.now }).where(eq(s.job.id, visit.jobId))
-        await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "job", aboutId: visit.jobId, customerId: visit.customerId, jobId: visit.jobId, kind: "job.cancelled", detail: {}, who: whoOf(ctx), at: ctx.now })
+      // The emptied job is canceled by the rules `jobs.cancel` has (`cancelJobRows`: its lines on no visit too, an open invoice voided); one that holds a payment
+      // stays open, as it does when the customer cancels (`visits.cancelSelf`): a canceled job never keeps money nobody refunded.
+      if (left.length === 0 && (await heldMoney(ctx.db, ctx.organizationId, visit.jobId)) <= 0) {
+        const [job] = await ctx.db.select().from(s.job).where(and(eq(s.job.id, visit.jobId), eq(s.job.organizationId, ctx.organizationId)))
+        if (job && !job.cancelledAt) await cancelJobRows(ctx, job)
       }
     }
     // Told only when a button that says so was pressed: one message per visit (the key), by text or by email, through the queue's own channel and consent rules.

@@ -70,7 +70,7 @@ export const InvoiceRowOut = z.object({
   jobId: Id,
   jobName: z.string().describe("The first line the invoice froze, which is the service."),
   amount: z.number().int().describe("Whole dollars: what the invoice asks for (its total)."),
-  balance: z.number().int().describe("Whole dollars still to pay: the total while the invoice is open, else 0."),
+  balance: z.number().int().describe("Whole dollars still to pay: the total while the invoice is open, less what arrived on its job since it was sent (a part payment), else 0."),
   sentOn: Day,
   dueOn: Day,
   paidOn: Day.nullable(),

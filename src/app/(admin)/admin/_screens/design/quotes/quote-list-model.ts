@@ -1,4 +1,4 @@
-import { depositOf, linesTotal, quoteTotal, type QuoteRecord, type QuoteState } from "./quote-model"
+import { depositOf, linesTotal, mountainDay, quoteTotal, remindedOn, type QuoteRecord, type QuoteState } from "./quote-model"
 
 // The rows of the Quotes list (Hannah, Nov 20 2026: a Quotes nav item after Jobs, modelled on the Invoices list; Nov 22 2026: a quote is its own record, so this is THE list
 // of them, Drafts included). One row is one quote, read from the quote store (or a story's fixtures), so a quote made from a request or by hand is a row here at once. A quote
@@ -31,7 +31,6 @@ export interface QuoteListRow {
 /** Every quote as a row; `now` only decides whether a reminder went out today. */
 export function quoteRowsOf(quotes: readonly QuoteRecord[], now: string): QuoteListRow[] {
   return quotes.map((q): QuoteListRow => {
-    const last = q.reminders[q.reminders.length - 1]
     const dep = q.state === "draft" ? depositOf(linesTotal(q.lines), q.depositDraft ?? { mode: "none", value: "" }).amount : (q.deposit?.amount ?? null)
     return {
       id: q.id,
@@ -47,7 +46,7 @@ export function quoteRowsOf(quotes: readonly QuoteRecord[], now: string): QuoteL
       ...(q.decidedOn ? { decidedOn: q.decidedOn } : {}),
       state: q.state,
       ...(q.jobId ? { jobId: q.jobId } : {}),
-      remindedToday: Boolean(last && last.at.slice(0, 10) === now.slice(0, 10)),
+      remindedToday: remindedOn(q, now),
     }
   })
 }
@@ -58,7 +57,8 @@ export const waitingQuotes = (rows: readonly QuoteListRow[]) => rows.filter((r) 
 /** The rail's count: how many quotes are waiting for an answer. */
 export const waitingCount = (quotes: readonly QuoteRecord[]) => quotes.filter((q) => q.state === "sent").length
 
-const inMonth = (iso: string | undefined, now: string) => Boolean(iso && iso.slice(0, 7) === now.slice(0, 7))
+/** the Mountain month of both: from 5 pm Mountain on the last day of a month the UTC month is already the next one */
+const inMonth = (iso: string | undefined, now: string) => Boolean(iso && mountainDay(iso).slice(0, 7) === mountainDay(now).slice(0, 7))
 const sum = (rows: readonly QuoteListRow[]) => rows.reduce((n, r) => n + r.amount, 0)
 
 /** The three tiles: what is waiting, and what was approved and declined this month (by the day it was decided). */
