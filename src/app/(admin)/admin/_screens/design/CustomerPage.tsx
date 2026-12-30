@@ -216,7 +216,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
           {d.jobs.length ? (
             <JobsTable rows={d.jobs} />
           ) : (
-            <EmptyState title="No jobs yet" line="Start with a repair, a spring turn-on or a Season Pass. The job and its days show here." action={<Button asChild variant="outline"><Link href={`/admin/jobs?new=1&customer=${d.id}`}>New job</Link></Button>} />
+            <EmptyState title="No jobs yet" line="Start with a repair, a spring turn-on or a Season Pass. The job and its days show here." action={live ? <Button variant="outline" onClick={open("new-job")}>New job</Button> : <Button asChild variant="outline"><Link href={`/admin/jobs?new=1&customer=${d.id}`}>New job</Link></Button>} />
           )}
         </SectionCard>
         {(unbuilt || live) && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />}
