@@ -57,7 +57,7 @@ export function createJobFromRequest(request: RequestData, o: { asNew: boolean; 
 
 export function RequestsRoute({ filter, onOpen }: { filter?: "new"; onOpen: (id: string) => void }) {
   const list = useRequests()
-  return <RequestsList key={filter ?? "all"} requests={list} now={REQUESTS_NOW} onOpen={(r) => onOpen(r.id)} initialView={filter} />
+  return <RequestsList key={filter ?? "all"} requests={list} now={REQUESTS_NOW} onOpen={(r) => onOpen(r.id)} defaultFilters={filter === "new" ? [{ column: "state", values: ["new"] }] : undefined} />
 }
 
 export function RequestRoute({ id, onJobCreated }: { id: string; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }) {

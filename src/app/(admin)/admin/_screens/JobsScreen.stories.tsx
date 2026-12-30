@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, within } from "storybook/test"
 import { AdminShell } from "@/components/blocks/AdminShell"
 import { JobsScreen } from "./JobsScreen"
+import { INVOICES_OUT } from "./jobs-grid-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 
 // The panel is a dialog in a portal on the body, outside the story's canvas.
@@ -9,8 +10,8 @@ const body = within(document.body)
 
 // Jobs at 12:56 pm Mountain on Thursday, November 12, 2026: a Season Pass the office sold with no card, the snapshot's passes, and
 // the one-offs in every state: scheduled, needing a quote, complete and unpaid, done and paid, an invoice out, an invoice past its due day, a
-// cancelled job, and an installation Ryan priced after walking the yard (one line canceled). The list opens on Open; Unpaid holds the invoices out.
-// The header carries New job; a tech sees no New job. The panel stories open one job over the grid (a drawer on
+// cancelled job, and an installation Ryan priced after walking the yard (one line canceled). The invoices that are out come first.
+// The header carries "N invoices out" and New job; a tech sees no New job. The panel stories open one job over the grid (a drawer on
 // a laptop, a sheet on a phone).
 
 const meta = {
@@ -30,12 +31,12 @@ type Story = StoryObj<typeof meta>
 const wide = { viewport: { value: "wide", isRotated: false } }
 const phone = { viewport: { value: "phone", isRotated: false } }
 
-/** The prototype's Jobs list on real rows: Job (the link), Customer with the street under it, Status, Visits, Total, Billing and Next; Status, Who, Billing and Job filters. Open shows first: late work, then today, then the soonest, then Unscheduled. */
+/** The prototype's Jobs list on real rows: Job (the link), Customer with the street under it, Status, Visits, Total, Billing and Next; Status, Who, Billing and Job filters. An invoice past its due day on top, then the invoice that is out, then the rest by the day they were sold. */
 export const Default: Story = {
   globals: wide,
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("button", { name: "New job" })).toBeInTheDocument()
-    await expect(await canvas.findByRole("tab", { name: /^Open/ })).toHaveAttribute("aria-selected", "true")
+    await expect(await canvas.findByRole("button", { name: "2 invoices out" })).toBeInTheDocument()
   },
 }
 export const Phone: Story = { globals: phone }
@@ -88,7 +89,7 @@ export const Empty: Story = {
 }
 
 /** "N invoices out" applied: only the jobs with a invoice sent or past due, the oldest due day first. */
-export const BillsOut: Story = { args: { defaultFilters: [{ column: "billing", values: ["bill-sent", "overdue"] }] }, globals: wide }
+export const BillsOut: Story = { args: { defaultFilters: [{ column: "billing", values: [...INVOICES_OUT] }] }, globals: wide }
 
 /** A tech reads the list and sees no New job. */
 export const ReadOnly: Story = {

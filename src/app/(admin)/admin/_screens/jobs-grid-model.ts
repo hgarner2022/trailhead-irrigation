@@ -50,3 +50,5 @@ export function whoOptionsOf(rows: readonly Pick<GridJob, "who">[]): { value: st
 /** The Billing filter: the prototype's words for the states a job's payment rows can be in (Refunded: every payment came back, `refundWord`), Failed added. */
 export const BILLING_OPTIONS = [...GRID_BILLING_OPTIONS, { value: "failed", label: BILLING_WORDS.failed }]
 
+/** The Billing values the "invoices out" chip applies. */
+export const INVOICES_OUT: BillingState[] = ["bill-sent", "overdue"]
