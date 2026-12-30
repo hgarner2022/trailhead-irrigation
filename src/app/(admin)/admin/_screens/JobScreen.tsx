@@ -169,7 +169,8 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, actio
             {active.since ? <StatusPill status="job-active" data-pill="work" /> : <StagePill stage={row.stage} />}
             {active.note && <span data-slot="on-my-way-sent" className="type-admin-meta text-muted-foreground">{active.note}</span>}
             {late && <span data-slot="late-note" className="type-admin-meta text-muted-foreground">Late</span>}
-            {pass && <StatusPill status={pass.status} size="lg" />}
+            {/* an active pass says nothing the other pills don't (Hannah, Dec 30 2026): only Pending, Canceled and Expired are drawn */}
+            {pass && pass.status !== "active" && <StatusPill status={pass.status} size="lg" />}
             <MoneyPill money={row.money} />
           </>
         }
