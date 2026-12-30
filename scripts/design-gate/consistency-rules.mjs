@@ -199,7 +199,6 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/CustomerLoading.tsx": { "hand-stack": 17 },
   "src/components/blocks/DayMap.tsx": { "typed-size": 1 },
   "src/components/blocks/PassCard.tsx": { "typed-size": 5 },
-  "src/components/blocks/PassUpsell.tsx": { "hand-stack": 1 },
   "src/components/blocks/PreferenceAsk.tsx": { "hand-stack": 1 },
   "src/components/blocks/PreferencePicker.tsx": { "hand-stack": 1 },
   "src/components/blocks/RescheduleSheet.tsx": { "hand-stack": 2 },
