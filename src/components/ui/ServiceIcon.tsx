@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 // The parent replays a drawing by changing the element's `key`. `delay` staggers the cards on first appearance. A service with no
 // drawing of its own gets the plain water drop. Decorative: always aria-hidden. Pure props, no client code.
 
-export type ServiceIconName = "season-pass" | "spring-turn-on" | "fall-blowout" | "inspection" | "repair" | "rachio-install" | "water-efficiency" | "quote" | "drop"
+export type ServiceIconName = "season-pass" | "spring-turn-on" | "fall-blowout" | "inspection" | "repair" | "rachio-install" | "water-efficiency" | "install" | "quote" | "drop"
 
 const NAMES = new Set<string>(["season-pass", "spring-turn-on", "fall-blowout", "inspection", "repair", "rachio-install", "water-efficiency", "quote"])
 /** The drawing for a service key; the plain drop when the service has none. */
@@ -122,6 +122,20 @@ function parts(name: ServiceIconName, accent: string): ReactNode {
           <g className={accent}>
             <path d="M12.500 22c0-4.300 2.900-6.800 7.200-6.800 0 4.300-2.900 7.200-7.200 6.800z" fill="currentColor" fillOpacity=".18" {...draw(260)} />
             <path d="m12.500 22 4.200-4.200" {...draw(420)} />
+          </g>
+        </>
+      )
+    // New pipe in the ground and three heads coming on. The website's cards only (`iconFor` leaves it out).
+    case "install":
+      return (
+        <>
+          <path d="M3 25h26" {...draw(0)} />
+          <path d="M8 25v-6M16 25v-9M24 25v-6" {...draw(180)} />
+          <path d="M5.5 19h5M13.5 16h5M21.5 19h5" {...draw(300)} />
+          <g className={accent}>
+            <path d="M5 14c1-2 5-2 6 0" {...draw(420)} />
+            <path d="M12 11c1-3.5 7-3.5 8 0" {...draw(500)} />
+            <path d="M21 14c1-2 5-2 6 0" {...draw(580)} />
           </g>
         </>
       )
