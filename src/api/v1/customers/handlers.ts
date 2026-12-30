@@ -369,7 +369,7 @@ export const consentsList = defineHandler({
 
 export const consentsRecord = defineHandler({
   name: "customers.consents.record",
-  tech: { refs: (i) => [["customer", i.id]] },
+  tech: "deny",
   method: "POST",
   path: "/customers/{id}/consents",
   scope: "write",
