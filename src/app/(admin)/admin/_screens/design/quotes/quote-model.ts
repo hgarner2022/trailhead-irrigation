@@ -178,7 +178,10 @@ const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", t
 export const dayOf = (iso: string) => DAY.format(new Date(iso))
 export const ago = (iso: string, now: string) => relativeTime(iso, now)
 
-const mountainDay = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Denver" })
+/** The Mountain calendar day of an instant ("2026-12-30"); a date with no time is already a calendar day and is never shifted. */
+export const mountainDay = (iso: string) => (iso.length > 10 ? new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/Denver" }) : iso.slice(0, 10))
+/** A reminder already went today: the Mountain day, the day the server's once-a-day rule counts by, so the button and the server never disagree in the evening. */
+export const remindedOn = (q: Pick<QuoteRecord, "reminders">, now: string): boolean => q.reminders.some((r) => mountainDay(r.at) === mountainDay(now))
 /** The age of a day (a quote is sent on a day, not at a minute): "3 days ago", and nothing on the day itself, so a quote sent this evening never reads "14 hours ago". */
 export function agoDays(iso: string, now: string): string {
   const days = Math.round((Date.parse(`${mountainDay(now)}T12:00:00Z`) - Date.parse(`${mountainDay(iso)}T12:00:00Z`)) / 86_400_000)

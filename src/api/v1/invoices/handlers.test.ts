@@ -216,6 +216,15 @@ describe("an invoice and money that arrives another way", () => {
     expect((await callApi(as(readKey), invoicesList, { status: "overdue" })).data.map((i) => i.id)).not.toContain(bill.id)
   })
 
+  it("is paid on the day the money arrived, the payment's own day, when the office records it later", async () => {
+    const v = await doneAndOwed()
+    const bill = await callApi(as(writeKey), invoicesSend, { jobId: v.jobId })
+    // a check that came on April 30 and was typed in on May 7: the month it counts in must be the same on the invoice and on the payment
+    const row = await callApi(as(writeKey), paymentsRecord, { jobId: v.jobId, amount: 145, method: "check", paidOn: "2027-04-30" })
+    expect(row.paidOn).toBe("2027-04-30")
+    expect(await callApi(as(writeKey), invoicesGet, { id: bill.id })).toMatchObject({ status: "paid", paidOn: "2027-04-30", paymentId: row.id })
+  })
+
   it("is left open by a part payment, and the pay page then refuses the old amount", async () => {
     const v = await doneAndOwed(200)
     const bill = await callApi(as(writeKey), invoicesSend, { jobId: v.jobId })

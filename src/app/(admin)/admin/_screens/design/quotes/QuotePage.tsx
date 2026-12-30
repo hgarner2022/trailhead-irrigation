@@ -22,7 +22,7 @@ import { SAMPLE_SAVED_ITEMS } from "./saved-items"
 import { MISSING_ID, QuoteEditor } from "./QuoteEditor"
 import { ApproveByHandDialog, ArchiveQuoteDialog, QuoteReminderDialog, ReviseDialog, SendQuoteDialog } from "./QuoteDialogs"
 import { JobMadeCard, QuoteCard, QuoteLines, Revisions, VisitCard, historyLines, quoteBand } from "./QuoteParts"
-import { canArchive, changesService, canSend, quotePageHeading, quoteTotal, QUOTE_PILL, QUOTES_NOW, VIA_WORDS, type ApprovedJob, type Channel, type DepositHow, type DepositInput, type QuoteRecord } from "./quote-model"
+import { canArchive, changesService, canSend, quotePageHeading, quoteTotal, QUOTE_PILL, QUOTES_NOW, remindedOn, VIA_WORDS, type ApprovedJob, type Channel, type DepositHow, type DepositInput, type QuoteRecord } from "./quote-model"
 import { useQuoteWorld, type QuoteStore } from "./quote-store"
 import { Notice } from "@/components/blocks/Notice"
 import { listCrumb } from "@/components/blocks/admin-nav"
@@ -153,7 +153,7 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
   // the phone app sets `data-field-type` once it has mounted, so this reads it after the first paint
   const phone = useSyncExternalStore(watchPhone, phoneNow, () => false)
   const pill = QUOTE_PILL[q.state]
-  const remindedToday = q.reminders.some((r) => r.at.slice(0, 10) === now.slice(0, 10))
+  const remindedToday = remindedOn(q, now)
   const close = () => setDialog(null)
   const act = (label: string, onClick: () => void, disabled?: boolean): FooterAction => ({ label, onClick, disabled })
   const lineId = typeof dialog === "object" && dialog ? dialog.line : null

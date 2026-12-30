@@ -73,7 +73,8 @@ export interface SettingsScreenProps {
 }
 
 export interface SettingsActions {
-  save: (settings: AdminData["settings"], services?: ServiceItem[]) => Promise<Outcome>
+  /** `seen` is what the page was read with, so Save writes only what this screen changed and never an old value over somebody else's change */
+  save: (settings: AdminData["settings"], services?: ServiceItem[], seen?: { settings: AdminData["settings"]; services?: ServiceItem[] }) => Promise<Outcome>
   createKey: (name: string, scopes: ApiScope[]) => Promise<Outcome<{ key: string }>>
   revokeKey: (keyId: string) => Promise<Outcome>
   /** Remove a service, at once (not part of Save): the rows of one service by id. The API deletes one nothing has used and keeps a used one as Not offered; `deleted` says which. */
@@ -99,6 +100,8 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
   // How many log lines were there when the screen last matched the server: the lines after them are the unsaved changes.
   const [baseline, setBaseline] = useState(data.settingsChanges.length)
   const [seen, setSeen] = useState({ settings: data.settings, keys, services: data.services })
+  // What Save last wrote, until the page is read again: the next Save is compared with it, so an edit put back after a Save is still written when the refresh is slow.
+  const [written, setWritten] = useState<{ settings: AdminData["settings"]; services?: ServiceItem[] } | null>(null)
   const [pending, start] = useTransition()
   const [message, setMessage] = useState("")
   const [failed, setFailed] = useState(false)
@@ -107,6 +110,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
   // What the server holds, after Save or a key change refreshed the page, replaces what the screen holds.
   if (data.settings !== seen.settings || keys !== seen.keys || data.services !== seen.services) {
     setSeen({ settings: data.settings, keys, services: data.services })
+    setWritten(null)
     setState(fresh())
     setBaseline(data.settingsChanges.length)
   }
@@ -162,9 +166,13 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
       return setMessage("Saved just now")
     }
     start(async () => {
-      const out = await actions.save(state.settings, state.services)
+      const sent = { settings: state.settings, services: state.services }
+      const out = await actions.save(sent.settings, sent.services, written ?? { settings: seen.settings, services: seen.services })
       setFailed(!out.ok)
-      if (out.ok) setBaseline(state.changes.length)
+      if (out.ok) {
+        setBaseline(state.changes.length)
+        setWritten(sent)
+      }
       setMessage(out.ok ? "Saved just now" : out.message)
     })
   }

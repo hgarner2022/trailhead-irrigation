@@ -60,7 +60,9 @@ export async function loadInvoicePage(ctx: Ctx, id: string, who: { tech: boolean
   const first = customer.firstName
   const phone = customer.phone ? formatPhone(customer.phone) : ""
   const email = customer.email ?? ""
-  const { lines, totals } = linesOf(inv, status, settled)
+  // what is still to pay: the list row's own figure (a part payment since the invoice was sent comes off), so the page, the list and Collect payment agree
+  const balance = isOut(status) ? (row?.balance ?? inv.total) : 0
+  const { lines, totals } = linesOf(inv, status, settled, balance)
   const paid = inv.paymentId ? payments.data.find((p) => p.id === inv.paymentId) : undefined
   const refund = inv.paymentId ? payments.data.find((p) => p.refundsPaymentId === inv.paymentId && p.status === "succeeded") : undefined
   const card = customer.card?.last4 ? { brand: customer.card.brand, last4: customer.card.last4 } : undefined
@@ -72,8 +74,8 @@ export async function loadInvoicePage(ctx: Ctx, id: string, who: { tech: boolean
     customer: { id: customer.id, name: fullName(first, customer.lastName), first, phone, email, street: property?.address ?? "", town: property?.town ? `${property.town}, CO` : "", channel: reachChannel(customer), ...(customer.doNotService ? { doNotService: customer.doNotService.reason ? { reason: customer.doNotService.reason } : {} } : {}) },
     job: { id: inv.jobId, name: inv.lines[0]?.name ?? "Job", statusLabel: job ? STAGE_WORDS[job.status] : "", pill: job ? (STAGE_PILL[job.status] ?? "job-active") : "job-active", total: money(job?.total ?? inv.total) },
     amount: money(inv.total),
-    unpaid: isOut(status) ? money(inv.total) : "$0",
-    balance: isOut(status) ? inv.total : 0,
+    unpaid: money(balance),
+    balance,
     sent: shortDate(inv.sentOn),
     due: shortDate(inv.dueOn),
     ...(status === "paid" && paid ? { paidOn: { label: paidLabel(paid), paymentId: paid.id } } : {}),

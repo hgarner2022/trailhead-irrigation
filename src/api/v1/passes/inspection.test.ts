@@ -127,4 +127,26 @@ describe("passes.addInspection with the customer's pick", () => {
       await db.update(s.organization).set({ settings: org!.settings }).where(eq(s.organization.id, org!.id))
     }
   })
+
+  it("adds the inspection back after it was canceled or skipped: the same visit is open again with a new line, never a second visit", async () => {
+    const { visitsCancelSelf } = await import("../portal/cancel")
+    const { passesSkipVisit } = await import("./handlers")
+    const pass = await take()
+    const customer = ctxFor(db, customerPerson(pass.customerId), FAR)
+    const first = await callApi(customer, passesAddInspection, { id: pass.id, preference: "later" })
+    // the customer cancels it from the account (a pass visit becomes the pass skip), then adds it back
+    await callApi(customer, visitsCancelSelf, { id: first.visitId })
+    expect(await inspectionOf(pass.id)).toMatchObject({ status: "skipped" })
+    const again = await callApi(customer, passesAddInspection, { id: pass.id, preference: "earlier" })
+    expect(again).toMatchObject({ visitId: first.visitId, amount: first.amount })
+    expect(await inspectionOf(pass.id)).toMatchObject({ id: first.visitId, status: "unscheduled", scheduledOn: null, personId: null, startTime: null, preference: "earlier" })
+    const live = (await linesOfPass(db, pass.id)).filter((l) => l.visitId === first.visitId && !l.cancelledAt)
+    expect(live).toHaveLength(1)
+    expect(live[0]!.unitPrice * live[0]!.quantity).toBe(first.amount)
+    // and once more through the office's skip, with no pick
+    await callApi(ctxFor(db, writeKey, FAR), passesSkipVisit, { id: pass.id, kind: "inspection" })
+    await expect(callApi(ctxFor(db, writeKey, FAR), passesAddInspection, { id: pass.id })).resolves.toMatchObject({ visitId: first.visitId })
+    expect((await db.select().from(s.visit).where(and(eq(s.visit.jobId, pass.id), eq(s.visit.kind, "inspection")))).length).toBe(1)
+    expect((await linesOfPass(db, pass.id)).filter((l) => l.visitId === first.visitId && !l.cancelledAt)).toHaveLength(1)
+  })
 })

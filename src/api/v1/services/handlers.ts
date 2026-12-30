@@ -75,7 +75,8 @@ async function mirrorWindow(ctx: Ctx & { now: Date }, service: typeof s.service.
   const existing = windows.find((w) => w.kind === kind)
   const dates = windowDatesFor(service, existing, mountainDay(ctx.now))
   const next = existing ? windows.map((w) => (w.kind === kind ? { ...w, ...dates } : w)) : [...windows, { kind, ...dates, leadWeeks: DEFAULT_LEAD_WEEKS[kind] }]
-  await ctx.db.update(s.organization).set({ settings: { ...org.settings, windows: next } }).where(eq(s.organization.id, ctx.organizationId))
+  // only the windows key is written, so a section saved in between keeps what it saved
+  await ctx.db.update(s.organization).set({ settings: sql`${s.organization.settings} || ${JSON.stringify({ windows: next })}::jsonb` }).where(eq(s.organization.id, ctx.organizationId))
 }
 
 /** Why a service is kept: the refusals of `services.delete`, which the Settings action reads to switch the service off instead. */
