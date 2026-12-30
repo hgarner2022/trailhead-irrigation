@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { and, eq, isNull } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { readAppUrl } from "@/lib/env"
@@ -35,7 +36,7 @@ export async function peopleOf(ctx: Ctx, quote: Pick<QuoteRow, "customerId" | "p
 /** Queues one quote message (a text by the customer's mobile, else email) with the key given, once. Returns whether a row was added. */
 export async function queueQuoteMessage(ctx: Ctx, kind: Extract<MessageKind, "quote" | "quote-reminder" | "quote-approved">, quote: QuoteRow, key: string, o: { depositPaid?: boolean } = {}): Promise<boolean> {
   const { customer, property } = await peopleOf(ctx, quote)
-  return queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, kind, key, data: quoteData(readAppUrl(), customer, quote, property.address, o) as unknown as Record<string, unknown> })
+  return queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, kind, key, data: quoteData(readAppUrl(), customer, quote, customerStreet(property.address), o) as unknown as Record<string, unknown> })
 }
 
 /**

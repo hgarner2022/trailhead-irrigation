@@ -1,5 +1,7 @@
 "use client"
 
+import { needsAddress } from "@/lib/admin/address-needed"
+import { AddressNeeded, type AddressEdit } from "../../AddressFields"
 import { useState, useSyncExternalStore } from "react"
 import { CustomerCard } from "@/components/blocks/CustomerCard"
 import { NotesAndHistory, type NoteOutcome } from "@/components/blocks/NotesAndHistory"
@@ -72,6 +74,8 @@ export interface QuotePageViewProps {
   initialDialog?: Dialog
   /** a quote just made from a request or by hand: the cursor starts in the first empty price box */
   autoFocusPrice?: boolean
+  /** the property's address while the quote has none, added from the notice */
+  address?: AddressEdit
   /** the saved items Add a line searches: the services in Settings on the live page */
   savedItems: readonly SavedItem[]
 }
@@ -86,6 +90,8 @@ export interface QuotePageProps {
   initialDialog?: Dialog
   /** a quote just made from a request or by hand: the cursor starts in the first empty price box */
   autoFocusPrice?: boolean
+  /** the property's address, added from the notice while there is none */
+  address?: AddressEdit
   /** the saved items Add a line searches; the sample list when left out */
   savedItems?: readonly SavedItem[]
   /** a quote was archived: the host archives the request it came from, with the same reason */
@@ -100,7 +106,7 @@ const noticeOf = (q: QuoteRecord): string | undefined => {
 }
 
 /** The prototype's page: the view over the store, each action what Ryan's button does in the store, with the toast it earns. */
-export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDialog = null, autoFocusPrice, savedItems = SAMPLE_SAVED_ITEMS, onArchived }: QuotePageProps) {
+export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDialog = null, autoFocusPrice, address, savedItems = SAMPLE_SAVED_ITEMS, onArchived }: QuotePageProps) {
   const toast = useToast()
   const world = useQuoteWorld(store)
   const quote = world.quotes[quoteId]
@@ -145,10 +151,11 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
       toast(`Archived as ${reason}`)
     },
   }
-  return <QuotePageView quote={q} job={q.jobId ? world.jobs[q.jobId] : undefined} others={Object.values(world.quotes)} actions={actions} now={now} photos={photos} initialDialog={initialDialog} autoFocusPrice={autoFocusPrice} savedItems={savedItems} />
+  return <QuotePageView quote={q} job={q.jobId ? world.jobs[q.jobId] : undefined} others={Object.values(world.quotes)} actions={actions} now={now} photos={photos} initialDialog={initialDialog} autoFocusPrice={autoFocusPrice} address={address} savedItems={savedItems} />
 }
 
-export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, onAddNote, initialDialog = null, autoFocusPrice, savedItems }: QuotePageViewProps) {
+export function QuotePageView({ quote, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, onAddNote, initialDialog = null, autoFocusPrice, address, savedItems }: QuotePageViewProps) {
+  const q = address ? { ...quote, street: address.street, town: address.town } : quote
   const [dialog, setDialog] = useState<Dialog>(initialDialog)
   // the phone app sets `data-field-type` once it has mounted, so this reads it after the first paint
   const phone = useSyncExternalStore(watchPhone, phoneNow, () => false)
@@ -195,13 +202,13 @@ export function QuotePageView({ quote: q, job, others, actions, now = QUOTES_NOW
         crumb={listCrumb("quotes")}
         {...quotePageHeading(q)}
         badges={<StatusPill status={pill.status} label={pill.label} size="lg" />}
-        notice={notice ? <Notice tone="page" role="status">{notice}</Notice> : undefined}
+        notice={notice ? <Notice tone="page" role="status">{notice}</Notice> : address ? <AddressNeeded edit={address} /> : undefined}
         band={<SummaryBand items={quoteBand(q)} />}
         asideLabel="About this quote"
         actions={actionsBar}
         aside={
           <>
-            <CustomerCard customer={{ id: q.customerId, name: q.customer }} phone={q.phone} address={[q.street, `${q.town}, CO`]} channel={q.contact} />
+            <CustomerCard customer={{ id: q.customerId, name: q.customer }} phone={q.phone} address={needsAddress(q.street) ? ["Address needed"] : [q.street, `${q.town}, CO`]} channel={q.contact} />
             <SectionCard title="Notes and history" id="notes-h">
               <NotesAndHistory bare lines={timeline ?? historyLines(q.history)} onAddNote={live ? onAddNote : noteOk} now={NOW} />
             </SectionCard>

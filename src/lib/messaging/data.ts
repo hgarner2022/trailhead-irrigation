@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { and, asc, eq, isNull } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
@@ -64,8 +65,8 @@ export async function loadVisitFacts(db: Database, visitId: string, origin: stri
     ...(person ? { person } : {}),
     ...(row.gateCode ? { gateCode: row.gateCode } : {}),
     ...(row.contactName ? { contactName: row.contactName } : {}),
-    address: row.address,
-    location: `${row.address}, ${row.town}`,
+    address: customerStreet(row.address),
+    location: [customerStreet(row.address), row.town].filter(Boolean).join(", "),
     icsUrl: visitCalendarUrl(origin, row.visit.id),
     visitUrl: visitLinkUrl(origin, row.visit.id, row.visit.customerId),
     // the last day to change online follows the saved closed days; carried only when it is not the default, so a row reads as it always has
@@ -81,17 +82,17 @@ export function cardWords(customer: { cardBrand?: string | null; cardLast4?: str
 /** "Visa ending 4242" from a brand as Stripe names it ("visa") and the last four. */
 export const brandWords = (brand: string | null | undefined, last4: string) => `${brand ? `${brand.charAt(0).toUpperCase()}${brand.slice(1)}` : "Card"} ending ${last4}`
 
-/** The street address of a property ("412 Ash St"), or "" when the row is gone. */
+/** The street address of a property ("412 Ash St"), or "" when the row is gone or the address is still needed. */
 export async function propertyAddress(db: Database, propertyId: string | null | undefined): Promise<string> {
   if (!propertyId) return ""
   const [row] = await db.select({ address: s.property.address }).from(s.property).where(eq(s.property.id, propertyId))
-  return row?.address ?? ""
+  return customerStreet(row?.address)
 }
 
 /** The street address of the property a job is at. */
 export async function jobAddress(db: Database, jobId: string): Promise<string> {
   const [row] = await db.select({ address: s.property.address }).from(s.job).innerJoin(s.property, eq(s.property.id, s.job.propertyId)).where(eq(s.job.id, jobId))
-  return row?.address ?? ""
+  return customerStreet(row?.address)
 }
 
 /** The receipt's own number, the payment id's short form: "R-1A2B3C4D". */

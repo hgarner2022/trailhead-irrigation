@@ -3,6 +3,7 @@
  * data, all read from the same `JobFacts` the Jobs grid and the old panel read (nothing is typed by hand). The words are the prototype's
  * (`design/job-fixtures.ts`, `docs/DESIGN.md`) and the money words of `src/lib/money/words.ts`.
  */
+import { ADDRESS_NEEDED, needsAddress } from "@/lib/admin/address-needed"
 import type { BillingData } from "./design/job-fixtures"
 import type { PaymentRowData, InvoiceRowData } from "@/components/blocks/BillingTables"
 import type { SummaryItem } from "@/components/blocks/SummaryBand"
@@ -61,7 +62,7 @@ export function bandOfFacts(facts: JobFacts, focus: Visit | undefined, activeSin
   return bandItems({
     when: { label, value, sub, ...(activeSince && !canceled ? { activeSince } : {}) },
     who: canceled ? "No one" : focus?.personName || "No one yet",
-    address: row.property || undefined,
+    address: needsAddress(row.property.split(", ")[0]) ? ADDRESS_NEEDED : row.property,
     total: canceled ? "$0" : row.total > 0 ? money(row.total) : "$0",
     pills: moneyPill,
     statusText: row.money === "not-yet" ? undefined : row.moneyText,

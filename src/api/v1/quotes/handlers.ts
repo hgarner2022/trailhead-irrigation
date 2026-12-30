@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { and, desc, eq, isNull, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
@@ -354,7 +355,7 @@ async function viewOf(ctx: Parameters<typeof peopleOf>[0], quote: QuoteRow): Pro
   const { customer, property } = await peopleOf(ctx, quote)
   const state = quoteStateOf(quote)
   return {
-    id: quote.id, number: quote.number, firstName: customer.firstName, serviceName: quote.serviceName, address: property.address,
+    id: quote.id, number: quote.number, firstName: customer.firstName, serviceName: quote.serviceName, address: customerStreet(property.address),
     lines: quote.lines.map((l) => ({ name: l.name, description: l.description, quantity: l.quantity, unitPrice: l.unitPrice })),
     amount: quote.amount, tax: quote.tax, total: quote.total,
     deposit: quote.depositAmount, depositPaid: Boolean(quote.depositAmount && quote.depositPaymentId), depositPaymentId: quote.depositAmount ? quote.depositPaymentId : null,

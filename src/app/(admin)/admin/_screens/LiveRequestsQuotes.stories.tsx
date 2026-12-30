@@ -66,7 +66,7 @@ const storyOf = (q: QuoteOutType) =>
     ],
     [],
   )
-const data = (q: QuoteOutType, extra: Partial<QuotePageData> = {}): QuotePageData => ({ id: q.id, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q-new" ? "Q-2026-0010" : id === "q-old" ? "Q-2026-0003" : undefined) }), others: [], job: undefined, timeline: storyOf(q), savedItems: savedItemsOf(SERVICE_LIST), ...extra })
+const data = (q: QuoteOutType, extra: Partial<QuotePageData> = {}): QuotePageData => ({ id: q.id, propertyId: q.propertyId, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q-new" ? "Q-2026-0010" : id === "q-old" ? "Q-2026-0003" : undefined) }), others: [], job: undefined, timeline: storyOf(q), savedItems: savedItemsOf(SERVICE_LIST), ...extra })
 const quotes = QUOTES.map((q) => quoteRecordOf(q, party))
 const ids = Object.fromEntries(QUOTES.map((q) => [q.number, q.id]))
 

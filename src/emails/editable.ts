@@ -196,6 +196,8 @@ export function fillTemplate(body: string, fill: Fill): string {
     text = text.replaceAll("{who} is", "We're").replace(/(^|[.?]\s+)\{who\}/g, "$1We").replaceAll("{who}", "we")
   }
   text = fill.time ? text : text.replace(/\s*at \{time\}/g, "").replace(/,?\s*\{time\}/g, "")
+  // no address yet: the place goes with its preposition ("on the way to {address} for your repair")
+  if (fill.address === "") text = text.replace(/,?\s*\b(?:at|to|for|near|by) \{address\}/g, "").replace(/,?\s*\{address\}/g, "")
   const { speaker: _, ...words } = fill
   const values: Record<string, string | null | undefined> = words
   text = text.replace(/\{(\w+)\}/g, (match, name: string) => (name in values && values[name] != null ? (values[name] as string) : match))

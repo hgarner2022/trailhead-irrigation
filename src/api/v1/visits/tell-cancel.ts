@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { and, eq, isNull, or } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { readAppUrl } from "@/lib/env"
@@ -25,7 +26,7 @@ export async function tellCanceledByUs(ctx: Pick<Ctx, "db" | "organizationId">, 
   const channel = await messageChannel(ctx.db, customer, "visit-cancelled-by-us")
   if (!channel) return null
   const origin = readAppUrl()
-  const data = { ...baseData(origin, customer), serviceName: kindName(visit.kind), address, day: visit.scheduledOn, paid: await paidOnVisit(ctx, visit.jobId, visit.id), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), person: await personOn(ctx.db, ctx.organizationId, visit.personId), ...(note ? { note } : {}) }
+  const data = { ...baseData(origin, customer), serviceName: kindName(visit.kind), address: customerStreet(address), day: visit.scheduledOn, paid: await paidOnVisit(ctx, visit.jobId, visit.id), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), person: await personOn(ctx.db, ctx.organizationId, visit.personId), ...(note ? { note } : {}) }
   const queued = await queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: visit.id, kind: "visit-cancelled-by-us", key: visit.id, data })
   return queued ? channel : null
 }

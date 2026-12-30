@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { and, eq, isNull } from "drizzle-orm"
 import type Stripe from "stripe"
 import * as s from "@/db/schema"
@@ -177,7 +178,7 @@ export async function applyQuoteDeposit(ctx: Ctx, stripe: Stripe, session: Strip
   await keepPaidCard(ctx.db, stripe, org, customer, card, session, now)
   await queueMessage(ctx.db, {
     organizationId: org, customerId: customer.id, kind: "receipt", key: `payment-${row.id}`,
-    data: { ...baseData(origin, customer), amount: row.amount, ...depositReceipt(quote, row.amount), address: property.address, paidOn: paidDay(now), number: receiptNumber(row.id), card: card.method?.card ? brandWords(card.method.card.brand, card.method.card.last4) : null, nextLine: "", receiptUrl: receiptLink(origin, row.id) },
+    data: { ...baseData(origin, customer), amount: row.amount, ...depositReceipt(quote, row.amount), address: customerStreet(property.address), paidOn: paidDay(now), number: receiptNumber(row.id), card: card.method?.card ? brandWords(card.method.card.brand, card.method.card.last4) : null, nextLine: "", receiptUrl: receiptLink(origin, row.id) },
   })
 
   // The quote names the payment that paid its deposit, once: a second payment for the same quote never replaces the first.

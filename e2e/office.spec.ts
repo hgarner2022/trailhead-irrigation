@@ -370,6 +370,56 @@ test("A contact form post becomes a request, a quote the customer approves, and 
   await expect.poll(lines).toEqual(sold.map((l) => ({ ...l, on_visit: true })))
 })
 
+// 11b. A request that gave no address: the quote says so, Add address puts it right, the message reads the street, and the customer's page corrects it afterwards for the quote too.
+test("a missing address is added on the quote, then corrected on the customer's page", async ({ page }) => {
+  const email = "iris.fenn.e2e@gmail.com"
+  const answer = await page.request.post("/api/contact", { multipart: { name: "Iris Fenn", email, phone: "970-555-0177", service: "Christmas lights", message: "Front of the house." } })
+  expect(answer.ok()).toBe(true)
+  const [request] = await sql<{ id: string }>("select id from request where email = $1", [email])
+  await page.goto(`/admin/requests/${request!.id}`)
+  await settled(page)
+  await page.getByRole("button", { name: "Send a quote" }).click()
+  await page.getByRole("dialog").getByRole("button", { name: "Send a quote" }).click()
+  await expect(page).toHaveURL(/\/admin\/quotes\/[^/?]+/)
+  const [quote] = await sql<{ id: string; property_id: string; customer_id: string }>("select id, property_id, customer_id from quote where request_id = $1", [request!.id])
+  const place = async () => (await sql<{ address: string; town: string }>("select address, town from property where id = $1", [quote!.property_id]))[0]
+  expect((await place())!.address).toBe("Address needed")
+
+  // the notice opens the two fields; somebody else's address is a warning and nothing more
+  await page.getByRole("button", { name: "Add address" }).click()
+  const add = page.getByRole("dialog", { name: "Add address" })
+  const [taken] = await sql<{ address: string; town: string; name: string }>("select p.address, p.town, concat_ws(' ', c.first_name, c.last_name) as name from property p join customer c on c.id = p.customer_id where p.id <> $1 and p.address <> 'Address needed' order by p.created_at, p.id limit 1", [quote!.property_id])
+  await add.getByRole("combobox", { name: "Address" }).fill(taken!.address)
+  await add.getByRole("combobox", { name: "Town" }).selectOption(taken!.town)
+  await expect(add.getByText(/is already at this address\.$/)).toBeVisible()
+  await add.getByRole("combobox", { name: "Address" }).fill("14 Fern Hollow Ln")
+  await add.getByRole("combobox", { name: "Town" }).selectOption("Lafayette")
+  await expect(add.getByText(/is already at this address/)).toHaveCount(0)
+  await add.getByRole("button", { name: "Save" }).click()
+  await expect.poll(place).toEqual({ address: "14 Fern Hollow Ln", town: "Lafayette" })
+  await expect(page.getByRole("button", { name: "Add address" })).toHaveCount(0)
+  await expect(page.getByText("14 Fern Hollow Ln").first()).toBeVisible()
+
+  // the customer's page: Edit property starts with the address, and the change is in the history
+  await page.goto(`/admin/customers/${quote!.customer_id}`)
+  await settled(page)
+  const property = page.locator('section, [data-slot="section-card"]').filter({ has: page.locator("#property-h") }).last()
+  await property.getByRole("button", { name: "Edit" }).click()
+  const box = page.getByRole("combobox", { name: "Address" })
+  await expect(box).toHaveValue("14 Fern Hollow Ln")
+  await box.fill("16 Fern Hollow Ln")
+  await property.getByRole("button", { name: "Save" }).click()
+  await expect.poll(place).toEqual({ address: "16 Fern Hollow Ln", town: "Lafayette" })
+  await page.reload()
+  await settled(page)
+  await expect(page.getByText(/Address changed from 14 Fern Hollow Ln, Lafayette to 16 Fern Hollow Ln, Lafayette/)).toBeVisible()
+
+  // the quote follows, because the address is the property's
+  await page.goto(`/admin/quotes/${quote!.id}`)
+  await settled(page)
+  await expect(page.getByText("16 Fern Hollow Ln").first()).toBeVisible()
+})
+
 // 12. The Schedule: each view opens; a drag moves the visit and texts no one (the server's warning, when there is one, asks "Move anyway?" first), and the toast's Notify the customer opens the ready message and Send queues it; the peek's Open job goes to the job.
 test("the Schedule opens its views, moves on a drag without texting, notifies from the toast and opens the job from the peek", async ({ page }) => {
   // Kit's visit is today, or Monday when today is a Sunday (Ryan works Monday to Friday, Tech Two Saturday too), so the walk never skips

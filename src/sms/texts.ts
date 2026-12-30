@@ -84,7 +84,7 @@ export const invoiceReminderText = (d: InvoiceData, o?: TextOptions) =>
 
 /** "Your repair at 480 Briggs St on Thu, Dec 31 is canceled, and nothing was charged."; when money was paid, what happens to it is a sentence of its own. */
 const canceledWords = (d: Pick<VisitCancelledData, "serviceName" | "address" | "day" | "paid" | "person">, company?: Company) =>
-  openText(`your ${d.serviceName} at ${d.address}${d.day ? ` on ${shortDay(d.day)}` : ""} is canceled${d.paid > 0 ? `. ${visitCancelledMoney(d.paid)}` : ", and nothing was charged."}`, company, d.person)
+  openText(`your ${d.serviceName}${d.address ? ` at ${d.address}` : ""}${d.day ? ` on ${shortDay(d.day)}` : ""} is canceled${d.paid > 0 ? `. ${visitCancelledMoney(d.paid)}` : ", and nothing was charged."}`, company, d.person)
 
 /** The confirmation after a customer cancels a visit from their account: the fact, what is and is not charged and the account link. Not edited by the office. */
 export const visitCancelledText = (d: VisitCancelledData, o?: TextOptions) => `${canceledWords(d, o?.company)} ${d.visitUrl ? `See your visit: ${d.visitUrl}` : `Your ${ACCOUNT_NAME}: ${d.accountUrl}`}${tail(o)}`

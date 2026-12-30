@@ -1,3 +1,4 @@
+import type { Town } from "@/lib/admin/types"
 import type { NotDoneReason } from "@/lib/admin/visit-defaults"
 import type { OfferedDay } from "@/lib/admin/schedule-offers"
 import type { AskJevTime } from "@/lib/admin/jev"
@@ -93,6 +94,9 @@ export interface SoldPass {
 
 /** What Edit property sends: only the fields that changed; null or an empty text clears one. */
 export interface YardChanges {
+  /** where the property is, corrected; the office only */
+  address?: string
+  town?: Town
   zones?: number | null
   controller?: string | null
   backflowLocation?: string | null
@@ -142,6 +146,8 @@ export interface VisitActions {
   cancel: (visitId: string, reason?: string, opts?: { notify?: boolean; note?: string }) => Promise<Outcome>
   /** `properties.update`: the yard's nine facts, from the customer panel's Property block */
   updateProperty: (propertyId: string, changes: YardChanges) => Promise<Outcome>
+  /** `properties.atAddress`: the name of another customer already at this address, or null; it only reads. With it the property's address can be corrected (`addressEditOf`) */
+  whoIsAt?: (propertyId: string, address: string, town: Town) => Promise<Outcome<string | null>>
   /** `messages.refreshDelivery`: ask Twilio what became of the newest texts, from the Messages block's Check delivery button; answers how many were checked */
   checkDelivery?: () => Promise<Outcome<number>>
   sendText: (customerId: string, visitId: string | undefined, text: string) => Promise<Outcome>

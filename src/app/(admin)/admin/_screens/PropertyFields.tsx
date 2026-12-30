@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea"
 import type { Yard } from "@/lib/admin/types"
 import type { VisitActions, YardChanges } from "./visit-actions-types"
 import { propertyLines } from "./customers-model"
+import { AddressFields, addressChange, addressValueOf, canSaveAddress, type AddressEdit } from "./AddressFields"
 import { FORM_STATUS, useRunner } from "./use-runner"
 
 // The customer panel's Property block: what is true about the yard, one line per fact that is set, and Edit, which opens the
@@ -51,13 +52,16 @@ export function yardChanges(was: Yard, draft: Draft): YardChanges {
 export interface PropertyFieldsProps {
   propertyId: string
   yard: Yard
+  /** the property's address, first in the form; left out, the form is the yard alone */
+  address?: AddressEdit
   actions?: VisitActions
   onDone: () => void
   onCancel: () => void
 }
 
-export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: PropertyFieldsProps) {
+export function PropertyFields({ propertyId, yard, address, actions, onDone, onCancel }: PropertyFieldsProps) {
   const [draft, setDraft] = useState<Draft>(() => draftOf(yard))
+  const [place, setPlace] = useState(() => (address ? addressValueOf(address) : undefined))
   const { pending, error, run } = useRunner()
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
   const text = (key: Exclude<keyof Draft, "mustBeHome" | "zones" | "accessNote" | "notes">, label: string, placeholder?: string, type = "text") => (
@@ -71,7 +75,7 @@ export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: 
     </FormRow>
   )
   const save = () => {
-    const changes = yardChanges(yard, draft)
+    const changes = { ...yardChanges(yard, draft), ...(address && place ? addressChange(address, place) : {}) }
     if (!Object.keys(changes).length) return onDone()
     if (!actions) {
       console.info("update property", propertyId, changes)
@@ -88,6 +92,7 @@ export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: 
         save()
       }}
     >
+      {address && place && <AddressFields edit={address} value={place} onChange={setPlace} />}
       <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Zones">
           <Input type="number" inputMode="numeric" min={1} max={16} value={draft.zones} onChange={(e) => set("zones", e.target.value)} className={FIELD} />
@@ -106,7 +111,7 @@ export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: 
       </Grid>
       {area("notes", "Property notes", "Anything about the yard that is always true")}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="outline" disabled={pending}>
+        <Button type="submit" variant="outline" disabled={pending || Boolean(address && place && addressChange(address, place) && !canSaveAddress(place))}>
           Save
         </Button>
         <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>

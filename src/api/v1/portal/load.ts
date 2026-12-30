@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { loadJobKinds } from "@/lib/jobs/kind-load"
@@ -114,7 +115,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
       canceled: Boolean(j.cancelledAt),
       open: jobOpen,
       stage: stage === "done" ? "done" : stage === "cancelled" ? "cancelled" : "open",
-      address: property?.address ?? "",
+      address: customerStreet(property?.address),
       town: property?.town ?? "",
       lines: lines.map((l) => ({ id: l.id, name: l.name, description: l.description, quantity: l.quantity, unitPrice: l.unitPrice, taxable: l.taxable, cancelledAt: iso(l.cancelledAt), visitId: l.visitId })),
       total: jobTotal(lines, rule),

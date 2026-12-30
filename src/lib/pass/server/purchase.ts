@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { and, asc, desc, eq, gte, isNull } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
@@ -107,6 +108,6 @@ export async function queuePurchaseConfirmation(db: Database, passId: string, or
   const lines = lineRows.map(emailLine)
   return queueMessage(db, {
     organizationId: org, customerId: customer.id, kind: "purchase-confirmation", key,
-    data: { ...baseData(origin, customer), passNumber: pass.number, season: pass.season, town: row.town, address: row.address, passImageUrl: passImageUrl(origin, pass.jobId), visits: held, ...(lines.length ? { lines } : {}), cardLast4: customer.cardLast4, cardUpdateUrl: extras.cardUpdateUrl ?? null },
+    data: { ...baseData(origin, customer), passNumber: pass.number, season: pass.season, town: row.town, address: customerStreet(row.address), passImageUrl: passImageUrl(origin, pass.jobId), visits: held, ...(lines.length ? { lines } : {}), cardLast4: customer.cardLast4, cardUpdateUrl: extras.cardUpdateUrl ?? null },
   })
 }

@@ -38,7 +38,7 @@ beforeAll(async () => {
 afterAll(() => db.close())
 
 describe("what the admin's frame reads", () => {
-  it("an admin: the numbers the lists give, in six queries (seven with an unread unknown number)", async () => {
+  it("an admin: the numbers the lists give, in seven queries (eight with an unread unknown number)", async () => {
     const { out, n } = await queries(() => loadShellData(ctxFor(db, owner)))
     const inbox = await callApi(ctxFor(db, owner), conversationsList, { limit: 1 })
     const invoices = await callApi(ctxFor(db, owner), invoicesRows, { limit: 1 })
@@ -47,8 +47,8 @@ describe("what the admin's frame reads", () => {
     expect(out.pastDue).toBe(invoices.totals.pastDue.count)
     expect(out.counts).toEqual({ requests: expect.any(Number), quotes: expect.any(Number) })
     expect(out.company.name.length).toBeGreaterThan(0)
-    // requests, quotes, unread replies (+ who holds the unknown number), past due, settings, the texter's name
-    expect(n).toBe(7)
+    // requests, quotes, unread replies (+ who holds the unknown number), past due, settings (twice here, for the company and the towns; one round trip in a page), the texter's name
+    expect(n).toBe(8)
   })
 
   it("costs far less than reading the two lists for their counts did", async () => {
@@ -67,7 +67,7 @@ describe("what the admin's frame reads", () => {
     // their customer's reply, never the unknown number's
     expect(out.unread).toBe(1)
     expect(out.texter).toBe("Tess")
-    // the admin's reads less the requests count (6), plus one scope: people, then their visits, made jobs, quotes, made customers together (5)
-    expect(n).toBe(11)
+    // the admin's reads less the requests count (7), plus one scope: people, then their visits, made jobs, quotes, made customers together (5)
+    expect(n).toBe(12)
   })
 })

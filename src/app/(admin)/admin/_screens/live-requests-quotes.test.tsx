@@ -51,7 +51,7 @@ const SAVED = [
 ]
 const pageData = (over: Partial<QuoteOutType> = {}, extra: Partial<QuotePageData> = {}, next?: string): QuotePageData => {
   const q = quote(over)
-  return { id: q.id, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q2" ? next : undefined) }), others: [], job: undefined, timeline: [], savedItems: SAVED, ...extra }
+  return { id: q.id, propertyId: q.propertyId, quote: quoteRecordOf(q, party, { numberOf: (id) => (id === "q2" ? next : undefined) }), others: [], job: undefined, timeline: [], savedItems: SAVED, ...extra }
 }
 
 beforeEach(() => {
