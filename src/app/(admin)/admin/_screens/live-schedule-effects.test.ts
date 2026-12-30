@@ -29,11 +29,11 @@ function setup(over: Partial<VisitActions> = {}) {
 const settle = () => new Promise((r) => setTimeout(r, 0))
 
 describe("the live Schedule's moves", () => {
-  it("a drag to another day with the same time is sent quietly, with no time and no text", async () => {
+  it("a drag to another day keeps the visit's time: it is sent, quietly, with no text", async () => {
     const { actions, store } = setup()
     store.dispatch({ type: "move", id: "v1", to: { day: "2026-11-13", personId: RYAN, start: 9 * 60 } })
     await settle()
-    expect(actions.move).toHaveBeenCalledWith("v1", "2026-11-13", null, { personId: RYAN, notify: false })
+    expect(actions.move).toHaveBeenCalledWith("v1", "2026-11-13", "09:00", { personId: RYAN, notify: false })
     // the calendar shows it at once, and the toast offers Notify the customer
     expect(store.getSnapshot().visits.find((b) => b.id === "v1")?.day).toBe("2026-11-13")
     expect(store.getSnapshot().toast?.offerNotify).toBe(true)
@@ -115,5 +115,16 @@ describe("hhmm", () => {
   it("writes minutes as the API's time and Any time as null", () => {
     expect(hhmm(9 * 60 + 5)).toBe("09:05")
     expect(hhmm(null)).toBeNull()
+  })
+
+  it("Undo of a quiet move texts no one, though an earlier move of that visit told the customer", async () => {
+    const { actions, store } = setup()
+    store.dispatch({ type: "move", id: "v1", to: { day: "2026-11-13", personId: RYAN, start: 9 * 60 }, notified: true })
+    await settle()
+    store.dispatch({ type: "move", id: "v1", to: { day: "2026-11-16", personId: RYAN, start: 9 * 60 } })
+    await settle()
+    store.dispatch({ type: "undo" })
+    await settle()
+    expect(actions.putBack).toHaveBeenCalledWith("v1", { day: "2026-11-13", personId: RYAN, startTime: "09:00", notified: false })
   })
 })

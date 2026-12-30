@@ -20,7 +20,7 @@ vi.mock("@/api/core/call", async (importOriginal) => {
   return { ...real, callApi: vi.fn(real.callApi) }
 })
 
-import { recordPayment } from "./visit-actions"
+import { moveVisitTo, recordPayment } from "./visit-actions"
 
 let db: TestDb
 beforeAll(async () => {
@@ -75,5 +75,20 @@ describe("Record the payment on a complete and unpaid visit", () => {
     const made = await callApi(ctxFor(db, owner), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-11", price: 145 })
     expect(await recordPayment(made.id, { method: "cash" })).toEqual({ ok: false, message: "Mark the visit done first" })
     expect(await db.select().from(s.charge).where(eq(s.charge.visitId, made.id))).toEqual([])
+  })
+})
+
+describe("Moving onto a day the person does not work", () => {
+  it("asks about that person and saves on them, never on somebody else", async () => {
+    const made = await callApi(ctxFor(db, owner), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-17", startTime: "13:00", personId: "person_truck-1", confirm: true })
+    // May 22, 2027 is a Saturday: Ryan works Monday to Friday
+    const asked = await moveVisitTo(made.id, "2027-05-22", "13:00", { personId: "person_truck-1", notify: false })
+    expect(asked).toMatchObject({ ok: false, conflicts: [expect.stringContaining("does not work")] })
+    expect(await moveVisitTo(made.id, "2027-05-22", "13:00", { personId: "person_truck-1", notify: false, confirm: true })).toMatchObject({ ok: true })
+    const [row] = await db.select().from(s.visit).where(eq(s.visit.id, made.id))
+    expect(row).toMatchObject({ personId: "person_truck-1", scheduledOn: "2027-05-22" })
+    // and with nobody named (the Move dialog), the visit stays with whoever has it
+    expect(await moveVisitTo(made.id, "2027-05-23", "13:00", { notify: false, confirm: true })).toMatchObject({ ok: true })
+    expect((await db.select().from(s.visit).where(eq(s.visit.id, made.id)))[0]).toMatchObject({ personId: "person_truck-1" })
   })
 })

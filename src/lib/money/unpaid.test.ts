@@ -19,6 +19,12 @@ describe("jobUnpaid", () => {
     expect(jobUnpaid(job(145, { invoice: { status: "overdue" } }), [visit("completed", 145)])).toBe(145)
     expect(jobUnpaid(job(145, { status: "cancelled" }), [visit("completed", 145)])).toBe(0)
   })
+  it("an invoice out does not make work still ahead unpaid", () => {
+    const invoice = { status: "sent" }
+    expect(jobUnpaid(job(240, { invoice }), [visit("completed", 145), visit("unscheduled", 95)])).toBe(145)
+    const paid = { id: "p", amount: 45, method: "cash" as const, status: "succeeded" as const }
+    expect(jobUnpaid(job(195, { invoice }), [visit("completed", 145, [paid]), visit("scheduled", 95)])).toBe(100)
+  })
   it("a visit refunded in full owes nothing, and hides no other complete visit that is unpaid", () => {
     const row = (id: string, amount: number) => ({ id, visitId: "v", amount, method: "check" as const, status: "succeeded" as const })
     const refunded = visit("completed", 145, [row("p", 145), row("r", -145)])

@@ -7,7 +7,7 @@ import { jobRows } from "../jobs-model"
 
 // The ONE translator from the app's data to what the Reports pages were built on (the prototype's `UnpaidItem`). Pure, and it defines
 // nothing of its own: an invoice is unpaid when the Invoices list says it is out (`invoices.rows`: Invoice sent or Past due, at its total),
-// and work with no invoice is unpaid when the Jobs list's Billing says Unpaid or Failed (`jobRows`, which reads `jobUnpaid`, the one rule:
+// and work with no invoice (or beyond the invoice on its job) is unpaid when the Jobs list's Billing says Unpaid or Failed (`jobRows`, which reads `jobUnpaid`, the one rule:
 // only what is complete and not paid). So Aged receivables, the Invoices tiles, the Jobs list and Home's rows are the same facts.
 // Revenue, Products and services, Quotes and Season Pass need no translating: `reports.revenue`, `reports.productsAndServices`, `reports.quotes`
 // and `reports.seasonPass` answer the shapes those reports read (`src/lib/reports/`). The home's Season Passes figure is read by the Season Pass
@@ -23,7 +23,8 @@ export function unpaidItemsOf(invoiceRows: readonly InvoiceRow[], data: AdminDat
   const clients = new Map(data.clients.map((c) => [c.id, c]))
   const sold = new Map((data.jobs ?? []).map((j) => [j.id, j]))
   const out = invoiceRows.filter((r) => isOut(r.status))
-  const invoiced = new Set(out.map((r) => r.jobId))
+  const invoiced = new Map<string, number>()
+  for (const r of out) invoiced.set(r.jobId, (invoiced.get(r.jobId) ?? 0) + r.balance)
   const items: UnpaidItem[] = out.map((r) => ({
     id: r.id,
     customerId: r.customerId,
@@ -37,7 +38,10 @@ export function unpaidItemsOf(invoiceRows: readonly InvoiceRow[], data: AdminDat
     jobId: r.jobId,
   }))
   for (const job of jobRows(data, `${today}T12:00:00Z`)) {
-    if (invoiced.has(job.id) || job.owed <= 0 || (job.money !== "owed" && job.money !== "failed")) continue
+    // a job with an invoice out can still hold complete work that no invoice asks for: what it owes beyond the invoice
+    const billed = invoiced.get(job.id)
+    const amount = job.owed - (billed ?? 0)
+    if (amount <= 0 || (billed === undefined && job.money !== "owed" && job.money !== "failed")) continue
     const client = clients.get(job.customerId)
     const done = data.visits.filter((v) => (v.jobId === job.id || sold.get(job.id)?.visitIds.includes(v.id)) && v.status === "completed" && v.completedOn).map((v) => v.completedOn!).sort()
     items.push({
@@ -47,7 +51,7 @@ export function unpaidItemsOf(invoiceRows: readonly InvoiceRow[], data: AdminDat
       street: client?.address ?? "",
       town: client?.town ?? "",
       service: job.title,
-      amount: job.owed,
+      amount,
       completedOn: done.at(-1) ?? today,
       jobId: job.id,
       ...(job.money === "failed" ? { cardFailed: true } : {}),

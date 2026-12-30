@@ -9,6 +9,7 @@ import { loadJobKind } from "@/lib/jobs/kind-load"
 import { setVisitLinePrice } from "@/lib/jobs/write-lines"
 import { baseData, jobAddress, receiptLines, receiptNumber, visitWhoDay } from "@/lib/messaging/data"
 import { queueMessage } from "@/lib/messaging/queue"
+import { arrivedFor } from "@/lib/money/invoice"
 import { paidDay, recordPaymentRow, visitBalance } from "@/lib/money/record"
 import { loadTaxRule } from "@/lib/money/tax-rule"
 import { jobOwed } from "@/lib/money/words"
@@ -16,6 +17,7 @@ import { kindName } from "@/lib/pass/server/messages"
 import type { Ctx } from "../../core/context"
 import { ApiError, notFound } from "../../core/errors"
 import { expireCheckoutSession } from "../invoices/cancel"
+import { openInvoiceOf } from "../invoices/queries"
 import { emitEvent } from "../webhooks/deliver"
 
 export const RECEIVED_BY = { check: "check", venmo: "Venmo", cash: "cash" } as const
@@ -34,9 +36,10 @@ export interface OfficePayment {
 }
 
 /**
- * Money that covers the job settles its open invoice: when the rows now owe nothing, the invoice's paid day is the day the money arrived (the payment's own
+ * Money that covers an open invoice settles it: when what has arrived for it (`arrivedFor`) reaches its total, or the job owes nothing, the invoice's paid day is the day the money arrived (the payment's own
  * `paid_on`, so the invoice and its payment never count in two different months) and its payment is this row, so Home, Remind, the pay page and the money lines stop treating it as owed. Only the job's own
  * open invoice, only while it is unpaid and not canceled; a part payment leaves the invoice open (the pay page then refuses it, and the office sends a new one).
+ * Other work waiting on the job does not keep a covered invoice open.
  */
 async function settleOpenBill(ctx: Ctx, jobId: string, row: { id: string; method: string; paidOn: string | null }, customerId: string) {
   const org = ctx.organizationId
@@ -44,7 +47,9 @@ async function settleOpenBill(ctx: Ctx, jobId: string, row: { id: string; method
     ctx.db.select().from(s.lineItem).where(and(eq(s.lineItem.jobId, jobId), eq(s.lineItem.organizationId, org))),
     ctx.db.select().from(s.charge).where(and(eq(s.charge.jobId, jobId), eq(s.charge.organizationId, org))),
   ])
-  if (jobOwed(lines.filter((l) => !l.cancelledAt), payments, await loadTaxRule(ctx.db, org)) > 0) return
+  const open = await openInvoiceOf(ctx.db, org, jobId)
+  if (!open) return
+  if (arrivedFor(open, payments) < open.total && jobOwed(lines.filter((l) => !l.cancelledAt), payments, await loadTaxRule(ctx.db, org)) > 0) return
   const settled = await ctx.db.update(s.invoice).set({ paidOn: row.paidOn ?? paidDay(ctx.now), paymentId: row.id, updatedAt: ctx.now }).where(and(eq(s.invoice.jobId, jobId), eq(s.invoice.organizationId, org), isNull(s.invoice.paidOn), isNull(s.invoice.cancelledAt))).returning({ id: s.invoice.id, number: s.invoice.number, total: s.invoice.total, session: s.invoice.stripeCheckoutSessionId })
   // The card form the customer may still have open is closed too, so the invoice is not paid twice.
   for (const b of settled) {

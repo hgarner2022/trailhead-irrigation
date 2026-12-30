@@ -2,6 +2,7 @@ import "server-only"
 import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
+import { arrivedFor } from "@/lib/money/invoice"
 import { invoiceListStatus, type InvoiceListStatus } from "@/lib/money/words"
 import { defineHandler } from "../../core/handler"
 import { Id, today } from "../shared"
@@ -60,15 +61,12 @@ export const invoicesRows = defineHandler({
     for (const p of money) settled.set(p.id, p.amount)
     for (const r of refunds) settled.set(r.of!, (settled.get(r.of!) ?? 0) + r.amount)
 
-    // what arrived on an open invoice's job since the invoice was made (a part payment by check, Venmo or cash leaves it open): it comes off what is still to pay, the rule the pay page reads (`invoicePayable`)
+    // what arrived for an open invoice since it was made (`arrivedFor`: a part payment by check, Venmo or cash leaves it open): it comes off what is still to pay, the rule the pay page reads (`invoicePayable`)
     const openJobIds = [...new Set(found.filter((r) => !r.inv.paidOn && !r.inv.cancelledAt).map((r) => r.inv.jobId))]
     const since = openJobIds.length
-      ? await ctx.db.select({ jobId: s.charge.jobId, amount: s.charge.amount, createdAt: s.charge.createdAt }).from(s.charge).where(and(eq(s.charge.organizationId, org), eq(s.charge.status, "succeeded"), inArray(s.charge.jobId, openJobIds)))
+      ? await ctx.db.select({ jobId: s.charge.jobId, visitId: s.charge.visitId, amount: s.charge.amount, status: s.charge.status, createdAt: s.charge.createdAt }).from(s.charge).where(and(eq(s.charge.organizationId, org), eq(s.charge.status, "succeeded"), inArray(s.charge.jobId, openJobIds)))
       : []
-    const stillToPay = (inv: (typeof found)[number]["inv"]) => {
-      const arrived = since.filter((p) => p.jobId === inv.jobId && p.createdAt > inv.createdAt).reduce((n, p) => n + p.amount, 0)
-      return Math.max(0, inv.total - Math.max(0, arrived))
-    }
+    const stillToPay = (inv: (typeof found)[number]["inv"]) => Math.max(0, inv.total - arrivedFor(inv, since.filter((p) => p.jobId === inv.jobId)))
 
     // who: the person on the visit the invoice was sent after, else the job's first visit
     const visits = jobIds.length

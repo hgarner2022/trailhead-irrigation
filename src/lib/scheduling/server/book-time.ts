@@ -58,6 +58,8 @@ export interface BookTimeInput {
   /** "HH:MM"; none books the day only (no time) */
   start: string | null
   by: StartChosenBy
+  /** the time is the one the visit already had: who chose it (if anyone did) stays as it was */
+  keepChoice?: boolean
   /** a customer's booking checks that nobody took an overlapping time at the same moment; the office may double book on purpose */
   guardRace: boolean
 }
@@ -73,7 +75,7 @@ export async function bookVisitTime(db: Database, input: BookTimeInput): Promise
   const leftItsDay = before.scheduledOn !== input.day || before.personId !== input.personId
   await db
     .update(s.visit)
-    .set({ status: "scheduled", personId: input.personId, scheduledOn: input.day, ...bookedTimeColumns(input.start, input.by), awaitingPick: false, stopOrder: null, exception: null, notDoneReason: null, ...(leftItsDay ? { startedAt: null } : {}) })
+    .set({ status: "scheduled", personId: input.personId, scheduledOn: input.day, ...(input.keepChoice ? { startTime: input.start } : bookedTimeColumns(input.start, input.by)), awaitingPick: false, stopOrder: null, exception: null, notDoneReason: null, ...(leftItsDay ? { startedAt: null } : {}) })
     .where(eq(s.visit.id, input.visitId))
   if (!input.start || !input.guardRace) return
   if (await lostTheRace(db, input.visitId)) {

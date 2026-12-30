@@ -22,6 +22,7 @@ import { AddressNeeded, type AddressEdit } from "./AddressFields"
 import { addressEditOf } from "./address-edit"
 import type { JobActions } from "./job-actions-types"
 import { footerPlan, jobBar, soleVisitOf } from "./job-footer-model"
+import { collectAmount } from "./jobs-model"
 import { jobCollect, jobFacts, waitsForVisit, withVisitDone, type JobFacts } from "./job-panel-model"
 import { activeHeader, bandOfFacts, billingOf, focusVisitOf, lateNoticeOf, openTripOf, pageHeading, propertyOfJob, showVisitsCard } from "./job-page-model"
 import { Notice } from "@/components/blocks/Notice"
@@ -40,7 +41,7 @@ import { useRunner } from "./use-runner"
 import { VisitFooter } from "./VisitFooter"
 import { useVisitDone } from "./use-visit-done"
 import { visitFooter } from "./visit-collect-model"
-import { dayOfVisit, visitFacts } from "./visit-panel-model"
+import { dayOfVisit, kindLabel, visitFacts } from "./visit-panel-model"
 import type { VisitActions } from "./visit-actions-types"
 import { ReminderConfirm } from "./invoices/InvoiceDialogs"
 import type { InvoiceActions } from "./invoices/invoice-actions-types"
@@ -82,7 +83,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, addre
   const [refunding, setRefunding] = useState<string | null>(null)
   const [reminding, setReminding] = useState(false)
   // How is this paid? keeps what it opened with, so after the money arrives it stays to say what happened until it is closed
-  const [collect, setCollect] = useState<{ facts: JobFacts; plan: ReturnType<typeof jobCollect> } | null>(null)
+  const [collect, setCollect] = useState<{ facts: JobFacts; plan: ReturnType<typeof jobCollect>; visit?: { id: string; label: string } } | null>(null)
   const canAct = !readOnly
   // the visits open in place: the header holds the job's own buttons, and Open visit is the row itself
   const inPlace = showVisitsCard(facts)
@@ -119,7 +120,14 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, addre
   const dayToday = dayOf(today, TIME_ZONE)
   const active = activeHeader(data, focus, dayToday), late = row.stage === "cancelled" ? undefined : lateNoticeOf(focus, dayToday)
   const say = (call: () => Promise<{ ok: boolean }>, said?: string) => run(call as never, undefined, said ?? "")
-  const openCollect = () => setCollect({ facts, plan: jobCollect(facts, data) })
+  // A visit's button says that visit's amount. Where the job as a whole would ask for another, the dialog is the visit's own.
+  const openCollect = (visitId?: string) => {
+    const vf = visitId ? visitFacts(data, visitId, today) : undefined
+    const vplan = vf ? visitFooter(vf, "all", data.settings.billing?.dueDays) : undefined
+    if (vf && vplan?.plan && vplan.unpaid > 0 && vplan.unpaid !== collectAmount(facts.row))
+      return setCollect({ facts, plan: { plan: vplan.plan, visitId: vf.visit.id }, visit: { id: vf.visit.id, label: kindLabel(vf.visit) } })
+    setCollect({ facts, plan: jobCollect(facts, data) })
+  }
 
   // Who leads the header: a visit when one is ahead (or the last one), unless the job is waiting on a quote line
   const visitLed = canAct && !inPlace && plan.primary !== "add-line" && focus
@@ -148,7 +156,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, addre
           actions={visitActions}
           collecting={false}
           settled={false}
-          onCollect={openCollect}
+          onCollect={() => openCollect(focus.id)}
           onMarkedDone={() => askPaid(focus.id)}
           onLeaveCollect={() => undefined}
           destructiveInMenu
@@ -158,7 +166,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, addre
       )
     }
   } else if (canAct && (bar.primary || bar.secondary.length || bar.more.length || bar.destructive)) {
-    actionsNode = <JobFooter facts={facts} bar={bar} nextVisitId={plan.nextVisitId} pass={pass} pending={pending} destructiveInMenu onCollect={openCollect} onAddVisit={() => setAdding(true)} onAddLine={() => setAddingLine(true)} onChangePass={() => setChangingPass(true)} onSendCardUpdateLink={jobActs["card-link"].onClick!} onResendConfirmation={jobActs.resend.onClick!} onCancelPass={() => setCancelling(true)} onCancelJob={() => setCancellingJob(true)} />
+    actionsNode = <JobFooter facts={facts} bar={bar} nextVisitId={plan.nextVisitId} pass={pass} pending={pending} destructiveInMenu onCollect={() => openCollect()} onAddVisit={() => setAdding(true)} onAddLine={() => setAddingLine(true)} onChangePass={() => setChangingPass(true)} onSendCardUpdateLink={jobActs["card-link"].onClick!} onResendConfirmation={jobActs.resend.onClick!} onCancelPass={() => setCancelling(true)} onCancelJob={() => setCancellingJob(true)} />
   }
 
   const heading = pageHeading(facts)
@@ -226,7 +234,7 @@ function JobPageBody({ facts, data, today, readOnly = false, tech = false, addre
       </RecordPage>
       {pass && passOpen && <ChangePassDialog pass={pass} actions={actions?.pass} run={(call, said) => say(call, said)} open={changingPass} onOpenChange={setChangingPass} />}
       {pass && canAct && <CancelDialog pass={pass} open={cancelling} onOpenChange={setCancelling} onCancel={actions?.pass?.cancel} />}
-      {collect && <JobCollectDialog facts={collect.facts} {...collect.plan} open onOpenChange={(o) => !o && setCollect(null)} actions={actions} visitActions={visitActions} />}
+      {collect && <JobCollectDialog facts={collect.facts} {...collect.plan} visit={collect.visit} open onOpenChange={(o) => !o && setCollect(null)} actions={actions} visitActions={visitActions} />}
       {canAct && facts.canCancel && <CancelJobDialog jobId={job.id} held={facts.held} open={cancellingJob} onOpenChange={setCancellingJob} onCancel={actions?.cancelJob} />}
       {canAct && facts.canAddVisit && <NewVisitDialog jobId={job.id} data={data} zones={yardZones} quoted={waitsForVisit(facts)} today={today} open={adding} onOpenChange={setAdding} actions={actions} />}
       {reminding && facts.bill.invoice && visitActions?.remindBill && (

@@ -54,6 +54,19 @@ export function invoiceStatus(invoice: InvoiceFacts, today: string): InvoiceStat
 /** Not paid and not canceled: the invoice the job's money reads as Invoice sent. */
 export const invoiceOpen = (invoice: Pick<InvoiceFacts, "paidOn" | "cancelledAt">): boolean => !invoice.paidOn && !invoice.cancelledAt
 
+/**
+ * What has arrived for this invoice since it was made: money on the job as a whole, or on a visit its lines name (an invoice naming no visit takes
+ * any of the job's). Money for another visit is that visit's. The one rule for "is it covered": settling it, the pay page and what is still to pay.
+ */
+export function arrivedFor(
+  invoice: { createdAt: Date; lines: readonly { visitId?: string | null }[] },
+  payments: readonly { visitId: string | null; amount: number; status: string; createdAt: Date }[],
+): number {
+  const named = new Set(invoice.lines.map((l) => l.visitId).filter(Boolean))
+  const mine = payments.filter((p) => p.status === "succeeded" && p.createdAt > invoice.createdAt && (!p.visitId || named.size === 0 || named.has(p.visitId)))
+  return Math.max(0, mine.reduce((sum, p) => sum + p.amount, 0))
+}
+
 const NUMBER = /^INV-(\d{4})-(\d+)$/
 
 /** "INV-2026-0001": the next number of the year, after `max` (the organization's highest number), or the first of the year when `max` is another year's or absent. */

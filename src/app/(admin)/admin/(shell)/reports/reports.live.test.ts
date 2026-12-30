@@ -99,6 +99,24 @@ describe("Aged receivables on real data", () => {
   })
 })
 
+describe("Work beside an open invoice", () => {
+  it("is in Aged receivables once it is complete, and not before", async () => {
+    const first = await done(145)
+    const invoice = await callApi(write(), invoicesSend, { jobId: first.jobId })
+    const second = await callApi(write(), visitsCreate, { jobId: first.jobId, kind: "repair", scheduledOn: "2027-08-02", price: 95, confirm: true })
+    const rowsNow = async () => {
+      const { unpaid, today } = await loadUnpaid(ctx())
+      return owedRows(unpaid, today).filter((r) => r.jobId === first.jobId)
+    }
+    expect((await rowsNow()).map((r) => r.amount)).toEqual([145])
+    await db.update(s.visit).set({ status: "completed", completedOn: "2027-06-09" }).where(eq(s.visit.id, second.id))
+    const rows = await rowsNow()
+    expect(rows.map((r) => r.amount).sort((a, b) => a - b)).toEqual([95, 145])
+    expect(rows.find((r) => r.amount === 145)).toMatchObject({ invoice: { id: invoice.id } })
+    expect(rows.find((r) => r.amount === 95)).toMatchObject({ completedOn: "2027-06-09" })
+  })
+})
+
 describe("Revenue on real data", () => {
   it("counts a payment the day it is paid and a refund the day it went back, and is the money the month totals read", async () => {
     const before = await loadRevenue(ctx())
