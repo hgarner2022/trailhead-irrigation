@@ -12,7 +12,9 @@ import { visitsCreate, visitsMarkNotDone } from "./office"
 import { paymentsRecord, paymentsRefund } from "../payments/handlers"
 import { newestPayment } from "./queries"
 import { invoicesGet, invoicesList, invoicesSend } from "../invoices/handlers"
-import { stubStripe } from "@/lib/stripe/test-stripe"
+import { declined, stubStripe } from "@/lib/stripe/test-stripe"
+import { paymentsChargeCard } from "../payments/charge"
+import { chargeVisit } from "@/lib/pass/server/charge-visit"
 
 const { getStripe } = vi.hoisted(() => ({ getStripe: vi.fn() }))
 vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof import("@/lib/stripe/client")>()), getStripe }))
@@ -202,6 +204,30 @@ describe("Done with Send an invoice", () => {
     await callApi(as(), invoicesSend, { jobId: v.jobId })
     await expect(callApi(as(), invoicesSend, { jobId: v.jobId })).rejects.toMatchObject({ code: "conflict", message: "An invoice is already open for this job" })
     expect((await callApi(as(), visitsGet, { id: `${v.id}-b` })).status).toBe("completed")
+  })
+
+  it("undoes a Done whose card was declined: the failed row stays, the waiting retry is dropped, and a retry that runs anyway charges nothing", async () => {
+    await db.update(s.customer).set({ stripeCustomerId: "cus_undo", stripePaymentMethodId: "pm_undo", cardBrand: "visa", cardLast4: "4242", cardExpires: "2030-08" }).where(eq(s.customer.id, "c100"))
+    const v = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-11", price: 145 })
+    await callApi(as(), visitsMarkClosed, { id: v.id })
+    stripe.calls.paymentIntentsCreate.mockRejectedValueOnce(declined())
+    await callApi(as(), paymentsChargeCard, { visitId: v.id })
+    expect(await callApi(as(), visitsMarkClosed, { id: v.id, undo: true })).toMatchObject({ status: "scheduled", completedOn: null })
+    expect((await db.select().from(s.charge).where(eq(s.charge.visitId, v.id))).map((c) => c.status)).toEqual(["failed"])
+    const queued = await db.select().from(s.queueItem).where(eq(s.queueItem.kind, "pass-charge"))
+    expect(queued.filter((q) => q.key.startsWith(`${v.id}:`)).map((q) => q.status).filter((st) => st === "pending")).toEqual([])
+    stripe.calls.paymentIntentsCreate.mockClear()
+    expect(await chargeVisit(db, stripe.stripe, v.id, { origin: "https://site.test", retry: true })).toBe("not-done")
+    expect(await chargeVisit(db, stripe.stripe, v.id, { origin: "https://site.test", afterCardUpdate: true })).toBe("not-done")
+    expect(stripe.calls.paymentIntentsCreate).not.toHaveBeenCalled()
+    await db.update(s.customer).set({ stripeCustomerId: null, stripePaymentMethodId: null, cardBrand: null, cardLast4: null, cardExpires: null, cardFailedAt: null }).where(eq(s.customer.id, "c100"))
+  })
+
+  it("refuses the undo while a card charge is still going through", async () => {
+    const v = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-12", price: 145 })
+    await callApi(as(), visitsMarkClosed, { id: v.id })
+    await db.insert(s.charge).values({ organizationId: ORG, jobId: v.jobId, customerId: "c100", visitId: v.id, attempt: 1, amount: 145, method: "card_on_file", status: "pending" })
+    await expect(callApi(as(), visitsMarkClosed, { id: v.id, undo: true })).rejects.toMatchObject({ message: "A payment was recorded. Refund it from the job first." })
   })
 
   it("cancels the unpaid invoice when Done is undone, closes its card form and lets the job be billed again; a paid invoice blocks the undo", async () => {

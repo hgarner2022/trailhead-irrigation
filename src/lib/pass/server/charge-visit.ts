@@ -1,7 +1,7 @@
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
 import { receiptLink } from "@/lib/portal/receipt-path"
-import { and, desc, eq } from "drizzle-orm"
+import { and, desc, eq, sql } from "drizzle-orm"
 import type Stripe from "stripe"
 import { emitEvent } from "@/api/v1/webhooks/deliver"
 import * as s from "@/db/schema"
@@ -19,7 +19,12 @@ import { enqueue } from "@/lib/queue"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
 import { dollars, kindName, nextVisitLine } from "./messages"
 
-export type ChargeVisitOutcome = "charged" | "already-charged" | "failed" | "waiting-for-card" | "cancelled-pass" | "no-card" | "nothing-owed" | "invoice-open" | "part-paid" | "blocked"
+export type ChargeVisitOutcome = "charged" | "already-charged" | "failed" | "waiting-for-card" | "cancelled-pass" | "not-done" | "no-card" | "nothing-owed" | "invoice-open" | "part-paid" | "blocked"
+
+/** Drops the retries waiting for a visit (their keys start with its id), when it is undone or canceled. */
+export async function dropQueuedCharges(db: Database, visitId: string, why: string, now: Date): Promise<void> {
+  await db.update(s.queueItem).set({ status: "done", lastError: why, doneAt: now }).where(and(eq(s.queueItem.kind, "pass-charge"), sql`starts_with(${s.queueItem.key}, ${`${visitId}:`})`, eq(s.queueItem.status, "pending")))
+}
 
 /** A failed first attempt is tried once more this many days later, then it stops (a new card retries again on its own). */
 export const RETRY_AFTER_DAYS = 3
@@ -69,6 +74,8 @@ export async function chargeVisit(db: Database, stripe: Stripe, visitId: string,
   if (price <= 0) return "nothing-owed"
   // A visit the office cancelled is never charged, even if a charge was queued before.
   if (visit.status === "cancelled" || visit.status === "skipped") return "cancelled-pass"
+  // Only work that is marked done is charged, checked here because the retries run days later: an Undo complete after a decline leaves nothing to charge.
+  if (visit.status !== "completed") return "not-done"
   // The job the visit is on: a Season Pass (it has a season) or a one-off.
   const [pass] = await db.select().from(s.job).where(eq(s.job.id, visit.jobId))
   if (!pass) throw new Error(`Job ${visit.jobId} not found`)
