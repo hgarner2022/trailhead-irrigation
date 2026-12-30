@@ -63,5 +63,12 @@ Practice mode (`CONTACT_NOBODY`) does not stop Jev, as it does not stop Mapbox: 
 
 ## Tried on real bookings (Dec 30 2026)
 
-46 bookings from last season, replayed: with the engine's choice marked, Jev picked it 46 times of 46 (45 with the list reversed). Without the mark it picked another time 6 times of 46 and added 12 minutes of driving in all.
-About 0.2 seconds a question, half a cent for all 184 questions. On these facts Jev adds nothing to the engine; it would need facts the engine does not read, such as the words of a note (not built).
+Last season's bookings (453) replayed one after another through the app's own handlers and the real Jev. Driving is the straight-line estimate.
+
+- New job: 437 questions, all answered, median 0.19 seconds. Jev picked the engine's time 434 times. Of the 3 others, 1 drove less and 2 drove more: 14 minutes more in all. No pick was outside the offered times or failed the check.
+- Season driving: 111.8 hours taking the engine's time, 111.6 taking Jev's (the calendar diverges after a different pick, so this differs from the sum above). Stops per day and overlaps the same; days with two towns 80 and 79.
+- Unscheduled: 100 waiting visits, no pick that differed from the engine's.
+- The same question ten times over: 39 or 40 of 40 questions answered the same every time. With the list reversed: the same pick about 97 times in 100.
+- Without the engine's choice marked: another time 26 to 28 times of 437, mostly a later day that drives less (under an hour saved in the season).
+
+On these facts Jev is about the same as the engine, not better. It would need facts the engine does not read, such as the words of a note (not built).

@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { and, eq, inArray, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
-import { choose, fail, model, own, play, pretendFetch, type Sent } from "@/lib/jev/pretend-model"
+import { broken, choose, fail, model, own, play, pretendFetch, raw, type Sent } from "@/lib/jev/pretend-model"
 
 const report = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/sentry/report", async (original) => ({ ...(await original<typeof import("@/lib/sentry/report")>()), reportError: report }))
@@ -233,6 +233,71 @@ describe("the limits", () => {
     expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
     expect((await usage())!.used).toBeGreaterThan(0)
     expect(String(report.mock.calls[0]![0])).toBe(`Error: jev model: ${status}`)
+  })
+})
+
+describe("the hard cases (nothing wrong is ever shown)", () => {
+  const offRyan = async (days: number, hours?: { startTime: string; endTime: string }, except = -1) => {
+    const rows = Array.from({ length: days }, (_, i) => i)
+      .filter((i) => i !== except)
+      .map((i) => new Date(Date.parse("2027-04-23T12:00:00Z") + i * 86_400_000).toISOString().slice(0, 10))
+      .map((day) => ({ organizationId: ORG, personId: RYAN, fromDay: day, toDay: day, createdBy: "test", ...hours }))
+    await db.insert(s.timeOff).values(rows)
+  }
+  const timeOffGone = () => db.delete(s.timeOff).where(eq(s.timeOff.createdBy, "test"))
+
+  it("every one of the choices Jev could make is one of the engine's own open times and passes the check", async () => {
+    const engine = await callApi(ctx(), scheduleFindTime, { ...repair(), sort: "recommended", limit: 12 })
+    play(same)
+    await callApi(ctx(), jevPickTime, repair())
+    const values = model.calls[0]!.questions[0]!.choices.map((c) => c.value)
+    expect(values.length).toBeGreaterThan(1)
+    for (const value of values) {
+      await db.delete(s.providerUsage)
+      play(choose({ job: value }))
+      const { pick } = await callApi(ctx(), jevPickTime, repair())
+      const row = engine.rows.find((r) => r.id === pick!.id)!
+      expect(row).toMatchObject({ day: pick!.day, start: pick!.start, personId: pick!.personId, forced: false })
+    }
+  })
+  it("with every day taken off nothing is open and no model is asked", async () => {
+    await offRyan(200)
+    try {
+      expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
+      expect(await callApi(ctx(), jevPickDays, { visitIds: ids })).toEqual({ picks: [] })
+      expect(model.calls).toEqual([])
+      expect(await usage()).toBeUndefined()
+    } finally {
+      await timeOffGone()
+    }
+  })
+  it("never offers Jev a time inside time off", async () => {
+    await offRyan(200, { startTime: "09:00", endTime: "13:00" })
+    try {
+      play(same)
+      await callApi(ctx(), jevPickTime, repair())
+      for (const c of model.calls[0]!.questions[0]!.choices) expect(c.description).not.toMatch(/, (09|10|11|12):\d\d to /)
+    } finally {
+      await timeOffGone()
+    }
+  })
+  it.each([
+    ["the network is down", broken("TypeError")],
+    ["the Gateway is too slow", broken("TimeoutError")],
+    ["the answer is not JSON", raw("<html>Bad gateway</html>")],
+    ["the answer has another shape", raw('{"result":"T1"}')],
+    ["the choice is not text", raw('{"answers":[{"type":"choice","name":"job","choice":4}],"usage":{"input_tokens":5}}')],
+    ["the answer is for another question", raw('{"answers":[{"type":"choice","name":"other","choice":"T1"}],"usage":{"input_tokens":5}}')],
+    ["the answer is a score, not a choice", raw('{"answers":[{"type":"score","name":"job","score":2}],"usage":{"input_tokens":5}}')],
+    ["there are no credits", fail(402)],
+  ])("when %s there is no pick, nothing is written and no words of ours are reported", async (_name, reply) => {
+    const before = await rows()
+    play(reply)
+    expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
+    play(reply)
+    expect(await callApi(ctx(), jevPickDays, { visitIds: ids })).toEqual({ picks: [] })
+    expect(await rows()).toEqual(before)
+    expect(JSON.stringify(report.mock.calls.map((c) => String(c[0])))).not.toContain("Hidden")
   })
 })
 
