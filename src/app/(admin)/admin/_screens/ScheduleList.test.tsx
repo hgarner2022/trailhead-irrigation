@@ -145,9 +145,12 @@ describe("visits read the job's lines", () => {
   })
 })
 
+const openView = (name: string) => userEvent.click(screen.getByRole("tab", { name: new RegExp(`^${name}`) }))
+
 describe("VisitsScreen", () => {
-  it("shows the line's price in the Money column", () => {
+  it("shows the line's price in the Money column", async () => {
     renderScreen(actions(), { data: withLines })
+    await openView("All")
     expect(screen.getAllByRole("cell").some((c) => c.textContent === "$160")).toBe(true)
     expect(screen.getAllByRole("cell").some((c) => c.textContent === "$145 · Paid, check")).toBe(true)
     expect(screen.getAllByRole("cell").some((c) => c.textContent === "$0")).toBe(true)
@@ -168,10 +171,11 @@ describe("VisitsScreen", () => {
     expect(screen.queryByRole("heading", { name: "What's included" })).toBeNull()
   })
 
-  it("shows the spec's columns and a row per visit, with New job in the header and no Passes button", () => {
+  it("shows the spec's columns and a row per visit, with New job in the header and no Passes button", async () => {
     renderScreen(actions())
+    await openView("All")
     const headers = screen.getAllByRole("columnheader").map((h) => h.textContent)
-    expect(headers.filter(Boolean)).toEqual(["Customer", "Town", "Service", "Day", "Time", "Who", "Status", "Money"])
+    expect(headers.filter(Boolean)).toEqual(["Customer", "Day", "Time", "Service", "Town", "Who", "Status", "Money"])
     expect(headers).not.toContain("Truck")
     expect(screen.getByRole("button", { name: "Dana Reed" })).toBeInTheDocument()
     expect(screen.getAllByRole("cell").some((c) => c.textContent === "Ryan Garner")).toBe(true)
@@ -185,6 +189,7 @@ describe("VisitsScreen", () => {
 
   it("searches by street and by phone", async () => {
     renderScreen(actions())
+    await openView("All")
     const search = screen.getByRole("searchbox")
     await userEvent.type(search, "Oak St")
     expect(screen.queryByRole("button", { name: "Dana Reed" })).toBeNull()

@@ -12,7 +12,7 @@ export function RequestsScreen({ requests, known, now, defaultStatus }: { reques
       requests={requests}
       known={known}
       now={now}
-      defaultFilters={defaultStatus ? [{ column: "state", values: [defaultStatus] }] : undefined}
+      initialView={defaultStatus}
       onOpen={(r) => router.push(`/admin/requests/${encodeURIComponent(r.id)}`)}
     />
   )

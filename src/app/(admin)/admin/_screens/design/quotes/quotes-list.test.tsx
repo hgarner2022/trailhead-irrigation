@@ -5,7 +5,7 @@ import { NAV, TAB_ITEMS, moreItems, railItems } from "@/components/blocks/admin-
 import { QuotesList } from "./QuotesList"
 import { searchQuotes } from "./QuotesShell"
 import { ALL_QUOTE_FIXTURES, QUOTE_FIXTURES } from "./quote-fixtures"
-import { closeRate, oldestWaitingDays, quoteRowsOf, quoteTotals, sortQuoteRows, tabCounts, waitingCount } from "./quote-list-model"
+import { closeRate, oldestWaitingDays, quoteRowsOf, quoteTotals, sortQuoteRows, waitingCount } from "./quote-list-model"
 import { QUOTES_NOW, nextNumber } from "./quote-model"
 import { createQuoteStore } from "./quote-store"
 
@@ -57,7 +57,6 @@ describe("the rows and the count", () => {
     // approved out of approved plus declined; Drafts, Sent, Replaced and Archived are not decided
     expect(closeRate(rows)).toEqual({ percent: 50, approved: 1, decided: 2 })
     expect(closeRate(quoteRowsOf(QUOTE_FIXTURES, QUOTES_NOW))).toBeNull()
-    expect(tabCounts(rows)).toEqual({ all: 7, draft: 2, sent: 2, approved: 1, declined: 1, replaced: 1, archived: 0 })
   })
   it("keeps the next quote number where it was", () => {
     expect(nextNumber(ALL)).toBe("Q-2026-0009")
@@ -128,12 +127,14 @@ describe("the Quotes list", () => {
     render(<QuotesList quotes={QUOTE_FIXTURES} now={QUOTES_NOW} />)
     expect(within(screen.getByRole("group", { name: "Summary" })).queryByText("Close rate")).toBeNull()
   })
-  it("has status tabs with live counts, All first and open", () => {
+  it("has the views with live counts, Open first and open; replaced quotes are under Archived", async () => {
     render(<QuotesList quotes={ALL} now={QUOTES_NOW} />)
     const tabs = screen.getAllByRole("tab")
-    expect(tabs.map((t) => t.textContent)).toEqual(["All7", "Draft2", "Sent2", "Approved1", "Declined1", "Replaced1", "Archived0"])
-    expect(screen.getByRole("tab", { name: /^All/ })).toHaveAttribute("aria-selected", "true")
-    expect(screen.getAllByRole("row")).toHaveLength(8)
+    expect(tabs.map((t) => t.textContent)).toEqual(["Open4", "Draft2", "Sent2", "Approved1", "Declined1", "Archived1", "All7"])
+    expect(screen.getByRole("tab", { name: /^Open/ })).toHaveAttribute("aria-selected", "true")
+    expect(screen.getAllByRole("row")).toHaveLength(5)
+    await userEvent.click(screen.getByRole("tab", { name: /^Archived/ }))
+    expect(screen.getByText("Replaced", { selector: "[data-slot=status-pill]" })).toBeInTheDocument()
   })
   it("sets the tab when a tile is pressed, and when a tab is", async () => {
     render(<QuotesList quotes={ALL} now={QUOTES_NOW} />)
@@ -164,7 +165,7 @@ describe("the Quotes list", () => {
     expect(within(first).getByText("9 days ago")).toBeInTheDocument()
   })
   it("says Not sent for a Draft, shows a dash for no deposit and every status pill", () => {
-    render(<QuotesList quotes={ALL} now={QUOTES_NOW} />)
+    render(<QuotesList quotes={ALL} now={QUOTES_NOW} initialTab="all" />)
     const greg = screen.getAllByRole("row").find((r) => r.textContent?.includes("Q-2026-0008"))!
     expect(within(greg).getByText("No deposit")).toBeInTheDocument()
     const dana = screen.getAllByRole("row").find((r) => r.textContent?.includes(DANA))!
@@ -173,7 +174,7 @@ describe("the Quotes list", () => {
   })
   it("has Remind as the Next action of a Sent quote and none on the others: the row opens the quote", () => {
     const onRemind = vi.fn()
-    render(<QuotesList quotes={ALL} now={QUOTES_NOW} onRemind={onRemind} />)
+    render(<QuotesList quotes={ALL} now={QUOTES_NOW} initialTab="all" onRemind={onRemind} />)
     expect(screen.getByRole("columnheader", { name: "Next action" })).toBeInTheDocument()
     const rows = screen.getAllByRole("row")
     const sent = rows.find((r) => r.textContent?.includes("Q-2026-0007"))!

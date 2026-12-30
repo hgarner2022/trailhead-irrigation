@@ -10,14 +10,15 @@ import { SummaryBand } from "@/components/blocks/SummaryBand"
 import { TextLink } from "@/components/blocks/TextLink"
 import { recordHref } from "@/components/blocks/record-preview-model"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ViewTabs, inOrder, useListViews, type ListView } from "@/components/blocks/ListViews"
+import { QUOTE_COLUMN_ORDER, QUOTE_VIEWS } from "../../list-view-sets"
 import { QuoteReminderDialog } from "./QuoteDialogs"
-import { QUOTE_TABS, closeRate, oldestWaitingDays, quoteRowsOf, quoteTotals, sortQuoteRows, tabCounts, type QuoteListRow, type QuoteTab } from "./quote-list-model"
+import { closeRate, oldestWaitingDays, quoteRowsOf, quoteTotals, sortQuoteRows, type QuoteListRow, type QuoteTab } from "./quote-list-model"
 import { QUOTE_PILL, agoDays, dayOf, money, type Channel, type QuoteRecord } from "./quote-model"
 
 // Quotes, a nav item after Jobs (Hannah, Nov 20 2026), the list of the quote records (Nov 22 2026: a quote is its own record, so Drafts are here too, and "New quote" is this page's one filled
 // button). From the top: a row of tiles by stage (Open pipeline, Waiting for an answer with how long the oldest has waited, Approved this month, Declined this month, and Close rate, which is
-// shown only once a quote is decided and is only approved divided by approved plus declined); each tile that has something to show is also the filter, it sets the tab below. Then status tabs
+// shown only once a quote is decided and is only approved divided by approved plus declined); each tile that has something to show is also the filter, it sets the tab below. Then the views
 // with live counts (All, Draft, Sent, Approved, Declined, Replaced, Archived), then search and one `DataGrid` with the quote number, customer and what it is for, the amount, the deposit (a
 // dollar figure or a dash), the day it was sent with its age, the status pill and a Next action: Remind on a Sent quote (the quote's own reminder dialog, once a day), and nothing on the others.
 // The waiting ones come first. One link a row (Hannah, Nov 25 2026): the quote's number is the link, the whole row opens the quote's page, and the customer is plain text. On a phone the table is
@@ -26,7 +27,6 @@ import { QUOTE_PILL, agoDays, dayOf, money, type Channel, type QuoteRecord } fro
 /** a row action: a quiet text link that never wraps (Remind) */
 const ROW_ACTION = "whitespace-nowrap px-2 type-ui-small"
 const CARD: GridCardSlots = { line: ["customer", "service"], state: "status", when: ["datesText"], money: "amount", actions: "next" }
-const TAB_WORDS: Record<QuoteTab, string> = { all: "All", draft: QUOTE_PILL.draft.label, sent: QUOTE_PILL.sent.label, approved: QUOTE_PILL.approved.label, declined: QUOTE_PILL.declined.label, replaced: QUOTE_PILL.replaced.label, archived: QUOTE_PILL.archived.label }
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`
 
 /** Next action: Remind on a Sent quote (greyed once pressed today). Every other row has none: the row itself opens the quote. */
@@ -57,14 +57,13 @@ export interface QuotesListProps {
   initialTab?: QuoteTab
 }
 
-export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "all", hrefOf = recordHref.quote, live = false }: QuotesListProps) {
-  const [tab, setTab] = useState<QuoteTab>(initialTab)
+export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab, hrefOf = recordHref.quote, live = false }: QuotesListProps) {
   const [remind, setRemind] = useState<QuoteListRow | null>(null)
   const rows = useMemo(() => quoteRowsOf(quotes, now), [quotes, now])
   const sorted = useMemo(() => sortQuoteRows(rows), [rows])
-  const data = useMemo(() => (tab === "all" ? sorted : sorted.filter((r) => r.state === tab)), [sorted, tab])
+  // replaced quotes are under Archived
+  const shown = useListViews(sorted, QUOTE_VIEWS as ListView<QuoteListRow>[], initialTab === "replaced" ? "archived" : initialTab)
   const t = quoteTotals(rows, now)
-  const counts = tabCounts(rows)
   const oldest = oldestWaitingDays(rows, now)
   const rate = closeRate(rows)
   const remindQuote = remind ? quotes.find((q) => q.id === remind.id) : undefined
@@ -125,6 +124,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
     [now, hrefOf],
   )
 
+  const ordered = useMemo(() => inOrder(columns, QUOTE_COLUMN_ORDER), [columns])
   const plural = (n: number) => `${n} ${n === 1 ? "quote" : "quotes"}`
   const tile = (label: string, value: string, sub: ReactNode, icon: typeof Clock, to: QuoteTab | null, any: boolean) => ({
     label,
@@ -132,7 +132,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
     sub,
     icon,
     tone: "plain" as const,
-    ...(to && any ? { onClick: () => setTab(to) } : {}),
+    ...(to && any ? { onClick: () => shown.setView(to) } : {}),
   })
   const band = [
     tile("Open pipeline", money(t.waiting.total), plural(t.waiting.count), TrendingUp, "sent", t.waiting.count > 0),
@@ -149,20 +149,11 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
         items={band}
         oneRow
       />
-      <Tabs value={tab} onValueChange={(v) => setTab(v as QuoteTab)}>
-        <TabsList variant="line" aria-label="Status" className="h-11! w-full max-w-full justify-start overflow-x-auto border-b border-border p-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {QUOTE_TABS.map((value) => (
-            <TabsTrigger key={value} value={value} aria-controls={undefined} className="min-h-(--control-touch) flex-none px-3 after:bottom-0! data-[state=active]:font-semibold">
-              {TAB_WORDS[value]}
-              <span className="tabular-nums text-muted-foreground">{counts[value]}</span>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <ViewTabs tabs={shown.tabs} value={shown.view} onChange={shown.setView} />
       <DataGrid
-        columns={columns}
+        columns={ordered}
         card={CARD}
-        data={data}
+        data={shown.data}
         getRowId={(r) => r.id}
         search={{ column: "number", placeholder: "Search by number or name" }}
         hiddenColumns={["datesText"]}

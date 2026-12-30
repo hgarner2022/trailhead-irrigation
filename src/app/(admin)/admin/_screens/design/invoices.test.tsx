@@ -26,6 +26,7 @@ describe("Invoices page", () => {
 
   it("lists every invoice with ONE link a row (its number), the customer and the job as text, and one action with the rest under More", async () => {
     render(<InvoicesPage rows={INVOICE_ROWS} />)
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /^All/ }), { button: 0 })
     expect(screen.getAllByRole("row")).toHaveLength(10)
     const first = screen.getAllByRole("row")[1]!
     // the number is the row's one link, to the invoice's own page; the customer and the job are text
@@ -51,6 +52,7 @@ describe("Invoices page", () => {
 
   it("opens the invoice from a click anywhere on its row, and not from a click on the row's own button", () => {
     render(<InvoicesPage rows={INVOICE_ROWS} />)
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /^All/ }), { button: 0 })
     const first = screen.getAllByRole("row")[1]!
     const opened = vi.fn((e: Event) => e.preventDefault())
     within(first).getByRole("link").addEventListener("click", opened)

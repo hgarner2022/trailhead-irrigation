@@ -266,9 +266,6 @@ export const collectAmount = (row: Pick<JobRow, "owed" | "balance">): number => 
 
 export const MONEY_STATE_WORDS: Record<Exclude<JobMoneyState, "not-yet">, string> = { owed: "Unpaid", "bill-sent": "Invoice sent", overdue: "Past due", paid: "Paid", failed: "Failed", refunded: "Refunded" }
 
-/** The Money values the "invoices out" chip applies: a invoice sent and an invoice past its due day. */
-export const BILLS_OUT: JobMoneyState[] = ["bill-sent", "overdue"]
-export const billsOut = (rows: JobRow[]): number => rows.filter((r) => BILLS_OUT.includes(r.money)).length
 export const owedJobs = (rows: JobRow[]): number => rows.filter((r) => r.money === "owed").length
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
@@ -288,8 +285,6 @@ export function jobsContext(rows: JobRow[], today: string): string {
   return parts.join(" ")
 }
 
-/** The chip's words: "2 invoices out". */
-export const billsChip = (n: number): string => `${n} ${n === 1 ? "invoice" : "invoices"} out`
 
 /** A link's `?money=bill-sent,overdue` or `?kind=repair`: the listed values that are real options, or no chip. */
 export function filterFrom(column: string, param: string | undefined, options: { value: string }[]): { column: string; values: string[] }[] {

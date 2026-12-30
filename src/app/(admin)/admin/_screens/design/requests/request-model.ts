@@ -143,7 +143,6 @@ export function listOrder(list: readonly RequestData[]): RequestData[] {
   return [...list].sort((a, b) => rank[stateOf(a)] - rank[stateOf(b)] || b.receivedAt.localeCompare(a.receivedAt))
 }
 
-export const SERVICE_FILTER = ["Christmas lights", "Larger sprinkler repair", "Sprinkler repair", "Free consultation"] as const
 
 /** What the person did not name: a plain question has no service. */
 export const serviceWords = (r: Pick<RequestData, "service">) => r.service || "Not said"
