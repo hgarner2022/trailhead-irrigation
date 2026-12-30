@@ -29,6 +29,15 @@ test("a customer asks for a sign-in link, signs in, reads Home and Visits and op
   expect(mail[0]?.n).toBe("0")
 })
 
+// The second open day of the month on show; when the month has only one left (the last days of a month), the first open day of the next.
+async function secondOpenDay(dialog: import("playwright/test").Locator): Promise<void> {
+  const days = dialog.getByRole("grid").getByRole("button", { disabled: false })
+  await expect(days.first()).toBeVisible()
+  if ((await days.count()) > 1) return days.nth(1).click()
+  await dialog.getByRole("button", { name: "Next month" }).click()
+  await days.first().click()
+}
+
 // 2. A customer picks another day AND an exact time for a visit; the account and the office show that time at once.
 test("a customer picks another day and an exact time, and sees it on Home and the visit page; the office sees it too", async ({ page, browser }) => {
   await signIn(page, CUSTOMERS.dana.email)
@@ -38,7 +47,7 @@ test("a customer picks another day and an exact time, and sees it on Home and th
   // The button and the sheet are "Pick another day and time": the one calendar, each open day a button, the times under it.
   await page.getByRole("button", { name: "Pick another day and time" }).click()
   const dialog = page.getByRole("dialog", { name: "Pick another day and time" })
-  await dialog.getByRole("grid").getByRole("button", { disabled: false }).nth(1).click()
+  await secondOpenDay(dialog)
   // a button that waits for a time, then names the day and the time
   await expect(dialog.getByRole("button", { name: "Tap a time" })).toBeDisabled()
   const time = dialog.locator("label").filter({ hasText: /^\d{1,2}:\d{2} (am|pm)/ }).nth(1)
@@ -77,7 +86,7 @@ test("a customer moves a repair to another day and an exact time from the link i
   await expect(page.getByText("To pick another day, text")).toHaveCount(0)
   await page.getByRole("button", { name: "Pick another day and time" }).click()
   const dialog = page.getByRole("dialog", { name: "Pick another day and time" })
-  await dialog.getByRole("grid").getByRole("button", { disabled: false }).nth(1).click()
+  await secondOpenDay(dialog)
   await dialog.locator("label").filter({ hasText: /^\d{1,2}:\d{2} (am|pm)/ }).nth(1).click()
   const move = dialog.getByRole("button", { name: /^Move it to .* at / })
   const phrase = (await move.innerText()).match(/\d{1,2}:\d{2} (am|pm)/)![0]

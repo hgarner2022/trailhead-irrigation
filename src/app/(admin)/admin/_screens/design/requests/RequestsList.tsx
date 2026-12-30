@@ -5,9 +5,7 @@ import { DataGrid, type GridColumnDef } from "@/components/blocks/DataGrid"
 import type { GridCardSlots } from "@/components/blocks/DataGridCard"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import { StatusPill } from "@/components/blocks/StatusPill"
-import { ViewTabs, inOrder, useListViews, type ListView } from "@/components/blocks/ListViews"
-import { REQUEST_COLUMN_ORDER, REQUEST_VIEWS } from "../../list-view-sets"
-import { REQUEST_PILL, cameIn, fullName, listOrder, KNOWN_CUSTOMERS, matchOf, newCount, openRequests, serviceWords, stateOf, type KnownCustomer, type RequestData, type RequestState } from "./request-model"
+import { REQUEST_PILL, REQUEST_STATES, SERVICE_FILTER, cameIn, fullName, listOrder, KNOWN_CUSTOMERS, matchOf, newCount, openRequests, serviceWords, stateOf, type KnownCustomer, type RequestData, type RequestState } from "./request-model"
 
 // The Requests list (docs/plans/2026-11-20-requests-and-quotes-research.md, 4.2; Hannah's answers 1 and 2 of Nov 20 2026): one DataGrid shaped like Jobs,
 // New first. A request is a held record of someone who is not a customer yet, so the row says who asked, which customer they match (the name as text, or "No
@@ -46,13 +44,13 @@ export interface RequestsListProps {
   /** the moment "Came in" is counted from */
   now: string
   onOpen: (request: RequestData) => void
-  /** the view open on first render (a link from Home: "new"); Open when not given */
-  initialView?: string
+  /** Status chips already set on first render (a link from Home: New) */
+  defaultFilters?: { column: string; values: string[] }[]
   /** the customers a request is matched against; the prototype's by default */
   known?: readonly KnownCustomer[]
 }
 
-export function RequestsList({ requests, now, onOpen, initialView, known = KNOWN_CUSTOMERS }: RequestsListProps) {
+export function RequestsList({ requests, now, onOpen, defaultFilters, known = KNOWN_CUSTOMERS }: RequestsListProps) {
   const rows = useMemo<Row[]>(
     () =>
       listOrder(openRequests(requests)).map((r) => {
@@ -61,32 +59,29 @@ export function RequestsList({ requests, now, onOpen, initialView, known = KNOWN
       }),
     [requests, now, known],
   )
-  const shown = useListViews(rows, REQUEST_VIEWS as ListView<Row>[], initialView)
-  const cols = useMemo(() => inOrder(columns, REQUEST_COLUMN_ORDER), [])
-  // the count is what is still waiting, and "Asked for" lists what people did ask for
-  const open = openRequests(requests).filter((r) => stateOf(r) !== "archived")
-  const asked = [...new Set(rows.map(serviceWords))].sort()
+  const open = openRequests(requests)
   const fresh = newCount(requests)
   return (
     <div data-slot="requests-list">
       <PageHeader title="Requests" context={open.length === 0 ? "No requests yet." : `${open.length} ${open.length === 1 ? "request" : "requests"}. ${fresh} new.`} />
-      <ViewTabs tabs={shown.tabs} value={shown.view} onChange={shown.setView} />
       <DataGrid
-        columns={cols}
+        columns={columns}
         card={card}
-        data={shown.data}
+        data={rows}
         getRowId={(r: Row) => r.id}
         search={{ column: "name", placeholder: "Search by name or street" }}
         filters={[
-          { column: "service", label: "Asked for", options: asked.map((s) => ({ value: s, label: s })) },
+          { column: "state", label: "Status", options: REQUEST_STATES.map((value) => ({ value, label: STATE_WORDS[value] })) },
+          { column: "service", label: "Asked for", options: SERVICE_FILTER.map((s) => ({ value: s, label: s })) },
         ]}
+        defaultFilters={defaultFilters}
         onOpen={(r) => onOpen(r)}
         rowOpens
         exportName="requests"
         pageSize={25}
         noMatchTitle="No requests match."
-        emptyTitle={rows.length ? "No requests match." : "No requests yet"}
-        emptyLine={rows.length ? "" : "A request from the website shows here until you make a job of it or archive it."}
+        emptyTitle="No requests yet"
+        emptyLine="A request from the website shows here until you make a job of it or archive it."
       />
     </div>
   )
