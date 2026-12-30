@@ -219,3 +219,26 @@ export const CancelAVisitTest: Story = {
     await expect(args.onCancelVisit).toHaveBeenCalledWith(`${active.id}-blowout`, "Away that week")
   },
 }
+
+/** A pass for each of two homes (one per home, Hannah, Dec 30 2026): one dropdown of streets switches between them, each with its own visits and its own Cancel my pass. */
+const firstHome: Pass = { ...withIds, at: "480 Briggs St, Erie" }
+const rental: Pass = { ...withIds, id: "p-rental", number: "TH-2027-0021", town: "Lafayette", zones: 5, at: "311 S Public Rd, Lafayette", visits: withIds.visits.map((v) => ({ kind: v.kind, window: v.window, amount: v.amount, id: `p-rental-${v.kind}` })) }
+const twoHomes = { pass: firstHome, others: [{ pass: rental, onCancel: fn(), onChangePreference: fn() }], passes: [firstHome, rental, { ...lastYear, at: firstHome.at }] }
+export const TwoHomesPhone: Story = { globals: phone, name: "A pass for each of two homes, phone", args: twoHomes }
+export const TwoHomesWide: Story = { ...TwoHomesPhone, globals: wide, name: "A pass for each of two homes, wide" }
+export const TwoHomesTest: Story = {
+  ...TwoHomesPhone,
+  name: "A pass for each of two homes (test)",
+  tags: HIDDEN,
+  play: async ({ canvas, userEvent, args }) => {
+    await expect(canvas.getAllByRole("button", { name: "Cancel my pass" })).toHaveLength(1)
+    await userEvent.click(canvas.getByRole("button", { name: "480 Briggs St, Erie" }))
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "311 S Public Rd, Lafayette" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Cancel my pass" }))
+    const dialog = within(await screen.findByRole("dialog"))
+    await expect(dialog.getByText(/^311 S Public Rd, Lafayette\. Nothing further is charged for this pass/)).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole("button", { name: "Cancel my pass" }))
+    await expect(args.others![0]!.onCancel).toHaveBeenCalled()
+    await expect(args.onCancel).not.toHaveBeenCalled()
+  },
+}

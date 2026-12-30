@@ -98,13 +98,13 @@ export function cardExpiringEmail(d: CardExpiringData): RenderedEmail {
 export function cancelledEmail(d: CancelledData): RenderedEmail {
   const pass = d.season ? `${d.season} Season Pass` : "Season Pass"
   const out = customerDoc(d, {
-    preheader: "Nothing more will be charged. Book Online whenever you want a visit.",
+    preheader: d.address ? `Nothing more will be charged for ${d.address}. Book Online whenever you want a visit.` : "Nothing more will be charged. Book Online whenever you want a visit.",
     title: "Your Season Pass is canceled",
-    lead: `Your ${pass} is canceled and your remaining visits are off the schedule. We won't charge you again.`,
+    lead: `Your ${pass}${at(d.address)} is canceled and ${d.address ? "its" : "your"} remaining visits are off the schedule. We won't charge you ${d.address ? "for it " : ""}again.`,
     parts: [paragraph(`If you want a visit later, Book Online or call ${phoneOf(d)}.`), button(`${d.origin}${d.bookPath ?? bookLink(BOOK_LINKS_OFF)}`, "Book Online")],
-    why: `You are getting this because your ${pass} was canceled.`,
+    why: `You are getting this because your ${pass}${at(d.address)} was canceled.`,
   })
-  return { subject: `Your ${pass} is canceled`, ...out }
+  return { subject: `Your ${pass}${at(d.address)} is canceled`, ...out }
 }
 
 /** What a customer reads after canceling a visit: the fact, what is and is not charged. Transactional; the office does not edit it. CP 4: no promise of what Ryan will do about the money. */

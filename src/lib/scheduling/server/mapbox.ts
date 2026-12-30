@@ -225,6 +225,8 @@ export function mapboxDriveTimes(opts: MapboxOptions): DriveTimes {
         if (!takeRequests(opts.organizationId, chunks.length, at.getTime())) return await fallback()
         // reserved BEFORE the call, in one atomic statement; counted whatever the call does
         if (!(await reserve(opts.db, opts.organizationId, "mapbox-matrix", elements, at))) return await fallback()
+        const asking = `mapbox matrix: ${chunks.length} requests, ${elements} elements`
+        const started = Date.now()
 
         const controller = new AbortController()
         const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -234,6 +236,7 @@ export function mapboxDriveTimes(opts: MapboxOptions): DriveTimes {
         } catch (e) {
           const f = e instanceof MapboxFailure ? e : new MapboxFailure("unexpected error", null)
           report(f.reason, f.status, at.getTime())
+          console.warn(`${asking}, failed: ${f.reason}, ${Date.now() - started} ms`)
           if ((f.status === 401 || f.status === 403) && !authRaised.has(`${opts.organizationId}`)) {
             authRaised.add(`${opts.organizationId}`)
             await raiseDownRow(opts.db, opts.organizationId, "mapbox-matrix", at).catch(() => undefined)
@@ -242,6 +245,10 @@ export function mapboxDriveTimes(opts: MapboxOptions): DriveTimes {
         } finally {
           clearTimeout(timer)
         }
+
+        // every answer in the server log, counts only: never a URL (it carries the token), a coordinate or a name
+        const unrouted = answers.flat(2).filter((v) => v === null).length
+        console.info(`${asking}, answered OK, ${unrouted} unrouted, ${Date.now() - started} ms`)
 
         // seconds by place pair
         const seconds = new Map<string, number | null>()

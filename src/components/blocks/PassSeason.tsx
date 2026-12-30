@@ -81,7 +81,7 @@ function VisitRow({ visit, onOpen }: { visit: PassSeasonVisit; onOpen?: (id: str
 export function PassSeason({ pass, today, facts, consent, card, cardAction, pendingNote, visits, charges, onOpenVisit, variant = "job", idPrefix = "pass", className }: PassSeasonProps) {
   const compact = variant === "customer"
   return (
-    <div data-slot="pass-season" className={cn("flex flex-col gap-6", className)}>
+    <div data-slot="pass-season" className={cn("isolate flex flex-col gap-6", className)}>
       {/* The card over its facts on a phone, beside them from sm up, so the facts never wrap a letter to a line. */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
         <PassCard pass={pass} size="thumb" interactive={false} className="shrink-0" />

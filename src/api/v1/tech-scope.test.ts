@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { and, asc, eq, inArray, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
-import { model, play, say, useTool } from "@/lib/jev/pretend-model"
+import { choose, model, play, pretendFetch } from "@/lib/jev/pretend-model"
 import { stubStripe } from "@/lib/stripe/test-stripe"
 
 // Nothing here reaches the real photo store or Stripe.
@@ -17,7 +17,6 @@ vi.mock("@vercel/blob", () => ({
   del: async (key: string) => { blob.files.delete(key) },
   get: async () => null,
 }))
-vi.mock("@anthropic-ai/sdk", async () => (await import("@/lib/jev/pretend-model")).pretendSdk)
 const { getStripe } = vi.hoisted(() => ({ getStripe: vi.fn() }))
 vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof import("@/lib/stripe/client")>()), getStripe }))
 
@@ -760,7 +759,8 @@ describe("everyone else is unchanged", () => {
 describe("Jev, which is on no list of calls (docs/JEV.md)", () => {
   beforeEach(() => {
     vi.stubEnv("APP_JEV", "on")
-    vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-pretend")
+    vi.stubGlobal("fetch", pretendFetch)
+    vi.stubEnv("AI_GATEWAY_API_KEY", "vck_pretend")
     play()
   })
   it("answers not found for a colleague's visit or property, before any model is asked", async () => {
@@ -769,9 +769,9 @@ describe("Jev, which is on no list of calls (docs/JEV.md)", () => {
     expect(model.calls).toEqual([])
   })
   it("chooses only among the tech's own times", async () => {
-    play(useTool("find_times", { sort: "soonest" }), say({ time: "T1", reason: "" }))
+    play(choose((sent) => ({ job: sent.questions[0]!.choices[0]!.value })))
     const { pick } = await call(tech, jevPickTime, { serviceKey, town: "Erie" })
     expect(pick?.personId ?? ME).toBe(ME)
-    expect(new Set([...JSON.stringify(model.calls[1]).matchAll(/person\\+":\\+"(P\d)/g)].map((m) => m[1])).size).toBeLessThanOrEqual(1)
+    expect(new Set([...JSON.stringify(model.calls[0]).matchAll(/person (P\d)/g)].map((m) => m[1])).size).toBeLessThanOrEqual(1)
   })
 })

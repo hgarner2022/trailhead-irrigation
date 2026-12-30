@@ -2,6 +2,8 @@ import "server-only"
 import { callApi } from "@/api/core/call"
 import type { Ctx } from "@/api/core/context"
 import { passesGet, passesInspectionDays, passesList } from "@/api/v1/passes/handlers"
+import { customersMe } from "@/api/v1/portal/me"
+import { currentPasses } from "@/lib/pass/current"
 import { visitsAreaDays } from "@/api/v1/visits/handlers"
 import { today } from "@/api/v1/shared"
 import { passFromApi } from "@/app/(account)/account/pass/pass-from-api"
@@ -15,8 +17,10 @@ import type { SeasonTiming } from "@/lib/settings/season-windows"
 const SEASONS_SHOWN = 6
 
 export interface PassPageData {
-  /** the newest season's pass */
+  /** the current pass; with a pass for each of two homes, the first home's */
   pass: Pass
+  /** the current pass of every other home, each named by its street (`Pass.at`); empty for one home */
+  others: Pass[]
   /** every pass the customer has held, newest first, the current one included */
   passes: Pass[]
   /** ISO day the season line reads its marker from */
@@ -40,8 +44,11 @@ export async function loadPassPage(ctx: Ctx, options: { pickDays?: boolean } = {
   const shown = await timeShown(ctx.db, ctx.organizationId, loaded.flatMap((p) => p.visits))
   const details = loaded.map((p) => ({ ...p, visits: p.visits.map((v) => (shown.has(v.id) ? v : { ...v, startTime: null })) }))
   const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
-  const passes = details.map((d) => passFromApi(d, timing))
-  const current = details[0]!
+  const homes = new Set(held.map((p) => p.propertyId)).size > 1 ? (await callApi(ctx, customersMe, {})).properties : []
+  const streetOf = (id: string) => homes.filter((h) => h.id === id).map((h) => [h.address, h.town].filter(Boolean).join(", "))[0]
+  const passes = details.map((d) => ({ ...passFromApi(d, timing), ...(streetOf(d.propertyId) ? { at: streetOf(d.propertyId) } : {}) }))
+  const [pass, ...others] = currentPasses(passes, { homes: homes.map((h) => h.id) }) as [Pass, ...Pass[]]
+  const current = details.find((d) => d.id === pass.id)!
   const pickDays: PassPageData["pickDays"] = {}
   if (options.pickDays !== false && current.status === "active") {
     for (const v of current.visits) {
@@ -53,7 +60,7 @@ export async function loadPassPage(ctx: Ctx, options: { pickDays?: boolean } = {
       }
     }
   }
-  return { pass: passes[0]!, passes, today: today(ctx), pickDays }
+  return { pass, others, passes, today: today(ctx), pickDays }
 }
 
 export interface InspectionChoiceData {

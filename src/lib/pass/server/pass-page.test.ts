@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
-import { apiDb, ctxFor, customerPerson, jobIdOfPassId, owner, passJobOf, setPass } from "@/api/test-helpers"
+import { apiDb, ctxFor, customerPerson, jobIdOfPassId, ORG, owner, passFixture, passJobOf, setPass } from "@/api/test-helpers"
 import { loadPassPage } from "./pass-page"
 
 let db: TestDb
@@ -40,6 +40,19 @@ describe("loadPassPage", () => {
     const data = await loadPassPage(ctxFor(db, customerPerson(customerId)))
     expect(data!.pickDays["turn-on"]).toEqual([])
     expect(data!.pickDays["blowout"]?.length).toBeGreaterThan(0)
+  })
+
+  it("gives each home its own current pass, named by its street, and one home none of that", async () => {
+    const before = await loadPassPage(ctxFor(db, customerPerson(customerId)), { pickDays: false })
+    expect(before!.others).toEqual([])
+    expect(before!.pass.at).toBeUndefined()
+    const [home2] = await db.insert(s.property).values({ organizationId: ORG, customerId, address: "88 Lake Rd", town: "Lafayette", zones: 5, createdAt: new Date("2027-04-19T15:00:00Z") }).returning()
+    const rental = await passFixture(db, { customerId, propertyId: home2!.id, season: 2027, zones: 5 })
+    const data = await loadPassPage(ctxFor(db, customerPerson(customerId)), { pickDays: false })
+    const both = [data!.pass, ...data!.others]
+    expect(both.map((p) => p.id).sort()).toEqual([before!.pass.id, rental.jobId].sort())
+    expect(both.find((p) => p.id === rental.jobId)!.at).toBe("88 Lake Rd, Lafayette")
+    expect(both.every((p) => p.at)).toBe(true)
   })
 
   it("returns null for a customer with no pass and does not show an admin anyone's pass as theirs", async () => {
