@@ -197,7 +197,7 @@ const repairOpen = on({ initial: { step: "service", service: "repair", fields: h
     await expect(canvas.getByRole("button", { name: /^Sprinkler repair/ })).toHaveAttribute("aria-pressed", "true")
     const panel = canvas.getByRole("region", { name: "Sprinkler repair" })
     await expect(within(panel).getAllByRole("listitem").length).toBeGreaterThan(0)
-    await expect(canvas.queryByText(/Charged after|Zones|Make it a Season Pass/)).toBeNull()
+    await expect(canvas.queryByText(/Charged after|Zones|Season Pass/)).toBeNull()
     await expect(canvas.getByRole("button", { name: "Continue" })).toBeEnabled()
   },
 })
@@ -231,7 +231,7 @@ const detailsFilled = on({ initial: { step: "details", service: "repair", fields
 })
 export const DetailsFilledPhone: Story = { ...detailsFilled.phone, name: "Details, note and photos, phone" }
 export const DetailsFilledLaptop: Story = { ...detailsFilled.laptop, name: "Details, note and photos, laptop" }
-/** The spring turn-on: zones as 6 or fewer, 7 to 12 and More than 12, the exact price by the catalogue's per-zone rule, and under the details the Season Pass offer card. Zones are explained once, in a tooltip. */
+/** The spring turn-on: zones as 6 or fewer, 7 to 12 and More than 12, the exact price by the catalogue's per-zone rule, and under the details the Season Pass offer row. Zones are explained once, in a tooltip. */
 const turnOnDetails = on({ initial: { step: "details", service: "spring-turn-on", fields: { ...home, zones: 10 } } }, "Details, spring turn-on", {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "6 or fewer" })).toBeInTheDocument()
@@ -239,8 +239,8 @@ const turnOnDetails = on({ initial: { step: "details", service: "spring-turn-on"
     await expect(priceBox().getByText("$165")).toBeInTheDocument()
     await expect(canvas.queryByText("Count the stations on your controller.")).toBeNull()
     await expect(canvas.getByRole("button", { name: "About zones" })).toBeInTheDocument()
-    await expect(canvas.getByRole("heading", { name: "Make it a Season Pass" })).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: "Add Season Pass" })).toBeInTheDocument()
+    await expect(canvas.getByText("Add your fall blowout, $95", { exact: false })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "Add" })).toBeInTheDocument()
     await expect(priceBox().getByText("$165")).toBeInTheDocument()
   },
 })
@@ -268,18 +268,18 @@ export const DetailsZonesManyTest: Story = {
     await expect(priceBox().getByText("$145")).toBeInTheDocument()
   },
 }
-/** The offer: Add Season Pass moves the booking to the pass with the same answers and the card reads Season Pass added with Remove; Remove goes back to the single visit. */
+/** The offer: Add moves the booking to the pass with the same answers and the row reads Season Pass added with Remove; Remove goes back to the single visit. */
 export const DetailsUpsellTest: Story = {
   ...phone,
   name: "Details, upgrade to a Season Pass (test)",
   tags: HIDDEN,
   args: { initial: { step: "details", service: "spring-turn-on", fields: { ...details, zones: 10 } } },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Add Season Pass" }))
-    await expect(await canvas.findByText("Season Pass added.")).toBeInTheDocument()
+    await userEvent.click(await canvas.findByRole("button", { name: "Add" }))
+    await expect(await canvas.findByText("Season Pass added")).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "10 zones" })).toHaveAttribute("aria-pressed", "true")
     await userEvent.click(canvas.getByRole("button", { name: "Remove" }))
-    await expect(await canvas.findByRole("heading", { name: "Make it a Season Pass" })).toBeInTheDocument()
+    await expect(await canvas.findByRole("button", { name: "Add" })).toBeInTheDocument()
     await expect(await priceBox().findByText("$165")).toBeInTheDocument()
   },
 }
