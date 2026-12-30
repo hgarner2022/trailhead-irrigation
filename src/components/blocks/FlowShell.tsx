@@ -49,7 +49,7 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
     <div data-slot="flow-shell" data-step={step} className={cn("min-h-svh bg-stone text-foreground", className)}>
       <header className={cn(COLUMN, "flex items-center justify-between px-4 py-3 sm:px-0")}>
         <a href={homeHref} aria-label="Trailhead Lawn & Irrigation, back to the website" className="inline-flex min-h-(--control-touch) items-center">
-          <Image src="/images/logo-badge.png" alt="" width={102} height={72} priority className="h-14 w-auto" />
+          <Image src="/images/logo-badge.png" alt="" width={102} height={72} priority className="h-20 w-auto" />
         </a>
         {onClose ? (
           <button type="button" onClick={onClose} aria-label="Close the booking form" className={closeClass}>
@@ -62,7 +62,7 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
         )}
       </header>
       <div className={cn(COLUMN, "pb-8 sm:pb-12")}>
-        <section data-slot="flow-surface" aria-labelledby="flow-heading" className="flex flex-col bg-background p-4 max-sm:min-h-[calc(100svh-6.5rem)] max-sm:border-y max-sm:border-border sm:rounded-lg sm:border sm:border-border sm:p-8 sm:shadow-sm">
+        <section data-slot="flow-surface" aria-labelledby="flow-heading" className="flex flex-col bg-background p-4 max-sm:min-h-[calc(100svh-8.5rem)] max-sm:border-y max-sm:border-border sm:rounded-lg sm:border sm:border-border sm:p-8 sm:shadow-sm">
           {!done && (
             <div data-slot="flow-progress" className="mb-6">
               <p data-slot="flow-step" className="type-ui-small font-semibold text-primary-deep tabular-nums">
