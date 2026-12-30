@@ -1,11 +1,12 @@
 "use client"
 
+import { cn } from "@/lib/utils"
 import { useMemo, useState } from "react"
 import { DataGrid } from "@/components/blocks/DataGrid"
-import { ViewTabs, useListViews, type ListView } from "@/components/blocks/ListViews"
-import { CUSTOMER_VIEWS } from "./list-view-sets"
 import { PageHeader } from "@/components/blocks/PageHeader"
+import { Button } from "@/components/ui/button"
 import type { AdminData } from "@/lib/admin/types"
+import { CUSTOMER_STATUS_WORDS } from "@/lib/customers/status"
 import { NewJob, NewJobButton } from "./NewJob"
 import { RecordHost, useOpenRecord } from "./RecordHost"
 import { initialRecord } from "@/lib/admin/record-url"
@@ -15,9 +16,10 @@ import { customerColumns, customerCard } from "./customers-columns"
 import { customerRows, customersContext, type CustomerRow } from "./customers-model"
 
 // The Customers list is the reviewed prototype's (the walkthrough's Customers step) on the real data: Customer (the row's one link), Status, Property,
-// Next visit, Unpaid, Season Pass and the row's New job. Views over the list (`list-view-sets.ts`): Current opens (Active, New and Past customer),
-// Archived is its own view, and each reads A to Z. The status is the rule the customer's page reads (`customerFactsOf`), so a row and its page agree.
-// A customer marked Do not service carries the red tag beside the name. The route's page.tsx supplies `data` and `today`.
+// Next visit, Unpaid, Season Pass and the row's New job; one filter, Status, opening on Active, New and Past customer. The status is the rule the customer's
+// page reads (`customerFactsOf`), so a row and its page agree. An archived customer is hidden until "Show archived" is pressed (Cmd+K still finds them), and a
+// customer marked Do not service carries the red tag beside the name (Dec 16 2026). Client because the New job sheet and Show archived are state; the route's
+// page.tsx supplies `data` and `today`.
 
 export interface CustomersScreenProps {
   data: AdminData
@@ -39,17 +41,22 @@ export interface CustomersScreenProps {
   jobActions?: JobActions
 }
 
+const STATUS_OPTIONS = (["active", "new", "past", "archived"] as const).map((value) => ({ value, label: CUSTOMER_STATUS_WORDS[value] }))
+const FILTERS = [{ column: "status", label: "Status", options: STATUS_OPTIONS }]
+const SHOWN_BY_DEFAULT = ["active", "new", "past"]
+
 interface GridProps {
   rows: CustomerRow[]
   data: AdminData
   today: string
   readOnly: boolean
   tech: boolean
+  /** "Show archived" is pressed: the Status filter opens on every status */
+  showArchived: boolean
   visitActions?: VisitActions
 }
 
-function Grid({ rows, data, today, readOnly, tech, visitActions }: GridProps) {
-  const shown = useListViews(rows, CUSTOMER_VIEWS as ListView<CustomerRow>[])
+function Grid({ rows, data, today, readOnly, tech, showArchived, visitActions }: GridProps) {
   const host = useOpenRecord()
   // one New job sheet for the whole list, opened for the row's customer (a new key each time so it starts empty)
   const [sheet, setSheet] = useState<{ customerId: string; key: number } | null>(null)
@@ -71,21 +78,21 @@ function Grid({ rows, data, today, readOnly, tech, visitActions }: GridProps) {
   )
   return (
     <>
-      <div className="mb-3">
-        <ViewTabs tabs={shown.tabs} value={shown.view} onChange={shown.setView} />
-      </div>
       <DataGrid
+        key={String(showArchived)}
         columns={columns}
         card={customerCard}
-        data={shown.data}
+        data={rows}
         getRowId={(r) => r.id}
         search={{ column: "name", placeholder: "Search by name or street" }}
+        filters={FILTERS}
+        defaultFilters={showArchived ? [] : [{ column: "status", values: SHOWN_BY_DEFAULT }]}
         onOpen={(row) => host?.open("customer", row.id)}
         rowOpens
         pageSize={50}
         noMatchTitle="No customers match."
-        emptyTitle={rows.length ? "No customers match." : "No customers yet"}
-        emptyLine={rows.length ? "" : "Customers appear as they book or as you add them."}
+        emptyTitle="No customers yet"
+        emptyLine="Customers appear as they book or as you add them."
       />
       {sheet && <NewJob key={sheet.key} data={data} today={today} open={open} onOpenChange={setOpen} customerId={sheet.customerId} actions={visitActions} />}
     </>
@@ -94,19 +101,25 @@ function Grid({ rows, data, today, readOnly, tech, visitActions }: GridProps) {
 
 export function CustomersScreen({ data, today, defaultSelectedId, defaultJobId, defaultVisitId, readOnly = false, tech = false, visitActions, jobActions }: CustomersScreenProps) {
   const rows = useMemo(() => customerRows(data, today, { tech }), [data, today, tech])
+  const [showArchived, setShowArchived] = useState(false)
+  const counted = useMemo(() => rows.filter((r) => showArchived || r.status !== "archived"), [rows, showArchived])
   return (
     <div data-slot="customers-screen">
       <RecordHost data={data} today={today} readOnly={readOnly} visitActions={visitActions} jobActions={jobActions} initial={initialRecord({ customerId: defaultSelectedId, jobId: defaultJobId, visitId: defaultVisitId })}>
         <PageHeader
           title="Customers"
-          context={customersContext(rows.filter((r) => r.status !== "archived"))}
+          context={customersContext(counted)}
           actions={
             <>
+              {/* pressed is the outline with the stone fill, never a second filled button beside New job */}
+              <Button type="button" variant="outline" className={cn(showArchived && "bg-stone")} aria-pressed={showArchived} onClick={() => setShowArchived((v) => !v)}>
+                Show archived
+              </Button>
               {!readOnly && <NewJobButton data={data} today={today} actions={visitActions} />}
             </>
           }
         />
-        <Grid rows={rows} data={data} today={today} readOnly={readOnly} tech={tech} visitActions={visitActions} />
+        <Grid rows={rows} data={data} today={today} readOnly={readOnly} tech={tech} showArchived={showArchived} visitActions={visitActions} />
       </RecordHost>
     </div>
   )
