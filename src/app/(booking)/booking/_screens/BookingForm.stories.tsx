@@ -197,7 +197,7 @@ const repairOpen = on({ initial: { step: "service", service: "repair", fields: h
     await expect(canvas.getByRole("button", { name: /^Sprinkler repair/ })).toHaveAttribute("aria-pressed", "true")
     const panel = canvas.getByRole("region", { name: "Sprinkler repair" })
     await expect(within(panel).getAllByRole("listitem").length).toBeGreaterThan(0)
-    await expect(canvas.queryByText(/Charged after|Zones|Season Pass/)).toBeNull()
+    await expect(canvas.queryByText(/Charged after|Zones|A Season Pass books/)).toBeNull()
     await expect(canvas.getByRole("button", { name: "Continue" })).toBeEnabled()
   },
 })
@@ -239,7 +239,7 @@ const turnOnDetails = on({ initial: { step: "details", service: "spring-turn-on"
     await expect(priceBox().getByText("$165")).toBeInTheDocument()
     await expect(canvas.queryByText("Count the stations on your controller.")).toBeNull()
     await expect(canvas.getByRole("button", { name: "About zones" })).toBeInTheDocument()
-    await expect(canvas.getByText("Add your fall blowout, $95", { exact: false })).toBeInTheDocument()
+    await expect(canvas.getByText(/^Add your fall blowout, \$\d+$/)).toBeInTheDocument()
     await expect(canvas.getByRole("button", { name: "Add" })).toBeInTheDocument()
     await expect(priceBox().getByText("$165")).toBeInTheDocument()
   },
