@@ -41,6 +41,9 @@ export const LINE_NAMES: Partial<Record<ServiceKind, string>> = {
  */
 export const lineNameOf = (service: { kind: string; name: string }): string => (service.kind === "other" ? service.name : (LINE_NAMES[service.kind as ServiceKind] ?? service.name))
 
+/** A catalogue name with its zone band taken off: "Spring turn-on & system check, up to 8 zones" is "Spring turn-on & system check". The bands are prices, not names. */
+export const withoutBand = (name: string): string => name.replace(/,\s*(?:up to \d+|\d+ to \d+) zones$/i, "")
+
 const unbanded = (s: ServiceDef) => s.minZones === undefined && s.maxZones === undefined
 
 /**

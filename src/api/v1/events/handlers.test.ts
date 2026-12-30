@@ -150,6 +150,16 @@ describe("events.note", () => {
     const [property] = await db.select().from(s.property).where(eq(s.property.id, propertyId))
     expect(property!.notes).toBe("Sprinkler heads along the fence")
   })
+  it("a tech's story of their customer leaves out the quotes somebody else made, and keeps their own", async () => {
+    const [yard] = await db.select().from(s.property).where(eq(s.property.customerId, customerId))
+    const quote = { organizationId: ORG, customerId, propertyId: yard!.id, serviceName: "Christmas lights", lines: [], createdOn: "2027-04-01" }
+    await db.insert(s.quote).values([{ ...quote, id: "q-office", number: "Q-2027-0951", createdBy: owner.email }, { ...quote, id: "q-tech", number: "Q-2027-0952", createdBy: tech.email }])
+    for (const id of ["q-office", "q-tech"]) await recordEvent(db, { organizationId: ORG, customerId, about: "quote", aboutId: id, kind: "quote.sent", detail: { number: id, total: 700 }, who: "customer", at: new Date("2027-04-02T12:00:00Z") })
+    expect((await list({ customerId }, tech)).data.filter((e) => e.about === "quote").map((e) => e.aboutId)).toEqual(["q-tech"])
+    expect((await list({ customerId }, owner)).data.filter((e) => e.about === "quote")).toHaveLength(2)
+    await db.delete(s.event).where(eq(s.event.about, "quote"))
+    await db.delete(s.quote).where(eq(s.quote.customerId, customerId))
+  })
   it("adds a note about a quote (in its story, with its customer) and about a request (with no customer until it has one); a tech adds to their own quote only and to no request", async () => {
     await db.insert(s.quote).values({ id: "q-note", organizationId: ORG, customerId, propertyId, number: "Q-2027-0901", createdBy: owner.email, serviceName: "Christmas lights", createdOn: "2027-04-10" })
     await db.insert(s.request).values({ id: "rq-note", organizationId: ORG, firstName: "Rosa", source: "contact-form" })

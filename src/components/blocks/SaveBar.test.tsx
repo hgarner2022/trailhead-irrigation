@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { describe, expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -18,6 +19,28 @@ describe("SaveBar", () => {
     await userEvent.click(screen.getByRole("button", { name: "Discard" }))
     expect(onSave).toHaveBeenCalledTimes(1)
     expect(onDiscard).toHaveBeenCalledTimes(1)
+  })
+
+  it("saves on the first press while a box still holds the last edit: the bar does not move under the mouse, and the edit is in what is saved", async () => {
+    const saved = vi.fn()
+    const atPress = vi.fn()
+    // a field that writes its edit when it is left, as every box in Settings does
+    function Screen() {
+      const [lines, setLines] = useState(["Tech Two name"])
+      return (
+        <>
+          <input aria-label="Email" onBlur={(e) => setLines(["Tech Two name", `email ${e.target.value}`])} />
+          <SaveBar count={lines.length} lines={lines} onSave={() => saved(lines)} onDiscard={vi.fn()} />
+        </>
+      )
+    }
+    render(<Screen />)
+    await userEvent.type(screen.getByLabelText("Email"), "tech@example.com")
+    const save = screen.getByRole("button", { name: "Save" })
+    save.addEventListener("mouseup", () => atPress(screen.getAllByRole("listitem").length))
+    await userEvent.click(save)
+    expect(atPress).toHaveBeenCalledWith(1)
+    expect(saved).toHaveBeenCalledExactlyOnceWith(["Tech Two name", "email tech@example.com"])
   })
 
   it("says one change in the singular", () => {

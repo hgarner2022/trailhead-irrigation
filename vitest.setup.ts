@@ -5,6 +5,9 @@ import { createElement, type ReactNode } from "react"
 
 afterEach(cleanup)
 
+// Outside a build, Next's config hands the test run `__NEXT_CACHE_COMPONENTS="false"`, a string that reads as on: `next/og` (the pass card picture) then asks for a server module a test does not have. A real build compiles the value in.
+if (process.env.__NEXT_CACHE_COMPONENTS === "false") delete process.env.__NEXT_CACHE_COMPONENTS
+
 // findBy* and waitFor give up after 1 s by default, which a busy machine (a CI runner, two test runs at once) overruns while the screen is still rendering. A passing test never waits this long.
 configure({ asyncUtilTimeout: 10_000 })
 

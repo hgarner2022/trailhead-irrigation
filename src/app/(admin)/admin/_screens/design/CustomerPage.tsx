@@ -158,7 +158,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
   const close = () => setDialog(null)
   const open = (which: CustomerDialog) => () => setDialog(which)
   // the header's buttons are `customerHeader` (pure); selling a pass lives there and in New job, never in a card of its own
-  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined || Boolean(d.collect), tech, hasPass: d.area.kind === "pass", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId || live?.actions.sendCustomerCardLink), canArchive: Boolean(live?.onArchive), canDelete: Boolean(live?.onDelete), canCollect: Boolean(live?.onRecordPayment && d.collect) })
+  const header = customerHeader({ id: d.id, telHref: d.contact.phone.href, unpaid: d.unpaid !== undefined || Boolean(d.collect), tech, hasPass: d.area.kind === "pass" && d.area.pass.status === "active", archived: Boolean(archivedAt), untouched: Boolean(d.untouched), unbuilt, readOnly, live: Boolean(live), canCardLink: Boolean(live?.passId || live?.actions.sendCustomerCardLink), canArchive: Boolean(live?.onArchive), canDelete: Boolean(live?.onDelete), canCollect: Boolean(live?.onRecordPayment && d.collect) })
   const act = (a: HeaderAct): FooterAction => (a.dialog ? { label: a.label, onClick: open(a.dialog) } : { label: a.label, href: a.href })
   const property = tech || readOnly ? d.property.filter(([k]) => !TECH_HIDDEN_FACTS.includes(String(k))) : d.property
   const optOut = async () => {
@@ -216,7 +216,7 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
           {d.jobs.length ? (
             <JobsTable rows={d.jobs} />
           ) : (
-            <EmptyState title="No jobs yet" line="Start with a repair, a spring turn-on or a Season Pass. The job and its days show here." action={<Button asChild variant="outline"><Link href={`/admin/jobs?new=1&customer=${d.id}`}>New job</Link></Button>} />
+            <EmptyState title="No jobs yet" line="Start with a repair, a spring turn-on or a Season Pass. The job and its days show here." action={live ? <Button variant="outline" onClick={open("new-job")}>New job</Button> : <Button asChild variant="outline"><Link href={`/admin/jobs?new=1&customer=${d.id}`}>New job</Link></Button>} />
           )}
         </SectionCard>
         {(unbuilt || live) && <CustomerQuotes quotes={d.quotes ?? []} customerId={d.id} />}

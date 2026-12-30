@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { billingWords, filterFrom, jobHeading, jobRows, jobsContext, moneyCell, serviceOptions, jobService, type JobRow } from "./jobs-model"
+import { billingWords, filterFrom, jobHeading, jobRows, jobTitle, jobsContext, moneyCell, serviceOptions, jobService, type JobRow } from "./jobs-model"
 import { BILLING_OPTIONS, gridJobOf, statusOptionsOf } from "./jobs-grid-model"
 import { GRID_WORDS } from "./design/job-grid-words"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
@@ -203,6 +203,12 @@ describe("the Job filter lists every service", () => {
     expect(jobService({ kind: "other", lines: [line("Repair", { cancelledAt: "2026-11-10T16:00:00Z" }), line("Core aeration")] }, groups)).toBe("aeration")
     expect(jobService({ kind: "other", lines: [line("Rotors, 12")] }, groups)).toBe("other")
     expect(jobService({ kind: "other", lines: [] }, groups)).toBe("other")
+  })
+  it("follows a service renamed in Settings through the row the line was sold from, and a canceled job keeps its name", () => {
+    const renamed = serviceGroups(SERVICE_LIST.map((s) => ({ ...s, id: `svc_${s.key}`, ...(s.key === "aeration" ? { name: "Lawn aeration" } : {}) })))
+    expect(jobService({ kind: "other", lines: [line("Core aeration", { serviceId: "svc_aeration" })] }, renamed)).toBe("aeration")
+    const gone = [line("Christmas lights", { cancelledAt: "2026-12-29T16:00:00Z" })]
+    expect(jobTitle({ kind: "other", lines: gone })).toBe("Christmas lights")
   })
 
   it("puts a row on its service and keeps the value the address uses stable", () => {

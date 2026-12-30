@@ -45,6 +45,15 @@ describe("the job page's model", () => {
     expect(billing("job-h").emptyLine).toBe("Nothing was billed.")
   })
 
+  it("a canceled job whose deposit went back reads Refunded with its two rows, never that nothing was billed", () => {
+    const canceled = facts("job-h")
+    const paid = { ...facts("job-e").payments[0]!, id: "pay-dep", jobId: "job-h", amount: 297 }
+    const b = billingOf({ ...canceled, held: 0, payments: [{ ...paid, id: "pay-back", amount: -297, refundsPaymentId: "pay-dep" }, paid] }, undefined, true)
+    expect(b.emptyLine).toBeUndefined()
+    expect(b.paidLine).toEqual({ tone: "refunded", title: "Refunded" })
+    expect(b.payments).toHaveLength(2)
+  })
+
   it("the band has four cells: When, Who, Where and the Total with its money word", () => {
     const band = bandOfFacts(facts("job-d"), focusVisitOf(facts("job-d").visits))
     expect(band.map((i) => i.label)).toEqual(["When", "Who", "Where", "Total"])

@@ -240,6 +240,22 @@ describe("archive, Do not service and Contact by on the live Customer page", () 
     return { onArchive, onUnarchive, onContactBy, onSaveDetails }
   }
 
+  it("offers Sell a Season Pass to a customer whose pass was canceled, and not to one who holds a pass", async () => {
+    const held = jobsData.passes.find((p) => p.status === "active")!
+    const more = async (status: "active" | "cancelled") => {
+      const data: AdminData = { ...jobsData, passes: jobsData.passes.filter((p) => p.clientId !== held.clientId || p.id === held.id).map((p) => (p.id === held.id ? { ...p, status } : p)) }
+      const client = data.clients.find((c) => c.id === held.clientId)!
+      const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices: [], quotes: [], createdAt: "2026-04-14T15:00:00Z", tech: false })
+      const { unmount } = render(<ToastProvider><UndoToastProvider><CustomerPage customer={customer} live={{ data, today: JOBS_TODAY, actions: {} as VisitActions, onSaveDetails: vi.fn(), onRemind: vi.fn() }} /></UndoToastProvider></ToastProvider>)
+      await userEvent.click(screen.getAllByRole("button", { name: "More" })[0]!)
+      const items = (await screen.findAllByRole("menuitem")).map((i) => i.textContent)
+      unmount()
+      return items
+    }
+    expect(await more("active")).not.toContain("Sell a Season Pass")
+    expect(await more("cancelled")).toContain("Sell a Season Pass")
+  })
+
   it("records the customer's answer about tips and offers by email: on through the dialog with how they said yes, off at once; no switch for texts, none for a tech", async () => {
     const onEmailOffers = vi.fn().mockResolvedValue(ok)
     const data: AdminData = { ...jobsData, clients: [...jobsData.clients, nora] }

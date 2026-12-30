@@ -358,6 +358,18 @@ test("A contact form post becomes a request, a quote the customer approves, and 
   await edit.getByRole("textbox", { name: "Quantity" }).fill("2")
   await edit.getByRole("button", { name: "Save" }).click()
   await expect.poll(async () => (await added())[0]?.quantity).toBe(2)
+
+  // the job's first visit is the approved work with what was added since: it takes those lines and adds no price
+  const lines = () => sql<{ name: string; unit_price: number; quantity: number; on_visit: boolean }>("select name, unit_price, quantity, visit_id is not null as on_visit from line_item where job_id = $1 and cancelled_at is null order by created_at, id", [job!.id])
+  const sold = await lines()
+  expect(sold.map((l) => l.name)).toEqual(["Christmas lights", "Porch columns", "Fall blowout"])
+  await page.reload()
+  await settled(page)
+  await page.getByRole("button", { name: "New visit" }).first().click()
+  const visit = page.getByRole("dialog", { name: "New visit" })
+  await visit.getByRole("combobox").selectOption({ label: "Christmas lights" })
+  await visit.getByRole("button", { name: "New visit" }).click()
+  await expect.poll(lines).toEqual(sold.map((l) => ({ ...l, on_visit: true })))
 })
 
 // 12. The Schedule: each view opens; a drag moves the visit and texts no one (the server's warning, when there is one, asks "Move anyway?" first), and the toast's Notify the customer opens the ready message and Send queues it; the peek's Open job goes to the job.

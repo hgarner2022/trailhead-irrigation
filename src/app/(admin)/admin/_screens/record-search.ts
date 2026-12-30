@@ -19,6 +19,14 @@ const OTHERS = 3
 const MIN_LENGTH = 2
 const digits = (s: string) => s.replace(/\D/g, "")
 
+/** The words of a query; one typed as a phone number, "(303) 555-0148" as the app itself writes it, is its digits (without a leading +1), one word. A street or a number of a record keeps its words. */
+export function wordsOf(query: string): string[] {
+  const typed = query.trim()
+  const phone = /^\+?[\d\s().-]+$/.test(typed) ? digits(typed) : ""
+  if (phone.length >= 7) return [phone.length === 11 ? phone.replace(/^1/, "") : phone]
+  return typed.toLowerCase().split(/\s+/).filter(Boolean)
+}
+
 /** True when every word of `query` is in `text`, and a run of digits in the query matches the digits of a phone number. */
 function matches(words: string[], text: string): boolean {
   const lower = text.toLowerCase()
@@ -33,7 +41,7 @@ function capped(hits: SearchHit[], kind: SearchHit["kind"], noun: string, href: 
 }
 
 export function searchRecords(data: AdminData, today: string, query: string): SearchHit[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const words = wordsOf(query)
   if (words.join("").length < MIN_LENGTH) return []
   const clients = new Map(data.clients.map((c) => [c.id, c]))
   const customers = customerRows(data, today)

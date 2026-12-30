@@ -1,4 +1,5 @@
 import type { ServiceItem } from "@/lib/admin/types"
+import { serviceCost } from "@/lib/services"
 
 // New job's service picker, as pure rules. The catalogue has one row per zone band for a turn-on, an inspection or a Rachio install
 // ("Spring turn-on, up to 8 zones", "up to 12", "up to 16") because the visit's length changes with the band. The office picks the
@@ -58,3 +59,21 @@ export function bandFor(group: ServiceGroup, zones: number): ServiceItem {
 export function zoneCountOf(typed: string, group: ServiceGroup): number {
   return Math.min(MAX_SHEET_ZONES, Math.max(1, Math.floor(Number(typed)) || defaultZones(group)))
 }
+
+/** One entry of a job's own pickers (New visit, Add a line). */
+export interface OfficeService {
+  /** the band for the yard's zones: its key is what is sent */
+  service: ServiceItem
+  /** the catalogue name without the band, as New job lists it */
+  name: string
+  /** whole dollars for the yard's zones; undefined for a quoted service */
+  price?: number
+}
+
+/** Every service in use, once each and in New job's order, at the price and band of the job's own yard (the first band when its zones are not known). */
+export const officeServices = (services: readonly ServiceItem[], zones: number | undefined): OfficeService[] =>
+  serviceGroups(services.filter((s) => s.active !== false)).map((group) => {
+    const count = zones ?? defaultZones(group)
+    const service = bandFor(group, count)
+    return { service, name: group.name, price: serviceCost(service, count) }
+  })

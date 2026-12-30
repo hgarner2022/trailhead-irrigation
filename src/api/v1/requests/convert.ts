@@ -1,4 +1,5 @@
 import "server-only"
+import { splitTypedAddress } from "@/lib/places/typed-address"
 import { and, eq, isNull, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { normalizeStreet } from "@/lib/booking/known-address"
@@ -10,7 +11,7 @@ import type { ServiceArea } from "@/lib/settings/service-area"
 import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { bringBackForNewWork } from "@/lib/customers/bring-back"
 import { KIND_MINUTES, type OfficeKind } from "@/lib/admin/visit-defaults"
-import { lineNameOf } from "@/lib/jobs/lines"
+import { lineNameOf, withoutBand } from "@/lib/jobs/lines"
 import { insertLines } from "@/lib/jobs/write-lines"
 import { quoteMoney } from "@/lib/quotes/rules"
 import type { Ctx } from "../../core/context"
@@ -44,9 +45,12 @@ async function customerFor(ctx: Ctx, r: RequestRow): Promise<string> {
 }
 
 /** The property the work is at: the customer's own property on the same normalized street, else a new one (a placeholder street when the request gave none). */
-async function propertyFor(ctx: Ctx, customerId: string, r: RequestRow): Promise<string> {
+async function propertyFor(ctx: Ctx, customerId: string, request: RequestRow): Promise<string> {
   const org = ctx.organizationId
-  const town = townOf(r, await loadServiceArea(ctx.db, ctx.organizationId))
+  const area = await loadServiceArea(ctx.db, org)
+  // a request kept before its address was read apart still has the town and ZIP in the street
+  const r = request.street && !request.town && !request.zip ? { ...request, ...splitTypedAddress(request.street, area) } : request
+  const town = townOf(r, area)
   const existing = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customerId), eq(s.property.organizationId, org)))
   if (r.street) {
     const same = existing.find((p) => normalizeStreet(p.address) === normalizeStreet(r.street!))
@@ -57,11 +61,12 @@ async function propertyFor(ctx: Ctx, customerId: string, r: RequestRow): Promise
   return made!.id
 }
 
-/** The one line a quote starts with: the catalogue service's name and price, or the service as the person named it with no price yet. */
-async function startingLine(ctx: Ctx, r: RequestRow) {
+/** The one line a quote starts with: the catalogue service's name and its price for the yard's zones, or the service as the person named it with no price yet. */
+async function startingLine(ctx: Ctx, r: RequestRow, propertyId: string) {
   const [service] = r.serviceKey ? await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, r.serviceKey))) : []
+  const [yard] = service ? await ctx.db.select({ zones: s.property.zones }).from(s.property).where(eq(s.property.id, propertyId)) : []
   const name = service ? lineNameOf(service) : (r.serviceName ?? "Quote")
-  return { name, description: null, quantity: 1, unitPrice: service?.price ?? 0, taxable: service?.taxable ?? false, serviceKey: service?.key ?? null }
+  return { name, description: null, quantity: 1, unitPrice: (service ? servicePriceFor(service, yard?.zones ?? null) : undefined) ?? 0, taxable: service?.taxable ?? false, serviceKey: service?.key ?? null }
 }
 
 /**
@@ -91,11 +96,11 @@ export async function startQuoteFromRequest(ctx: Ctx, requestId: string): Promis
 
   const customerId = await customerFor(ctx, request)
   const propertyId = await propertyFor(ctx, customerId, request)
-  const line = await startingLine(ctx, request)
+  const line = await startingLine(ctx, request, propertyId)
   const money = quoteMoney([line], await taxRuleFor(ctx))
   const day = today(ctx)
   const quote = await insertQuote(ctx, Number(day.slice(0, 4)), {
-    id: quoteId, customerId, propertyId, requestId: request.id, createdBy: whoOf(ctx), serviceName: request.serviceName ?? line.name, words: request.words,
+    id: quoteId, customerId, propertyId, requestId: request.id, createdBy: whoOf(ctx), serviceName: request.serviceName ? withoutBand(request.serviceName) : line.name, words: request.words,
     lines: [line], ...money, createdOn: day, createdAt: ctx.now, updatedAt: ctx.now,
   })
   await ctx.db.update(s.request).set({ customerId, updatedAt: ctx.now }).where(eq(s.request.id, request.id))

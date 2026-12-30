@@ -122,13 +122,14 @@ export function billingOf(facts: JobFacts, card: { brand?: string; last4?: strin
   const summary: [string, string][] = [["Total", row.total > 0 ? money(row.total) : "$0"], ["Paid", money(facts.held)], ...(row.money === "not-yet" ? [] : ([["Unpaid", money(row.owed)]] as [string, string][])), ...(card?.last4 ? ([["Card on file", `${card.brand ? `${card.brand[0]!.toUpperCase()}${card.brand.slice(1)} ` : ""}ending ${card.last4}`]] as [string, string][]) : [])]
   const hadRefund = facts.payments.some((p) => p.status === "succeeded" && p.amount < 0)
   const base = { summary, ...(payments.length ? { payments } : {}), ...(invoice ? { invoices: [invoice] } : {}), rows: [] }
-  if (row.stage === "cancelled") return { ...base, summary: [], emptyLine: "Nothing was billed." }
+  // a canceled job that took money (a deposit refunded, a pass's visit paid before the cancel) goes on to say so: only one that never did reads "Nothing was billed."
+  if (row.stage === "cancelled" && payments.length === 0) return { ...base, summary: [], emptyLine: "Nothing was billed." }
   if (hadRefund && facts.held === 0) return { ...base, paidLine: { tone: "refunded", title: "Refunded" } }
   if (row.money === "paid") return { ...base, paidLine: { tone: "paid", title: hadRefund ? `Paid, ${money(facts.payments.filter((p) => p.amount < 0 && p.status === "succeeded").reduce((s, p) => s - p.amount, 0))} refunded` : "Paid in full" } }
   if (row.money === "overdue" && bill.invoice) return { ...base, paidLine: { tone: "pastdue", title: `Past due since ${shortDate(bill.invoice.dueOn)}` } }
   if (row.money === "bill-sent" && bill.invoice) return { ...base, paidLine: { tone: "unpaid", title: `${money(row.owed)} unpaid`, text: `Invoice {invoice} sent ${shortDate(bill.invoice.sentOn)}, due ${shortDate(bill.invoice.dueOn)}.`, invoice: { name: bill.invoice.number } } }
   if (row.money === "owed" || row.money === "failed") return { ...base, paidLine: { tone: "unpaid", title: `${money(row.owed)} unpaid`, text: row.money === "failed" ? "The card was declined." : "No invoice yet." } }
-  return { ...base, emptyLine: "Nothing to bill until the visit is complete." }
+  return row.stage === "cancelled" ? base : { ...base, emptyLine: "Nothing to bill until the visit is complete." }
 }
 
 /**

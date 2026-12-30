@@ -12,7 +12,7 @@ import { placeLine } from "@/lib/admin/properties"
 import { visitJob } from "@/lib/admin/jobs"
 import type { AdminData, AdminInvoice, Client, ServiceItem, SoldJob, SoldJobMoney, Visit } from "@/lib/admin/types"
 import { jobMoney as moneyOfJob, METHOD_WORDS, refundedInFull } from "@/lib/money/words"
-import { LINE_NAMES } from "@/lib/jobs/lines"
+import { LINE_NAMES, withoutBand } from "@/lib/jobs/lines"
 import { SERVICE_LIST, type ServiceKind } from "@/lib/services"
 import { serviceGroups, type ServiceGroup } from "./new-job-model"
 import { STAGE_WORDS, type JobStage } from "@/lib/jobs/stage"
@@ -105,32 +105,30 @@ export function billingWords(state: JobMoneyState, m: Pick<SoldJobMoney, "total"
 export const SOURCE_WORDS: Record<SoldJob["source"], string> = { checkout: "website", office: "office", site: "site", renewal: "renewal" }
 export const KIND_WORDS_JOB: Record<JobKind, string> = { pass: "Season Pass", repair: "Repair", install: "Installation", other: "Other" }
 
+/** The line a job takes its name from: its first live line, else (every line canceled with the job) its first line, so a canceled job keeps its name. */
+const namingLine = (job: Pick<SoldJob, "lines">) => job.lines?.find((l) => !l.cancelledAt) ?? job.lines?.[0]
+
 /** What a job is called wherever it is named: its pass number, or the work it is. */
 export function jobTitle(job: Pick<SoldJob, "kind" | "passNumber" | "lines">): string {
   if (job.kind === "pass") return `Season Pass ${job.passNumber ?? ""}`.trim()
-  if (job.kind === "other") return job.lines?.find((l) => !l.cancelledAt)?.name ?? KIND_WORDS_JOB.other
+  if (job.kind === "other") return namingLine(job)?.name ?? KIND_WORDS_JOB.other
   return KIND_WORDS_JOB[job.kind]
 }
 
 const norm = (s: string) => s.trim().toLowerCase()
-const BAND = /,\s*(?:up to \d+|\d+ to \d+) zones$/i
 
 /** The names a service's lines go by: its catalogue name, each band's name, and the short line name the sales write ("Repair", "Spring turn-on"). */
 function namesOf(group: ServiceGroup): string[] {
   const first = group.bands[0]
   const own = first && group.id === first.kind ? LINE_NAMES[first.kind as ServiceKind] : undefined
-  return [group.name, ...group.bands.flatMap((b) => [b.name, b.name.replace(BAND, "")]), ...(own ? [own] : [])].map(norm)
+  return [group.name, ...group.bands.flatMap((b) => [b.name, withoutBand(b.name)]), ...(own ? [own] : [])].map(norm)
 }
 
-/**
- * The service a job is: a Season Pass, else the catalogue service its first live line names (a banded service matches any of its
- * bands), else, for repair or installation work whose lines are custom (Ryan priced it after the walk), the kind the job already
- * has, else "other". `groups` is the catalogue's one-entry-per-service list.
- */
+/** The service a job is: a Season Pass, else the row its naming line was sold from (a rename in Settings does not change it), else the service that line names (any of its bands), else the job's own kind (repair, install), else "other". */
 export function jobService(job: Pick<SoldJob, "kind" | "lines">, groups: readonly ServiceGroup[]): string {
   if (job.kind === "pass") return "pass"
-  const line = job.lines?.find((l) => !l.cancelledAt)
-  const hit = line ? groups.find((g) => namesOf(g).includes(norm(line.name))) : undefined
+  const line = namingLine(job)
+  const hit = line ? ((line.serviceId ? groups.find((g) => g.bands.some((b) => b.id === line.serviceId)) : undefined) ?? groups.find((g) => namesOf(g).includes(norm(line.name)))) : undefined
   if (hit) return hit.id
   if (job.kind === "repair" || job.kind === "install") return job.kind
   return "other"
