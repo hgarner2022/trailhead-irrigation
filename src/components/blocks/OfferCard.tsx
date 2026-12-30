@@ -1,6 +1,6 @@
 import { ArrowRight, Tag } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { ServiceIcon, type ServiceIconName } from "./ServiceIcon"
+import { ServiceIcon, type ServiceIconName } from "@/components/ui/ServiceIcon"
 
 // One service a customer can book, on an account Home with nothing coming up (docs/DESIGN.md, Patterns, "Home when nothing is booked"). THE WHOLE CARD IS THE LINK, to the
 // service's own page: the drawn icon in its tile (the booking form's ServiceCard tile, drawn once and never again), the service's name, one line of what the visit includes (at most three lines, clamped)

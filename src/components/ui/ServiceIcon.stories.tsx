@@ -4,7 +4,7 @@ import { expect } from "storybook/test"
 import { ServiceIcon, iconFor, type ServiceIconName } from "./ServiceIcon"
 
 // The drawn icons of the booking form's service cards, one per service, in their 56px tiles. Each draws itself once; press a tile to see it draw again. Nothing loops.
-const NAMES: ServiceIconName[] = ["season-pass", "spring-turn-on", "fall-blowout", "inspection", "repair", "rachio-install", "water-efficiency", "quote", "drop"]
+const NAMES: ServiceIconName[] = ["season-pass", "spring-turn-on", "fall-blowout", "inspection", "repair", "rachio-install", "water-efficiency", "install", "quote", "drop"]
 
 function Tile({ name }: { name: ServiceIconName }) {
   const [play, setPlay] = useState(0)
@@ -25,7 +25,7 @@ function Sheet() {
   )
 }
 
-const meta = { title: "Blocks/ServiceIcon", component: Sheet, parameters: { layout: "fullscreen" } } satisfies Meta<typeof Sheet>
+const meta = { title: "UI/ServiceIcon", component: Sheet, parameters: { layout: "fullscreen" } } satisfies Meta<typeof Sheet>
 export default meta
 type Story = StoryObj<typeof meta>
 

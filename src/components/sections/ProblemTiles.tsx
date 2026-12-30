@@ -1,12 +1,10 @@
 import { Grid } from "@/components/ui/grid"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { cn } from "@/lib/utils"
-import Image from "next/image"
-import Link from "next/link"
-import { ArrowUpRight } from "lucide-react"
+import { ServiceLinkCard } from "@/components/sections/ServiceLinkCard"
 
 // Six services, no prices (prices live on /pricing). The whole card is the link: no button
-// text, a corner arrow and a lift on hover make that obvious. Each card goes
+// text; a lift and an orange title on hover make that obvious, and a drawn icon (ServiceCardArt) sits over each photo. Each card goes
 // to the page that explains that service, never straight to a form.
 
 const TILES = [
@@ -74,35 +72,7 @@ export function ProblemTiles({
         <Grid as="ul" cols={{ base: 1, sm: 2, lg: 3 }} gap="lg" align="stretch">
           {TILES.map((tile) => (
             <li key={tile.title}>
-              <Link
-                href={tile.href}
-                className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-background transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="relative aspect-[16/9]">
-                  <Image
-                    src={tile.image.src}
-                    alt={tile.image.alt}
-                    fill
-                    sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    style={{ objectPosition: tile.image.position ?? "center" }}
-                  />
-                </div>
-                <div className="flex flex-1 flex-col gap-2 p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="type-site-card text-navy group-hover:text-primary transition-colors">
-                      {tile.title}
-                    </h3>
-                    <span className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white">
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </div>
-                  <p className="type-site-small text-muted-foreground leading-relaxed">{tile.body}</p>
-                  {localNotes?.[tile.href] && (
-                    <p className="type-site-small text-foreground leading-relaxed border-l-2 border-primary pl-3 mt-1">{localNotes[tile.href]}</p>
-                  )}
-                </div>
-              </Link>
+              <ServiceLinkCard href={tile.href} title={tile.title} body={tile.body} image={tile.image} note={localNotes?.[tile.href]} />
             </li>
           ))}
         </Grid>
