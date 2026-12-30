@@ -150,6 +150,7 @@ async function pickFirstTime(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Day and time" })).toBeVisible()
   const times = page.getByRole("radio", { name: /\d{1,2}:\d{2} (am|pm)/ })
   await expect(times.first()).toBeVisible()
+  await times.first().evaluate((el) => el.scrollIntoView({ block: "center" }))
   await times.first().check({ force: true })
   await page.getByRole("button", { name: "Continue" }).click()
 }
@@ -366,6 +367,7 @@ test("a signed-in customer finds their address on file, books for it, and nothin
   await expect(page.getByRole("heading", { level: 1, name: "Day and time" })).toBeVisible()
   const times = page.getByRole("radio", { name: /\d{1,2}:\d{2} (am|pm)/ })
   await expect(times.first()).toBeVisible()
+  await times.first().evaluate((el) => el.scrollIntoView({ block: "center" }))
   await times.first().check({ force: true })
   await page.getByRole("button", { name: "Continue" }).click()
   await expect(page.getByLabel("First name")).toHaveValue("Faye")
