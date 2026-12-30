@@ -8,19 +8,27 @@ import type { VisitActions } from "./visit-actions-types"
 
 export type AddressActions = Pick<VisitActions, "updateProperty" | "whoIsAt">
 
+const siteAddress = (at: { street?: string; town: string }, of: { propertyId: string } | { customerId: string }, whoIsAt: NonNullable<VisitActions["whoIsAt"]>): Omit<AddressEdit, "save"> => ({
+  street: at.street ?? "",
+  town: at.town as Town,
+  provider: googlePlaces,
+  details: googlePlaceDetails,
+  onFile: async (address, town) => {
+    const out = await whoIsAt(of, address, town)
+    return out.ok ? (out.data ?? undefined) : undefined
+  },
+})
+
 export function addressEditOf(p: { propertyId?: string; street?: string; town?: string }, actions: Partial<AddressActions> | undefined): AddressEdit | undefined {
   const { propertyId, street, town } = p
   const { updateProperty, whoIsAt } = actions ?? {}
   if (!propertyId || !town || !updateProperty || !whoIsAt) return undefined
-  return {
-    street: street ?? "",
-    town: town as Town,
-    provider: googlePlaces,
-    details: googlePlaceDetails,
-    onFile: async (address, at) => {
-      const out = await whoIsAt(propertyId, address, at)
-      return out.ok ? (out.data ?? undefined) : undefined
-    },
-    save: (change) => updateProperty(propertyId, change),
-  }
+  return { ...siteAddress({ street, town }, { propertyId }, whoIsAt), save: (change) => updateProperty(propertyId, change) }
+}
+
+/** The same box, empty, for a property being added to a customer (`properties.create`). `town` is where the list starts. */
+export function newAddressOf(customerId: string, town: Town, actions: Partial<Pick<VisitActions, "addProperty" | "whoIsAt">>): AddressEdit | undefined {
+  const { addProperty, whoIsAt } = actions
+  if (!addProperty || !whoIsAt) return undefined
+  return { ...siteAddress({ town }, { customerId }, whoIsAt), save: (at) => addProperty(customerId, at, {}) }
 }

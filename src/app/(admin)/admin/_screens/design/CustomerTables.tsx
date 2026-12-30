@@ -33,9 +33,12 @@ export const sortPayments = (rows: readonly CustomerPaymentRow[]): CustomerPayme
 const dayText = (r: CustomerJobRow) => (r.day ? `${r.day.label}, ${r.day.time}` : "No day yet")
 const JOB_CARD: GridCardSlots = { line: ["whoText"], state: "status", when: ["dayText"], money: "billing" }
 const HIDDEN = ["dayText", "whoText"]
+// a customer with more than one property: each job says its street
+const CARD_AT: GridCardSlots = { ...JOB_CARD, line: ["at", "whoText"] }
 
 export function JobsTable({ rows }: { rows: readonly CustomerJobRow[] }) {
   const data = useMemo(() => sortJobs(rows), [rows])
+  const several = rows.some((r) => r.at)
   const columns = useMemo<GridColumnDef<CustomerJobRow>[]>(
     () => [
       {
@@ -44,6 +47,7 @@ export function JobsTable({ rows }: { rows: readonly CustomerJobRow[] }) {
         header: "Job",
         meta: { href: (r) => recordHref.job((r as CustomerJobRow).id) },
       },
+      ...(several ? [{ id: "at", accessorFn: (r: CustomerJobRow) => r.at ?? "", header: "Property" }] : []),
       { id: "dayText", accessorFn: dayText, header: "Day text" },
       { id: "whoText", accessorFn: (r) => r.who ?? "No one yet", header: "Person" },
       {
@@ -74,9 +78,9 @@ export function JobsTable({ rows }: { rows: readonly CustomerJobRow[] }) {
         ),
       },
     ],
-    [],
+    [several],
   )
-  return <DataGrid columns={columns} card={JOB_CARD} data={data} getRowId={(r) => r.id} rowOpens toolbar={false} inCard hiddenColumns={HIDDEN} pageSize={10} emptyTitle="No jobs yet" emptyLine="Every job for this customer shows here." />
+  return <DataGrid columns={columns} card={several ? CARD_AT : JOB_CARD} data={data} getRowId={(r) => r.id} rowOpens toolbar={false} inCard hiddenColumns={HIDDEN} pageSize={10} emptyTitle="No jobs yet" emptyLine="Every job for this customer shows here." />
 }
 
 const methodOf = (how: string): PaymentMethod => (how.startsWith("Check") ? "check" : how.startsWith("Venmo") ? "venmo" : how.startsWith("Cash") ? "cash" : "card")

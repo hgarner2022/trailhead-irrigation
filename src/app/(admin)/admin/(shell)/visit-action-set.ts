@@ -1,6 +1,6 @@
 import "server-only"
 import type { VisitActions } from "@/app/(admin)/admin/_screens/visit-actions-types"
-import { addNote, checkDelivery, resendConfirmation, sendCardUpdateLink, sendCustomerCardLink, updateProperty, whoIsAt } from "./actions"
+import { addNote, addProperty, checkDelivery, resendConfirmation, sendCardUpdateLink, sendCustomerCardLink, updateProperty, whoIsAt } from "./actions"
 import { addChecklistPhoto, loadChecklist, updateChecklistItem } from "./checklist-actions"
 import { addPhoto, removePhoto, showPhoto } from "./photo-actions"
 import { createQuote } from "./requests-quotes-actions"
@@ -29,6 +29,7 @@ export const visitActions: VisitActions = {
   checklist: { list: loadChecklist, update: updateChecklistItem, addPhoto: addChecklistPhoto },
   cancel: cancelVisit,
   updateProperty,
+  addProperty,
   whoIsAt,
   sendText,
   checkDelivery,

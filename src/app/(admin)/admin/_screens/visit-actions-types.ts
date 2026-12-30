@@ -146,8 +146,10 @@ export interface VisitActions {
   cancel: (visitId: string, reason?: string, opts?: { notify?: boolean; note?: string }) => Promise<Outcome>
   /** `properties.update`: the yard's nine facts, from the customer panel's Property block */
   updateProperty: (propertyId: string, changes: YardChanges) => Promise<Outcome>
-  /** `properties.atAddress`: the name of another customer already at this address, or null; it only reads. With it the property's address can be corrected (`addressEditOf`) */
-  whoIsAt?: (propertyId: string, address: string, town: Town) => Promise<Outcome<string | null>>
+  /** `properties.create`: another property for a customer, its address and what is known about the yard; without it the page offers no Add property */
+  addProperty?: (customerId: string, at: { address: string; town: Town }, yard: YardChanges) => Promise<Outcome>
+  /** `properties.atAddress`: the name of another customer already at this address, or null, for a property being corrected or one being added to a customer; it only reads. With it the property's address can be corrected (`addressEditOf`) */
+  whoIsAt?: (of: { propertyId: string } | { customerId: string }, address: string, town: Town) => Promise<Outcome<string | null>>
   /** `messages.refreshDelivery`: ask Twilio what became of the newest texts, from the Messages block's Check delivery button; answers how many were checked */
   checkDelivery?: () => Promise<Outcome<number>>
   sendText: (customerId: string, visitId: string | undefined, text: string) => Promise<Outcome>

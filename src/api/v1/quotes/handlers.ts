@@ -16,6 +16,7 @@ import { resolveRequestAlert } from "../requests/handlers"
 import { ArchiveReason } from "../requests/schemas"
 import { canSee, isTech, ownProperties } from "../visible"
 import { servicePriceFor } from "../visits/office"
+import { propertiesOfCustomer } from "../properties/queries"
 import { approveQuote, declineQuote } from "./approve"
 import { depositReceipt, settleQuoteDeposit, startQuoteDeposit } from "./deposit"
 import { depositPaidOf, insertQuote, loadQuote, quoteOut, quoteOutPaid, taxRuleFor, type QuoteRow } from "./queries"
@@ -49,7 +50,7 @@ export const quotesCreate = defineHandler({
     if (!input.serviceKey && !input.serviceName) throw new ApiError("invalid", "Give a serviceKey or a serviceName", [{ path: "serviceKey", message: "A service is needed" }])
     const [customer] = await ctx.db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.id, input.customerId), eq(s.customer.organizationId, org)))
     if (!customer || !canSee(ctx, "customer", customer.id)) throw notFound("Customer")
-    const every = await ctx.db.select().from(s.property).where(and(eq(s.property.customerId, customer.id), eq(s.property.organizationId, org))).orderBy(desc(s.property.createdAt), desc(s.property.id))
+    const every = await propertiesOfCustomer(ctx, customer.id)
     const properties = ownProperties(ctx, every)
     const property = input.propertyId ? properties.find((p) => p.id === input.propertyId) : properties[0]
     if (input.propertyId && !property) throw new ApiError("unprocessable", "That property does not belong to this customer")

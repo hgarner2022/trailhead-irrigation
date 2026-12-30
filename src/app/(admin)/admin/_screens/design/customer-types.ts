@@ -5,6 +5,7 @@ import type { PhotoItem } from "@/lib/photos/types"
 import type { RecordFact } from "@/components/blocks/RecordPanel"
 import type { PillStatus } from "@/components/blocks/StatusPill"
 import type { CustomerStatus, CustomerStatusFacts } from "@/lib/customers/status"
+import type { PropertyAt } from "../customer-properties"
 import type { PillData } from "./job-fixtures"
 
 // The shapes the customer page takes (docs/plans/2026-11-19-admin-page-layout-research.md): pure data, kept apart from the fixtures that fill them.
@@ -23,6 +24,8 @@ export interface MoneyWord {
 export interface CustomerJobRow {
   id: string
   name: string
+  /** the street the job is at, said only for a customer with more than one property */
+  at?: string
   /** open jobs sort above closed ones */
   open: boolean
   /** newest first within open and closed: the day of its next or last visit, ISO */
@@ -193,7 +196,10 @@ export interface CustomerPageData {
   messages: Message[]
   photos: PhotoItem[]
   notes: TimelineLine[]
+  /** the first property's facts, as the prototype's own page draws them */
   property: RecordFact[]
+  /** every property the customer has, the first they had first: what the live page's Property card lists */
+  properties?: PropertyAt[]
   consent: ConsentData
   area: PassArea
 }
