@@ -49,11 +49,10 @@ function useWorld(clientId: string, street?: string) {
 
 function OnCustomer({ street }: { street?: string }) {
   const { client, data, address, actions } = useWorld(CLIENT, street)
-  const first = client.properties![0]!
   return (
     <UndoToastProvider>
       <AdminShell current="customers" user={{ initials: "HG", name: "Hannah" }}>
-        <CustomerPage customer={customerPageOf({ client, data, today: JOBS_TODAY, invoices: [], quotes: [], replies: [], createdAt: "2026-04-14T15:00:00Z", tech: false, deletable: false })} live={{ data, today: JOBS_TODAY, actions, address, property: { id: first.id, yard: first }, onSaveDetails: ok, onRemind: ok }} />
+        <CustomerPage customer={customerPageOf({ client, data, today: JOBS_TODAY, invoices: [], quotes: [], replies: [], createdAt: "2026-04-14T15:00:00Z", tech: false, deletable: false })} live={{ data, today: JOBS_TODAY, actions, addressOf: () => address, onSaveDetails: ok, onRemind: ok }} />
       </AdminShell>
     </UndoToastProvider>
   )

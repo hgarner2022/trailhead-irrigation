@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { AdminData, Client } from "@/lib/admin/types"
-import { collectOf, consentOf, customerPageOf, propertyFacts, repliesOf, seasonLinksOf, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import { collectOf, consentOf, customerPageOf, repliesOf, seasonLinksOf, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import { propertiesAtOf, propertyFacts, withStreets } from "./customer-properties"
 import type { JobRow } from "./jobs-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 
@@ -125,6 +126,23 @@ describe("seasonLinksOf, Renewed from and Renewed as", () => {
     if (d.area.kind !== "pass") throw new Error("a pass")
     expect(d.area.renewedFrom).toMatchObject({ number: "TH-2026-0003" })
     expect(d.area.earlier).toEqual([expect.objectContaining({ number: "TH-2026-0003", renewedAs: expect.objectContaining({ number: "TH-2027-0014" }) })])
+  })
+})
+
+describe("a customer's properties", () => {
+  const properties = [{ id: "p1", town: "Erie" as const, address: "1 Elm St", mustBeHome: false }, { id: "p2", town: "Lafayette" as const, address: "311 S Public Rd", mustBeHome: false }]
+  const client = { ...dana, address: "1 Elm St", properties }
+  it("counts the visits complete at each, and no others", () => {
+    const visits = [{ propertyId: "p1", status: "completed" }, { propertyId: "p1", status: "scheduled" }, { propertyId: "p2", status: "completed" }, { propertyId: "p1", status: "completed" }] as AdminData["visits"]
+    expect(propertiesAtOf(properties, visits).map((p) => p.complete)).toEqual([2, 1])
+  })
+  it("each job says its street only when there are two, and the line under the name counts them", () => {
+    const rows = [{ id: "a" }, { id: "b" }] as ReturnType<typeof withStreets>
+    const jobs = [{ id: "a", propertyId: "p2" }, { id: "b", propertyId: "p1" }]
+    expect(withStreets(rows, jobs, client).map((r) => r.at)).toEqual(["311 S Public Rd", "1 Elm St"])
+    expect(withStreets(rows, jobs, { ...client, properties: properties.slice(0, 1) })).toEqual(rows)
+    expect(page({ client }).subtitle).toMatch(/ · 2 properties$/)
+    expect(page({ client: { ...client, properties: properties.slice(0, 1) } }).subtitle).toMatch(/ · 1 Elm St, Erie$/)
   })
 })
 

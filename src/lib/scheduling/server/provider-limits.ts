@@ -13,12 +13,10 @@ export const MAPBOX_ENABLED = true
 export const MAPBOX_MATRIX_FREE_ELEMENTS = 100_000
 
 /**
- * Where OUR counter stops the Matrix each month. The owner's account is DEMO ACCESS (no card): Mapbox's demo caps are far below the standard free tier
- * (her console shows Maps caps at one tenth) and reaching one switches ALL Mapbox APIs off until a card is added; it does not reset. The Matrix demo cap is not
- * published, so this is the testing stop for a card-free account: 5,000 elements, about half of an assumed 10,000. When the owner adds a card it becomes
- * 80_000, 80 percent of `MAPBOX_MATRIX_FREE_ELEMENTS`. The counter, the Home row and the tests all read this one constant.
+ * Where OUR counter stops the Matrix each month: 80 percent of `MAPBOX_MATRIX_FREE_ELEMENTS`, so a month never reaches a bill. The owner added a card to the
+ * Mapbox account on Dec 30 2026 (before it, demo access, and the stop was 5,000). The counter, the Home row and the tests all read this one constant.
  */
-export const MAPBOX_MATRIX_STOP_ELEMENTS = 5_000
+export const MAPBOX_MATRIX_STOP_ELEMENTS = 80_000
 
 /**
  * Where OUR counter stops the address type-ahead's Google Places calls each Mountain month (`/api/places`: one unit per call to Google, a suggestion list or an address's details).

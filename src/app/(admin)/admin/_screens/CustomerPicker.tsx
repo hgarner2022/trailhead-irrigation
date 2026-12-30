@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { emailProblem, emailSuggestion } from "@/lib/email-check"
 import { formatPhone } from "@/lib/format/contact"
+import { needsAddress } from "@/lib/admin/address-needed"
 import { matchedProperty, placeOf, streetsOf } from "@/lib/admin/properties"
 import { TOWN_NAMES, type AdminData, type Client, type Property, type Town } from "@/lib/admin/types"
 import { SelectField } from "@/components/blocks/SelectField"
 import { DoNotServiceLine } from "@/components/blocks/DoNotServiceTag"
+import { ChoiceRows } from "@/components/blocks/field"
 
 // The customer block New visit and New pass share: find one of the app's customers by name, street or phone, or add a new
 // one (name, street, town, phone, email, access note). The email gets the same slip check as the checkout ("gmail.con"
@@ -129,6 +131,8 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
   const matches = useMemo(() => findCustomers(data.clients, query), [data.clients, query])
   const client = data.clients.find((c) => c.id === chosen)
   const at = placeOf(client, value.propertyId)
+  // a customer with several homes: which one the work is at is chosen here, the first (or the one the search named) to begin with
+  const several = (client?.properties?.length ?? 0) > 1 ? client!.properties! : undefined
   const setPerson = (next: Partial<Person>) => onChange({ ...value, person: { ...person, ...next } })
   return (
     <fieldset data-slot="customer-picker">
@@ -138,7 +142,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
           <p className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 type-admin-body">
             <span>
               <span className="block font-medium">{fullName(client)}</span>
-              <span className="block text-muted-foreground">{[at.address, at.town].filter(Boolean).join(", ")}</span>
+              {!several && <span className="block text-muted-foreground">{[at.address, at.town].filter(Boolean).join(", ")}</span>}
             </span>
             {!customerId && (
               <Button type="button" variant="ghost" onClick={() => onChange({ ...value, chosen: undefined, propertyId: undefined })}>
@@ -146,6 +150,17 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
               </Button>
             )}
           </p>
+          {several && (
+            <div className="mt-3">
+              <p className={LABEL}>Property</p>
+              <ChoiceRows
+                legend="Property"
+                value={propertyOfChoice(value, data.clients)?.id ?? ""}
+                onChange={(propertyId) => onChange({ ...value, propertyId })}
+                options={several.map((p) => ({ value: p.id, label: needsAddress(p.address) ? (p.address ?? p.town) : `${p.address}, ${p.town}`, detail: p.zones ? `${p.zones} zones` : undefined }))}
+              />
+            </div>
+          )}
           {client.doNotService && <DoNotServiceLine reason={client.doNotService.reason} className="mt-2" />}
           {emailRequired && !client.email && (
             <div className="mt-2">

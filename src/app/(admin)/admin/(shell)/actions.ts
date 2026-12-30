@@ -11,7 +11,7 @@ import { apiKeysCreate, apiKeysRevoke } from "@/api/v1/apikeys/handlers"
 import { consentsRecord } from "@/api/v1/customers/handlers"
 import { eventsNote } from "@/api/v1/events/handlers"
 import { invoicesRemind } from "@/api/v1/invoices/handlers"
-import { propertiesAtAddress, propertiesUpdate } from "@/api/v1/properties/handlers"
+import { propertiesAtAddress, propertiesCreate, propertiesUpdate } from "@/api/v1/properties/handlers"
 import { customersSendCardUpdateLink } from "@/api/v1/customers/card-link"
 import { passesAddInspection, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesSkipVisit, passesUpdatePreference } from "@/api/v1/passes/handlers"
 import { servicesDeactivate, servicesDelete, servicesUpdate } from "@/api/v1/services/handlers"
@@ -57,11 +57,14 @@ export const skipVisit = async (passId: string, kind: "turn-on" | "inspection" |
 /** The Property block's Save: the yard's facts and, for the office, its corrected address, written on the property through `properties.update`. */
 export const updateProperty = async (propertyId: string, changes: YardChanges) => act((ctx) => nothing(callApi(ctx, propertiesUpdate, { id: propertyId, ...changes })))
 
-/** Who else is at the address being typed for a property; a read, so nothing is refreshed. */
-export const whoIsAt = async (propertyId: string, address: string, town: Town): Promise<ActionOutcome<string | null>> => {
+/** Add property on the customer's page: another home, or the new one of a customer who moved (`properties.create`). */
+export const addProperty = async (customerId: string, at: { address: string; town: Town }, yard: YardChanges) => act((ctx) => nothing(callApi(ctx, propertiesCreate, { customerId, ...yard, ...at })))
+
+/** Who else is at the address being typed for a property, or for one being added to a customer; a read, so nothing is refreshed. */
+export const whoIsAt = async (of: { propertyId: string } | { customerId: string }, address: string, town: Town): Promise<ActionOutcome<string | null>> => {
   await requireAdmin("tech")
   try {
-    return { ok: true, data: (await callApi(await ctxFromSession(), propertiesAtAddress, { propertyId, address, town })).customer?.name ?? null }
+    return { ok: true, data: (await callApi(await ctxFromSession(), propertiesAtAddress, { ...of, address, town })).customer?.name ?? null }
   } catch (error) {
     return failure(error)
   }

@@ -1,11 +1,12 @@
 "use client"
 
 import type { CustomerPageLoad } from "../(shell)/customers/load"
-import { addressEditOf } from "./address-edit"
+import { addressEditOf, newAddressOf } from "./address-edit"
 import type { Outcome } from "./action-types"
 import { CustomerPage } from "./design/CustomerPage"
 import type { EditedDetails } from "./design/CustomerDialogs"
 import type { RecordPayment } from "./design/CustomerMoneyDialogs"
+import type { PropertyAt } from "./customer-properties"
 import type { VisitActions } from "./visit-actions-types"
 
 // The live Customer page: the reviewed page (`design/CustomerPage.tsx`) over one customer on real data and real actions (docs/plans/2026-12-07-build-plan.md, stage 4).
@@ -34,15 +35,15 @@ export interface CustomerScreenProps {
 }
 
 export function CustomerScreen({ load, tech, today, actions, onSaveDetails, onRemind, onOptOut, onRecordPayment, onArchive, onUnarchive, onDelete, onContactBy, onEmailOffers }: CustomerScreenProps) {
-  const place = load.property
-  const address = tech ? undefined : addressEditOf({ propertyId: place?.id, street: place?.yard.address, town: place?.yard.town }, actions)
+  const first = load.page.properties?.[0]
+  const addressOf = (p?: PropertyAt) => (p ? addressEditOf({ propertyId: p.id, street: p.address, town: p.town }, actions) : newAddressOf(load.page.id, first?.town ?? "Erie", actions))
   return (
     <CustomerPage
       customer={load.page}
       tech={tech}
       onCheckDelivery={async () => (await actions.checkDelivery?.()) ?? { ok: false as const, message: "Not available." }}
       onOptOut={tech ? undefined : onOptOut}
-      live={{ data: load.data, today, actions, property: load.property, address, passId: load.passId, onSaveDetails, onRemind, ...(tech ? {} : { onArchive, onUnarchive, onDelete, onContactBy, onEmailOffers, onRecordPayment }) }}
+      live={{ data: load.data, today, actions, ...(tech ? {} : { addressOf }), passId: load.passId, onSaveDetails, onRemind, ...(tech ? {} : { onArchive, onUnarchive, onDelete, onContactBy, onEmailOffers, onRecordPayment }) }}
     />
   )
 }

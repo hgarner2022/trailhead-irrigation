@@ -1,4 +1,3 @@
-import { needsAddress } from "@/lib/admin/address-needed"
 import type { z } from "zod"
 import type { InvoiceRowOut } from "@/api/v1/invoices/schemas"
 import type { RecordFact } from "@/components/blocks/RecordPanel"
@@ -16,6 +15,7 @@ import { STAGE_WORDS } from "@/lib/jobs/stage"
 import { receiptNumber } from "@/emails/format"
 import type { PillData } from "./design/job-fixtures"
 import type { ConsentData, ConsentEventRow, CustomerBillingData, CustomerInvoiceRow, CustomerJobRow, CustomerPageData, CustomerPaymentRow, CustomerQuoteRow, EarlierSeason, MoneyWord, PassArea, SeasonLink } from "./design/customer-types"
+import { propertiesAtOf, propertyFacts, whereLine, withStreets } from "./customer-properties"
 import { INVOICE_PILL } from "./invoices/invoices-model"
 import { jobRows, type JobRow } from "./jobs-model"
 import { cardOf, propertiesOf, unpaidOf } from "./customers-model"
@@ -76,22 +76,6 @@ const dollars = (n: number) => money(n)
 
 /** "tel:+19705550123" from a stored number. */
 export const telOf = (phone: string | undefined): string => (phone ? `tel:${phone.startsWith("+") ? phone : `+1${phone.replace(/\D/g, "").replace(/^1/, "")}`}` : "")
-
-/** The yard's facts, one per set field, in the order the crew reads them. The gate code, the access note and the on-site phone are already absent for anyone who may not see them. */
-export function propertyFacts(yard: Yard | undefined): RecordFact[] {
-  if (!yard) return []
-  return [
-    ...(yard.zones ? ([["Zones", String(yard.zones)]] as RecordFact[]) : []),
-    ...(yard.controller ? ([["Controller", yard.controller]] as RecordFact[]) : []),
-    ...(yard.backflowLocation ? ([["Backflow", yard.backflowLocation]] as RecordFact[]) : []),
-    ...(yard.gateCode ? ([["Gate code", yard.gateCode]] as RecordFact[]) : []),
-    ["Must be home", yard.mustBeHome ? "Yes" : "No"],
-    ...(yard.accessNote ? ([["Access note", yard.accessNote]] as RecordFact[]) : []),
-    ...(yard.contactName ? ([["Contact", yard.contactName]] as RecordFact[]) : []),
-    ...(yard.contactPhone ? ([["Contact phone", formatPhone(yard.contactPhone)]] as RecordFact[]) : []),
-    ...(yard.notes ? ([["Property notes", yard.notes]] as RecordFact[]) : []),
-  ]
-}
 
 /** The consent card's data: what was agreed, each marketing channel with its source and date, and every record newest first. */
 export function consentOf(client: Pick<Client, "consent" | "consentHistory" | "phone" | "email" | "contactBy">): ConsentData {
@@ -216,18 +200,19 @@ export function seasonLinksOf(passes: readonly Pass[], jobs: readonly Pick<SoldJ
 /** The customer page of one customer, from the shaped data and the API's invoices and quotes. */
 export function customerPageOf({ client, data, today, invoices, quotes, replies = [], createdAt, tech, deletable }: CustomerPageInput): CustomerPageData {
   const day = dayOf(today, TIME_ZONE)
-  const property = propertiesOf(client, data.passes)[0]
+  const visits = data.visits.filter((v) => v.clientId === client.id)
+  const properties = propertiesAtOf(propertiesOf(client, data.passes), visits)
+  const property = properties[0]
   const card = cardOf(client, data.passes)
   const soldJobs = (data.jobs ?? []).filter((j) => j.customerId === client.id)
   const mineRows = jobRows(data, today).filter((j) => j.customerId === client.id)
   const titles = new Map(mineRows.map((r) => [r.id, r.title]))
-  const visits = data.visits.filter((v) => v.clientId === client.id)
   const passes = data.passes.filter((p) => p.clientId === client.id && p.status !== "pending").sort((a, b) => b.season - a.season)
   const pass: Pass | undefined = passes.find((p) => p.status === "active") ?? passes[0]
   const name = fullName(client.firstName, client.lastName)
   const street = client.address ?? property?.address ?? ""
   const town = client.town || property?.town || ""
-  const jobs = jobTableRows(mineRows, visits, today)
+  const jobs = withStreets(jobTableRows(mineRows, visits, today), soldJobs, client)
 
   const unpaidNow = tech ? 0 : unpaidOf(soldJobs, visits)
   const live = soldJobs.filter((j) => j.status !== "cancelled")
@@ -269,7 +254,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, replies 
     firstName: client.firstName,
     contact: { channel: reachChannel(client), phone: { text: phone ? formatPhone(phone) : "", href: telOf(phone) }, email: client.email ?? "" },
     address: [street, town ? `${town}, CO` : ""],
-    subtitle: `Customer since ${monthYear(createdAt)}${needsAddress(street) ? "" : ` · ${street}, ${town}`}`,
+    subtitle: `Customer since ${monthYear(createdAt)}${whereLine(properties, street, town)}`,
     pills,
     status,
     statusFacts,
@@ -293,6 +278,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, replies 
     photos: customerPhotosOf(data, client.id),
     notes: (client.timeline ?? []) as TimelineLine[],
     property: propertyFacts(property),
+    properties,
     consent: consentOf(client),
     area,
   }

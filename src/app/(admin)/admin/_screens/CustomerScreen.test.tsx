@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from "vitest"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { ToastProvider } from "@/components/blocks/Toast"
 import { UndoToastProvider } from "@/components/blocks/Toast"
-import type { AdminData } from "@/lib/admin/types"
+import type { AdminData, Client, Town } from "@/lib/admin/types"
 import { customerPageOf, type ApiInvoiceRow, type ApiReply } from "./customer-page-model"
 import { customerPhotosOf } from "./customer-photos"
 import type { PhotoItem } from "@/lib/photos/types"
@@ -34,17 +34,68 @@ function setup(opts: { tech?: boolean; data?: AdminData; invoices?: ApiInvoiceRo
   const onOptOut = vi.fn().mockResolvedValue(ok)
   const client = data.clients.find((c) => c.id === "c-dana")!
   const customer = customerPageOf({ client, data, today: JOBS_TODAY, invoices: opts.invoices ?? [], quotes: [], replies: opts.replies, createdAt: "2026-04-14T15:00:00Z", tech: Boolean(opts.tech) })
-  const first = client.properties?.[0]
   render(
     <ToastProvider>
       <UndoToastProvider>
-        <CustomerPage customer={customer} tech={opts.tech} onOptOut={opts.tech ? undefined : onOptOut} live={{ data, today: JOBS_TODAY, actions, property: first ? { id: first.id, yard: first } : { id: "prop-dana", yard: { zones: 6, mustBeHome: false } }, passId: "p-office", onSaveDetails, onRemind, ...opts.live }} />
+        <CustomerPage customer={customer} tech={opts.tech} onOptOut={opts.tech ? undefined : onOptOut} live={{ data, today: JOBS_TODAY, actions, passId: "p-office", onSaveDetails, onRemind, ...opts.live }} />
       </UndoToastProvider>
     </ToastProvider>,
   )
   return { actions, onSaveDetails, onRemind, onOptOut }
 }
 const header = () => within(document.querySelector<HTMLElement>('[data-slot="record-page-actions"]')!)
+
+describe("the customer's properties", () => {
+  const two = [{ id: "p1", town: "Erie" as const, address: "1 Elm St", zones: 6, mustBeHome: false }, { id: "p2", town: "Lafayette" as const, address: "311 S Public Rd", zones: 5, mustBeHome: true }]
+  const withProperties = (properties: Client["properties"]): AdminData => ({ ...jobsData, clients: jobsData.clients.map((c) => (c.id === "c-dana" ? { ...c, address: properties?.[0]?.address, properties } : c)) })
+  const addressOf = (p?: { address?: string; town: Town }) => ({ street: p?.address ?? "", town: p?.town ?? ("Erie" as const), provider: (async () => []) as never, save: vi.fn() })
+  const cardOf = (name: string) => within(screen.getByRole("heading", { name }).closest("section")!)
+
+  it("lists each one, one open at a time, and saves the Edit of the one it was pressed on", async () => {
+    const { actions } = setup({ data: withProperties(two), live: { addressOf } })
+    expect(screen.getByText(/· 2 properties$/)).toBeInTheDocument()
+    const card = cardOf("Properties")
+    await userEvent.click(card.getByRole("button", { name: /311 S Public Rd/ }))
+    await userEvent.click(card.getByRole("button", { name: "Edit 311 S Public Rd" }))
+    await userEvent.type(card.getByLabelText("Controller"), "Hunter")
+    await userEvent.click(card.getByRole("button", { name: "Save" }))
+    await waitFor(() => expect(actions.updateProperty).toHaveBeenCalledWith("p2", { controller: "Hunter" }))
+  })
+
+  it("adds one with its address and what is known about the yard, and keeps the form open with the API's words when it is refused", async () => {
+    const addProperty = vi.fn().mockResolvedValueOnce({ ok: false, message: "This customer already has that address." }).mockResolvedValue(ok)
+    setup({ data: withProperties(two.slice(0, 1)), live: { addressOf }, actions: { addProperty } })
+    const card = cardOf("Property")
+    await userEvent.click(card.getByRole("button", { name: "Add property" }))
+    const add = card.getByRole("button", { name: "Add property" })
+    expect(add).toBeDisabled()
+    await userEvent.type(card.getByRole("combobox", { name: "Address" }), "311 S Public Rd")
+    await userEvent.type(card.getByLabelText("Zones"), "5")
+    await userEvent.click(add)
+    expect(await card.findByText("This customer already has that address.")).toBeInTheDocument()
+    expect(addProperty).toHaveBeenCalledWith("c-dana", { address: "311 S Public Rd", town: "Erie" }, { zones: 5 })
+    await userEvent.click(card.getByRole("button", { name: "Add property" }))
+    await waitFor(() => expect(card.queryByRole("combobox", { name: "Address" })).toBeNull())
+  })
+
+  it("a customer with none can be given one, and one with no address still says so at the top", () => {
+    const actions = { addProperty: vi.fn() }
+    setup({ data: withProperties([]), live: { addressOf }, actions })
+    expect(cardOf("Property").getByText("No property yet")).toBeInTheDocument()
+    expect(cardOf("Property").getByRole("button", { name: "Add property" })).toBeInTheDocument()
+    cleanup()
+    setup({ data: withProperties([two[0]!, { ...two[1]!, address: "Address needed" }]), live: { addressOf }, actions })
+    expect(screen.getByRole("button", { name: "Add address" })).toBeInTheDocument()
+  })
+
+  it("a technician reads them and changes nothing; a street they may not read is its town", () => {
+    setup({ tech: true, data: withProperties([two[0]!, { ...two[1]!, address: undefined }]), actions: { addProperty: vi.fn() } })
+    const card = cardOf("Properties")
+    expect(card.getByRole("button", { name: /Lafayette/ })).toBeInTheDocument()
+    expect(card.queryByText("Address needed")).toBeNull()
+    expect(card.queryByRole("button", { name: /^(Edit|Add)/ })).toBeNull()
+  })
+})
 
 describe("the live Customer page", () => {
   it("is the customer's own page: the name as the title, Jobs, the Season Pass, the aside, and no panel", () => {

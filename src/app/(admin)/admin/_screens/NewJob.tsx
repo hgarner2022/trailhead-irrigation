@@ -116,7 +116,7 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
           <SheetDescription>Work taken by phone or at the door. It needs a customer and what we are doing.</SheetDescription>
         </SheetHeader>
         <div className={cn("flex flex-1 flex-col gap-5 overflow-y-auto p-4", field && "pb-0")}>
-          <CustomerPicker data={data} customerId={customerId} value={choice} onChange={setChoice} emailRequired={isPass} idPrefix="nj" />
+          <CustomerPicker data={data} customerId={customerId} value={choice} onChange={(next) => (next.propertyId !== choice.propertyId && setZones(null), setChoice(next))} emailRequired={isPass} idPrefix="nj" />
 
           <div>
             {field ? (

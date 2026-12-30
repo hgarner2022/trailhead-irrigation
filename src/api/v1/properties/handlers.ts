@@ -10,21 +10,43 @@ import { enqueueGeocode } from "@/lib/geocode"
 import { ApiError, notFound } from "../../core/errors"
 import type { Ctx } from "../../core/context"
 import { defineHandler } from "../../core/handler"
-import { cleanYard, propertyOut } from "../customers/handlers"
-import { PropertyOut, yardFields } from "../customers/schemas"
+import { cleanYard, getCustomerRow, propertyOut } from "../customers/handlers"
+import { PropertyOut, propertyInput, yardFields } from "../customers/schemas"
 import { Id, Town } from "../shared"
 import { propertiesAt } from "../bookings/booker"
 import { canSee, isTech } from "../visible"
 
 type PropertyRow = typeof s.property.$inferSelect
 
-/** Correcting an address is the office's: a tech is refused, and so is an address that is not one or that this customer already has as another property. */
-async function assertAddress(ctx: Ctx, row: PropertyRow, to: Pick<PropertyRow, "address" | "town">): Promise<void> {
+/** An address is the office's to write: a tech is refused, and so is an address that is not one or that this customer already has as another property (`id` is the one being corrected). */
+async function assertAddress(ctx: Ctx, row: { customerId: string; id?: string }, to: Pick<PropertyRow, "address" | "town">): Promise<void> {
   if (isTech(ctx)) throw new ApiError("forbidden", "Only the office can change an address")
   if (needsAddress(to.address)) throw new ApiError("invalid", "Give the street address", [{ path: "address", message: "An address is needed" }])
   const own = (await propertiesAt(ctx, to.address, to.town)).find((p) => p.customerId === row.customerId && p.id !== row.id)
   if (own) throw new ApiError("conflict", "This customer already has that address.", [{ path: "address", message: "This customer already has that address." }])
 }
+
+export const propertiesCreate = defineHandler({
+  name: "properties.create",
+  tech: "deny",
+  method: "POST",
+  path: "/properties",
+  scope: "write",
+  status: 201,
+  summary: "Add a property to a customer who has another home, or who moved: the address, the town and what is known about the yard. Their other properties and the work done there stay as they are. An address this customer already has is refused.",
+  input: propertyInput.extend({ customerId: Id }),
+  output: PropertyOut,
+  async run(ctx, { customerId, address, town, ...yard }) {
+    await getCustomerRow(ctx, customerId)
+    const at = { address: cleanText(address), town }
+    await assertAddress(ctx, { customerId }, at)
+    const facts = cleanYard(yard)
+    const [made] = await ctx.db.insert(s.property).values({ organizationId: ctx.organizationId, customerId, ...at, ...facts }).returning()
+    await enqueueGeocode(ctx.db, ctx.organizationId, made!.id, ctx.now)
+    await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "property", aboutId: made!.id, customerId, kind: "property.added", detail: { address: `${at.address}, ${at.town}` }, who: whoOf(ctx), at: ctx.now })
+    return propertyOut(ctx, made!)
+  },
+})
 
 export const propertiesUpdate = defineHandler({
   name: "properties.update",
@@ -60,11 +82,12 @@ export const propertiesAtAddress = defineHandler({
   method: "POST",
   path: "/properties/at-address",
   scope: "read",
-  summary: "The other customer already at a street address in a town, by name, or null. `propertyId` is the property being corrected: its own customer is left out.",
-  input: z.object({ propertyId: Id, address: z.string().trim().min(3).max(200), town: Town }),
+  summary: "The other customer already at a street address in a town, by name, or null. Give the `propertyId` being corrected, or the `customerId` a property is being added to: that customer is left out.",
+  input: z.object({ propertyId: Id.optional(), customerId: Id.optional(), address: z.string().trim().min(3).max(200), town: Town }),
   output: z.object({ customer: z.object({ id: z.string(), name: z.string() }).nullable() }),
-  async run(ctx, { propertyId, address, town }) {
-    const [row] = await ctx.db.select({ customerId: s.property.customerId }).from(s.property).where(and(eq(s.property.id, propertyId), eq(s.property.organizationId, ctx.organizationId)))
+  async run(ctx, { propertyId, customerId, address, town }) {
+    if (!propertyId === !customerId) throw new ApiError("invalid", "Give a propertyId or a customerId")
+    const [row] = customerId ? [{ customerId: (await getCustomerRow(ctx, customerId)).id }] : await ctx.db.select({ customerId: s.property.customerId }).from(s.property).where(and(eq(s.property.id, propertyId!), eq(s.property.organizationId, ctx.organizationId)))
     if (!row) throw notFound("Property")
     const ids = (await propertiesAt(ctx, address, town)).map((p) => p.customerId)
     if (!ids.length) return { customer: null }

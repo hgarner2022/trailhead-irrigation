@@ -24,10 +24,9 @@ always backs them up. Design: `docs/plans/2026-11-25-scheduler-design.md` sectio
 ## The allowance and the stop
 
 The standard free Matrix allowance is 100,000 elements a month (mapbox.com/pricing, confirmed Dec 14 2026; an element is sources times destinations):
-`MAPBOX_MATRIX_FREE_ELEMENTS` in `provider-limits.ts`. **The owner's account is DEMO ACCESS (no card).** Mapbox's demo caps are far lower than the standard tier
-(her console shows Maps caps at one tenth) and reaching one switches ALL Mapbox APIs off until a card is added; it does not reset. The Matrix demo cap is not
-published (assumed about 10,000 elements). So our stop is its own constant, `MAPBOX_MATRIX_STOP_ELEMENTS = 5_000`, the testing stop for a card-free account. When the
-owner adds a card it becomes 80,000 (80 percent of the free tier). The counter, the Home row and the tests read that one constant.
+`MAPBOX_MATRIX_FREE_ELEMENTS` in `provider-limits.ts`. **The owner added a card on Dec 30 2026**, so our stop is
+`MAPBOX_MATRIX_STOP_ELEMENTS = 80_000`, 80 percent of the free tier. With a card Mapbox bills past its free allowance, so this stop is what keeps the month free.
+The counter, the Home row and the tests read that one constant. A month's counter row keeps the stop it was made with, so a new stop counts from the next new row.
 
 Before every call the elements are reserved in one atomic statement; the call is skipped when the month's total would pass the stop and the estimate answers. The
 first refusal of a month raises one dismissable Home row ("Mapbox drive times paused for December: the free allowance is nearly used. Estimated times are in use.").
@@ -50,12 +49,12 @@ A failure never blocks an offer, a drop or a booking: an error, timeout, 401, 40
 A new booking is now asked with the point of the customer's street (`streetPoint`), so its offers, holds and Book ask Mapbox like the office paths do (before, a new
 customer had no point and cost nothing). Nothing Mapbox returns is cached, so each step asks again. One offer read is 2N+S elements (N booked stops with a point,
 S start points; at most 47). A single booking reads about five times (the day step, a hold on each of three later steps, Book): about 105 elements with ten stops in the
-window, 235 at most. A Season Pass with two visits on a day reads about twelve times: about 250, 564 at most. Against the 5,000 stop that is roughly 20 to 45 single
+window, 235 at most. A Season Pass with two visits on a day reads about twelve times: about 250, 564 at most. Against the 80,000 stop that is roughly 340 to 760 single
 bookings a month before the estimate takes over (which blocks nothing).
 
 ## Turning it on and off
 
 - On: set `MAPBOX_TOKEN` (Vercel, server only). It must be a SECRET token (`sk.`...) with no URL restriction, NOT the public map token (`pk.`...), and the account
-  should stay card-less (owner's decision) so Mapbox itself also caps the bill.
+  has a card (Dec 30 2026), so our monthly stop is the cap on the bill.
 - Off: unset `MAPBOX_TOKEN`, or set `MAPBOX_ENABLED` to `false` in `provider-limits.ts`. Nothing is called, counted or alerted. Tests and the e2e harness have no token.
 - `MAPBOX_TIMEOUT_MS` from the design is not read: the wait is `DRIVE_TIMEOUT_MS` (1500) in `src/lib/scheduling/drive-times.ts`.
