@@ -6,6 +6,7 @@
 import { timingMonthName, type SeasonTiming } from "@/lib/settings/season-windows"
 import { withinCutoffOn } from "@/lib/portal/change-day"
 import type { Pass, PassVisit, TimingPreference } from "@/lib/admin/types"
+import { earlierPasses } from "@/lib/pass/current"
 import { TIME_ZONE, preferenceOf, preferencePhrase, writtenDate } from "@/lib/admin/format"
 import { formatMoney } from "@/lib/admin/metrics"
 import { customerFacingFirstName } from "@/lib/portal/words"
@@ -126,8 +127,8 @@ export function seasonSummary(pass: Pass): string {
   return paid > 0 ? `${visits}, $${paid.toLocaleString("en-US")} paid` : visits
 }
 
-/** Earlier seasons newest first, the current one left out. */
-export const earlierSeasons = (passes: Pass[], current: Pass): Pass[] => passes.filter((p) => p.id !== current.id && p.season < current.season).sort((a, b) => b.season - a.season)
+/** Earlier seasons newest first, the current ones (one per home) left out. */
+export const earlierSeasons = (passes: Pass[], ...current: Pass[]): Pass[] => earlierPasses(passes, current)
 
 /** "08/28" from the stored "2028-08". */
 export const expiry = (yearMonth: string) => `${yearMonth.slice(5, 7)}/${yearMonth.slice(2, 4)}`

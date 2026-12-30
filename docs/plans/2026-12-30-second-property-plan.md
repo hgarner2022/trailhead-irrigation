@@ -1,6 +1,6 @@
 # A customer's second property: research, prototype and what the build needs
 
-Dec 30 2026. Status: BUILT Dec 30 2026 (Hannah approved the screens and the four new words that day: "ok sure do it"), except "One Season Pass per home" below, which waits on a design she has not seen. Row D of `docs/audit/2026-12-29-office-bug-hunt.md`, and the "Not in this" of `2026-12-30-correct-an-address-research.md`, which is live: correcting one address, Add address where there is none, and never printing "Address needed" to a customer. This is the next piece, on the same components.
+Dec 30 2026. Status: BUILT Dec 30 2026 (Hannah approved the screens and the four new words that day: "ok sure do it"); "One Season Pass per home" below was built the same day. Row D of `docs/audit/2026-12-29-office-bug-hunt.md`, and the "Not in this" of `2026-12-30-correct-an-address-research.md`, which is live: correcting one address, Add address where there is none, and never printing "Address needed" to a customer. This is the next piece, on the same components.
 
 **The job of the screen:** a customer has two homes, or moved. Both houses are on their page, and new work goes to the right one.
 
@@ -62,7 +62,9 @@ No migration: `property` already holds many rows a customer, and jobs, visits an
 1. **May a customer with two homes have a Season Pass at each?** ANSWERED, Hannah, Dec 30 2026: "Yes, one per home." What it changes is "One Season Pass per home" below. Until that is built the second is still refused.
 2. **When a customer moves, what happens to their Season Pass?** ANSWERED, Hannah, Dec 30 2026: "Yes, I cancel it." It stays with the old house until the office cancels it, and the office sells one at the new house. Nothing moves or cancels by itself.
 
-## One Season Pass per home (decided Dec 30 2026, not built)
+## One Season Pass per home (BUILT Dec 30 2026; Hannah: "design it and build it and merge it ... as simple as you can ... keep to current patterns and components")
+
+Built as below with no new screen: `passHeldAt` (`src/lib/pass/server/held.ts`) is the shared check, `currentPasses` (`src/lib/pass/current.ts`) decides what is current. One dropdown of streets (`HomeSwitcher`) switches between the passes on the existing cards. `messages.send` kind `purchase-confirmation` still takes the newest pass, because no screen calls it: Resend confirmation is `passes.resendConfirmation`, which names its pass. The rest of this section is the plan as it was written.
 
 One pass per PROPERTY per season, in place of one per customer. No migration: a pass is a job and a job has its `property_id`.
 
