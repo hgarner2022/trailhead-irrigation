@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { and, eq } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { reportForPayment } from "@/lib/checklist/server/report"
@@ -42,7 +43,7 @@ export const paymentsReceipt = defineHandler({
       id: pay.id,
       business: { name: org?.name ?? "Trailhead Lawn & Irrigation LLC", phone: (await loadCompany(ctx.db, ctx.organizationId)).phoneDisplay },
       customerName: fullName(customer?.firstName ?? "", customer?.lastName),
-      address: property?.address ?? null,
+      address: customerStreet(property?.address) || null,
       jobName: job ? (job.season !== null ? `Season Pass ${job.season}` : (live[0]?.name ?? null)) : null,
       lines: lines.map((l) => ({ name: l.name, quantity: l.quantity, unitPrice: l.unitPrice })),
       amount: pay.amount,

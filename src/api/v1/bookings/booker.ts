@@ -36,13 +36,18 @@ export async function claimOwnHolds(ctx: Ctx, clientKey: string): Promise<void> 
 
 /** The property already held for this street in this town: the normalized street and the town the ZIP names. Nothing but the address decides it (Hannah, Nov 23 2026). */
 export async function propertyOnFile(ctx: Pick<Ctx, "db" | "organizationId">, line1: string, town: PropertyRow["town"]): Promise<PropertyRow | undefined> {
+  return (await propertiesAt(ctx, line1, town))[0]
+}
+
+/** Every property held for this street in this town: two customers can be at one address. */
+export async function propertiesAt(ctx: Pick<Ctx, "db" | "organizationId">, line1: string, town: PropertyRow["town"]): Promise<PropertyRow[]> {
   const number = line1.trim().split(/\s+/)[0] ?? ""
   const near = await ctx.db
     .select()
     .from(s.property)
     .where(and(eq(s.property.organizationId, ctx.organizationId), eq(s.property.town, town), ilike(s.property.address, `${number.replace(/[%_\\]/g, "")}%`)))
   const want = normalizeStreet(line1)
-  return near.find((p) => normalizeStreet(p.address) === want)
+  return near.filter((p) => normalizeStreet(p.address) === want)
 }
 
 const hourAgo = (ctx: Pick<Ctx, "now">) => new Date(ctx.now.getTime() - 3_600_000)

@@ -121,7 +121,7 @@ export interface CustomerPickerProps {
   onChange: (next: CustomerChoice) => void
   /** the sheet needs an email: the new-customer box says so and an existing customer with none is asked for one */
   emailRequired?: boolean
-  /** list the properties of a customer who has several, to choose which the work is at. PROTOTYPE (docs/plans/2026-12-30-property-addresses-plan.md): no live screen passes it */
+  /** list the properties of a customer who has several, to choose which the work is at. PROTOTYPE (docs/plans/2026-12-30-second-property-plan.md): no live screen passes it */
   chooseProperty?: boolean
   /** a prefix for the field ids, so two sheets on one page never share one */
   idPrefix: string

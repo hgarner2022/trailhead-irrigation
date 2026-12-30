@@ -1,0 +1,63 @@
+# A customer's second property: research, prototype and what the build needs
+
+Dec 30 2026. Status: a Storybook prototype for Hannah's review, nothing wired. Row D of `docs/audit/2026-12-29-office-bug-hunt.md`, and the "Not in this" of `2026-12-30-correct-an-address-research.md`, which is live: correcting one address, Add address where there is none, and never printing "Address needed" to a customer. This is the next piece, on the same components.
+
+**The job of the screen:** a customer has two homes, or moved. Both houses are on their page, and new work goes to the right one.
+
+## How others do it
+
+- **Jobber:** a client may have none, one or several properties, listed on the client's page with Add Property; Street has Google's suggestions and may be typed. A quote or job keeps the property it was made with. Deleting a property deletes its quotes and jobs for good. Jobber's own connector tells apart fixing an address and a client who moved: for a move it asks for a new property, so past work stays where it happened. ([Client basics](https://help.getjobber.com/en/articles/client-basics/), [Properties](https://help.getjobber.com/hc/en-us/articles/115010161128-Properties))
+- **Housecall Pro:** a plus on the customer's profile adds an address. ([Add multiple addresses](https://help.housecallpro.com/en/articles/932653-add-multiple-addresses-to-a-customer))
+- **ServiceTitan:** a customer has locations, and every job belongs to one. ([Create a location](https://help.servicetitan.com/docs/create-a-new-location-record))
+
+Not found: how Jobber's New Job asks which property. Two of its community threads refused to open and were not read.
+
+## The prototype
+
+Storybook, **Admin / Second property**, each at 1280 and 375 (the technician at 1280 only):
+
+1. One property: the card as it is today, with Add property under it.
+2. Add property: the card's own fields, empty, the address first. An address this customer already has is refused in the live words.
+3. Two properties: the card is "Properties", a row each, one open at a time, each with its own Edit. The line under the name reads "2 properties". Each job in the Jobs table says its street; with one property the table is as it is today.
+4. New job lists both under the customer's name; the zones and the price follow the one chosen.
+5. They moved: changing the address of a house with visits already complete says they will show the new address, and offers Add property.
+6. A customer with no property has a way to add one (today there is none).
+7. A technician reads both and changes neither.
+
+Components: `PropertiesCard` is new. `PropertyFields` (`add`, `moved`), `CustomerPicker` and `NewJob` (`chooseProperty`), `CustomerPage` (`propertyCard`, `onNewJob`) and the Jobs table (`at`) gained optional props that no live screen passes.
+
+**New words to approve:** "Add property", "Properties", "No property yet", "The 3 visits already complete here will show the new address. If they moved, add a property instead."
+
+## What the API needs
+
+No migration: `property` already holds many rows a customer, and jobs, visits and quotes carry their own `property_id`.
+
+1. **`properties.create`** (`POST /properties`, scope write): `customerId` and `propertyInput` (address, town, yard fields).
+   - Refuse an address this customer already has (`assertAddress`'s rule and words, shared, not copied) and "Address needed".
+   - Queue the map lookup (`enqueueGeocode`), as every new property does.
+   - Write one `property.added` event about the property ("Property added: 311 S Public Rd, Lafayette"): a new kind in `src/lib/events/kinds.ts` and its words. A technician's story leaves it out, as it does `property.edited`.
+   - Changing an address through `properties.update` already clears the map point and queues a new lookup. Nothing to add there.
+2. **`properties.atAddress`** takes a `propertyId` today, which a new property does not have: accept a `customerId` in its place, for the "is already at this address" warning.
+3. **One order for a customer's properties, set in one place.** `jobs.create` and `quotes.create` take the newest when none is named, `visits.create` and `passes.sell` take whatever row the database hands back first, and the page reads `properties[0]`. Newest first everywhere puts New job on the new house for a customer who moved. The office's own sheets always send the one chosen.
+4. **Tech policy: `deny`**, as for changing an address. Row in `docs/plans/2026-12-02-tech-scope.md`, attempt in the sweep of `src/api/v1/tech-scope.test.ts`.
+5. **`docs/DATA_MODEL.md`:** `property.address`, `property.town`, `property.lat, lng` and the yard fields gain "added by the office: `properties.create`"; a row for the event.
+
+## What the screens need
+
+1. `customerPageOf` hands every property, not the first (`customer-page-model.ts`, `(shell)/customers/load.ts`), with its count of complete visits, and `at` on each job when there are two or more.
+2. `LiveCustomer.property` and `address` become the list; `PropertiesCard` takes the card's place for everyone and `propertyCard` and `onNewJob` go away.
+3. A server action over `properties.create` in `visit-action-set.ts`; `addressEditOf` for a property that does not exist yet.
+4. `chooseProperty` becomes the rule in `CustomerPicker`, so New job and New quote both ask. New quote already sends the property (`propertyIdFor`) but never shows the choice.
+5. The top notice, Address needed, looks at each property, not only the first.
+6. Tests: the handler, the sweep, the page model, and one walk in `e2e/office.spec.ts` (add a property, New job at it, the job page names it).
+
+## Questions for Hannah, one at a time
+
+1. **May a customer with two homes have a Season Pass at each?** Today the second is refused: one pass per customer per season, and the yearly carry-on follows the same rule (`passes.sell`, `carryPassesOn`; row G). Recommended: yes, one pass per property per season. Until it is answered, Sell a Season Pass at the second house is refused as today.
+2. **When a customer moves, what happens to their Season Pass?** It stays at the old house, and the carry-on would make next year's visits there. Recommended: the office cancels the old pass and sells one at the new house, as it can today; nothing moves by itself.
+
+## Not in this
+
+- Removing or hiding an old property. Jobber's delete takes the work with it, which we do not want. An old house stays in the list.
+- The customer adding a property from their own account. A booking at a new address by the same email already makes one.
+- Choosing the property when Season Pass visits are carried on.

@@ -1,4 +1,5 @@
 import "server-only"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { personOn } from "@/lib/messaging/texter"
 import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm"
 import { z } from "zod"
@@ -87,7 +88,7 @@ export const visitsCancelSelf = defineHandler({
     const origin = readAppUrl()
     const [customer] = await ctx.db.select().from(s.customer).where(eq(s.customer.id, visit.customerId))
     if (customer) {
-      await queueMessage(ctx.db, { organizationId: org, customerId: customer.id, visitId: visit.id, kind: "visit-cancelled", key: visit.id, data: { ...baseData(origin, customer), serviceName: kindName(visit.kind), address: row.address, day: visit.scheduledOn, paid: Math.max(held, 0), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), person: await personOn(ctx.db, org, visit.personId) } })
+      await queueMessage(ctx.db, { organizationId: org, customerId: customer.id, visitId: visit.id, kind: "visit-cancelled", key: visit.id, data: { ...baseData(origin, customer), serviceName: kindName(visit.kind), address: customerStreet(row.address), day: visit.scheduledOn, paid: Math.max(held, 0), visitUrl: visitLinkUrl(origin, visit.id, visit.customerId), person: await personOn(ctx.db, org, visit.personId) } })
     }
     await alertCustomerChange(ctx, visit, { change: "cancelled", from: visit.scheduledOn, hasPayment: held > 0 })
     return { id: visit.id, status, jobCancelled }

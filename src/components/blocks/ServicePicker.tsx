@@ -6,7 +6,7 @@ import { REQUEST_QUOTE, type ServiceEntry } from "@/lib/booking/services"
 import { cn } from "@/lib/utils"
 import { ServiceCard } from "./ServiceCard"
 import { optionClass } from "./option-styles"
-import { ServiceIcon } from "./ServiceIcon"
+import { ServiceIcon } from "@/components/ui/ServiceIcon"
 
 // The list of service cards on the booking form's Service step (docs/plans/2026-11-19-booking-form-design.md). Each card is a ServiceCard and the whole card is the choice: one press chooses
 // the service and the chosen card opens to show what is included; a second press removes the choice; choosing another card replaces it. The Season Pass is first. "Need a quote?" is a quiet

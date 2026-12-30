@@ -118,7 +118,7 @@ export function RescheduleSheet({ service, address, currentDay, days, textHref, 
           <>
             <DialogHeader className="px-4 pt-6 pb-4 pr-12 sm:px-6">
               <DialogTitle className={DIALOG_TITLE}>{title}</DialogTitle>
-              <DialogDescription className="type-ui-body">{`${service}, ${address}`}</DialogDescription>
+              <DialogDescription className="type-ui-body">{[service, address].filter(Boolean).join(", ")}</DialogDescription>
             </DialogHeader>
             {calendar.length === 0 || (timed && !calendar.some((o) => o.times.length > 0)) ? (
               <div className="space-y-3 px-4 pb-6 sm:px-6">

@@ -83,6 +83,8 @@ export async function loadQuotesList(ctx: Ctx): Promise<{ quotes: QuoteRecord[];
 export interface QuotePageData {
   /** the real id every action sends */
   id: string
+  /** the property the quote is for, whose address the notice adds */
+  propertyId: string
   quote: QuoteRecord
   /** the other quotes of a revision, by number */
   others: QuoteRecord[]
@@ -126,6 +128,7 @@ export async function loadQuotePage(ctx: Ctx, id: string): Promise<QuotePageData
   const made = q.jobId ? customer.jobs.find((j) => j.id === q.jobId) : undefined
   return {
     id: q.id,
+    propertyId: q.propertyId,
     quote: record,
     others,
     job: made ? approvedJobOf(record, { id: made.id, total: made.total, status: made.status }) : undefined,

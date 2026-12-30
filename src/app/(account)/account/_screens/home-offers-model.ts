@@ -16,7 +16,7 @@ import { inBookableWindow } from "@/lib/services-window"
 import { passSeasonOn } from "@/lib/season-pass"
 import { portalTimeline } from "@/lib/portal/timeline"
 import { priceRule } from "@/components/blocks/service-card-model"
-import { iconFor, type ServiceIconName } from "@/components/blocks/ServiceIcon"
+import { iconFor, type ServiceIconName } from "@/components/ui/ServiceIcon"
 
 export interface HomeOffer {
   key: BookingKey
