@@ -313,6 +313,7 @@ export const QuoteArchivesItsRequestTest: Story = {
     await expect(await c.findByText(/Archived as No answer\. Rosa's request is archived too\./)).toBeInTheDocument()
     // the request is back in the list, Archived, and its page says it became a quote that was archived
     await userEvent.click(canvasElement.querySelector<HTMLElement>('a[data-sidebar="menu-button"][href="/admin/requests"]')!)
+    await userEvent.click(await c.findByRole("tab", { name: /^Archived/ }))
     await userEvent.click(await c.findByRole("button", { name: "Rosa Delgado" }))
     await expect(await c.findByRole("heading", { level: 1, name: "This request became a quote that was archived" })).toBeInTheDocument()
     await expect(await c.findByText(/archived as No answer\. This request is archived with it\./)).toBeInTheDocument()

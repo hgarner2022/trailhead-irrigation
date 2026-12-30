@@ -1,6 +1,9 @@
 "use client"
 
+import { useMemo } from "react"
 import { Button } from "@/components/ui/button"
+import { ViewTabs, inOrder, useListViews, type ListView } from "@/components/blocks/ListViews"
+import { JOB_COLUMN_ORDER, JOB_VIEWS } from "../list-view-sets"
 import { DataGrid, type GridColumnDef } from "@/components/blocks/DataGrid"
 import type { GridCardSlots } from "@/components/blocks/DataGridCard"
 import { recordHref } from "@/components/blocks/record-preview-model"
@@ -62,11 +65,18 @@ const OPENED_COLUMNS = withoutHref(jobGridColumns)
 
 /** The grid alone: what the prototype's Jobs list and the live one both draw. */
 export function JobsGrid({ rows, defaultFilters, onOpen, statusOptions = GRID_STATUS_OPTIONS, whoOptions = WHO_OPTIONS, billingOptions = GRID_BILLING_OPTIONS, serviceOptions = SERVICE_OPTIONS }: JobsGridProps) {
+  // a link with a filter (`?money=`, `?status=`, `?kind=`) may ask for finished work, so it opens on All
+  const shown = useListViews(rows, JOB_VIEWS as ListView<GridJob>[], defaultFilters?.length ? "all" : undefined)
+  const base = onOpen ? OPENED_COLUMNS : jobGridColumns
+  const columns = useMemo(() => inOrder(base, JOB_COLUMN_ORDER), [base])
+  const viewEmpty = rows.length > 0
   return (
+    <div className="flex flex-col gap-3">
+    <ViewTabs tabs={shown.tabs} value={shown.view} onChange={shown.setView} />
     <DataGrid
-      columns={onOpen ? OPENED_COLUMNS : jobGridColumns}
+      columns={columns}
       card={jobGridCard}
-      data={rows}
+      data={shown.data}
       getRowId={(r) => r.id}
       search={{ column: "name", placeholder: "Search by name or street" }}
       filters={[
@@ -82,9 +92,10 @@ export function JobsGrid({ rows, defaultFilters, onOpen, statusOptions = GRID_ST
       exportName="jobs"
       pageSize={25}
       noMatchTitle="No jobs match."
-      emptyTitle="No jobs yet"
-      emptyLine="Jobs appear here as passes are sold and work is booked. Add one with New job."
+      emptyTitle={viewEmpty ? "No jobs match." : "No jobs yet"}
+      emptyLine={viewEmpty ? "" : "Jobs appear here as passes are sold and work is booked. Add one with New job."}
     />
+    </div>
   )
 }
 

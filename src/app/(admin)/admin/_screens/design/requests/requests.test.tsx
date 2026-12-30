@@ -102,7 +102,7 @@ describe("Requests list", () => {
   it("lists the open requests, New first, with the match as text and a status pill; one that became a job or a quote has left", () => {
     render(<RequestsList requests={REQUEST_FIXTURES} now={REQUESTS_NOW} onOpen={() => undefined} />)
     const rows = screen.getAllByRole("row")
-    expect(rows).toHaveLength(7)
+    expect(rows).toHaveLength(5)
     expect(screen.queryByText("Beth Orr")).toBeNull()
     expect(screen.queryByText("Accepted")).toBeNull()
     expect(screen.queryByText("Job created")).toBeNull()
@@ -116,7 +116,7 @@ describe("Requests list", () => {
   })
   it("shows a request again, Archived, when its quote was archived", () => {
     const archived: RequestData = { ...req("rq-beth"), archived: { reason: "No answer", at: REQUESTS_NOW } }
-    render(<RequestsList requests={[archived]} now={REQUESTS_NOW} onOpen={() => undefined} />)
+    render(<RequestsList requests={[archived]} now={REQUESTS_NOW} onOpen={() => undefined} initialView="archived" />)
     const row = screen.getAllByRole("row")[1]!
     expect(within(row).getByRole("button", { name: "Beth Orr" })).toBeInTheDocument()
     expect(within(row).getByText("Archived", { selector: "[data-slot=status-pill]" })).toBeInTheDocument()

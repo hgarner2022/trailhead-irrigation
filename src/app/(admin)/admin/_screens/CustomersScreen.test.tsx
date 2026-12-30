@@ -6,7 +6,7 @@ import { withFixtureContact } from "@/lib/admin/fixtures/contact"
 import type { AdminData } from "@/lib/admin/types"
 import { CustomersScreen } from "./CustomersScreen"
 
-// The live Customers list is the reviewed prototype's: Customer, Status, Property, Next visit, Unpaid, Season Pass and the row's New job; one filter, Status.
+// The live Customers list is the reviewed prototype's: Customer, Status, Property, Next visit, Unpaid, Season Pass and the row's New job; views over the list.
 
 const full = withFixtureContact(snapshot as AdminData)
 // Three customers on the first page: Andrea (an active pass, two jobs needing a day), Reese (a day set) and Amy (an unpaid attempt).
@@ -25,6 +25,7 @@ beforeAll(() => {
 })
 
 const headers = () => screen.getAllByRole("columnheader").map((h) => h.textContent?.replace(/,? sorted.*$/, "").trim())
+const openView = (name: string) => userEvent.click(screen.getByRole("tab", { name: new RegExp(`^${name}`) }))
 const rowOf = (name: string) => screen.getByRole("link", { name }).closest("tr")!
 
 describe("CustomersScreen table", () => {
@@ -43,22 +44,20 @@ describe("CustomersScreen table", () => {
     expect(screen.queryByRole("link", { name: `${amy.firstName} ${amy.lastName}` })).toBeNull()
   })
 
-  it("has one filter, Status, and says the count and the passes in the header", () => {
+  it("has the views with their counts, Current open, and says the count and the passes in the header", () => {
     render(<CustomersScreen data={data} today={TODAY} />)
-    expect(screen.getAllByRole("button", { name: "Status" }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual([expect.stringMatching(/^Current3$/), expect.stringMatching(/^Active/), expect.stringMatching(/^New/), expect.stringMatching(/^Past customer/), "Archived0"])
+    expect(screen.getByRole("tab", { name: /^Current/ })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByText(/3 customers, \d+ with a pass\./)).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Show archived", pressed: false })).toBeInTheDocument()
   })
 
-  it("hides an archived customer until Show archived is pressed, and leaves them out of the header's count until then", async () => {
+  it("keeps an archived customer under Archived, and leaves them out of the header's count", async () => {
     const marked: AdminData = { ...data, clients: data.clients.map((c) => (c.id === amy.id ? { ...c, archivedAt: "2026-11-06T17:00:00Z" } : c)) }
     render(<CustomersScreen data={marked} today={TODAY} />)
     expect(screen.queryByRole("link", { name: `${amy.firstName} ${amy.lastName}` })).toBeNull()
     expect(screen.getByText(/2 customers, \d+ with a pass\./)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Show archived" }))
+    await openView("Archived")
     expect(within(rowOf(`${amy.firstName} ${amy.lastName}`)).getByText("Archived")).toBeInTheDocument()
-    expect(screen.getByText(/3 customers, \d+ with a pass\./)).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Show archived", pressed: true })).toBeInTheDocument()
   })
 
   it("marks a Do not service customer with the tag beside the name, the reason as its tooltip", () => {

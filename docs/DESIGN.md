@@ -1,5 +1,20 @@
 # Design contract for the app surfaces
 
+## List views
+
+Every list opens on what still needs someone; finished, canceled and archived rows are one press away, and nothing is deleted (Hannah, Dec 29 2026; research in `docs/plans/2026-12-29-list-views-research.md`). One row of views with counts sits over each grid (`ViewTabs`, `src/components/blocks/ListViews.tsx`); every list's views, sorts and column order are in ONE file, `_screens/list-view-sets.ts`. The first view opens. Search and filters narrow inside the open view. A link or address that arrives with a filter opens the view that holds what it asks for, usually All, so it never lands on an empty list.
+
+| List | Views | Rows |
+|---|---|---|
+| Schedule List | Upcoming, Late, Unscheduled, Complete, All | soonest day first; Complete newest first |
+| Jobs | Open, Unpaid, Complete, Canceled, All | Open: late, today, soonest, Unscheduled |
+| Invoices | Unpaid, Past due, Paid, All | past due first |
+| Quotes | Open, Draft, Sent, Approved, Declined, Archived (replaced too), All | longest waiting first |
+| Requests | Open, New, Archived | New first, then newest |
+| Customers | Current, Active, New, Past customer, Archived | A to Z |
+
+A new list gets its views in the same file. There is no "Show archived" button and no status chip that says what a view already says.
+
 ## What this is
 
 These are the rules for every screen in `/admin`, the Season Pass checkout and the customer pass page. They are written for humans and for agents, so that a screen built in March looks like one built in November. The marketing site keeps its own rules in `CLAUDE.md`; this document only covers the app surfaces. A new block needs a story in Storybook and an entry here before it is used on a screen.
@@ -532,7 +547,7 @@ Research: `docs/plans/2026-12-15-season-scheduling-research.md`. Stories: Screen
 
 ### The live Customers list (Dec 10 2026)
 
-`/admin/customers` is the walkthrough's Customers step on real data: **Customer** (the row's one link; the whole row opens `/admin/customers/<id>`), **Status** pill (Active, New, Past customer, Archived), **Property** ("480 Briggs St, Erie"; the town alone for a caller who is not sent the street), **Next visit** ("Today", "Mon, May 3" or "None"), **Unpaid** (an amount or a dash), **Season Pass** (the chip "Season Pass 2027" while a pass is active) and the row's **New job** outline button, which opens the one New job sheet with that customer chosen. One filter, Status, opens on Active, New and Past customer; search matches the name or the street. A phone gets the card (name, property, status, next visit, unpaid at the right). A tech has no Unpaid column. The status and the next visit come from `customerFactsOf` (`_screens/customer-status-facts.ts`), the one function the customer's page also reads, so a row and its page agree. Since Dec 16 2026 an archived customer is hidden until the header's **Show archived** button is pressed (the prototype's own: outline, filled while pressed; the Status filter then opens on every status, Archived among its options, and the header's count leaves archived customers out until then), and a customer marked Do not service carries the red `DoNotServiceTag` beside the name. The old columns (Town, Phone, Pass status, Scheduled, Last visit, Marketing) and filters (Town, Pass, Scheduled, Marketing) and the Send pass offer bulk action are gone; Cmd+K still finds a customer by phone, email or pass number.
+`/admin/customers` is the walkthrough's Customers step on real data: **Customer** (the row's one link; the whole row opens `/admin/customers/<id>`), **Status** pill (Active, New, Past customer, Archived), **Property** ("480 Briggs St, Erie"; the town alone for a caller who is not sent the street), **Next visit** ("Today", "Mon, May 3" or "None"), **Unpaid** (an amount or a dash), **Season Pass** (the chip "Season Pass 2027" while a pass is active) and the row's **New job** outline button, which opens the one New job sheet with that customer chosen. Views over the list (below, "List views") open on Current (Active, New and Past customer), read A to Z, and keep an archived customer under Archived; search matches the name or the street. A phone gets the card (name, property, status, next visit, unpaid at the right). A tech has no Unpaid column. The status and the next visit come from `customerFactsOf` (`_screens/customer-status-facts.ts`), the one function the customer's page also reads, so a row and its page agree. The header's count leaves archived customers out, and a customer marked Do not service carries the red `DoNotServiceTag` beside the name. The old columns (Town, Phone, Pass status, Scheduled, Last visit, Marketing) and filters (Town, Pass, Scheduled, Marketing) and the Send pass offer bulk action are gone; Cmd+K still finds a customer by phone, email or pass number.
 
 ## Field app (the Trailhead iPhone app, Dec 1 2026; Storybook only)
 

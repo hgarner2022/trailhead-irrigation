@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { BILLS_OUT, billingWords, billsChip, billsOut, filterFrom, jobHeading, jobRows, jobsContext, moneyCell, serviceOptions, jobService, type JobRow } from "./jobs-model"
+import { billingWords, filterFrom, jobHeading, jobRows, jobsContext, moneyCell, serviceOptions, jobService, type JobRow } from "./jobs-model"
 import { BILLING_OPTIONS, gridJobOf, statusOptionsOf } from "./jobs-grid-model"
 import { GRID_WORDS } from "./design/job-grid-words"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
@@ -143,10 +143,6 @@ describe("filters and the header line", () => {
     expect(statusOptionsOf(rows.map(gridJobOf)).map((o) => o.label)).toEqual([...statusOptionsOf([]).map((o) => o.label), GRID_WORDS["needs-a-quote"]])
   })
   it("counts the invoices out as the two bill states and offers them as the chip's filter", () => {
-    expect(BILLS_OUT).toEqual(["bill-sent", "overdue"])
-    expect(billsOut(rows)).toBe(2)
-    expect(billsChip(2)).toBe("2 invoices out")
-    expect(billsChip(1)).toBe("1 invoice out")
     expect(filterFrom("billing", "bill-sent,overdue", BILLING_OPTIONS)).toEqual([{ column: "billing", values: ["bill-sent", "overdue"] }])
     expect(filterFrom("billing", "nonsense", BILLING_OPTIONS)).toEqual([])
     expect(filterFrom("billing", undefined, BILLING_OPTIONS)).toEqual([])

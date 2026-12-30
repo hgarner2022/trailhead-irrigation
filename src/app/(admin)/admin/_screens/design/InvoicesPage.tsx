@@ -1,5 +1,7 @@
 "use client"
 
+import { ViewTabs, useListViews, type ListView } from "@/components/blocks/ListViews"
+import { INVOICE_VIEWS } from "../list-view-sets"
 import { useMemo, useState } from "react"
 import { CircleDollarSign, Clock, Receipt, Send } from "lucide-react"
 import { DataGrid, type GridColumnDef } from "@/components/blocks/DataGrid"
@@ -57,7 +59,8 @@ export function InvoicesPage({ rows, initialFilters = [] }: InvoicesPageProps) {
   const [remind, setRemind] = useState<InvoiceListRow | null>(null)
   const [collect, setCollect] = useState<InvoiceListRow | null>(null)
   const t = invoiceTotals(rows)
-  const data = sortInvoiceRows(rows)
+  const data = useMemo(() => sortInvoiceRows(rows), [rows])
+  const shown = useListViews(data, INVOICE_VIEWS as ListView<InvoiceListRow>[], initialFilters.length ? "all" : undefined)
   const people = [...new Set(rows.map((r) => r.who))].sort().map((w) => ({ value: w, label: w }))
 
   const columns = useMemo<GridColumnDef<InvoiceListRow>[]>(
@@ -93,7 +96,10 @@ export function InvoicesPage({ rows, initialFilters = [] }: InvoicesPageProps) {
     sub,
     icon,
     tone: alert && any ? ("alert" as const) : ("plain" as const),
-    ...(any ? { onClick: () => setPreset({ key, filters: values ? [{ column: "status", values }] : [] }) } : {}),
+    ...(any ? { onClick: () => {
+          shown.setView(key)
+          setPreset({ key, filters: [] })
+        } } : {}),
   })
   const plural = (n: number) => `${n} ${n === 1 ? "invoice" : "invoices"}`
   const band = [
@@ -107,11 +113,12 @@ export function InvoicesPage({ rows, initialFilters = [] }: InvoicesPageProps) {
     <div data-slot="invoices-page" className="flex flex-col gap-4">
       <PageHeader title="Invoices" context={rows.length ? `${t.unpaid.count} out, ${money(t.unpaid.total)} unpaid.` : "No invoices yet."} />
       <SummaryBand items={band} />
+      <ViewTabs tabs={shown.tabs} value={shown.view} onChange={shown.setView} />
       <DataGrid
         key={preset.key}
         columns={columns}
         card={CARD}
-        data={data}
+        data={shown.data}
         getRowId={(r) => r.id}
         search={{ column: "number", placeholder: "Search by number or name" }}
         filters={[
@@ -124,8 +131,8 @@ export function InvoicesPage({ rows, initialFilters = [] }: InvoicesPageProps) {
         exportName="invoices"
         pageSize={25}
         noMatchTitle="No invoices match."
-        emptyTitle="No invoices yet"
-        emptyLine="An invoice shows here when a done job is sent to be paid."
+        emptyTitle={rows.length ? "No invoices match." : "No invoices yet"}
+        emptyLine={rows.length ? "" : "An invoice shows here when a done job is sent to be paid."}
       />
       {remind && <ReminderDialog who={reachOf(remind)} invoice={{ number: remind.number, amount: money(remind.amount), service: remind.jobName.toLowerCase(), dueOn: shortDate(remind.dueOn), pastDue: remind.status === "past-due" }} onClose={() => setRemind(null)} onSend={() => toast(`Reminder texted to ${remind.customer.split(" ")[0]}`)} />}
       {collect && <CollectDialog who={reachOf(collect)} amount={collect.balance} card={{ brand: "Visa", last4: "4242" }} invoice={{ number: collect.number, jobName: collect.jobName, amount: money(collect.balance) }} onClose={() => setCollect(null)} />}
