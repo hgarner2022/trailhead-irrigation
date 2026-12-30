@@ -23,6 +23,8 @@ export interface MoneyWord {
 export interface CustomerJobRow {
   id: string
   name: string
+  /** the street the job is at, said only for a customer with more than one property */
+  at?: string
   /** open jobs sort above closed ones */
   open: boolean
   /** newest first within open and closed: the day of its next or last visit, ISO */

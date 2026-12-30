@@ -24,6 +24,7 @@ import { ScheduleForFacts, type ScheduleResult } from "./ScheduleDialog"
 import { NOW, noop, noteOk, type FooterPlan, type JobPageData, type PastVisit, type PillData } from "./job-fixtures"
 import { money } from "@/lib/admin/format"
 import { TextLink } from "@/components/blocks/TextLink"
+import { ADDRESS_NEEDED } from "../address-fields-model"
 
 // The cards the one-trip, Season Pass and return-trip job pages share, so a card reads the same on every job (the rules are in
 // docs/plans/2026-11-19-admin-page-layout-research.md): the badges for the header, the summary band's four cells, the aside (Customer,
@@ -160,7 +161,7 @@ export function Aside({ customer, customerId, phone, channel, where, notes, past
           <RecordFacts divided rows={facts} />
         </SectionCard>
       )}
-      {pastVisits && <PastVisitsCard street={street} visits={pastVisits} total={pastTotal ?? pastVisits.length} customerId={customerId} />}
+      {pastVisits && street !== ADDRESS_NEEDED && <PastVisitsCard street={street} visits={pastVisits} total={pastTotal ?? pastVisits.length} customerId={customerId} />}
       <SectionCard title="Notes and history" id="notes-h">
         <NotesAndHistory bare lines={notes} onAddNote={noteOk} now={NOW} />
       </SectionCard>

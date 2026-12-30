@@ -16,6 +16,8 @@ import { MIN_QUERY, NO_MATCH_QUERY, type PlaceProvider, type PlaceSuggestion } f
 // parent (`onNoMatch`), which opens its typed fields.
 
 export interface AddressSearchProps {
+  /** the input's id, when a `FormRow` or a label of the caller's names it */
+  id?: string
   /** what is in the box */
   value: string
   /** the address picked from the list, or null while the customer is still typing */
@@ -39,7 +41,7 @@ export interface AddressSearchProps {
 const DEBOUNCE_MS = 150
 const LOOKUP_FAILED = "We couldn't look that address up just now. Try again in a moment."
 
-export function AddressSearch({ value, picked, provider, onChange, onPick, onNoMatch, problem, name, label = "Street address", placeholder = "Start typing your address", autoFocus, className }: AddressSearchProps) {
+export function AddressSearch({ id: given, value, picked, provider, onChange, onPick, onNoMatch, problem, name, label = "Street address", placeholder = "Start typing your address", autoFocus, className }: AddressSearchProps) {
   const id = useId()
   const listId = `${id}-list`
   const noteId = `${id}-note`
@@ -116,6 +118,7 @@ export function AddressSearch({ value, picked, provider, onChange, onPick, onNoM
     <div data-slot="address-search" className={cn("relative", className)}>
       <div className="relative">
         <Input
+          id={given}
           role="combobox"
           name={name}
           aria-label={label}

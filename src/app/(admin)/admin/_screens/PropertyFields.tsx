@@ -12,6 +12,12 @@ import type { Yard } from "@/lib/admin/types"
 import type { VisitActions, YardChanges } from "./visit-actions-types"
 import { propertyLines } from "./customers-model"
 import { FORM_STATUS, useRunner } from "./use-runner"
+import { AddressFields } from "./AddressFields"
+import { addressProblems, changeLines, hasStreet, noProblems, sameAddress, type PropertyAddress } from "./address-fields-model"
+import { Notice } from "@/components/blocks/Notice"
+import { TextLink } from "@/components/blocks/TextLink"
+import { useServiceArea } from "@/components/blocks/service-area-context"
+import type { PlaceProvider } from "@/lib/places"
 
 // The customer panel's Property block: what is true about the yard, one line per fact that is set, and Edit, which opens the
 // nine fields in place. Save sends only what changed through `properties.update`; a refusal shows in the API's words under
@@ -48,7 +54,25 @@ export function yardChanges(was: Yard, draft: Draft): YardChanges {
   return changes
 }
 
+/** The street, town and ZIP above the yard's fields. PROTOTYPE (docs/plans/2026-12-30-property-addresses-plan.md): no live screen passes it, because `properties.update` takes no address yet. */
+export interface PropertyAddressEdit {
+  value: PropertyAddress
+  provider: PlaceProvider
+  /** the customer's other properties: the same street twice is refused */
+  others?: readonly PropertyAddress[]
+  /** the visits at this property, for what a changed address does to them */
+  visits?: { ahead: number; past: number }
+  /** they moved: a new property, so the work already done stays where it happened */
+  onAddInstead?: () => void
+  /** the property already exists with no address: Save goes through while the three boxes stay empty */
+  canWait?: boolean
+  onSave: (address: PropertyAddress, changes: YardChanges) => void
+}
+
 export interface PropertyFieldsProps {
+  address?: PropertyAddressEdit
+  /** the save button's words: "Add property" for a new one */
+  saveLabel?: string
   propertyId: string
   yard: Yard
   actions?: VisitActions
@@ -56,8 +80,16 @@ export interface PropertyFieldsProps {
   onCancel: () => void
 }
 
-export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: PropertyFieldsProps) {
+export function PropertyFields({ address, saveLabel = "Save", propertyId, yard, actions, onDone, onCancel }: PropertyFieldsProps) {
   const [draft, setDraft] = useState<Draft>(() => draftOf(yard))
+  const [at, setAt] = useState<PropertyAddress | undefined>(address?.value)
+  const [tried, setTried] = useState(false)
+  const serviceArea = useServiceArea()
+  // a property still waiting for its address can have its gate code or zones saved without one
+  const stillMissing = Boolean(address && at && !hasStreet(address.value) && address.canWait && sameAddress(address.value, at))
+  const problems = address && at && !stillMissing ? addressProblems(at, serviceArea, address.others) : {}
+  // only a saved address that now differs has visits to move: a new property and a missing address have none to warn about
+  const moved = Boolean(address && at && hasStreet(address.value) && !sameAddress(address.value, at))
   const { pending, error, run } = useRunner()
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }))
   const text = (key: Exclude<keyof Draft, "mustBeHome" | "zones" | "accessNote" | "notes">, label: string, placeholder?: string, type = "text") => (
@@ -72,6 +104,12 @@ export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: 
   )
   const save = () => {
     const changes = yardChanges(yard, draft)
+    if (address && at) {
+      setTried(true)
+      if (!noProblems(problems)) return
+      address.onSave(at, changes)
+      return onDone()
+    }
     if (!Object.keys(changes).length) return onDone()
     if (!actions) {
       console.info("update property", propertyId, changes)
@@ -88,6 +126,25 @@ export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: 
         save()
       }}
     >
+      {address && at && (
+        <>
+          <AddressFields value={at} onChange={setAt} provider={address.provider} problems={tried ? problems : undefined} />
+          {moved && address.visits && (
+            <Notice role="status" as="div">
+              {changeLines(address.visits)}
+              {address.visits.past > 0 && address.onAddInstead && (
+                <>
+                  {" "}If they moved,{" "}
+                  <TextLink touch="inline" onClick={address.onAddInstead}>
+                    add a property
+                  </TextLink>{" "}
+                  instead.
+                </>
+              )}
+            </Notice>
+          )}
+        </>
+      )}
       <Grid cols={{ base: 2 }} gap="snug" align="stretch">
         <FormRow label="Zones">
           <Input type="number" inputMode="numeric" min={1} max={16} value={draft.zones} onChange={(e) => set("zones", e.target.value)} className={FIELD} />
@@ -107,7 +164,7 @@ export function PropertyFields({ propertyId, yard, actions, onDone, onCancel }: 
       {area("notes", "Property notes", "Anything about the yard that is always true")}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" variant="outline" disabled={pending}>
-          Save
+          {saveLabel}
         </Button>
         <Button type="button" variant="ghost" disabled={pending} onClick={onCancel}>
           Cancel

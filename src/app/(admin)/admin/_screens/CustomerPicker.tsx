@@ -10,6 +10,7 @@ import { matchedProperty, placeOf, streetsOf } from "@/lib/admin/properties"
 import { TOWN_NAMES, type AdminData, type Client, type Property, type Town } from "@/lib/admin/types"
 import { SelectField } from "@/components/blocks/SelectField"
 import { DoNotServiceLine } from "@/components/blocks/DoNotServiceTag"
+import { ChoiceRows } from "@/components/blocks/field"
 
 // The customer block New visit and New pass share: find one of the app's customers by name, street or phone, or add a new
 // one (name, street, town, phone, email, access note). The email gets the same slip check as the checkout ("gmail.con"
@@ -120,15 +121,18 @@ export interface CustomerPickerProps {
   onChange: (next: CustomerChoice) => void
   /** the sheet needs an email: the new-customer box says so and an existing customer with none is asked for one */
   emailRequired?: boolean
+  /** list the properties of a customer who has several, to choose which the work is at. PROTOTYPE (docs/plans/2026-12-30-property-addresses-plan.md): no live screen passes it */
+  chooseProperty?: boolean
   /** a prefix for the field ids, so two sheets on one page never share one */
   idPrefix: string
 }
 
-export function CustomerPicker({ data, customerId, value, onChange, emailRequired = false, idPrefix }: CustomerPickerProps) {
+export function CustomerPicker({ data, customerId, value, onChange, emailRequired = false, chooseProperty = false, idPrefix }: CustomerPickerProps) {
   const { chosen, isNew, person, query } = value
   const matches = useMemo(() => findCustomers(data.clients, query), [data.clients, query])
   const client = data.clients.find((c) => c.id === chosen)
   const at = placeOf(client, value.propertyId)
+  const several = chooseProperty && (client?.properties?.length ?? 0) > 1 ? client!.properties! : undefined
   const setPerson = (next: Partial<Person>) => onChange({ ...value, person: { ...person, ...next } })
   return (
     <fieldset data-slot="customer-picker">
@@ -138,7 +142,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
           <p className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 type-admin-body">
             <span>
               <span className="block font-medium">{fullName(client)}</span>
-              <span className="block text-muted-foreground">{[at.address, at.town].filter(Boolean).join(", ")}</span>
+              {!several && <span className="block text-muted-foreground">{[at.address, at.town].filter(Boolean).join(", ")}</span>}
             </span>
             {!customerId && (
               <Button type="button" variant="ghost" onClick={() => onChange({ ...value, chosen: undefined, propertyId: undefined })}>
@@ -146,6 +150,17 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
               </Button>
             )}
           </p>
+          {several && (
+            <div className="mt-3">
+              <p className={LABEL}>Property</p>
+              <ChoiceRows
+                legend="Property"
+                value={propertyOfChoice(value, data.clients)?.id ?? ""}
+                onChange={(propertyId) => onChange({ ...value, propertyId })}
+                options={several.map((p) => ({ value: p.id, label: p.address ? `${p.address}, ${p.town}` : "Address needed", detail: p.zones ? `${p.zones} zones` : undefined }))}
+              />
+            </div>
+          )}
           {client.doNotService && <DoNotServiceLine reason={client.doNotService.reason} className="mt-2" />}
           {emailRequired && !client.email && (
             <div className="mt-2">
