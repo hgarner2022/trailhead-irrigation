@@ -5,6 +5,7 @@ import { CustomersScreen } from "./CustomersScreen"
 import { HomeScreen } from "./HomeScreen"
 import { ScheduleScreen } from "./ScheduleScreen"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
+import { recordFromAddress } from "@/lib/admin/record-url"
 import { useRecordInAddress } from "./use-record"
 
 // Every screen that used to open the customer in a panel now sends `?customer=<id>` (a link, a bookmark, an old email) to the customer's own page, and anything that opens a
@@ -34,6 +35,14 @@ describe("?customer= reaches the customer's page", () => {
     router.replace.mockClear()
     wrap(node())
     expect(router.replace).toHaveBeenCalledWith(`/admin/customers/${id}`)
+  })
+
+  it("does not take New quote for a customer (?new=1&customer=) for a customer to open", () => {
+    router.replace.mockClear()
+    window.history.replaceState(null, "", `/admin/quotes?new=1&customer=${id}`)
+    renderHook(() => useRecordInAddress(recordFromAddress()))
+    expect(router.replace).not.toHaveBeenCalled()
+    window.history.replaceState(null, "", "/")
   })
 
   it("opening a customer from anywhere (a Customer line, Cmd+K, the Messages drawer) pushes the page, not a panel", () => {

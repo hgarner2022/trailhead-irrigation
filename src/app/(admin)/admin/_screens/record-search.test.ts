@@ -114,6 +114,13 @@ describe("searchRecords", () => {
     expect(Number(all.title.match(/\d+/)![0])).toBeGreaterThan(3)
   })
 
+  it("finds a phone number typed the way the app writes it, or with +1, dashes or dots", () => {
+    const own = jobsData.clients.find((c) => c.address && c.phone)!
+    const d = own.phone!.replace(/\D/g, "").slice(-10)
+    const [area, mid, last] = [d.slice(0, 3), d.slice(3, 6), d.slice(6)]
+    for (const typed of [`(${area}) ${mid}-${last}`, `+1 ${area}-${mid}-${last}`, `${area}.${mid}.${last}`, `${mid}-${last}`]) expect(searchRecords(jobsData, JOBS_TODAY, typed).map((h) => h.id), typed).toContain(own.id)
+  })
+
   it("shows a customer's phone and email under the name, so two of one name are told apart", () => {
     const withBoth = jobsData.clients.find((c) => c.phone && c.email)!
     const hit = searchRecords(jobsData, JOBS_TODAY, withBoth.email!.toLowerCase()).find((h) => h.kind === "customer" && h.id === withBoth.id)!

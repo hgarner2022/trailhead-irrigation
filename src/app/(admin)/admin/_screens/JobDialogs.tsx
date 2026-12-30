@@ -7,10 +7,10 @@ import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { DayField } from "@/components/blocks/DayField"
 import { FormRow } from "@/components/blocks/FormRow"
 import { SERVICE_LIST } from "@/lib/services"
-import { OFFICE_KINDS } from "@/lib/admin/visit-defaults"
 import type { AdminData, ServiceItem } from "@/lib/admin/types"
 import type { Outcome } from "./action-types"
 import type { JobActions } from "./job-actions-types"
+import { officeServices } from "./new-job-model"
 import { servicePriceLine } from "./NewJobService"
 import { useOpenVisit } from "./RecordHost"
 import { SelectField } from "@/components/blocks/SelectField"
@@ -21,18 +21,22 @@ import { SelectField } from "@/components/blocks/SelectField"
 interface VisitProps {
   jobId: string
   data: Pick<AdminData, "services">
+  /** the yard's zones: the band and the price a service has here */
+  zones?: number
+  /** the job waits with a quote's lines and has no visit: its first visit is that work, at the quote's price, so the service's own price is not said */
+  quoted?: boolean
   today: string
   open: boolean
   onOpenChange: (open: boolean) => void
   actions?: JobActions
 }
 
-export function NewVisitDialog({ jobId, data, today, open, onOpenChange, actions }: VisitProps) {
+export function NewVisitDialog({ jobId, data, zones, quoted = false, today, open, onOpenChange, actions }: VisitProps) {
   const openVisit = useOpenVisit()
-  const services = (data.services ?? (SERVICE_LIST as readonly ServiceItem[])).filter((s) => s.active !== false && (OFFICE_KINDS as readonly string[]).includes(s.kind))
+  const services = officeServices(data.services ?? (SERVICE_LIST as readonly ServiceItem[]), zones)
   const [what, setWhat] = useState("")
   const [day, setDay] = useState("")
-  const service = services.find((s) => s.key === what)
+  const service = services.find((s) => s.service.key === what)?.service
   const input = service ? { serviceKey: service.key, ...(day ? { scheduledOn: day } : {}) } : undefined
   const add = async () => {
     if (!input) return { ok: false as const, message: "Choose what the visit is for." }
@@ -52,13 +56,13 @@ export function NewVisitDialog({ jobId, data, today, open, onOpenChange, actions
       onOpenChange={onOpenChange}
       onConfirm={add}
     >
-      <FormRow label="What is the visit for?" hint={service ? servicePriceLine(service) : undefined}>
+      <FormRow label="What is the visit for?" hint={service && !quoted ? servicePriceLine(service) : undefined}>
         <SelectField value={what} onChange={(e) => setWhat(e.target.value)}>
           <option value="" disabled>
             Choose one
           </option>
           {services.map((s) => (
-            <option key={s.key} value={s.key}>
+            <option key={s.service.key} value={s.service.key}>
               {s.name}
             </option>
           ))}

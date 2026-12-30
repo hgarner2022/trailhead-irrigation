@@ -29,16 +29,16 @@ export const reportsProductsAndServices = defineHandler({
     const done = and(eq(s.visit.organizationId, org), eq(s.visit.status, "completed"))
     const [visits, lines, rule] = await Promise.all([
       ctx.db
-        .select({ id: s.visit.id, kind: s.visit.kind, completedOn: s.visit.completedOn, scheduledOn: s.visit.scheduledOn, serviceName: s.service.name, town: s.property.town, season: s.job.season })
+        .select({ id: s.visit.id, kind: s.visit.kind, completedOn: s.visit.completedOn, scheduledOn: s.visit.scheduledOn, town: s.property.town, season: s.job.season })
         .from(s.visit)
         .innerJoin(s.job, eq(s.job.id, s.visit.jobId))
         .innerJoin(s.property, eq(s.property.id, s.visit.propertyId))
-        .leftJoin(s.service, eq(s.service.id, s.visit.serviceId))
         .where(done),
       ctx.db
-        .select({ visitId: s.lineItem.visitId, quantity: s.lineItem.quantity, unitPrice: s.lineItem.unitPrice, taxable: s.lineItem.taxable, cancelledAt: s.lineItem.cancelledAt })
+        .select({ visitId: s.lineItem.visitId, quantity: s.lineItem.quantity, unitPrice: s.lineItem.unitPrice, taxable: s.lineItem.taxable, cancelledAt: s.lineItem.cancelledAt, serviceName: s.service.name })
         .from(s.lineItem)
         .innerJoin(s.visit, eq(s.visit.id, s.lineItem.visitId))
+        .leftJoin(s.service, eq(s.service.id, s.lineItem.serviceId))
         .where(and(eq(s.lineItem.organizationId, org), done)),
       loadTaxRule(ctx.db, org),
     ])

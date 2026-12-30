@@ -191,6 +191,8 @@ export interface Visit {
   clientName: string
   town: Town
   kind: VisitKind
+  /** a visit of kind "other" (a service added in Settings, water efficiency): the name of what it was sold as, from its first line; the kinds with a name of their own leave it out */
+  serviceName?: string
   status: VisitStatus
   startAt?: string
   isPass: boolean

@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
+import { flushSync } from "react-dom"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -37,6 +38,19 @@ export function SaveBar({ count, lines = [], problems = [], pending = false, mes
     window.addEventListener("beforeunload", ask)
     return () => window.removeEventListener("beforeunload", ask)
   }, [count])
+  // The fields write their edit when they are left. A press on this bar would leave the field first, the new line would push the buttons up from under
+  // the mouse and the press would be lost: so the press keeps the focus where it is, and the click takes the field's edit in and then acts on it.
+  const latest = useRef({ onSave, onDiscard, blocked: problems.length > 0 })
+  useLayoutEffect(() => {
+    latest.current = { onSave, onDiscard, blocked: problems.length > 0 }
+  })
+  const keepFocus = (e: React.MouseEvent) => e.preventDefault()
+  const press = (what: "onSave" | "onDiscard") => {
+    const field = document.activeElement
+    if (field instanceof HTMLElement && field.matches("input, textarea, select")) flushSync(() => field.blur())
+    if (what === "onSave" && latest.current.blocked) return
+    latest.current[what]()
+  }
   if (count === 0 && !message) return null
   return (
     <div data-slot="save-bar" className={cn("sticky bottom-[4.5rem] z-30 rounded-lg border border-border bg-background px-4 py-3 shadow-md md:bottom-4", className)}>
@@ -48,10 +62,10 @@ export function SaveBar({ count, lines = [], problems = [], pending = false, mes
         </p>
         {count > 0 && (
           <div className="flex gap-2">
-            <Button variant="outline" onClick={onDiscard} disabled={pending}>
+            <Button variant="outline" onMouseDown={keepFocus} onClick={() => press("onDiscard")} disabled={pending}>
               Discard
             </Button>
-            <Button onClick={onSave} disabled={pending || problems.length > 0}>
+            <Button onMouseDown={keepFocus} onClick={() => press("onSave")} disabled={pending || problems.length > 0}>
               Save
             </Button>
           </div>

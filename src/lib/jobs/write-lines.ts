@@ -6,7 +6,7 @@
 // neon-http has no interactive transactions, so a visit can exist briefly without its line if the second
 // statement fails. Recovery is a retry of the creating call; the reconciliation query is "visits not
 // cancelled with no line_item row naming them".
-import { and, eq, inArray, isNull } from "drizzle-orm"
+import { and, asc, eq, inArray, isNull, notInArray } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import type { ServiceKind } from "@/lib/services"
@@ -86,10 +86,21 @@ export async function cancelVisitLines(db: Database, visitIds: readonly string[]
     .where(and(inArray(s.lineItem.visitId, [...visitIds]), isNull(s.lineItem.cancelledAt)))
 }
 
-/** Reprices the visit's line. A visit that has no line yet (a later visit of a one-off job from before the lines) gets one of its kind. */
-export async function setVisitLinePrice(db: Database, visit: { id: string; organizationId: string; jobId: string; kind: ServiceKind }, price: number, now: Date): Promise<void> {
-  const changed = await db.update(s.lineItem).set({ unitPrice: price, updatedAt: now }).where(eq(s.lineItem.visitId, visit.id)).returning({ id: s.lineItem.id })
-  if (changed.length === 0) await insertLines(db, { organizationId: visit.organizationId, jobId: visit.jobId, now }, [{ ...lineForVisitKind(visit.kind, price), visitId: visit.id }])
+/**
+ * Makes the visit come to `price` before tax. Its first live line takes the change and its other lines keep their own prices, so a visit with two lines never comes to twice the
+ * amount; a price below what those come to cannot be reached that way, so nothing changes and it answers false. A visit with no live line gets one of its kind.
+ */
+export async function setVisitLinePrice(db: Database, visit: { id: string; organizationId: string; jobId: string; kind: ServiceKind }, price: number, now: Date): Promise<boolean> {
+  const [first, ...rest] = await db.select().from(s.lineItem).where(and(eq(s.lineItem.visitId, visit.id), isNull(s.lineItem.cancelledAt))).orderBy(asc(s.lineItem.createdAt), asc(s.lineItem.id))
+  if (first) {
+    const left = price - rest.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
+    if (left < 0) return false
+    const each = left / first.quantity
+    await db.update(s.lineItem).set({ ...(Number.isInteger(each) ? { unitPrice: each } : { quantity: 1, unitPrice: left }), updatedAt: now }).where(eq(s.lineItem.id, first.id))
+    return true
+  }
+  await insertLines(db, { organizationId: visit.organizationId, jobId: visit.jobId, now }, [{ ...lineForVisitKind(visit.kind, price), visitId: visit.id }])
+  return true
 }
 
 /** The lines of visits being taken away (a refused day takes a New visit back): gone before the visits they point at. */
@@ -119,12 +130,34 @@ export interface NewJobLine {
   now: Date
 }
 
-/** Adds one line to a sold job (no visit: it is on the job as a whole) and answers the row. */
+/** The job's one live visit: what its lines are paid for. None when it has no visit yet, or several. */
+async function onlyVisitOf(db: Database, jobId: string): Promise<string | null> {
+  const live = await db.select({ id: s.visit.id }).from(s.visit).where(and(eq(s.visit.jobId, jobId), notInArray(s.visit.status, ["cancelled", "skipped"])))
+  return live.length === 1 ? live[0]!.id : null
+}
+
+/**
+ * Whether the job has priced work and no visit yet (an approved quote's lines wait on the job until the office adds the visit): its first visit is that work, so it takes these lines and no
+ * second price. False once a live visit is there: another visit is work of its own.
+ */
+export async function hasWaitingLines(db: Database, jobId: string): Promise<boolean> {
+  const live = await db.select({ id: s.visit.id }).from(s.visit).where(and(eq(s.visit.jobId, jobId), notInArray(s.visit.status, ["cancelled", "skipped"]))).limit(1)
+  if (live.length > 0) return false
+  const waiting = await db.select({ id: s.lineItem.id }).from(s.lineItem).where(and(eq(s.lineItem.jobId, jobId), isNull(s.lineItem.visitId), isNull(s.lineItem.cancelledAt))).limit(1)
+  return waiting.length > 0
+}
+
+/** Moves the job's waiting lines onto its first visit (`to` the visit, `from` null), or back onto the job when that visit is taken away again. */
+export async function moveWaitingLines(db: Database, jobId: string, { from, to }: { from: string | null; to: string | null }, now: Date): Promise<void> {
+  await db.update(s.lineItem).set({ visitId: to, updatedAt: now }).where(and(eq(s.lineItem.jobId, jobId), from ? eq(s.lineItem.visitId, from) : isNull(s.lineItem.visitId), isNull(s.lineItem.cancelledAt)))
+}
+
+/** Adds one line to a sold job and answers the row. On a job with one visit it is paid with that visit, so it goes on it; with no visit yet, or several, it is on the job as a whole. */
 export async function addJobLine(db: Database, line: NewJobLine): Promise<typeof s.lineItem.$inferSelect> {
   const { now, ...rest } = line
   const [row] = await db
     .insert(s.lineItem)
-    .values({ ...rest, description: rest.description ?? null, serviceId: rest.serviceId ?? null, visitId: null, createdAt: now, updatedAt: now })
+    .values({ ...rest, description: rest.description ?? null, serviceId: rest.serviceId ?? null, visitId: await onlyVisitOf(db, rest.jobId), createdAt: now, updatedAt: now })
     .returning()
   return row!
 }

@@ -30,10 +30,10 @@ describe("lines.add", () => {
   it("adds a free line to an open job and answers the new total; a service copies its name, description and taxable flag", async () => {
     const v = await install()
     const free = await callApi(as(), linesAdd, { jobId: v.jobId, name: "Rotors, 12", quantity: 12, unitPrice: 38 })
-    expect(free).toMatchObject({ jobId: v.jobId, name: "Rotors, 12", quantity: 12, unitPrice: 38, taxable: false, visitId: null, cancelledAt: null, jobTotal: 456 })
+    expect(free).toMatchObject({ jobId: v.jobId, name: "Rotors, 12", quantity: 12, unitPrice: 38, taxable: false, visitId: v.id, cancelledAt: null, jobTotal: 456 })
     const withService = await callApi(as(), linesAdd, { jobId: v.jobId, serviceKey: "repair", unitPrice: 145 })
     const [service] = await db.select().from(s.service).where(eq(s.service.key, "repair"))
-    expect(withService).toMatchObject({ name: service!.name, description: service!.description, taxable: service!.taxable, unitPrice: 145, jobTotal: 601 })
+    expect(withService).toMatchObject({ name: "Repair", description: service!.description, taxable: service!.taxable, unitPrice: 145, jobTotal: 601 })
     const [row] = await db.select().from(s.lineItem).where(eq(s.lineItem.id, withService.id))
     expect(row!.serviceId).toBe(service!.id)
   })

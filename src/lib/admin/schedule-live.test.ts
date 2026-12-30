@@ -33,6 +33,25 @@ describe("the live Schedule's world", () => {
     expect(w.visits).toEqual([])
   })
 
+  it("keeps the visits of a person who was removed on the calendar, in a last column under their name, until they are done or moved", () => {
+    const theirs = { personId: "person_gone", personName: "Sam Reed" }
+    const w = scheduleWorldOf(withVisits([visit({ id: "a", ...theirs }), visit({ id: "old", ...theirs, status: "completed", startAt: "2026-11-10T16:00:00Z" })]), TODAY)
+    expect(w.people.at(-1)).toMatchObject({ id: "person_gone", name: "Sam Reed", initials: "SR" })
+    expect(w.former).toEqual(["person_gone"])
+    expect(w.visits.map((v) => v.id)).toEqual(["a", "old"])
+    // nothing left to do: the column goes
+    const done = scheduleWorldOf(withVisits([visit({ id: "old", ...theirs, status: "completed" })]), TODAY)
+    expect(done.people.some((p) => p.id === "person_gone")).toBe(false)
+    expect(done.former).toBeUndefined()
+  })
+
+  it("does the same for a person who no longer takes visits but still works here", () => {
+    const people = data.settings.people.map((p, i) => (i === 0 ? { ...p, truck: undefined } : p))
+    const w = scheduleWorldOf({ ...withVisits([visit({ id: "a", personId: people[0]!.id, personName: people[0]!.name })]), settings: { ...data.settings, people } }, TODAY)
+    expect(w.former).toEqual([people[0]!.id])
+    expect(w.visits).toHaveLength(1)
+  })
+
   it("lists a one-off with no day under Unscheduled, with its length in words", () => {
     const w = scheduleWorldOf(withVisits([visit({ id: "u1", jobId: "j1", status: "unscheduled", startAt: undefined, startTime: undefined, scheduledOn: undefined, personId: undefined, minutes: 90 })]), TODAY)
     expect(w.visits).toEqual([])

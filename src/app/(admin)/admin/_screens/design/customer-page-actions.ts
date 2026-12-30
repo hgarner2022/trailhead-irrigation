@@ -50,7 +50,7 @@ export function customerHeader(f: CustomerHeaderFacts): CustomerHeader | null {
   const collect: HeaderAct | undefined = (f.unbuilt || f.canCollect) && f.unpaid && !f.tech ?{ label: "Collect payment", dialog: "collect" } : undefined
   const second = collect ?? call
   const secondary: CustomerHeader["secondary"] = second ? [message, second] : [message]
-  // A pass renews itself, so a holder has no sell action at all.
+  // A pass renews itself, so a holder has no sell action at all; one whose pass was canceled or is over holds none and may buy again.
   const sell: HeaderAct[] = f.hasPass ? [] : [f.live ? { label: "Sell a Season Pass", dialog: "sell-pass" as const } : { label: "Sell a Season Pass", href: `/admin/jobs?new=1&customer=${f.id}&service=season-pass` }]
   const more: HeaderAct[] = [
     ...(f.tech ? [] : [{ label: "Edit", dialog: "edit" as const }]),

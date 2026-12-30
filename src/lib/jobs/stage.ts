@@ -1,6 +1,6 @@
 // The stage of a job, read from facts and never typed (Hannah, Nov 17 2026): Needs a quote, Quote sent, Open, Complete, Canceled.
 // Pure, so the Jobs screen, its filter, its header line and the API say the same word. Decision 2 of the step 6 plan: Canceled
-// (`cancelled_at`, every line canceled, or no live visit), Done (every live visit done), then, for a job that is not a Season
+// (`cancelled_at`, or no live visit; a job whose lines are all canceled is not, Dec 29 2026), Done (every live visit done), then, for a job that is not a Season
 // Pass, Quote sent (a quote sent, none accepted, nothing sold) and Needs a quote (nothing sold and no quote sent, or every line
 // unpriced), else Open. A Season Pass starts Open.
 import type { JobKind } from "./kind"
@@ -43,7 +43,9 @@ export function stageOf(job: StageFacts): JobStage {
   // Done, never Canceled. The office cannot cancel such a job (`jobs.cancel` refuses it), so `cancelledAt` is never set on one.
   const paidFor = paidTotal(job.payments ?? []) > 0
   if (paidFor && (allLinesCancelled || (job.visits.length > 0 && live.length === 0))) return "done"
-  if (allLinesCancelled || (job.visits.length > 0 && live.length === 0)) return "cancelled"
+  // Canceling a line is not canceling the job (Cancel job is): the last line comes off to put another on, and a job read as Canceled with a visit still on
+  // the schedule takes no line, no visit and no Cancel job. With nothing priced it reads Needs a quote below.
+  if (job.visits.length > 0 && live.length === 0) return "cancelled"
   if (live.length > 0 && live.every((v) => v.status === "completed")) return "done"
   if (job.kind !== "pass") {
     if (job.quoteSentOn && !job.quoteAcceptedOn && !job.soldOn) return "quoted"

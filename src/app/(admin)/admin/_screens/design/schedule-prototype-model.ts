@@ -29,6 +29,8 @@ export interface ProtoWorld {
   today: string
   now: { day: string; minutes: number }
   people: Person[]
+  /** the ids in `people` who are off the schedule (removed, or no longer taking visits) but still hold visits ahead: their column stays until those are moved, and nobody can pick them */
+  former?: string[]
   visits: GridBlock[]
   meta: Record<string, Meta>
   unscheduled: ProtoJob[]

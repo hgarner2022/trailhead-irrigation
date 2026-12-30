@@ -56,11 +56,11 @@ describe("POST /api/contact", () => {
     const res = await POST(form({ ...inquiry, email: "maya.saved@example.com" }, { "x-forwarded-for": "198.51.100.7" }))
     expect(res.status).toBe(200)
     const [saved] = (await requests()).filter((r) => r.email === "maya.saved@example.com")
-    expect(saved).toMatchObject({ firstName: "Maya", lastName: "Rowan", phone: "+19705550119", street: "88 Briggs Street, Erie, CO 80516", serviceName: "Full Irrigation Installs", words: "Four zones, new build", source: "contact-form", seenAt: null, archivedAt: null, becameQuoteId: null, customerId: null })
+    expect(saved).toMatchObject({ firstName: "Maya", lastName: "Rowan", phone: "+19705550119", street: "88 Briggs Street", town: "Erie", zip: "80516", serviceName: "Full Irrigation Installs", words: "Four zones, new build", source: "contact-form", seenAt: null, archivedAt: null, becameQuoteId: null, customerId: null })
     expect((await db.select().from(s.customer)).length).toBe(customers)
     expect((await db.select().from(s.job)).length).toBe(jobs)
     const [alert] = await db.select().from(s.adminAlert).where(eq(s.adminAlert.key, saved!.id))
-    expect(alert).toMatchObject({ kind: "quote-request", message: "New request from Maya Rowan, Full Irrigation Installs." })
+    expect(alert).toMatchObject({ kind: "quote-request", message: "New request from Maya Rowan, Full Irrigation Installs, Erie." })
     // the contact email to Ryan is the one email the office gets: the request's own alert email is not queued for a contact post
     expect(held.send).toHaveBeenCalledTimes(1)
     expect((await db.select().from(s.queueItem)).some((q) => q.key.includes(`new-request:${saved!.id}`))).toBe(false)

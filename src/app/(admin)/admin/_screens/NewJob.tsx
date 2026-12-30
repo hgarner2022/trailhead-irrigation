@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { SERVICE_LIST } from "@/lib/services"
 import type { AdminData, ServiceItem, Town } from "@/lib/admin/types"
 import type { BestTimes } from "@/components/blocks/best-times"
-import { CustomerPicker, LABEL, emptyChoice, type CustomerChoice } from "./CustomerPicker"
+import { CustomerPicker, LABEL, emptyChoice, type CustomerChoice, propertyOfChoice } from "./CustomerPicker"
 import { NewJobPass, type NewPassInitial } from "./NewJobPass"
 import { NewJobService, servicePriceLine } from "./NewJobService"
 import { ChoiceRows } from "@/components/blocks/field"
@@ -83,7 +83,7 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
   const groups = useMemo(() => serviceGroups(offered(data)), [data])
   const group = groups.find((g) => g.id === what)
   // The zones box picks the band; the sheet keeps the exact band row so `createVisit` gets its key.
-  const service = group ? bandFor(group, zoneCountOf(zones ?? "", group)) : undefined
+  const service = group ? bandFor(group, zoneCountOf(zones ?? String(propertyOfChoice(choice, data.clients)?.zones ?? ""), group)) : undefined
   const isPass = what === SEASON_PASS
   // the live admin: New quote opens the reviewed New quote sheet here, with what this sheet had (never through the address: a typed customer is personal data)
   const ownQuote = !onNewQuote && actions?.createQuote ? actions.createQuote : undefined
