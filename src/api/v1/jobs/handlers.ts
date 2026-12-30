@@ -11,13 +11,14 @@ import { cleanText } from "@/lib/format/contact"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { cleanContact, cleanYard } from "../customers/handlers"
+import { ADDRESS_NEEDED } from "@/lib/admin/address-needed"
 import { customerFields, propertyInput } from "../customers/schemas"
 import { emitEvent } from "../webhooks/deliver"
 import { Day, Id, Iso, today } from "../shared"
 import { admitCreated, canSee, ownProperties } from "../visible"
 
 /** The street line of the property a job gets when nothing says where the work is (the website form's address is optional). The notes carry the real words. */
-export const PLACEHOLDER_ADDRESS = "Address needed"
+export const PLACEHOLDER_ADDRESS = ADDRESS_NEEDED
 export const PLACEHOLDER_TOWN = "Erie"
 
 const NewCustomer = z.object({ ...customerFields, email: z.email() })

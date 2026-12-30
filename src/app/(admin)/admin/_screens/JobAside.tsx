@@ -14,13 +14,15 @@ import type { JobFacts } from "./job-panel-model"
 import { pastVisitsOf, propertyOfJob, propertyRowsOf } from "./job-page-model"
 import { JobQuoteLink } from "./JobQuoteLink"
 import { PanelNotes } from "./PanelNotes"
+import { needsAddress } from "@/lib/admin/address-needed"
+import { backToProperty, type AddressEdit } from "./AddressFields"
 import { PropertyFields } from "./PropertyFields"
 import type { VisitActions } from "./visit-actions-types"
 
 // The job page's aside (`JobScreen`): the one CustomerCard, the Quote while the job waits on one, the Property with a manager's Edit in place,
 // Past visits at the street, and Notes and history, last. Client.
 
-export function JobAside({ facts, data, today, focus, readOnly, tech, actions, visitActions }: { facts: JobFacts; data: AdminData; today: string; focus: Visit | undefined; readOnly: boolean; tech: boolean; actions?: JobActions; visitActions?: VisitActions }) {
+export function JobAside({ facts, data, today, focus, readOnly, tech, address, actions, visitActions }: { /** PROTOTYPE: the property's address, corrected in Edit */ address?: AddressEdit; facts: JobFacts; data: AdminData; today: string; focus: Visit | undefined; readOnly: boolean; tech: boolean; actions?: JobActions; visitActions?: VisitActions }) {
   const router = useRouter()
   const [editingYard, setEditingYard] = useState(false)
   const { row, client, job } = facts
@@ -36,7 +38,7 @@ export function JobAside({ facts, data, today, focus, readOnly, tech, actions, v
       <CustomerCard
         customer={{ id: row.customerId, name: row.name, ...(client?.doNotService ? { doNotService: client.doNotService } : {}) }}
         {...(client?.phone && !readOnly ? { phone: formatPhone(client.phone) } : {})}
-        address={[street, town ? `${town}, CO` : ""].filter(Boolean)}
+        address={needsAddress(street) ? ["Address needed"] : [street, town ? `${town}, CO` : ""].filter(Boolean)}
       />
       {quote && (
         <SectionCard title="Quote" id="quote-h">
@@ -46,7 +48,7 @@ export function JobAside({ facts, data, today, focus, readOnly, tech, actions, v
       {(rows.length > 0 || editingYard) && (
         <SectionCard title="Property" id="property-h" action={canEditYard && !editingYard ? <TextLink onClick={() => setEditingYard(true)}>Edit</TextLink> : undefined}>
           {editingYard && propertyId && yard ? (
-            <PropertyFields propertyId={propertyId} yard={yard} actions={visitActions} onDone={() => setEditingYard(false)} onCancel={() => setEditingYard(false)} />
+            <PropertyFields propertyId={propertyId} yard={yard} address={address} actions={visitActions} onDone={() => (setEditingYard(false), address && backToProperty())} onCancel={() => setEditingYard(false)} />
           ) : (
             <RecordFacts divided rows={rows} />
           )}

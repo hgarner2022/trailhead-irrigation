@@ -1,5 +1,6 @@
 "use client"
 
+import { needsAddress } from "@/lib/admin/address-needed"
 import { Banknote, CalendarDays, CircleCheck, MapPin, MessageSquare, Receipt, Send, Wrench } from "lucide-react"
 import { LineItemList } from "@/components/blocks/LineItemList"
 import { RecordFacts, RecordList, RecordRowEnd, RECORD_ROW } from "@/components/blocks/RecordPanel"
@@ -60,7 +61,7 @@ export function quoteBand(q: QuoteRecord): SummaryItem[] {
     return [
       { label: "Created", value: dayOf(q.createdOn), sub: q.requestId ? "From a request" : q.visit ? "From a design visit" : q.replaces ? `Revision of ${q.replaces}` : "By the office", icon: CalendarDays },
       { label: "For", value: q.service, icon: Wrench },
-      { label: "Where", value: q.street, sub: `${q.town}, CO`, icon: MapPin },
+      { label: "Where", value: q.street, sub: needsAddress(q.street) ? undefined : `${q.town}, CO`, icon: MapPin },
       { label: "Contact", ...contactOf(q), icon: MessageSquare },
     ]
   }

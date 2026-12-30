@@ -23,6 +23,8 @@ import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { customerStatusOf } from "@/lib/customers/status"
 import type { AdminData, Yard } from "@/lib/admin/types"
 import { NewJob } from "../NewJob"
+import { needsAddress } from "@/lib/admin/address-needed"
+import { AddressNeeded, backToProperty, type AddressEdit } from "../AddressFields"
 import { PropertyFields } from "../PropertyFields"
 import { TextDialog } from "../VisitEditText"
 import { ReminderConfirm } from "../invoices/InvoiceDialogs"
@@ -74,6 +76,8 @@ export interface LiveCustomer {
   actions: VisitActions
   /** the first property, for Edit property; absent when the customer has none */
   property?: { id: string; yard: Yard }
+  /** PROTOTYPE (Dec 30 2026): that property's address, corrected in Edit property and added from the notice; the live page hands none in */
+  address?: AddressEdit
   /** the pass the card link hangs on (the customer's newest) */
   passId?: string
   onSaveDetails: (v: EditedDetails) => Promise<Outcome>
@@ -192,6 +196,8 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
                 </Button>
               )}
             </p>
+          ) : live?.address && !tech && needsAddress(live.address.street) ? (
+            <AddressNeeded edit={live.address} />
           ) : undefined
         }
         band={<SummaryBand items={bandOf(d, tech)} />}
@@ -202,9 +208,9 @@ export function CustomerPage({ customer: d, initialDialog = null, initialConsent
             <CustomerCard title="Contact" id="contact-h" phone={d.contact.phone.text} email={d.contact.email} action={readOnly || tech ? undefined : <TextLink onClick={open("edit")}>Edit</TextLink>} />
             <SectionCard title="Property" id="property-h" action={readOnly || tech ? undefined : live ? (live.property && !editingYard ? <TextLink onClick={() => setEditingYard(true)}>Edit</TextLink> : undefined) : <TextLink onClick={open("edit")}>Edit</TextLink>}>
               {live?.property && editingYard ? (
-                <PropertyFields propertyId={live.property.id} yard={live.property.yard} actions={live.actions} onDone={() => setEditingYard(false)} onCancel={() => setEditingYard(false)} />
+                <PropertyFields propertyId={live.property.id} yard={live.property.yard} address={live.address} actions={live.actions} onDone={() => (setEditingYard(false), live.address && backToProperty())} onCancel={() => setEditingYard(false)} />
               ) : (
-                <RecordFacts divided rows={[["Address", d.address.filter(Boolean).join(", ")], ...property]} />
+                <RecordFacts divided rows={[["Address", live?.address && needsAddress(d.address[0]) ? "Address needed" : d.address.filter(Boolean).join(", ")], ...property]} />
               )}
             </SectionCard>
             {!readOnly && <ConsentCard key={live ? d.consent.history.length : undefined} consent={d.consent} firstName={d.firstName} initial={initialConsent} onOptOut={onOptOut && optOut} readOnly={tech} live={Boolean(live)} onContactBy={live?.onContactBy} onEmailMarketing={live?.onEmailOffers} />}

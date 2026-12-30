@@ -1,3 +1,4 @@
+import { needsAddress } from "@/lib/admin/address-needed"
 import type { z } from "zod"
 import type { InvoiceRowOut } from "@/api/v1/invoices/schemas"
 import type { RecordFact } from "@/components/blocks/RecordPanel"
@@ -268,7 +269,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, replies 
     firstName: client.firstName,
     contact: { channel: reachChannel(client), phone: { text: phone ? formatPhone(phone) : "", href: telOf(phone) }, email: client.email ?? "" },
     address: [street, town ? `${town}, CO` : ""],
-    subtitle: `Customer since ${monthYear(createdAt)}${street ? ` · ${street}, ${town}` : ""}`,
+    subtitle: `Customer since ${monthYear(createdAt)}${needsAddress(street) ? "" : ` · ${street}, ${town}`}`,
     pills,
     status,
     statusFacts,
