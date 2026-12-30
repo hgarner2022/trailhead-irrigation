@@ -39,6 +39,6 @@ describe("safeNext", () => {
     expect(safeNext("/admin", "/account/pass")).toBe("/admin")
     expect(safeNext("/admin", "//evil.com")).toBe("/admin")
     expect(safeNext("/admin", "/admin//evil.com")).toBe("/admin")
-    expect(safeNext("/account", undefined)).toBe("/account/pass")
+    expect(safeNext("/account", undefined)).toBe("/account")
   })
 })

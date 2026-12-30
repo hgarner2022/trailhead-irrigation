@@ -53,6 +53,7 @@ export const CustomerOut = z.object({
 /** A job is the sold work (a pass, or booked work); its visits are the stops. */
 export const JobOut = z.object({
   id: Id,
+  propertyId: Id.describe("The home this job is at."),
   kind: z.enum(["pass", "repair", "install", "other"]),
   status: z.enum(["needs-a-quote", "quoted", "open", "done", "cancelled"]).describe("The job's stage, read from its facts (never typed): canceled, done when every live visit is, then for work that is not a Season Pass quoted or needs-a-quote, else open."),
   price: z.number().int().nullable().describe("Whole dollars: the job total (its lines added up), null while it is 0."),

@@ -50,8 +50,8 @@ export const requestsList = defineHandler({
   input: z.object({ state: z.enum(["new", "seen", "archived"]).optional() }),
   output: z.object({ data: z.array(RequestOut) }),
   async run(ctx, input) {
-    const rows = await ctx.db.select().from(s.request).where(eq(s.request.organizationId, ctx.organizationId)).orderBy(desc(s.request.receivedAt), desc(s.request.id)).limit(500)
-    return { data: rows.filter((r) => requestOnList(r) && (!input.state || requestStateOf(r) === input.state)).map((r) => requestOut(ctx, r)) }
+    const rows = await ctx.db.select().from(s.request).where(eq(s.request.organizationId, ctx.organizationId)).orderBy(desc(s.request.receivedAt), desc(s.request.id))
+    return { data: rows.filter((r) => requestOnList(r) && (!input.state || requestStateOf(r) === input.state)).slice(0, 500).map((r) => requestOut(ctx, r)) }
   },
 })
 
