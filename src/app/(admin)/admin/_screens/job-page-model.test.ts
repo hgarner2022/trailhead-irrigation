@@ -61,6 +61,12 @@ describe("the job page's model", () => {
     expect(bandOfFacts(facts("job_p-office"), focusVisitOf(facts("job_p-office").visits))[0]!.label).toBe("Next visit")
   })
 
+  it("a Season Pass with every visit complete reads Last visit, never Next visit", () => {
+    const f = facts("job_p-office")
+    const visits = f.visits.map((v) => ({ ...v, status: "completed" as const }))
+    expect(bandOfFacts({ ...f, visits }, focusVisitOf(visits))[0]!.label).toBe("Last visit")
+  })
+
   it("a job with nothing complete shows no Unpaid figure in Billing, only that nothing is to bill yet", () => {
     const b = billing("job_p-office")
     expect(b.summary.map(([k]) => k)).not.toContain("Unpaid")
