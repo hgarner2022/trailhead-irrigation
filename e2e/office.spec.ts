@@ -131,6 +131,8 @@ test("Mark done then a check payment: the visit and the job read paid, and the r
   await page.goto("/admin/jobs")
 
   await settled(page)
+  // a finished and paid job is under Complete, not on the Open view the list starts with
+  await page.getByRole("tab", { name: /^Complete/ }).click()
   await expect(page.getByRole("row", { name: /Chris Alder/ })).toContainText("Paid, check")
 })
 

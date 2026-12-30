@@ -37,9 +37,9 @@ const NOW = REQUESTS_NOW
 const byId = (id: string): RequestData => REQUEST_FIXTURES.find((r) => r.id === id)!
 const ALL = REQUEST_FIXTURES
 
-const list = (rows: readonly RequestData[] = ALL, defaultFilters?: { column: string; values: string[] }[]) => (
+const list = (rows: readonly RequestData[] = ALL, initialView?: string) => (
   <RequestsShell list={rows}>
-    <RequestsList requests={rows} now={NOW} onOpen={() => undefined} defaultFilters={defaultFilters} />
+    <RequestsList requests={rows} now={NOW} onOpen={() => undefined} initialView={initialView} />
   </RequestsShell>
 )
 const page = (r: RequestData, o: Partial<React.ComponentProps<typeof RequestPage>> = {}) => (
@@ -53,7 +53,7 @@ export const List: Story = { name: "List", args: { requests: ALL, now: NOW, onOp
 export const ListPhone: Story = { name: "List, phone", args: List.args, render: () => list(), globals: phone }
 
 /** The Status chip set to New, as the link from Home's row opens it. */
-export const ListNewOnly: Story = { name: "List, New only", args: List.args, render: () => list(ALL, [{ column: "state", values: ["new"] }]), globals: laptop }
+export const ListNewOnly: Story = { name: "List, New only", args: List.args, render: () => list(ALL, "new"), globals: laptop }
 
 /** Nothing has come in: one line says where a request will show. */
 export const ListEmpty: Story = { name: "List, nothing yet", args: List.args, render: () => list([]), globals: laptop }

@@ -4,8 +4,10 @@ import Link from "next/link"
 import { useMemo } from "react"
 import { Button } from "@/components/ui/button"
 import { DataGrid } from "@/components/blocks/DataGrid"
+import { ViewTabs, inOrder, useListViews, type ListView } from "@/components/blocks/ListViews"
 import { routePeople } from "@/lib/admin/people"
 import { TOWN_NAMES, type AdminData } from "@/lib/admin/types"
+import { SCHEDULE_COLUMN_ORDER, SCHEDULE_VIEWS } from "./list-view-sets"
 import { useOpenVisit } from "./RecordHost"
 import { visitColumns, visitCard } from "./visits-columns"
 import { KIND_OPTIONS, MONEY_OPTIONS, WORK_OPTIONS, visitRows, visitsContext, type VisitRow } from "./visits-model"
@@ -40,6 +42,10 @@ export function VisitsList({ data, today, forJob, defaultFilters, onOpenVisit, r
   const open = onOpenVisit ?? host
   const all = useMemo(() => visitRows(data, today), [data, today])
   const rows = useMemo(() => (forJob ? all.filter((r) => r.jobId === forJob) : all), [all, forJob])
+  // one job's visits, or a link with a filter, may be finished or canceled ones, so it opens on All
+  const shown = useListViews(rows, SCHEDULE_VIEWS as ListView<VisitRow>[], forJob || defaultFilters?.length ? "all" : undefined)
+  const columns = useMemo(() => inOrder(visitColumns, SCHEDULE_COLUMN_ORDER), [])
+  const viewEmpty = rows.length > 0
   const filters = useMemo(
     () => [
       { column: "work", label: "Status", options: WORK_OPTIONS },
@@ -62,10 +68,11 @@ export function VisitsList({ data, today, forJob, defaultFilters, onOpenVisit, r
           </Button>
         )}
       </div>
+      <ViewTabs tabs={shown.tabs} value={shown.view} onChange={shown.setView} />
       <DataGrid
-        columns={visitColumns}
+        columns={columns}
       card={visitCard}
-        data={rows}
+        data={shown.data}
         getRowId={(r) => r.id}
         search={{ column: "name", placeholder: "Search by name or street" }}
         filters={filters}
@@ -75,8 +82,8 @@ export function VisitsList({ data, today, forJob, defaultFilters, onOpenVisit, r
         defaultFilters={defaultFilters}
         pageSize={25}
         noMatchTitle="No visits match."
-        emptyTitle="No visits yet"
-        emptyLine="Visits appear here as passes are sold and work is booked. Add one with New job."
+        emptyTitle={viewEmpty ? "No visits match." : "No visits yet"}
+        emptyLine={viewEmpty ? "" : "Visits appear here as passes are sold and work is booked. Add one with New job."}
       />
     </div>
   )

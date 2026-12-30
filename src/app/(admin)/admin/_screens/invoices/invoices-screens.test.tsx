@@ -33,8 +33,15 @@ describe("the model", () => {
 })
 
 describe("the Invoices list", () => {
-  it("lists every invoice with one link a row, to the invoice's own page, and Remind only on the ones that are out", () => {
+  it("opens on Unpaid, with Paid and canceled ones a view away", () => {
     render(<InvoicesScreenStandalone rows={INVOICE_ROWS} totals={INVOICE_TOTALS} monthName="November" actions={fakeActions()} />)
+    expect(screen.getByRole("tab", { name: /^Unpaid/ })).toHaveAttribute("aria-selected", "true")
+    expect(screen.getAllByRole("row")).toHaveLength(INVOICE_ROWS.filter((r) => r.status === "sent" || r.status === "past-due").length + 1)
+  })
+
+  it("lists every invoice with one link a row, to the invoice's own page, and Remind only on the ones that are out", async () => {
+    render(<InvoicesScreenStandalone rows={INVOICE_ROWS} totals={INVOICE_TOTALS} monthName="November" actions={fakeActions()} />)
+    await userEvent.click(screen.getByRole("tab", { name: /^All/ }))
     expect(screen.getAllByRole("row")).toHaveLength(INVOICE_ROWS.length + 1)
     const first = screen.getAllByRole("row")[1]!
     const links = within(first).getAllByRole("link")

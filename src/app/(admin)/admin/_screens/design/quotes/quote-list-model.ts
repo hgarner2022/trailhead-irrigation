@@ -96,10 +96,6 @@ export function closeRate(rows: readonly QuoteListRow[]): { percent: number; app
 /** The status tabs: All and the quote's own six states, each with its live count. */
 export type QuoteTab = "all" | QuoteState
 export const QUOTE_TABS: readonly QuoteTab[] = ["all", "draft", "sent", "approved", "declined", "replaced", "archived"]
-export function tabCounts(rows: readonly QuoteListRow[]): Record<QuoteTab, number> {
-  const n = (s: QuoteState) => rows.filter((r) => r.state === s).length
-  return { all: rows.length, draft: n("draft"), sent: n("sent"), approved: n("approved"), declined: n("declined"), replaced: n("replaced"), archived: n("archived") }
-}
 
 /** Waiting first (the longest waiting on top), then Drafts (newest first), then the decided ones newest first, then Replaced and Archived. */
 export function sortQuoteRows(rows: readonly QuoteListRow[]): QuoteListRow[] {

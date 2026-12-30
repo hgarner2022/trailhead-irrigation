@@ -35,37 +35,34 @@ export const Default: Story = {
   globals: { viewport: { value: "wide", isRotated: false } },
 }
 
-/** The one filter, Status: it opens on Active, New and Past customer; turning Active off leaves no Active row. */
-export const StatusFilter: Story = {
+/** The views: Current opens (Active, New and Past customer); New shows only new customers. */
+export const Views: Story = {
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
-    // The filter chip lives in the toolbar; the column header of the same name sorts.
-    const chips = await canvas.findAllByRole("button", { name: /^Status/ })
-    await userEvent.click(chips.find((b) => b.closest('[data-slot="data-grid-toolbar"]'))!)
-    await expect(await screen.findByRole("menuitemcheckbox", { name: "Active", checked: true })).toBeInTheDocument()
-    await userEvent.click(await screen.findByRole("menuitemcheckbox", { name: "Active" }))
-    await userEvent.keyboard("{Escape}")
-    // with Active off, no row is read as Active
+    await expect(await canvas.findByRole("tab", { name: /^Current/ })).toHaveAttribute("aria-selected", "true")
+    await userEvent.click(canvas.getByRole("tab", { name: /^New/ }))
     await expect(canvas.queryByText("Active", { selector: '[data-slot="status-pill"]' })).toBeNull()
   },
 }
 
-// two customers the office has marked: the first is archived, the second is marked Do not service
-const markedData: AdminData = { ...data, clients: data.clients.map((c, i) => (i === 0 ? { ...c, archivedAt: "2026-11-06T17:00:00Z" } : i === 1 ? { ...c, doNotService: { reason: "Two unpaid invoices" } } : c)) }
+// two customers the office has marked: one archived, and the first by name (the list reads A to Z) marked Do not service
+const firstByName = [...data.clients].sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`))[0]!
+const archivedOne = data.clients.find((c) => c.id !== firstByName.id)!
+const markedData: AdminData = { ...data, clients: data.clients.map((c) => (c.id === archivedOne.id ? { ...c, archivedAt: "2026-11-06T17:00:00Z" } : c.id === firstByName.id ? { ...c, doNotService: { reason: "Two unpaid invoices" } } : c)) }
 
-/** An archived customer is off the list until Show archived is pressed; a customer marked Do not service carries the red tag beside the name. */
-export const ShowArchived: Story = {
-  name: "Show archived, Do not service",
+/** An archived customer is under the Archived view; a customer marked Do not service carries the red tag beside the name. */
+export const Archived: Story = {
+  name: "Archived, Do not service",
   args: { data: markedData },
   globals: { viewport: { value: "wide", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await expect((await canvas.findAllByText("Do not service")).length).toBeGreaterThan(0)
     await expect(canvas.queryByText("Archived", { selector: '[data-slot="status-pill"]' })).toBeNull()
-    await userEvent.click(canvas.getByRole("button", { name: "Show archived" }))
+    await userEvent.click(canvas.getByRole("tab", { name: /^Archived/ }))
     await expect((await canvas.findAllByText("Archived", { selector: '[data-slot="status-pill"]' })).length).toBe(1)
   },
 }
-export const ShowArchivedPhone: Story = { name: "Show archived, Do not service, phone", args: { data: markedData }, globals: { viewport: { value: "phone", isRotated: false } } }
+export const ArchivedPhone: Story = { name: "Archived, Do not service, phone", args: { data: markedData }, globals: { viewport: { value: "phone", isRotated: false } } }
 
 /** A tech's list: no Unpaid column. */
 export const Tech: Story = {

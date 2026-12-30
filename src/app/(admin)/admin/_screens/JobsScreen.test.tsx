@@ -40,6 +40,7 @@ const view = (props: Partial<React.ComponentProps<typeof JobsScreen>> = {}) =>
     </UndoToastProvider>,
   )
 
+const openView = (name: string) => userEvent.click(screen.getByRole("tab", { name: new RegExp(`^${name}`) }))
 const gridRows = () => within(document.querySelector('[data-slot="data-grid-table"]') as HTMLElement).getAllByRole("row").slice(1)
 const panel = () => within(screen.getByRole("dialog"))
 /** The newest dialog over the panel: what a footer button or a line's Edit opened. */
@@ -60,10 +61,11 @@ describe("JobsScreen", () => {
     expect(screen.getByRole("button", { name: "New job" })).toBeInTheDocument()
   })
 
-  it("has the columns in order and a row for each job, the invoices that are out first", () => {
+  it("has the columns in order and a row for each job, the invoices that are out first", async () => {
     view()
+    await openView("All")
     const headers = within(document.querySelector('[data-slot="data-grid-table"]') as HTMLElement).getAllByRole("columnheader").map((h) => h.textContent)
-    expect(headers).toEqual(["Job", "Customer", "Status", "Visits", "Total", "Billing", "Next"])
+    expect(headers).toEqual(["Job", "Customer", "Status", "Next", "Billing", "Total", "Visits"])
     const first = within(gridRows()[0]!).getAllByRole("cell").map((c) => c.textContent)
     expect(first[0]).toBe("Repair")
     expect(first[1]).toMatch(/^Kim Lowe/)
@@ -72,8 +74,9 @@ describe("JobsScreen", () => {
     expect(within(gridRows()[1]!).getByText("Invoice sent, due Nov 24")).toBeInTheDocument()
   })
 
-  it("says each status in the design's words and Billing in the words of the payment rows", () => {
+  it("says each status in the design's words and Billing in the words of the payment rows", async () => {
     view()
+    await openView("All")
     const all = document.body.textContent ?? ""
     for (const word of ["Needs a quote", "Scheduled", "Complete", "Canceled", "$145 unpaid", "Paid, check", "$0"]) expect(all).toContain(word)
     for (const word of ["Charged", "Owed", "request"]) expect(all.toLowerCase()).not.toContain(word.toLowerCase())
@@ -87,20 +90,23 @@ describe("JobsScreen", () => {
     expect(screen.getByRole("button", { name: /Export/ })).toBeInTheDocument()
   })
 
-  it("the invoices out chip applies the Billing filter and shows the jobs with an open invoice, oldest due day first", async () => {
+  it("opens on Open, without finished or canceled work, and Unpaid shows the jobs with money out, oldest due day first", async () => {
     view()
-    const chip = screen.getByRole("button", { name: "2 invoices out" })
-    expect(chip).toHaveAttribute("aria-pressed", "false")
-    await userEvent.click(chip)
-    expect(screen.getByRole("button", { name: "2 invoices out" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("tab", { name: /^Open/ })).toHaveAttribute("aria-selected", "true")
+    expect(gridRows().map((r) => r.textContent).join(" ")).not.toMatch(/Canceled|Complete(?!\w)/)
+    await openView("Unpaid")
     const names = gridRows().map((r) => within(r).getAllByRole("cell")[1]!.textContent)
-    expect(names).toEqual([expect.stringMatching(/^Kim Lowe/), expect.stringMatching(/^Ben Cole/)])
-    await userEvent.click(screen.getByRole("button", { name: "2 invoices out" }))
-    expect(gridRows().length).toBeGreaterThan(2)
+    expect(names.slice(0, 2)).toEqual([expect.stringMatching(/^Kim Lowe/), expect.stringMatching(/^Ben Cole/)])
+  })
+  it("opens on All when the address brings a filter, so a link to finished work is never empty", () => {
+    view({ defaultFilters: [{ column: "billing", values: ["paid"] }] })
+    expect(screen.getByRole("tab", { name: /^All/ })).toHaveAttribute("aria-selected", "true")
+    expect(gridRows().length).toBeGreaterThan(0)
   })
 
   it("finds a job by street and by pass number", async () => {
     view()
+    await openView("All")
     await userEvent.type(screen.getByRole("searchbox"), "Spruce")
     expect(gridRows().map((r) => within(r).getAllByRole("cell")[1]!.textContent)).toEqual([expect.stringMatching(/^Ben Cole/)])
   })
@@ -111,6 +117,7 @@ describe("opening a job", () => {
     const push = vi.fn()
     vi.spyOn(await import("next/navigation"), "useRouter").mockReturnValue({ push, replace: vi.fn(), refresh: vi.fn(), back: vi.fn(), forward: vi.fn(), prefetch: vi.fn() } as never)
     view()
+    await openView("All")
     await userEvent.click(within(gridRows()[1]!).getByRole("button", { name: "Repair" }))
     expect(push).toHaveBeenCalledWith(expect.stringMatching(/^\/admin\/jobs\/job-/))
     expect(screen.queryByRole("dialog")).toBeNull()
