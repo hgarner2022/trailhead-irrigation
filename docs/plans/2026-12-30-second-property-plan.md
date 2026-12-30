@@ -65,9 +65,9 @@ One pass per PROPERTY per season, in place of one per customer. No migration: a 
 2. `bookings.createPass` (`src/api/v1/bookings/pass.ts`, "already-held"): the same, so a customer can buy one for the second home on the website.
 3. `carryPassesOn` (`src/lib/pass/server/carry-on.ts`): `newest` is keyed by property, so each home's pass carries on by itself. **Careful:** today a customer who moved and holds a newer pass at the new house has nothing carried on at the old one, because the rule is per customer. Per property, a finished old pass would start again at the old house. Question 2 must be answered before this one is built.
 
-**Screens that take the newest pass as the only one.** With two homes the other home's current pass would be listed under earlier seasons:
-- The office's customer page (`customerPageOf`: one current pass, every other goes in `earlier`; the header's pill and the band name one pass).
-- The customer's Season Pass page (`loadPassPage`, `earlierSeasons`): only one pass's visits, changes and cancel can be reached from it.
+**Screens that take the newest pass as the only one.** With two homes the other home's current pass is mislabeled or missing:
+- The office's customer page (`customerPageOf`: one current pass, every other goes in `earlier`, so this year's second pass reads as an earlier season; the header's pill and the band name one pass).
+- The customer's Season Pass page (`loadPassPage`, `earlierSeasons`): the second pass of the same season is not shown at all, so its preferences and cancel cannot be reached there.
 - The account Home's offers (`holdsPass`): a pass at one home hides the turn-on, the blowout and the Season Pass offer for the other. Can stay as it is to begin with.
 
 The first two need a design for two current passes, each named by its street, reviewed in Storybook before the rule changes.
