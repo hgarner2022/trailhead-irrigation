@@ -444,7 +444,7 @@ test("a second property is added on the customer's page and New job goes to it",
   await page.getByRole("button", { name: "New job" }).first().click()
   const sheet = page.getByRole("dialog", { name: "New job" })
   await expect(sheet.getByRole("radio", { name: /21 Cedar Bend Ln, Erie/ })).toBeChecked()
-  await sheet.getByLabel("What are we doing?").selectOption({ label: "Spring turn-on" })
+  await sheet.getByLabel("What are we doing?").selectOption({ label: "Spring turn-on & system check" })
   await expect(sheet.getByLabel("Zones")).toHaveValue("8")
   await sheet.getByRole("radio", { name: /33 Cottonwood Pl, Lafayette/ }).check({ force: true })
   await expect(sheet.getByLabel("Zones")).toHaveValue("5")
