@@ -3,6 +3,7 @@ import { personOn } from "@/lib/messaging/texter"
 import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
+import { dropQueuedCharges } from "@/lib/pass/server/charge-visit"
 import { visitName } from "@/lib/events/names"
 import { readAppUrl } from "@/lib/env"
 import { cancelVisitLines } from "@/lib/jobs/write-lines"
@@ -68,7 +69,7 @@ export const visitsCancelSelf = defineHandler({
     await cancelVisitLines(ctx.db, [visit.id], ctx.now)
     if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     // A charge asked for but not yet made is left undone, and the visit's "Needs a day" alert resolves with it.
-    await ctx.db.update(s.queueItem).set({ status: "done", lastError: "visit canceled", doneAt: ctx.now }).where(and(eq(s.queueItem.kind, "pass-charge"), eq(s.queueItem.key, visit.id), eq(s.queueItem.status, "pending")))
+    await dropQueuedCharges(ctx.db, visit.id, "visit canceled", ctx.now)
     await ctx.db.update(s.adminAlert).set({ resolvedAt: ctx.now }).where(and(eq(s.adminAlert.organizationId, org), eq(s.adminAlert.kind, "unplaced"), eq(s.adminAlert.key, visit.id)))
 
     // A one-off job whose only live visit this was is canceled with it, by the rules `jobs.cancel` has; one that holds a payment stays open.

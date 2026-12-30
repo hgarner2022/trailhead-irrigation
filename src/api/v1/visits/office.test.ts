@@ -286,7 +286,7 @@ describe("visits.update unscheduled", () => {
 describe("visits.cancel", () => {
   it("cancels one pass visit, keeps the others, drops its price and does not make a pending charge", async () => {
     await callApi(as(), visitsMove, { id: "p4-blowout", personId: "person_truck-1", scheduledOn: "2027-10-12" })
-    await db.insert(s.queueItem).values({ organizationId: ORG, kind: "pass-charge", key: "p4-blowout", payload: { visitId: "p4-blowout" } })
+    await db.insert(s.queueItem).values({ organizationId: ORG, kind: "pass-charge", key: "p4-blowout:retry", payload: { visitId: "p4-blowout" } })
     const passRow = { jobId: await jobIdOfPassId(db, "p4") }
     const before = jobTotal(await linesOfJob(db, passRow.jobId), NO_TAX)
     const out = await callApi(as(), visitsCancel, { id: "p4-blowout", reason: "Moving" })
@@ -294,7 +294,7 @@ describe("visits.cancel", () => {
     const rest = await db.select().from(s.visit).where(eq(s.visit.jobId, passRow.jobId))
     expect(rest.filter((v) => v.status !== "cancelled").length).toBeGreaterThan(0)
     expect(jobTotal(await linesOfJob(db, passRow.jobId), NO_TAX)).toBeLessThan(before)
-    expect((await db.select().from(s.queueItem).where(eq(s.queueItem.key, "p4-blowout")))[0]).toMatchObject({ status: "done", lastError: "visit canceled" })
+    expect((await db.select().from(s.queueItem).where(eq(s.queueItem.key, "p4-blowout:retry")))[0]).toMatchObject({ status: "done", lastError: "visit canceled" })
     expect((await linesOfJob(db, passRow.jobId)).find((l) => l.visitId === "p4-blowout")!.cancelledAt).toBeInstanceOf(Date)
     await expect(callApi(as(), visitsCancel, { id: "p4-blowout" })).rejects.toMatchObject({ code: "unprocessable" })
   })

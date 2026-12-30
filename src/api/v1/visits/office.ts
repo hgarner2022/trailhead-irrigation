@@ -2,6 +2,7 @@ import "server-only"
 import { and, eq, inArray, notInArray } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
+import { dropQueuedCharges } from "@/lib/pass/server/charge-visit"
 import { KIND_MINUTES, NOT_DONE_REASONS, OFFICE_KINDS } from "@/lib/admin/visit-defaults"
 import { visitName } from "@/lib/events/names"
 import { recordEvent, whoOf } from "@/lib/events/record"
@@ -153,7 +154,7 @@ export const visitsCancel = defineHandler({
     await cancelVisitLines(ctx.db, [visit.id], ctx.now)
     if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
     // A charge asked for but not yet made: leave it undone (the charge task also refuses a canceled visit).
-    await ctx.db.update(s.queueItem).set({ status: "done", lastError: "visit canceled", doneAt: ctx.now }).where(and(eq(s.queueItem.kind, "pass-charge"), eq(s.queueItem.key, visit.id), eq(s.queueItem.status, "pending")))
+    await dropQueuedCharges(ctx.db, visit.id, "visit canceled", ctx.now)
     await ctx.db.update(s.adminAlert).set({ resolvedAt: ctx.now }).where(and(eq(s.adminAlert.organizationId, ctx.organizationId), eq(s.adminAlert.kind, "unplaced"), eq(s.adminAlert.key, visit.id)))
     if (!isPassVisit) {
       const left = await ctx.db.select({ id: s.visit.id }).from(s.visit).where(and(eq(s.visit.jobId, visit.jobId), notInArray(s.visit.status, ["cancelled", "skipped"])))
