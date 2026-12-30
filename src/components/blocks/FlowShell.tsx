@@ -36,6 +36,8 @@ export interface FlowShellProps {
 }
 
 const COLUMN = "mx-auto w-full max-w-(--page-form-wide)"
+// The last screen stays 640: the booked card is a 640 picture, and a wider column would leave a hole beside it.
+const DONE_COLUMN = "max-w-(--page-form)"
 
 export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, hideNext = false, done, homeHref = "/", onClose, className }: FlowShellProps) {
   const closeClass = "inline-flex min-h-(--control-touch) min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 type-ui-body font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -47,7 +49,7 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
   )
   return (
     <div data-slot="flow-shell" data-step={step} className={cn("min-h-svh bg-stone text-foreground", className)}>
-      <header className={cn(COLUMN, "flex items-center justify-between px-4 py-3 sm:px-0 sm:py-1")}>
+      <header className={cn(COLUMN, done && DONE_COLUMN, "flex items-center justify-between px-4 py-3 sm:px-0 sm:py-1")}>
         <a href={homeHref} aria-label="Trailhead Lawn & Irrigation, back to the website" className="inline-flex min-h-(--control-touch) items-center">
           <Image src="/images/logo-badge.png" alt="" width={102} height={72} priority className={"h-20 w-auto sm:h-14"} />
         </a>
@@ -61,7 +63,7 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
           </a>
         )}
       </header>
-      <div className={cn(COLUMN, "pb-8 sm:pb-4")}>
+      <div className={cn(COLUMN, done && DONE_COLUMN, "pb-8 sm:pb-4")}>
         <section data-slot="flow-surface" aria-labelledby="flow-heading" className="flex flex-col bg-background p-4 max-sm:min-h-[calc(100svh-8.5rem)] max-sm:border-y max-sm:border-border sm:rounded-lg sm:border sm:border-border sm:p-8 sm:shadow-sm">
           {!done && (
             <div data-slot="flow-progress" className="mb-6">
