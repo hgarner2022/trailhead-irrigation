@@ -215,6 +215,17 @@ describe("passes.cancel", () => {
   })
 })
 
+describe("passes.cancel, the customer's own", () => {
+  it("is held to the 24 hours and to a season that is not over, like Cancel visit", async () => {
+    const [before] = await db.select().from(s.visit).where(eq(s.visit.id, "p3-turn-on"))
+    await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-02" }).where(eq(s.visit.id, "p3-turn-on"))
+    await expect(callApi(ctxFor(db, customerPerson("c140"), "2027-05-01T17:00:00Z"), passesCancel, { id: "p3" })).rejects.toMatchObject({ code: "unprocessable" })
+    await expect(callApi(ctxFor(db, customerPerson("c140"), "2028-03-01T17:00:00Z"), passesCancel, { id: "p3" })).rejects.toMatchObject({ code: "unprocessable", message: "This pass is no longer open" })
+    expect((await passJobOf(db, "p3")).cancelledAt).toBeNull()
+    await db.update(s.visit).set({ status: before!.status, scheduledOn: before!.scheduledOn }).where(eq(s.visit.id, "p3-turn-on"))
+  })
+})
+
 describe("passes.updatePreference", () => {
   it("lets a customer change it before the window opens and logs the change", async () => {
     const out = await callApi(ctxFor(db, customerPerson("c140"), "2027-02-01T17:00:00Z"), passesUpdatePreference, { id: "p3", kind: "turn-on", preference: "earlier" })

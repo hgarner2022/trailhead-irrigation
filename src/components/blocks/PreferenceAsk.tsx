@@ -33,12 +33,20 @@ export interface TimingDialogProps {
 export function TimingDialog({ timing, kind, value, onSave, label = "Change", asButton = false, asking = false }: TimingDialogProps) {
   const [chosen, setChosen] = useState<TimingPreference>(value)
   const [saved, setSaved] = useState(false)
+  const [refused, setRefused] = useState("")
+  // "Saved" is said only once it is: a refusal answers with its own words and the question stays
+  const answer = (result: unknown) => {
+    const said = result as { ok?: boolean; message?: string } | undefined
+    setRefused(said?.ok === false ? (said.message ?? "") : "")
+    setSaved(said?.ok !== false)
+  }
   const save = () => {
-    setSaved(true)
-    void onSave?.(kind, chosen)
+    const out = onSave?.(kind, chosen)
+    if (out instanceof Promise) void out.then(answer)
+    else answer(out)
   }
   return (
-    <Dialog onOpenChange={(open) => !open && setSaved(false)}>
+    <Dialog onOpenChange={(open) => !open && (setSaved(false), setRefused(""))}>
       <DialogTrigger asChild>
         <Button variant={asButton ? "outline" : "link"} size={asButton ? "default" : "default"} aria-label={`${label}: your ${TIMING_NAME[kind]}`} className={asButton ? undefined : "px-0 py-1 text-primary-dark"}>
           {label}
@@ -64,6 +72,11 @@ export function TimingDialog({ timing, kind, value, onSave, label = "Change", as
               <DialogDescription className="type-ui-body">{asking ? `${TIMING_NEXT} ${TIMING_UNANSWERED}` : TIMING_NEXT}</DialogDescription>
             </DialogHeader>
             <PreferencePicker timing={timing} kind={kind} value={chosen} onChange={setChosen} />
+            {refused && (
+              <p role="alert" className="type-ui-body text-destructive">
+                {refused}
+              </p>
+            )}
             <DialogFooter>
               <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>

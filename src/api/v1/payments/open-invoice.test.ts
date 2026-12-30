@@ -65,6 +65,16 @@ describe("money that covers an open invoice settles it, whatever else the job st
   })
 })
 
+describe("a line lowered after the invoice went out", () => {
+  it("never charges more than the work now comes to: the pay link takes nothing", async () => {
+    const v = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: day(), price: 145, confirm: true })
+    await callApi(as(), visitsMarkClosed, { id: v.id })
+    const invoice = await callApi(as(), invoicesSend, { jobId: v.jobId })
+    await db.update(s.lineItem).set({ unitPrice: 100 }).where(eq(s.lineItem.visitId, v.id))
+    expect(await startBillPayment(db, stubStripe().stripe, { invoiceId: invoice.id, token: signToken("invoice-pay", invoice.id), origin: "https://site.test" })).toEqual({ ok: false, message: "This invoice has changed. Please call us for the new amount." })
+  })
+})
+
 describe("Undo complete takes back only the invoice that names the visit", () => {
   it("leaves the first visit's invoice and its pay link alone", async () => {
     const { invoice, second } = await invoicedThenMore()

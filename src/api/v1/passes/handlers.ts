@@ -301,6 +301,11 @@ export const passesCancel = defineHandler({
     if (!hasScope(p, "write") && p.kind === "person" && row.email && p.email.toLowerCase() !== row.email.toLowerCase())
       throw new ApiError("forbidden", "That pass belongs to another customer")
     if (row.facts.status === "cancelled") return { id: row.pass.id, status: "cancelled" as const, cancelledVisits: 0 }
+    // A customer is held to what Cancel visit holds them to: not a pass whose season is over, and not a visit inside the 24 hours (that is a text to Ryan).
+    if (isCustomerCaller(ctx)) {
+      if (row.facts.status === "lapsed") throw new ApiError("unprocessable", "This pass is no longer open")
+      for (const v of await ctx.db.select({ status: s.visit.status, scheduledOn: s.visit.scheduledOn }).from(s.visit).where(eq(s.visit.jobId, row.pass.id))) await assertBeforeCutoff(ctx, v)
+    }
     // a tech cancels a pass only when no colleague holds one of the visits it would cancel; otherwise it is the office's (`visible.ts`)
     assertNoColleagueVisit(ctx, await ctx.db.select({ personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.jobId, row.pass.id), notInArray(s.visit.status, ["completed", "cancelled"]))), "Pass")
     // The pass is canceled when its job says so: `cancelled_at` is the whole fact.
