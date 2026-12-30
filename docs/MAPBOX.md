@@ -52,6 +52,11 @@ S start points; at most 47). A single booking reads about five times (the day st
 window, 235 at most. A Season Pass with two visits on a day reads about twelve times: about 250, 564 at most. Against the 80,000 stop that is roughly 340 to 760 single
 bookings a month before the estimate takes over (which blocks nothing).
 
+## The log
+
+Every call writes one line to the server log (Vercel logs, search "mapbox matrix"): requests, elements, `answered OK` or `failed: <reason>`, and the time taken.
+Counts only: no URL, token, coordinate or name.
+
 ## Turning it on and off
 
 - On: set `MAPBOX_TOKEN` (Vercel, server only). It must be a SECRET token (`sk.`...) with no URL restriction, NOT the public map token (`pk.`...), and the account
