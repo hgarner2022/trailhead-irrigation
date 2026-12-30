@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, isNotNull, isNull } from "drizzle-orm"
+import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm"
 import type Stripe from "stripe"
 import { callApi } from "@/api/core/call"
 import { passesActivate } from "@/api/v1/passes/handlers"
@@ -137,19 +137,19 @@ export async function handleStripeEvent(db: Database, stripe: Stripe, organizati
       await db.update(s.customer).set({ ...clearedCardColumns, updatedAt: now }).where(and(eq(s.customer.id, customer.id), ofOrg))
       await recordEventSafe(db, { organizationId, about: "customer", aboutId: customer.id, customerId: customer.id, kind: "card.removed", detail: { brand: customer.cardBrand, last4: customer.cardLast4 }, who: "system", at: now })
       // The pass that speaks for the customer is their newest active one: a job with a season, sold and not canceled.
-      const [row] = await db
+      const held = await db
         .select({ pass: s.job })
         .from(s.job)
         .where(and(eq(s.job.organizationId, organizationId), eq(s.job.customerId, customer.id), isNotNull(s.job.season), isNotNull(s.job.soldOn), isNull(s.job.cancelledAt)))
         .orderBy(desc(s.job.createdAt))
-        .limit(1)
+      const row = held[0]
       if (!row || !customer.email) return
       const link = customer.stripeCustomerId ? (await createCardUpdateSession(stripe, { passId: row.pass.id, customerId: customer.stripeCustomerId, origin })).url : null
-      // What the pass has left to charge: the lines of its visits that are not done, cancelled or skipped.
+      // What the customer's passes (one per home) have left to charge: the lines of its visits that are not done, cancelled or skipped.
       const [rule, ahead, lines] = await Promise.all([
         loadTaxRule(db, organizationId),
-        db.select({ id: s.visit.id, status: s.visit.status }).from(s.visit).where(eq(s.visit.jobId, row.pass.id)),
-        db.select().from(s.lineItem).where(and(eq(s.lineItem.organizationId, organizationId), eq(s.lineItem.jobId, row.pass.id))),
+        db.select({ id: s.visit.id, status: s.visit.status }).from(s.visit).where(inArray(s.visit.jobId, held.map((h) => h.pass.id))),
+        db.select().from(s.lineItem).where(and(eq(s.lineItem.organizationId, organizationId), inArray(s.lineItem.jobId, held.map((h) => h.pass.id)))),
       ])
       const left = ahead.filter((v) => !["completed", "cancelled", "skipped"].includes(v.status)).reduce((sum, v) => sum + visitPrice(linesOfVisit(lines, v.id), rule), 0)
       await queueMessage(db, {

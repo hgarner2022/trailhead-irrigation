@@ -74,6 +74,7 @@ export function passFromApi(
     number: d.number,
     season: d.season,
     clientId: d.customerId,
+    propertyId: d.propertyId,
     firstName: d.firstName,
     town: d.town,
     zones: d.zones,

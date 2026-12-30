@@ -15,7 +15,7 @@ const RENTAL: PropertyAt = { id: "pr-rental", address: "311 S Public Rd", town: 
 export const propertiesOfStart = (start: PropertiesStart): PropertyAt[] => structuredClone(start === "one" ? [HOME] : start === "two" ? [HOME, RENTAL] : [])
 
 /** The customer page's data with these properties: the line under the name, and each job's street once there are two. */
-export function customerWith(start: PropertiesStart, properties: readonly PropertyAt[]): CustomerPageData {
+export function customerWith(start: PropertiesStart, properties: readonly PropertyAt[], passes = false): CustomerPageData {
   const page = customerPageOf(start === "none" ? "nothing-yet" : "pass-holder")
   const since = page.subtitle.split(" · ")[0]!
   const [first] = properties
@@ -23,6 +23,12 @@ export function customerWith(start: PropertiesStart, properties: readonly Proper
   const second = properties.find((p) => p.id === RENTAL.id)
   const rental = second && { id: "j-rental", name: "Sprinkler repair", open: true, sortDay: "2026-11-20", day: { iso: "2026-11-20", label: "Nov 20, 2026", time: "11:00 am", stops: 2 }, who: "Ryan Garner", status: "scheduled" as const, statusLabel: "Scheduled", money: null, at: second.address }
   const jobs = [...page.jobs, ...(rental ? [rental] : [])]
+  // a Season Pass at each home: the rental's beside the first home's
+  if (passes && page.area.kind === "pass" && second) {
+    const rentalPass = { ...page.area.pass, id: "j-rental-pass", number: "TH-2027-0021", town: second.town, zones: second.zones ?? 5, at: `${second.address}, ${second.town}` }
+    page.area = { ...page.area, pass: { ...page.area.pass, at: `${first!.address}, ${first!.town}` }, others: [{ jobId: rentalPass.id, pass: rentalPass, facts: [["Town", second.town], ["Zones", String(second.zones)]], card: page.area.card }] }
+    page.band = { ...page.band, pass: { ...page.band.pass, sub: `${page.area.pass.number}, ${rentalPass.number}, active` } }
+  }
   return { ...page, properties: [...properties], subtitle: [since, where].filter(Boolean).join(" · "), jobs: properties.length > 1 ? jobs.map((j) => ({ ...j, at: j.at ?? first!.address })) : jobs }
 }
 

@@ -47,7 +47,7 @@ export function RescheduleControl({ job, visit, days = [], textHref, onReschedul
 export function CancelControl({ job, visit, today, textHref, onCancel }: VisitControlsProps) {
   if (visit.cancel !== "yes") return null
   const dayWords = visit.scheduledOn ? (visitDayWords(visit, today) ?? timelineDay(visit.scheduledOn, today)) : "No day yet"
-  return <CancelVisitSheet service={visit.name} dayWords={dayWords} consequence={cancelConsequence(cancelFactsOf(job, visit.id))} textHref={textHref} onCancel={onCancel?.bind(null, visit.id)} />
+  return <CancelVisitSheet className="-my-2 h-auto px-0 py-2 text-destructive" service={visit.name} dayWords={dayWords} consequence={cancelConsequence(cancelFactsOf(job, visit.id))} textHref={textHref} onCancel={onCancel?.bind(null, visit.id)} />
 }
 
 /** Reschedule and Cancel visit side by side, or Text Ryan and Call Ryan in their place inside 24 hours; empty for a visit with nothing to do. */
@@ -57,7 +57,7 @@ export function VisitControls(props: VisitControlsProps) {
   if (visit.reschedule === "no" && visit.cancel === "no") return null
   return (
     <div data-slot="visit-controls" className="space-y-3">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <RescheduleControl {...props} />
         <CancelControl {...props} />
       </div>

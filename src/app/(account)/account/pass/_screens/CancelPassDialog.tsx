@@ -18,9 +18,11 @@ export type ActionResult = { ok: boolean; message?: string } | void
 
 export interface CancelPassDialogProps {
   onConfirm?: () => ActionResult | Promise<ActionResult>
+  /** the home this pass is for, when the customer has a pass for another home too: the dialog names it */
+  at?: string
 }
 
-export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
+export function CancelPassDialog({ onConfirm, at }: CancelPassDialogProps) {
   const [confirmed, setConfirmed] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -60,7 +62,7 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
           <>
             <DialogHeader>
               <DialogTitle className={DIALOG_TITLE}>Your pass is canceled.</DialogTitle>
-              <DialogDescription className="type-body">Nothing further is charged.</DialogDescription>
+              <DialogDescription className="type-body">{at ? `${at}. Nothing further is charged for this pass.` : "Nothing further is charged."}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>
@@ -72,7 +74,7 @@ export function CancelPassDialog({ onConfirm }: CancelPassDialogProps) {
           <>
             <DialogHeader>
               <DialogTitle className={DIALOG_TITLE}>Cancel your Season Pass?</DialogTitle>
-              <DialogDescription className="type-body">Nothing further is charged. Your remaining visits come off the schedule.</DialogDescription>
+              <DialogDescription className="type-body">{at ? `${at}. Nothing further is charged for this pass, and its remaining visits come off the schedule.` : "Nothing further is charged. Your remaining visits come off the schedule."}</DialogDescription>
             </DialogHeader>
             <DialogFooter>
               <DialogClose asChild>

@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { HomeSwitcher } from "@/components/blocks/HomeSwitcher"
 import { PassCard } from "@/components/blocks/PassCard"
 import { PreferenceAsk } from "@/components/blocks/PreferenceAsk"
 import type { Pass, TimingPreference } from "@/lib/admin/types"
@@ -28,6 +29,8 @@ import { PageContainer } from "@/components/ui/page-container"
 export interface PassPageScreenProps {
   /** the current season's pass */
   pass: Pass
+  /** the current pass of each other home, with its own actions (one pass per home, Hannah, Dec 30 2026); one dropdown of streets then switches between them */
+  others?: (Pick<PassPageScreenProps, "pass" | "onCancel" | "onUpdateCard" | "onChangePreference" | "timing" | "inspectionDays">)[]
   /** every pass this customer has held; the earlier seasons are listed under the current one */
   passes?: Pass[]
   /** ISO date the plan lines are read from */
@@ -70,9 +73,48 @@ function Title({ children }: { children: string }) {
   return <h2 className="type-heading text-navy">{children}</h2>
 }
 
-export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCancel, onChangePreference, onAddInspection, inspectionDays, timing, onCancelVisit, onUpdateCard, times, ask, book = BOOK_LINKS_OFF }: PassPageScreenProps) {
+type SeasonProps = Omit<PassPageScreenProps, "passes" | "others" | "book">
+
+/** The plan of one pass: its visits as plan lines, how it is paid, and its own actions. */
+function YourSeason({ pass, today, cutoffDays, onCancel, onChangePreference, onAddInspection, inspectionDays, timing, onCancelVisit, onUpdateCard, times, ask }: SeasonProps) {
+  return (
+    <Card data-slot="your-season">
+      <CardHeader>
+        <Title>Your season</Title>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <PassVisitRows pass={pass} onChangePreference={onChangePreference} times={times} note={!ask} today={today} cutoffDays={cutoffDays} onCancelVisit={onCancelVisit} />
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-4">
+          <p data-slot="charge-line" className="type-meta text-muted-foreground">
+            {chargeLine(pass)}
+          </p>
+          {!pass.cardLast4 && <UpdateCardButton onUpdateCard={onUpdateCard} variant="outline" label={cardAction(pass)} />}
+        </div>
+        <p data-slot="renew-line" className="-mt-2 type-meta text-muted-foreground">
+          Your pass renews by itself each year.
+        </p>
+        <div data-slot="plan-actions" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <PassActions pass={pass} today={today} timing={timing} inspectionDays={inspectionDays} include={["inspection"]} onAddInspection={onAddInspection} />
+          <CancelPassDialog onConfirm={onCancel} at={pass.at} />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+/** One home's pass: the card, then its plan. */
+function PassPanel({ first = false, ...props }: SeasonProps & { first?: boolean }) {
+  return (
+    <div className="space-y-6">
+      <PassCard pass={props.pass} priority={first} className="w-full" />
+      {props.pass.status !== "cancelled" && <YourSeason {...props} />}
+    </div>
+  )
+}
+
+export function PassPageScreen({ pass, others = [], passes = [pass], today, cutoffDays, onCancel, onChangePreference, onAddInspection, inspectionDays, timing, onCancelVisit, onUpdateCard, times, ask, book = BOOK_LINKS_OFF }: PassPageScreenProps) {
   const cancelled = pass.status === "cancelled"
-  const earlier = earlierSeasons(passes, pass)
+  const earlier = earlierSeasons(passes, pass, ...others.map((o) => o.pass))
   const headline = passHeadline(pass, today)
   // Only a state that needs the customer is a headline; a pass that is simply on its way is told by the card and its plan lines.
   const needs = headline.action === "update-card" || headline.action === "book"
@@ -102,37 +144,13 @@ export function PassPageScreen({ pass, passes = [pass], today, cutoffDays, onCan
 
       {ask && !cancelled && <PreferenceAsk timing={pass.timing} kind={ask} value={preferenceOf(pass, ask) ?? "recommended"} onSave={onChangePreference} />}
 
-      <PassCard pass={pass} priority className="w-full" />
-
-      {cancelled ? (
-        <EarlierSeasons passes={earlier} />
-      ) : (
-        <>
-          <Card data-slot="your-season">
-            <CardHeader>
-              <Title>Your season</Title>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <PassVisitRows pass={pass} onChangePreference={onChangePreference} times={times} note={!ask} today={today} cutoffDays={cutoffDays} onCancelVisit={onCancelVisit} />
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border pt-4">
-                <p data-slot="charge-line" className="type-meta text-muted-foreground">
-                  {chargeLine(pass)}
-                </p>
-                {!pass.cardLast4 && <UpdateCardButton onUpdateCard={onUpdateCard} variant="outline" label={cardAction(pass)} />}
-              </div>
-              <p data-slot="renew-line" className="-mt-2 type-meta text-muted-foreground">
-                Your pass renews by itself each year.
-              </p>
-              <div data-slot="plan-actions" className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <PassActions pass={pass} today={today} timing={timing} inspectionDays={inspectionDays} include={["inspection"]} onAddInspection={onAddInspection} />
-                <CancelPassDialog onConfirm={onCancel} />
-              </div>
-            </CardContent>
-          </Card>
-
-          <EarlierSeasons passes={earlier} />
-        </>
-      )}
+      <HomeSwitcher
+        homes={[
+          { id: pass.id, street: pass.at ?? "", panel: <PassPanel first {...{ pass, today, cutoffDays, onCancel, onChangePreference, onAddInspection, inspectionDays, timing, onCancelVisit, onUpdateCard, times, ask }} /> },
+          ...others.map((o) => ({ id: o.pass.id, street: o.pass.at ?? "", panel: <PassPanel {...{ today, cutoffDays, onCancelVisit, onAddInspection, times }} {...o} /> })),
+        ]}
+      />
+      <EarlierSeasons passes={earlier} />
     </PageContainer>
   )
 }

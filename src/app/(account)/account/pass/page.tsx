@@ -31,23 +31,21 @@ export default async function PassPage() {
   const ctx = principal.type === "customer" ? await ctxFromAccount() : null
   const data = ctx ? await loadPassPage(ctx, { pickDays: false }) : null
   if (!ctx || !data) return <PassEmptyScreen passVisits={await loadPassVisits(ctx?.organizationId)} yard={ctx ? await yardOf(ctx) : undefined} />
-  const { pass, passes, today } = data
+  const { pass, others, passes, today } = data
   // "Add July inspection": the server's open times for this yard and the saved timing, never sample days
   const inspection = await loadInspectionChoice(ctx, pass)
+  // a customer with a pass for each of two homes: every pass has its own actions, bound to it
+  const boundTo = async (p: typeof pass, choice: Awaited<ReturnType<typeof loadInspectionChoice>>) => ({ pass: p, onCancel: cancelPass.bind(null, p.id), onUpdateCard: startCardUpdate.bind(null, p.id), onChangePreference: changePreference.bind(null, p.id), timing: choice.timing, inspectionDays: choice.days })
   // how many days before a visit it can no longer be canceled online (Settings › Services, "Changes online")
   const cutoffDays = await loadCutoffDays(ctx.db, ctx.organizationId)
   return (
     <PassPageScreen
-      pass={pass}
+      {...await boundTo(pass, inspection)}
+      others={await Promise.all(others.map(async (p) => boundTo(p, await loadInspectionChoice(ctx, p))))}
       passes={passes}
       today={today}
       cutoffDays={cutoffDays}
       book={await loadAccountBookLinks(ctx.organizationId)}
-      onCancel={cancelPass.bind(null, pass.id)}
-      onUpdateCard={startCardUpdate.bind(null, pass.id)}
-      onChangePreference={changePreference.bind(null, pass.id)}
-      timing={inspection.timing}
-      inspectionDays={inspection.days}
       onAddInspection={addInspection}
       onCancelVisit={cancelMyVisit}
     />

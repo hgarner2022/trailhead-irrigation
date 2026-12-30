@@ -190,6 +190,23 @@ describe("bookings.createPass: a Season Pass bought in the booking form", () => 
     expect(await linesOfJob(db, out.jobId)).toHaveLength(3)
   })
 
+  it("sells the same person a pass for a second home, and one more at either home is refused", async () => {
+    const ctx = asVisitor()
+    const open = await openTimes("turn-on", ctx)
+    const first = fresh({ days: [open[1]] })
+    await callApi(ctx, bookingsCreatePass, first.input)
+    const contact = first.input.contact
+    const second = fresh({ days: [open[2]], contact })
+    const sold = await callApi(asVisitor(), bookingsCreatePass, second.input)
+    expect(sold).toMatchObject({ status: "reserved", address: { line1: second.input.property.address } })
+    const jobs = await jobsOfEmail(contact.email)
+    expect(jobs).toHaveLength(2)
+    expect(new Set(jobs.map((j) => j.propertyId)).size).toBe(2)
+    const third = fresh({ days: [open[3]], contact, property: second.input.property })
+    await expect(callApi(asVisitor(), bookingsCreatePass, third.input)).rejects.toMatchObject({ code: "invalid" })
+    expect(await jobsOfEmail(contact.email)).toHaveLength(2)
+  })
+
   it("needs a card from the anonymous caller, and is made only for the person the address belongs to", async () => {
     const ctx = asVisitor()
     const open = await openTimes("turn-on", ctx)

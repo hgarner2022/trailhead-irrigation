@@ -1,6 +1,6 @@
 import "server-only"
 import { noticeFrom } from "@/api/v1/schedule/offers"
-import { and, eq, gte, inArray, isNotNull, isNull } from "drizzle-orm"
+import { and, eq, inArray, isNull } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import type { Ctx } from "../../core/context"
@@ -22,6 +22,7 @@ import { messageChannel, queueMessage } from "@/lib/messaging/queue"
 import { loadTaxRule } from "@/lib/money/tax-rule"
 import { markPassActive, recordCheckoutSale } from "@/lib/pass/server/activate"
 import { assertChosenDaysOpen, holdChosenDays } from "@/lib/pass/server/chosen-days"
+import { passHeldAt } from "@/lib/pass/server/held"
 import { makePassRows } from "@/lib/pass/server/rows"
 import { customerOffers } from "@/lib/scheduling/customer-view"
 import { lowestScore } from "@/lib/scheduling/offer"
@@ -140,14 +141,8 @@ async function sell(ctx: Ctx, input: BookingPassInput): Promise<BookingPassOutpu
   // A pass is an agreement that carries on and is paid by a card on file: it is made only for the person it belongs to. A different email at an address we know is pointed to Ryan.
   if (booker.emailDiffers) throw refused("The email differs from the one on file for this address", "email-differs")
   await assertBookerRoom(ctx, booker)
-  if (booker.customer) {
-    const [held] = await ctx.db
-      .select({ id: s.job.id })
-      .from(s.job)
-      .where(and(eq(s.job.organizationId, org), eq(s.job.customerId, booker.customer.id), isNotNull(s.job.season), gte(s.job.season, season), isNotNull(s.job.soldOn), isNull(s.job.cancelledAt)))
-      .limit(1)
-    if (held) throw refused("This customer already holds a Season Pass for this season", "already-held")
-  }
+  // One pass per home per season: an address nobody has booked for has none, so the same person may buy one for a second home.
+  if (booker.onFile && (await passHeldAt(ctx.db, { organizationId: org, propertyId: booker.onFile.id, season }, { orLater: true, soldOnly: true }))) throw refused("This address already has a Season Pass for this season", "already-held")
 
   await claimOwnHolds(ctx, input.clientKey)
   const card = await readBookingCard(input.card, input.clientKey)
