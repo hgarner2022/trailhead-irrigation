@@ -91,6 +91,19 @@ test("the office reads a Season Pass holder, money rows, a new customer, the Mor
   await expect(page.getByText("No jobs yet")).toBeVisible()
   await shoot(page, "new", `/admin/customers/${NEW.id}`)
 
+  // the two buttons that start something for this customer do start it (an old redirect once sent both back to this page)
+  await page.goto(`/admin/customers/${NEW.id}`)
+  await settled(page)
+  await page.locator("#jobs-h").locator("xpath=ancestor::section[1]").getByRole("button", { name: "New job" }).click()
+  await expect(page.getByRole("dialog")).toContainText("What are we doing?")
+  await page.keyboard.press("Escape")
+  await page.goto(`/admin/customers/${NEW.id}`)
+  await settled(page)
+  await page.getByRole("button", { name: "More" }).first().click()
+  await page.getByRole("menuitem", { name: "New quote" }).click()
+  await page.waitForURL(/\/admin\/quotes\?new=1/)
+  await expect(page.getByRole("dialog")).toContainText("What is this for?")
+
   await shoot(page, "more", `/admin/customers/${PASS.id}`, async () => {
     await page.getByRole("button", { name: "More" }).first().click()
     await expect(page.getByRole("menuitem", { name: "Edit" })).toBeVisible()
