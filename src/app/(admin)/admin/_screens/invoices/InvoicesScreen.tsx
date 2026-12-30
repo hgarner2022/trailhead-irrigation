@@ -1,7 +1,5 @@
 "use client"
 
-import { ViewTabs, useListViews, type ListView } from "@/components/blocks/ListViews"
-import { INVOICE_VIEWS } from "../list-view-sets"
 import { useMemo, useState } from "react"
 import { CircleDollarSign, Clock, Receipt, Send } from "lucide-react"
 import { DataGrid, type GridColumnDef } from "@/components/blocks/DataGrid"
@@ -48,8 +46,6 @@ export interface InvoicesScreenProps {
 
 export function InvoicesScreen({ rows, totals, monthName, actions, contacts = {}, canRemind = true, initialFilters = [] }: InvoicesScreenProps) {
   const [preset, setPreset] = useState<Preset>({ key: "all", filters: initialFilters })
-  // the API's order (past due first) holds in every view; an address with `?status=` may ask for any of them, so it opens on All
-  const shown = useListViews(rows, INVOICE_VIEWS as ListView<InvoiceRow>[], initialFilters.length ? "all" : undefined)
   const [remind, setRemind] = useState<InvoiceRow | null>(null)
   const [collect, setCollect] = useState<InvoiceRow | null>(null)
   const people = [...new Set(rows.flatMap((r) => (r.who ? [r.who] : [])))].sort().map((w) => ({ value: w, label: w }))
@@ -97,10 +93,7 @@ export function InvoicesScreen({ rows, totals, monthName, actions, contacts = {}
     sub,
     icon,
     tone: alert && any ? ("alert" as const) : ("plain" as const),
-    ...(any ? { onClick: () => {
-          shown.setView(key)
-          setPreset({ key, filters: [] })
-        } } : {}),
+    ...(any ? { onClick: () => setPreset({ key, filters: values ? [{ column: "status", values }] : [] }) } : {}),
   })
   const band = [
     tile("Unpaid", money(totals.unpaid.total), `${plural(totals.unpaid.count)} out`, Receipt, "unpaid", ["sent", "past-due"], totals.unpaid.count > 0),
@@ -113,12 +106,11 @@ export function InvoicesScreen({ rows, totals, monthName, actions, contacts = {}
     <div data-slot="invoices-page" className="flex flex-col gap-4">
       <PageHeader title="Invoices" context={listContext(rows, totals)} />
       <SummaryBand items={band} />
-      <ViewTabs tabs={shown.tabs} value={shown.view} onChange={shown.setView} />
       <DataGrid
         key={preset.key}
         columns={columns}
         card={CARD}
-        data={shown.data}
+        data={rows}
         getRowId={(r) => r.id}
         search={{ column: "number", placeholder: "Search by number or name" }}
         filters={[
@@ -131,8 +123,8 @@ export function InvoicesScreen({ rows, totals, monthName, actions, contacts = {}
         exportName="invoices"
         pageSize={25}
         noMatchTitle="No invoices match."
-        emptyTitle={rows.length ? "No invoices match." : "No invoices yet"}
-        emptyLine={rows.length ? "" : "An invoice shows here when a done job is sent to be paid."}
+        emptyTitle="No invoices yet"
+        emptyLine="An invoice shows here when a done job is sent to be paid."
       />
       {remind && <ReminderConfirm contact={contacts[remind.customerId]} invoice={{ id: remind.id, number: remind.number }} actions={actions} onClose={() => setRemind(null)} />}
       {collect && <CollectInvoice contact={contacts[collect.customerId]} invoice={{ id: collect.id, jobId: collect.jobId, number: collect.number, jobName: collect.jobName, unpaid: collect.balance }} actions={actions} onClose={() => setCollect(null)} />}
