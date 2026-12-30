@@ -53,6 +53,10 @@ export const HomePhone: Story = { ...phone, ...home }
 export const HomeLaptop: Story = { ...laptop, ...home }
 /** The day-before text went out: the window and who is coming. */
 /** We are asking for the blowout's timing (the Preference request went out): the quiet banner above the next visit, on Home and on the Season Pass tab. */
+/** A Season Pass at each of two homes: one dropdown of streets switches the card. */
+const twoPasses = { render: () => <HomeScreen customer={andreaCustomer} jobs={[passJob, repairJob]} today={TODAY} pass={{ ...passOf(passJob), at: "480 Briggs St, Erie" }} otherPasses={[{ ...passOf(passJob), id: "p-rental", number: "TH-2027-0021", town: "Lafayette", at: "311 S Public Rd, Lafayette" }]} offers={offers} {...actions} /> }
+export const HomeTwoPassesPhone: Story = { ...phone, ...twoPasses }
+export const HomeTwoPassesLaptop: Story = { ...laptop, ...twoPasses }
 export const HomeAskingPhone: Story = { ...phone, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobAsking, repairJob]} today="2027-09-10" pass={passOf(passJobAsking)} ask="blowout" onSavePreference={onSavePreference} {...actions} /> }
 export const HomeAskingLaptop: Story = { ...laptop, render: () => <HomeScreen customer={andreaCustomer} jobs={[passJobAsking, repairJob]} today="2027-09-10" pass={passOf(passJobAsking)} ask="blowout" onSavePreference={onSavePreference} {...actions} /> }
 export const HomeAskingPlay: Story = {

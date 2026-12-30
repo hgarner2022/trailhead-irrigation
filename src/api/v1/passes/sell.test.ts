@@ -137,6 +137,16 @@ describe("passes.sell", () => {
     await expect(callApi(as(), passesSell, { newCustomer: newCustomer(), zones: 8, paysBy: "at-visit", termsAccepted: false })).rejects.toMatchObject({ code: "invalid" })
   })
 
+  it("sells one pass per home: a second home gets its own, and a second at the same home is refused by its street", async () => {
+    const first = await sell({ newCustomer: newCustomer() })
+    const [home2] = await db.insert(s.property).values({ organizationId: ORG, customerId: first.customerId, address: "88 Lake Rd", town: "Lafayette", zones: 5 }).returning()
+    const second = await sell({ customerId: first.customerId, propertyId: home2!.id, zones: 6 })
+    expect(second).toMatchObject({ customerId: first.customerId, propertyId: home2!.id, season: first.season, status: "active" })
+    expect(second.number).not.toBe(first.number)
+    await expect(sell({ customerId: first.customerId, propertyId: home2!.id, zones: 6 })).rejects.toMatchObject({ code: "unprocessable", message: `Maya already holds the 2028 Season Pass, ${second.number}, at 88 Lake Rd` })
+    await expect(sell({ customerId: first.customerId, propertyId: first.propertyId })).rejects.toMatchObject({ code: "unprocessable" })
+  })
+
   it("refuses paying at each visit for a customer who has a card on file", async () => {
     const first = await sell({ newCustomer: newCustomer() })
     await db.update(s.customer).set({ stripePaymentMethodId: "pm_have", stripeCustomerId: "cus_have", cardBrand: "visa", cardLast4: "4242" }).where(eq(s.customer.id, first.customerId))

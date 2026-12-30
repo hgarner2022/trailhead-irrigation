@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { NO_TAX } from "@/lib/jobs/tax"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
-import { eq } from "drizzle-orm"
+import { eq, inArray } from "drizzle-orm"
 import type Stripe from "stripe"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
@@ -10,7 +10,7 @@ import { invoicesCancel, invoicesSend } from "@/api/v1/invoices/handlers"
 import { passesCreate } from "@/api/v1/passes/handlers"
 import { visitsGet } from "@/api/v1/visits/handlers"
 import { visitsCreate } from "@/api/v1/visits/office"
-import { adminKey, apiDb, ctxFor, eventsOf, linesOfJob, ORG, passJobOf, passViewOf, setPass, writeKey } from "@/api/test-helpers"
+import { adminKey, apiDb, ctxFor, eventsOf, linesOfJob, ORG, passFixture, passJobOf, passViewOf, setPass, writeKey } from "@/api/test-helpers"
 import { linesOfVisit, visitPrice } from "@/lib/jobs/lines"
 import { drain } from "@/lib/queue"
 import { handleStripeEvent, organizationOfEvent, receiveStripeEvent } from "./webhook"
@@ -115,6 +115,19 @@ describe("handleStripeEvent", () => {
     expect(await db.select().from(s.messageLog).where(eq(s.messageLog.customerId, p.customerId))).toHaveLength(1)
     // One `card.removed` about the customer, by the system; the repeat finds no card and adds none.
     expect(await eventsOf(db, { kind: "card.removed", customerId: p.customerId })).toMatchObject([{ about: "customer", aboutId: p.customerId, jobId: null, who: "system", detail: { brand: "visa", last4: "4242" } }])
+  })
+
+  it("counts what every home's pass has left to charge in the one email about a removed card", async () => {
+    const p = await pendingPass()
+    await setPass(db, p.passId, { status: "active" })
+    await db.update(s.customer).set({ stripePaymentMethodId: "pm_two_homes", cardLast4: "4242", cardBrand: "visa" }).where(eq(s.customer.id, p.customerId))
+    const org = (await passJobOf(db, p.passId)).organizationId
+    const [home2] = await db.insert(s.property).values({ organizationId: org, customerId: p.customerId, address: "88 Lake Rd", town: "Lafayette", zones: 5 }).returning()
+    const rental = await passFixture(db, { customerId: p.customerId, propertyId: home2!.id, season: 2027, zones: 5 })
+    const lines = await db.select().from(s.lineItem).where(inArray(s.lineItem.jobId, [(await passJobOf(db, p.passId)).id, rental.jobId]))
+    await handleStripeEvent(db, stubStripe().stripe, org, event("evt_two", "payment_method.detached", { id: "pm_two_homes" }) as unknown as Stripe.Event, "https://site.test")
+    const [mail] = await db.select().from(s.messageLog).where(eq(s.messageLog.customerId, p.customerId))
+    expect((mail!.data as { left: number }).left).toBe(lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0))
   })
 
   it("finds the customer by their payment method, which only the customer holds", async () => {

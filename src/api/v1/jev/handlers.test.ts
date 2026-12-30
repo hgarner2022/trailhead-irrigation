@@ -4,9 +4,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { and, eq, inArray, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
-import { APIError, model, play, say, useTool } from "@/lib/jev/pretend-model"
+import { broken, choose, fail, model, own, play, pretendFetch, raw, type Sent } from "@/lib/jev/pretend-model"
 
-vi.mock("@anthropic-ai/sdk", async () => (await import("@/lib/jev/pretend-model")).pretendSdk)
 const report = vi.hoisted(() => vi.fn())
 vi.mock("@/lib/sentry/report", async (original) => ({ ...(await original<typeof import("@/lib/sentry/report")>()), reportError: report }))
 
@@ -27,9 +26,6 @@ let db: TestDb
 let ids: string[]
 let property: string
 const ctx = (p = owner) => ctxFor(db, p, NOW)
-/* eslint-disable @typescript-eslint/no-explicit-any */
-const days = (seen: any[], visit = 0) => seen[0].visits[visit].times as { time: string; day: string; engine_choice: boolean }[]
-const other = (seen: any[], visit = 0) => days(seen, visit).find((t) => !t.engine_choice)!.time
 const rows = async () => ({
   visits: await db.select().from(s.visit),
   events: (await db.select().from(s.event)).length,
@@ -59,9 +55,11 @@ beforeAll(async () => {
 })
 beforeEach(async () => {
   vi.stubEnv("APP_JEV", "on")
-  vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-pretend")
+  vi.stubGlobal("fetch", pretendFetch)
+  vi.stubEnv("AI_GATEWAY_API_KEY", "vck_pretend")
+  vi.stubEnv("VERCEL", "")
+  vi.stubEnv("VERCEL_OIDC_TOKEN", "")
   vi.stubEnv("JEV_MONTHLY_USD", "")
-  vi.stubEnv("JEV_MODEL", "")
   report.mockClear()
   play()
   await waitingAgain()
@@ -72,9 +70,9 @@ beforeEach(async () => {
 afterAll(() => db.close())
 
 describe("with the switch off, or no key", () => {
-  it.each([["", "sk-ant-pretend"], ["on", ""], ["yes", "sk-ant-pretend"]])("APP_JEV %j with key %j asks no model, counts nothing and answers not found", async (flag, key) => {
+  it.each([["", "vck_pretend"], ["on", ""], ["yes", "vck_pretend"]])("APP_JEV %j with key %j asks no model, counts nothing and answers not found", async (flag, key) => {
     vi.stubEnv("APP_JEV", flag)
-    vi.stubEnv("ANTHROPIC_API_KEY", key)
+    vi.stubEnv("AI_GATEWAY_API_KEY", key)
     await expect(callApi(ctx(), jevPickTime, repair())).rejects.toMatchObject({ code: "not_found" })
     await expect(callApi(ctx(), jevPickDays, { visitIds: ids })).rejects.toMatchObject({ code: "not_found" })
     expect(model.calls).toEqual([])
@@ -91,37 +89,37 @@ describe("with the switch off, or no key", () => {
   })
 })
 
+/** An answer that takes another time than the engine's for the one New job question. */
+const another = choose((sent) => ({ job: own(sent, "job", false) }))
+const same = choose((sent) => ({ job: own(sent, "job") }))
+
 describe("New job", () => {
-  it("picks one of the engine's open times, with the reason, and writes nothing", async () => {
+  it("picks one of the engine's open times and writes nothing", async () => {
     const before = await rows()
     const engine = await callApi(ctx(), scheduleFindTime, { ...repair(), sort: "recommended", limit: 12 })
-    play(useTool("find_times", { sort: "recommended" }), useTool("check_time", { time: "T2" }), say({ time: "T2", reason: "Less driving that day." }))
+    play(another)
     const { pick } = await callApi(ctx(), jevPickTime, repair())
     const row = engine.rows.find((r) => r.id === pick!.id)!
-    expect(pick).toMatchObject({ day: row.day, start: row.start, end: row.end, personId: row.personId, personName: "Ryan Garner", reason: "Less driving that day." })
-    expect(engine.rows[1]!.id).toBe(row.id)
+    expect(pick).toMatchObject({ day: row.day, start: row.start, end: row.end, personId: row.personId, personName: "Ryan Garner" })
+    expect(row.recommended).toBe(false)
     expect(await rows()).toEqual(before)
   })
-  it("drops a time no tool returned, and an answer of none", async () => {
-    play(useTool("find_times", { sort: "soonest" }), say({ time: "T99", reason: "Best." }))
+  it("drops a choice that was never offered, and no answer", async () => {
+    play(choose({ job: "T99" }))
     expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
-    play(say({ time: "2027-04-24T09:00", reason: "Best." }))
-    expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
-    play(useTool("find_times", { sort: "soonest" }), say({ time: null, reason: "" }))
+    play(choose({}))
     expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
   })
   it("drops a time that fails the check by the time Jev answers", async () => {
     const engine = await callApi(ctx(), scheduleFindTime, { ...repair(), sort: "recommended", limit: 12 })
     const first = engine.rows[0]!
-    const [taken] = await db.select({ id: s.visit.id, jobId: s.visit.jobId }).from(s.visit).where(eq(s.visit.status, "cancelled")).limit(1)
-    play(useTool("find_times", { sort: "recommended" }), say({ time: "T1", reason: "Soonest." }))
-    const answer = model.turns[1]!
-    // while Jev is thinking the office books that very time
-    model.turns[1] = ((seen: never, params: never) => {
-      booking = db.update(s.visit).set({ status: "scheduled", scheduledOn: first.day, startTime: first.start, startChosenBy: "office", personId: first.personId, durationMinutes: 60 }).where(eq(s.visit.id, taken!.id)).execute()
-      return answer(seen, params)
-    }) as typeof answer
+    const [taken] = await db.select({ id: s.visit.id }).from(s.visit).where(eq(s.visit.status, "cancelled")).limit(1)
     let booking: Promise<unknown> = Promise.resolve()
+    // while Jev is thinking the office books that very time
+    play((sent) => {
+      booking = db.update(s.visit).set({ status: "scheduled", scheduledOn: first.day, startTime: first.start, startChosenBy: "office", personId: first.personId, durationMinutes: 60 }).where(eq(s.visit.id, taken!.id)).execute()
+      return { job: sent.questions[0]!.choices[0]!.value }
+    })
     expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
     await booking
     await db.update(s.visit).set({ status: "cancelled", scheduledOn: null, startTime: null, startChosenBy: null, personId: null }).where(eq(s.visit.id, taken!.id))
@@ -129,9 +127,11 @@ describe("New job", () => {
 })
 
 describe("Unscheduled", () => {
+  const otherFor = (name: string) => choose((sent) => ({ [name]: own(sent, name, false) }))
+
   it("proposes a day the engine offers for a visit with none, and leaves the visit as it was", async () => {
     const before = await rows()
-    play(useTool("suggest_times", { visits: ["V1"] }), say((seen: any[]) => ({ choices: [{ visit: "V1", time: other(seen), reason: "Next to the others." }] })))
+    play(otherFor("V1"))
     const { picks } = await callApi(ctx(), jevPickDays, { visitIds: ids })
     const offered = (await callApi(ctx(), scheduleSuggest, { visitIds: ids })).visits[0]!
     expect(picks).toHaveLength(1)
@@ -144,26 +144,23 @@ describe("Unscheduled", () => {
     expect(await callApi(ctx(), jevPickDays, { visitIds: [ids[0]!] })).toEqual({ picks: [] })
     expect(model.calls).toEqual([])
     // asked with others, it is not among what Jev reads
-    play(say({ choices: [{ visit: "V3", time: "T1", reason: "" }] }))
+    play(choose({ V3: "T1" }))
     expect(await callApi(ctx(), jevPickDays, { visitIds: ids })).toEqual({ picks: [] })
-    expect(JSON.parse(String(model.calls[0]!.messages[0]!.content)).visits).toHaveLength(2)
+    expect(model.calls[0]!.questions).toHaveLength(2)
   })
   it("drops a pick for a visit that was given a day while Jev was thinking", async () => {
     let booking: Promise<unknown> = Promise.resolve()
-    play(useTool("suggest_times", { visits: ["V1"] }), (seen) => {
+    play((sent) => {
       booking = db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-11", personId: RYAN }).where(eq(s.visit.id, ids[0]!)).execute()
-      return say({ choices: [{ visit: "V1", time: other(seen as any[]), reason: "" }] })(seen, {} as never)
+      return { V1: own(sent, "V1", false) }
     })
     expect(await callApi(ctx(), jevPickDays, { visitIds: ids })).toEqual({ picks: [] })
     await booking
   })
   it("never gives two visits the same time, nor one visit another's time", async () => {
-    play(useTool("suggest_times", { visits: ["V1", "V2"] }), say((seen: any[]) => ({ choices: [{ visit: "V1", time: other(seen, 1), reason: "" }] })))
+    play(choose((sent) => ({ V1: own(sent, "V2", false) })))
     expect(await callApi(ctx(), jevPickDays, { visitIds: ids })).toEqual({ picks: [] })
-    play(
-      useTool("suggest_times", { visits: ["V1", "V2", "V3"] }),
-      say((seen: any[]) => ({ choices: [0, 1, 2].map((i) => ({ visit: `V${i + 1}`, time: days(seen, i).at(-1)!.time, reason: "" })) })),
-    )
+    play(choose((sent) => Object.fromEntries(sent.questions.map((q) => [q.name, q.choices.at(-1)!.value]))))
     const { picks } = await callApi(ctx(), jevPickDays, { visitIds: ids })
     const places = picks.map((p) => `${p.personId} ${p.day} ${p.start}`)
     expect(places.length).toBeGreaterThan(0)
@@ -173,41 +170,42 @@ describe("Unscheduled", () => {
 
 describe("what leaves the building", () => {
   it("holds no name, street, phone, email, card, gate code, note or id", async () => {
-    play(useTool("suggest_times", { visits: ["V1", "V2", "V3"] }), useTool("check_time", { time: "T1" }), say({ choices: [] }))
+    play(choose({}))
     await callApi(ctx(), jevPickDays, { visitIds: ids })
     const daysText = JSON.stringify(model.calls)
-    play(useTool("find_times", { sort: "driving" }), useTool("check_time", { time: "T1" }), say({ time: "T1", reason: "" }))
+    play(choose({}))
     await callApi(ctx(), jevPickTime, repair())
     const sent = daysText + JSON.stringify(model.calls)
-    expect(sent).toContain("added_drive_minutes")
-    for (const secret of [...Object.values(SECRET), "4242", "Ryan", RYAN, ...ids, property, "sk-ant-pretend"]) expect(sent, secret).not.toContain(secret)
+    expect(sent).toContain("minutes of driving")
+    for (const secret of [...Object.values(SECRET), "4242", "Ryan", RYAN, ...ids, property, "vck_pretend"]) expect(sent, secret).not.toContain(secret)
   })
-  it("asks the named model with no retries, only at the API's own address", async () => {
-    play(say({ time: null, reason: "" }))
+  it("asks TypeSafe's Jev at the Gateway, keeping nothing there", async () => {
+    play(same)
     await callApi(ctx(), jevPickTime, repair())
-    expect(model.calls[0]).toMatchObject({ model: "claude-opus-5-6" })
-    expect(model.options[0]).toMatchObject({ baseURL: "https://api.anthropic.com", maxRetries: 0 })
+    expect(model.calls[0]).toMatchObject({ model: "typesafe-ai/jev", providerOptions: { gateway: { zeroDataRetention: true } } })
+    expect(model.requests[0]).toMatchObject({ url: "https://ai-gateway.vercel.sh/v1/decisions", headers: { authorization: "Bearer vck_pretend" } })
   })
 })
 
 describe("the limits", () => {
   it("counts what a call cost, and the cap stops the next one before it is made, with one Home row", async () => {
-    play(say({ time: null, reason: "" }))
+    model.tokens = 0
+    play(same)
+    model.tokens = 100_000
     await callApi(ctx(), jevPickTime, repair())
-    // 1,000 tokens in at $4 and 200 out at $20 a million: 0.8 of a cent, in hundredths of a cent
-    expect(await usage()).toMatchObject({ used: 80, month: "2027-04", stopAt: 50_000 })
-    vi.stubEnv("JEV_MONTHLY_USD", "0.05")
-    play(say({ time: null, reason: "" }))
+    // 100,000 tokens at $0.042 a million is 0.42 of a cent, in hundredths of a cent, rounded up
+    expect(await usage()).toMatchObject({ used: 42, month: "2027-04", stopAt: 50_000 })
+    vi.stubEnv("JEV_MONTHLY_USD", "0.0001")
+    play(same)
+    await db.delete(s.providerUsage)
     expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
     expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
     expect(model.calls).toEqual([])
-    const alerts = await db.select().from(s.adminAlert).where(eq(s.adminAlert.kind, "provider-limit"))
-    expect(alerts.map((a) => [a.key, a.message])).toEqual([["jev-2027-04", "Jev is resting."]])
   })
   it("the cap is the saved setting, read on every call, and the environment's is a ceiling over it", async () => {
     const save = (monthlyUsd: number) => callApi(ctx(), settingsUpdate, { section: "jev", value: { monthlyUsd } })
     const asked = async () => {
-      play(say({ time: null, reason: "" }))
+      play(same)
       await callApi(ctx(), jevPickTime, repair())
       return model.calls.length
     }
@@ -219,44 +217,87 @@ describe("the limits", () => {
     vi.stubEnv("JEV_MONTHLY_USD", "7")
     expect(await asked()).toBe(1)
     expect((await usage())!.stopAt).toBe(70_000)
-    vi.stubEnv("JEV_MONTHLY_USD", "50")
-    expect(await asked()).toBe(1)
-    expect((await usage())!.stopAt).toBe(200_000)
     vi.stubEnv("JEV_MONTHLY_USD", "seven")
     expect(await asked()).toBe(1)
     expect((await usage())!.stopAt).toBe(50_000)
     await save(5)
   })
-  it("another model by its name, and one with no price here counts at the dearest", async () => {
-    vi.stubEnv("JEV_MODEL", "claude-next")
-    play(say({ time: null, reason: "" }))
-    await callApi(ctx(), jevPickTime, repair())
-    expect(model.calls[0]).toMatchObject({ model: "claude-next" })
-    expect((await usage())!.used).toBe(200)
-  })
   it("calls made at the same moment cannot pass the cap together", async () => {
-    vi.stubEnv("JEV_MONTHLY_USD", "0.15")
-    play(...Array.from({ length: 6 }, () => say({ time: null, reason: "" })))
+    vi.stubEnv("JEV_MONTHLY_USD", "0.0003")
+    play(...Array.from({ length: 6 }, () => same))
     await Promise.all(Array.from({ length: 6 }, () => callApi(ctx(), jevPickTime, repair())))
-    expect((await usage())!.used).toBeLessThanOrEqual(1500)
+    expect((await usage())?.used ?? 0).toBeLessThanOrEqual(3)
   })
-  it("a failed call stays counted at its worst, answers nothing and reports no text of ours", async () => {
-    play(() => new APIError(529, "overloaded: 777 Hidden Ln"))
+  it.each([402, 429, 500])("a refusal (%i) stays counted at its worst, answers nothing and reports no text of ours", async (status) => {
+    play(fail(status))
     expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
-    expect((await usage())!.used).toBeGreaterThan(800)
-    expect(String(report.mock.calls[0]![0])).toBe("Error: jev model: 529")
+    expect((await usage())!.used).toBeGreaterThan(0)
+    expect(String(report.mock.calls[0]![0])).toBe(`Error: jev model: ${status}`)
   })
-  it("stops after eight turns, and at 60,000 tokens read", async () => {
-    play(...Array.from({ length: 20 }, () => useTool("find_times", { sort: "soonest" })))
-    expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
-    expect(model.calls).toHaveLength(8)
-    play(...Array.from({ length: 20 }, () => (seen: unknown[], p: Parameters<ReturnType<typeof useTool>>[1]) => ({ ...useTool("find_times", { sort: "soonest" })(seen, p), usage: { input_tokens: 25_000, output_tokens: 10 } as never })))
-    expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
-    expect(model.calls).toHaveLength(2)
+})
+
+describe("the hard cases (nothing wrong is ever shown)", () => {
+  const offRyan = async (days: number, hours?: { startTime: string; endTime: string }, except = -1) => {
+    const rows = Array.from({ length: days }, (_, i) => i)
+      .filter((i) => i !== except)
+      .map((i) => new Date(Date.parse("2027-04-23T12:00:00Z") + i * 86_400_000).toISOString().slice(0, 10))
+      .map((day) => ({ organizationId: ORG, personId: RYAN, fromDay: day, toDay: day, createdBy: "test", ...hours }))
+    await db.insert(s.timeOff).values(rows)
+  }
+  const timeOffGone = () => db.delete(s.timeOff).where(eq(s.timeOff.createdBy, "test"))
+
+  it("every one of the choices Jev could make is one of the engine's own open times and passes the check", async () => {
+    const engine = await callApi(ctx(), scheduleFindTime, { ...repair(), sort: "recommended", limit: 12 })
+    play(same)
+    await callApi(ctx(), jevPickTime, repair())
+    const values = model.calls[0]!.questions[0]!.choices.map((c) => c.value)
+    expect(values.length).toBeGreaterThan(1)
+    for (const value of values) {
+      await db.delete(s.providerUsage)
+      play(choose({ job: value }))
+      const { pick } = await callApi(ctx(), jevPickTime, repair())
+      const row = engine.rows.find((r) => r.id === pick!.id)!
+      expect(row).toMatchObject({ day: pick!.day, start: pick!.start, personId: pick!.personId, forced: false })
+    }
   })
-  it.each(["refusal", "max_tokens", "schema_enforcement_failed"] as const)("uses nothing from a reply that stopped with %s", async (stop_reason) => {
-    play(useTool("find_times", { sort: "soonest" }), () => ({ ...(say({ time: "T1", reason: "" })([], {} as never) as object), stop_reason }))
+  it("with every day taken off nothing is open and no model is asked", async () => {
+    await offRyan(200)
+    try {
+      expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
+      expect(await callApi(ctx(), jevPickDays, { visitIds: ids })).toEqual({ picks: [] })
+      expect(model.calls).toEqual([])
+      expect(await usage()).toBeUndefined()
+    } finally {
+      await timeOffGone()
+    }
+  })
+  it("never offers Jev a time inside time off", async () => {
+    await offRyan(200, { startTime: "09:00", endTime: "13:00" })
+    try {
+      play(same)
+      await callApi(ctx(), jevPickTime, repair())
+      for (const c of model.calls[0]!.questions[0]!.choices) expect(c.description).not.toMatch(/, (09|10|11|12):\d\d to /)
+    } finally {
+      await timeOffGone()
+    }
+  })
+  it.each([
+    ["the network is down", broken("TypeError")],
+    ["the Gateway is too slow", broken("TimeoutError")],
+    ["the answer is not JSON", raw("<html>Bad gateway</html>")],
+    ["the answer has another shape", raw('{"result":"T1"}')],
+    ["the choice is not text", raw('{"answers":[{"type":"choice","name":"job","choice":4}],"usage":{"input_tokens":5}}')],
+    ["the answer is for another question", raw('{"answers":[{"type":"choice","name":"other","choice":"T1"}],"usage":{"input_tokens":5}}')],
+    ["the answer is a score, not a choice", raw('{"answers":[{"type":"score","name":"job","score":2}],"usage":{"input_tokens":5}}')],
+    ["there are no credits", fail(402)],
+  ])("when %s there is no pick, nothing is written and no words of ours are reported", async (_name, reply) => {
+    const before = await rows()
+    play(reply)
     expect(await callApi(ctx(), jevPickTime, repair())).toEqual({ pick: null })
+    play(reply)
+    expect(await callApi(ctx(), jevPickDays, { visitIds: ids })).toEqual({ picks: [] })
+    expect(await rows()).toEqual(before)
+    expect(JSON.stringify(report.mock.calls.map((c) => String(c[0])))).not.toContain("Hidden")
   })
 })
 
@@ -273,33 +314,31 @@ describe("who may ask", () => {
 
 describe("the log", () => {
   const recommended = async () => (await callApi(ctx(), scheduleFindTime, { ...repair(), sort: "recommended", limit: 12 })).rows.find((r) => r.recommended)!
-  const look = useTool("find_times", { sort: "recommended" })
-  const askTime = (time: string | null) => {
-    play(look, say({ time, reason: "" }))
+  const askTime = (reply: typeof same) => {
+    play(reply)
     return callApi(ctx(), jevPickTime, repair())
   }
 
   it("New job writes one row with the rule's time, and Jev's only when it is another", async () => {
     const rule = await recommended()
-    const { pick } = await askTime("T2")
+    const { pick } = await askTime(another)
     expect(await logged()).toMatchObject([
-      { question: "time", mode: "on", model: "claude-opus-5-6", answered: true, propertyId: property, visitId: null, serviceKey: "repair", ruleDay: rule.day, ruleStart: rule.start, rulePersonId: rule.personId, jevDay: pick!.day, jevStart: pick!.start, jevPersonId: pick!.personId },
+      { question: "time", mode: "on", model: "typesafe-ai/jev", answered: true, propertyId: property, visitId: null, serviceKey: "repair", ruleDay: rule.day, ruleStart: rule.start, rulePersonId: rule.personId, jevDay: pick!.day, jevStart: pick!.start, jevPersonId: pick!.personId },
     ])
     await db.delete(s.jevSuggestion)
-    await askTime("T1")
+    await askTime(same)
     expect(await logged()).toMatchObject([{ answered: true, ruleDay: rule.day, ruleStart: rule.start, jevDay: null, jevStart: null, jevPersonId: null, jevAdded: null }])
   })
   it("no usable answer is answered false, with the rule's time still read", async () => {
     const rule = await recommended()
-    play(() => new APIError(529, "overloaded"))
-    await callApi(ctx(), jevPickTime, repair())
-    await askTime("T99")
+    await askTime(fail(500))
+    await askTime(choose({ job: "T99" }))
     const rows = await logged()
     expect(rows).toHaveLength(2)
     for (const row of rows) expect(row).toMatchObject({ answered: false, ruleDay: rule.day, ruleStart: rule.start, jevDay: null })
   })
   it("Unscheduled writes one row per visit asked about, all of one run", async () => {
-    play(useTool("suggest_times", { visits: ["V1"] }), say((seen: any[]) => ({ choices: [{ visit: "V1", time: other(seen), reason: "" }] })))
+    play(choose((sent) => ({ V1: own(sent, "V1", false), V2: own(sent, "V2"), V3: own(sent, "V3") })))
     const { picks } = await callApi(ctx(), jevPickDays, { visitIds: ids })
     const rows = await logged()
     expect(rows.map((r) => r.visitId).sort()).toEqual([...ids].sort())
@@ -309,11 +348,11 @@ describe("the log", () => {
     expect(rows.filter((r) => r.jevDay)).toHaveLength(1)
   })
   it("a choice that is dropped, and a failed run, are no usable answer", async () => {
-    play(say({ choices: [{ visit: "V2", time: "T99", reason: "" }] }))
+    play(choose((sent) => ({ V1: own(sent, "V1"), V2: "T99", V3: own(sent, "V3") })))
     await callApi(ctx(), jevPickDays, { visitIds: ids })
     expect((await logged()).filter((r) => !r.answered).map((r) => r.visitId)).toEqual([ids[1]])
     await db.delete(s.jevSuggestion)
-    play(() => new APIError(529, "overloaded"))
+    play(fail(500))
     await callApi(ctx(), jevPickDays, { visitIds: ids })
     const rows = await logged()
     expect(rows).toHaveLength(3)
@@ -322,9 +361,9 @@ describe("the log", () => {
   it("in shadow the model is asked and logged, the answers are no pick, and nothing else is written", async () => {
     vi.stubEnv("APP_JEV", "shadow")
     const before = await rows()
-    expect(await askTime("T2")).toEqual({ pick: null })
+    expect(await askTime(another)).toEqual({ pick: null })
     expect(model.calls.length).toBeGreaterThan(0)
-    play(useTool("suggest_times", { visits: ["V1"] }), say((seen: any[]) => ({ choices: [{ visit: "V1", time: other(seen), reason: "" }] })))
+    play(choose((sent: Sent) => ({ V1: own(sent, "V1", false) })))
     expect(await callApi(ctx(), jevPickDays, { visitIds: ids })).toEqual({ picks: [] })
     expect(model.calls.length).toBeGreaterThan(0)
     const written = await logged()

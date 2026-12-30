@@ -1,6 +1,7 @@
 import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { InvoiceBanner } from "@/components/blocks/InvoiceBanner"
 import { NextVisitCard } from "@/components/blocks/NextVisitCard"
+import { HomeSwitcher } from "@/components/blocks/HomeSwitcher"
 import { PassCard } from "@/components/blocks/PassCard"
 import { PassSellCard } from "@/components/blocks/PassSellCard"
 import type { SeasonPassVisit } from "@/lib/season-pass"
@@ -44,6 +45,8 @@ export interface HomeScreenProps extends VisitActions {
   company?: Company
   /** the newest pass the customer holds, with the card and season line; absent for a customer who never held one */
   pass?: Pass | null
+  /** the current pass of each other home, when the customer has one for each of two homes; one dropdown of streets then switches the card */
+  otherPasses?: readonly Pass[]
   /** the days `visits.areaDays` offers for the visits the customer may reschedule, by visit id, up to five each */
   days?: Record<string, string[]>
   /** with slots: the booked start of each visit ("10:30"), and the open days with their start times for the next visit's Reschedule */
@@ -61,7 +64,7 @@ export interface HomeScreenProps extends VisitActions {
   book?: BookLinks
 }
 
-export function HomeScreen({ company, timing, customer, jobs, today, pass, days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE, passVisits, book = BOOK_LINKS_OFF }: HomeScreenProps) {
+export function HomeScreen({ company, timing, customer, jobs, today, pass, otherPasses = [], days = {}, times, offers, onReschedule, onRescheduleTime, onHold, onCancel, ask, onSavePreference, catalogue = CATALOGUE, passVisits, book = BOOK_LINKS_OFF }: HomeScreenProps) {
   const invoices = openInvoices(jobs)
   // An invoice to pay makes Pay now the screen's one filled button: Book a visit and the visit's buttons are outlines (docs/DESIGN.md, the one primary).
   const owing = invoices.length > 0
@@ -127,7 +130,7 @@ export function HomeScreen({ company, timing, customer, jobs, today, pass, days 
             {pass && (
               <GridCol span={{ base: "full", lg: 5 }}>
                 <Stack gap="md" data-slot="home-pass">
-                  <PassCard pass={pass} priority className="w-full" />
+                  <HomeSwitcher homes={[pass, ...otherPasses].map((p) => ({ id: p.id, street: p.at ?? "", panel: <PassCard pass={p} priority={p === pass} className="w-full" /> }))} />
                   {pass.status === "cancelled" && (
                     <p data-slot="pass-canceled" className="type-body text-foreground">
                       {`Your ${pass.season} Season Pass is canceled. We won't charge you again. `}

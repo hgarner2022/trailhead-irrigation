@@ -66,8 +66,9 @@ export function NextVisitCard({ visit, className, quiet = false, bookHref = book
         <Stack gap="md">
           <Stack gap="sm">
             <Label />
+            {/* a title this size is a tall enough target by its padding, pulled back so it adds no gap */}
             <h2 className="type-title text-navy">
-              <Link href={visit.href} className="inline-block min-h-(--control-touch) hover:underline">
+              <Link href={visit.href} className="-my-2 block py-2 hover:underline">
                 <DayAtTime>{visit.heading}</DayAtTime>
               </Link>
             </h2>

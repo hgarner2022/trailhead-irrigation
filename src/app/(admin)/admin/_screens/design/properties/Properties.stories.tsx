@@ -69,6 +69,19 @@ export const MovedPhone: Story = { ...Moved, name: "5. They moved, phone", globa
 export const NoProperty: Story = { name: "6. No property yet", args: { start: "none" }, globals: laptop }
 export const NoPropertyPhone: Story = { ...NoProperty, name: "6. No property yet, phone", globals: phone, play: toTheCard }
 
+/** 8. A Season Pass at each home: one dropdown of streets on the Season Pass card, one pass on screen at a time. */
+const toThePasses = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const at = (await screen.findByRole("heading", { name: "Season Pass" })).closest("section")!
+  await userEvent.click(within(at).getByRole("button", { name: "480 Briggs St, Erie" }))
+  await userEvent.click(await screen.findByRole("menuitemradio", { name: "311 S Public Rd, Lafayette" }))
+  await expect(await within(at).findByRole("button", { name: "311 S Public Rd, Lafayette" })).toBeInTheDocument()
+  await expect(canvasElement.querySelectorAll("[data-slot=pass-season]")).toHaveLength(1)
+  at.scrollIntoView({ block: "start" })
+  window.scrollBy(0, -80)
+}
+export const TwoPasses: Story = { name: "8. A Season Pass at each home", args: { start: "two", passes: true }, globals: laptop, play: toThePasses }
+export const TwoPassesPhone: Story = { ...TwoPasses, name: "8. A Season Pass at each home, phone", globals: phone }
+
 /** 7. A technician reads the properties and changes nothing. */
 export const Tech: Story = {
   name: "7. As a technician",

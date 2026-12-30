@@ -159,6 +159,8 @@ export interface VisitCancelledData extends Base {
 }
 export interface CancelledData extends Base {
   season: number
+  /** the street the pass was for, only when the customer still holds a pass at another home (which is still charged) */
+  address?: string
 }
 export interface BookingConfirmationData extends Base {
   serviceName: string

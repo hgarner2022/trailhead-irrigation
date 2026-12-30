@@ -147,6 +147,20 @@ describe("carryPassesOn", () => {
     expect((await jobsOf(customer.id)).filter((j) => j.season === 2028).map((j) => j.renewsJobId)).toEqual([bought.jobId])
   })
 
+  it("carries on each home's pass by itself, once, and one canceled at one home leaves the other alone", async () => {
+    const { customer, pass: first } = await customerWithPass("Kit")
+    const [second] = await db.insert(s.property).values({ organizationId: ORG, customerId: customer.id, address: "Kit Lake Rd", town: "Lafayette", zones: 5 }).returning()
+    const rental = await passFixture(db, { customerId: customer.id, propertyId: second!.id, season: 2027, zones: 5 })
+    await finish(first.jobId)
+    await finish(rental.jobId)
+    await carryPassesOn(db, { organizationId: ORG, today: TODAY, now: NOW })
+    const next = async () => (await jobsOf(customer.id)).filter((j) => j.season === 2028)
+    expect((await next()).map((j) => [j.propertyId, j.renewsJobId]).sort()).toEqual([[first.propertyId, first.jobId], [second!.id, rental.jobId]].sort())
+    await db.update(s.job).set({ cancelledAt: NOW }).where(eq(s.job.id, (await next()).find((j) => j.propertyId === second!.id)!.id))
+    await carryPassesOn(db, { organizationId: ORG, today: TODAY, now: NOW })
+    expect(await next()).toHaveLength(2)
+  })
+
   it("queues no message for anyone", async () => {
     expect((await db.select().from(s.messageLog).where(eq(s.messageLog.kind, "purchase-confirmation"))).filter((m) => m.createdAt >= NOW).length).toBe(0)
   })

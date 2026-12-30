@@ -57,7 +57,7 @@ export function VisitControls(props: VisitControlsProps) {
   if (visit.reschedule === "no" && visit.cancel === "no") return null
   return (
     <div data-slot="visit-controls" className="space-y-3">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <RescheduleControl {...props} />
         <CancelControl {...props} />
       </div>

@@ -367,6 +367,10 @@ export interface Pass {
   number: string
   season: number
   clientId: string
+  /** the home the pass is for: a customer may hold one pass per home (`src/lib/pass/current.ts`); absent in sample data */
+  propertyId?: string
+  /** "480 Briggs St, Erie": the pass's home, said only when the customer has passes for more than one */
+  at?: string
   firstName: string
   lastName?: string
   town: Town

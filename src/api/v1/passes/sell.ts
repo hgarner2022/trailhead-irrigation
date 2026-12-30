@@ -1,7 +1,8 @@
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 import "server-only"
-import { and, eq, isNotNull, isNull } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import * as s from "@/db/schema"
+import { customerStreet } from "@/lib/admin/address-needed"
 import { readAppUrl } from "@/lib/env"
 import { customerHasCard } from "@/lib/customer/card"
 import { cleanText } from "@/lib/format/contact"
@@ -9,6 +10,7 @@ import { enqueueGeocode } from "@/lib/geocode"
 import { currentSeason } from "@/lib/pass/season"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { holdOfficeDays } from "@/lib/pass/server/chosen-days"
+import { passHeldAt } from "@/lib/pass/server/held"
 import { makePassRows } from "@/lib/pass/server/rows"
 import { visitsOnSale } from "@/lib/season-pass"
 import { loadPassVisits } from "@/lib/catalogue/load"
@@ -72,11 +74,10 @@ export const passesSell = defineHandler({
       // The zone count just sold is what the yard has; the access note stays as the office last wrote it.
       if (found.zones !== input.zones) [property] = (await ctx.db.update(s.property).set({ zones: input.zones, updatedAt: ctx.now }).where(eq(s.property.id, found.id)).returning()) as [typeof s.property.$inferSelect]
     }
-    const [held] = await ctx.db
-      .select({ number: s.job.passNumber })
-      .from(s.job)
-      .where(and(eq(s.job.organizationId, org), eq(s.job.customerId, customer.id), isNotNull(s.job.season), eq(s.job.season, season), isNull(s.job.cancelledAt)))
-    if (held) throw new ApiError("unprocessable", `${customer.firstName} already holds the ${season} Season Pass, ${held.number}`)
+    // One pass per home per season: another home of the same customer may have its own.
+    const held = await passHeldAt(ctx.db, { organizationId: org, propertyId: property.id, season })
+    const street = customerStreet(property.address)
+    if (held) throw new ApiError("unprocessable", `${customer.firstName} already holds the ${season} Season Pass, ${held.number}${street ? `, at ${street}` : ""}`)
 
     // Sold today: the job's `sold_on` is set with the rows, and the access note the office typed is already on the new property.
     const pass = await makePassRows(ctx.db, { organizationId: org, customerId: customer.id, propertyId: property.id, season, onSale, zones: input.zones, inspection: input.inspection, status: "active", source: "office", timing, now: ctx.now })
