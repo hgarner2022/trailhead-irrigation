@@ -85,7 +85,7 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
               {question}
             </h1>
           )}
-          <div className={cn("flex-1", done ? "mt-4" : "mt-8 pb-8 sm:mt-5 sm:pb-5")}>{children}</div>
+          <div className={cn("flex-1", done ? "mt-4" : "mt-8 pb-8 sm:mt-5 sm:pb-5 [&_:focus]:scroll-mb-28")}>{children}</div>
           {!done && (
             <div
               data-slot="flow-actions"
