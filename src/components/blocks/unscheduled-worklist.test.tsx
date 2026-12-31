@@ -134,7 +134,7 @@ describe("UnscheduledPanel as a worklist", () => {
     stub(true)
     panel()
     expect(document.querySelector('[data-slot="preference-chip"]')).toBeNull()
-    await userEvent.click(screen.getByRole("radio", { name: "Town" }))
+    await userEvent.click(screen.getByRole("radio", { name: "City" }))
     expect(rows()).toHaveLength(45)
     expect(document.querySelectorAll('[data-slot="preference-chip"]')).toHaveLength(42)
     expect(within(rows()[0] as HTMLElement).getByText("Preference:", { exact: false })).toBeInTheDocument()
@@ -169,10 +169,9 @@ describe("UnscheduledPanel as a worklist", () => {
     await userEvent.click(links[0]!)
     expect(go).toHaveBeenCalledOnce()
   })
-  it("says what the list is under its heading, and shows each customer with the street and town", () => {
+  it("shows each customer with the street and city", () => {
     stub(true)
     panel()
-    expect(screen.getByText("Visits waiting for a day.")).toBeInTheDocument()
     const row = screen.getByRole("button", { name: "Schedule Andrea Dalton" }).closest("li")!
     expect(within(row as HTMLElement).getByText("480 Briggs St, Erie")).toBeInTheDocument()
     expect(within(row as HTMLElement).getByText("Spring turn-on · 1 h")).toBeInTheDocument()

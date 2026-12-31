@@ -30,8 +30,11 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
         const bestFor = (m: number) => p.bestFor({ town, minutes: m, kind: who.kind, point, excludeId: visit?.id, offerId: d.id, initialPickId: d.pickId, prefer: job?.preference, currentDay: visit?.day, current: visit ? { day: visit.day, start: visit.start === null ? null : `${String(Math.floor(visit.start / 60)).padStart(2, "0")}:${String(visit.start % 60).padStart(2, "0")}`, personName: p.people.find((x) => x.id === visit.personId)?.name ?? "" } : undefined })
         // the row's own Recommended time leads the list, so the row and the dialog name the same time
         const pick = job ? p.jobs.find((j) => j.id === job.id)?.pick : undefined
+        // the town hint's own time, listed last so it is selected and never reads as Recommended
+        const offered = d.pick
+        const withOffered = (b: ReturnType<typeof p.bestFor>, m: number) => (offered && m === minutes && !b.rows.some((r) => r.id === offered.id) ? { ...b, rows: [...b.rows, { ...offered, score: Math.max(0, ...b.rows.map((r) => r.score)) + 1 }] } : b)
         const withPick = (b: ReturnType<typeof p.bestFor>, m: number) => (pick && m === minutes && !b.rows.some((r) => r.id === pick.id) ? { ...b, rows: [{ ...pick, score: -1 }, ...b.rows] } : b)
-        const best = withPick(bestFor(minutes), minutes)
+        const best = withOffered(withPick(bestFor(minutes), minutes), minutes)
         return (
           <ScheduleDialog
             key={d.id}
@@ -43,7 +46,7 @@ export function ScheduleProtoDialogs({ p }: { p: Proto }) {
             address={visit ? `${visit.title}, ${visit.town}` : `${job!.street}, ${job!.town}`}
             minutes={minutes}
             best={best}
-            bestFor={(m) => withPick(bestFor(m), m)}
+            bestFor={(m) => withOffered(withPick(bestFor(m), m), m)}
             preference={job?.preference?.label}
             preferenceFull={best.preferFull ? PREFERENCE_FULL : undefined}
             onClose={() => p.setDialog(null)}

@@ -579,8 +579,7 @@ test("the Schedule suggests a day from the offer rule, schedules without a text,
     // the suggestion is read after the page has drawn; it is a day the rule offers, inside the turn-on's own dates
     await expect(line).toContainText("Recommended: ")
     const said = (await line.textContent())!
-    // the list says what it is, and a row is a customer with their town on its own line, on screen without opening anything (Dec 26 2026)
-    await expect(page.getByText("Visits waiting for a day.")).toBeVisible()
+    // a row is a customer with their city on its own line, on screen without opening anything (Dec 26 2026)
     await expect(row.locator('[data-slot="row-where"]')).toBeVisible()
     // Map takes the calendar's place at the calendar's size, the list stays beside it; closing the map brings the calendar back
     await page.getByRole("button", { name: "Map", exact: true }).click()
