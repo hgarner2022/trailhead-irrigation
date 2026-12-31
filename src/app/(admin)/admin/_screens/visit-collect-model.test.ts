@@ -31,3 +31,16 @@ describe("the visit's Refund", () => {
     expect(refundOf(world([visit("a", [own])], [own]))).toEqual({ paymentId: "p2", left: 145, method: "check" })
   })
 })
+
+describe("Undo complete", () => {
+  const canUndo = (payments: unknown[], ofJob = payments) => visitFooter(visitFacts(world([visit("a", payments), visit("b", [])], ofJob), "a", TODAY)!, "all").canUndo
+  it("is offered on a visit with no money of its own, whatever was paid for another visit", () => {
+    expect(canUndo([], [pay("p", 95, { visitId: "b" })])).toBe(true)
+  })
+  it("is not offered once the visit's own money is in, or a charge on the job is going through", () => {
+    expect(canUndo([pay("p", 145, { visitId: "a" })])).toBe(false)
+    expect(canUndo([pay("p@a", 145, { visitId: "a" })], [pay("p", 145)])).toBe(false)
+    expect(canUndo([], [pay("p", 145, { status: "pending" })])).toBe(false)
+    expect(canUndo([pay("p", 145, { visitId: "a", status: "failed" })])).toBe(true)
+  })
+})

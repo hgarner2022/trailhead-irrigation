@@ -22,7 +22,7 @@ export interface VisitFooterPlan {
   primary: FooterPrimary
   /** whole dollars still unpaid, for "Collect $145" */
   unpaid: number
-  /** Done can be undone: no payment row exists on the job */
+  /** Done can be undone: this visit has no money in (its own rows or its share of the job's), and no charge on the job is going through */
   canUndo: boolean
   /** a check, Venmo or cash payment a Refund takes back */
   refund?: { paymentId: string; left: number; method: string }
@@ -56,7 +56,7 @@ export function visitFooter(facts: VisitFacts, access: "all" | "collect" | "none
   // Refund is for the people who may change money after the fact (owner, admin, manager), never for a tech who collects.
   const refund = access === "all" ? refundOf(payments, jobPayments) : undefined
   const owes = states.money === "owed" || states.money === "failed" || states.money === "bill-sent"
-  const base: VisitFooterPlan = { ...none, canUndo: jobPayments.length === 0, ...(refund ? { refund: { paymentId: refund.payment.id, left: refund.left, method: refund.payment.method } } : {}) }
+  const base: VisitFooterPlan = { ...none, canUndo: !payments.some((p) => p.status !== "failed") && !jobPayments.some((p) => !p.visitId && p.status === "pending"), ...(refund ? { refund: { paymentId: refund.payment.id, left: refund.left, method: refund.payment.method } } : {}) }
   // Refunded in full: nothing is asked for, but the money can still be taken again, from More and never as the lead (the prototype's Refunded job page)
   const again = states.money === "refunded"
   if (!owes && !again) return base

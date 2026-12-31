@@ -41,7 +41,7 @@ async function donePaid(id: string, paidBy: { method: "check" | "venmo" | "cash"
   else await callApi(as(), paymentsRecord, { jobId: out.jobId, visitId: id, amount: out.amount > 0 ? out.amount : (paidBy.amount ?? 0), method: paidBy.method, ...(paidBy.reference ? { reference: paidBy.reference } : {}) })
   return callApi(as(), visitsGet, { id })
 }
-const repair = (price = 145) => callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-10", price })
+const repair = (price = 145) => callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-10", price, confirm: true })
 
 describe("Done on a day", () => {
   it("refuses a done day after today, writing nothing, and takes today and earlier days", async () => {
@@ -91,6 +91,21 @@ describe("Done and the money", () => {
     const back = await callApi(as(), visitsMarkClosed, { id: unpaid.id, undo: true })
     expect(back).toMatchObject({ status: "scheduled", paymentStatus: "none", completedOn: null, payments: [] })
     await expect(callApi(as(), visitsMarkClosed, { id: unpaid.id, undo: true })).rejects.toMatchObject({ code: "unprocessable" })
+  })
+
+  it("undoes an unpaid visit on a job whose other visit was paid, and never one whose own money is in", async () => {
+    const v = await repair()
+    const second = await callApi(as(writeKey), visitsCreate, { jobId: v.jobId, kind: "repair", scheduledOn: "2027-05-13", price: 95, confirm: true })
+    await callApi(as(), visitsMarkClosed, { id: v.id, completedOn: "2027-05-06" })
+    await callApi(as(), visitsMarkClosed, { id: second.id })
+    // paid on the job as a whole: it covers the oldest done visit, so that one has its money and the other has none
+    await callApi(as(writeKey), paymentsRecord, { jobId: v.jobId, amount: 145, method: "check" })
+    await expect(callApi(as(), visitsMarkClosed, { id: v.id, undo: true })).rejects.toMatchObject({ message: "A payment was recorded. Refund it from the job first." })
+    expect(await callApi(as(), visitsMarkClosed, { id: second.id, undo: true })).toMatchObject({ status: "scheduled", completedOn: null })
+    // money on the second visit itself
+    await callApi(as(), visitsMarkClosed, { id: second.id })
+    await callApi(as(writeKey), paymentsRecord, { jobId: v.jobId, visitId: second.id, amount: 95, method: "cash" })
+    await expect(callApi(as(), visitsMarkClosed, { id: second.id, undo: true })).rejects.toMatchObject({ code: "unprocessable" })
   })
 
   it("prices the visit's line from a payment handed over when an unpriced install is closed", async () => {
