@@ -147,6 +147,9 @@
   --motion-card-line: 420ms;
   --motion-card-stagger: 60ms;
   --motion-card-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  /* the walk from one step to the next along the trail step bar (TrailProgress): long, because the marker crosses a seventh of the card */
+  --motion-trail: 900ms;
+  --motion-trail-stagger: 50ms;          /* between one waypoint, or one ray of the sun, and the next */
 }
 
 /* THE POINTERS: names that are another name's value. They are declared again inside any `data-theme` scope, because a

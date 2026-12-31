@@ -3,6 +3,7 @@ import Image from "next/image"
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { TrailProgress } from "./TrailProgress"
 
 // The shell of a one-question-per-screen flow (docs/plans/2026-11-19-booking-form-design.md, "Navigation and close"). A header with the logo, which links back to the site, and a Close at the top
 // right that leaves the form (a link to the site, or a button when the flow wants to ask first). Under it one white card in a 768px column: a real progress bar labelled "Step 3 of 7", the
@@ -28,6 +29,8 @@ export interface FlowShellProps {
   done?: boolean
   /** kept for the Season Pass days story; the column is one width for every step now */
   wide?: boolean
+  /** how the steps are drawn: the plain bar, or the trail (TrailProgress; a prototype for review, no live flow passes it yet) */
+  progress?: "bar" | "trail"
   /** where the logo and Close go; the site by default */
   homeHref?: string
   /** asks before leaving: Close is a button that calls this instead of a link */
@@ -39,7 +42,7 @@ const COLUMN = "mx-auto w-full max-w-(--page-form-wide)"
 // The last screen stays 640: the booked card is a 640 picture, and a wider column would leave a hole beside it.
 const DONE_COLUMN = "max-w-(--page-form)"
 
-export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, hideNext = false, done, homeHref = "/", onClose, className }: FlowShellProps) {
+export function FlowShell({ question, step, total, children, onBack, onNext, nextLabel = "Continue", legal, busy, hideNext = false, done, progress = "bar", homeHref = "/", onClose, className }: FlowShellProps) {
   const closeClass = "inline-flex min-h-(--control-touch) min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3 type-ui-body font-medium text-navy hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
   const close = (
     <>
@@ -67,12 +70,19 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
         <section data-slot="flow-surface" aria-labelledby="flow-heading" className="flex flex-col bg-background p-4 max-sm:min-h-[calc(100svh-8.5rem)] max-sm:border-y max-sm:border-border sm:rounded-lg sm:border sm:border-border sm:p-8 sm:shadow-sm">
           {!done && (
             <div data-slot="flow-progress" className="mb-6">
-              <p data-slot="flow-step" className="type-ui-small font-semibold text-primary-deep tabular-nums">
-                {`Step ${step} of ${total}`}
-              </p>
-              <div role="progressbar" aria-label="Booking progress" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step} aria-valuetext={`Step ${step} of ${total}`} className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
-                <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none" style={{ width: `${(step / total) * 100}%` }} />
-              </div>
+              {progress === "trail" ? (
+                // the trail shows where you are, so the words are not drawn (Hannah, Dec 31 2026); a screen reader still hears "Step 3 of 7" from the bar itself
+                <TrailProgress step={step} total={total} />
+              ) : (
+                <>
+                  <p data-slot="flow-step" className="type-ui-small font-semibold text-primary-deep tabular-nums">
+                    {`Step ${step} of ${total}`}
+                  </p>
+                  <div role="progressbar" aria-label="Booking progress" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step} aria-valuetext={`Step ${step} of ${total}`} className="mt-2 h-1.5 overflow-hidden rounded-full bg-border">
+                    <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out motion-reduce:transition-none" style={{ width: `${(step / total) * 100}%` }} />
+                  </div>
+                </>
+              )}
             </div>
           )}
           {done ? (
