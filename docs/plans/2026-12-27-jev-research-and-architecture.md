@@ -329,6 +329,8 @@ Hannah asked Claude to decide these by best practice ("make the best judgment yo
 4. **The monthly cap stays $5.** The app stops itself at the cap. Reviewed after the first month's report.
 5. **If the "move the Recommended mark" feature does not beat our rule in shadow, it is deleted.** The door, the cap and the log stay.
 
+**Changed Dec 30 2026 (the owner):** Jev is asked through Vercel AI Gateway with no Anthropic or TypeSafe key, not bought direct, and it replaces Claude rather than running beside it (`docs/JEV.md`).
+
 Order of work from these: step 1 (log and shadow), step 6 (Jev service in shadow, once there is a key), step 2 (keep or delete), then 3, 4, 5. Steps 4 and 5 change a screen or what a customer is offered, so each still gets a prototype and Hannah's review first.
 
 ---

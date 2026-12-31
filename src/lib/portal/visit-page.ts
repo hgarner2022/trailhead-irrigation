@@ -61,7 +61,8 @@ export function visitPageOf(job: PortalJobType, visit: PortalVisitType, customer
   const own = job.lines.filter((l) => l.visitId === visit.id && !l.cancelledAt)
   const descriptions = own.map((l) => l.description).filter((d): d is string => Boolean(d))
   const upcoming = visit.status === "scheduled" || visit.status === "unscheduled"
-  const open = job.invoices.find((i) => i.status !== "paid" && i.payUrl)
+  // only an invoice for this visit (or for the job as a whole): another visit's is not this page's to ask for
+  const open = job.invoices.find((i) => i.status !== "paid" && i.payUrl && (!i.visitIds?.length || i.visitIds.includes(visit.id)))
   const card = cardWords(customer.card)
   const priceLine = upcoming && visit.price > 0 ? (card ? `${usd(visit.price)}, charged to the ${card} after the visit` : upcomingMoney(visit.price, false)) : ""
   const body = textRyanBody({ name: [customer.firstName, customer.lastName].filter(Boolean).join(" "), address: job.address, service: visit.name, day: visit.scheduledOn }, company)

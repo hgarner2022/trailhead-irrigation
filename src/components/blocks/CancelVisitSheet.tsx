@@ -7,6 +7,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { DIALOG_TITLE } from "./dialog-styles"
+import { cn } from "@/lib/utils"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { ADD_IT_BACK, CANCEL_CHANGED_MIND, CANCELED_DONE } from "@/lib/portal/words"
@@ -60,8 +61,9 @@ export function CancelVisitSheet({ service, dayWords, consequence, textHref: giv
   return (
     // Once it said Canceled, closing it refreshes the page so the visit reads Canceled behind it.
     <Dialog onOpenChange={(open) => { if (!open && done) router.refresh() }}>
+      {/* the touch height reaches over the lines around the link and adds no gap */}
       <DialogTrigger asChild>
-        <Button variant="link" className={className ?? "h-auto px-0 py-2 text-destructive"}>
+        <Button variant="link" className={cn("-my-2 h-auto px-0 py-2 text-destructive", className)}>
           Cancel visit
         </Button>
       </DialogTrigger>

@@ -6,6 +6,7 @@
 import { timingMonthName, type SeasonTiming } from "@/lib/settings/season-windows"
 import { withinCutoffOn } from "@/lib/portal/change-day"
 import type { Pass, PassVisit, TimingPreference } from "@/lib/admin/types"
+import { earlierPasses } from "@/lib/pass/current"
 import { TIME_ZONE, preferenceOf, preferencePhrase, writtenDate } from "@/lib/admin/format"
 import { formatMoney } from "@/lib/admin/metrics"
 import { customerFacingFirstName } from "@/lib/portal/words"
@@ -126,21 +127,24 @@ export function seasonSummary(pass: Pass): string {
   return paid > 0 ? `${visits}, $${paid.toLocaleString("en-US")} paid` : visits
 }
 
-/** Earlier seasons newest first, the current one left out. */
-export const earlierSeasons = (passes: Pass[], current: Pass): Pass[] => passes.filter((p) => p.id !== current.id && p.season < current.season).sort((a, b) => b.season - a.season)
+/** Earlier seasons newest first, the current ones (one per home) left out. */
+export const earlierSeasons = (passes: Pass[], ...current: Pass[]): Pass[] => earlierPasses(passes, current)
 
 /** "08/28" from the stored "2028-08". */
 export const expiry = (yearMonth: string) => `${yearMonth.slice(5, 7)}/${yearMonth.slice(2, 4)}`
 
-/** "Visa ending 4242, expires 08/28"; the brand is Visa until Stripe tells us otherwise in the wiring phase. A pass sold by the office may have no card: the customer pays at each visit, or adds one here. */
+/** the card's own brand; sample passes that name none read Visa */
+const cardBrandWord = (pass: Pick<Pass, "cardBrand">) => (pass.cardBrand === undefined ? "Visa" : pass.cardBrand ? pass.cardBrand.charAt(0).toUpperCase() + pass.cardBrand.slice(1) : "Card")
+
+/** "Visa ending 4242, expires 08/28". A pass sold by the office may have no card: the customer pays at each visit, or adds one here. */
 export function cardLine(pass: Pass): string {
   if (!pass.cardLast4) return "No card on file yet. Pay at each visit by check, Venmo or cash, or add a card and we charge it after each visit."
-  const ending = `Visa ending ${pass.cardLast4}`
+  const ending = `${cardBrandWord(pass)} ending ${pass.cardLast4}`
   return pass.cardExpires ? `${ending}, expires ${expiry(pass.cardExpires)}` : ending
 }
 
 /** The one line on the plan about how it is paid: after each visit, to the card on file, or at each visit when there is none. The card itself is changed on Details. */
-export const chargeLine = (pass: Pick<Pass, "cardLast4">): string => (pass.cardLast4 ? `You pay after each visit, to your Visa ending ${pass.cardLast4}.` : "No card on file yet. You pay at each visit.")
+export const chargeLine = (pass: Pick<Pass, "cardLast4" | "cardBrand">): string => (pass.cardLast4 ? `You pay after each visit, to your ${cardBrandWord(pass)} ending ${pass.cardLast4}.` : "No card on file yet. You pay at each visit.")
 
 /** The card button's verb: a pass with a card updates it, a pass with none adds one. Both open Stripe's hosted page. */
 export const cardAction = (pass: Pick<Pass, "cardLast4">): string => (pass.cardLast4 ? "Update your card" : "Add your card")

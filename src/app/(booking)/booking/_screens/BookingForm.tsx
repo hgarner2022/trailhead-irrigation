@@ -40,7 +40,7 @@ import { ACTIONS, CARD_NONE, CONFIRM_BOOK, CONFIRM_PASS, NO_EXTRAS, QUESTIONS, Q
 
 // The customer's booking form (docs/plans/2026-11-19-booking-form-design.md), one question per screen on the FlowShell, every heading a plain name: Address, Service, Day, Contact, Card, Review. The address is the
 // type-ahead (the ZIP decides the area; a repeat customer is recognised by it alone, with no sign-in and nothing personal shown), then the service: one card per service that opens in place and holds what is
-// included, zones, questions, access, a note and photos, and on a single turn-on or blowout "Upgrade to a Season Pass". Then the day as a calendar, who we reach, a card (the card on file only to the email on
+// included, zones, questions, access, a note and photos, and on a single turn-on or blowout the Season Pass offer row. Then the day as a calendar, who we reach, a card (the card on file only to the email on
 // file), a review, the booked card. A service we quote is address, services, "Details" and contact with no day. Back is the browser's Back; Close asks only once something is entered. Nothing is kept before contact.
 
 export type { Booked, BookedPassSummary, BookedPassVisit, BookingFormProps, BookingProgress, Requested } from "./booking-form-types"
@@ -190,7 +190,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       setExtras(NO_EXTRAS)
     }
   }
-  // "Upgrade to a Season Pass": the same address and answers, down the pass path; turned off, back to the single visit.
+  // The Season Pass offer row's Add: the same address and answers, down the pass path; turned off, back to the single visit.
   const makePass = (on: boolean) => {
     setPicks({})
     setPrefs({})
@@ -209,6 +209,12 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
   }
   const addPhotos = (p: PickedPhoto[]) => setPhotos((prev) => [...prev, ...p.filter((x) => !prev.some((y) => y.name === x.name))])
   const upsell = (key: string) => (SINGLE_PASS.has(key) && lists.bookable.some((e) => e.key === PASS_KEY) ? { on: false, onChange: makePass, prices: upsellPrices(today, fields.zones, lists.bookable.find((e) => e.key === PASS_KEY)?.passRates, timing) } : key === PASS_KEY && upsellFrom ? { on: true, onChange: makePass, prices: upsellPrices(today, fields.zones, lists.bookable.find((e) => e.key === PASS_KEY)?.passRates, timing) } : undefined)
+  const offerFor = (key: string) => {
+    const u = upsell(key)
+    const entry = lists.bookable.find((e) => e.key === (upsellFrom ?? key))
+    if (!u || !entry) return undefined
+    return { on: u.on, onChange: u.onChange, single: { name: entry.name, price: u.prices.find((p) => p.name.startsWith(entry.name))?.price }, visits: u.prices }
+  }
   // Enter moves on from a one-line field or a chosen card; never from a button, a box, a textarea or the address list.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => void (enterMovesOn(e, done) && (e.preventDefault(), next()))
   const bookedPass: BookedPass | undefined = service?.kind === "pass" && plan ? { ...bookedPassOf(service.name, plan, heldPicks, heldPrefs, timing), detail: [town, `${fields.zones} zones`].filter(Boolean).join(" · ") } : undefined
@@ -237,7 +243,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
       body = <BookingAddress properties={account?.properties ?? []} known={Boolean(property)} outside={deadEnd} state={fields} attempted={attempted} places={places} showAccess={false} onTypedChange={setAddressTyped} onTypedValues={setTyped} onType={(text) => dispatch({ type: "typeAddress", text })} onOther={() => (setAttempted(false), dispatch({ type: "typeAddress", text: "" }))} onPick={(place) => dispatch({ type: "pickPlace", place })} set={set} />
       break
     case "details":
-      body = quote || !service ? <QuoteDetails service={service?.name} {...details} /> : <ServiceDetails service={service} plan={plan} addOn={service.kind === "pass" && <PassAddOn fields={fields} set={set} />} zones={fields.zones} onZones={(n) => set("zones", n)} access={fields.access} onAccess={(a) => set("access", a)} attempted={attempted} extras={extras} onExtras={setExtras} onFile={property ? { zones: property.zones !== null && fields.zones === property.zones, access: fields.access === accessOf(property) } : undefined} upsell={upsell(service.key)} {...details} />
+      body = quote || !service ? <QuoteDetails service={service?.name} {...details} /> : <ServiceDetails service={service} plan={plan} addOn={service.kind === "pass" && <PassAddOn fields={fields} set={set} />} zones={fields.zones} onZones={(n) => set("zones", n)} access={fields.access} onAccess={(a) => set("access", a)} attempted={attempted} extras={extras} onExtras={setExtras} onFile={property ? { zones: property.zones !== null && fields.zones === property.zones, access: fields.access === accessOf(property) } : undefined} offer={offerFor(service.key)} {...details} />
       break
     case "day":
       body = <CalendarGroups error={stepError ?? slotTaken ?? undefined} groups={groups} picks={heldPicks} onPick={(k, p) => (setSlotTaken(null), setPicks((prev) => ({ ...prev, [k]: p })))} note={when} onNote={setWhen} />

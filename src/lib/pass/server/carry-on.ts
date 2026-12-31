@@ -17,8 +17,8 @@ import { makePassRows } from "@/lib/pass/server/rows"
  *
  * WHEN (Hannah, Dec 15 2026: "when both of this year's are done"): a job carries on once every one of its visits is finished, meaning complete,
  * or skipped or canceled (a customer who skipped the blowout still holds the pass), with at least one visit on it. A visit still waiting for a
- * day, on a day ahead, or left Late holds it back; no date does it instead. The job must be sold and not canceled, and the customer must hold
- * no pass of a later season, a canceled one included, so a second run makes nothing and a pass somebody canceled stays canceled. Not carried on: a customer marked Do not service (`customer.do_not_service_at`).
+ * day, on a day ahead, or left Late holds it back; no date does it instead. The job must be sold and not canceled, and that home must have had
+ * no pass of a later season, a canceled one included, so a second run makes nothing and a pass somebody canceled stays canceled. One pass per HOME (Hannah, Dec 30 2026): each home's pass carries on by itself, and a customer who moved keeps the old home's until the office cancels it. Not carried on: a customer marked Do not service (`customer.do_not_service_at`).
  * The mark is read on every run, so clearing it carries the pass on at the next one. `today` is the Mountain day (`YYYY-MM-DD`). Returns how many passes it made.
  */
 const FINISHED = new Set(["completed", "skipped", "cancelled"])
@@ -48,15 +48,15 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
   const timing = await loadSeasonTiming(org, { database: () => db })
   const ctx = makeCtx(db, systemPrincipal(org), { now })
   const marked = new Set((await db.select({ id: s.customer.id }).from(s.customer).where(and(eq(s.customer.organizationId, org), or(isNotNull(s.customer.doNotServiceAt), isNotNull(s.customer.archivedAt))))).map((c) => c.id))
-  // The newest season each customer has had a pass for. A pending one counts, and so does a canceled one: canceling next season's pass must not bring it back on the next run.
+  // The newest season each home has had a pass for. A pending one counts, and so does a canceled one: canceling next season's pass must not bring it back on the next run.
   const newest = new Map<string, number>()
-  for (const j of held) newest.set(j.customerId, Math.max(newest.get(j.customerId) ?? 0, j.season!))
+  for (const j of held) newest.set(j.propertyId, Math.max(newest.get(j.propertyId) ?? 0, j.season!))
 
   let made = 0
   for (const old of jobs) {
     if (!old.soldOn) continue
     if (marked.has(old.customerId)) continue
-    if (old.season! < (newest.get(old.customerId) ?? 0)) continue
+    if (old.season! < (newest.get(old.propertyId) ?? 0)) continue
     const mine = visits.filter((v) => v.jobId === old.id)
     if (mine.length === 0 || mine.some((v) => !FINISHED.has(v.status))) continue
     const [property] = await db.select().from(s.property).where(eq(s.property.id, old.propertyId))
@@ -85,7 +85,7 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
       now,
     })
     await recordChange(ctx, { customerId: old.customerId, jobId: pass.id, kind: "renewed", detail: { source: "renewal", auto: true, name: "Season Pass", passNumber: pass.number, renewsJobId: old.id, from: old.id, season } })
-    newest.set(old.customerId, season)
+    newest.set(old.propertyId, season)
     made++
   }
   return made

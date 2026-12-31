@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { and, asc, eq, inArray, ne } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
-import { model, play, say, useTool } from "@/lib/jev/pretend-model"
+import { choose, model, play, pretendFetch } from "@/lib/jev/pretend-model"
 import { stubStripe } from "@/lib/stripe/test-stripe"
 
 // Nothing here reaches the real photo store or Stripe.
@@ -17,7 +17,6 @@ vi.mock("@vercel/blob", () => ({
   del: async (key: string) => { blob.files.delete(key) },
   get: async () => null,
 }))
-vi.mock("@anthropic-ai/sdk", async () => (await import("@/lib/jev/pretend-model")).pretendSdk)
 const { getStripe } = vi.hoisted(() => ({ getStripe: vi.fn() }))
 vi.mock("@/lib/stripe/client", async (original) => ({ ...(await original<typeof import("@/lib/stripe/client")>()), getStripe }))
 
@@ -174,7 +173,7 @@ describe("the gate", () => {
       "settings.update", "settings.changes.list", "reports.revenue", "reports.productsAndServices", "reports.quotes", "reports.seasonPass", "reports.efficiency", "people.create", "people.update", "people.deactivate", "services.create", "services.update", "services.deactivate", "services.delete",
       "apiKeys.list", "apiKeys.create", "apiKeys.revoke", "webhooks.list", "webhooks.create", "webhooks.delete", "webhooks.test", "mirror.upsert", "schedule.hold", "schedule.timeOff.decide",
       "areas.create", "areas.update", "areas.delete", "customers.delete", "organization.get", "alerts.dismiss", "photos.update", "passes.create", "passes.activate", "passes.consent",
-      "bookings.create", "bookings.createPass", "bookings.passDays", "bookings.cardSession", "bookings.cardSaved", "bookings.cancel", "properties.create", "properties.atAddress", "bookings.addPhoto", "bookings.knownAddress", "bookings.knownEmail", "requests.photos", "requests.addPhoto", "requests.create", "requests.list", "requests.get", "requests.markSeen", "requests.sendQuote", "requests.createJob", "requests.archive", "quotes.createFromJob", "quotes.markApproved", "quotes.view", "quotes.approve", "quotes.decline", "quotes.startDeposit", "quotes.finishDeposit", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "consent.setEmailMarketing", "consent.unsubscribe", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "invoices.payWithSavedCard", "properties.updateSelf", "customers.archive", "customers.unarchive", "customers.setDoNotService", "customers.setContactBy", "customers.setEmailMarketing",
+      "bookings.create", "bookings.createPass", "bookings.passDays", "bookings.cardSession", "bookings.cardSaved", "bookings.cancel", "properties.create", "properties.atAddress", "bookings.addPhoto", "bookings.knownAddress", "bookings.knownEmail", "requests.photos", "requests.addPhoto", "requests.create", "requests.list", "requests.get", "requests.markSeen", "requests.sendQuote", "requests.createJob", "requests.archive", "quotes.createFromJob", "quotes.markApproved", "quotes.view", "quotes.approve", "quotes.decline", "quotes.startDeposit", "quotes.finishDeposit", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "consent.setEmailMarketing", "consent.unsubscribe", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "invoices.payWithSavedCard", "properties.updateSelf", "customers.archive", "customers.unarchive", "customers.setDoNotService", "customers.setContactBy", "customers.setEmailMarketing", "customers.consents.record",
     ]
     expect(handlers.filter((h) => h.tech === "deny").map((h) => h.name).sort()).toEqual([...adminOnly].sort())
     for (const h of handlers.filter((x) => x.tech === "deny")) await expect(call(tech, h, {}), h.name).rejects.toMatchObject(forbidden)
@@ -214,7 +213,7 @@ describe("a tech on their own records does what an admin does", () => {
     expect((await call(tech, propertiesUpdate, { id: mine.propertyId, gateCode: "5582" })).gateCode).toBe("5582")
     // the yard is theirs to edit, the address is the office's to correct
     await expect(call(tech, propertiesUpdate, { id: mine.propertyId, address: "1 Other St" })).rejects.toMatchObject(forbidden)
-    expect((await call(tech, consentsRecord, { id: mine.customerId, marketingOptIn: false, marketingChannels: [], source: "admin" })).marketingOptIn).toBe(false)
+    await expect(call(tech, consentsRecord, { id: mine.customerId, marketingOptIn: false, marketingChannels: [], source: "admin" })).rejects.toMatchObject(forbidden)
     expect((await call(tech, consentsList, { id: mine.customerId })).data.length).toBeGreaterThan(0)
     expect((await call(tech, customersList, { limit: 100 })).data.map((x: { id: string }) => x.id)).toEqual([mine.customerId])
   })
@@ -760,7 +759,8 @@ describe("everyone else is unchanged", () => {
 describe("Jev, which is on no list of calls (docs/JEV.md)", () => {
   beforeEach(() => {
     vi.stubEnv("APP_JEV", "on")
-    vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-pretend")
+    vi.stubGlobal("fetch", pretendFetch)
+    vi.stubEnv("AI_GATEWAY_API_KEY", "vck_pretend")
     play()
   })
   it("answers not found for a colleague's visit or property, before any model is asked", async () => {
@@ -769,9 +769,9 @@ describe("Jev, which is on no list of calls (docs/JEV.md)", () => {
     expect(model.calls).toEqual([])
   })
   it("chooses only among the tech's own times", async () => {
-    play(useTool("find_times", { sort: "soonest" }), say({ time: "T1", reason: "" }))
+    play(choose((sent) => ({ job: sent.questions[0]!.choices[0]!.value })))
     const { pick } = await call(tech, jevPickTime, { serviceKey, town: "Erie" })
     expect(pick?.personId ?? ME).toBe(ME)
-    expect(new Set([...JSON.stringify(model.calls[1]).matchAll(/person\\+":\\+"(P\d)/g)].map((m) => m[1])).size).toBeLessThanOrEqual(1)
+    expect(new Set([...JSON.stringify(model.calls[0]).matchAll(/person (P\d)/g)].map((m) => m[1])).size).toBeLessThanOrEqual(1)
   })
 })

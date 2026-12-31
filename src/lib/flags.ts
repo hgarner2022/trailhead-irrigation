@@ -42,7 +42,7 @@ export function bookingLinksEnabled(): boolean {
 
 /**
  * APP_JEV=on lets Jev, the scheduling helper, choose the Recommended time among the times our own rules already found open (docs/JEV.md). Off by default, and then nothing
- * asks Jev and no model is called. It also needs ANTHROPIC_API_KEY (`jevAvailable`, src/lib/jev/door.ts). Read per request.
+ * asks Jev and no model is called. It also needs a way to sign in to Vercel AI Gateway (`jevAvailable`, src/lib/jev/door.ts). Read per request.
  */
 export function jevEnabled(): boolean {
   return jevMode() !== "off"

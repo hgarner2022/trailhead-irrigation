@@ -46,6 +46,8 @@ export interface AttentionActionProps {
   onAction?: (item: Attention) => Promise<ActionResult | void>
   /** dismiss, or with `undo` bring it back */
   onDismiss?: (item: Attention, undo: boolean) => Promise<ActionResult | void>
+  /** a tech's row: dismissing is the office's */
+  noDismiss?: boolean
 }
 
 /** The row's button: a Card not charged row names the amount it will charge; a failed card on a job with no pass can only be opened. */
@@ -65,7 +67,7 @@ export const attentionLabel = (item: Attention): string => {
   return base
 }
 
-export function AttentionAction({ item, onAction, onDismiss }: AttentionActionProps) {
+export function AttentionAction({ item, onAction, onDismiss, noDismiss = false }: AttentionActionProps) {
   const label = attentionLabel(item)
   const [pending, start] = useTransition()
   const [note, setNote] = useState("")
@@ -105,7 +107,7 @@ export function AttentionAction({ item, onAction, onDismiss }: AttentionActionPr
           {label}
         </Button>}
         {/* a time off request is answered (Approve or Decline), never dismissed: a person is waiting on it */}
-        {item.kind !== "time-off-request" && <Button size="sm" variant="ghost" data-slot="attention-dismiss" className="shrink-0 text-muted-foreground" aria-label={`Dismiss: ${item.message}`} onClick={() => void dismiss()}>
+        {!noDismiss && item.kind !== "time-off-request" && <Button size="sm" variant="ghost" data-slot="attention-dismiss" className="shrink-0 text-muted-foreground" aria-label={`Dismiss: ${item.message}`} onClick={() => void dismiss()}>
           Dismiss
         </Button>}
       </div>

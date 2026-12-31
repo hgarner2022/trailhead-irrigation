@@ -18,7 +18,7 @@ export async function photoContexts(visitId: string, token?: string | null): Pro
   try {
     out.push(await ctxFromSession())
   } catch {
-    return out
+    // not staff (any more): they may still be a customer
   }
   try {
     out.push(await ctxFromAccount())

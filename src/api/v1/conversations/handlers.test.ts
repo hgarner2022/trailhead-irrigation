@@ -210,6 +210,15 @@ describe("a tech", () => {
     expect((await list(tech, { q: "555-0142" })).data.map((c) => c.id)).toEqual(["customer:c100"])
   })
 
+  it("never reads a text about a colleague's visit, which carries that customer's signed link", async () => {
+    const at = new Date("2027-04-21T10:00:00Z")
+    await db.insert(s.messageLog).values({ organizationId: ORG, customerId: "c100", visitId: "p1-blowout", kind: "date-set", key: "colleague-1", channel: "sms", to: PHONE, body: "Your blowout is Oct 5. https://trail.test/l/abc", status: "sent", createdAt: at, sentAt: at })
+    expect((await get(tech, "customer:c100")).messages.some((m) => m.body.includes("/l/abc"))).toBe(false)
+    expect((await list(tech)).data[0]!.last.preview).not.toContain("blowout")
+    expect((await get(owner, "customer:c100")).messages.some((m) => m.body.includes("/l/abc"))).toBe(true)
+    await db.delete(s.messageLog).where(eq(s.messageLog.key, "colleague-1"))
+  })
+
   it("a tech with no visits sees nothing", async () => {
     expect((await list({ ...tech, email: "other.tech@example.com" })).data).toEqual([])
   })

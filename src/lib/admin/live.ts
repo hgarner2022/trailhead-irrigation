@@ -139,7 +139,7 @@ async function loadAdminData(ctx: Ctx, scope: VisibleScope | null): Promise<Admi
   const links = allLinks.filter((l) => sees(scope, "customer", l.id))
   const [mClients, mVisits, mJobs, mQuotes, mInvoices, problems, alerts, dismissed] = office
     ? [allClients, allMirrorVisits, allMirrorJobs, allQuotes, allMirrorInvoices, allProblems, allAlerts, allDismissed]
-    : [[], [], [], [], [], [], [], []]
+    : [[], [], [], [], [], [], [], allDismissed]
   const charges = allCharges.filter((c) => seesRow(scope, c))
   const lineRows = allLineRows.filter((l) => seesRow(scope, l))
   const propertyRows = allPropertyRows.filter((p) => sees(scope, "property", p.id))

@@ -367,6 +367,10 @@ export interface Pass {
   number: string
   season: number
   clientId: string
+  /** the home the pass is for: a customer may hold one pass per home (`src/lib/pass/current.ts`); absent in sample data */
+  propertyId?: string
+  /** "480 Briggs St, Erie": the pass's home, said only when the customer has passes for more than one */
+  at?: string
   firstName: string
   lastName?: string
   town: Town
@@ -381,6 +385,8 @@ export interface Pass {
   /** kept for the data's sake; no admin screen shows it any more */
   jobberUrl: string
   cardLast4?: string
+  /** Stripe's brand ("mastercard"); null when it did not say; absent on sample data */
+  cardBrand?: string | null
   cardExpires?: string
   /** the consent recorded with the purchase */
   consent?: Consent

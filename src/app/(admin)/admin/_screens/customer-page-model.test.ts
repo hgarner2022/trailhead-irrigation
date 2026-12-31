@@ -129,6 +129,38 @@ describe("seasonLinksOf, Renewed from and Renewed as", () => {
   })
 })
 
+describe("one Season Pass per home", () => {
+  const now = jobsData.passes.find((p) => p.id === "p-office")!
+  const properties = [{ id: "p1", town: "Erie" as const, address: "1 Elm St", mustBeHome: false }, { id: "p2", town: "Lafayette" as const, address: "311 S Public Rd", mustBeHome: false }]
+  const client = { ...dana, address: "1 Elm St", properties }
+  const first = { ...now, propertyId: "p1" }
+  const rental = { ...now, id: "p-rental", number: "TH-2027-0099", propertyId: "p2" }
+  const withPasses = (...mine: typeof first[]) => page({ client, data: { ...jobsData, passes: [...jobsData.passes.filter((p) => p.clientId !== "c-dana"), ...mine] } })
+  it("draws both current passes, the first home's first, each with its street, and neither as an earlier season", () => {
+    const d = withPasses(rental, first)
+    if (d.area.kind !== "pass") throw new Error("a pass")
+    expect([d.area, ...d.area.others!].map((h) => [h.jobId, h.pass.at])).toEqual([["p-office", "1 Elm St, Erie"], ["p-rental", "311 S Public Rd, Lafayette"]])
+    expect(d.area.earlier).toEqual([])
+    expect(d.pills.map((p) => p.label)).toEqual(["Season Pass 2027"])
+    expect(d.band.pass.sub).toBe(`${now.number}, TH-2027-0099, active`)
+    expect(d.sellPass).toBeUndefined()
+  })
+  it("offers a pass for the home that has none, and says no street while only one home has had one", () => {
+    const d = withPasses(first)
+    if (d.area.kind !== "pass") throw new Error("a pass")
+    expect(d.area.pass.at).toBeUndefined()
+    expect(d.area.others).toBeUndefined()
+    expect(d.sellPass).toBe(true)
+  })
+  it("a customer who moved: the canceled pass at the old house is under Earlier seasons with its street", () => {
+    const d = withPasses({ ...first, status: "cancelled" }, rental)
+    if (d.area.kind !== "pass") throw new Error("a pass")
+    expect(d.area.jobId).toBe("p-rental")
+    expect(d.area.others).toBeUndefined()
+    expect(d.area.earlier).toEqual([expect.objectContaining({ jobId: "p-office", at: "1 Elm St, Erie" })])
+  })
+})
+
 describe("a customer's properties", () => {
   const properties = [{ id: "p1", town: "Erie" as const, address: "1 Elm St", mustBeHome: false }, { id: "p2", town: "Lafayette" as const, address: "311 S Public Rd", mustBeHome: false }]
   const client = { ...dana, address: "1 Elm St", properties }

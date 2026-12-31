@@ -1,5 +1,6 @@
 "use client"
 
+import { CARD_ART } from "./pass-card-art"
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react"
 import Image from "next/image"
 import { Tick } from "./Tick"
@@ -37,7 +38,7 @@ export interface PassCardProps {
   className?: string
 }
 
-export const CARD_ART = { flat: "/images/pass-card-art.webp", holo: "/images/pass-card-art-holo.webp" }
+export { CARD_ART }
 const VISIT_NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Turn-on", inspection: "Inspection", blowout: "Blowout" }
 export const REST_STYLE = { "--sheen-x": SHEEN_REST.x, "--sheen-y": SHEEN_REST.y } as CSSProperties
 const never = () => () => {}

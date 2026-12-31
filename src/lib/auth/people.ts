@@ -29,6 +29,8 @@ export async function findPerson(db: Database, email: string): Promise<PersonMat
     .select({ email: s.customer.email, id: s.customer.id, organizationId: s.customer.organizationId })
     .from(s.customer)
     .where(sql`lower(${s.customer.email}) = ${lower}`)
+    // two records can carry one email: always the same one, the record that was there first
+    .orderBy(asc(s.customer.createdAt), asc(s.customer.id))
     .limit(1)
   const classification = classify(
     lower,

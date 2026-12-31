@@ -273,7 +273,6 @@ export const visitsCreate = defineHandler({
           .insert(s.job)
           .values({ organizationId: org, customerId, propertyId, source: "office", soldOn: today(ctx) })
           .returning()
-    if (!existingJob) await bringBackForNewWork(ctx.db, { organizationId: org, customerId, who: whoOf(ctx), now: ctx.now })
     // The first visit of a job sold by a quote is the quoted work: it takes the quote's lines and no price of its own (unless the call gives one).
     const waiting = existingJob !== undefined && input.price === undefined && (await hasWaitingLines(ctx.db, existingJob.id))
     const [made] = await ctx.db
@@ -302,6 +301,8 @@ export const visitsCreate = defineHandler({
         throw error
       }
     }
+    // only once the work stands: a refused day must not bring an archived customer back
+    if (!existingJob) await bringBackForNewWork(ctx.db, { organizationId: org, customerId, who: whoOf(ctx), now: ctx.now })
     await recordChange(ctx, { customerId, jobId: job!.id, visitId: made!.id, kind: "visit-created", detail: { job: job!.id, source: "office", name: line.name, kind, day: input.scheduledOn ?? null } })
     if (input.notes) await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: job!.id, customerId, jobId: job!.id, visitId: made!.id, kind: "note", detail: { text: input.notes }, who: whoOf(ctx), at: ctx.now })
     return visitOut(ctx, await loadVisit(ctx, made!.id))

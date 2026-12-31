@@ -1,3 +1,4 @@
+import { Stack } from "@/components/ui/grid"
 import { CancelVisitSheet } from "@/components/blocks/CancelVisitSheet"
 import type { SheetResult } from "@/components/blocks/RescheduleSheet"
 import { StatusPill } from "@/components/blocks/StatusPill"
@@ -36,7 +37,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
   const rows = visitRows(pass)
   const asking = pass.visits.some((v) => canChange(v))
   return (
-    <div data-slot="pass-visit-list" className="space-y-3">
+    <Stack data-slot="pass-visit-list" gap="xs">
       <ul data-slot="pass-visit-rows" className="divide-y divide-border">
         {pass.visits.map((visit) => {
           const row = rows.find((r) => r.kind === visit.kind)!
@@ -45,7 +46,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
           const preference = changeable ? preferenceOf(pass, visit.kind) : null
           const when = bookedWhen(visit, (visit.id ? times?.[visit.id] : undefined) ?? visit.startTime) ?? row.when
           return (
-            <li key={row.kind} data-slot="pass-visit-row" className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:gap-4">
+            <li key={row.kind} data-slot="pass-visit-row" className="flex flex-col gap-2 py-4 first:pt-0 sm:flex-row sm:items-center sm:gap-4">
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-4">
                   <span className="type-item font-semibold text-foreground">{row.name}</span>
@@ -86,6 +87,6 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
           {TIMING_NEXT}
         </p>
       )}
-    </div>
+    </Stack>
   )
 }

@@ -42,7 +42,7 @@ export interface ApiVisit {
   property?: YardWire
 }
 export interface ApiPass {
-  id: string; number: string; season: number; customerId: string; firstName: string; town: Town; zones: number; status: string
+  id: string; number: string; season: number; customerId: string; propertyId?: string; firstName: string; town: Town; zones: number; status: string
   turnOnPreference: Pass["turnOnPreference"]; blowoutPreference: Pass["blowoutPreference"]; needsCustomerHome: boolean
   accessNote?: string | null; cardLast4: string | null; cardExpires: string | null; cardFailedAt: string | null; cancelledAt: string | null; createdAt?: string
 }
@@ -341,7 +341,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
     const jobberId = i.jobberClientOf.get(p.customerId)
     return {
       timing,
-      id: p.id, number: p.number, season: p.season, clientId: p.customerId, firstName: p.firstName, ...present("lastName", lastNameOf(p.customerId)), town: p.town, zones: p.zones, ...present("createdAt", p.createdAt),
+      id: p.id, number: p.number, season: p.season, clientId: p.customerId, ...present("propertyId", p.propertyId), firstName: p.firstName, ...present("lastName", lastNameOf(p.customerId)), town: p.town, zones: p.zones, ...present("createdAt", p.createdAt),
       turnOnPreference: p.turnOnPreference, blowoutPreference: p.blowoutPreference, status: p.status === "cancelled" ? "cancelled" : p.status === "lapsed" ? "lapsed" : p.status === "pending" ? "pending" : "active",
       visits: passVisits, stripeUrl: "", jobberUrl: (jobberId && mirrorClient.get(jobberId)?.jobberUrl) || "",
       ...(p.cardLast4 ? { cardLast4: p.cardLast4 } : {}), ...(p.cardExpires ? { cardExpires: p.cardExpires } : {}),

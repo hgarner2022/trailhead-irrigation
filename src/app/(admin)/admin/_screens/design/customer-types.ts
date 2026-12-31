@@ -130,11 +130,23 @@ export interface SeasonLink {
 
 export interface EarlierSeason extends SeasonLink {
   state: string
+  /** the home it was for, when the customer has passes for more than one */
+  at?: string
+  renewedAs?: SeasonLink
+}
+
+/** One home's current pass, with how it was renewed. */
+export interface PassHome {
+  jobId: string
+  pass: Pass
+  facts: RecordFact[]
+  card: string
+  renewedFrom?: SeasonLink
   renewedAs?: SeasonLink
 }
 
 export type PassArea =
-  | { kind: "pass"; jobId: string; pass: Pass; facts: RecordFact[]; card: string; renewedFrom?: SeasonLink; renewedAs?: SeasonLink; earlier: EarlierSeason[] }
+  | (PassHome & { kind: "pass"; earlier: EarlierSeason[]; /** the current pass of each other home; every pass then says its street */ others?: PassHome[] })
   | { kind: "sell"; label: "Get a Season Pass"; line: string; earlier: EarlierSeason[] }
 
 export interface BandCell {
@@ -189,6 +201,8 @@ export interface CustomerPageData {
   untouched?: boolean
   /** the day of the customer's last visit done ("Oct 14"), "" when none: the panel's Last visit fact, shown at the top of Jobs */
   lastVisit?: string
+  /** a home of theirs has no active Season Pass, so one can be sold though another home has its own */
+  sellPass?: boolean
   jobs: CustomerJobRow[]
   /** the customer's quotes, newest first; a customer with none has an empty list */
   quotes?: CustomerQuoteRow[]

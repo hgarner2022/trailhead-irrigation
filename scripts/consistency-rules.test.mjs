@@ -41,7 +41,7 @@ test("text-px: an arbitrary text size fails outside the admin group (which has i
   assert.deepEqual(check(SECTIONS, "Map.tsx", cls("type-site-fine")), [])
   assert.deepEqual(check(ADMIN, "Grid.tsx", cls("text-[11px]")), [])
   // a colour or a length in brackets is not a size
-  assert.deepEqual(check(BLOCKS, "Card.tsx", cls("text-[var(--ink)] size-[18px]")), [])
+  assert.deepEqual(check(BLOCKS, "Card.tsx", cls("text-[var(--ink)] size-[var(--icon)]")), [])
 })
 
 test("customer-raw-size: a raw text size fails in the customer's route groups only", () => {
@@ -50,6 +50,18 @@ test("customer-raw-size: a raw text size fails in the customer's route groups on
   assert.deepEqual(check(ACCOUNT, "Screen.tsx", cls("type-meta text-muted-foreground text-navy text-center")), [])
   assert.deepEqual(check(SITE, "page.tsx", cls("type-site-small")), [])
   assert.deepEqual(check(ADMIN, "Screen.tsx", cls("type-ui-small")), [])
+})
+
+test("typed-size: a pixel or rem size typed in a class fails; the scale, a token and a size worked out from the screen pass", () => {
+  for (const c of ["w-[13px]", "mt-[0.3rem]", "-top-[3px]", "sm:gap-[18px]", "tracking-[0.08em]", "max-w-[19rem]"]) assert.match(check(BLOCKS, "Card.tsx", cls(c)).join(), /typed-size: /, c)
+  for (const c of ["w-3 mt-1.5 -top-1 gap-4", "h-(--control)", "max-h-[calc(100dvh-2rem)]", "pb-[max(1rem,env(safe-area-inset-bottom))]", "bottom-[var(--bar)]"]) assert.deepEqual(check(BLOCKS, "Card.tsx", cls(c)), [], c)
+  assert.deepEqual(check(UI, "table.tsx", cls("w-[13px]")), [])
+})
+
+test("hand-stack: space-y-* fails outside ui/, a Stack passes", () => {
+  for (const dirs of [ACCOUNT, ADMIN, BLOCKS, SECTIONS]) assert.match(check(dirs, "Screen.tsx", cls("space-y-6")).join(), /hand-stack: .*Stack/)
+  assert.deepEqual(check(ACCOUNT, "Screen.tsx", 'export const C = () => <Stack gap="lg" />\n'), [])
+  assert.deepEqual(check(UI, "grid.tsx", cls("space-y-6")), [])
 })
 
 test("customer-office-roles: type-admin-* fails on a customer screen and in a customer block, never in the admin or a shared block", () => {

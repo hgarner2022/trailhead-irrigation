@@ -493,3 +493,15 @@ describe("the Quotes list", () => {
     expect(screen.getByText("No quotes yet")).toBeInTheDocument()
   })
 })
+
+describe("a tech on their own quote", () => {
+  const sent = { state: "sent" as const, sentOn: "2027-05-07", sentVia: "text" as const, lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 300, taxable: false, serviceKey: null }], amount: 300, total: 300 }
+  it("is not offered Mark approved, which is the office's", () => {
+    const { unmount } = render(<QuoteScreen data={pageData(sent)} now={NOW} />)
+    expect(screen.getByRole("button", { name: "Mark approved" })).toBeInTheDocument()
+    unmount()
+    render(<QuoteScreen data={{ ...pageData(sent), tech: true }} now={NOW} />)
+    expect(screen.queryByRole("button", { name: "Mark approved" })).toBeNull()
+    expect(screen.getByRole("button", { name: "Revise" })).toBeInTheDocument()
+  })
+})

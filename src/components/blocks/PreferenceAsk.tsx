@@ -48,7 +48,8 @@ export function TimingDialog({ timing, kind, value, onSave, label = "Change", as
   return (
     <Dialog onOpenChange={(open) => !open && (setSaved(false), setRefused(""))}>
       <DialogTrigger asChild>
-        <Button variant={asButton ? "outline" : "link"} size={asButton ? "default" : "default"} aria-label={`${label}: your ${TIMING_NAME[kind]}`} className={asButton ? undefined : "px-0 py-1 text-primary-dark"}>
+        {/* the link sits in a line of text: its touch height reaches over the lines around it and adds no space between them */}
+        <Button variant={asButton ? "outline" : "link"} size={asButton ? "default" : "default"} aria-label={`${label}: your ${TIMING_NAME[kind]}`} className={asButton ? undefined : "-my-3 px-0 py-1 text-primary-dark"}>
           {label}
         </Button>
       </DialogTrigger>

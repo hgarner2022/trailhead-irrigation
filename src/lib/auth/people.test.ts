@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { eq } from "drizzle-orm"
 import { testDb, type TestDb } from "@/db/test-db"
 import * as s from "@/db/schema"
 import { findPerson } from "./people"
@@ -45,5 +46,16 @@ describe("findPerson reads the person table", () => {
   it("still finds a customer on file and refuses a stranger", async () => {
     expect((await findPerson(db, CUSTOMER))?.classification).toEqual({ kind: "customer", customerId })
     expect(await findPerson(db, "stranger@example.com")).toBeNull()
+  })
+  it("two customer records with one email: the same record every time, the one that was there first", async () => {
+    const email = "twice@example.com"
+    await db.insert(s.customer).values([
+      { id: "c-twice-new", organizationId: ORG, firstName: "New", lastName: "Twice", email, createdAt: new Date("2027-03-02T00:00:00Z") },
+      { id: "c-twice-old", organizationId: ORG, firstName: "Old", lastName: "Twice", email: "Twice@Example.com", createdAt: new Date("2027-03-01T00:00:00Z") },
+    ])
+    const found = async () => (await findPerson(db, email))?.classification
+    expect(await found()).toEqual({ kind: "customer", customerId: "c-twice-old" })
+    await db.update(s.customer).set({ firstName: "Edited" }).where(eq(s.customer.id, "c-twice-old"))
+    expect(await found()).toEqual({ kind: "customer", customerId: "c-twice-old" })
   })
 })

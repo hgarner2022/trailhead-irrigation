@@ -185,7 +185,7 @@ describe("requests.sendQuote", () => {
     const [c] = await db.select().from(s.customer).where(eq(s.customer.id, "c100"))
     const [p] = await db.select().from(s.property).where(eq(s.property.customerId, "c100"))
     const customers = (await db.select().from(s.customer)).length
-    const id = await newRequest({ email: c!.email!.toUpperCase(), street: p!.address, serviceName: "Something else" })
+    const id = await newRequest({ email: c!.email!.toUpperCase(), street: p!.address, town: p!.town, zip: "80516", serviceName: "Something else" })
     const quote = await callApi(staff(), requestsSendQuote, { id })
     expect(quote).toMatchObject({ customerId: "c100", propertyId: p!.id })
     expect((await db.select().from(s.customer)).length).toBe(customers)
@@ -256,7 +256,7 @@ describe("requests.createJob", () => {
     const [c] = await db.select().from(s.customer).where(eq(s.customer.id, "c100"))
     const [p] = await db.select().from(s.property).where(eq(s.property.customerId, "c100"))
     const customers = (await db.select().from(s.customer)).length
-    const id = await officeRequest({ email: c!.email!.toUpperCase(), street: p!.address, serviceKey: "repair", serviceName: undefined })
+    const id = await officeRequest({ email: c!.email!.toUpperCase(), street: p!.address, town: p!.town, zip: "80516", serviceKey: "repair", serviceName: undefined })
     const made = await callApi(staff(), requestsCreateJob, { id })
     expect(made.customerId).toBe("c100")
     expect((await db.select().from(s.job).where(eq(s.job.id, made.jobId)))[0]!.propertyId).toBe(p!.id)

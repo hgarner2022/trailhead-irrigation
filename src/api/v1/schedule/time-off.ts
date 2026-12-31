@@ -1,5 +1,5 @@
 import "server-only"
-import { and, asc, eq, gte, inArray, isNull, lte, notInArray, or } from "drizzle-orm"
+import { and, asc, eq, gte, inArray, isNull, lte, notInArray, or, ne } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { clockToMinutes, hoursSpan } from "@/components/blocks/time-grid-model"
@@ -251,6 +251,8 @@ export const scheduleTimeOffDecide = defineHandler({
     const span = spanned(rows)
     const person = await loadPerson(ctx, rows[0]!.personId)
     await resolveAlert(ctx, input.id)
+    // the office may have entered the same time while it waited: the request's rows stand and the other copy goes, one row a day
+    if (status === "approved") for (const r of rows) await ctx.db.update(s.timeOff).set({ removedAt: ctx.now }).where(and(eq(s.timeOff.organizationId, ctx.organizationId), eq(s.timeOff.personId, r.personId), eq(s.timeOff.fromDay, r.fromDay), eq(s.timeOff.toDay, r.toDay), r.startTime ? eq(s.timeOff.startTime, r.startTime) : isNull(s.timeOff.startTime), r.endTime ? eq(s.timeOff.endTime, r.endTime) : isNull(s.timeOff.endTime), eq(s.timeOff.status, "approved"), isNull(s.timeOff.removedAt), ne(s.timeOff.id, r.id), or(isNull(s.timeOff.requestId), ne(s.timeOff.requestId, input.id))))
     if (status === "approved") await logSettingsChanges(ctx, [{ field: `${person.name} time off`, from: "None", to: words(span) }])
     const title = `Time off ${status}: ${requestWords(asWords(span))}`
     if (person.email) await queueStaffNote(ctx.db, ctx.organizationId, person.email, `${REQUEST_ALERT}:${input.id}:${status}`, { origin: readAppUrl(), title, detail: declineNote ?? "", path: "/admin/profile" })

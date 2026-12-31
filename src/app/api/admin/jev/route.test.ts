@@ -13,15 +13,17 @@ const person = (type: string) => ({ principal: { kind: "person", type } })
 
 beforeEach(() => {
   vi.stubEnv("APP_JEV", "on")
-  vi.stubEnv("ANTHROPIC_API_KEY", "sk-ant-pretend")
+  vi.stubEnv("AI_GATEWAY_API_KEY", "vck_pretend")
+  vi.stubEnv("VERCEL", "")
+  vi.stubEnv("VERCEL_OIDC_TOKEN", "")
   ctxFromSession.mockReset().mockResolvedValue(person("admin"))
   callApi.mockReset().mockResolvedValue({ pick: null })
 })
 
 describe("POST /api/admin/jev", () => {
-  it.each([["", "sk-ant-pretend"], ["on", ""]])("is not found with APP_JEV %j and key %j, before the session is read", async (flag, key) => {
+  it.each([["", "vck_pretend"], ["on", ""]])("is not found with APP_JEV %j and key %j, before the session is read", async (flag, key) => {
     vi.stubEnv("APP_JEV", flag)
-    vi.stubEnv("ANTHROPIC_API_KEY", key)
+    vi.stubEnv("AI_GATEWAY_API_KEY", key)
     expect((await post("{}")).status).toBe(404)
     expect(ctxFromSession).not.toHaveBeenCalled()
   })

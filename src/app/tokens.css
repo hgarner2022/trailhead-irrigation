@@ -72,7 +72,8 @@
   --gutter: 1rem;                        /* the page's side padding (`container-padding-x`) */
   --gutter-sm: 1.5rem;                   /* from 640 px */
   --gutter-lg: 2rem;                     /* from 1024 px */
-  --page-form: 40rem;                    /* 640: a customer page that is one form or one card (booking, pay, quote, a receipt) */
+  --page-form: 40rem;                    /* 640: a customer page that is one form or one card (pay, quote, a receipt) */
+  --page-form-wide: 48rem;               /* 768: the booking form on a desktop */
   --page-text: 48rem;                    /* 768: a customer page that is read (visits, details, the Season Pass) */
   --page: 64rem;                         /* 1024: a customer page with two columns (the account's Home) */
   --page-wide: 72rem;                    /* 1152: an office record page (job, customer, invoice, quote) */
