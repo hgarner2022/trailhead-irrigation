@@ -362,3 +362,29 @@ h1, h2, h3 {
 @media (prefers-reduced-motion: reduce) {
   .menu-surface, .menu-surface[data-open], .menu-surface[data-open] .menu-links li, .menu-links a { transition: none; }
 }
+
+/* The trail step bar (TrailProgress). The dog's walk is drawn frame by frame from --motion-trail; these are the small
+   moments around it, each once and in answer to a step: the waypoints come in one after another when the trail first
+   appears (`trail-in`), a waypoint pops as the dog passes it (`trail-pop`, a light 30 percent: this is a form, not a
+   cartoon), the dog wags its tail where it stops (`trail-wag`) and jumps once at the summit (`trail-jump`), and at the summit the sun swells and its
+   rays come out one by one (`trail-rise`, `trail-ray`). One thing moves at a time and nothing loops. Under
+   prefers-reduced-motion none of them runs. */
+@keyframes trail-in { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes trail-pop { 0% { transform: scale(1); } 45% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes trail-rise { 0% { transform: scale(1); } 50% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes trail-wag { 0%, 100% { transform: rotate(0deg); } 20%, 60% { transform: rotate(-22deg); } 40%, 80% { transform: rotate(16deg); } }
+@keyframes trail-jump { 0%, 100% { transform: translateY(0) scale(1, 1); } 12% { transform: translateY(0) scale(1.06, 0.92); } 40% { transform: translateY(calc(var(--spacing) * -2)) scale(0.96, 1.05); } 62% { transform: translateY(0) scale(1.05, 0.94); } 80% { transform: translateY(calc(var(--spacing) * -0.75)) scale(1, 1); } }
+@keyframes trail-ray { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
+.trail-dot { animation: trail-in var(--motion-base) var(--motion-ease) calc(var(--i, 0) * var(--motion-trail-stagger)) both; }
+.trail-dot[data-passed] { animation: trail-pop var(--motion-base) var(--motion-ease) both; }
+.trail-sun[data-up] { animation: trail-rise var(--motion-draw) var(--motion-ease) both; }
+/* the dog: it wags its tail where it stops, a few swings and then still */
+.trail-tail { transform-box: fill-box; transform-origin: bottom right; }
+.trail-tail[data-wag] { animation: trail-wag var(--motion-trail) var(--motion-ease) both; }
+/* at the summit the dog gives one happy jump: a small squash to wind up, the jump, a squash on landing and a little second bounce (squash and stretch kept under 10 percent) */
+.trail-dog { transform-origin: bottom center; }
+.trail-dog[data-jump] { animation: trail-jump var(--motion-trail) var(--motion-ease) var(--motion-fast) both; }
+.trail-ray { stroke-dasharray: 1; animation: trail-ray var(--motion-base) var(--motion-ease) calc(var(--motion-fast) + var(--i, 0) * var(--motion-trail-stagger)) both; }
+@media (prefers-reduced-motion: reduce) {
+  .trail-dot, .trail-dot[data-passed], .trail-sun[data-up], .trail-ray, .trail-tail[data-wag], .trail-dog[data-jump] { animation: none; }
+}
