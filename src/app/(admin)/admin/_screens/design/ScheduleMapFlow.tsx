@@ -102,6 +102,7 @@ export function ScheduleMapFlow({ choose, open, map: onMap = false }: { /** the 
               ) : (
                 calendar
               )}
+              <SchedulePeek p={p} />
               {!chosen && list("")}
               <SidePanel variant="docked" open={Boolean(chosen)} onOpenChange={(o) => !o && setChosen(null)} title={pick ? shortDay(pick.day) : shortDay(p.day)} className="w-full">
                 <Stack gap="md">

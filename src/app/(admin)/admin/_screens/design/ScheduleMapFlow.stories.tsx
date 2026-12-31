@@ -41,4 +41,12 @@ const oneCity: Story["play"] = async () => {
 export const Step6City: Story = { name: "6. A sitting: filter to one city, then take them one at a time", args: { map: true }, play: oneCity }
 export const Step1Phone: Story = { ...Step1Open, name: "1. Phone", globals: PHONE }
 export const Step2Phone: Story = { ...Step2Chosen, name: "2. Phone", globals: PHONE }
-export const Step3Phone: Story = { ...Step4Schedule, name: "4. Phone", args: { choose: "Nick Larson" }, globals: PHONE }
+export const Step4Phone: Story = { ...Step4Schedule, name: "4. Phone", args: { choose: "Nick Larson" }, globals: PHONE }
+// on a phone the list is a sheet over the Schedule: it is closed first, then the pressed visit's card shows
+const closeList: Story["play"] = async () => {
+  const list = await within(document.body).findByRole("dialog", { name: /^Unscheduled/ })
+  await userEvent.click(within(list).getByRole("button", { name: /close/i }))
+  await userEvent.click(await within(document.body).findByText("Weld County Rd 5"))
+}
+export const Step5Phone: Story = { ...Step5Move, name: "5. Phone", args: { map: false }, globals: PHONE, play: closeList }
+export const Step6Phone: Story = { ...Step6City, name: "6. Phone", globals: PHONE }
