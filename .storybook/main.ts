@@ -15,6 +15,7 @@ const config: StorybookConfig = {
       alias: [
         // the Request and Quote pages' server actions are server-only; stories get the pretend ones (they answer ok and change nothing)
         { find: /^\.\.\/\(shell\)\/requests-quotes-actions$/, replacement: fileURLToPath(new URL("./mocks/requests-quotes-actions.ts", import.meta.url)) },
+        { find: /^\.\.\/\(shell\)\/bulk-actions$/, replacement: fileURLToPath(new URL("./mocks/bulk-actions.ts", import.meta.url)) },
         { find: /^@\/lib\/admin\/data$/, replacement: fileURLToPath(new URL("../src/lib/admin/__mocks__/data.ts", import.meta.url)) },
         ...rest,
       ],
