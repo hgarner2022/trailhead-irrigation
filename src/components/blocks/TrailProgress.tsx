@@ -14,8 +14,8 @@ import { easingOf, msOf, sunRays, trailAt, trailHop, trailPath, trailPoints, tra
 // hops as it goes, each waypoint pops as it is passed, the dog wags its tail where it stops, and at the summit the sun
 // swells, its five rays come out and the dog jumps (Hannah chose the dog over a round marker, Dec 31 2026).
 
-/** the sun's five rays, in the summit scene's own 80 by 60 box: the sun, when up, is centred at 52, 28, to the right of the summit so whatever stands there is clear of it */
-const RAYS = sunRays(52, 28, 15, 20)
+/** the sun's five rays, in the summit scene's own 80 by 60 box: the sun, when up, is centred at 48, 28, to the right of the summit so whatever stands there is clear of it */
+const RAYS = sunRays(48, 28, 15, 20)
 
 export interface TrailProgressProps {
   step: number
@@ -79,7 +79,7 @@ export function TrailProgress({ step, total, label = "Booking progress", classNa
       aria-valuemax={total}
       aria-valuenow={step}
       aria-valuetext={`Step ${step} of ${total}`}
-      className={cn("relative h-14 pr-8 pl-1", className)}
+      className={cn("relative h-14 pr-8 pl-4", className)}
     >
       <div className="relative h-full">
         {/* the summit scene, hung so the peak's tip is the last waypoint: the sun comes up from behind the ridge as the trail is walked, and the box cuts it off at the foot of the peak */}
@@ -91,7 +91,7 @@ export function TrailProgress({ step, total, label = "Booking progress", classNa
               ))}
             </svg>
           )}
-          <span data-slot="trail-sun" data-up={atSummit || undefined} className="trail-sun absolute left-10 size-6 rounded-full bg-primary-light" style={{ top: `calc(var(--spacing) * ${13.5 - share * 9.5})` }} />
+          <span data-slot="trail-sun" data-up={atSummit || undefined} className="trail-sun absolute left-9 size-6 rounded-full bg-primary-light" style={{ top: `calc(var(--spacing) * ${13.5 - share * 9.5})` }} />
           <svg viewBox="0 0 64 40" className="absolute bottom-0 left-0 h-10 w-16 fill-navy">
             <path d="M0,40 L14,22 L20,27 L32,4 L40,16 L46,11 L64,40 Z" />
           </svg>

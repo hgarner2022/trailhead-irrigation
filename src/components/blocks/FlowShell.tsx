@@ -29,7 +29,7 @@ export interface FlowShellProps {
   done?: boolean
   /** kept for the Season Pass days story; the column is one width for every step now */
   wide?: boolean
-  /** how the steps are drawn: the plain bar, or the trail (TrailProgress; a prototype for review, no live flow passes it yet) */
+  /** how the steps are drawn: the plain bar, or the trail (TrailProgress, what the booking form passes) */
   progress?: "bar" | "trail"
   /** where the logo and Close go; the site by default */
   homeHref?: string
@@ -72,8 +72,11 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
           {!done && (
             <div data-slot="flow-progress" className="mb-6">
               {progress === "trail" ? (
-                // the trail shows where you are, so the words are not drawn (Hannah, Dec 31 2026); a screen reader still hears "Step 3 of 7" from the bar itself
-                <TrailProgress step={step} total={total} />
+                // the trail shows where you are, so the words are not drawn (Hannah, Dec 31 2026); they stay in the page for a screen reader, as they were beside the plain bar
+                <>
+                  <p data-slot="flow-step" className="sr-only">{`Step ${step} of ${total}`}</p>
+                  <TrailProgress step={step} total={total} />
+                </>
               ) : (
                 <>
                   <p data-slot="flow-step" className="type-ui-small font-semibold text-primary-deep tabular-nums">
