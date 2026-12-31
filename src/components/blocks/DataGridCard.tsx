@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils"
 import type { ReactNode } from "react"
 import type { RowData } from "@tanstack/react-table"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { GridTable } from "./data-grid-table"
 import { DataGridEmpty } from "./DataGridEmpty"
@@ -42,6 +43,8 @@ export interface DataGridCardsProps<T extends RowData> {
   loading: boolean
   empty: { hasData: boolean; emptyTitle: string; emptyLine: string; noMatchTitle: string }
   onOpen?: (row: T) => void
+  /** the grid has bulk actions: each card gets the row's checkbox beside it */
+  selectable?: boolean
   /** "plain": the title is in the body colour, for a row that is not a record with a page (a message) */
   nameTone?: "link" | "plain"
 }
@@ -60,7 +63,7 @@ function Joined({ parts, className }: { parts: { id: string; node: ReactNode }[]
   )
 }
 
-export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, loading, empty, onOpen, nameTone = "link" }: DataGridCardsProps<T>) {
+export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, loading, empty, onOpen, selectable = false, nameTone = "link" }: DataGridCardsProps<T>) {
   const { FlexRender } = table
   if (loading) {
     return (
@@ -134,7 +137,14 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
           </>
         )
         return (
-          <li key={row.id} className={slots.actions ? CARD_WITH_ACTION : undefined}>
+          <li key={row.id} className={cn(selectable && "flex items-start gap-3")}>
+            {selectable && (
+              <div className="flex min-h-(--control-touch) items-center">
+                {/* the box is small; its after layer makes the press the full touch size */}
+                <Checkbox aria-label="Select row" className="relative after:absolute after:-inset-3" checked={row.getIsSelected()} onCheckedChange={(checked) => row.toggleSelected(!!checked)} />
+              </div>
+            )}
+            <div className={cn("min-w-0 flex-1", slots.actions && CARD_WITH_ACTION)}>
             {href ? (
               <a href={href} data-slot="data-grid-card" className={cn(CARD, slots.actions && "rounded-b-none border-0 bg-transparent")}>
                 {body}
@@ -149,6 +159,7 @@ export function DataGridCards<T extends RowData>({ table, rows, slots, nameId, l
               </button>
             )}
             {slots.actions && <div data-slot="data-grid-card-actions" className="px-4 pb-1">{cell(slots.actions)}</div>}
+            </div>
           </li>
         )
       })}
