@@ -18,6 +18,14 @@ export async function styleOrBlank(): Promise<string | typeof BLANK_STYLE> {
     return BLANK_STYLE
   }
 }
+/** Folds the compact credit to its button, which both libraries open on a small map until it is dragged. */
+export function collapseCredit(container: HTMLElement) {
+  for (const el of container.querySelectorAll(".maplibregl-ctrl-attrib.maplibregl-compact, .mapboxgl-ctrl-attrib.mapboxgl-compact")) {
+    el.classList.remove("maplibregl-compact-show", "mapboxgl-compact-show")
+    el.removeAttribute("open")
+  }
+}
+
 /** WebGL is there to draw on: false on the server, in jsdom and in a browser that has it switched off. */
 export function webglSupported(): boolean {
   if (typeof window === "undefined" || typeof window.WebGLRenderingContext === "undefined") return false

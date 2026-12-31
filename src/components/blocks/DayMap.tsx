@@ -6,7 +6,7 @@ import type { Map as MapLibreMap, Marker } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { cn } from "@/lib/utils"
 import type { Person, Visit } from "@/lib/admin/types"
-import { styleOrBlank, webglSupported } from "./day-map-style"
+import { collapseCredit, styleOrBlank, webglSupported } from "./day-map-style"
 import { EmptyState } from "./EmptyState"
 import { fillMarker, focusMarker, hereElement, officeMarkers, placeMarkerLabels, spreadPoints, startLabel, type MarkerMode } from "./day-map-markers"
 import { hasPoint, personClass, routeNumbers, stopLine, stopsDescription, townBounds, type HollowStop } from "./day-map-helpers"
@@ -121,6 +121,8 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPla
         setState("ready")
       }
       arm()
+      // the map's credit starts as its small "i" button: open, it covers a third of a phone's map (it opens on a press, as the terms ask)
+      map.once("load", () => collapseCredit(el))
     })
     return () => {
       cancelled = true

@@ -160,7 +160,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
       try { window.localStorage.setItem(HIDDEN_KEY, JSON.stringify(next)) } catch { /* a private window keeps it for the session only */ }
       return next
     })
-  const keys = useCalendarKeys({ onView: setView, onToday: () => setDay(today), onNext: () => setDay((d) => shift(view, d, 1)), onPrev: () => setDay((d) => shift(view, d, -1)) })
+  const keys = useCalendarKeys({ onView: (v) => changeView(v), onToday: () => setDay(today), onNext: () => setDay((d) => shift(view, d, 1)), onPrev: () => setDay((d) => shift(view, d, -1)) })
 
   // a place that breaks a rule asks first; one that breaks none goes through
   const liveCheck = init.live?.check
@@ -207,10 +207,16 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     return init.onOpenJob ? init.onOpenJob(id, id) : dispatch({ type: "mark-done", id })
   }
 
-  const setPanel = (k: "unscheduled" | "map", open: boolean) => setPanels((p) => (wide ? { ...p, [k]: open } : { unscheduled: k === "unscheduled" && open, map: k === "map" && open }))
+  // the map is one day: opening it shows the Day view, closing it goes back to the view before, and choosing a view closes it
+  const before = useRef<View | null>(null)
+  const setPanel = (k: "unscheduled" | "map", open: boolean) => {
+    if (k === "map" && open && view !== "day") (before.current = view, setView("day"))
+    else if (k === "map" && !open && before.current) (setView(before.current), (before.current = null))
+    setPanels((p) => (wide ? { ...p, [k]: open } : { unscheduled: k === "unscheduled" && open, map: k === "map" && open }))
+  }
+  const changeView = (v: View) => ((before.current = null), setView(v), v !== "day" && setPanels((p) => ({ ...p, map: false })))
   const togglePanel = (k: "unscheduled" | "map") => setPanel(k, !panels[k])
-  const openDay = (d: string) => { setDay(d); setView("day") }
-
+  const openDay = (d: string) => { setDay(d); changeView("day") }
   const notify = (ids: string[]) => dispatch({ type: "ask-notify", ids })
 
   /** the best times for a job with no day or a visit being moved, over the calendar as it stands */
@@ -227,7 +233,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
 
   /** the Unscheduled rows with their one suggested line: the prototype's own on its fixture world, the server's rule on the live page (none until it answers, none when it has no open day) */
   const jobs: (UnscheduledJob & { pickId?: string; pick?: Opening })[] = useMemo(() => {
-    if (init.live) return state.unscheduled.map((j) => { const s = suggestionOfOffers(init.live!.offers?.[j.id], people); return { ...j, suggestion: s?.words, pickId: s?.rowId } })
+    if (init.live) return state.unscheduled.map((j) => { const offered = init.live!.offers?.[j.id]; const s = suggestionOfOffers(offered, people); return { ...j, suggestion: s?.words, pickId: s?.rowId, pick: s ? openingsOfOffers(offered ?? [], people).find((r) => r.id === s.rowId) : undefined } })
     // The prototype recommends one time per row and never the same time twice: the rows are read in the list's order (Preference, town, name) and each takes its time on a calendar that already
     // holds the times recommended above it, so a town's rows fill a day side by side. Inside the Preference's days where it has one. A season that is still far off gets none yet.
     const order = [...state.unscheduled].filter((j) => !isFar(j, today)).sort((a, b) => (a.preference?.from ?? "").localeCompare(b.preference?.from ?? "") || a.town.localeCompare(b.town) || a.customer.localeCompare(b.customer))
@@ -280,7 +286,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
 
   return {
     shown, hidden, togglePerson, mapPick, setMapPick,
-    state, store, dispatch, people, wide, peekFloats, view, setView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
+    state, store, dispatch, people, wide, peekFloats, view, setView: changeView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
     moneyOf: init.moneyOf, live: init.live, listData: init.listData, listToday: init.listToday, forJob: init.forJob, listFilters: init.listFilters, keys, openDay, notify, now: world.now, today, cutoffDays: world.cutoffDays, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
     worklistInit: init.worklist,
     /** from 1280 the open map takes the calendar's place, at the calendar's size; below it the map is its own sheet */
