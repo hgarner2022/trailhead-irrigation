@@ -1,5 +1,5 @@
 import "server-only"
-import { bookingLinksEnabled, checkoutEnabled } from "@/lib/flags"
+import { bookingLinksEnabled } from "@/lib/flags"
 import { readOptionalEnv } from "@/lib/env"
 import { bookLinksOf } from "@/lib/booking/bookable-links"
 import { BOOK_LINKS_OFF, blowoutClosed, bookLink, quoteLink, withZones, type BookEntry, type BookLinks } from "@/lib/booking-links"
@@ -46,8 +46,8 @@ export const PAGE_QUOTE_ENTRIES: Readonly<Record<string, BookingKey>> = {
   "/water-efficiency": "water-efficiency",
 }
 
-/** The Season Pass card's link before its zones: today the checkout (SEASON_PASS_CHECKOUT) or /contact, the form's Season Pass with the switch on. */
-export const seasonPassLink = (links: BookLinks): string => bookLink(links, "season-pass", { today: checkoutEnabled() ? "/season-pass/checkout" : "/contact" })
+/** The Season Pass card's link before its zones: the booking form's Season Pass with the switch on, else /contact. The old checkout is off and nothing links to it. */
+export const seasonPassLink = (links: BookLinks): string => bookLink(links, "season-pass", { today: "/contact" })
 /** The checkout and the booking form open on the zones chosen; /contact does not take them. */
 export const carriesZones = (href: string): boolean => href !== "/contact"
 

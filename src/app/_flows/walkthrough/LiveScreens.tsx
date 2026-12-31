@@ -64,8 +64,8 @@ function SignIn({ onBack, onNotice }: { onBack: () => void; onNotice: (m: string
   )
 }
 
-// The page's button reads the checkout flag; the prototype shows it on, so it goes to the website's entry (/season-pass/checkout?zones=N), which the walk lands in the booking form's pass path. Set once when the module loads, not while a screen renders.
-if (typeof process !== "undefined" && process.env) process.env.SEASON_PASS_CHECKOUT = "on"
+// The page's button reads the booking switches; the prototype shows them on, so it goes to the booking form's Season Pass (/booking?service=season-pass&zones=N), which the walk lands in that form's pass path. Set once when the module loads, not while a screen renders.
+if (typeof process !== "undefined" && process.env) Object.assign(process.env, { APP_BOOKING_LINKS: "on", APP_BOOKING_FORM: "on", NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_prototype" })
 
 export function LiveScreen({ which, onBack, onNotice }: { which: LiveWhich; onBack: () => void; onNotice: (m: string) => void }) {
   if (which === "sign-in") return <SignIn onBack={onBack} onNotice={onNotice} />

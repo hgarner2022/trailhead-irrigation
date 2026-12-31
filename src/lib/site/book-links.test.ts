@@ -50,8 +50,9 @@ describe("pageBookLinks (where the phone bar goes)", () => {
     expect(links["/sprinkler-repair"]).toBe("/book")
     expect(links["/sprinkler-blowout"]).toBe("/book?service=winterization")
     expect(links["/season-pass"]).toBe("/contact")
+    // the old checkout is off whatever its setting says
     vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
-    expect(pageBookLinks(bookLinksOf(quoted, false))!["/season-pass"]).toBe("/season-pass/checkout?zones=6")
+    expect(pageBookLinks(bookLinksOf(quoted, false))!["/season-pass"]).toBe("/contact")
   })
   it("every page in the table closes with a strip that goes to the same service", () => {
     for (const path of Object.keys(PAGE_BOOK_ENTRIES)) {
