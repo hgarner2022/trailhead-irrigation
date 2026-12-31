@@ -1,6 +1,5 @@
 "use client"
 
-import { PhoneFilterButton, PhoneFilterSheet } from "./PhoneList"
 import { useEffect, useMemo, useState, type HTMLAttributes, type ReactElement, type ReactNode } from "react"
 import { ArrowRight, ChevronRight, Search } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -9,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { EmptyState } from "./EmptyState"
 import { FilterChip } from "./FilterChip"
+import { FilterMenu } from "./FilterMenu"
 import { SegmentedControl } from "./SegmentedControl"
 import { TextLink } from "./TextLink"
 import type { JobPreference, UnscheduledJob } from "./scheduler-panels-types"
@@ -65,15 +65,11 @@ export type Worklist = ReturnType<typeof useWorklist>
 
 export function WorklistToolbar({ w }: { w: Worklist }) {
   const set = (patch: Partial<WorklistFilters>) => w.setFilters((f) => ({ ...f, ...patch }))
-  const [sheet, setSheet] = useState(false)
   if (w.compact)
     return (
       <div data-slot="worklist-toolbar" className="flex items-center gap-2">
         <Input type="search" aria-label="Search by name or street" placeholder="Search" value={w.filters.query} onChange={(e) => set({ query: e.target.value })} className="h-(--control-touch) min-w-0 flex-1 xl:h-(--control-compact)" />
-        <PhoneFilterButton active={w.filters.service.length + w.filters.town.length + w.filters.preference.length} onClick={() => setSheet(true)} />
-        <PhoneFilterSheet
-          open={sheet}
-          onOpenChange={setSheet}
+        <FilterMenu
           filters={[
             { id: "service", label: "Service", options: w.choices.service, value: [...w.filters.service] },
             { id: "town", label: "City", options: w.choices.town, value: [...w.filters.town] },

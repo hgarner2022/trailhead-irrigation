@@ -63,7 +63,7 @@ export const CONSISTENCY_ALLOW = {
   "src/components/blocks/messages/ThreadBubbles.tsx": { "corners": 3 },
   "src/components/blocks/PassSellCard.tsx": { "text-px": 1, "hand-stack": 1, "typed-size": 1 },
   "src/components/blocks/PeopleMenu.tsx": { "raw-button": 1, "typed-size": 1 },
-  "src/components/blocks/PhoneList.tsx": { "raw-button": 2 },
+  "src/components/blocks/PhoneList.tsx": { "raw-button": 1 },
   "src/components/blocks/SeasonLine.tsx": { "corners": 2, "typed-size": 1 },
   "src/components/blocks/SegmentedControl.tsx": { "corners": 1, "raw-button": 1 },
   "src/components/blocks/TextLink.tsx": { "raw-button": 1 },
