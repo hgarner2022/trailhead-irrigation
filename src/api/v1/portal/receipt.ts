@@ -12,6 +12,7 @@ import { assertOwnsCustomer, canSeeContact, idInput } from "../shared"
 import { selfCustomerId } from "./self"
 import { canSeeRow } from "../visible"
 import { ReceiptOut } from "./schemas"
+import { depositName } from "../quotes/deposit"
 
 export const paymentsReceipt = defineHandler({
   name: "payments.receipt",
@@ -36,7 +37,12 @@ export const paymentsReceipt = defineHandler({
     const all = job ? await ctx.db.select().from(s.lineItem).where(and(eq(s.lineItem.jobId, job.id), eq(s.lineItem.organizationId, ctx.organizationId))).orderBy(s.lineItem.createdAt, s.lineItem.id) : []
     const live = all.filter((l) => !l.cancelledAt)
     // A payment for one visit is a receipt for that visit's lines; a payment on the job as a whole covers the job's.
-    const lines = pay.visitId ? linesOfVisit(live, pay.visitId) : live
+    let lines: { name: string; quantity: number; unitPrice: number }[] = pay.visitId ? linesOfVisit(live, pay.visitId) : live
+    // The page says what the receipt email says: a quote's deposit is its one line, and the payment that settled an invoice shows the invoice's own lines, credit and tax included.
+    const [deposit] = await ctx.db.select({ number: s.quote.number }).from(s.quote).where(and(eq(s.quote.depositPaymentId, pay.id), eq(s.quote.organizationId, ctx.organizationId)))
+    const [settled] = await ctx.db.select({ lines: s.invoice.lines, tax: s.invoice.tax }).from(s.invoice).where(and(eq(s.invoice.paymentId, pay.id), eq(s.invoice.organizationId, ctx.organizationId)))
+    if (deposit) lines = [{ name: depositName(deposit.number), quantity: 1, unitPrice: pay.amount }]
+    else if (settled) lines = [...settled.lines, ...(settled.tax > 0 ? [{ name: "Tax", quantity: 1, unitPrice: settled.tax }] : [])]
     // "What we did": the photos at our own serving route, read with the signed-in caller's own photo rights (the customer: `customerSees`, the same rule the report is built on)
     const report = await reportForPayment(ctx.db, ctx.organizationId, pay.id, (photoId) => `/api/photos/${photoId}`)
     return {

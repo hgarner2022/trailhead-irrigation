@@ -154,6 +154,16 @@ describe("invoices.list and invoices.get for a customer", () => {
 })
 
 describe("payments.receipt", () => {
+  it("shows the invoice's own lines and tax for the payment that settled it", async () => {
+    const v = await doneRepair(dana, 145)
+    const invoice = await callApi(office(), invoicesSend, { jobId: v.jobId })
+    await db.update(s.invoice).set({ tax: 12 }).where(eq(s.invoice.id, invoice.id))
+    const pay = await callApi(office(), paymentsRecord, { jobId: v.jobId, amount: 145, method: "cash" })
+    await db.update(s.invoice).set({ paymentId: pay.id, paidOn: "2027-05-07" }).where(eq(s.invoice.id, invoice.id))
+    const receipt = await callApi(me(dana), paymentsReceipt, { id: pay.id })
+    expect(receipt.lines).toEqual([{ name: "Repair", quantity: 1, unitPrice: 145 }, { name: "Tax", quantity: 1, unitPrice: 12 }])
+  })
+
   it("builds a printable receipt from a check payment, for its own customer only", async () => {
     const v = await doneRepair(dana, 80)
     const pay = await callApi(office(), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 80, method: "check", reference: "1043" })
