@@ -52,14 +52,14 @@ The cheap ones are held by the design gate (`scripts/design-gate/pattern-rules.m
 | Past its window | on Home's Today, a visit whose window end has passed and that is not done; the heading counts it ("2 past their window"); Hannah's words, Nov 17 2026 | overdue, late, behind (Past due is an invoice word only) |
 | Ahead today | a visit scheduled today whose window is not over, or that has no window yet ("3 ahead today") | remaining, upcoming, active |
 | Complete today | a visit complete today, the customer line struck through, the money word at the right: "Paid, Venmo", "$95 unpaid", "Invoice sent" ("4 complete today") | done, completed |
-| Invoice | what we send a customer for work that is done: Sent, Past due, Paid, Voided; the button is "Send an invoice", the Home row "Invoice past due", the header chip "2 invoices out"; Hannah's word, Nov 18 2026 | bill, billing (the Settings tab is the one place "Billing" stays) |
+| Invoice | what we send a customer for work that is complete: Sent, Past due, Paid, Voided; the button is "Send an invoice", the Home row "Invoice past due", the header chip "2 invoices out"; Hannah's word, Nov 18 2026 | bill, billing (the Settings tab is the one place "Billing" stays) |
 | Invoice sent | the money word on a job or visit while an invoice is out before its due day ("$145 · Invoice sent, due Dec 1") | Bill sent, awaiting payment |
 | Past due | an invoice whose due day has passed ("$145 · Past due since Dec 1"); never for a visit | overdue |
 | Voided | an invoice that was canceled and stays on record; the button that does it still says Cancel | cancelled invoice |
-| Unpaid | money still to come on a done job or visit, with the amount ("$115 unpaid", "2 of 3 paid, $115 unpaid"); on Home "Done, unpaid"; Hannah's word, Nov 18 2026 | owed |
+| Unpaid | money still to come on a complete job or visit, with the amount ("$115 unpaid", "2 of 3 paid, $115 unpaid"); on Home "Complete, unpaid"; Hannah's word, Nov 18 2026 | owed |
 | Mark complete | the first beat of a finished visit: the button and the dialog; it writes that the visit happened and nothing else, so it never says charge, paid or receipt; when the visit's day is ahead the dialog asks "This visit is scheduled for Friday. Mark it complete today?"; Hannah's flow, Nov 18 2026 | Done and record payment, Complete |
 | How is this paid? | the second beat, opened by Mark complete or by the footer's "Collect $145"; its choices in this order: "Charge the Visa ending 4242 now" (a Season Pass visit: "Charge the card as agreed"), Check, Venmo, Cash, Send an invoice, Pay later (only with no card); no Tap to pay row is drawn until it exists; its buttons are "Charge $145", "Record $145 paid", "Send the invoice", "Leave it unpaid"; the result reads "Paid, card" and "Receipt emailed to Andrea." | Paid by, Record payment, Collect payment |
-| Card not charged | the Home row for a done visit whose customer has a card and nobody pressed Charge, from the next morning; its button is "Charge $145" | Uncharged, Not billed |
+| Card not charged | the Home row for a complete visit whose customer has a card and nobody pressed Charge, from the next morning; its button is "Charge $145" | Uncharged, Not billed |
 | Card failed | the Home row (and the panel's "The card didn't go through. Choose another way.") when a card charge did not go through; the customer was already emailed the card link | Charge failed |
 | Refund | taking a recorded check, Venmo or cash payment back: the button "Refund $145", a refund row, nothing deleted | Reverse, Void payment |
 | Quote sent | a job whose quote went out and has not been accepted | Quoted, proposed |
@@ -157,7 +157,7 @@ The owner accepted every proposal from the Nov 30 2026 language audit (`docs/aud
 | Something went wrong | the title of every customer error screen (`CUSTOMER_ERROR_TITLE`), with Try again, Text Ryan and Call Ryan |
 | This page could not load. | the admin's page error, with Try again |
 | That page is not here. | the admin's not-found page, with Back to Home |
-| Every visit is done. | the tech's My day when the day is finished, over the list of what was done |
+| Every visit is complete. | the tech's My day when the day is finished, over the list of what was done |
 
 Settings › Messages lists the day-of voice (day set, day moved, a week before, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal (retired Dec 16 2026) carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the opening, both ways, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
 
