@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import type { AdminData, Client } from "@/lib/admin/types"
-import { collectOf, consentOf, customerPageOf, repliesOf, seasonLinksOf, telOf, type ApiInvoiceRow } from "./customer-page-model"
+import { collectOf, consentOf, customerPageOf, jobTableRows, repliesOf, seasonLinksOf, telOf, type ApiInvoiceRow } from "./customer-page-model"
 import { propertiesAtOf, propertyFacts, withStreets } from "./customer-properties"
-import type { JobRow } from "./jobs-model"
+import { jobRows, type JobRow } from "./jobs-model"
 import { JOBS_TODAY, jobsData } from "./jobs-fixture"
 
 // The customer page's data on real data: the pure mapping from the admin's shaped data and the API's invoices and quotes to what the reviewed page draws.
@@ -198,5 +198,14 @@ describe("consentOf", () => {
     expect(c.agreed).toMatch(/terms 2026-11/)
     expect(consentOf({ consent: first, phone: undefined }).email.on).toBe(true)
     expect(consentOf({}).history).toEqual([])
+  })
+})
+
+describe("a pass job's note on the customer page", () => {
+  const rows = jobRows(jobsData, JOBS_TODAY).filter((r) => r.kind === "pass" && r.stage === "open")
+  it("says it is charged after each visit only when there is a card to charge", () => {
+    expect(rows.length).toBeGreaterThan(0)
+    expect(jobTableRows(rows, jobsData.visits, JOBS_TODAY, true).every((j) => j.note === "Charged after each visit")).toBe(true)
+    expect(jobTableRows(rows, jobsData.visits, JOBS_TODAY).some((j) => j.note)).toBe(false)
   })
 })
