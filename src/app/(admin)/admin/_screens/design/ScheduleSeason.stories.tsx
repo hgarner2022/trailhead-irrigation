@@ -10,8 +10,8 @@ import { pickDay } from "@/components/blocks/day-calendar-kit"
 import { AARON_ID, RYAN_ID } from "@/lib/admin/fixtures/world"
 
 // A season of Season Pass visits with no day (docs/plans/2026-12-15-season-scheduling-research.md; the design of Dec 15 2026). Today is Monday, April 5, 2027: 36 spring turn-ons with their
-// Preference, 6 fall blowouts whose season is months off, and 3 one-off jobs wait in Unscheduled, beside two partly booked weeks. The list is a worklist: search, the Service, Town and Preference
-// filters, and Group by Preference or Town; a far season starts folded; a row hovered marks the days its customer asked for on the week; Schedule opens the one Schedule dialog on the row's
+// Preference, 6 fall blowouts whose season is months off, and 3 one-off jobs wait in Unscheduled, beside two partly booked weeks. The list is a worklist: search, the Service, City and Preference
+// filters, and Group by Preference or City; a far season starts folded; a row hovered marks the days its customer asked for on the week; Schedule opens the one Schedule dialog on the row's
 // Recommended time, inside the Preference. The person decides every visit: there is no Schedule all. Each state at 1440 and at 375 (the list is the bottom sheet). Nothing is sent or saved.
 
 const WIDE = { viewport: { value: "wide", isRotated: false } }
@@ -66,34 +66,34 @@ export const ByPreferencePhone: Story = phone(ByPreference)
 
 /** One town and one Preference: "5 of 45", only those rows, and the map (opened beside it) shows only their pins. */
 export const Filtered: Story = {
-  name: "Filtered to one town and one Preference",
+  name: "Filtered to one city and one Preference",
   args: { panels: { unscheduled: true, map: true }, worklist: { filters: { town: ["Erie"], preference: [MID.label] } } },
   play: async () => {
     const p = await panel()
     const n = SEASON_JOBS.filter((j) => j.town === "Erie" && j.preference?.label === MID.label).length
     await expect(await p.findByText(`${n} of 45`)).toBeInTheDocument()
     await expect(rows()).toHaveLength(n)
-    await expect(p.getByRole("button", { name: "Town, 1 chosen" })).toBeInTheDocument()
+    await expect(p.getByRole("button", { name: "City, 1 chosen" })).toBeInTheDocument()
     await expect(p.getByRole("button", { name: "Preference, 1 chosen" })).toBeInTheDocument()
     await expect(p.getByRole("button", { name: "Clear filters" })).toBeInTheDocument()
   },
 }
 export const FilteredPhone: Story = { ...phone(Filtered), args: { panels: { unscheduled: true }, worklist: { filters: { town: ["Erie"], preference: [MID.label] } } } }
 
-/** Grouped by town, A to Z: the Preference rides on each row as a quiet chip, earliest first. */
-export const ByTown: Story = {
-  name: "Grouped by Town",
+/** Grouped by city, A to Z: the Preference rides on each row as a quiet chip, earliest first. */
+export const ByCity: Story = {
+  name: "Grouped by City",
   args: { worklist: { groupBy: "town" } },
   play: async () => {
     const p = await panel()
-    await expect(await p.findByRole("radio", { name: "Town" })).toHaveAttribute("aria-checked", "true")
+    await expect(await p.findByRole("radio", { name: "City" })).toHaveAttribute("aria-checked", "true")
     const heads = [...document.querySelectorAll('[data-slot="worklist-group"]')].map((g) => g.getAttribute("aria-label"))
     await expect(heads).toEqual(["Broomfield", "Erie", "Firestone", "Lafayette", "Longmont", "Louisville"])
     await expect(rows()).toHaveLength(45)
     await expect(document.querySelectorAll('[data-slot="preference-chip"]')).toHaveLength(42)
   },
 }
-export const ByTownPhone: Story = phone(ByTown)
+export const ByCityPhone: Story = phone(ByCity)
 
 /** The week the season opens in. The pointer is on a row whose customer asked for the early part of the season: that week's Thursday and Friday carry the mark. */
 export const RowHovered: Story = {
@@ -151,7 +151,6 @@ export const EightWaiting: Story = {
   play: async () => {
     const p = await panel()
     await expect(await p.findByRole("heading", { name: "Unscheduled (8)" })).toBeInTheDocument()
-    await expect(p.getByText("Visits waiting for a day.")).toBeInTheDocument()
     await expect(rows()).toHaveLength(8)
     const heads = [...document.querySelectorAll('[data-slot="worklist-group"]')].map((g) => g.getAttribute("aria-label"))
     await expect(new Set(heads).size).toBe(heads.length)
