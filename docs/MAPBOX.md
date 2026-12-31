@@ -3,6 +3,14 @@
 Road minutes for the scheduler's offers (Find a time, the customer's day step, a drop's check) come from the Mapbox Matrix API. A straight-line estimate
 always backs them up. Design: `docs/plans/2026-11-25-scheduler-design.md` section 3. The owner's rule: Mapbox stays free and nobody is billed by surprise.
 
+## The map on screen
+
+From Dec 31 2026 the map people look at (`DayMap`: Home, the Schedule, the team app) is Mapbox's too (`mapbox-gl`, style `light-v11`), drawn with the PUBLIC token `NEXT_PUBLIC_MAPBOX_TOKEN`
+(`loadMapLibrary` in `src/components/blocks/day-map-style.ts`). It is read when the app is built. With no token (tests, the e2e harness, a laptop without one), or when Mapbox refuses it, the map is OpenFreeMap through
+MapLibre, as before. The token is URL-restricted to trailheadirrigation.com, so localhost and Vercel previews show OpenFreeMap. Mapbox gives 50,000 map loads a month free (mapbox.com/pricing); this is a separate allowance from the drive times below and our stop does not count it.
+
+The rest of this file is about drive times.
+
 ## The one door
 
 `src/lib/scheduling/server/mapbox.ts` is the only file that names the Mapbox host or reads the token; `mapbox-sweep.test.ts` fails if anything else does.
