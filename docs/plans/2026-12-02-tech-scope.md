@@ -252,8 +252,8 @@ Updated for the new rule: `visible.test.ts`, `events/handlers.test.ts`, `payment
 2. **No ceiling on a price a tech types and then charges.** A tech may reprice their own visit (`visits.update`, `lines.*`) and press
    Charge on the card on file. Suggested, not built: a Home row for the office when a tech's charge is above the service's catalogue price
    by more than a set amount, or when a price was changed and charged within the hour; and a hard ceiling per charge in Settings › Billing.
-3. **Not done and Cancel take the visit off the tech.** Both clear the person, so the visit leaves their view (it goes to the office's
-   Unscheduled list) unless they made the job.
+3. **Not done and Cancel take the visit off the tech** (decided, the owner, Dec 31 2026: yes). This holds for a job the tech made too, and a job
+   with only canceled, skipped or Not done visits leaves their lists. The office keeps everything; a customer the tech has another visit with stays.
 4. **A job or pass shared with a colleague is the office's to cancel**, and so is skipping or re-timing the colleague's visit of it.
 5. **Messages with no visit** (an invoice text, a note sent from the customer) are not in a tech's Messages list, as before.
 6. **The nav still shows Settings and Reports** to a tech; the pages send them Home. Hiding the items is an `AdminShell` change, left
