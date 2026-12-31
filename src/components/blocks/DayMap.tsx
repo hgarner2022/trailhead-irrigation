@@ -4,17 +4,18 @@ import { useEffect, useRef, useState } from "react"
 import { MapPinOff } from "lucide-react"
 import type { Map as MapLibreMap, Marker } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
+import "mapbox-gl/dist/mapbox-gl.css"
 import { cn } from "@/lib/utils"
 import type { Person, Visit } from "@/lib/admin/types"
-import { styleOrBlank, webglSupported } from "./day-map-style"
+import { loadMapLibrary, webglSupported } from "./day-map-style"
 import { EmptyState } from "./EmptyState"
 import { fillMarker, focusMarker, hereElement, officeMarkers, placeMarkerLabels, spreadPoints, startLabel, type MarkerMode } from "./day-map-markers"
 import { hasPoint, personClass, routeNumbers, stopLine, stopsDescription, townBounds, type HollowStop } from "./day-map-helpers"
 
-// One day's stops on real geography (Home, the Schedule's Map panel and Day view, the team app's Home): open tiles from OpenFreeMap (no key) and ONE numbered pin per visit in its person's colour
+// One day's stops on real geography (Home, the Schedule's Map panel and Day view, the team app's Home): Mapbox's map (day-map-style.ts) and ONE numbered pin per visit in its person's colour
 // (the number is the stop's place in that person's route) with its start time beside it, a check once done, the next one emphasised. No route lines and no patches (the owner rejected them, Dec 3 2026);
 // pins that would sit on top of each other are moved apart a little, and a time that would collide is left off. A pin is a button (44 px to press): it reports itself through `onSelect`, so the grid and the
-// stop list beside the map highlight the same visit. MapLibre is loaded on the client after mount, so the server, jsdom and a browser without WebGL render the fallback instead.
+// stop list beside the map highlight the same visit. The map library is loaded on the client after mount, so the server, jsdom and a browser without WebGL render the fallback instead.
 // Colours are never written here: each pin is a token class.
 
 export interface DayMapProps {
@@ -84,8 +85,8 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
     let map: MapLibreMap | undefined
     const livePins = pins.current
     const liveHollow = hollowPins.current
-    // MapLibre is resolved once here; the effects below then run synchronously.
-    Promise.all([import("maplibre-gl"), styleOrBlank()]).then(([{ Map: MapLibre, Marker: MapMarker }, style]) => {
+    // The map library is resolved once here; the effects below then run synchronously.
+    loadMapLibrary().then(({ Map: MapLibre, Marker: MapMarker, style }) => {
       if (cancelled) return
       try {
         // the map opens on the day's own pins (no flash of the whole area first), on the six towns when there are none
