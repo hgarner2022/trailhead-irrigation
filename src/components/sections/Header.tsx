@@ -9,11 +9,11 @@ import { usePathname } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
 import { Menu, X, ChevronDown } from "lucide-react"
 import { SeasonalPill } from "@/components/sections/SeasonalPill"
-import { NotBookingBlowouts } from "@/components/sections/NotBookingBlowouts"
 import type { Company } from "@/lib/settings/company"
 import { BOOK_LINKS_OFF, bookLink } from "@/lib/booking-links"
 import {
   CITY_LINKS,
+  GET_SEASON_PASS,
   PRIMARY_LINKS,
   SERVICES,
 } from "@/lib/nav"
@@ -94,7 +94,7 @@ function DropdownLink({ link }: { link: { label: string; href: string } }) {
  * The phone comes from the company's details (Settings), read by the (site) layout through `loadSiteFacts` and handed in. So do the booking links
  * (`bookLink`, src/lib/booking-links.ts): Book Online and the spring chip's turn-on, /book while APP_BOOKING_LINKS is off.
  * `pageHrefs` (only with the switch on) is the link of each page whose own button starts from one service: on that page Book Online opens the form on that service, as the phone bar does.
- * `closed` (`closedBlowout`): while the blowout is not bookable, the pages whose Book Online is the blowout's show the line and the Season Pass button.
+ * `closed` (`closedBlowout`): while the blowout is not bookable, the pages whose Book Online is the blowout's show the Season Pass button in its place (no line in the top bar: the owner, Dec 31 2026).
  */
 export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs, closed }: { company: Pick<Company, "phoneDisplay" | "phoneTel">; book?: { online: string; turnOn: string }; pageHrefs?: Readonly<Record<string, string>>; closed?: { paths: readonly string[]; passHref: string } }) {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -173,13 +173,9 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs, closed }: {
                 <a href={company.phoneTel} className="type-site-small font-semibold text-navy hover:text-primary transition-colors whitespace-nowrap">
                   {company.phoneDisplay}
                 </a>
-                {closed?.paths.includes(pathname) ? (
-                  <NotBookingBlowouts passHref={closed.passHref} size="sm" className="gap-1 text-navy" lineClassName="hidden xl:block" />
-                ) : (
-                  <Link href={pageHrefs?.[pathname] ?? book.online} className={cn(buttonVariants({ size: "sm" }), "h-9 px-4 type-site-small")}>
-                    Book Online
-                  </Link>
-                )}
+                <Link href={(closed?.paths.includes(pathname) ? closed.passHref : pageHrefs?.[pathname]) ?? book.online} className={cn(buttonVariants({ size: "sm" }), "h-9 px-4 type-site-small")}>
+                  {closed?.paths.includes(pathname) ? GET_SEASON_PASS : "Book Online"}
+                </Link>
               </div>
             </nav>
 

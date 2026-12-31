@@ -88,14 +88,17 @@ describe("the pages with a blowout booking button", () => {
 
 describe("the header and the phone bar", () => {
   const closed = closedBlowout(officeOnly)
-  it.each(["/sprinkler-blowout", "/first-freeze-dates"])("on %s: the line and the Season Pass button", async (path) => {
+  it.each(["/sprinkler-blowout", "/first-freeze-dates"])("on %s: the Season Pass button, with the line in the phone bar only", async (path) => {
     held.path = path
-    for (const node of [<Header key="h" company={company} closed={closed} />, <StickyBar key="s" company={company} closed={closed} />]) {
-      const out = await html(node)
-      expect(out).toContain(LINE)
+    const header = await html(<Header company={company} closed={closed} />)
+    const bar = await html(<StickyBar company={company} closed={closed} />)
+    for (const out of [header, bar]) {
       expect(out).toContain('href="/booking?service=season-pass"')
+      expect(out).toContain("Get a Season Pass")
+      expect(out).not.toContain("Book Online")
     }
-    expect(await html(<StickyBar company={company} closed={closed} />)).not.toContain("Book Online")
+    expect(header).not.toContain(LINE)
+    expect(bar).toContain(LINE)
   })
   it("every other page keeps Book Online", async () => {
     held.path = "/pricing"
