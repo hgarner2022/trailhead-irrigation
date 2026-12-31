@@ -18,7 +18,7 @@ import { addDays, assertOwnsCustomer, capacityKind, Day, Id, idInput, okOutput, 
 import { dayBeforeIfRunPassed } from "@/lib/messaging/day-before"
 import { queueDateMessage } from "@/lib/scheduling/server/notify"
 import { timeBooked } from "@/lib/admin/move-rules"
-import { windowTold } from "@/lib/portal/window-told"
+import { timeChosen, windowTold } from "@/lib/portal/window-told"
 import { orderDay } from "@/lib/scheduling/server/order-day"
 import { checkPlacement } from "../schedule/find"
 import { blockedMinutes, capacityAfterBlocks } from "@/lib/admin/calendar"
@@ -149,7 +149,10 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
     const overrode = found.soft.map((c) => c.rule)
     // The one writer of a booked time (`bookVisitTime`): the day, the person and the time go in one update, with the fact that the office chose it. A move with no time gives a day only,
     // which clears any time the visit had. The office may double book on purpose, so no race guard here.
-    await bookVisitTime(ctx.db, { visitId: visit.id, personId: person.id, day: input.scheduledOn, start: input.startTime ?? null, by: "office", guardRace: false })
+    // The time it already had, sent along with a new day or person, is not a new choice: who chose it stays, and a stacked time (nobody's) is not made a promise.
+    const kept = Boolean(input.startTime) && input.startTime === visit.startTime
+    const chosen = !kept || (await timeChosen(ctx.db, ctx.organizationId, [{ id: visit.id, scheduledOn: visit.scheduledOn, startTime: visit.startTime, isPass: row.isPassVisit }])).has(visit.id)
+    await bookVisitTime(ctx.db, { visitId: visit.id, personId: person.id, day: input.scheduledOn, start: input.startTime ?? null, by: "office", keepChoice: kept, guardRace: false })
     // Only the stop order of the two days is kept in order: moving one visit never writes another visit's time (design 5.3).
     await orderDay(ctx.db, { personId: person.id, day: input.scheduledOn }, { stack: false })
     if (moved && visit.personId && visit.scheduledOn && (visit.personId !== person.id || visit.scheduledOn !== input.scheduledOn)) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
@@ -164,7 +167,7 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
     const wantsAnswer = notify && changed && moved && Boolean(yard?.mustBeHome)
     const note = input.note?.trim() || undefined
     const texted = notify && changed
-      ? await queueDateMessage(ctx.db, visit, moved ? "date-moved" : "date-set", input.scheduledOn, moved ? { key: `moved-${visit.id}-${randomUUID()}`, note, asked: wantsAnswer, told: Boolean(input.startTime), sameDay: sameDayTime } : {})
+      ? await queueDateMessage(ctx.db, visit, moved ? "date-moved" : "date-set", input.scheduledOn, moved ? { key: `moved-${visit.id}-${randomUUID()}`, note, asked: wantsAnswer, told: Boolean(input.startTime) && chosen, sameDay: sameDayTime } : {})
       : false
     // Told about a visit that is tomorrow after today's day-before run has gone: that message goes now, once (day-before.ts). A move that tells nobody sends nothing here either.
     if (texted) await dayBeforeIfRunPassed(ctx.db, visit.id, ctx.now)
@@ -173,7 +176,7 @@ export async function placeVisit(ctx: Ctx, input: { id: string; personId?: strin
     await emitEvent(ctx.db, ctx.organizationId, moved ? "visit.moved" : "visit.scheduled", { visitId: visit.id, ...who(person.id), scheduledOn: input.scheduledOn, from: moved ? { ...who(visit.personId), scheduledOn: visit.scheduledOn } : null }, {
       about: "visit", aboutId: visit.id, customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, who: whoOf(ctx), at: ctx.now,
       // `asked` is the fact Waiting on customer is read from (no column): a later move, a customer's own pick or `visit.confirmed` ends it
-      detail: { name: visitName(visit.kind), day: input.scheduledOn, from: moved ? visit.scheduledOn : null, personId: person.id, texted, ...(notify ? {} : { quiet: true }), ...(asked ? { asked: true } : {}), ...(note ? { note } : {}), ...(input.startTime ? { startTime: input.startTime } : {}), ...(sameDayTime ? { sameDay: true } : {}), ...(overrode.length ? { overrode } : {}) },
+      detail: { name: visitName(visit.kind), day: input.scheduledOn, from: moved ? visit.scheduledOn : null, personId: person.id, texted, ...(notify ? {} : { quiet: true }), ...(asked ? { asked: true } : {}), ...(note ? { note } : {}), ...(input.startTime && chosen ? { startTime: input.startTime } : {}), ...(sameDayTime ? { sameDay: true } : {}), ...(overrode.length ? { overrode } : {}) },
     })
     return visitOut(ctx, await loadVisit(ctx, visit.id))
 }

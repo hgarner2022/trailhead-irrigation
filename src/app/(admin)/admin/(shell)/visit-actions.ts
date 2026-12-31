@@ -36,18 +36,19 @@ export interface Where {
 }
 
 /**
- * Move to a day and a time (null is any time that day), with the person the drop named, else the visit's own person when they work that
- * weekday, else the first on the schedule who does. `notify` (default true) texts the customer; Ryan's `note` goes in the text. The
+ * Move to a day and a time (null is any time that day), with the person the drop named, else the visit's own person, else (nobody has it)
+ * the first on the schedule who works that weekday. A named or present person is never swapped for someone else: a day they do not work is
+ * asked about in `schedule.check`'s words. `notify` (default true) texts the customer; Ryan's `note` goes in the text. The
  * answer says whether the move texted, so its Undo texts again (a booked time always texts, and the API refuses a silent move of one).
  */
 export const moveVisitTo = async (visitId: string, day: string, time: string | null, options: MoveOptions = {}): Promise<ActionOutcome<Where>> =>
   act(async (ctx) => {
     const v = await callApi(ctx, visitsGet, { id: visitId })
-    const people = (await callApi(ctx, peopleList, { active: "true" })).data.filter((p) => isRoutePerson(p) && p.workingDays.includes(weekdayOf(day)))
-    const person = (options.personId ? people.find((p) => p.id === options.personId) : undefined) ?? people.find((p) => p.id === v.personId) ?? people[0]
-    if (!person) throw new ApiError("unprocessable", "No one works that day. Pick another day.")
+    const people = (await callApi(ctx, peopleList, { active: "true" })).data.filter(isRoutePerson)
+    const personId = options.personId ?? people.find((p) => p.id === v.personId)?.id ?? people.find((p) => p.workingDays.includes(weekdayOf(day)))?.id
+    if (!personId) throw new ApiError("unprocessable", "No one works that day. Pick another day.")
     const notify = options.notify ?? true
-    await callApi(ctx, visitsMove, { id: visitId, personId: person.id, scheduledOn: day, ...(time ? { startTime: time } : {}), notify, ...(notify && options.note?.trim() ? { note: options.note.trim() } : {}), ...(options.confirm ? { confirm: true } : {}) })
+    await callApi(ctx, visitsMove, { id: visitId, personId, scheduledOn: day, ...(time ? { startTime: time } : {}), notify, ...(notify && options.note?.trim() ? { note: options.note.trim() } : {}), ...(options.confirm ? { confirm: true } : {}) })
     return { day: v.scheduledOn, personId: v.personId, startTime: v.startTime, notified: notify }
   })
 

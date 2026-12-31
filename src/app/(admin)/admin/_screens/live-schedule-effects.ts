@@ -26,9 +26,11 @@ async function callsOf(a: Action, before: ProtoState, { actions }: LiveEffects, 
   const to = a.to
   const placed = !was || was.day !== to.day || was.personId !== to.personId || was.start !== to.start
   if (placed) {
-    // a start that did not change is not sent: the API reads a sent time as one the office chose (and always tells the customer)
-    const sendStart = !was || was.start !== to.start ? hhmm(to.start) : null
+    // the time goes with every move: a move sent with no time clears it. The API keeps who chose a time that did not change.
+    const sendStart = hhmm(to.start)
     const notify = Boolean(a.notified)
+    // Undo answers for the last move only: an earlier one that told the customer does not make this one's Undo text them
+    told.delete(id)
     const out = await actions.move(id, to.day, sendStart, { personId: to.personId, notify, ...(a.confirmed ? { confirm: true } : {}) })
     if (!out.ok) return out
     if (notify) told.add(id)

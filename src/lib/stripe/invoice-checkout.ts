@@ -6,10 +6,10 @@ import type { Database } from "@/db/types"
 import { noCardFormLine, noInvoiceLine } from "@/lib/settings/company"
 import { loadCompany } from "@/lib/settings/server/company"
 import { signToken, verifyToken } from "@/lib/messaging/tokens"
-import { invoiceStatus } from "@/lib/money/invoice"
+import { arrivedFor, invoiceStatus } from "@/lib/money/invoice"
 import { paidDay } from "@/lib/money/record"
 import { loadTaxRule } from "@/lib/money/tax-rule"
-import { jobOwed, paidTotal } from "@/lib/money/words"
+import { jobOwed } from "@/lib/money/words"
 import { toCents } from "./client"
 import { ensureStripeCustomer } from "./customer"
 import { applyInvoicePayment } from "./invoice-payment"
@@ -30,13 +30,13 @@ export async function invoicePayable(db: Database, invoice: typeof s.invoice.$in
     db.select().from(s.lineItem).where(and(eq(s.lineItem.jobId, invoice.jobId), eq(s.lineItem.organizationId, org))),
     db.select().from(s.charge).where(and(eq(s.charge.jobId, invoice.jobId), eq(s.charge.organizationId, org))),
   ])
-  // Money that arrived another way (a check, Venmo or cash) while the page was open: nothing owed is a paid invoice, and less owed than the invoice asks needs a new amount from the office.
-  // The job owes its lines with their sales tax at today's rate, which can differ from the rate the invoice froze (the office edited it), so "less owed" alone proves nothing:
-  // an invoice is refused as paid another way only when payments were actually recorded against the job since the invoice was made. Otherwise it is payable at its frozen total.
+  // Money that arrived another way (a check, Venmo or cash) while the page was open: covered is paid, and part of it needs a new amount from the office.
+  // The job owes its lines with their sales tax at today's rate, which can differ from the rate the invoice froze (the office edited it), so what the job owes alone proves nothing:
+  // only payments recorded for this invoice since it was made count against it (`arrivedFor`). Otherwise it is payable at its frozen total.
   const owed = jobOwed(lines.filter((l) => !l.cancelledAt), payments, await loadTaxRule(db, org))
-  if (owed <= 0) return { ok: false, message: "This invoice is already paid." }
-  const arrivedSince = paidTotal(payments.filter((p) => p.createdAt > invoice.createdAt))
-  if (arrivedSince > 0 && owed < invoice.total) return { ok: false, message: "Part of this invoice was paid another way. Please call us for the new amount." }
+  const arrived = arrivedFor(invoice, payments)
+  if (owed <= 0 || (invoice.total > 0 && arrived >= invoice.total)) return { ok: false, message: "This invoice is already paid." }
+  if (arrived > 0) return { ok: false, message: "Part of this invoice was paid another way. Please call us for the new amount." }
   if (invoice.total <= 0) return { ok: false, message: "There is nothing to pay on this invoice." }
   return { ok: true }
 }

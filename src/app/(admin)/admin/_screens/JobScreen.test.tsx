@@ -157,6 +157,22 @@ describe("the job page", () => {
     expect(actions.recordPayment).toHaveBeenCalledWith("job-d", { method: "check", amount: 145, reference: "1042" })
   })
 
+  it("a visit's Collect takes that visit, not the rest of the job: the button says the amount the visit's said", async () => {
+    const two = withReturnVisit(jobsData, "job-d")
+    const data: AdminData = {
+      ...two,
+      visits: two.visits.map((v) => (v.id === "job-d-return" ? { ...v, status: "completed", completedOn: "2026-11-11" } : v)),
+      jobs: (two.jobs ?? []).map((j) => (j.id === "job-d" ? { ...j, total: 240, money: { ...j.money!, total: 240, owed: 240 } } : j)),
+    }
+    const actions = jobActions()
+    const acts = { ...visitActions(), recordPayment: vi.fn().mockResolvedValue(ok) } as unknown as VisitActions
+    view("job-d", { data, actions, visitActions: acts, defaultVisitId: "office-owed" })
+    await userEvent.click(page().getByRole("button", { name: "Collect $145" }))
+    await userEvent.click(ask().getByRole("button", { name: "Record $145 paid" }))
+    expect(acts.recordPayment).toHaveBeenCalledWith("office-owed", expect.objectContaining({ method: "check" }))
+    expect(actions.recordPayment).not.toHaveBeenCalled()
+  })
+
   // The action's fresh data arrives after the question does: `data` never changes here, as on the live page in that moment.
   // Mark complete is offered on the visit's day (and after), so these use the job's visit moved to the fixtures' today.
   const onItsDay = withVisitToday(jobsData, "job-a")
