@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm"
+import { and, desc, eq, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { randomUUID } from "node:crypto"
@@ -10,6 +10,7 @@ import { NOTE_MAX, queueMessage, queueNote } from "@/lib/messaging/queue"
 import { markConversationRead } from "@/lib/messaging/conversations"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { visitName } from "@/lib/events/names"
+import { TECH_HIDDEN_MESSAGE_KINDS } from "@/lib/events/timeline"
 import { textsPaused } from "@/lib/messaging/paused"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
 import { hasScope } from "@/lib/auth/principal"
@@ -37,7 +38,8 @@ const messageRows = (ctx: Ctx, where: ReturnType<typeof and>, limit: number) =>
   ctx.db
     .select()
     .from(s.messageLog)
-    .where(and(eq(s.messageLog.organizationId, ctx.organizationId), inScope(ctx, s.messageLog.visitId, "visit"), where))
+    // a tech never reads an invoice, receipt, quote or card message, here as in the thread and the story
+    .where(and(eq(s.messageLog.organizationId, ctx.organizationId), inScope(ctx, s.messageLog.visitId, "visit"), isTech(ctx) ? notInArray(s.messageLog.kind, [...TECH_HIDDEN_MESSAGE_KINDS]) : undefined, where))
     .orderBy(desc(s.messageLog.createdAt), desc(s.messageLog.id))
     .limit(limit)
 
