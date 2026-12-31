@@ -491,7 +491,8 @@ describe("the typed address", () => {
     expect(screen.getByText("We can't find it. Enter it here.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Type it instead" })).not.toBeInTheDocument()
     expect(screen.queryByRole("combobox", { name: "Street address" })).not.toBeInTheDocument()
-    expect(screen.getByLabelText("Street address")).toHaveFocus()
+    // The fields open from the search's own answer, outside any user action, and take the focus in an effect a moment after they are drawn: wait for it.
+    await waitFor(() => expect(screen.getByLabelText("Street address")).toHaveFocus())
     expect(accessQuestion()).not.toBeInTheDocument()
     await user.type(screen.getByLabelText("City"), "Erie")
     // The ZIP is required, and it must be five digits before the address counts.
@@ -562,7 +563,8 @@ describe("the typed address", () => {
     await user.type(screen.getByRole("combobox", { name: "Street address" }), "9 Elm")
     expect(await screen.findByLabelText("City")).toBeInTheDocument()
     expect(screen.getByLabelText("Street address")).toHaveValue("9 Elm")
-    expect(screen.getByLabelText("Street address")).toHaveFocus()
+    // The fields open from the search's own answer, outside any user action, and take the focus in an effect a moment after they are drawn: wait for it.
+    await waitFor(() => expect(screen.getByLabelText("Street address")).toHaveFocus())
   })
 
   it("completes a suggestion without a zip from the details call, keeping the pick meanwhile, and keeps it as is when the call fails", async () => {
