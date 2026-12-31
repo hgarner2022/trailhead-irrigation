@@ -4,7 +4,7 @@
 
 **What pressing the live map does today:** pressing a dashed circle does nothing. Pressing a numbered pin opens that visit. Pointing at a circle rings it and shows no name. Pressing a row in Unscheduled does nothing; only its Schedule button works.
 
-**Mapbox?** The map is not Mapbox. It is a free map called OpenFreeMap (Mapbox only works out driving times). **Keep it.** The trouble was what the screen did, not the map.
+**Which map?** Mapbox (the owner, Dec 31). The free OpenFreeMap one stays as the fallback. The pictures below still show the old look. The trouble with the screen was what it did, which changing the map does not fix.
 
 **Proposed (Storybook pictures, "Screens / Schedule map flow (Dec 31, proposed)"; the live Schedule is unchanged):**
 
@@ -59,18 +59,21 @@ Read in the code and probed with a test, not checked on the live data.
 
 None of these pages documents dragging on a map onto a day, so the design does not.
 
-## Which map
+## Which map: Mapbox
 
-| Map | Cost for this use |
-|---|---|
-| OpenFreeMap (now) | Free, no limits, business use allowed, no uptime promise ([terms](https://openfreemap.org/tos/)) |
-| Mapbox | Free to 50,000 loads a month, needs a key and a swap ([pricing](https://www.mapbox.com/pricing)) |
-| Google | Free to 10,000 loads a month, needs a rebuild ([pricing](https://developers.google.com/maps/billing-and-pricing/pricing)) |
-| MapTiler, Stadia | About $20 to $30 a month for business use ([MapTiler](https://www.maptiler.com/cloud/pricing/), [Stadia](https://stadiamaps.com/pricing/)) |
+Prices read on each vendor's page, Dec 31 2026.
+
+| Map | Cost at our size | Note |
+|---|---|---|
+| Mapbox | Free to 50,000 map loads a month, then $5 per 1,000 ([pricing](https://www.mapbox.com/pricing)) | Chosen. A card is on the account, so more would bill. |
+| Google | Free to 10,000 a month, then $7 per 1,000 ([pricing](https://developers.google.com/maps/billing-and-pricing/pricing)) | A rebuild of the map screen. |
+| OpenFreeMap | Free, no limits, no uptime promise ([site](https://openfreemap.org/)) | The fallback. |
+
+How they look was not compared side by side: the Mapbox key works only on the website's own address.
 
 ## A separate thing to decide: Google's terms
 
-Not legal advice. The points the map draws are looked up with Google first (`src/lib/places/google-server.ts`, `placePoint`) and saved on the property for good. Google's [service terms](https://cloud.google.com/maps-platform/terms/maps-service-terms) (15.2, 15.3, read Dec 31 2026) say Places content must not be used with a non-Google map, and its latitude and longitude may be kept 30 days. Not changed here.
+Not legal advice. The points the map draws are looked up with Google first (`src/lib/places/google-server.ts`, `placePoint`) and saved on the property for good. Google's [service terms](https://cloud.google.com/maps-platform/terms/maps-service-terms) (15.2, 15.3, read Dec 31 2026) say Places content must not be used with a non-Google map, and its latitude and longitude may be kept 30 days. Changing to Mapbox does not fix this; only Google's own map, or looking points up with another service, would. Not changed here.
 
 ## What is built
 
