@@ -100,7 +100,7 @@ export async function resolveBooker(ctx: Ctx, input: Pick<BookingCreateInput, "p
   if (!addressKey({ line1, zip: input.property.zip })) throw new ApiError("invalid", "Give the street address", [{ path: "property.address", message: "An address is needed" }])
   if (visitor && !(await emailDomainReachable(email))) throw new ApiError("unprocessable", "We can't find that email's mail server. Check the spelling.", [{ path: "reason", message: "email-unreachable" }])
 
-  const [byEmail] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.organizationId, org), sql`lower(${s.customer.email}) = ${email}`)).limit(1)
+  const [byEmail] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.organizationId, org), sql`lower(${s.customer.email}) = ${email}`)).orderBy(s.customer.createdAt, s.customer.id).limit(1)
   const onFile = await propertyOnFile(ctx, line1, town)
   let customer: CustomerRow | undefined
   if (onFile) [customer] = await ctx.db.select().from(s.customer).where(eq(s.customer.id, onFile.customerId))

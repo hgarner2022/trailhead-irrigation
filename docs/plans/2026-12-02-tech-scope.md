@@ -79,7 +79,7 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `bookings.passDays` | GET `read` | No | Refused: the public booking form's calendar for a pass visit; a tech reads open times with `schedule.slots` and `schedule.findTime`. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.archive` | POST `write` | No | Refused: archiving a customer is the office's (Dec 16 2026). | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.consents.list` | GET `read` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
-| `customers.consents.record` | POST `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
+| `customers.consents.record` | POST `write` | No | Refused: a customer's consent is the office's to record (Dec 30 2026, `docs/ROLES.md`). | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.create` | POST `write` | Yes, own rows | Makes a new record; `admitCreated`, then the `customer.edited` (created) event names the tech. | `reads and edits their customer and its property`; sweep |
 | `customers.get` | GET `read` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `customers.list` | GET `read` | Yes, own rows | `inScope` on the customer, its properties, passes and next visit. | `reads and edits their customer and its property`; sweep |

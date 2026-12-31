@@ -289,7 +289,7 @@ async function jobsOf(ctx: Ctx, customerId: string) {
       // the job's price is its total, null while it is 0
       price: total > 0 ? total : null, source: j.source, notes: notes.get(j.id) ?? null, createdAt: j.createdAt.toISOString(),
       // a Season Pass is its job: the pass id is the job id
-      passId: j.season !== null ? j.id : null, passNumber: j.passNumber,
+      propertyId: j.propertyId, passId: j.season !== null ? j.id : null, passNumber: j.passNumber,
       lines: lines.map((l) => ({ id: l.id, name: l.name, description: l.description, quantity: l.quantity, unitPrice: l.unitPrice, taxable: l.taxable, cancelledAt: l.cancelledAt?.toISOString() ?? null, visitId: l.visitId })),
       total,
       payments: payments.map((p) => paymentOut(ctx, p)),
@@ -369,7 +369,7 @@ export const consentsList = defineHandler({
 
 export const consentsRecord = defineHandler({
   name: "customers.consents.record",
-  tech: { refs: (i) => [["customer", i.id]] },
+  tech: "deny",
   method: "POST",
   path: "/customers/{id}/consents",
   scope: "write",

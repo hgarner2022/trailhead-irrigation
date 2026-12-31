@@ -82,7 +82,8 @@ export const quotesCreateFromJob = defineHandler({
   output: QuoteOut,
   async run(ctx, input) {
     const org = ctx.organizationId
-    const [existing] = await ctx.db.select().from(s.quote).where(and(eq(s.quote.organizationId, org), eq(s.quote.jobId, input.jobId)))
+    // a revision keeps the job, so the quote to open is the one nothing replaced
+    const [existing] = await ctx.db.select().from(s.quote).where(and(eq(s.quote.organizationId, org), eq(s.quote.jobId, input.jobId))).orderBy(sql`${s.quote.replacedByQuoteId} is not null`)
     if (existing) return quoteOut(ctx, existing)
     const [job] = await ctx.db.select().from(s.job).where(and(eq(s.job.id, input.jobId), eq(s.job.organizationId, org)))
     if (!job) throw notFound("Job")

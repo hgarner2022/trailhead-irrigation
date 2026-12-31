@@ -171,7 +171,7 @@ export const passesCreate = defineHandler({
       if (step) throw new ApiError("invalid", `The ${step} step is not complete`, [{ path: "reason", message: step }])
       if (!(await emailDomainReachable(email))) throw new ApiError("unprocessable", "We can't find that email's mail server. Check the spelling.", [{ path: "reason", message: "email-unreachable" }])
     }
-    const [known] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.organizationId, org), sql`lower(${s.customer.email}) = ${email}`)).limit(1)
+    const [known] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.organizationId, org), sql`lower(${s.customer.email}) = ${email}`)).orderBy(s.customer.createdAt, s.customer.id).limit(1)
     // The pass id the checkout holds may be the job's id or the old pass id a browser stored before the move.
     const held = input.passId ? await loadPassRecord(ctx.db, input.passId, org) : null
     // A customer who reloads or comes back later picks up their own pending pass (the newest one this hour) rather than

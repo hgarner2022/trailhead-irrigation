@@ -54,7 +54,7 @@ async function propertyFor(ctx: Ctx, customerId: string, request: RequestRow): P
   const town = townOf(r, area)
   const existing = await propertiesOfCustomer(ctx, customerId)
   if (r.street) {
-    const same = existing.find((p) => normalizeStreet(p.address) === normalizeStreet(r.street!))
+    const same = existing.find((p) => normalizeStreet(p.address) === normalizeStreet(r.street!) && (town === PLACEHOLDER_TOWN || !(r.town || r.zip) || p.town === town))
     if (same) return same.id
   } else if (existing[0]) return existing[0].id
   const [made] = await ctx.db.insert(s.property).values({ organizationId: org, customerId, address: r.street ?? PLACEHOLDER_ADDRESS, town }).returning({ id: s.property.id })

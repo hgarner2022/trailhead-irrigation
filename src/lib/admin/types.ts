@@ -385,6 +385,8 @@ export interface Pass {
   /** kept for the data's sake; no admin screen shows it any more */
   jobberUrl: string
   cardLast4?: string
+  /** Stripe's brand ("mastercard"); null when it did not say; absent on sample data */
+  cardBrand?: string | null
   cardExpires?: string
   /** the consent recorded with the purchase */
   consent?: Consent

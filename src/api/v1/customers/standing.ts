@@ -1,5 +1,5 @@
 import "server-only"
-import { and, eq, inArray, isNull } from "drizzle-orm"
+import { and, eq, inArray, isNull, isNotNull } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { recordEvent, whoOf } from "@/lib/events/record"
@@ -31,7 +31,10 @@ export async function openJobNames(ctx: Ctx, customerId: string): Promise<string
   const db = ctx.db
   const org = ctx.organizationId
   const jobs = (await db.select().from(s.job).where(and(eq(s.job.customerId, customerId), eq(s.job.organizationId, org), isNull(s.job.cancelledAt)))).filter((j) => j.season === null || j.soldOn)
-  if (!jobs.length) return []
+  // a quote the customer still holds is open work too, with no job until they approve it
+  const waiting = await db.select({ serviceName: s.quote.serviceName }).from(s.quote).where(and(eq(s.quote.customerId, customerId), eq(s.quote.organizationId, org), isNotNull(s.quote.sentOn), isNull(s.quote.outcome), isNull(s.quote.replacedByQuoteId), isNull(s.quote.archivedAt), isNull(s.quote.jobId)))
+  const quoted = waiting.map((q) => q.serviceName)
+  if (!jobs.length) return quoted
   const ids = jobs.map((j) => j.id)
   const [visits, lines, payments, kinds] = await Promise.all([
     db.select().from(s.visit).where(and(inArray(s.visit.jobId, ids), eq(s.visit.organizationId, org))),
@@ -39,13 +42,13 @@ export async function openJobNames(ctx: Ctx, customerId: string): Promise<string
     db.select().from(s.charge).where(and(inArray(s.charge.jobId, ids), eq(s.charge.organizationId, org))),
     loadJobKinds(db, org, jobs),
   ])
-  return jobs
+  return [...quoted, ...jobs
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
     .filter((j) => {
       const stage = stageOf({ kind: kinds.get(j.id)!, cancelledAt: j.cancelledAt, soldOn: j.soldOn, quoteSentOn: j.quoteSentOn, quoteAcceptedOn: j.quoteAcceptedOn, lines: lines.filter((l) => l.jobId === j.id), visits: visits.filter((v) => v.jobId === j.id), payments: payments.filter((p) => p.jobId === j.id) })
       return stage === "open" || stage === "needs-a-quote" || stage === "quoted"
     })
-    .map((j) => (j.season !== null ? `Season Pass ${j.passNumber ?? j.season}` : (lines.find((l) => l.jobId === j.id && !l.cancelledAt)?.name ?? "Job")))
+    .map((j) => (j.season !== null ? `Season Pass ${j.passNumber ?? j.season}` : (lines.find((l) => l.jobId === j.id && !l.cancelledAt)?.name ?? "Job")))]
 }
 
 /** The refusal, in the words of the reviewed page's dialog. */
