@@ -51,6 +51,7 @@ export const PortalInvoice = z.object({
   paidOn: Day.nullable(),
   status: z.enum(["sent", "paid", "overdue"]),
   payUrl: z.string().nullable().describe("The pay page for this open invoice, signed for the customer; null once paid."),
+  visitIds: z.array(Id).optional().describe("The visits its lines name; empty when it is for the job as a whole."),
 })
 
 export const PortalJob = z.object({
