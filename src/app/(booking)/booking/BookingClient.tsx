@@ -13,7 +13,10 @@ import { withPhotos } from "./with-photos"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
 import type { PickedPhoto } from "@/components/blocks/PhotoPicker"
 import { sendBookingPhotos } from "@/lib/photos/upload"
+import { LOADING_DAY } from "@/components/blocks/DayCalendar"
 import type { OffersFor } from "./_screens/booking-groups"
+import { useCompany } from "@/components/blocks/company-context"
+import { callAtLine } from "@/lib/settings/company"
 import { beginBookingCard, checkEmail, confirmBookingPhoto, createBooking, createPassBooking, createRequest, holdPassSlots, holdSlot, loadOffers, loadPassOffers, lookUpAddress, savedBookingCard } from "./actions"
 import type { AccountOnFile } from "@/lib/booking/account-on-file"
 import { useKnownFromServer } from "./use-known-from-server"
@@ -25,7 +28,7 @@ import { useKnownFromServer } from "./use-known-from-server"
 // Pass with no open day through `requests.create`, one service with no open day through `bookings.create` with no day.
 
 /** What the calendar shows while a service's open days are still on their way: one day with one time, so the form does not read it as "no day is open". */
-const LOADING: DayTimeOffer[] = [{ day: "9999-12-31", times: [{ start: "12:00" }] }]
+const LOADING: DayTimeOffer[] = [{ day: LOADING_DAY, times: [{ start: "12:00" }] }]
 
 /** Seconds before the open days are asked for again when they could not be read: a little over a minute in all, the length of the brake on one address. */
 const ASK_AGAIN = [3, 10, 20, 30]
@@ -51,22 +54,32 @@ export interface BookingClientProps {
 
 function LiveCard({ stripeKey, clientKey, sessionRef, email, firstName, lastName, onSaved }: { stripeKey: string; clientKey: string; sessionRef: { current: string | null }; email: string; firstName: string; lastName: string; onSaved: (card: string | null) => void }) {
   const [secret, setSecret] = useState<string | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+  const company = useCompany()
   useEffect(() => {
     let live = true
-    void beginBookingCard({ clientKey, email, firstName, lastName }).then((r) => {
-      if (!live || !r.ok) return
-      sessionRef.current = r.sessionId
-      setSecret(r.clientSecret)
-    })
+    void beginBookingCard({ clientKey, email, firstName, lastName }).then(
+      (r) => {
+        if (!live) return
+        if (!r.ok) return setProblem(r.message)
+        setProblem(null)
+        sessionRef.current = r.sessionId
+        setSecret(r.clientSecret)
+      },
+      () => {
+        if (live) setProblem(`Something went wrong. ${callAtLine(company)}`)
+      },
+    )
     return () => {
       live = false
     }
-  }, [clientKey, sessionRef, email, firstName, lastName])
+  }, [clientKey, sessionRef, email, firstName, lastName, company])
   // Stripe says the card is saved: its brand and last four are read back from this booking's own session, so Review and Booked name the real card
   const saved = useCallback(() => {
     const sessionId = sessionRef.current
     void (sessionId ? savedBookingCard({ clientKey, sessionId }).catch(() => null) : Promise.resolve(null)).then(onSaved)
   }, [clientKey, sessionRef, onSaved])
+  if (problem) return <p role="alert" data-slot="card-error" className="type-body font-semibold text-destructive">{problem}</p>
   return secret ? <StripeCard publishableKey={stripeKey} clientSecret={secret} onComplete={saved} /> : <CardLoading />
 }
 

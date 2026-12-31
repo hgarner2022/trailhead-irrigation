@@ -1,5 +1,6 @@
 "use client"
 
+import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
 import { useId, useRef, useState, type KeyboardEvent } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
@@ -82,6 +83,9 @@ function weeksOf(ym: string, yearless = false): (string | null)[][] {
   return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7))
 }
 
+/** A host that is still reading the open days hands this one day, so nothing reads "no day is open": the calendar draws a placeholder, never the day. */
+export const LOADING_DAY = "9999-12-31"
+
 const LINK = "inline-flex min-h-(--control-touch) items-center font-semibold text-primary-deep underline underline-offset-2"
 
 export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2, note = "", onNote, error, className, timed = true, current: yourDay = null, currentLabel = "Your day", free, anyTime = false, timesHint, density = "page", autoFocusDay = false, yearless = false, recommendedStart = null, recommendedDay = null, markBest = false, hidePastWeeks = false }: DayCalendarProps) {
@@ -97,7 +101,9 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
   const edges = [...days, ...(free ? [free.from, freeTo!] : []), ...(yourDay ? [yourDay] : [])].sort()
   const first = monthOf(edges[0] ?? "2000-01-01")
   const last = monthOf(edges.at(-1) ?? "2000-01-01")
-  const [month, setMonth] = useState(() => monthOf(value.day ?? soonest ?? free?.from ?? yourDay ?? "2000-01-01"))
+  const [picked, setMonth] = useState(() => monthOf(value.day ?? soonest ?? free?.from ?? yourDay ?? "2000-01-01"))
+  // the days can arrive or change after the first draw: a month with none of them left is never stayed on
+  const month = picked >= first && picked <= last ? picked : monthOf(value.day ?? soonest ?? free?.from ?? yourDay ?? "2000-01-01")
   const [focus, setFocus] = useState<string | null>(null)
   const sheet = density === "sheet"
   const dayWords = (day: string) => (yearless ? `${MONTHS[+day.slice(5, 7) - 1]} ${+day.slice(8)}` : longDay(day))
@@ -105,6 +111,8 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
   const column = (day: string) => (yearless ? (+day.slice(8) - 1) % 7 : at(day).getUTCDay())
   const monthWords = yearless ? MONTHS[+month.slice(5) - 1] : `${MONTHS[+month.slice(5) - 1]} ${month.slice(0, 4)}`
   const isOpenDay = (day: string) => open.has(day) || (free !== undefined && day >= free.from && day <= freeTo!)
+
+  if (!free && soonest === LOADING_DAY) return <Skeleton data-slot="day-calendar" data-state="loading" aria-busy="true" className={cn("h-80 w-full", className)} />
 
   if (days.length === 0 && !free)
     return (

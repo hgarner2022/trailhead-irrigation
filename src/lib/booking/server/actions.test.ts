@@ -203,3 +203,9 @@ describe("a Season Pass from the booking page", () => {
     await expect(makePassBooking(ctx(), pass({ email: "late.passer@example.com", street: "52 Pass Ave", visits: [{ ...pick, start: "03:00", preference: null }] }), "page-pass-key-2", null)).resolves.toMatchObject({ ok: false })
   })
 })
+
+describe("a refusal about the request key itself", () => {
+  it("never reaches the customer in developer words", () => {
+    for (const m of ["This Idempotency-Key was already used for a different request", "Another request with this Idempotency-Key is running"]) expect(problemWords(new ApiError("conflict", m))).toBe(GENERIC)
+  })
+})

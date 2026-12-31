@@ -277,7 +277,7 @@ export function BookingForm({ catalogue = CATALOGUE, seasonPass, today = "2027-0
 
   return (
     <div onKeyDown={onKeyDown}>
-      <FlowShell question={heading} step={Math.min(at + 1, total)} total={total} onBack={back} onNext={next} nextLabel={label} legal={termsHere ? <TermsLine terms={service?.kind === "pass" ? "season-pass" : "booking"} /> : undefined} hideNext={stripeForm} done={done} onClose={dirty && !done ? () => setLeaving(true) : undefined}>
+      <FlowShell question={heading} step={Math.min(at + 1, total)} total={total} onBack={back} onNext={next} busy={live.busy} nextLabel={label} legal={termsHere ? <TermsLine terms={service?.kind === "pass" ? "season-pass" : "booking"} /> : undefined} hideNext={stripeForm} done={done} onClose={dirty && !done ? () => setLeaving(true) : undefined}>
         {body}
       </FlowShell>
       <LeaveDialog open={leaving} onOpenChange={setLeaving} />
