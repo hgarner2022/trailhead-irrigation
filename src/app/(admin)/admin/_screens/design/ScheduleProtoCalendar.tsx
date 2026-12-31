@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/blocks/EmptyState"
 import { CalendarLegend } from "@/components/blocks/CalendarLegend"
 import { MonthGrid } from "@/components/blocks/MonthGrid"
 import { TimeGrid } from "@/components/blocks/TimeGrid"
+import type { GridBlock } from "@/components/blocks/time-grid-model"
 import { monthOf } from "@/components/blocks/month-grid-model"
 import { columnsFor, monthDays } from "./schedule-prototype-view"
 import { VisitsList } from "../VisitsList"
@@ -16,7 +17,7 @@ import type { Proto } from "./use-schedule-prototype"
 // What sits under the toolbar: the clock for Week and Day (the Unscheduled rows and the grid share one drag provider, made by the screen), the month for Month, a line for List.
 // A time off band goes to Settings, People in the prototype; on the live Schedule a person's name and their band open the Time off dialog (`timeOffFor`).
 
-export function ScheduleProtoCalendar({ p }: { p: Proto }) {
+export function ScheduleProtoCalendar({ p, ghost }: { p: Proto; /** the pressed Unscheduled visit at its Recommended time: drawn, and counted nowhere */ ghost?: GridBlock | null }) {
   const { state, view, day } = p
   // The fade (`cal-fade`, a veil that lifts) is for a view the person changed to. The first draw has none: the calendar is at full strength at once, however slow the page is to wake
   // (a veil that waits for its animation left the whole Schedule looking faded on open). A phone's own move to the Day view just after opening is part of opening.
@@ -77,7 +78,7 @@ export function ScheduleProtoCalendar({ p }: { p: Proto }) {
       allPeople={p.people}
       personRow={false}
       columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff).map((c) => (asked && c.day >= asked.from && c.day <= asked.to ? { ...c, mark: { label: asked.label, title: `Preference: ${asked.label}` } } : c))}
-      blocks={lockedOf(visits.filter((b) => b.start !== null))}
+      blocks={[...lockedOf(visits.filter((b) => b.start !== null)), ...(ghost ? [ghost] : [])]}
       // a visit with a day and no time (the app's data has them: a one-off the office gave a day only) sits in the Any time strip under the day head; the prototype's world has none
       anytime={lockedOf(visits.filter((b) => b.start === null))}
       timeOff={timeOff}

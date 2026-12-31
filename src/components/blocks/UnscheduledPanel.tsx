@@ -38,6 +38,8 @@ export interface UnscheduledPanelProps {
   dragWrap?: (job: UnscheduledJob, words: ReactElement) => ReactNode
   /** the season's worklist in place of the plain sorted list: filters, groups by Preference or town, the Preference on the row */
   worklist?: WorklistOptions
+  /** proposed: a press on a row's words chooses the visit (worklist only) */
+  onChoose?: (job: UnscheduledJob) => void
   className?: string
 }
 
@@ -60,18 +62,18 @@ const SORTS = [
   { value: "name", label: "Name" },
 ] as const
 
-export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "oldest", onSortChange, onSchedule, onHover, hoverId, dragProps, dragWrap, worklist, className }: UnscheduledPanelProps) {
+export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "oldest", onSortChange, onSchedule, onHover, hoverId, dragProps, dragWrap, worklist, onChoose, className }: UnscheduledPanelProps) {
   const [sort, setSort] = useState<UnscheduledSort>(defaultSort)
   const w = useWorklist(jobs, worklist)
   const rows = sortJobs(jobs, sort)
   const hover = (id: string | null) => ({ onMouseEnter: () => onHover?.(id), onMouseLeave: () => onHover?.(null), onFocus: () => onHover?.(id), onBlur: () => onHover?.(null) })
   return (
-    <SidePanel variant="docked" open={open} onOpenChange={onOpenChange} title={`Unscheduled (${jobs.length})`} description={worklist && jobs.length > 0 ? UNSCHEDULED_LINE : undefined} toolbar={worklist && jobs.length > SORT_FROM ? <WorklistToolbar w={w} /> : undefined} className={className}>
+    <SidePanel variant="docked" open={open} onOpenChange={onOpenChange} title={`Unscheduled (${jobs.length})`} description={worklist && !worklist.compact && jobs.length > 0 ? UNSCHEDULED_LINE : undefined} toolbar={worklist && jobs.length > SORT_FROM ? <WorklistToolbar w={w} /> : undefined} className={className}>
       <div className="flex flex-col gap-3">
         {jobs.length === 0 ? (
           <EmptyState title="Every job has a day." line="A job with no day waits here until you schedule it." className="py-8" />
         ) : worklist ? (
-          <WorklistBody w={w} onSchedule={onSchedule} onHover={onHover} hoverId={hoverId} dragProps={dragProps} dragWrap={dragWrap} />
+          <WorklistBody w={w} onChoose={onChoose} onSchedule={onSchedule} onHover={onHover} hoverId={hoverId} dragProps={dragProps} dragWrap={dragWrap} />
         ) : (
           <>
             {jobs.length > SORT_FROM && (

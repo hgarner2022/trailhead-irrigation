@@ -34,6 +34,21 @@ export function fillMarker(el: HTMLElement, o: { number: number | string; time: 
   el.append(dot, label)
 }
 
+const PLACE_DOT = "flex size-7 items-center justify-center rounded-full border-2 border-dashed border-navy bg-background type-admin-dense font-semibold text-navy shadow-md transition-transform group-data-[hover]:scale-125 group-data-[hover]:ring-4 group-data-[hover]:ring-primary"
+
+/** A waiting place's marker: the dashed circle with how many wait there (nothing for one), and the customer's name beside it, placed by the same rule as a visit's time. */
+export function fillPlace(el: HTMLElement, o: { count: number; label: string }): void {
+  el.className = BASE
+  el.replaceChildren()
+  const dot = document.createElement("span")
+  dot.className = PLACE_DOT
+  dot.textContent = o.count > 1 ? String(o.count) : ""
+  const label = document.createElement("span")
+  label.className = cn(LABEL, "group-data-[hover]:visible")
+  label.textContent = o.label
+  el.append(dot, label)
+}
+
 /** The focus ring and the larger size, set on a marker that exists. */
 export const focusMarker = (el: HTMLElement, on: boolean) => el.toggleAttribute("data-focus", on)
 
