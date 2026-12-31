@@ -72,7 +72,7 @@ afterAll(async () => {
 beforeEach(() => resetPublicRate())
 
 describe("offers from the customer's street", () => {
-  it("a far street loses the tight gaps the middle of town would have offered", async () => {
+  it("a far street loses the tight gaps the middle of city would have offered", async () => {
     const atCentre = await starts()
     expect(atCentre).toContain("11:30")
     const far = await starts(FAR_STREET)
@@ -82,7 +82,7 @@ describe("offers from the customer's street", () => {
     expect(await starts("3 Middle St")).toEqual(atCentre)
   })
 
-  it("a time the town centre offers is still taken for the far street, so a lookup that answers differently on another server never refuses an offered time", async () => {
+  it("a time the city centre offers is still taken for the far street, so a lookup that answers differently on another server never refuses an offered time", async () => {
     const far = await starts(FAR_STREET)
     const tight = (await starts()).find((x) => !far.includes(x))
     expect(tight).toBeDefined()
@@ -123,7 +123,7 @@ describe("streetPoint", () => {
     expect(geocoder).not.toHaveBeenCalled()
   })
 
-  it("falls back to the town on a miss, a failure, a slow lookup and a match far from the town", async () => {
+  it("falls back to the city on a miss, a failure, a slow lookup and a match far from the city", async () => {
     const cases: [string, StreetGeocoder][] = [
       ["miss", async () => null],
       ["failure", async () => Promise.reject(new Error("down"))],

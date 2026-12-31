@@ -43,7 +43,7 @@ describe("the day's visits", () => {
 })
 
 describe("areas and people", () => {
-  it("finds the area a town sits in", () => {
+  it("finds the area a city sits in", () => {
     expect(areaOf("Firestone", areas)?.id).toBe("area-north")
     expect(areaOf("Broomfield", areas)?.id).toBe("area-south")
     expect(areaOf("Longmont", [])).toBeUndefined()

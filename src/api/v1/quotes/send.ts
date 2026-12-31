@@ -51,7 +51,7 @@ export async function sendQuote(ctx: Ctx, quoteId: string, tell: boolean): Promi
   if (!quote.lines.some((l) => l.unitPrice > 0)) throw new ApiError("unprocessable", "Price at least one line before sending the quote.", [{ path: "lines", message: "A priced line is needed" }])
   const { customer } = await peopleOf(ctx, quote)
   const channel = await messageChannel(ctx.db, customer, "quote")
-  if (tell && !channel) throw new ApiError("unprocessable", `${customer.firstName} has no mobile or email to send the quote to.`)
+  if (tell && !channel) throw new ApiError("unprocessable", `${customer.firstName} has no phone or email to send the quote to.`)
   const money = quoteMoney(quote.lines, await taxRuleFor(ctx))
   // The deposit is against the total as the quote computes it (the lines with their sales tax), and is fixed as dollars with the lines.
   const problem = depositProblem(money.total, quote)
@@ -79,7 +79,7 @@ export async function remindQuote(ctx: Ctx, quoteId: string): Promise<QuoteRow> 
   const queued = await queueQuoteMessage(ctx, "quote-reminder", quote, key)
   if (!queued) {
     const [already] = await ctx.db.select({ id: s.messageLog.id }).from(s.messageLog).where(and(eq(s.messageLog.customerId, customer.id), eq(s.messageLog.kind, "quote-reminder"), eq(s.messageLog.key, key)))
-    if (!already) throw new ApiError("unprocessable", `${customer.firstName} has no mobile or email to send the reminder to`)
+    if (!already) throw new ApiError("unprocessable", `${customer.firstName} has no phone or email to send the reminder to`)
     return quote
   }
   await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "quote", aboutId: quote.id, customerId: quote.customerId, jobId: quote.jobId, kind: "quote.reminded", detail: { number: quote.number }, who: whoOf(ctx), at: ctx.now })

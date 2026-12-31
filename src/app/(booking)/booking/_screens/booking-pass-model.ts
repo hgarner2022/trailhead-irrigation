@@ -45,7 +45,7 @@ const waitingWords = (kind: PlanKind, prefs: Prefs, timing?: SeasonTiming) => ch
 export function passReceiptLines(plan: PassPlan, picks: Picks, prefs: Prefs, zones = 8, rates?: Rates, timing?: SeasonTiming): PriceLine[] {
   const visits = plan.visits.map((v): PriceLine => {
     const p = picks[v.kind]
-    const when = v.mode === "exact" ? (p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "No day yet.") : waitingWords(v.kind, prefs, timing)
+    const when = v.mode === "exact" ? (p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "Unscheduled") : waitingWords(v.kind, prefs, timing)
     return { name: visitName(v), value: visitCostWords(v.kind, zones, rates), notes: [when] }
   })
   const renewal = plan.renewal.map((v): PriceLine => ({ name: visitName(v), value: "", notes: [waitingWords(v.kind, prefs, timing)] }))
@@ -62,7 +62,7 @@ export function passSummaryOf(plan: PassPlan, picks: Picks, prefs: Prefs, who: O
 export function bookedPassOf(name: string, plan: PassPlan, picks: Picks, prefs: Prefs, timing?: SeasonTiming): { name: string; lines: BookedVisitLine[]; exact: { kind: string; name: string; day: string; start: string | null }[] } {
   const lines = plan.visits.map((v): BookedVisitLine => {
     const p = picks[v.kind]
-    if (v.mode === "exact") return { name: visitName(v), when: p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "No day yet" }
+    if (v.mode === "exact") return { name: visitName(v), when: p?.day ? (p.start ? dayAtTime(p.day, p.start) : longDay(p.day)) : "Unscheduled" }
     return { name: visitName(v), when: waitingWords(v.kind, prefs, timing), note: SCHEDULE_NOTE }
   })
   const carried = plan.renewal.map((v): BookedVisitLine => ({ name: visitName(v), when: waitingWords(v.kind, prefs, timing), note: RENEWAL_NOTE }))

@@ -42,12 +42,12 @@ export const jobsCreate = defineHandler({
   scope: "write",
   status: 201,
   summary:
-    "Make a job. With `needsQuote` it is work still to be quoted: no sold day, no quote sent, one unpriced line from the service (the notes as its description), no visit, source site, and the story reads \"Quote asked for online\"; the website's contact form makes these. Without it, the office takes a one-off job (sold today, the service's own price, no visit yet). Give an existing customer by id, or a name and email (found by email, else made). Where the work is: a property id, an address and town, else the customer's newest property.",
+    "Make a job. With `needsQuote` it is work still to be quoted: no sold day, no quote sent, one unpriced line from the service (the notes as its description), no visit, source site, and the story reads \"Quote asked for online\"; the website's contact form makes these. Without it, the office takes a one-off job (sold today, the service's own price, no visit yet). Give an existing customer by id, or a name and email (found by email, else made). Where the work is: a property id, an address and city, else the customer's newest property.",
   input: z.object({
     customerId: Id.optional(),
     customer: NewCustomer.optional().describe("Found by email (any case) in this organization, else made."),
     propertyId: Id.optional().describe("One of the customer's properties."),
-    property: propertyInput.optional().describe("An address and town: the customer's property at that address, else a new one."),
+    property: propertyInput.optional().describe("An address and city: the customer's property at that address, else a new one."),
     serviceKey: z.string().min(2).max(40).describe("The catalogue service the job is for (services.list)."),
     notes: z.string().trim().max(2000).optional().describe("What the customer wrote or the office noted; the line's description on a job that needs a quote."),
     needsQuote: z.boolean().optional(),

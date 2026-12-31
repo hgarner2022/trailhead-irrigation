@@ -19,8 +19,8 @@ const TOWNS = ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broo
 
 export const Default: Story = {
   render: () => (
-    <Command label="Search customers and towns" className="m-6 max-w-md rounded-lg border border-border shadow-md">
-      <CommandInput placeholder="Search customers and towns" />
+    <Command label="Search customers and cities" className="m-6 max-w-md rounded-lg border border-border shadow-md">
+      <CommandInput placeholder="Search customers and cities" />
       <CommandList>
         <CommandEmpty>Nothing matches that search.</CommandEmpty>
         <CommandGroup heading="Customers">
@@ -32,7 +32,7 @@ export const Default: Story = {
             </CommandItem>
           ))}
         </CommandGroup>
-        <CommandGroup heading="Towns">
+        <CommandGroup heading="Cities">
           {TOWNS.map((town) => (
             <CommandItem key={town} value={town}>
               <MapPin />

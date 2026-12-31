@@ -10,7 +10,7 @@ describe("default settings", () => {
   it("hold back 25 percent early and 15 percent late", () => {
     expect([DEFAULT_SETTINGS.bufferPercentEarly, DEFAULT_SETTINGS.bufferPercentLate]).toEqual([25, 15])
   })
-  it("run the fall towns north first and spring the reverse", () => {
+  it("run the fall cities north first and spring the reverse", () => {
     expect(DEFAULT_SETTINGS.fallTownOrder).toEqual(["Firestone", "Erie", "Longmont", "Broomfield", "Louisville", "Lafayette"])
     expect(DEFAULT_SETTINGS.springTownOrder).toEqual([...DEFAULT_SETTINGS.fallTownOrder].reverse())
   })

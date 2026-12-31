@@ -180,7 +180,7 @@ export function CustomerPicker({ data, customerId, value, onChange, emailRequire
           <div className="col-span-2">
             <Input aria-label="Street" placeholder="Street" value={person.address} onChange={(e) => setPerson({ address: e.target.value })} className="min-h-(--control-touch)" />
           </div>
-          <SelectField aria-label="Town" value={person.town} onChange={(e) => setPerson({ town: e.target.value as Town })}>
+          <SelectField aria-label="City" value={person.town} onChange={(e) => setPerson({ town: e.target.value as Town })}>
             {TOWNS.map((t) => (
               <option key={t}>{t}</option>
             ))}

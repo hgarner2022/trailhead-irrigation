@@ -22,7 +22,7 @@ const type = async (text: string) => {
 }
 
 describe("the address fields on real suggestions", () => {
-  it("a suggestion with no ZIP is completed, and its ZIP decides the town", async () => {
+  it("a suggestion with no ZIP is completed, and its ZIP decides the city", async () => {
     const details = vi.fn(async () => google({ zip: "80026" }))
     render(<Form with={edit({ details })} />)
     await type("950 Spruce")
@@ -30,7 +30,7 @@ describe("the address fields on real suggestions", () => {
     await waitFor(() => expect(value()).toEqual({ street: "950 Spruce St", town: "Lafayette" }))
     expect(details).toHaveBeenCalledWith("g1")
   })
-  it("a ZIP outside our towns says so once it is known", async () => {
+  it("a ZIP outside our cities says so once it is known", async () => {
     render(<Form with={edit({ details: async () => google({ zip: "80302" }) })} />)
     await type("950 Spruce")
     await userEvent.click(await screen.findByRole("option", { name: /950 Spruce/ }))

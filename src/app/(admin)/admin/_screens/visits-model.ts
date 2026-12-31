@@ -52,7 +52,7 @@ export interface VisitRow {
 }
 
 /** The job kind as a word for the Job column when the visit is not on a pass. */
-const JOB_KIND_WORDS: Record<string, string> = { repair: "Repair", install: "Installation", other: "Job" }
+const JOB_KIND_WORDS: Record<string, string> = { repair: "Sprinkler repair", install: "Installation", other: "Job" }
 
 /**
  * The Money cell, one string for the visit: its price until it is Done, then what happened to the money. A cancelled

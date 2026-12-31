@@ -411,7 +411,7 @@ export function monthTotals(i: Pick<ShapeInput, "visits" | "mirror" | "paymentRo
 
 const FOURTEEN_DAYS = 14 * DAY_MS
 
-const KIND_WORDS: Record<string, string> = { "turn-on": "spring turn-on", inspection: "inspection", blowout: "fall blowout", repair: "repair", install: "installation" }
+const KIND_WORDS: Record<string, string> = { "turn-on": "spring turn-on", inspection: "inspection", blowout: "fall blowout", repair: "sprinkler repair", install: "installation" }
 const possessive = (name: string) => `${name}'s`
 
 /**
@@ -556,7 +556,7 @@ export function attention(i: ShapeInput, passes: Pass[], visitRows: Attention[] 
     // The `pass-cancel` task's own alert says it already; the computed row is the fallback until the queue has run.
     if ((i.alerts ?? []).some((a) => a.kind === "pass-cancelled" && a.passId === p.id)) continue
     if (p.status === "cancelled" && cancelledAt && i.now.getTime() - Date.parse(cancelledAt) < FOURTEEN_DAYS)
-      out.push({ kind: "pass-cancelled", key: p.id, passId: p.id, message: `${p.firstName} cancelled ${p.number}`, since: cancelledAt })
+      out.push({ kind: "pass-cancelled", key: p.id, passId: p.id, message: `${p.firstName} canceled ${p.number}`, since: cancelledAt })
   }
   const gone = new Set((i.dismissed ?? []).map((d) => `${d.kind}:${d.key}`))
   const shown = out.filter((a) => !(a.key && gone.has(`${a.kind}:${a.key}`))).sort((a, b) => b.since.localeCompare(a.since))

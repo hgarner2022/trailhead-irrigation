@@ -23,9 +23,9 @@ import { SelectField } from "@/components/blocks/SelectField"
 type Outcome = { ok: true } | { ok: false; message: string }
 
 export const CHANNEL_OPTIONS = (job: Party) => [
-  { value: "text", label: "Text", disabled: !job.phone, reason: "No mobile number on file" },
+  { value: "text", label: "Text", disabled: !job.phone, reason: "No phone number on file" },
   { value: "email", label: "Email", disabled: !job.email, reason: "No email on file" },
-  { value: "both", label: "Both", disabled: !job.phone || !job.email, reason: job.phone ? "No email on file" : "No mobile number on file" },
+  { value: "both", label: "Both", disabled: !job.phone || !job.email, reason: job.phone ? "No email on file" : "No phone number on file" },
 ]
 export const channelWords = (job: Party, c: Channel) => (c === "text" ? `by text at ${job.phone}` : c === "email" ? `by email at ${job.email}` : "by text and email")
 

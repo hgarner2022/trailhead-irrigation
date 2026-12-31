@@ -12,10 +12,10 @@ const meta = {
   render: (args: VisitRowProps) => (
     <ul className="mx-auto max-w-3xl divide-y divide-border rounded-lg border border-border bg-background px-4">
       <VisitRow {...args} />
-      <VisitRow {...booked} href="/account/visits/v2" dayWords="Day coming soon" service="Fall blowout" pill={{ status: "needs-a-day", label: "Pick a day" }} money="$120, charged after the visit" />
-      <VisitRow href="/account/visits/v3" dayWords="Tue, Nov 3, 2026" service="Repair" who="Ryan" pill={{ status: "done", label: "Done" }} money="$145 · Paid" tone="paid" receiptHref="/account/receipts/pay_1" />
-      <VisitRow href="/account/visits/v4" dayWords="Sat, Mar 20" service="Repair" pill={{ status: "done", label: "Done" }} money="Invoice sent, due Dec 1" tone="invoice-sent" />
-      <VisitRow href="/account/visits/v7" dayWords="Sat, Mar 20" service="Repair" pill={{ status: "done", label: "Done" }} money="Past due since Apr 1" tone="past-due" />
+      <VisitRow {...booked} href="/account/visits/v2" dayWords="Unscheduled" service="Fall blowout" pill={{ status: "needs-a-day", label: "Unscheduled" }} money="$120, charged after the visit" />
+      <VisitRow href="/account/visits/v3" dayWords="Tue, Nov 3, 2026" service="Sprinkler repair" who="Ryan" pill={{ status: "done", label: "Complete" }} money="$145 · Paid" tone="paid" receiptHref="/account/receipts/pay_1" />
+      <VisitRow href="/account/visits/v4" dayWords="Sat, Mar 20" service="Sprinkler repair" pill={{ status: "done", label: "Complete" }} money="Invoice sent, due Dec 1" tone="invoice-sent" />
+      <VisitRow href="/account/visits/v7" dayWords="Sat, Mar 20" service="Sprinkler repair" pill={{ status: "done", label: "Complete" }} money="Past due since Apr 1" tone="past-due" />
       <VisitRow href="/account/visits/v8" dayWords="Fri, Apr 2" service="Mid-season inspection" label="Season Pass 2027" pill={{ status: "skipped", label: "Canceled" }} />
     </ul>
   ),

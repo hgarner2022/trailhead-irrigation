@@ -10,7 +10,7 @@ const visit = (id: string, town: Visit["town"], over: Partial<Visit> = {}): Visi
 })
 
 describe("dayFill", () => {
-  it("counts the stops, the open time over everyone working and the towns, the most stops first", () => {
+  it("counts the stops, the open time over everyone working and the cities, the most stops first", () => {
     const visits = [visit("a", "Erie"), visit("b", "Erie"), visit("c", "Lafayette"), visit("d", "Erie", { startAt: "2026-11-25T16:00:00Z" })]
     const fill = dayFill(visits, "2026-11-24", [weekdays, weekdays], TZ)
     expect(fill).toEqual({ stops: 3, working: 2, openMinutes: 2 * DEFAULT_DAY_MINUTES - 180, towns: [{ town: "Erie", count: 2 }, { town: "Lafayette", count: 1 }] })
@@ -43,7 +43,7 @@ describe("dayFill", () => {
     expect(dayFill([], "2026-11-24", [{ ...weekdays, hoursStart: "17:00", hoursEnd: "09:00" }], TZ).openMinutes).toBe(0)
   })
 
-  it("says no towns for an empty day", () => {
+  it("says no cities for an empty day", () => {
     expect(dayFill([], "2026-11-28", [weekdays], TZ).working).toBe(0)
     expect(dayFill([], "2026-11-24", [weekdays], TZ).stops).toBe(0)
     expect(townsWords(dayFill([], "2026-11-24", [weekdays], TZ))).toBe("")

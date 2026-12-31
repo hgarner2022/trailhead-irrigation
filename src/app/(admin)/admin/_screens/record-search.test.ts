@@ -79,7 +79,7 @@ describe("searchRecords", () => {
     const undated = jobsData.visits.find((v) => !v.startAt && v.status !== "cancelled")
     if (!undated) return
     const hit = searchRecords(jobsData, JOBS_TODAY, undated.clientName.toLowerCase()).find((h) => h.kind === "visit" && h.id === undated.id)
-    expect(hit?.detail).toMatch(/no day yet$/)
+    expect(hit?.detail).toMatch(/, Unscheduled$/)
   })
 
   it("leaves out a canceled visit, so a search never calls it a job with no day yet", () => {

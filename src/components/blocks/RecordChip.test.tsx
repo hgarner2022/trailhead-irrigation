@@ -21,7 +21,7 @@ describe("RecordChip", () => {
 
   it("opens in place on a plain click and keeps the link for a modified click", () => {
     const onOpen = vi.fn()
-    render(<RecordChip kind="job" name="Repair" href="/admin/jobs?job=j1" onOpen={onOpen} />)
+    render(<RecordChip kind="job" name="Sprinkler repair" href="/admin/jobs?job=j1" onOpen={onOpen} />)
     const link = screen.getByRole("link")
     fireEvent.click(link, { metaKey: true })
     expect(onOpen).not.toHaveBeenCalled()
@@ -55,17 +55,17 @@ describe("RecordPreview", () => {
 describe("record-preview-model", () => {
   it("builds one preview per kind from the same facts", () => {
     expect(andrea.facts).toEqual([["Phone", "(970) 555-0123"], ["Open jobs", "2"], ["Unpaid", "$145"]])
-    expect(jobPreview({ id: "j1", name: "Repair", customer: "Andrea Reyes", status: "scheduled", total: "$145" }).facts[0]).toEqual(["Next visit", "No day yet"])
+    expect(jobPreview({ id: "j1", name: "Sprinkler repair", customer: "Andrea Reyes", status: "scheduled", total: "$145" }).facts[0]).toEqual(["Next visit", "Unscheduled"])
     expect(visitPreview({ id: "v1", name: "Spring turn-on", customer: "Andrea Reyes", status: "scheduled", when: "Mon, May 3", who: "Ryan Garner" }).openLabel).toBe("Open visit")
     expect(invoicePreview({ id: "i1", number: "1042", customer: "Marcus Bell", status: "bill-sent", statusLabel: "Sent", total: "$145", balance: "$145", due: "Dec 2" }).name).toBe("Invoice 1042")
-    expect(personPreview({ name: "Ryan Garner", role: "Owner", stopsToday: 3 }).facts).toEqual([["Stops today", "3"]])
+    expect(personPreview({ name: "Ryan Garner", role: "Owner", stopsToday: 3 }).facts).toEqual([["Visits today", "3"]])
   })
 
   it("makes a scheduled day open the Schedule on that day, with its stops and who", () => {
     const d = dayPreview({ isoDay: "2026-11-24", label: "Tue, Nov 24 at 9:00 am", stops: 3, who: "Ryan Garner" })
     expect(d.href).toBe("/admin/schedule?day=2026-11-24")
-    expect(d.facts).toEqual([["Stops", "3 stops"], ["Who", "Ryan Garner"]])
-    expect(dayPreview({ isoDay: "2026-11-24", label: "x", stops: 1, who: "Ryan" }).facts[0]).toEqual(["Stops", "1 stop"])
+    expect(d.facts).toEqual([["Visits", "3 visits"], ["Who", "Ryan Garner"]])
+    expect(dayPreview({ isoDay: "2026-11-24", label: "x", stops: 1, who: "Ryan" }).facts[0]).toEqual(["Visits", "1 visit"])
     expect(recordHref.day("2026-11-24")).toBe("/admin/schedule?day=2026-11-24")
   })
 

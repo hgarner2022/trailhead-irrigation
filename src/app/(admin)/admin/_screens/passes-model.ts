@@ -109,7 +109,7 @@ export function chargeRows(pass: Pass): ChargeRow[] {
 /** The facts beside the pass card: town, zones and the access note. The status and the money are the panel's pills, so they are not said twice. */
 export function seasonFacts(pass: Pick<Pass, "town" | "zones" | "accessNote">, _money?: string, withAccess = true): [string, string][] {
   return [
-    ["Town", pass.town],
+    ["City", pass.town],
     ["Zones", String(pass.zones)],
     ...(withAccess && pass.accessNote ? ([["Access", pass.accessNote]] as [string, string][]) : []),
   ]

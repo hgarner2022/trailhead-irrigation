@@ -177,7 +177,7 @@ describe("bookings.createPass: a Season Pass bought in the booking form", () => 
     expect(await db.select().from(s.slotHold).where(eq(s.slotHold.bookingKey, input.clientKey))).toHaveLength(0)
   })
 
-  it("keeps the July inspection's own Preference when it is added", async () => {
+  it("keeps the mid-season inspection's own Preference when it is added", async () => {
     const ctx = asVisitor()
     const pick = (await openTimes("turn-on", ctx))[4]!
     const { input } = fresh({ inspection: true, days: [pick], preferences: { inspection: "earlier" } })

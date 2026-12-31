@@ -101,7 +101,7 @@ export const EditThePrice: Story = {
   args: { initial: byId("f3") },
   play: async ({ canvasElement, canvas }) => {
     const ui = body(canvasElement)
-    await userEvent.click(await canvas.findByRole("button", { name: "Edit Repair" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Edit Sprinkler repair" }))
     const price = await ui.findByLabelText(/Price each/)
     await userEvent.clear(price)
     await userEvent.type(price, "217")

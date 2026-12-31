@@ -36,7 +36,7 @@ describe("the mark", () => {
     await userEvent.click(screen.getByRole("button", { name: "Tuesday, December 1" }))
     expect(document.querySelectorAll('[data-recommended]')).toHaveLength(0)
   })
-  it("never says why: no word about Ryan, a town, a route, being nearby or another visit", () => {
+  it("never says why: no word about Ryan, a city, a route, being nearby or another visit", () => {
     const { container } = render(<Step />)
     expect(container.textContent).not.toMatch(/Ryan|Erie|Longmont|Lafayette|route|near|already|another visit|closest|same/i)
   })

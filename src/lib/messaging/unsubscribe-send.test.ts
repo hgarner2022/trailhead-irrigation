@@ -61,7 +61,7 @@ describe("a marketing email going out", () => {
 
   it("sends a receipt with no unsubscribe link and no list headers", async () => {
     const d = deps()
-    const r = await queued("c100", "receipt", "receipt-1", { ...tips, amount: 145, serviceName: "repair", address: "412 Ash St", paidOn: "2027-05-05", card: "Visa ending 4242", nextLine: "", receiptUrl: null })
+    const r = await queued("c100", "receipt", "receipt-1", { ...tips, amount: 145, serviceName: "sprinkler repair", address: "412 Ash St", paidOn: "2027-05-05", card: "Visa ending 4242", nextLine: "", receiptUrl: null })
     expect(await sendMessageRow(db, r.id, { deps: d })).toBe("sent")
     const sent = d.email.mock.calls[0]![0] as { html: string; headers?: unknown }
     expect(sent.html).not.toContain("Unsubscribe")

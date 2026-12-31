@@ -24,7 +24,7 @@ export const SCHEDULE_NOTE_EACH = "We'll schedule each about two weeks before an
  * terms the customer accepts on the contact step, and Hannah owes it (docs/plans/2026-11-19-booking-form-design.md, "Needs Hannah").
  */
 export const PASS_SCHEDULES = PASS_WE_SCHEDULE
-export const PASS_LINES: readonly string[] = [PASS_SCHEDULES, "You can cancel in your Trailhead account.", "You pay for each visit after it's done."]
+export const PASS_LINES: readonly string[] = [PASS_SCHEDULES, "You can cancel in your Trailhead account.", "You pay for each visit after it's complete."]
 
 /** Said where the card is kept (Hannah, Nov 22 2026: one line, once): when the saved card is charged, which is how the saved card is used. */
 export const CARD_FOR_PASS = "Charged after each visit."

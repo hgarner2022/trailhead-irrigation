@@ -50,7 +50,7 @@ export function visitRow(visit: PassVisit, pass: Pass): VisitRow {
   const status = visitStatus(visit)
   const preference = preferenceWords(visit, pass)
   const when = visit.completedAt ? writtenDate(visit.completedAt) : visit.scheduledAt ? writtenDate(visit.scheduledAt) : (preference ?? visit.window)
-  const label = FINISHED.includes(status) ? "Done" : HAS_DAY.includes(status) ? "Booked" : preference ? "Preference" : visit.window
+  const label = FINISHED.includes(status) ? "Complete" : HAS_DAY.includes(status) ? "Booked" : preference ? "Preference" : visit.window
   return { kind: visit.kind, name: VISIT_NAMES[visit.kind], when, status, label }
 }
 
@@ -103,7 +103,7 @@ export function passHeadline(pass: Pass, today: string, channel?: ContactChannel
   if (pass.status === "cancelled") return { title: "This pass is canceled.", line: "We won't charge you again. Book any visit online whenever you like.", action: "book" }
   if (pass.cardFailedAt) return { title: "Your card didn't go through.", line: "Update it and we'll try again. Your visits stay as they are until then.", action: "update-card" }
   const next = upcoming(pass)
-  if (!next) return { title: `Your ${pass.season} season is done.`, line: `We'll email you in January about ${pass.season + 1}.`, action: null }
+  if (!next) return { title: `Your ${pass.season} season is complete.`, line: `We'll email you in January about ${pass.season + 1}.`, action: null }
   const row = visitRow(next, pass)
   // A visit with a time somebody chose says it at once, the way the booking says it; a day with no chosen time says the time is texted the day before.
   if (next.scheduledAt && next.startTime) return { title: `Next up: ${row.name.toLowerCase()}, ${writtenDate(next.scheduledAt)} at ${clock12(next.startTime)}.`, line: "", action: "change-day", kind: next.kind }
@@ -152,7 +152,7 @@ export const cardAction = (pass: Pick<Pass, "cardLast4">): string => (pass.cardL
 /** One line under the season line: what is next, or that the season is done. */
 export function seasonCaption(pass: Pass): string {
   const next = pass.visits.find((v) => !v.completedAt)
-  if (!next) return `Every visit is done. We'll email you in January about ${pass.season + 1}.`
+  if (!next) return `Every visit is complete. We'll email you in January about ${pass.season + 1}.`
   const row = visitRow(next, pass)
   if (next.scheduledAt) return `Next up: ${row.name.toLowerCase()} on ${row.when}.`
   if (next.kind === "blowout") return `${prefStatement("blowout", pass.blowoutPreference, pass.timing)}. ${SCHEDULE_NOTE}`

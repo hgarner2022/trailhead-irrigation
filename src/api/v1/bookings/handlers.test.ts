@@ -25,7 +25,7 @@ describe("bookings", () => {
     expect(await eventsOf(db, { jobId: "b1" })).toEqual([])
     expect(await callApi(ctxFor(db, writeKey), bookingsCancel, { id: "b1" })).toEqual({ id: "b1", status: "cancelled", cancelledVisits: 1 })
     // One `visit.cancelled` for the visit that gave up its day (the finished one stays), and one `job.cancelled`.
-    expect(await eventsOf(db, { kind: "visit.cancelled", jobId: "b1" })).toMatchObject([{ about: "visit", aboutId: "b1-v1", customerId: "c100", visitId: "b1-v1", who: "api", detail: { name: "Repair", day: "2027-05-05" } }])
+    expect(await eventsOf(db, { kind: "visit.cancelled", jobId: "b1" })).toMatchObject([{ about: "visit", aboutId: "b1-v1", customerId: "c100", visitId: "b1-v1", who: "api", detail: { name: "Sprinkler repair", day: "2027-05-05" } }])
     expect(await eventsOf(db, { kind: "job.cancelled", jobId: "b1" })).toMatchObject([{ about: "job", aboutId: "b1", customerId: "c100", visitId: null, who: "api" }])
     // Cancelling again adds nothing.
     await callApi(ctxFor(db, writeKey), bookingsCancel, { id: "b1" })

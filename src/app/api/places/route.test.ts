@@ -74,7 +74,7 @@ describe("GET /api/places", () => {
     expect(fetchFn).not.toHaveBeenCalled()
   })
 
-  it("turns Google's predictions into suggestions, five at most, with the town and state from the secondary text and no zip yet", async () => {
+  it("turns Google's predictions into suggestions, five at most, with the city and state from the secondary text and no zip yet", async () => {
     vi.stubEnv("GOOGLE_PLACES_KEY", "k")
     vi.stubEnv("APP_URL", "https://preview.test/")
     const fetchFn = vi.fn(async (url: string, init: RequestInit) => {

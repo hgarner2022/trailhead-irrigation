@@ -125,7 +125,7 @@ export function InvoicesPage({ rows, initialFilters = [] }: InvoicesPageProps) {
         pageSize={25}
         noMatchTitle="No invoices match."
         emptyTitle="No invoices yet"
-        emptyLine="An invoice shows here when a done job is sent to be paid."
+        emptyLine="An invoice shows here when a complete job is sent to be paid."
       />
       {remind && <ReminderDialog who={reachOf(remind)} invoice={{ number: remind.number, amount: money(remind.amount), service: remind.jobName.toLowerCase(), dueOn: shortDate(remind.dueOn), pastDue: remind.status === "past-due" }} onClose={() => setRemind(null)} onSend={() => toast(`Reminder texted to ${remind.customer.split(" ")[0]}`)} />}
       {collect && <CollectDialog who={reachOf(collect)} amount={collect.balance} card={{ brand: "Visa", last4: "4242" }} invoice={{ number: collect.number, jobName: collect.jobName, amount: money(collect.balance) }} onClose={() => setCollect(null)} />}

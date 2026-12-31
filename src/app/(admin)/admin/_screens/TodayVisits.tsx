@@ -84,7 +84,7 @@ export function TodayVisits({ view, people: order, next, className }: TodayVisit
       <div data-slot="today-visits" className={cn("space-y-2", className)}>
         <EmptyState
           title="Nothing booked today."
-          line="Jobs with no day wait on the Schedule."
+          line="Unscheduled jobs wait on the Schedule."
           className="py-8"
           action={
             <Button asChild variant="outline">

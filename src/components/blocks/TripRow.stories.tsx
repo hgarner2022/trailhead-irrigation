@@ -26,7 +26,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 /** A trip with no day yet and nothing due: the pill says Unscheduled and the money word is a dash. */
-export const Empty: Story = { args: { detail: "No day yet", pills: <StatusPill status="needs-a-day" />, money: null, actions: [{ label: "Schedule", onClick: noop }] } }
+export const Empty: Story = { args: { detail: "Unscheduled", pills: <StatusPill status="needs-a-day" />, money: null, actions: [{ label: "Schedule", onClick: noop }] } }
 
 /** A done trip with its money word and no buttons. */
 export const Done: Story = { args: { detail: "Mon, May 3 · Ryan", pills: <StatusPill status="done" />, money: "Paid, card", actions: [] } }

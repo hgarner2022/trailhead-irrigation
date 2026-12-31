@@ -60,7 +60,7 @@ describe("invoices.rows", () => {
     const r = await rows()
     const mine = r.data.filter((x) => [out.inv.id, pastDue.inv.id, paid.inv.id, voided.inv.id].includes(x.id))
     expect(mine.map((x) => x.status)).toEqual(["past-due", "sent", "paid", "canceled"])
-    expect(mine[1]).toMatchObject({ id: out.inv.id, number: out.inv.number, customerId: "c100", jobName: "Repair", amount: 145, balance: 145, sentOn: "2027-05-07", dueOn: "2027-05-21", paidOn: null, who: person!.name, whoId: person!.id, remindedToday: false })
+    expect(mine[1]).toMatchObject({ id: out.inv.id, number: out.inv.number, customerId: "c100", jobName: "Sprinkler repair", amount: 145, balance: 145, sentOn: "2027-05-07", dueOn: "2027-05-21", paidOn: null, who: person!.name, whoId: person!.id, remindedToday: false })
     expect(mine[1]!.customerName.length).toBeGreaterThan(0)
     expect(mine[1]!.street).toBeTruthy()
     expect(mine[1]!.doNotService).toBe(false)

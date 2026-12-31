@@ -3,7 +3,7 @@ import { outOfAreaMessage, serviceability, typedPlace, zipCityMismatch } from ".
 import { FIXTURE_PLACES, fixturePlaces, matchPlaces } from "./fixture"
 
 describe("serviceability", () => {
-  it("is decided by the ZIP: a served ZIP gives its town whatever the city says", () => {
+  it("is decided by the ZIP: a served ZIP gives its city whatever the city says", () => {
     expect(serviceability({ town: "Unincorporated Weld County", state: "CO", zip: "80516" })).toEqual({ ok: true, town: "Erie" })
     expect(serviceability({ town: "Boulder", state: "CO", zip: "80501" })).toEqual({ ok: true, town: "Longmont" })
   })
@@ -13,7 +13,7 @@ describe("serviceability", () => {
     expect(serviceability({ town: "", state: "CO", zip: "80302" })).toEqual({ ok: false, place: "80302" })
   })
 
-  it("reads the town name only while there is no ZIP yet, which a Google suggestion has until its details answer", () => {
+  it("reads the city name only while there is no ZIP yet, which a Google suggestion has until its details answer", () => {
     expect(serviceability({ town: "erie", state: "CO", zip: "" })).toEqual({ ok: true, town: "Erie" })
     expect(serviceability({ town: "Broomfield", state: "CO", zip: "" })).toEqual({ ok: true, town: "Broomfield" })
     expect(serviceability({ town: "Boulder", state: "CO", zip: "" })).toEqual({ ok: false, place: "Boulder" })
@@ -28,7 +28,7 @@ describe("serviceability", () => {
     expect(zipCityMismatch({ id: "ChIJ", town: "Frederick", zip: "80516" })).toBeNull()
   })
 
-  it("refuses other towns, and the same name in another state", () => {
+  it("refuses other cities, and the same name in another state", () => {
     expect(serviceability({ town: "Boulder", state: "CO", zip: "80302" })).toEqual({ ok: false, place: "Boulder" })
     expect(serviceability({ town: "Louisville", state: "KY", zip: "40202" })).toEqual({ ok: false, place: "Louisville, KY" })
     expect(outOfAreaMessage({ ok: false, place: "Boulder" })).toBe("We don't serve Boulder yet. We work in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield.")

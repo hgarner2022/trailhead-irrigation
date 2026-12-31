@@ -14,7 +14,7 @@ const group = (name: string) => groups().find((g) => g.name === name)!
 describe("groupServices", () => {
   it("folds the bands of the turn-on and the inspection, in catalogue order, narrowest first", () => {
     const names = groups().map((g) => g.name)
-    expect(names.slice(0, 3)).toEqual(["Spring turn-on & system check", "Mid-season inspection & tune-up", "Fall blowout & winterization"])
+    expect(names.slice(0, 3)).toEqual(["Spring turn-on & system check", "Mid-season inspection", "Fall blowout & winterization"])
     const turnOn = group("Spring turn-on & system check")
     expect(turnOn.banded).toBe(true)
     expect(turnOn.rows.map((r) => r.key)).toEqual(["turn-on-8", "turn-on-12", "turn-on-16"])
@@ -36,7 +36,7 @@ describe("groupServices", () => {
   })
 
   it("leaves a single-row service alone", () => {
-    const repair = group("Sprinkler repair visit")
+    const repair = group("Sprinkler repair")
     expect(repair).toMatchObject({ banded: false, id: "repair" })
     expect(repair.rows).toHaveLength(1)
   })
@@ -49,7 +49,7 @@ describe("price unit", () => {
     const repair = groups().find((g) => g.rows[0]!.key === "repair")!
     const next = setGroupField(state, repair, "priceUnit", "fixed", actor)
     expect(next.services.find((s) => s.key === "repair")!.priceUnit).toBe("fixed")
-    expect(next.changes).toEqual([expect.objectContaining({ field: "Sprinkler repair visit price", from: "$145 an hour", to: "$145" })])
+    expect(next.changes).toEqual([expect.objectContaining({ field: "Sprinkler repair price", from: "$145 an hour", to: "$145" })])
   })
 })
 
@@ -88,11 +88,11 @@ describe("group edits", () => {
   })
 
   it("sets how a service is offered online: book, quote, off", () => {
-    const g = group("Sprinkler repair visit")
+    const g = group("Sprinkler repair")
     const quote = setGroupField(state, g, "online", "quote", actor)
     expect(quote.services.find((s) => s.key === "repair")).toMatchObject({ bookable: false, quoteOnly: true })
     expect(quote.changes[0]).toMatchObject({ from: "Book a day", to: "We quote" })
-    expect(setGroupField(quote, group("Sprinkler repair visit"), "online", "off", actor).services.find((s) => s.key === "repair")).toMatchObject({ bookable: false, quoteOnly: false })
+    expect(setGroupField(quote, group("Sprinkler repair"), "online", "off", actor).services.find((s) => s.key === "repair")).toMatchObject({ bookable: false, quoteOnly: false })
     expect(setGroupField(state, g, "online", "book", actor)).toBe(state)
     expect(setGroupField(state, g, "online", "sometimes", actor)).toBe(state)
   })
@@ -104,7 +104,7 @@ describe("group edits", () => {
     expect(next.changes[0]).toMatchObject({ field: "Spring turn-on & system check name", from: "Spring turn-on & system check", to: "Spring start-up" })
     expect(groupServices(next.services).some((g) => g.name === "Spring start-up" && g.banded)).toBe(true)
     expect(renameGroup(state, group("Spring turn-on & system check"), "  ", actor)).toBe(state)
-    expect(renameGroup(state, group("Sprinkler repair visit"), "Repair visit", actor).services.find((s) => s.key === "repair")!.name).toBe("Repair visit")
+    expect(renameGroup(state, group("Sprinkler repair"), "Repair visit", actor).services.find((s) => s.key === "repair")!.name).toBe("Repair visit")
   })
 
   it("keeps each band's own minutes", () => {

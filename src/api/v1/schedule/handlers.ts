@@ -33,7 +33,7 @@ export const scheduleWeek = defineHandler({
   method: "GET",
   path: "/schedule/week",
   scope: "read",
-  summary: "The week grid: the people who drive a route (owner first), the visits on each day for seven days from `from`, and the tray of visits still to schedule.",
+  summary: "The week grid: the people who drive a route (owner first), the visits on each day for seven days from `from`, and the tray of unscheduled visits.",
   input: z.object({ from: Day }),
   output: z.object({
     from: Day,
@@ -129,7 +129,7 @@ export const scheduleSlots = defineHandler({
   path: "/schedule/slots",
   scope: "read",
   checkout: true,
-  summary: "Open days for a service, zone count and town, from tomorrow (for a customer, from the first day the saved notice allows), per person, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): they work the weekday, have a gap of the service's length inside their hours after the drive cushion to the visits already booked and the busy time on their Jobber calendar, and are under their count for the kind. `starts` is that person's open start times (every half hour, a blowout every 15 minutes; `settings.startEvery`); `remaining` is how many.",
+  summary: "Open days for a service, zone count and city, from tomorrow (for a customer, from the first day the saved notice allows), per person, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): they work the weekday, have a gap of the service's length inside their hours after the drive cushion to the visits already booked and the busy time on their Jobber calendar, and are under their count for the kind. `starts` is that person's open start times (every half hour, a blowout every 15 minutes; `settings.startEvery`); `remaining` is how many.",
   input: z.object({ service: z.string().min(1).describe("A service key, e.g. `turn-on-8`."), zones: z.coerce.number().int().min(1).max(16).optional(), town: Town, street: StreetInput, from: Day.optional(), days: z.coerce.number().int().min(1).max(60).default(14) }),
   output: z.object({ data: z.array(SlotDay) }),
   async run(ctx, input) {
@@ -184,7 +184,7 @@ export const scheduleOfferDays = defineHandler({
   path: "/schedule/offer-days",
   scope: "read",
   checkout: true,
-  summary: "The best open days for one pass visit that does not exist yet, for the checkout's \"Your days\" step, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length inside someone's hours under their cap, soonest days first with nearness to the customer's town (and street, when `lat` and `lng` are given) ordering them. `days` keeps its old shape (the day, the person who would take it, the start of the best open time and the two-hour window around it) in date order; `offers` adds each day's label, the one to preselect and every open start time. Fewer open days gives fewer days; none gives an empty list.",
+  summary: "The best open days for one pass visit that does not exist yet, for the checkout's \"Your days\" step, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length inside someone's hours under their cap, soonest days first with nearness to the customer's city (and street, when `lat` and `lng` are given) ordering them. `days` keeps its old shape (the day, the person who would take it, the start of the best open time and the two-hour window around it) in date order; `offers` adds each day's label, the one to preselect and every open start time. Fewer open days gives fewer days; none gives an empty list.",
   input: z.object({ town: Town, kind: PassKind, season: z.coerce.number().int().min(2026).max(2100), zones: z.coerce.number().int().min(1).max(16), lat: z.coerce.number().min(-90).max(90).optional(), lng: z.coerce.number().min(-180).max(180).optional(), count: z.coerce.number().int().min(1).max(5).optional() }),
   output: z.object({
     days: z.array(z.object({ day: Day, personId: Id.optional(), personName: z.string().optional(), start: z.string().describe("HH:MM, Mountain."), window: z.string().describe("The exact start, \"8:00 am\".") })),

@@ -65,7 +65,7 @@ export const ByPreferencePhone: Story = phone(ByPreference)
 
 /** One town and one Preference: "5 of 45", only those rows, and the map (opened beside it) shows only their pins. */
 export const Filtered: Story = {
-  name: "Filtered to one town and one Preference",
+  name: "Filtered to one city and one Preference",
   args: { panels: { unscheduled: true, map: true }, worklist: { filters: { town: ["Erie"], preference: [MID.label] } } },
   play: async () => {
     const p = await panel()

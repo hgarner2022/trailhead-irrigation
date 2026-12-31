@@ -15,10 +15,10 @@ const HELLO = "Hello from Trailhead Lawn & Irrigation."
 
 describe("the day-of texts, worded as section 4 of the messages design", () => {
   it("date-set opens with who is coming and names the day and the exact time, their name said once", () => {
-    expect(dateSetText({ ...base, visit: blowout })).toBe(`${HEY} Your fall blowout is confirmed for Thu, Oct 14 at 8:00 am. ${link} ${STOP}`)
+    expect(dateSetText({ ...base, visit: blowout })).toBe(`${HEY} Your fall blowout is booked for Thu, Oct 14 at 8:00 am. ${link} ${STOP}`)
   })
   it("date-set says nothing about who when the visit has no one, and drops the time when there is none", () => {
-    expect(dateSetText({ ...base, visit: { ...blowout, who: null, startTime: null } })).toBe(`${HELLO} Your fall blowout is confirmed for Thu, Oct 14. ${link} ${STOP}`)
+    expect(dateSetText({ ...base, visit: { ...blowout, who: null, startTime: null } })).toBe(`${HELLO} Your fall blowout is booked for Thu, Oct 14. ${link} ${STOP}`)
   })
   it("date-moved", () => {
     expect(dateMovedText({ ...base, visit: { ...blowout, day: "2027-10-21" } })).toBe(`${HEY} Your fall blowout is now Thu, Oct 21 at 8:00 am. ${link} ${STOP}`)
@@ -68,10 +68,10 @@ describe("the day-of texts, worded as section 4 of the messages design", () => {
 })
 
 describe("the invoice texts", () => {
-  const bill = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "412 Ash St", lines: [{ name: "Repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
+  const bill = { ...base, invoiceNumber: "INV-2027-0001", visitName: "sprinkler repair", address: "412 Ash St", lines: [{ name: "Sprinkler repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
   it("says the amount, the due day and the pay link, in the word invoice", () => {
-    expect(invoiceText(bill)).toBe(`${HELLO} Your invoice for the repair is $145, due May 21. You can pay here: ${origin}/pay/inv1?token=abc ${STOP}`)
-    expect(invoiceReminderText(bill)).toBe(`Hello from Trailhead Lawn & Irrigation. A quick reminder that $145 for your repair is due May 21. You can pay here: ${origin}/pay/inv1?token=abc ${STOP}`)
+    expect(invoiceText(bill)).toBe(`${HELLO} Your invoice for the sprinkler repair is $145, due May 21. You can pay here: ${origin}/pay/inv1?token=abc ${STOP}`)
+    expect(invoiceReminderText(bill)).toBe(`Hello from Trailhead Lawn & Irrigation. A quick reminder that $145 for your sprinkler repair is due May 21. You can pay here: ${origin}/pay/inv1?token=abc ${STOP}`)
     expect(invoiceText(bill).match(/STOP/g)).toHaveLength(1)
     expect(`${invoiceText(bill)} ${invoiceReminderText(bill)}`).not.toMatch(/\bbill|owed|overdue/i)
   })
@@ -82,9 +82,9 @@ describe("the invoice texts", () => {
 })
 
 describe("the visit canceled by us text", () => {
-  const d = { ...base, serviceName: "repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc` }
+  const d = { ...base, serviceName: "sprinkler repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc` }
   it("says the fact, what was not charged, the phone and the visit's link, and the opt-out line only on a first text", () => {
-    expect(visitCancelledByUsText(d)).toBe(`${HELLO} Your repair at 412 Ash St on Wed, May 5 is canceled, and nothing was charged. Text or call Ryan at (970) 692-7270. See your visit: ${origin}/account/visits/v1?t=abc ${STOP}`)
+    expect(visitCancelledByUsText(d)).toBe(`${HELLO} Your sprinkler repair at 412 Ash St on Wed, May 5 is canceled, and nothing was charged. Text or call Ryan at (970) 692-7270. See your visit: ${origin}/account/visits/v1?t=abc ${STOP}`)
     expect(visitCancelledByUsText(d, { optOut: false })).not.toContain(STOP)
   })
   it("says the money that stays, and puts Ryan's line, made plain and ending in a full stop, after it", () => {
@@ -96,13 +96,13 @@ describe("the visit canceled by us text", () => {
 })
 
 describe("every text", () => {
-  const bill = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "412 Ash St", lines: [{ name: "Repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
+  const bill = { ...base, invoiceNumber: "INV-2027-0001", visitName: "sprinkler repair", address: "412 Ash St", lines: [{ name: "Sprinkler repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
   const all = [
     dateSetText({ ...base, visit }), dateMovedText({ ...base, visit }), dateConfirmText({ ...base, visit }), dayBeforeText({ ...base, visit }), onTheWayText({ ...base, visit }),
     dateSetText({ ...base, visit: { ...visit, who: null } }), dayBeforeText({ ...base, visit: { ...visit, who: null } }),
     invoiceText(bill), invoiceReminderText(bill),
-    visitCancelledByUsText({ ...base, serviceName: "repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc`, note: "Rain on Tuesday" }),
-    visitCancelledByUsText({ ...base, serviceName: "repair", address: "412 Ash St", day: null, paid: 145, visitUrl: `${origin}/account/visits/v1?t=abc` }),
+    visitCancelledByUsText({ ...base, serviceName: "sprinkler repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc`, note: "Rain on Tuesday" }),
+    visitCancelledByUsText({ ...base, serviceName: "sprinkler repair", address: "412 Ash St", day: null, paid: 145, visitUrl: `${origin}/account/visits/v1?t=abc` }),
   ]
   it("is plain ASCII, so a part holds 160 characters", () => {
     for (const t of all) expect(t).toMatch(/^[\x20-\x7E]+$/)
@@ -116,7 +116,7 @@ describe("every text", () => {
   it("ends every text about a visit with that visit's own signed link: the approved asks on the day texts, See your visit on my way and the cancel note", () => {
     const v = { ...visit, visitUrl: `${origin}/account/visits/v1?t=1900000000.sig` }
     const urlText = `${origin}/account/visits/v1?t=1900000000.sig`
-    expect(dateSetText({ ...base, visit: v })).toContain(`at 8:00 am. Need to move it? ${urlText}`)
+    expect(dateSetText({ ...base, visit: v })).toContain(`at 8:00 am. Pick another day: ${urlText}`)
     expect(dateMovedText({ ...base, visit: v })).toContain(`8:00 am. Need a different time? ${urlText}`)
     // a move that kept its day keeps the words it had
     expect(dateMovedText({ ...base, visit: { ...v, sameDay: true } }, { optOut: false })).toBe(`${HEY} Your spring turn-on is still Wed, May 5, now at 8:00 am. Doesn't work? Pick another day: ${urlText}`)
@@ -125,9 +125,9 @@ describe("every text", () => {
     expect(dayBeforeText({ ...base, visit: v })).not.toMatch(/pick another day/i)
     expect(dayBeforeText({ ...base, visit })).toContain("Your Trailhead account:")
     // the two-week text keeps its ask and says the last day to change online (the Monday before a Wednesday visit)
-    expect(dateConfirmText({ ...base, visit: v })).toContain(`Need to move it? You can until Mon, May 3: ${urlText}`)
+    expect(dateConfirmText({ ...base, visit: v })).toContain(`Pick another day until Mon, May 3: ${urlText}`)
     // two closed days (Settings › Services, "Changes online") move the last day one earlier
-    expect(dateConfirmText({ ...base, visit: { ...v, cutoffDays: 2 } })).toContain(`Need to move it? You can until Sun, May 2: ${urlText}`)
+    expect(dateConfirmText({ ...base, visit: { ...v, cutoffDays: 2 } })).toContain(`Pick another day until Sun, May 2: ${urlText}`)
     expect(onTheWayText({ ...base, visit: v })).toContain(`See your visit: ${urlText}`)
     expect(visitCancelledText({ ...base, serviceName: "spring turn-on", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: urlText })).toContain(`See your visit: ${urlText}`)
     // without a signed link (an older row) it is the plain account link
@@ -137,7 +137,7 @@ describe("every text", () => {
     const signed = { ...visit, visitUrl: `${origin}/account/visits/v1?t=1900000000.sig` }
     const count = (t: string) => t.replace(/https?:\S+/g, "").match(/\?/g)?.length ?? 0
     // the approved wordings: one ask on the day texts, none on my way
-    expect([dateSetText, dateMovedText, dateConfirmText, dayBeforeText, onTheWayText].map((text) => count(text({ ...base, visit: signed })))).toEqual([1, 1, 1, 0, 0])
+    expect([dateSetText, dateMovedText, dateConfirmText, dayBeforeText, onTheWayText].map((text) => count(text({ ...base, visit: signed })))).toEqual([0, 1, 0, 0, 0])
     for (const v of [visit, signed, { ...signed, sameDay: true }, { ...signed, asked: true, note: "Rain on the 14th" }]) {
       for (const t of [dateSetText({ ...base, visit: v }), dateMovedText({ ...base, visit: v }), dateConfirmText({ ...base, visit: v }), dayBeforeText({ ...base, visit: v }), onTheWayText({ ...base, visit: v })]) {
         expect(count(t), t).toBeLessThanOrEqual(1)
@@ -168,9 +168,9 @@ describe("the opening", () => {
   it("says the name saved in Settings, on every kind", async () => {
     const { companyOf } = await import("@/lib/settings/company")
     const company = companyOf({ textsName: "Front Range Sprinklers" })
-    const bill = { ...base, invoiceNumber: "INV-1", visitName: "repair", address: "412 Ash St", lines: [], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1` }
+    const bill = { ...base, invoiceNumber: "INV-1", visitName: "sprinkler repair", address: "412 Ash St", lines: [], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1` }
     const quote = { ...base, serviceName: "installation", address: "675 Moffat St", number: "Q-1", lines: [], total: 4000, quoteUrl: `${origin}/quote/Q-1` }
-    const canceled = { ...base, serviceName: "repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: signed.visitUrl }
+    const canceled = { ...base, serviceName: "sprinkler repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: signed.visitUrl }
     for (const [kind, text] of Object.entries(SMS_TEMPLATES)) {
       const data = kind.startsWith("quote") ? quote : kind.startsWith("invoice") ? bill : kind.startsWith("visit-cancelled") ? canceled : { ...base, visit: signed }
       expect((text as (d: unknown, o: unknown) => string)(data, { company }), kind).toMatch(/^(?:Hey, this is Ryan with|Hello from) Front Range Sprinklers\. [A-Z]/)
@@ -203,28 +203,28 @@ describe("the opening", () => {
   it("says Hello when nobody is on the visit, and the person's name on a canceled visit that had one", () => {
     const nobody = { ...signed, who: null }
     for (const text of [dateSetText, dateMovedText, dateConfirmText, dayBeforeText, onTheWayText]) expect(text({ ...base, visit: nobody })).toMatch(/^Hello from Trailhead Lawn & Irrigation\. /)
-    const canceled = { ...base, serviceName: "repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: signed.visitUrl }
+    const canceled = { ...base, serviceName: "sprinkler repair", address: "412 Ash St", day: "2027-05-05", paid: 0, visitUrl: signed.visitUrl }
     for (const text of [visitCancelledText, visitCancelledByUsText]) {
-      expect(text({ ...canceled, person: "Aaron" })).toMatch(/^Hey, this is Aaron with .+ Your repair at/)
-      expect(text(canceled)).toMatch(/^Hello from .+ Your repair at/)
+      expect(text({ ...canceled, person: "Aaron" })).toMatch(/^Hey, this is Aaron with .+ Your sprinkler repair at/)
+      expect(text(canceled)).toMatch(/^Hello from .+ Your sprinkler repair at/)
     }
   })
   it("a saved sentence works under both openings: first person when the opening names them, we when no one is on the visit", () => {
     const say = (body: string, person: string | null) => dateSetText({ ...base, visit: { ...signed, who: null, person } }, { optOut: false, templates: { "date-set:sms": body } })
     // a body that names who is coming, as the office may have saved
-    const old = "Your {service} is confirmed for {day} at {time}, and {who} will be there."
-    expect(say(old, "Aaron")).toContain("at 8:00 am, and I'll be there. Need to move it?")
-    expect(say(old, null)).toContain("at 8:00 am. Need to move it?")
+    const old = "Your {service} is booked for {day} at {time}, and {who} will be there."
+    expect(say(old, "Aaron")).toContain("at 8:00 am, and I'll be there. Pick another day:")
+    expect(say(old, null)).toContain("at 8:00 am. Pick another day:")
     expect(say("{who} can come {day}. {who} has the parts.", "Aaron")).toContain("I can come Wed, May 5. I have the parts.")
     expect(say("Your visit with {who} is {day}.", "Aaron")).toContain("Your visit with Aaron is Wed, May 5.")
   })
   it("carries an accented name in plain letters", () => {
-    expect(openText("your repair is Friday.", undefined, "Zo\u00eb")).toBe("Hey, this is Zoe with Trailhead Lawn & Irrigation. Your repair is Friday.")
-    expect(withoutOpening("Hey, this is Zoe with Trailhead Lawn & Irrigation. Your repair is Friday.")).toBe("Your repair is Friday.")
+    expect(openText("your sprinkler repair is Friday.", undefined, "Zo\u00eb")).toBe("Hey, this is Zoe with Trailhead Lawn & Irrigation. Your sprinkler repair is Friday.")
+    expect(withoutOpening("Hey, this is Zoe with Trailhead Lawn & Irrigation. Your sprinkler repair is Friday.")).toBe("Your sprinkler repair is Friday.")
   })
   it("comes off again, today's and the one from before", () => {
-    expect(withoutOpening("Hello from Front Range Sprinklers. Your repair is now Mon.")).toBe("Your repair is now Mon.")
-    expect(withoutOpening("Trailhead: your repair moved.")).toBe("your repair moved.")
+    expect(withoutOpening("Hello from Front Range Sprinklers. Your sprinkler repair is now Mon.")).toBe("Your sprinkler repair is now Mon.")
+    expect(withoutOpening("Trailhead: your sprinkler repair moved.")).toBe("your sprinkler repair moved.")
     expect(withoutOpening("Running late.")).toBe("Running late.")
   })
   it("leaves words that start with a link as they are", () => {
@@ -232,15 +232,15 @@ describe("the opening", () => {
   })
   it("a sentence saved under the old opening starts with a capital, and loses a hello of its own", () => {
     const say = (body: string) => dateSetText({ ...base, visit: signed }, { optOut: false, templates: { "date-set:sms": body } })
-    expect(say("your {service} is on {day}.")).toMatch(/^Hey, this is Ryan with Trailhead Lawn & Irrigation\. Your spring turn-on is on Wed, May 5\. Need to move it\? /)
+    expect(say("your {service} is on {day}.")).toMatch(/^Hey, this is Ryan with Trailhead Lawn & Irrigation\. Your spring turn-on is on Wed, May 5\. Pick another day: /)
     expect(say("Hi there, your {service} is on {day}.")).toMatch(/^Hey, this is Ryan with Trailhead Lawn & Irrigation\. Your spring turn-on is on/)
   })
 })
 
 describe("the canceled text", () => {
-  const d = { ...base, serviceName: "repair", address: "480 Briggs St", day: "2026-12-31", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc` }
+  const d = { ...base, serviceName: "sprinkler repair", address: "480 Briggs St", day: "2026-12-31", paid: 0, visitUrl: `${origin}/account/visits/v1?t=abc` }
   it("joins the nothing-charged words to the fact, and keeps money that was paid as its own sentence", () => {
-    expect(visitCancelledText(d, { optOut: false })).toBe(`${HELLO} Your repair at 480 Briggs St on Thu, Dec 31 is canceled, and nothing was charged. See your visit: ${d.visitUrl}`)
+    expect(visitCancelledText(d, { optOut: false })).toBe(`${HELLO} Your sprinkler repair at 480 Briggs St on Thu, Dec 31 is canceled, and nothing was charged. See your visit: ${d.visitUrl}`)
     expect(visitCancelledText({ ...d, paid: 145 }, { optOut: false })).toContain("is canceled. The $145 you paid stays as it is. See your visit:")
   })
 })

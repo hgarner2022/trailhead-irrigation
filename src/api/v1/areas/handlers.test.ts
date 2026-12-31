@@ -20,19 +20,19 @@ describe("areas", () => {
     await expect(callApi(ctxFor(db, writeKey), areasCreate, { name: "X", towns: ["Erie"] })).rejects.toMatchObject({ code: "forbidden" })
     await expect(callApi(ctxFor(db, writeKey), areasDelete, { id: "area-north" })).rejects.toMatchObject({ code: "forbidden" })
   })
-  it("keeps a town in one group", async () => {
+  it("keeps a city in one group", async () => {
     await expect(callApi(ctxFor(db, adminKey), areasCreate, { name: "Dup", towns: ["Erie"] })).rejects.toMatchObject({ code: "conflict" })
     await expect(callApi(ctxFor(db, adminKey), areasUpdate, { id: "area-longmont", towns: ["Longmont", "Erie"] })).rejects.toMatchObject({ code: "conflict" })
     await expect(callApi(ctxFor(db, adminKey), areasUpdate, { id: "area-north", towns: ["Erie", "Firestone"], name: "North" })).resolves.toMatchObject({ name: "North" })
   })
-  it("moves a town between groups, then deletes a group", async () => {
+  it("moves a city between groups, then deletes a group", async () => {
     await callApi(ctxFor(db, adminKey), areasUpdate, { id: "area-south", towns: ["Louisville", "Lafayette"] })
     const made = await callApi(ctxFor(db, adminKey), areasCreate, { name: "Broomfield", towns: ["Broomfield"], fallOrder: 3 })
     expect(made).toMatchObject({ towns: ["Broomfield"], fallOrder: 3, springOrder: 0 })
     expect(await callApi(ctxFor(db, adminKey), areasDelete, { id: made.id })).toEqual({ ok: true })
     await expect(callApi(ctxFor(db, adminKey), areasDelete, { id: made.id })).rejects.toMatchObject({ code: "not_found" })
   })
-  it("rejects a bad town and an empty group", async () => {
+  it("rejects a bad city and an empty group", async () => {
     await expect(callApi(ctxFor(db, adminKey), areasCreate, { name: "X", towns: ["Denver"] })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(ctxFor(db, adminKey), areasCreate, { name: "X", towns: [] })).rejects.toMatchObject({ code: "invalid" })
   })

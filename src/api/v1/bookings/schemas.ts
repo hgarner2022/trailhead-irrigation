@@ -5,7 +5,7 @@ import { Day, Id } from "../shared"
 
 export const BookingProperty = z.object({
   address: z.string().trim().min(3).max(200).describe("The street line, e.g. `480 Briggs St`."),
-  zip: z.string().regex(/^\d{5}$/, "Five digits").describe("The ZIP code decides whether Trailhead serves the yard and which town it is in."),
+  zip: z.string().regex(/^\d{5}$/, "Five digits").describe("The ZIP code decides whether Trailhead serves the yard and which city it is in."),
   city: z.string().max(80).optional().describe("The city as typed or suggested; only used to say it disagrees with the ZIP."),
 })
 

@@ -116,7 +116,7 @@ export const RequestBecameQuoteLaptop: Story = { render: becameReq, parameters: 
 export const RequestBecameQuotePhone: Story = { render: becameReq, parameters: phone }
 
 // A request for a service with a set price (a sprinkler repair visit): Create job leads, Send a quote and Archive beside it. The dialog states the exact effect and its "What is this for?" starts on the request's own service; the API picks the customer.
-const pricedReq = () => shell("requests", <RequestScreen request={requestDataOf(request("rq-tom", { firstName: "Tom", lastName: "Ellis", email: "tom.ellis@example.com", phone: "(303) 555-0142", street: "77 Linden Ct", town: "Lafayette", serviceKey: "repair", serviceName: "Sprinkler repair visit", state: "seen", contact: "text", words: "Zone 3 will not shut off. I turned the water off at the backflow for now." }))} known={KNOWN} timeline={[]} now={NOW} initialPick={{ key: "repair", other: "" }} />)
+const pricedReq = () => shell("requests", <RequestScreen request={requestDataOf(request("rq-tom", { firstName: "Tom", lastName: "Ellis", email: "tom.ellis@example.com", phone: "(303) 555-0142", street: "77 Linden Ct", town: "Lafayette", serviceKey: "repair", serviceName: "Sprinkler repair", state: "seen", contact: "text", words: "Zone 3 will not shut off. I turned the water off at the backflow for now." }))} known={KNOWN} timeline={[]} now={NOW} initialPick={{ key: "repair", other: "" }} />)
 const createJobDialog = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
   await userEvent.click(await within(canvasElement).findByRole("button", { name: "Create job" }))
   await expect(await within(await screen.findByRole("dialog")).findByText("Add Tom Ellis as a customer and create a Sprinkler repair job. Nothing is sent to Tom.")).toBeInTheDocument()
@@ -166,7 +166,7 @@ export const RequestCreateJobChosenLaptop: Story = { render: typedReq, parameter
 export const RequestCreateJobChosenPhone: Story = { render: typedReq, parameters: phone, play: pickerChosen }
 export const RequestCreateJobNeedsPriceLaptop: Story = { render: typedReq, parameters: laptop, play: pickerUnpriced }
 export const RequestCreateJobNeedsPricePhone: Story = { render: typedReq, parameters: phone, play: pickerUnpriced }
-const becameJobReq = page(request("rq-j", { firstName: "Tom", lastName: "Ellis", serviceName: "Sprinkler repair visit", state: "seen", becameJobId: "j-tom", customerId: "c-tom" }), { events: [{ kind: "request.became-job", at: "2026-11-12T17:00:00.000Z" }] })
+const becameJobReq = page(request("rq-j", { firstName: "Tom", lastName: "Ellis", serviceName: "Sprinkler repair", state: "seen", becameJobId: "j-tom", customerId: "c-tom" }), { events: [{ kind: "request.became-job", at: "2026-11-12T17:00:00.000Z" }] })
 export const RequestBecameJobLaptop: Story = { render: becameJobReq, parameters: laptop, play: heading("This request became a job") }
 export const RequestBecameJobPhone: Story = { render: becameJobReq, parameters: phone }
 

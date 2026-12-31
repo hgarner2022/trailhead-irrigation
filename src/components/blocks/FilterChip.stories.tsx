@@ -18,7 +18,7 @@ function Held(args: FilterChipProps) {
 const meta = {
   title: "Blocks/FilterChip",
   component: FilterChip,
-  args: { label: "Town", options: TOWNS, chosen: [], onChange: () => {} },
+  args: { label: "City", options: TOWNS, chosen: [], onChange: () => {} },
   render: (args) => <Held {...args} />,
 } satisfies Meta<typeof FilterChip>
 export default meta
@@ -31,11 +31,11 @@ export const ChosenValues: Story = { args: { chosen: ["Erie", "Longmont"] } }
 export const ChosenCount: Story = {
   args: { chosen: ["Erie"], summary: "count" },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Town, 1 chosen" }))
+    await userEvent.click(canvas.getByRole("button", { name: "City, 1 chosen" }))
     const menu = within(await within(document.body).findByRole("menu"))
     await userEvent.click(menu.getByRole("menuitemcheckbox", { name: /Longmont/ }))
     // the menu stays open, and the chip counts both
     await expect(menu.getByRole("menuitemcheckbox", { name: /Erie/ })).toBeChecked()
-    await expect(canvas.getByRole("button", { name: "Town, 2 chosen", hidden: true })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "City, 2 chosen", hidden: true })).toBeInTheDocument()
   },
 }

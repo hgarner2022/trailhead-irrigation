@@ -70,12 +70,12 @@ describe("the account's Reschedule", () => {
   })
 })
 
-describe("the July inspection added from the account", () => {
+describe("the mid-season inspection added from the account", () => {
   it("within the exact window asks a day and a time, and says both when it is added", async () => {
     const onAdd = vi.fn()
     render(<AddInspectionDialog pass={passOf(passJob)} voice="customer" today="2027-06-20" days={sampleInspectionDays("2027-06-20")} onAdd={onAdd} />)
     const user = userEvent.setup()
-    await user.click(screen.getByRole("button", { name: "Add July inspection" }))
+    await user.click(screen.getByRole("button", { name: "Add mid-season inspection" }))
     const dialog = within(await screen.findByRole("dialog"))
     expect(dialog.getByRole("button", { name: "Add it" })).toBeDisabled()
     const grid = dialog.getByRole("grid")

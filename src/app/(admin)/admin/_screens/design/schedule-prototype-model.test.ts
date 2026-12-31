@@ -165,7 +165,7 @@ describe("the view", () => {
     expect(columnsFor("week", "2026-11-25", PEOPLE, s.visits, s.meta, "2026-11-25").map((c) => c.day)).toEqual(["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28"])
     expect(columnsFor("day", "2026-11-25", PEOPLE, s.visits, s.meta, "2026-11-25")[0]?.caption).toMatch(/^\d visits/)
   })
-  it("a head carries each person's open time and driving, the towns, and a day nobody has room for reads full", () => {
+  it("a head carries each person's open time and driving, the cities, and a day nobody has room for reads full", () => {
     const s = start()
     const head = columnsFor("day", "2026-11-24", PEOPLE, s.visits, s.meta, "2026-11-25", s.timeOff)[0]!
     expect(head.caption).toMatch(/^\d+ visits?$/)

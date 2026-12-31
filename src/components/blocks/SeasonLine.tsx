@@ -54,7 +54,7 @@ function waitingPreference(v: PassVisit, preferences: Preferences): TimingPrefer
 }
 
 function describeVisit(v: PassVisit, preferences: Preferences): string {
-  if (v.completedAt) return `${v.kind} done on ${writtenDate(v.completedAt)}`
+  if (v.completedAt) return `${v.kind} complete on ${writtenDate(v.completedAt)}`
   if (v.scheduledAt) return `${v.kind} scheduled for ${writtenDate(v.scheduledAt)}`
   const preference = waitingPreference(v, preferences)
   if (preference && v.kind !== "inspection") return `${v.kind} preference ${lower(preferenceLabel(v.kind, preference, preferences?.timing))}`

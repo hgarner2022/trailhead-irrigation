@@ -173,7 +173,7 @@ describe("the tools", () => {
     expect(visit).toMatchObject({ startChosenBy: "customer", scheduledOn: times[0]!.day, startTime: times[0]!.start })
 
     const status = await call("public.bookingStatus", { clientKey: input.clientKey, email: input.contact.email.toUpperCase() })
-    expect(status.out).toEqual({ status: "booked", service: "Repair", day: times[0]!.day, start: times[0]!.start, town: "Erie" })
+    expect(status.out).toEqual({ status: "booked", service: "Sprinkler repair", day: times[0]!.day, start: times[0]!.start, town: "Erie" })
   })
 
   it("answers the same not_found for a wrong email and an unknown key, so a status never says who booked", async () => {

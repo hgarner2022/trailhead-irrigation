@@ -10,7 +10,7 @@ import type { VisitRow } from "./visits-model"
 
 export const visitColumns: GridColumnDef<VisitRow>[] = [
   { id: "name", accessorFn: (r) => r.search, header: "Customer", cell: ({ row }) => row.original.name, meta: { csv: (r) => (r as VisitRow).name } },
-  { id: "town", accessorKey: "town", header: "Town" },
+  { id: "town", accessorKey: "town", header: "City" },
   { id: "kind", accessorKey: "kind", header: "Service", cell: ({ row }) => row.original.kindLabel, meta: { csv: (r) => (r as VisitRow).kindLabel } },
   {
     id: "day",

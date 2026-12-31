@@ -66,7 +66,7 @@ describe("the invoice page", () => {
     const page = (await loadInvoicePage(ctx(), inv.id, { tech: false }))!
     expect(page).toMatchObject({ id: inv.id, number: inv.number, status: "sent", amount: "$145", unpaid: "$145", balance: 145, canRemind: true, canCancel: true, canCollect: true, remindedToday: false })
     expect(page.customer.first.length).toBeGreaterThan(0)
-    expect(page.lines[0]).toMatchObject({ name: "Repair", amount: "$145" })
+    expect(page.lines[0]).toMatchObject({ name: "Sprinkler repair", amount: "$145" })
     expect(page.totals.map((t) => t[0])).toEqual(["Subtotal", "Tax", "Total", "Paid", "Unpaid"])
     expect(page.notes.some((l) => /invoice/i.test(l.what))).toBe(true)
 

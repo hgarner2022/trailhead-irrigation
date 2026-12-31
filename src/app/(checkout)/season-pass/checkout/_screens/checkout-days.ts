@@ -38,7 +38,7 @@ export const DAY_KINDS: readonly DayKind[] = ["turn-on", "inspection", "blowout"
 export const dayWords = longDay
 
 /** The heading over each visit's three cards. */
-export const DAY_HEADINGS: Record<DayKind, string> = { "turn-on": "Your spring turn-on", inspection: "Your July inspection", blowout: "Your fall blowout" }
+export const DAY_HEADINGS: Record<DayKind, string> = { "turn-on": "Your spring turn-on", inspection: "Your mid-season inspection", blowout: "Your fall blowout" }
 
 const same = (a: DayOffer, b: DayOffer) => a.day === b.day && a.personId === b.personId
 

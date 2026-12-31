@@ -208,7 +208,7 @@ describe("settings", () => {
       areas: [...before.areas, { id: "area-new", name: "Area 9", towns: [] }],
     }
     const refused = await actions.saveSettings(after)
-    expect(refused).toMatchObject({ ok: false, message: "Pick at least one town for Area 9 before saving." })
+    expect(refused).toMatchObject({ ok: false, message: "Pick at least one city for Area 9 before saving." })
     expect((await callApi(ctxFor(db, owner), peopleList, { active: "true" })).data).toHaveLength(before.people.length)
 
     const ok = await actions.saveSettings({ ...after, areas: before.areas })
@@ -360,7 +360,7 @@ describe("settings", () => {
     expect(made!.id).not.toBe(id)
     expect((await actions.saveSettings(now)).ok).toBe(true)
   })
-  it("moves a town between areas by writing the area that gives it up first", async () => {
+  it("moves a city between areas by writing the area that gives it up first", async () => {
     const now = await settingsOf()
     const [a, b] = now.areas
     const town = a!.towns[0]!

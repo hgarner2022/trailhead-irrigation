@@ -13,7 +13,7 @@ import type { Meta, ProtoJob, ProtoWorld } from "./schedule-prototype-model"
 
 const R = RYAN_ID
 const A = AARON_ID
-const NAMES: Partial<Record<VisitKind, string>> = { "turn-on": "Spring turn-on", blowout: "Fall blowout", repair: "Repair", inspection: "Mid-season inspection", other: "Water efficiency and drip" }
+const NAMES: Partial<Record<VisitKind, string>> = { "turn-on": "Spring turn-on", blowout: "Fall blowout", repair: "Sprinkler repair", inspection: "Mid-season inspection", other: "Water efficiency and drip" }
 const lengthOf = (kind: VisitKind, zones: number) => (kind === "other" ? 90 : (serviceFor(kind, zones)?.slotMinutes ?? 60))
 
 type Booked = [dayFromToday: number, personId: string, start: string, kind: VisitKind, town: Town, customer: string, address: string, zones?: number]

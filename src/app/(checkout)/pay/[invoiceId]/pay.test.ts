@@ -42,7 +42,7 @@ const nextWeekday = () => {
   while ([0, 6].includes(day.getUTCDay()))
   return day.toISOString().slice(0, 10)
 }
-/** Andrea's repair, done and invoiced: the sent invoice, due 14 days after Nov 17 2026 (the real clock the page reads is far earlier or later, so the tests set `dueOn` themselves). */
+/** Andrea's sprinkler repair, done and invoiced: the sent invoice, due 14 days after Nov 17 2026 (the real clock the page reads is far earlier or later, so the tests set `dueOn` themselves). */
 async function sentBill(price = 145) {
   const at = "2027-05-07T20:00:00Z"
   const v = await callApi(ctxFor(db, writeKey, at), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: nextWeekday(), price })
@@ -71,7 +71,7 @@ describe("the pay page", () => {
     const { invoice } = await sentBill()
     const bill = await billOf(invoice.id)
     expect(bill).toEqual({
-      id: invoice.id, number: invoice.number, firstName: "Andrea", lines: [expect.objectContaining({ name: "Repair", quantity: 1, unitPrice: 145 })],
+      id: invoice.id, number: invoice.number, firstName: "Andrea", lines: [expect.objectContaining({ name: "Sprinkler repair", quantity: 1, unitPrice: 145 })],
       amount: 145, tax: 0, total: 145, dueOn: "2099-12-01", paidOn: null, status: "sent", receiptUrl: null, receiptId: null, savedCard: null,
     })
     expect(JSON.stringify(bill)).not.toMatch(/andrea.test@example|phone|customerId|jobId|payUrl|token/i)

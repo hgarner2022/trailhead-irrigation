@@ -90,13 +90,13 @@ export const Typed: Story = {
   },
 }
 export const SendRefused: Story = {
-  args: { initial: { key: "conversation", id: "customer:c-andrea" }, opts: { failSend: "This customer has no mobile number to text." } },
+  args: { initial: { key: "conversation", id: "customer:c-andrea" }, opts: { failSend: "This customer has no phone number to text." } },
   ...wide,
   play: async ({ userEvent }) => {
     const canvas = within(document.body)
     await userEvent.type(await canvas.findByRole("textbox", { name: "Text to Andrea" }), "Hello")
     await userEvent.click(canvas.getByRole("button", { name: "Send the text" }))
-    await expect(await canvas.findByRole("alert")).toHaveTextContent("This customer has no mobile number to text.")
+    await expect(await canvas.findByRole("alert")).toHaveTextContent("This customer has no phone number to text.")
   },
 }
 

@@ -103,7 +103,7 @@ export function billingWords(state: JobMoneyState, m: Pick<SoldJobMoney, "total"
 }
 
 export const SOURCE_WORDS: Record<SoldJob["source"], string> = { checkout: "website", office: "office", site: "site", renewal: "renewal" }
-export const KIND_WORDS_JOB: Record<JobKind, string> = { pass: "Season Pass", repair: "Repair", install: "Installation", other: "Other" }
+export const KIND_WORDS_JOB: Record<JobKind, string> = { pass: "Season Pass", repair: "Sprinkler repair", install: "Installation", other: "Other" }
 
 /** The line a job takes its name from: its first live line, else (every line canceled with the job) its first line, so a canceled job keeps its name. */
 const namingLine = (job: Pick<SoldJob, "lines">) => job.lines?.find((l) => !l.cancelledAt) ?? job.lines?.[0]

@@ -59,7 +59,7 @@ describe("the Invoices list", () => {
     render(<InvoicesScreenStandalone rows={[]} totals={NO_TOTALS} monthName="November" actions={fakeActions()} />)
     expect(screen.getByText("No invoices yet.")).toBeInTheDocument()
     expect(screen.getByText("Nothing past due")).toBeInTheDocument()
-    expect(screen.getByText("An invoice shows here when a done job is sent to be paid.")).toBeInTheDocument()
+    expect(screen.getByText("An invoice shows here when a complete job is sent to be paid.")).toBeInTheDocument()
   })
 
   it("confirms a reminder with its exact effect, then sends it", async () => {

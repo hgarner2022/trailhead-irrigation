@@ -136,7 +136,7 @@ describe("schedule.offerDays", () => {
     expect(days.map((d) => d.start)).toEqual(offers.map((o) => o.slots[0]!.start))
   })
 
-  it("puts the visit on a person who works the weekday and the town's area", async () => {
+  it("puts the visit on a person who works the weekday and the city's area", async () => {
     const { days } = await offer({ town: "Lafayette" })
     for (const d of days) {
       const [truck] = await db.select().from(s.person).where(eq(s.person.id, d.personId!))

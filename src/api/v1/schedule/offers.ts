@@ -3,7 +3,7 @@ import type { Ctx } from "../../core/context"
 import { Day, Id, mountainDay } from "../shared"
 
 /** The street a new booking is for, as words: the server finds its point (`streetPoint`). Left out, or not found, the town centre stands in. */
-export const StreetInput = z.string().trim().max(200).optional().describe("The street address the visit is for, e.g. `480 Briggs St`, in the town given. Times are then worked out from that address. Optional; give the same street everywhere a time is offered, held or booked (`bookings.create` reads it from `property.address`).")
+export const StreetInput = z.string().trim().max(200).optional().describe("The street address the visit is for, e.g. `480 Briggs St`, in the city given. Times are then worked out from that address. Optional; give the same street everywhere a time is offered, held or booked (`bookings.create` reads it from `property.address`).")
 
 /** One open start time on an offered day, with the person it belongs to. The office reads all of it; a customer reads `CustomerOfferOut` instead. */
 export const OfferSlotOut = z.object({
@@ -21,9 +21,9 @@ export const OfferSlotOut = z.object({
 export const OfferOut = z.object({
   day: Day,
   label: z.string().nullable().describe("\"We're already in Erie that day.\", \"We're close by that day.\", \"Soonest open day.\", or \"Soonest we can come.\" for a repair's first."),
-  tier: z.union([z.literal(0), z.literal(1), z.literal(2)]).describe("0: stops in the customer's town that day; 1: a stop within ten minutes' drive; 2: any open day."),
+  tier: z.union([z.literal(0), z.literal(1), z.literal(2)]).describe("0: stops in the customer's city that day; 1: a stop within ten minutes' drive; 2: any open day."),
   best: z.boolean().describe("The day that holds the recommended start."),
-  same: z.number().int().describe("Stops already on the day in the customer's town."),
+  same: z.number().int().describe("Stops already on the day in the customer's city."),
   near: z.number().nullable().describe("Drive minutes to the nearest stop that day; null when there are none."),
   slots: z.array(OfferSlotOut).describe("The day's open start times, lowest score first."),
 })

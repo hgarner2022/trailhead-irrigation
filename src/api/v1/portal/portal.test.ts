@@ -60,8 +60,8 @@ describe("jobs.list and jobs.get", () => {
     const inv = await callApi(office(), invoicesSend, { jobId: v.jobId })
     const { data } = await callApi(me(dana), jobsList, {})
     const job = data.find((j) => j.id === v.jobId)!
-    expect(job).toMatchObject({ kind: "repair", name: "Repair", passId: null, stage: "done", total: 145, money: { paid: 0, owed: 145, words: "Invoice sent" } })
-    expect(job.visits).toMatchObject([{ id: v.id, kind: "repair", name: "Repair", status: "completed", reschedule: "no", cancel: "no" }])
+    expect(job).toMatchObject({ kind: "repair", name: "Sprinkler repair", passId: null, stage: "done", total: 145, money: { paid: 0, owed: 145, words: "Invoice sent" } })
+    expect(job.visits).toMatchObject([{ id: v.id, kind: "repair", name: "Sprinkler repair", status: "completed", reschedule: "no", cancel: "no" }])
     expect(job.visits[0]!.completedOn).toBe(job.visits[0]!.scheduledOn) // a done visit carries the day it was done
     expect(job.invoices).toMatchObject([{ id: inv.id, status: "sent", total: 145, paidOn: null }])
     expect(job.invoices[0]!.payUrl).toMatch(new RegExp(`^/pay/${inv.id}\\?token=`))
@@ -162,14 +162,14 @@ describe("payments.receipt", () => {
     const pay = await callApi(office(), paymentsRecord, { jobId: v.jobId, amount: 145, method: "cash" })
     await db.update(s.invoice).set({ paymentId: pay.id, paidOn: "2027-05-07" }).where(eq(s.invoice.id, invoice.id))
     const receipt = await callApi(me(dana), paymentsReceipt, { id: pay.id })
-    expect(receipt.lines).toEqual([{ name: "Repair", quantity: 1, unitPrice: 145 }, { name: "Tax", quantity: 1, unitPrice: 12 }])
+    expect(receipt.lines).toEqual([{ name: "Sprinkler repair", quantity: 1, unitPrice: 145 }, { name: "Tax", quantity: 1, unitPrice: 12 }])
   })
 
   it("builds a printable receipt from a check payment, for its own customer only", async () => {
     const v = await doneRepair(dana, 80)
     const pay = await callApi(office(), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 80, method: "check", reference: "1043" })
     const receipt = await callApi(me(dana), paymentsReceipt, { id: pay.id })
-    expect(receipt).toMatchObject({ id: pay.id, amount: 80, method: "check", reference: "1043", jobName: "Repair", lines: [{ name: "Repair", quantity: 1, unitPrice: 80 }], receiptUrl: null })
+    expect(receipt).toMatchObject({ id: pay.id, amount: 80, method: "check", reference: "1043", jobName: "Sprinkler repair", lines: [{ name: "Sprinkler repair", quantity: 1, unitPrice: 80 }], receiptUrl: null })
     expect(receipt.business.phone).toBe("(970) 692-7270")
     await expect(callApi(me(andrea), paymentsReceipt, { id: pay.id })).rejects.toMatchObject({ code: "forbidden" })
     await expect(callApi(me(dana), paymentsReceipt, { id: "nope" })).rejects.toMatchObject({ code: "not_found" })
@@ -261,7 +261,7 @@ describe("visits.areaDays and visits.pick for a one-off job and the 24-hour cut-
     expect(late).toMatchObject({ reschedule: "text", cancel: "text" })
   })
 
-  // every service booked online, not only the three with a season (the owner's repair, booked online and 8 days out, had no Reschedule)
+  // every service booked online, not only the three with a season (the owner's sprinkler repair, booked online and 8 days out, had no Reschedule)
   it.each(["repair", "rachio-install-8", "turn-on-8"])("lets the customer move a booked %s to a day and an exact time the offer rule has", async (serviceKey) => {
     const at = "2027-04-20T15:00:00Z"
     const v = await callApi(office(at), visitsCreate, { customerId: dana, serviceKey, scheduledOn: "2027-05-12", startTime: "10:00", price: 145, confirm: true })
@@ -288,7 +288,7 @@ describe("visits.areaDays and visits.pick for a one-off job and the 24-hour cut-
       await expect(callApi(me(dana, at), visitsPick, { id: v.id, day: "2027-05-14", start: "10:00" })).rejects.toMatchObject(refusal)
       await expect(callApi(office(at), visitsAreaDays, { id: v.id })).resolves.toHaveProperty("days")
     }
-    // the larger repair shares its kind with the repair a customer books: the line's own service decides
+    // the larger repair shares its kind with the sprinkler repair a customer books: the line's own service decides
     for (const serviceKey of ["install", "repair-large", "consult"]) await expectByText(await callApi(office(at), visitsCreate, { customerId: dana, serviceKey, scheduledOn: "2027-05-12", price: 145, confirm: true }))
     const repair = await callApi(office(at), visitsCreate, { customerId: dana, serviceKey: "repair", scheduledOn: "2027-05-12", price: 145, confirm: true })
     await db.update(s.service).set({ active: false }).where(eq(s.service.key, "repair"))

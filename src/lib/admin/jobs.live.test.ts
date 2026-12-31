@@ -338,7 +338,7 @@ describe("Home after Done: Complete, unpaid, and Card not charged", () => {
     const today = await doneOn(TODAY, "2027-06-08")
     expect(await rowsFor(today.id)).toEqual([])
     const yesterday = await doneOn("2027-04-19", "2027-06-09")
-    expect(await rowsFor(yesterday.id)).toEqual([expect.objectContaining({ kind: "charge-not-pressed", visitId: yesterday.id, jobId: yesterday.jobId, amount: 145, message: expect.stringMatching(/^Card not charged for Andrea's repair, \$145 unpaid$/) })])
+    expect(await rowsFor(yesterday.id)).toEqual([expect.objectContaining({ kind: "charge-not-pressed", visitId: yesterday.id, jobId: yesterday.jobId, amount: 145, message: expect.stringMatching(/^Card not charged for Andrea's sprinkler repair, \$145 unpaid$/) })])
     // paid another way: the row is gone, and nothing was charged
     await callApi(ctxFor(db, writeKey, NOW), paymentsRecord, { jobId: yesterday.jobId, visitId: yesterday.id, amount: 145, method: "check" })
     expect(await rowsFor(yesterday.id)).toEqual([])

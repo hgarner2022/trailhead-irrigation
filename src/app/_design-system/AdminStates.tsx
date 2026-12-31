@@ -21,7 +21,7 @@ export function AdminStates() {
           <EmptyState size="sm" title="No payments yet." />
         </DsItem>
         <DsItem name="EmptyState, with an icon" use="A page-level empty with a small icon and one action.">
-          <EmptyState icon={CalendarX} title="Nothing booked today." line="Jobs with no day wait on the Schedule." />
+          <EmptyState icon={CalendarX} title="Nothing booked today." line="Unscheduled jobs wait on the Schedule." />
         </DsItem>
       </DsGroup>
 

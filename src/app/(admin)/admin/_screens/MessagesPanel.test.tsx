@@ -140,11 +140,11 @@ describe("the Messages drawer", () => {
 
   it("shows a refused send under the box and keeps the words", async () => {
     open("?conversation=customer%3Ac-andrea")
-    render(<Unread actions={fakeActions({ failSend: "This customer has no mobile number to text." })}><p>page</p></Unread>)
+    render(<Unread actions={fakeActions({ failSend: "This customer has no phone number to text." })}><p>page</p></Unread>)
     const panel = within(await screen.findByRole("dialog"))
     await userEvent.type(await box(), "Hello")
     await userEvent.click(panel.getByRole("button", { name: "Send the text" }))
-    expect(await panel.findByRole("alert")).toHaveTextContent("This customer has no mobile number to text.")
+    expect(await panel.findByRole("alert")).toHaveTextContent("This customer has no phone number to text.")
     expect(await box()).toHaveValue("Hello")
   })
 

@@ -29,8 +29,8 @@ export const receiptOf = {
   business: { name: "Trailhead Lawn & Irrigation LLC", phone: "(970) 692-7270" },
   customerName: "Andrea Dalton",
   address: "480 Briggs St",
-  jobName: "Repair",
-  lines: [{ name: "Repair", quantity: 1, unitPrice: priceOf("repair") }],
+  jobName: "Sprinkler repair",
+  lines: [{ name: "Sprinkler repair", quantity: 1, unitPrice: priceOf("repair") }],
   amount: priceOf("repair"),
   method: "card_now" as const,
   reference: null,
@@ -41,7 +41,7 @@ export const receiptOf = {
 }
 
 /** The invoice the pay page shows: the April 8 repair, $145 (the catalogue's repair visit), due April 22, with the card on file only when the prototype says there is one. */
-export const billOf = (invoice: { id: string; number: string; dueOn: string } | undefined, payCard: "none" | "saved") => ({ id: invoice?.id ?? "inv_1", number: invoice?.number ?? "INV-2027-0001", firstName: "Andrea", serviceName: "repair", address: "480 Briggs St", lines: [{ name: "Repair", description: "One hour on site, parts at cost.", quantity: 1, unitPrice: priceOf("repair") }], tax: 0, total: priceOf("repair"), dueOn: invoice?.dueOn ?? "2027-04-22", paidOn: null as string | null, status: "sent" as "sent" | "paid", receiptUrl: null, savedCard: payCard === "saved" ? "Visa ending 4242" : null, report: reportFor("repair", 4, 2, "") })
+export const billOf = (invoice: { id: string; number: string; dueOn: string } | undefined, payCard: "none" | "saved") => ({ id: invoice?.id ?? "inv_1", number: invoice?.number ?? "INV-2027-0001", firstName: "Andrea", serviceName: "sprinkler repair", address: "480 Briggs St", lines: [{ name: "Sprinkler repair", description: "One hour on site, parts at cost.", quantity: 1, unitPrice: priceOf("repair") }], tax: 0, total: priceOf("repair"), dueOn: invoice?.dueOn ?? "2027-04-22", paidOn: null as string | null, status: "sent" as "sent" | "paid", receiptUrl: null, savedCard: payCard === "saved" ? "Visa ending 4242" : null, report: reportFor("repair", 4, 2, "") })
 
 /** The website checkout bought in August (the Mid-season story): the answers up to the zones step, the pass already down to the blowout. */
 export const MID_SEASON: Partial<CheckoutFields> = { address: HOME_PLACE.label, place: HOME_PLACE, town: "Erie", access: "yes", accessNote: "Gate code 4471, controller in the garage.", zones: ZONES, inspection: false, turnOnPreference: "earlier", blowoutPreference: "recommended", firstName: "Andrea", lastName: "Dalton", email: "andrea.dalton@example.com", phone: "(970) 555-0123" }

@@ -119,7 +119,7 @@ export const undoDone = async (visitId: string): Promise<ActionOutcome> => act((
 export const recordPayment = async (visitId: string, paidBy: PaidBy): Promise<ActionOutcome> =>
   act(async (ctx) => {
     const visit = await callApi(ctx, visitsGet, { id: visitId })
-    if (visit.status !== "completed") throw new ApiError("unprocessable", "Mark the visit done first")
+    if (visit.status !== "completed") throw new ApiError("unprocessable", "Mark the visit complete first")
     const owed = visit.amount - paidTotal([...visit.payments, ...visit.jobPaymentShares])
     if (visit.amount > 0 && owed <= 0) throw new ApiError("conflict", "This visit is already paid")
     await callApi(ctx, paymentsRecord, { jobId: visit.jobId, visitId, amount: visit.amount > 0 ? owed : (paidBy.amount ?? 0), method: paidBy.method, ...(paidBy.reference ? { reference: paidBy.reference } : {}) })

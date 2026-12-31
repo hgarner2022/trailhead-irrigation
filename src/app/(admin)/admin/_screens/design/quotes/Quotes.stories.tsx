@@ -68,7 +68,7 @@ const fresh = () => createQuoteStore()
 const priced = (deposit?: { mode: "dollars" | "percent"; value: string }) => () => {
   const s = fresh()
   s.updateLine(DANA, "d1", { name: "Zone 3 line", description: "A new line for zone 3 by the driveway.", amount: 380 })
-  s.addLine(DANA, { name: "Sprinkler repair visit", amount: 145 })
+  s.addLine(DANA, { name: "Sprinkler repair", amount: 145 })
   if (deposit) s.setDeposit(DANA, deposit)
   return s
 }

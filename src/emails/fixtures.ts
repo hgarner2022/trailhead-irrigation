@@ -12,7 +12,7 @@ const lines = [
   { name: "Repair", amount: 145, quantity: 1, unitPrice: 145 },
   { name: "Extra zones", amount: 20, quantity: 2, unitPrice: 10 },
 ]
-const invoice = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "480 Briggs St", who: "Ryan", day: "2027-05-04", lines, amount: 165, subtotal: 165, tax: 13, total: 178, dueOn: "2027-05-21", payUrl: `${ORIGIN}/pay/inv1?token=abc` }
+const invoice = { ...base, invoiceNumber: "INV-2027-0001", visitName: "sprinkler repair", address: "480 Briggs St", who: "Ryan", day: "2027-05-04", lines, amount: 165, subtotal: 165, tax: 13, total: 178, dueOn: "2027-05-21", payUrl: `${ORIGIN}/pay/inv1?token=abc` }
 
 const quote = { ...base, number: "Q-2027-0007", serviceName: "Christmas lights", address: "480 Briggs St", lines: [{ name: "Roofline lights", amount: 900 }, { name: "Porch columns", amount: 300 }], total: 1200, quoteUrl: `${ORIGIN}/quote/Q-2027-0007?token=abc` }
 
@@ -31,8 +31,8 @@ export const EMAIL_FIXTURES: Record<EmailKind, Record<string, unknown>> = {
   "date-moved": { ...base, visit },
   "day-before": { ...base, visit },
   "date-confirm": { ...base, visit },
-  receipt: { ...base, serviceName: "repair", address: "480 Briggs St", paidOn: "2027-05-05", card: "Visa ending 4242", amount: 178, who: "Ryan", day: "2027-05-05", number: "R-1A2B3C4D", lines, subtotal: 165, tax: 13, total: 178, nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://www.trailheadirrigation.com/account/receipts/pay_1" },
-  refund: { ...base, amount: 145, serviceName: "repair", address: "480 Briggs St", card: "Visa ending 4242", refundedOn: "2027-05-07", number: "R-9F8E7D6C" },
+  receipt: { ...base, serviceName: "sprinkler repair", address: "480 Briggs St", paidOn: "2027-05-05", card: "Visa ending 4242", amount: 178, who: "Ryan", day: "2027-05-05", number: "R-1A2B3C4D", lines, subtotal: 165, tax: 13, total: 178, nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://www.trailheadirrigation.com/account/receipts/pay_1" },
+  refund: { ...base, amount: 145, serviceName: "sprinkler repair", address: "480 Briggs St", card: "Visa ending 4242", refundedOn: "2027-05-07", number: "R-9F8E7D6C" },
   invoice,
   "invoice-reminder": invoice,
   quote,
@@ -80,11 +80,11 @@ export const EMAIL_LABELS: Record<EmailKind | "sign-in", string> = {
  * and `TRIP_STEPS` in the admin trip fixtures read the same; src/emails/visit-report.test.ts holds them equal), the first `done` items ticked, and the photos Ryan shared with
  * the customer (`shown_to_customer` on a visit that is done). No notes and no captions: the data has none to show.
  */
-export const REPORT_STEPS: Record<"repair" | "spring turn-on" | "fall blowout" | "July inspection", readonly string[]> = {
+export const REPORT_STEPS: Record<"repair" | "spring turn-on" | "fall blowout" | "mid-season inspection", readonly string[]> = {
   repair: CHECKLISTS.repair!,
   "spring turn-on": CHECKLISTS["turn-on"]!,
   "fall blowout": CHECKLISTS.blowout!,
-  "July inspection": CHECKLISTS.inspection!,
+  "mid-season inspection": CHECKLISTS.inspection!,
 }
 export const REPORT_PHOTOS = ["/images/sprinkler-head.jpg", "/images/sprinkler-repair.jpg"]
 /** `origin` is the site's for an email (a photo's address must be absolute there) and empty for a page (`""`, a path on the same site). */

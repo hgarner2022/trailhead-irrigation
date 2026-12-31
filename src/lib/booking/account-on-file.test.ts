@@ -16,7 +16,7 @@ describe("a signed-in customer's properties on the booking form", () => {
     expect(none).not.toHaveProperty("place")
     expect(none.firstName).toBe("Andrea")
   })
-  it("leaves out a property with no town, one in a town no longer served, and a second row for the same address", () => {
+  it("leaves out a property with no city, one in a city no longer served, and a second row for the same address", () => {
     const p = andrea.properties[0]!
     expect(accountOnFile({ ...andrea, properties: [{ ...p, town: null as never }] }, area).properties).toEqual([])
     expect(accountOnFile(andrea, serviceAreaOf({ zips: { "80501": "Longmont" } })).properties).toEqual([])

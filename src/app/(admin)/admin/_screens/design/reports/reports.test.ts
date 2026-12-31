@@ -113,7 +113,7 @@ describe("revenue while Jobber is still in use", () => {
 })
 
 describe("work, quotes and the Season Pass", () => {
-  it("counts complete visits by service and by town to the same total, Season Pass and one-off apart", () => {
+  it("counts complete visits by service and by city to the same total, Season Pass and one-off apart", () => {
     const year = range("this-year")
     const service = workTotals(workRows(WORLD_WORK, year, "service"))
     const town = workTotals(workRows(WORLD_WORK, year, "town"))

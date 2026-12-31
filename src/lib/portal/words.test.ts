@@ -22,11 +22,11 @@ describe("days", () => {
 describe("visitPill", () => {
   it("uses the customer's words for every state", () => {
     expect(visitPill({ status: "scheduled" })).toEqual({ status: "scheduled", label: "Booked" })
-    expect(visitPill({ status: "completed" }).label).toBe("Done")
+    expect(visitPill({ status: "completed" }).label).toBe("Complete")
     expect(visitPill({ status: "cancelled" }).label).toBe("Canceled")
     expect(visitPill({ status: "skipped" }).label).toBe("Canceled")
-    expect(visitPill({ status: "unscheduled" }).label).toBe("Not scheduled yet")
-    expect(visitPill({ status: "unscheduled", notDoneReason: "no water on" }).label).toBe("Needs a new day")
+    expect(visitPill({ status: "unscheduled" }).label).toBe("Unscheduled")
+    expect(visitPill({ status: "unscheduled", notDoneReason: "no water on" }).label).toBe("Unscheduled")
   })
 })
 

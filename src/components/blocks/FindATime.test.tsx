@@ -81,11 +81,11 @@ describe("FindATime", () => {
     rerender(<FindATime {...base} estimated={false} />)
     expect(screen.queryByText("Drive times are estimates.")).toBeNull()
   })
-  it("says when nothing is open and when the address is outside the six towns", () => {
+  it("says when nothing is open and when the address is outside the six cities", () => {
     const { rerender } = render(<FindATime {...base} state="none" noneBefore="Nov 30" />)
     expect(screen.getByText("No open day before Nov 30.")).toBeInTheDocument()
     rerender(<FindATime {...base} state="outside" />)
-    expect(screen.getByText("Outside the six towns.")).toBeInTheDocument()
+    expect(screen.getByText("Outside the six cities.")).toBeInTheDocument()
   })
   it("moves the pick with the arrow keys", async () => {
     const onPick = vi.fn()

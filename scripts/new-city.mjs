@@ -37,7 +37,7 @@ export const draft = {
   soilType: "TODO",
   housingAge: "TODO",
   cityNote: "TODO internal context, not rendered.",
-  introText: "Trailhead serves ${name}. We install, repair, winterize and turn on sprinkler systems across town.",
+  introText: "Trailhead serves ${name}. We install, repair, winterize and turn on sprinkler systems across the city.",
   whyLocal: "TODO one or two sentences.",
   faqs: [
     { question: "Does ${name} have watering restrictions?", answer: "TODO" },
@@ -49,11 +49,11 @@ export const draft = {
   guide: {
     placeImage: "/images/${slug}-TODO.jpg",
     placeAlt: "TODO what the photo shows, ${name}, Colorado",
-    // wateringDaysPerWeek: "2", // only if the town states a number
+    // wateringDaysPerWeek: "2", // only if the city states a number
     // rebate: { label: "TODO", href: "/water-rebates/${slug}" }, // only if a rebate page exists
     rulesCheckedOn: "${today}",
     neighborhoods: ["TODO", "TODO", "TODO", "TODO", "TODO"],
-    ryanNote: "TODO two to four sentences in Ryan's voice about what he likes about working in ${name} and where he works. Warm, about the town, never a list of problems.",
+    ryanNote: "TODO two to four sentences in Ryan's voice about what he likes about working in ${name} and where he works. Warm, about the city, never a list of problems.",
     serviceNotes: {
       "/spring-turn-on": "TODO one local sentence.",
       "/sprinkler-repair": "TODO one local sentence.",

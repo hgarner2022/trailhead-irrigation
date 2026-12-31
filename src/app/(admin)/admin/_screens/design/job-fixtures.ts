@@ -219,7 +219,7 @@ function buildJob(state: JobState): JobPageData {
   const scheduledMsgs = [msg("m1", "2026-11-12T16:30:00Z", "sms", "date-set", "Hey, this is Ryan with Trailhead Lawn & Irrigation. Your repair is Wed, Nov 18.")]
   switch (state) {
     case "unscheduled":
-      return { ...base, pastVisits: [], pastTotal: 0, pills: [{ status: "needs-a-day" }], when: day("No day yet", "Any time").map((r) => (r[0] === "Who" ? ["Who", "No one yet"] : r)), billing: waiting, totals: openTotals, notes: [ADDED("n1")], messages: [], footer: { primary: act("Schedule"), secondary: [act("Mark complete"), act("Send a message")], more: more("Edit", "Add a note"), destructive: act("Cancel job") } }
+      return { ...base, pastVisits: [], pastTotal: 0, pills: [{ status: "needs-a-day" }], when: day("Unscheduled", "Any time").map((r) => (r[0] === "Who" ? ["Who", "No one yet"] : r)), billing: waiting, totals: openTotals, notes: [ADDED("n1")], messages: [], footer: { primary: act("Schedule"), secondary: [act("Mark complete"), act("Send a message")], more: more("Edit", "Add a note"), destructive: act("Cancel job") } }
     case "scheduled":
       return { ...base, pills: [{ status: "scheduled" }], when: day("Wed, Nov 18", "9:00 am"), billing: waiting, totals: openTotals, notes: [ADDED("n1"), { id: "n2", at: "2026-11-12T16:30:00Z", actor: "Ryan", what: "Set the day to Wed, Nov 18", kind: "event" }], messages: scheduledMsgs, footer: { primary: act("Move"), secondary: [act("Mark complete"), act("Send a message")], more: more("Edit", "Add a note"), destructive: act("Cancel job") } }
     case "on-the-way":
@@ -254,7 +254,7 @@ function buildJob(state: JobState): JobPageData {
 }
 
 export const STATE_NOTES: Record<JobState, string> = {
-  unscheduled: "Ryan sees a repair with no day. The one primary action is Schedule.",
+  unscheduled: "Ryan sees an unscheduled repair. The one primary action is Schedule.",
   scheduled: "Ryan sees the day, who and the time. The one primary action is Move; Mark complete is one tap beside it.",
   today: "Ryan sees today with the time the customer was told. The one primary action is On my way: it opens its confirmation (Text Andrea that Ryan is on the way to 480 Briggs St.) and on Send the job becomes Active and Mark complete takes over. More has Start without texting for a customer with no mobile.",
   "on-the-way": "Ryan pressed On my way and sent the text, so the job is Active since 9:12 am, in the band under the time. The one primary action is Mark complete, which leads to How is this paid?.",

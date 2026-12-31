@@ -138,7 +138,7 @@ function Row({ item, now, onAction, onDismiss, readOnly, noDismiss }: { item: At
 
 export function NeedsAttention({ items, now, onAction, onDismiss, readOnly, noDismiss, className }: NeedsAttentionProps) {
   if (items.length === 0) {
-    return <EmptyState className={className} title="Nothing needs you." line="Failed cards, jobs with no day and late jobs show up here." />
+    return <EmptyState className={className} title="Nothing needs you." line="Failed cards, unscheduled jobs and late jobs show up here." />
   }
   const at = now ?? new Date().toISOString()
   return (

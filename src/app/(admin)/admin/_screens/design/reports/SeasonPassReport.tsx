@@ -30,7 +30,7 @@ const statusWords = (p: PassReportRow) => (p.canceledOn ? "Canceled" : p.cardFai
 const COLUMNS: GridColumnDef<PassReportRow>[] = [
   { id: "customer", accessorFn: (p) => `${p.customer.name} ${p.customer.street} ${p.number}`, header: "Customer", meta: { href: (p) => recordHref.job((p as PassReportRow).id), csv: (p) => (p as PassReportRow).customer.name }, cell: ({ row }) => <span className="whitespace-nowrap">{row.original.customer.name}</span> },
   { id: "pass", accessorFn: (p) => p.number, header: "Pass", cell: ({ row }) => <span className="whitespace-nowrap">{row.original.number}</span> },
-  { id: "town", accessorFn: (p) => p.customer.town, header: "Town" },
+  { id: "town", accessorFn: (p) => p.customer.town, header: "City" },
   { id: "season", accessorFn: (p) => String(p.season), header: "Season" },
   { id: "status", accessorFn: statusWords, header: "Status", cell: ({ row: { original: p } }) => (p.canceledOn ? <StatusPill status="cancelled" label="Canceled" /> : p.cardFailed ? <StatusPill status="failed" label="Card failed" /> : p.expired ? <StatusPill status="lapsed" /> : <StatusPill status="active" />) },
   { id: "visits", accessorFn: (p) => p.visitsDone, header: "Visits", meta: { csv: (p) => `${(p as PassReportRow).visitsDone} of ${(p as PassReportRow).visitsTotal} complete` }, cell: ({ row: { original: p } }) => <span className="whitespace-nowrap">{`${p.visitsDone} of ${p.visitsTotal} complete`}</span> },
@@ -91,7 +91,7 @@ export function SeasonPassReport({ passes, season, today, onBack }: SeasonPassRe
           { column: "season", label: "Season", options: [season, last].map((s) => ({ value: String(s), label: String(s) })) },
           { column: "status", label: "Status", options: ["Active", "Canceled", "Failed", ...(rows.some((p) => statusWords(p) === "Expired") ? ["Expired"] : [])].map((s) => ({ value: s, label: s === "Failed" ? "Card failed" : s })) },
           { column: "carried", label: "Carried on", options: ["Carried on", "New", "A visit still ahead", "Canceled"].map((s) => ({ value: s, label: s })) },
-          { column: "town", label: "Town", options: TOWNS.map((t) => ({ value: t, label: t })) },
+          { column: "town", label: "City", options: TOWNS.map((t) => ({ value: t, label: t })) },
         ]}
         defaultFilters={[{ column: "season", values: [String(season)] }]}
         hiddenColumns={["season"]}

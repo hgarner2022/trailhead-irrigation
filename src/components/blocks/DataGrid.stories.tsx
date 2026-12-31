@@ -15,13 +15,13 @@ const clients = snapshot.clients as Client[]
 
 const option = (value: string, label = value) => ({ value, label })
 const FILTERS = [
-  { column: "town", label: "Town", options: ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"].map((t) => option(t)) },
+  { column: "town", label: "City", options: ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"].map((t) => option(t)) },
   { column: "status", label: "Status", options: (["pending", "active", "cancelled", "lapsed"] as const).map((s) => option(s, statusLabel(s))) },
 ]
 
 const clientColumns: GridColumnDef<Client>[] = [
   { id: "firstName", accessorKey: "firstName", header: "Name" },
-  { id: "town", accessorKey: "town", header: "Town" },
+  { id: "town", accessorKey: "town", header: "City" },
   { id: "lastVisitAt", accessorKey: "lastVisitAt", header: "Last visit", cell: ({ getValue }) => (getValue() ? shortDate(String(getValue())) : "") },
   { id: "hasPass", accessorKey: "hasPass", header: "Pass", cell: ({ getValue }) => (getValue() ? "Season Pass" : "") },
 ]

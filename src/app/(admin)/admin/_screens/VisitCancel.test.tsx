@@ -52,7 +52,7 @@ describe("the Cancel visit dialog", () => {
 
   it("keeps the money sentence and the destructive Keep it", () => {
     const { dialog } = open({ id: "cx", phone: "+13035550111" })
-    expect(dialog.getByText(/Cancel Dana Reed's repair on Tue, Nov 24\?/)).toBeInTheDocument()
+    expect(dialog.getByText(/Cancel Dana Reed's sprinkler repair on Tue, Nov 24\?/)).toBeInTheDocument()
     expect(dialog.getByText(/\$145 will not be charged/)).toBeInTheDocument()
     expect(dialog.getByRole("button", { name: "Keep it" })).toBeInTheDocument()
   })
@@ -102,7 +102,7 @@ describe("the Cancel visit dialog", () => {
 
     it("cancels the job, not the visit, with the same title, money sentence, text choice and line", async () => {
       const { cancel, cancelJob, dialog } = openWhole({ id: "cx", phone: "+13035550111" })
-      expect(dialog.getByText(/Cancel Dana Reed's repair on Tue, Nov 24\?/)).toBeInTheDocument()
+      expect(dialog.getByText(/Cancel Dana Reed's sprinkler repair on Tue, Nov 24\?/)).toBeInTheDocument()
       expect(dialog.getByText(/\$145 will not be charged/)).toBeInTheDocument()
       await userEvent.type(dialog.getByLabelText("A line for the text"), "Rain on Tuesday")
       await userEvent.click(dialog.getByRole("button", { name: "Cancel and text the customer" }))

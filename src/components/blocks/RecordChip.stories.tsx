@@ -77,7 +77,7 @@ export const DayChipAndNoDay: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       <RecordChip kind="day" name="Tue, Nov 24 at 9:00 am" href={P.day!.href} preview={P.day} />
-      <span className="text-base text-muted-foreground">No day yet</span>
+      <span className="text-base text-muted-foreground">Unscheduled</span>
     </div>
   ),
   globals: laptop,

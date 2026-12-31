@@ -229,7 +229,7 @@ export default async function ChristmasLightsPage() {
               )}
             >
               <Phone className="w-4 h-4" />
-              Get a Free Quote
+              Request a quote
             </a>
             <p className="type-site-small text-white/60 mt-4">
               Call {company.phoneDisplay} and we will come look at the house.

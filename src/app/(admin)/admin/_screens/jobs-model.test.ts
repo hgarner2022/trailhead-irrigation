@@ -26,10 +26,10 @@ describe("jobRows", () => {
   it("names the job: a pass by its number, a one-off by its work", () => {
     const pass = rows.find((r) => r.id === "job_p-office")!
     expect(pass).toMatchObject({ kind: "pass", title: "Season Pass TH-2027-0014", name: "Dana Reed", property: "12 Elm St, Erie" })
-    expect(row("job-d")).toMatchObject({ title: "Repair", kindLabel: "Repair" })
+    expect(row("job-d")).toMatchObject({ title: "Sprinkler repair", kindLabel: "Sprinkler repair" })
     expect(row("job-b")).toMatchObject({ title: "Installation" })
     expect(jobHeading({ kind: "pass", passNumber: "TH-2027-0007", lines: [] }, 2027)).toBe("Season Pass TH-2027-0007 · 2027")
-    expect(jobHeading({ kind: "repair", lines: [], soldOn: "2026-11-03" }, 2026)).toBe("Repair · sold Nov 3")
+    expect(jobHeading({ kind: "repair", lines: [], soldOn: "2026-11-03" }, 2026)).toBe("Sprinkler repair · sold Nov 3")
   })
 
   it("says when and how it was sold", () => {
@@ -173,7 +173,7 @@ describe("the Job filter lists every service", () => {
     const names = serviceOptions(undefined, []).map((o) => o.label)
     expect(names[0]).toBe("Season Pass")
     expect(names).toContain("Spring turn-on & system check")
-    expect(names.slice(1, 5)).toEqual(["Sprinkler repair visit", "Spring turn-on & system check", "Fall blowout & winterization", "Mid-season inspection & tune-up"])
+    expect(names.slice(1, 5)).toEqual(["Sprinkler repair", "Spring turn-on & system check", "Fall blowout & winterization", "Mid-season inspection"])
     expect(names.filter((n) => /zones/.test(n))).toEqual([])
     expect(new Set(names).size).toBe(names.length)
     expect(names).not.toContain("Other")
@@ -186,8 +186,8 @@ describe("the Job filter lists every service", () => {
     expect(serviceOptions(services as never, []).map((o) => o.label)).not.toContain("Christmas lights")
   })
 
-  it("matches a repair job to the repair service, by its line or by the kind it already has", () => {
-    expect(jobService({ kind: "repair", lines: [line("Repair")] }, groups)).toBe("repair")
+  it("matches a repair job to the sprinkler repair service, by its line or by the kind it already has", () => {
+    expect(jobService({ kind: "repair", lines: [line("Sprinkler repair")] }, groups)).toBe("repair")
     expect(jobService({ kind: "repair", lines: [] }, groups)).toBe("repair")
     expect(jobService({ kind: "repair", lines: [line("Larger sprinkler repair")] }, groups)).toBe("repair-large")
   })
@@ -204,7 +204,7 @@ describe("the Job filter lists every service", () => {
   })
 
   it("reads the first line that is not canceled, and calls a custom line Other", () => {
-    expect(jobService({ kind: "other", lines: [line("Repair", { cancelledAt: "2026-11-10T16:00:00Z" }), line("Core aeration")] }, groups)).toBe("aeration")
+    expect(jobService({ kind: "other", lines: [line("Sprinkler repair", { cancelledAt: "2026-11-10T16:00:00Z" }), line("Core aeration")] }, groups)).toBe("aeration")
     expect(jobService({ kind: "other", lines: [line("Rotors, 12")] }, groups)).toBe("other")
     expect(jobService({ kind: "other", lines: [] }, groups)).toBe("other")
   })
@@ -275,7 +275,7 @@ describe("Refunded: every payment came back (Hannah, Nov 19 2026: never Unpaid)"
 describe("gridJobOf: the prototype's row from a job", () => {
   it("carries the job, the customer and the street, the status, billing and the next day", () => {
     const g = gridJobOf(row("job-f"))
-    expect(g).toMatchObject({ id: "job-f", title: "Repair", billingState: "overdue", billing: "Past due since Nov 3", stage: row("job-f").work })
+    expect(g).toMatchObject({ id: "job-f", title: "Sprinkler repair", billingState: "overdue", billing: "Past due since Nov 3", stage: row("job-f").work })
     expect(g.search).toContain(row("job-f").name)
     expect(gridJobOf(row("job-a")).billingState).toBeNull()
     expect(gridJobOf(row("job-b")).nextSort).toBe("9999")

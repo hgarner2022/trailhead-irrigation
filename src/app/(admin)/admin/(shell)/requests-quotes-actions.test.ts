@@ -157,7 +157,7 @@ describe("a request to a quote, through the page's actions", () => {
 
 describe("Create job from a request, through the page's action", () => {
   it("makes one job with no day for a priced service however often it is pressed, and says why for a service with no set price", async () => {
-    await request("rq-job").then(() => db.update(s.request).set({ serviceKey: "repair", serviceName: "Sprinkler repair visit", phone: "(303) 555-0190" }).where(eq(s.request.id, "rq-job")))
+    await request("rq-job").then(() => db.update(s.request).set({ serviceKey: "repair", serviceName: "Sprinkler repair", phone: "(303) 555-0190" }).where(eq(s.request.id, "rq-job")))
     const messages = (await db.select().from(s.messageLog)).length
     const made = await createJobFromRequest("rq-job")
     expect(made).toMatchObject({ ok: true, data: { jobId: expect.any(String), customerId: expect.any(String) } })

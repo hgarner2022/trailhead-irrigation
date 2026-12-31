@@ -48,7 +48,7 @@ describe("jobs.create with needsQuote", () => {
     expect(again.customerId).toBe(before!.id)
     expect(await db.select().from(s.customer).where(eq(s.customer.email, "dana.quill@example.com"))).toHaveLength(1)
     expect(await db.select().from(s.property).where(eq(s.property.customerId, before!.id))).toHaveLength(1)
-    expect((await linesOfJob(db, again.id))[0]).toMatchObject({ name: "Sprinkler repair visit", description: null, unitPrice: 0 })
+    expect((await linesOfJob(db, again.id))[0]).toMatchObject({ name: "Sprinkler repair", description: null, unitPrice: 0 })
   })
 
   it("with no address uses the customer's newest property, else the placeholder in Erie", async () => {
@@ -69,8 +69,8 @@ describe("jobs.create without needsQuote", () => {
     expect(out).toMatchObject({ source: "office", needsQuote: false, soldOn: "2027-04-20" })
     expect(await jobRow(out.id)).toMatchObject({ source: "office", soldOn: "2027-04-20", quoteSentOn: null })
     expect(await visitsOf(out.id)).toEqual([])
-    expect((await linesOfJob(db, out.id))[0]).toMatchObject({ name: "Repair", unitPrice: 145, serviceKey: "repair" })
-    expect(await eventsOf(db, { kind: "job.sold", jobId: out.id })).toMatchObject([{ detail: { source: "office", name: "Repair" } }])
+    expect((await linesOfJob(db, out.id))[0]).toMatchObject({ name: "Sprinkler repair", unitPrice: 145, serviceKey: "repair" })
+    expect(await eventsOf(db, { kind: "job.sold", jobId: out.id })).toMatchObject([{ detail: { source: "office", name: "Sprinkler repair" } }])
     expect(await eventsOf(db, { kind: "note", jobId: out.id })).toMatchObject([{ detail: { text: "Called about a leak" } }])
     expect(await eventsOf(db, { kind: "job.requested", jobId: out.id })).toEqual([])
   })

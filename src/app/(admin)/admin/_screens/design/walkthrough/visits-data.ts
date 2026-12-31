@@ -52,7 +52,7 @@ export function isoFromWords(text: string, year: string): string | null {
 export { startFromWords } from "../schedule-clock"
 
 const KIND_OF: Record<string, VisitKind> = { "Spring turn-on": "turn-on", "Fall blowout": "blowout", "Sprinkler repair": "repair", "Mid-season inspection": "inspection", "Season Pass": "turn-on" }
-const SERVICE_NAME: Record<string, string> = { "Sprinkler repair": "Repair", "Spring turn-on": "Spring turn-on", "Fall blowout": "Fall blowout", "Season Pass": "Spring turn-on" }
+const SERVICE_NAME: Record<string, string> = { "Sprinkler repair": "Sprinkler repair", "Spring turn-on": "Spring turn-on", "Fall blowout": "Fall blowout", "Season Pass": "Spring turn-on" }
 export const serviceWords = (service: string): string => SERVICE_NAME[service] ?? service
 const kindOf = (service: string): VisitKind => KIND_OF[service] ?? "other"
 

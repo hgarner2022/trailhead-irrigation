@@ -4,7 +4,7 @@ import { DEFAULT_SERVICE_AREA_DETAILS, firstZipOf, parseZipList, serviceAreaOf, 
 import { DEFAULT_REVIEW_COUNT, reviewCountOf, reviewCountProblem } from "./reviews"
 
 describe("serviceAreaOf", () => {
-  it("reads the seed when nothing is saved: the ten ZIP codes, the six towns and the sentence the screens said before", () => {
+  it("reads the seed when nothing is saved: the ten ZIP codes, the six cities and the sentence the screens said before", () => {
     const area = serviceAreaOf()
     expect(Object.keys(area.zips)).toHaveLength(10)
     expect(area.towns).toEqual(["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"])
@@ -31,13 +31,13 @@ describe("serviceAreaOf", () => {
   })
 })
 
-describe("one town's ZIP codes", () => {
+describe("one city's ZIP codes", () => {
   const area = serviceAreaOf()
   it("parses a typed list, and refuses anything that is not five digits", () => {
     expect(parseZipList("80504, 80501 80501,80503")).toEqual(["80501", "80503", "80504"])
     expect(parseZipList("80501, Longmont")).toBeNull()
   })
-  it("replaces one town's ZIP codes, and refuses one another town holds or a list that leaves none", () => {
+  it("replaces one city's ZIP codes, and refuses one another city holds or a list that leaves none", () => {
     expect(zipsOfTown(serviceAreaOf(withTownZips(area, "Erie", "80516, 80514")!), "Erie")).toEqual(["80514", "80516"])
     expect(withTownZips(area, "Erie", "80516, 80501")).toBeNull()
     expect(withTownZips(serviceAreaOf({ zips: { "80516": "Erie" } }), "Erie", "")).toBeNull()

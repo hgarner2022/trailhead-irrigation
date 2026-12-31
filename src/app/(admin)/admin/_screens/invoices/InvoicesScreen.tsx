@@ -124,7 +124,7 @@ export function InvoicesScreen({ rows, totals, monthName, actions, contacts = {}
         pageSize={25}
         noMatchTitle="No invoices match."
         emptyTitle="No invoices yet"
-        emptyLine="An invoice shows here when a done job is sent to be paid."
+        emptyLine="An invoice shows here when a complete job is sent to be paid."
       />
       {remind && <ReminderConfirm contact={contacts[remind.customerId]} invoice={{ id: remind.id, number: remind.number }} actions={actions} onClose={() => setRemind(null)} />}
       {collect && <CollectInvoice contact={contacts[collect.customerId]} invoice={{ id: collect.id, jobId: collect.jobId, number: collect.number, jobName: collect.jobName, unpaid: collect.balance }} actions={actions} onClose={() => setCollect(null)} />}
