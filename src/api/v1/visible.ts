@@ -29,7 +29,8 @@ const JOB_MADE = ["job.sold", "job.requested"]
  * Null for anyone else. "Made themselves" is read from the events, which carry who did it (there is no created-by column): a job whose
  * first `job.sold` or `job.requested` event is theirs, and a customer whose `customer.edited` event with `created` is theirs. A job they
  * made brings its customer and property, and its visits while nobody else has them (a colleague's visit of that job stays hidden). The
- * tie ends when every visit of the job (or of the customer) belongs to someone else.
+ * tie ends when every visit of the job (or of the customer) belongs to someone else. A canceled, skipped or Not done visit is never theirs,
+ * and a job whose visits are all one of those is not either.
  */
 export async function loadVisibleScope(ctx: Ctx): Promise<VisibleScope | null> {
   const p = ctx.principal
@@ -56,6 +57,8 @@ async function readScope(db: Ctx["db"], org: string, email: string): Promise<Mut
   // The tie ends when the work is handed on: a job they made stays theirs while it has no visit yet, or a visit that is theirs or nobody's.
   // Once every visit of it belongs to someone else (the office reassigned it), it is that person's and no longer theirs.
   const handedOn = (visits: { personId: string | null }[]) => visits.length > 0 && visits.every((v) => v.personId !== null && !mine.includes(v.personId))
+  // A visit canceled, skipped or marked Not done has gone back to the office: it is nobody's work (the owner, Dec 31 2026), and a job with only such visits is too.
+  const dropped = (v: { status: string; notDoneReason: string | null }) => v.status === "cancelled" || v.status === "skipped" || (v.status === "unscheduled" && v.notDoneReason !== null)
 
   // "Made by me" is read from `event.who`, an email: there is no person id on an event (a real-build column, see the tech-scope doc). An
   // event from before this person row existed is never theirs, so an address handed to a new person brings no one else's records with it.
@@ -87,9 +90,13 @@ async function readScope(db: Ctx["db"], org: string, email: string): Promise<Mut
   const madeWork = async () => {
     const madeIds = [...new Set((await Promise.all([jobsFromEvents(), jobsFromQuotes()])).flat())]
     const madeJobs = madeIds.length ? await db.select({ id: s.job.id, customerId: s.job.customerId, propertyId: s.job.propertyId }).from(s.job).where(and(eq(s.job.organizationId, org), inArray(s.job.id, madeIds))) : []
-    const madeVisits = madeJobs.length ? await db.select({ ...visitCols, personId: s.visit.personId }).from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.jobId, madeJobs.map((j) => j.id)))) : []
-    const jobs = madeJobs.filter((j) => !handedOn(madeVisits.filter((v) => v.jobId === j.id)))
-    return { jobs, waiting: madeVisits.filter((v) => v.personId === null && jobs.some((j) => j.id === v.jobId)) }
+    const madeVisits = madeJobs.length ? await db.select({ ...visitCols, personId: s.visit.personId, status: s.visit.status, notDoneReason: s.visit.notDoneReason }).from(s.visit).where(and(eq(s.visit.organizationId, org), inArray(s.visit.jobId, madeJobs.map((j) => j.id)))) : []
+    const jobs = madeJobs.filter((j) => {
+      const visits = madeVisits.filter((v) => v.jobId === j.id)
+      const live = visits.filter((v) => !dropped(v))
+      return (visits.length === 0 || live.length > 0) && !handedOn(live)
+    })
+    return { jobs, waiting: madeVisits.filter((v) => v.personId === null && !dropped(v) && jobs.some((j) => j.id === v.jobId)) }
   }
 
   /** The customers they added, theirs until every visit that customer has belongs to someone else, and those customers' properties. */
