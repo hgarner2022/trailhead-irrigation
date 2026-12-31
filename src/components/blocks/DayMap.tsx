@@ -32,6 +32,8 @@ export interface DayMapProps {
   onPlacePress?: (jobIds: string[]) => void
   /** the pin to light, a stop's id or a hollow stop's id, from outside the map */
   hoverId?: string
+  /** a waiting job whose card is open over the foot of the map: its place is moved up into view if the card would cover it */
+  focusId?: string
   /** the pointer is on a pin (its id) or has left it (undefined) */
   onHover?: (id: string | undefined) => void
   /** the time beside each pin; left out, the visit's start ("8:30 am") */
@@ -45,9 +47,11 @@ export interface DayMapProps {
 
 /** the room the Home map keeps clear of its day line and the cards that overlap its foot, and of the labels at the right of a pin */
 const MARKER_PADDING = { top: 28, bottom: 128, left: 36, right: 84 }
+/** how close a fit may go: the Schedule's map (named places) stops where the streets around one circle still name the city */
+const maxZoomFor = (named: boolean) => (named ? 12 : 14)
 const HOVER_PIN = ["ring-4", "ring-primary", "scale-125", "z-10"]
 
-export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPlacePress, hoverId, onHover, pinLabel, pinName, markers, className }: DayMapProps) {
+export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPlacePress, hoverId, focusId, onHover, pinLabel, pinName, markers, className }: DayMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const MarkerCtor = useRef<typeof Marker | null>(null)
@@ -97,7 +101,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPla
         // the map opens on the day's own pins (no flash of the whole area first), on the six towns when there are none
         const first = latest.current.filter(hasPoint)
         const own = first.length > 0 ? ([[Math.min(...first.map((s) => s.lng)), Math.min(...first.map((s) => s.lat))], [Math.max(...first.map((s) => s.lng)), Math.max(...first.map((s) => s.lat))]] as [[number, number], [number, number]]) : undefined
-        map = new MapLibre({ container: el, style, attributionControl: { compact: true }, bounds: own ?? townBounds(), fitBoundsOptions: { padding: own ? MARKER_PADDING : 40, maxZoom: 14 } })
+        map = new MapLibre({ container: el, style, attributionControl: { compact: true }, bounds: own ?? townBounds(), fitBoundsOptions: { padding: own ? MARKER_PADDING : 40, maxZoom: maxZoomFor(Boolean(press.current)) } })
       } catch (error) {
         console.error("day map: could not start", error)
         setState("unsupported")
@@ -201,7 +205,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPla
     if (placed.length > 0 && moved) {
       const lngs = [...placed.map((s) => s.lng), ...(m.here ? [m.here[0]] : [])]
       const lats = [...placed.map((s) => s.lat), ...(m.here ? [m.here[1]] : [])]
-      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: MARKER_PADDING, maxZoom: 14, duration: 0 })
+      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: MARKER_PADDING, maxZoom: maxZoomFor(named), duration: 0 })
     }
     layout.current()
   }, [state, stops, people, named])
@@ -237,10 +241,22 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPla
       const all = [...(named ? stops.filter(hasPoint) : []), ...list]
       const lngs = all.map((p) => p.lng)
       const lats = all.map((p) => p.lat)
-      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: named ? MARKER_PADDING : 60, maxZoom: 14, duration: 0 })
+      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: named ? MARKER_PADDING : 60, maxZoom: maxZoomFor(named), duration: 0 })
     }
     if (named) layout.current()
   }, [state, hollow, stops, named])
+
+  // The card covers the lower half: a pressed place under it (or off the map) is moved to the upper middle. Declared after the fit above, so it has the last word.
+  useEffect(() => {
+    const map = mapRef.current
+    const el = container.current
+    if (state !== "ready" || !map || !el || !focusId) return
+    const pin = [...hollowPins.current].find(([id]) => places.current.get(id)?.includes(focusId))?.[1]
+    if (!pin) return
+    const at = pin.marker.getLngLat()
+    const { x, y } = map.project(at)
+    if (x < 24 || x > el.clientWidth - 24 || y < 24 || y > el.clientHeight * 0.4) map.easeTo({ center: at, offset: [0, -el.clientHeight * 0.25], duration: 0 })
+  }, [state, hollow, stops, focusId])
 
   // A pin lit from outside (a row or a block under the pointer) is ringed and a little larger.
   useEffect(() => {

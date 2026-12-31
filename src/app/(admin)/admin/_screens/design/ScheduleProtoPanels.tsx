@@ -9,6 +9,7 @@ import { UnscheduledPanel } from "@/components/blocks/UnscheduledPanel"
 import { PeekAnchor } from "@/components/blocks/PeekAnchor"
 import { VisitPeek } from "@/components/blocks/VisitPeek"
 import { hoursWords } from "@/lib/admin/day-fill"
+import { mapPins } from "./map-pins"
 import { visitWhen } from "./schedule-prototype-model"
 import { shortDate, shortDay } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
@@ -24,9 +25,6 @@ import type { Proto } from "./use-schedule-prototype"
 // 768 it is the full-height sheet. `ScheduleProtoPanels` is Unscheduled and Map: from 1280 Unscheduled is a column beside the calendar, sharing its height (the calendar keeps its column widths and
 // scrolls sideways inside itself), and Map stands in the calendar's place at the calendar's size (Dec 26 2026: a map sharing the list's column was too small to use); on a phone each is a sheet from the bottom, one at a time. A row's Schedule opens the one Schedule dialog on its suggested time. Hovering a row, a block or a pin
 // lights the same visit in both: they read one `hoverId`.
-
-/** how far ahead the map shows Unscheduled visits until the list is filtered (the owner, Dec 31: "We only really need to schedule 2 weeks out too") */
-const AHEAD_DAYS = 14
 
 export const GRID_HEIGHT = "h-[max(40rem,min(48rem,calc(100dvh-11rem)))]"
 // below 1280 the same classes land on the bottom sheet: it keeps its own height for a short list and stops at 85% of the screen for a long one, where its body scrolls
@@ -121,9 +119,8 @@ export function ScheduleProtoPanels({ p, mapHost, chosen }: { p: Proto; /** the 
   /* eslint-enable react-hooks/preserve-manual-memoization */
   const worklist = useMemo(() => ({ today, weekOf, onFiltered, compact: true, defaultGroupBy: worklistInit?.groupBy, defaultFilters: worklistInit?.filters }), [today, weekOf, onFiltered, worklistInit])
   const mapDay = mapDayOf(p.view, p.day, p.today)
-  // the map's circles: the pressed visit alone, else the rows left after the list's filters, else what is coming in the next two weeks
-  const pins = chosen.one ? [chosen.one] : state.unscheduled.filter((j) => (left ? left.includes(j.id) : !j.preference || (Date.parse(j.preference.from) - Date.parse(today)) / 86_400_000 <= AHEAD_DAYS))
   const { setDialog, jobs } = p
+  const { pins, soonOnly } = mapPins(jobs, { today, left, chosen: chosen.one })
   const scheduleJob = (id: string) => setDialog({ kind: "schedule", id, job: true, pickId: jobs.find((j) => j.id === id)?.pickId })
   const list = (
     <UnscheduledPanel
@@ -166,7 +163,7 @@ export function ScheduleProtoPanels({ p, mapHost, chosen }: { p: Proto; /** the 
       onSchedule={scheduleJob}
       pressed={chosen.jobs.map((j) => j.id)}
       onPressedChange={chosen.choose}
-      keyWords={{ scheduled: `Scheduled ${shortDay(mapDay)}`, unscheduled: left || chosen.one ? "Unscheduled" : "Unscheduled, next 2 weeks" }}
+      keyWords={{ scheduled: `Scheduled ${shortDay(mapDay)}`, unscheduled: soonOnly ? "Unscheduled, next 2 weeks" : "Unscheduled" }}
       driving={p.shown.map((x) => ({ id: x.id, name: firstNameOf(x.name) ?? x.name, minutes: personDay({ people: p.people, visits: state.visits, meta: state.meta, timeOff: state.timeOff }, x, mapDay).driving }))}
       hoverId={chosen.one?.id ?? hover}
       onHover={p.setHoverId}
