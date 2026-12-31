@@ -755,6 +755,19 @@ describe("the sweep: every handler, as a tech, against a colleague's records", (
   })
 })
 
+describe("a tech's own typed text that names no visit", () => {
+  it("is in their message list for that customer, as it is in the thread; a colleague's customer's is not", async () => {
+    await db.insert(s.messageLog).values([
+      { organizationId: ORG, customerId: mine.customerId, channel: "sms", kind: "note", key: "mine-no-visit", to: "+13035550111", body: "Typed from the customer page", status: "sent" },
+      { organizationId: ORG, customerId: f.customer, channel: "sms", kind: "note", key: "theirs-no-visit", to: SECRET.phone, body: "Not for Tess", status: "sent" },
+    ])
+    const bodies = (await call(tech, messagesList, { limit: 100 })).data.map((m: { body: string }) => m.body)
+    expect(bodies).toContain("Typed from the customer page")
+    expect(bodies).not.toContain("Not for Tess")
+    await db.delete(s.messageLog).where(inArray(s.messageLog.key, ["mine-no-visit", "theirs-no-visit"]))
+  })
+})
+
 describe("everyone else is unchanged", () => {
   it("an admin and a legacy owner reach every record and every admin-only call", async () => {
     for (const who of [owner, legacyOwner]) {

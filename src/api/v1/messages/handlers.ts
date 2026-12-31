@@ -1,5 +1,5 @@
 import "server-only"
-import { and, desc, eq, inArray, isNotNull, isNull, notInArray, sql } from "drizzle-orm"
+import { and, desc, eq, inArray, isNotNull, isNull, notInArray, or, sql } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { randomUUID } from "node:crypto"
@@ -33,13 +33,20 @@ const MessageOut = z.object({
 
 type MessageRow = typeof s.messageLog.$inferSelect
 
+/**
+ * A tech's messages: those about their own visits, and a typed text that names no visit to a customer of theirs (the one they sent from the customer's page or Messages, which the thread shows too).
+ * Nothing narrows anyone else.
+ */
+const ownMessages = (ctx: Ctx) =>
+  isTech(ctx) ? or(inScope(ctx, s.messageLog.visitId, "visit"), and(isNull(s.messageLog.visitId), eq(s.messageLog.kind, "note"), inScope(ctx, s.messageLog.customerId, "customer"))) : undefined
+
 /** Message rows, newest first: the organization's, on the caller's own visits for a tech, with whatever else the caller filters by. */
 const messageRows = (ctx: Ctx, where: ReturnType<typeof and>, limit: number) =>
   ctx.db
     .select()
     .from(s.messageLog)
     // a tech never reads an invoice, receipt, quote or card message, here as in the thread and the story
-    .where(and(eq(s.messageLog.organizationId, ctx.organizationId), inScope(ctx, s.messageLog.visitId, "visit"), isTech(ctx) ? notInArray(s.messageLog.kind, [...TECH_HIDDEN_MESSAGE_KINDS]) : undefined, where))
+    .where(and(eq(s.messageLog.organizationId, ctx.organizationId), ownMessages(ctx), isTech(ctx) ? notInArray(s.messageLog.kind, [...TECH_HIDDEN_MESSAGE_KINDS]) : undefined, where))
     .orderBy(desc(s.messageLog.createdAt), desc(s.messageLog.id))
     .limit(limit)
 
