@@ -6,7 +6,7 @@ import type { Database } from "@/db/types"
 import { noCardFormLine, noInvoiceLine } from "@/lib/settings/company"
 import { loadCompany } from "@/lib/settings/server/company"
 import { signToken, verifyToken } from "@/lib/messaging/tokens"
-import { arrivedFor, invoiceStatus } from "@/lib/money/invoice"
+import { arrivedFor, invoiceAmount, invoiceStatus } from "@/lib/money/invoice"
 import { paidDay } from "@/lib/money/record"
 import { loadTaxRule } from "@/lib/money/tax-rule"
 import { jobOwed } from "@/lib/money/words"
@@ -37,6 +37,11 @@ export async function invoicePayable(db: Database, invoice: typeof s.invoice.$in
   const arrived = arrivedFor(invoice, payments)
   if (owed <= 0 || (invoice.total > 0 && arrived >= invoice.total)) return { ok: false, message: "This invoice is already paid." }
   if (arrived > 0) return { ok: false, message: "Part of this invoice was paid another way. Please call us for the new amount." }
+  // A line lowered or removed since the invoice was sent: it must not ask for more than the work now comes to. The same lines before tax, so a changed tax rate alone proves nothing.
+  const named = new Set(invoice.lines.flatMap((l) => (l.visitId ? [l.visitId] : [])))
+  const whole = invoice.lines.some((l) => !l.visitId)
+  const current = invoiceAmount(lines.filter((l) => !l.cancelledAt && (l.visitId ? named.has(l.visitId) : whole)))
+  if (current < invoiceAmount(invoice.lines)) return { ok: false, message: "This invoice has changed. Please call us for the new amount." }
   if (invoice.total <= 0) return { ok: false, message: "There is nothing to pay on this invoice." }
   return { ok: true }
 }
