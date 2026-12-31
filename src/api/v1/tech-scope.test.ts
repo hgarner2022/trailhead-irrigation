@@ -326,10 +326,11 @@ describe("what a tech makes is theirs to see", () => {
     await expect(call(tech2, invoicesCancel, { id: bill.id })).rejects.toMatchObject(notFound)
     // voiding an invoice is `admin` for a key; a tech voids the one on their own job
     expect((await call(tech, invoicesCancel, { id: bill.id })).cancelledAt).toBeTruthy()
-    // not done sends it back to the office's list, and a visit they made that nobody has stays theirs to see
+    // not done sends it back to the office's list, and it leaves the tech's (the owner, Dec 31 2026)
     const again = await call(tech, visitsCreate, { customerId: waiting.customerId, kind: "repair", price: 95, scheduledOn: "2027-04-22" })
     expect((await call(tech, visitsMarkNotDone, { id: again.id, reason: "other", note: "Gate locked" })).status).toBe("unscheduled")
-    expect((await call(tech, visitsCancel, { id: again.id })).status).toBe("cancelled")
+    await expect(call(tech, visitsGet, { id: again.id })).rejects.toMatchObject(notFound)
+    await expect(call(tech, visitsCancel, { id: again.id })).rejects.toMatchObject(notFound)
   })
 
   it("a job the office made for their customer is not theirs until they have a visit on it, and adding to it is refused", async () => {
