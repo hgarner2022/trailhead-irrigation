@@ -100,6 +100,31 @@ describe("SettingsScreen people", () => {
   })
 })
 
+describe("SettingsScreen when the page is read again", () => {
+  const actions = () => ({ save: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn() })
+  const again = (over: Partial<AdminData["settings"]> = {}): AdminData => ({ ...data, settings: { ...data.settings, ...over } })
+
+  it("keeps the edits still waiting for Save (time off or a key refreshes the page), and Discard takes what the server holds", async () => {
+    const user = userEvent.setup()
+    const page = render(<SettingsScreen data={data} today={TODAY} actions={actions()} />)
+    const name = screen.getByRole("textbox", { name: "Tech Two name" })
+    await user.clear(name)
+    await user.type(name, "Aaron{Enter}")
+    page.rerender(<SettingsScreen data={again()} today={TODAY} actions={actions()} />)
+    expect(screen.getByRole("textbox", { name: "Aaron name" })).toHaveValue("Aaron")
+    expect(screen.getByRole("status")).toHaveTextContent("1 unsaved change")
+    await user.click(screen.getByRole("button", { name: "Discard" }))
+    expect(screen.getByRole("textbox", { name: "Tech Two name" })).toHaveValue("Tech Two")
+  })
+
+  it("takes the new page when nothing is waiting", () => {
+    const page = render(<SettingsScreen data={data} today={TODAY} actions={actions()} />)
+    const people = data.settings.people.map((p) => (p.name === "Tech Two" ? { ...p, name: "Aaron" } : p))
+    page.rerender(<SettingsScreen data={again({ people })} today={TODAY} actions={actions()} />)
+    expect(screen.getByRole("textbox", { name: "Aaron name" })).toHaveValue("Aaron")
+  })
+})
+
 describe("SettingsScreen fields", () => {
   it("commits on Enter, keeps focus and logs one line", async () => {
     const user = userEvent.setup()

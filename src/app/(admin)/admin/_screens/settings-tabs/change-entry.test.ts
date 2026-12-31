@@ -56,3 +56,14 @@ describe("changesOfEntry", () => {
     expect(changesOfEntry(all, "company", names)).toEqual([])
   })
 })
+
+describe("lines that have no name to read by", () => {
+  const names = { people: ["Maya Rivera"], services: ["Repair"] }
+  it("lists the closed days setting under Services", () => {
+    expect(entryOfChange({ field: "changeOnline.closedDays", from: "1 day", to: "2 days" }, names)).toBe("services")
+  })
+  it("never files a deleted record under People or Services because of its name", () => {
+    expect(entryOfChange({ field: "Maya Rivera", from: "Customer", to: "Deleted" }, names)).toBeNull()
+    expect(entryOfChange({ field: "Repair Jones request", from: "Request", to: "Deleted" }, names)).toBeNull()
+  })
+})

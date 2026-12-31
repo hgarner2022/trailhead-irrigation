@@ -234,9 +234,11 @@ describe("New quote, on the Quotes list", () => {
     fireEvent.change(within(sheet).getByRole("combobox", { name: "What is this for?" }), { target: { value: "repair" } })
     fireEvent.click(within(sheet).getByRole("button", { name: "New quote" }))
     await waitFor(() => expect(actions.createQuote).toHaveBeenCalledWith({ customerId: "c9", serviceKey: "repair", serviceName: "Sprinkler repair" }))
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/quotes/q-made?new=1"))
-    // the sheet closing after the quote is made does not send Ryan back to the list
-    expect(replace).not.toHaveBeenCalled()
+    // replaced, not added, so Back never reopens a blank New quote
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/admin/quotes/q-made?new=1"))
+    // and the sheet closing after the quote is made does not send Ryan back to the list
+    expect(replace).toHaveBeenCalledTimes(1)
+    expect(push).not.toHaveBeenCalled()
   })
   it("with no customer chosen: search picks one, Something else is a name typed by hand, and a refusal stays in the sheet", async () => {
     actions.createQuote.mockResolvedValueOnce({ ok: false, message: "This customer has no property to quote for yet" })

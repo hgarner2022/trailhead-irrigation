@@ -74,7 +74,8 @@ export function QuotesScreen({ quotes, ids, now, initialTab, newQuote, office = 
             if (!out.ok) return { ok: false as const, message: out.message }
             const who = quoteFor(choice, newQuote.data)
             made.current = true
-            router.push(`/admin/quotes/${encodeURIComponent(out.data.id)}?new=1`)
+            // replaced, not added: Back from the new quote goes where Ryan came from, never to a fresh New quote sheet
+            router.replace(`/admin/quotes/${encodeURIComponent(out.data.id)}?new=1`)
             toast(`Quote created for ${who}`)
             return { ok: true as const }
           }}
