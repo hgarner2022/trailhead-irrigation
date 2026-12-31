@@ -12,7 +12,11 @@ describe("requestSignIn", () => {
     const signIn = vi.fn().mockResolvedValue("https://x.test/account/sign-in/sent")
     const to = await requestSignIn("/account", form(" a@b.com "), signIn, "/account/pass")
     expect(signIn).toHaveBeenCalledWith("resend", { email: "a@b.com", redirect: false, redirectTo: "/account/pass" })
-    expect(to).toBe("/account/sign-in/sent?email=a%40b.com")
+    expect(to).toBe("/account/sign-in/sent?email=a%40b.com&next=%2Faccount%2Fpass")
+  })
+  it("carries no destination to the sent page when it is Home or outside the account", async () => {
+    const signIn = vi.fn().mockResolvedValue("https://x.test/account/sign-in/sent")
+    for (const next of [undefined, "/account", "//evil.com", "/admin"]) expect(await requestSignIn("/account", form("a@b.com"), signIn, next)).toBe("/account/sign-in/sent?email=a%40b.com")
   })
   it("lands on its own sent page when the cap answered the sent page and nothing went out", async () => {
     const signIn = vi.fn().mockResolvedValue("https://x.test/account/sign-in/sent")

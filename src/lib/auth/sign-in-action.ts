@@ -40,5 +40,7 @@ export async function requestSignIn(base: SignInBase, formData: FormData, signIn
   const error = typeof result === "string" ? new URL(result, "http://localhost").searchParams.get("error") : null
   if (error === "AccessDenied") return `${base}/sign-in?${query({ error: "AccessDenied", email })}`
   if (error) return `${base}/sign-in?${query({ error: "Failed", email })}`
-  return `${base}/sign-in/sent?${query({ email })}`
+  // where they were going goes along, so "Send it again" asks for a link to the same page
+  const to = safeNext(base, next)
+  return `${base}/sign-in/sent?${query({ email, ...(to === HOME[base] ? {} : { next: to }) })}`
 }

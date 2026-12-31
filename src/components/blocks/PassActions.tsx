@@ -158,9 +158,12 @@ function SkipVisitDialog({ pass, onSkip }: { pass: Pass; onSkip?: PassActionsPro
 export function PassActions({ pass, today, timing, inspectionDays, onAddInspection, onChangePreference, onSkip, include = ["inspection", "preference", "skip"], voice = "customer", className }: PassActionsProps) {
   if (pass.status !== "active") return null
   const changeable = pass.visits.filter(canChange)
+  // the server's own last day to add it (`inspectionContext`): a customer until the day before the inspection's dates open, the office while they are open
+  const span = (timing ?? pass.timing)?.windows.inspection
+  const canAddInspection = !today || !span || (voice === "admin" ? today.slice(0, 10) <= `${pass.season}-${span.closes}` : today.slice(0, 10) < `${pass.season}-${span.opens}`)
   return (
     <div data-slot="pass-actions" className={cn("flex flex-wrap gap-2", className)}>
-      {include.includes("inspection") && !hasInspection(pass) && <AddInspectionDialog pass={pass} voice={voice} today={today} timing={timing} days={inspectionDays} onAdd={onAddInspection} />}
+      {include.includes("inspection") && !hasInspection(pass) && canAddInspection && <AddInspectionDialog pass={pass} voice={voice} today={today} timing={timing} days={inspectionDays} onAdd={onAddInspection} />}
       {include.includes("preference") &&
         changeable.map((visit) => {
           const value = preferenceOf(pass, visit.kind)
