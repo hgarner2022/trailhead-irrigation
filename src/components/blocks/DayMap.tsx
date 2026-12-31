@@ -78,6 +78,8 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
   useEffect(() => {
     const el = container.current
     if (!el || !webglSupported()) {
+      // only the browser knows whether WebGL is there, so this is set after mount
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setState("unsupported")
       return
     }
