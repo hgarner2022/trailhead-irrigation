@@ -140,7 +140,7 @@ function Row({ job, showPreference, onChoose, onSchedule, onHover, hoverId, drag
       {words}
     </div>
   ) : (
-    <div role="button" tabIndex={0} data-slot="row-choose" aria-pressed={lit} onClick={() => onChoose(job)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onChoose(job))} className="min-h-(--control-touch) min-w-0 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <div role="button" tabIndex={0} data-slot="row-choose" aria-pressed={lit} onClick={() => onChoose(job)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onChoose(job))} className="min-h-(--control-touch) min-w-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       {words}
     </div>
   )
