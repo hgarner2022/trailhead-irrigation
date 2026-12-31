@@ -33,7 +33,7 @@ describe("townOrder", () => {
     { id: "b", name: "Longmont", towns: ["Longmont"], springOrder: 2, fallOrder: 1 },
     { id: "c", name: "Louisville and Lafayette", towns: ["Louisville", "Lafayette"], springOrder: 0, fallOrder: 3 },
   ]
-  it("runs the areas in the season's order, each area's towns as listed", () => {
+  it("runs the areas in the season's order, each area's cities as listed", () => {
     expect(townOrder(areas, "fall")).toEqual(["Erie", "Firestone", "Longmont", "Louisville", "Lafayette"])
     expect(townOrder(areas, "spring")).toEqual(["Louisville", "Lafayette", "Longmont", "Erie", "Firestone"])
     expect(areaOrder(areas, "fall").map((a) => a.id)).toEqual(["a", "b", "c"])

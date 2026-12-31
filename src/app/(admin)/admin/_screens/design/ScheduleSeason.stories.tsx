@@ -66,14 +66,14 @@ export const ByPreferencePhone: Story = phone(ByPreference)
 
 /** One town and one Preference: "5 of 45", only those rows, and the map (opened beside it) shows only their pins. */
 export const Filtered: Story = {
-  name: "Filtered to one town and one Preference",
+  name: "Filtered to one city and one Preference",
   args: { panels: { unscheduled: true, map: true }, worklist: { filters: { town: ["Erie"], preference: [MID.label] } } },
   play: async () => {
     const p = await panel()
     const n = SEASON_JOBS.filter((j) => j.town === "Erie" && j.preference?.label === MID.label).length
     await expect(await p.findByText(`${n} of 45`)).toBeInTheDocument()
     await expect(rows()).toHaveLength(n)
-    await expect(p.getByRole("button", { name: "Town, 1 chosen" })).toBeInTheDocument()
+    await expect(p.getByRole("button", { name: "City, 1 chosen" })).toBeInTheDocument()
     await expect(p.getByRole("button", { name: "Preference, 1 chosen" })).toBeInTheDocument()
     await expect(p.getByRole("button", { name: "Clear filters" })).toBeInTheDocument()
   },
@@ -82,11 +82,11 @@ export const FilteredPhone: Story = { ...phone(Filtered), args: { panels: { unsc
 
 /** Grouped by town, A to Z: the Preference rides on each row as a quiet chip, earliest first. */
 export const ByTown: Story = {
-  name: "Grouped by Town",
+  name: "Grouped by City",
   args: { worklist: { groupBy: "town" } },
   play: async () => {
     const p = await panel()
-    await expect(await p.findByRole("radio", { name: "Town" })).toHaveAttribute("aria-checked", "true")
+    await expect(await p.findByRole("radio", { name: "City" })).toHaveAttribute("aria-checked", "true")
     const heads = [...document.querySelectorAll('[data-slot="worklist-group"]')].map((g) => g.getAttribute("aria-label"))
     await expect(heads).toEqual(["Broomfield", "Erie", "Firestone", "Lafayette", "Longmont", "Louisville"])
     await expect(rows()).toHaveLength(45)
@@ -151,7 +151,6 @@ export const EightWaiting: Story = {
   play: async () => {
     const p = await panel()
     await expect(await p.findByRole("heading", { name: "Unscheduled (8)" })).toBeInTheDocument()
-    await expect(p.getByText("Visits waiting for a day.")).toBeInTheDocument()
     await expect(rows()).toHaveLength(8)
     const heads = [...document.querySelectorAll('[data-slot="worklist-group"]')].map((g) => g.getAttribute("aria-label"))
     await expect(new Set(heads).size).toBe(heads.length)

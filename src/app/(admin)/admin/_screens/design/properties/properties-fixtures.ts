@@ -26,7 +26,7 @@ export function customerWith(start: PropertiesStart, properties: readonly Proper
   // a Season Pass at each home: the rental's beside the first home's
   if (passes && page.area.kind === "pass" && second) {
     const rentalPass = { ...page.area.pass, id: "j-rental-pass", number: "TH-2027-0021", town: second.town, zones: second.zones ?? 5, at: `${second.address}, ${second.town}` }
-    page.area = { ...page.area, pass: { ...page.area.pass, at: `${first!.address}, ${first!.town}` }, others: [{ jobId: rentalPass.id, pass: rentalPass, facts: [["Town", second.town], ["Zones", String(second.zones)]], card: page.area.card }] }
+    page.area = { ...page.area, pass: { ...page.area.pass, at: `${first!.address}, ${first!.town}` }, others: [{ jobId: rentalPass.id, pass: rentalPass, facts: [["City", second.town], ["Zones", String(second.zones)]], card: page.area.card }] }
     page.band = { ...page.band, pass: { ...page.band.pass, sub: `${page.area.pass.number}, ${rentalPass.number}, active` } }
   }
   return { ...page, properties: [...properties], subtitle: [since, where].filter(Boolean).join(" · "), jobs: properties.length > 1 ? jobs.map((j) => ({ ...j, at: j.at ?? first!.address })) : jobs }

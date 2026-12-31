@@ -67,7 +67,7 @@ describe("CheckoutFlow", () => {
     expect(screen.getByLabelText("Street address")).toHaveFocus()
   })
 
-  it("moves on once an address in the six towns is picked from the list", async () => {
+  it("moves on once an address in the six cities is picked from the list", async () => {
     const user = userEvent.setup()
     render(<CheckoutFlow season={2027} />)
     const box = screen.getByRole("combobox", { name: "Street address" })
@@ -83,7 +83,7 @@ describe("CheckoutFlow", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("How many zones does your system have?")
   })
 
-  it("refuses an address outside the six towns and says so", async () => {
+  it("refuses an address outside the six cities and says so", async () => {
     const user = userEvent.setup()
     render(<CheckoutFlow season={2027} />)
     const box = screen.getByRole("combobox", { name: "Street address" })

@@ -95,7 +95,7 @@ describe("HomeScreen", () => {
     const visits = [stop({ id: "n1", clientName: "Next Nia", startAt: "2027-04-27T15:00:00Z", scheduledOn: "2027-04-27", personId: "person_truck-1" })]
     render(<HomeScreen data={withDay(visits)} today={TODAY} />)
     expect(screen.getByText("Nothing booked today.")).toBeInTheDocument()
-    expect(screen.getByText("Jobs with no day wait on the Schedule.")).toBeInTheDocument()
+    expect(screen.getByText("Unscheduled jobs wait on the Schedule.")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Open Schedule" })).toHaveAttribute("href", "/admin/schedule")
     expect(screen.queryByRole("tab")).toBeNull()
     expect(screen.getByRole("link", { name: "Tue, Apr 27 · 1 visit in Erie" })).toHaveAttribute("href", "/admin/schedule?day=2027-04-27")

@@ -5,7 +5,7 @@ import { TimeOffRequestDialog } from "./TimeOffRequestDialog"
 import { TimeOffRequests } from "./TimeOffRequests"
 import type { TimeOffRequest } from "./time-off-requests"
 
-const base: TimeOffRequest = { id: "r1", personId: "p", personName: "Aaron Lee", from: "2027-04-23", to: "2027-04-23", start: null, end: null, note: "Family in town", state: "pending" }
+const base: TimeOffRequest = { id: "r1", personId: "p", personName: "Aaron Lee", from: "2027-04-23", to: "2027-04-23", start: null, end: null, note: "Family in the city", state: "pending" }
 const approved: TimeOffRequest = { ...base, id: "r2", from: "2027-05-03", to: "2027-05-05", note: "", state: "approved" }
 const declined: TimeOffRequest = { ...base, id: "r3", from: "2027-04-16", to: "2027-04-16", note: "", state: "declined", declineNote: "Can you take the Monday?" }
 
@@ -16,7 +16,7 @@ describe("TimeOffRequests", () => {
     const rows = screen.getAllByRole("listitem")
     expect(rows.map((r) => r.getAttribute("data-state"))).toEqual(["pending", "declined", "approved"])
     expect(within(rows[0]).getByText("Pending")).toBeInTheDocument()
-    expect(within(rows[0]).getByText("Family in town")).toBeInTheDocument()
+    expect(within(rows[0]).getByText("Family in the city")).toBeInTheDocument()
     expect(within(rows[1]).getByText("Can you take the Monday?")).toBeInTheDocument()
     expect(within(rows[1]).queryByRole("button")).toBeNull()
     await userEvent.click(within(rows[0]).getByRole("button", { name: "Withdraw time off Fri, Apr 23" }))
@@ -53,7 +53,7 @@ describe("TimeOffRequestDialog", () => {
     const dialog = screen.getByRole("dialog", { name: "Time off request" })
     expect(within(dialog).getByText("Aaron Lee")).toBeInTheDocument()
     expect(within(dialog).getByText("Fri, Apr 23")).toBeInTheDocument()
-    expect(within(dialog).getByText("Family in town")).toBeInTheDocument()
+    expect(within(dialog).getByText("Family in the city")).toBeInTheDocument()
     expect(within(dialog).getByRole("status")).toHaveTextContent("Cassie, Erie")
   })
   it("Approve answers and closes", async () => {

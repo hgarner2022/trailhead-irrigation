@@ -189,7 +189,7 @@ if (on(8)) {
   await rail("Your visits")
   await shot("visits list after the move", { expect: ["Thu, Apr 29 at 1:30 pm"], not: ["Tue, Apr 20 at 11:00 am"] })
   await rail("A visit")
-  for (const [s, l] of [["Tomorrow", "tomorrow"], ["Time told", "time told"], ["No day yet", "no day yet"], ["No photos", "no photos"], ["With photos", "with photos"], ["Paid", "paid"], ["Invoice out", "invoice out"], ["Canceled", "canceled"], ["We ask when", "we ask when"], ["Day refused", "day refused"], ["No open day", "no open day"]]) {
+  for (const [s, l] of [["Tomorrow", "tomorrow"], ["Time told", "time told"], ["Unscheduled", "unscheduled"], ["No photos", "no photos"], ["With photos", "with photos"], ["Paid", "paid"], ["Invoice out", "invoice out"], ["Canceled", "canceled"], ["We ask when", "we ask when"], ["Day refused", "day refused"], ["No open day", "no open day"]]) {
     await sit(s)
     await shot(`visit ${l}`)
   }

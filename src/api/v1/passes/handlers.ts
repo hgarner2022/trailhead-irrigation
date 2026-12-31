@@ -93,7 +93,7 @@ export const passesList = defineHandler({
   path: "/passes",
   scope: "read",
   customerSelf: true,
-  summary: "List passes, newest first. Filter by season, status, town or a timing preference. A customer lists only their own.",
+  summary: "List passes, newest first. Filter by season, status, city or a timing preference. A customer lists only their own.",
   input: z.object({
     season: z.coerce.number().int().optional(),
     status: PassStatus.optional(),
@@ -383,7 +383,7 @@ export const passesUpdatePreference = defineHandler({
   path: "/passes/{id}/preference",
   scope: "write",
   customerSelf: true,
-  summary: "Change the timing preference of the turn-on or the blowout. A customer may while the visit has no day and its window has not opened.",
+  summary: "Change the timing preference of the turn-on or the blowout. A customer may while the visit is unscheduled and its window has not opened.",
   input: z.object({ id: Id, kind: z.enum(["turn-on", "blowout"]), preference: Preference }),
   output: z.object({ id: Id, kind: z.enum(["turn-on", "blowout"]), preference: Preference }),
   async run(ctx, input) {

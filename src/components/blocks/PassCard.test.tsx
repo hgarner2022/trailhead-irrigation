@@ -112,7 +112,7 @@ describe("PassCard at full size", () => {
     expect(turnOn?.textContent).toContain("done")
   })
 
-  it("describes the pass with the town and the two preferences", () => {
+  it("describes the pass with the city and the two preferences", () => {
     const { unmount } = render(<PassCard pass={fresh} />)
     expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Abby, Broomfield, turn-on preference late April, blowout preference mid October")
     unmount()

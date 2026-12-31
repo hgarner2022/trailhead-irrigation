@@ -24,8 +24,8 @@ const MARKETING = [/^src\/app\/\(site\)\//, /^src\/components\/sections\//, /^sr
 
 const ALLOWED: Record<string, { patterns: (keyof typeof PATTERNS)[]; why: string }> = {
   "src/lib/settings/defaults.ts": { patterns: ["zips"], why: "the seed: DEFAULT_SERVICE_AREA and DEFAULT_REVIEW_COUNT, what an organization with no saved value reads" },
-  "src/lib/admin/types.ts": { patterns: ["towns"], why: "TOWN_NAMES: the towns the database can store (the `town` enum), not which are served" },
-  "src/db/schema.ts": { patterns: ["towns"], why: "the `town` enum itself; a seventh town needs a migration" },
+  "src/lib/admin/types.ts": { patterns: ["towns"], why: "TOWN_NAMES: the cities the database can store (the `town` enum), not which are served" },
+  "src/db/schema.ts": { patterns: ["towns"], why: "the `town` enum itself; a seventh city needs a migration" },
   "src/lib/seo.ts": { patterns: ["towns"], why: "marketing (static): LocalBusiness areaServed in the site's schema" },
 }
 

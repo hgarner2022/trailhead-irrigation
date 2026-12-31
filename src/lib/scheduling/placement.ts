@@ -166,7 +166,7 @@ export function placementProblems(p: PlacementInput): PlacementResult {
     const after = Boolean(from && to && from <= to && p.day.slice(5, 10) > to)
     soft.push({ rule: "bookable-dates", words: from && !after ? `${p.service.name} opens ${monthDayWords(from)}.` : `${p.service.name} days are ${windowWords(p.service)}.` })
   }
-  if (!(p.place.town in TOWN_CENTRES)) soft.push({ rule: "outside-towns", words: "Outside the six towns." })
+  if (!(p.place.town in TOWN_CENTRES)) soft.push({ rule: "outside-towns", words: "Outside the six cities." })
   if (p.customerWindow && (withinCutoffOn(p.day, p.today, p.cutoffDays) || withinCutoffOn(p.currentDay, p.today, p.cutoffDays)))
     soft.push({ rule: "within-24-hours", words: (p.cutoffDays ?? DEFAULT_CUTOFF_DAYS) === DEFAULT_CUTOFF_DAYS ? "This is inside the customer's 24-hour window, so they can no longer change the day online." : "This is inside the customer's closed days, so they can no longer change the day online." })
 

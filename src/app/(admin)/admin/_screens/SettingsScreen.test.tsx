@@ -283,14 +283,14 @@ describe("SettingsScreen API keys", () => {
 describe("SettingsScreen with actions", () => {
   it("saves the edited settings through the action and says so, or says why not", async () => {
     const user = userEvent.setup()
-    const save = vi.fn().mockResolvedValueOnce({ ok: false, message: "Pick at least one town for Area 3 before saving." }).mockResolvedValueOnce({ ok: true, data: undefined })
+    const save = vi.fn().mockResolvedValueOnce({ ok: false, message: "Pick at least one city for Area 3 before saving." }).mockResolvedValueOnce({ ok: true, data: undefined })
     const actions = { save, createKey: vi.fn(), revokeKey: vi.fn() }
     render(<SettingsScreen data={data} today={TODAY} actions={actions} />)
     const name = screen.getByRole("textbox", { name: "Tech Two name" })
     await user.clear(name)
     await user.type(name, "Blowout truck{Enter}")
     await user.click(screen.getByRole("button", { name: "Save" }))
-    expect(await screen.findByText("Pick at least one town for Area 3 before saving.", {}, { timeout: 5000 })).toBeInTheDocument()
+    expect(await screen.findByText("Pick at least one city for Area 3 before saving.", {}, { timeout: 5000 })).toBeInTheDocument()
     expect(save.mock.calls[0]![0].people.map((p: { name: string }) => p.name)).toContain("Blowout truck")
     await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled())
     await user.click(screen.getByRole("button", { name: "Save" }))
@@ -628,7 +628,7 @@ describe("SettingsScreen time off (live)", () => {
     expect(screen.getByText("1 unsaved change")).toBeInTheDocument()
   })
 
-  it("Service area: one row per town with its ZIP codes, an added ZIP counted as an unsaved change and a bad list refused", async () => {
+  it("Service area: one row per city with its ZIP codes, an added ZIP counted as an unsaved change and a bad list refused", async () => {
     const user = userEvent.setup()
     render(<SettingsScreen data={data} today={TODAY} />)
     await user.click(screen.getByRole("tab", { name: "Service area" }))

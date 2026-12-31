@@ -166,7 +166,7 @@ export function tripOf(s: Svc, id: string, state: TripState, opts: { day?: strin
  * yet, Schedule is on the row, and the money word is the pass's. Ryan sees what to schedule (Hannah, Nov 20 2026).
  */
 export function preferenceTripOf(s: Svc, id: string, preference: string): TripData {
-  return { id, title: s.title, detail: `Preference: ${preference} · No day yet`, pills: [{ status: "needs-a-day" }], money: "Charged after this visit", actions: [act("Schedule")], preference }
+  return { id, title: s.title, detail: `Preference: ${preference}`, pills: [{ status: "needs-a-day" }], money: "Charged after this visit", actions: [act("Schedule")], preference }
 }
 
 const passColumns: RecordPageColumn[] = [

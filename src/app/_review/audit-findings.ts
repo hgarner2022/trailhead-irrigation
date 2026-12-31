@@ -45,7 +45,7 @@ export const FINDINGS: AuditSection[] = [
     intro: "From the pattern audit and the delight research. Reports: ux-patterns-admin.md, delight-and-flows.md.",
     items: [
       { head: "Highest priority: no error page", body: "There is no error.tsx anywhere, and only the admin shell has a loading state. Account, pay, booking and checkout have no error state, no skeleton and no no-connection state." },
-      { head: "Customer gaps", body: "The booking day step with no open days, and an address outside the six towns, are not drawn as states with a way on." },
+      { head: "Customer gaps", body: "The booking day step with no open days, and an address outside the six cities, are not drawn as states with a way on." },
       { head: "Admin gaps", body: "A first-run Home, Customers laptop empty, Schedule day with no visits, Job panel with no visits, payments or lines, Settings empty, Reports with no data. About 15 spots are a bare muted line." },
       { head: "What holds up", body: "The customer drawings and the admin text-only empty states match Carbon, NN/g and Vercel guidance. Keep drawings out of admin grids and panels." },
     ],
@@ -54,7 +54,7 @@ export const FINDINGS: AuditSection[] = [
     title: "The field view",
     intro: "Ryan and the techs on a phone, in the truck. Report: field-app.md.",
     items: [
-      { head: "Today", body: "The phone Home leads with New job and a money strip before the first visit. A visit row shows first name and town, with no street, call, text or directions. On my way is under More for managers and absent for techs. A tech cannot see the gate code." },
+      { head: "Today", body: "The phone Home leads with New job and a money strip before the first visit. A visit row shows first name and city, with no street, call, text or directions. On my way is under More for managers and absent for techs. A tech cannot see the gate code." },
       { head: "No offline", body: "No service worker and no outbox. The only manifest is the marketing site's. Without signal, Mark complete, payment, notes and photos all fail." },
       { head: "Targets", body: "44px, where glove guidance is 56 to 72px, and 14px text." },
       { head: "The five screens, labels to be decided", body: "My day with a next-stop card and big navigate, call and text. At the visit. Paid, with the amount prefilled and large method chips. A sync queue. My week." },

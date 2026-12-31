@@ -14,7 +14,7 @@ import { statusLabel } from "./StatusPill"
 const passes = snapshot.passes as Pass[]
 const SEARCH = { column: "name", placeholder: "Search by name" }
 const FILTERS: GridFilter[] = [
-  { column: "town", label: "Town", options: ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"].map((t) => ({ value: t, label: t })) },
+  { column: "town", label: "City", options: ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"].map((t) => ({ value: t, label: t })) },
   { column: "status", label: "Status", options: (["active", "cancelled", "lapsed"] as const).map((s) => ({ value: s, label: statusLabel(s) })) },
 ]
 const columns = withFilterFns(passColumns, SEARCH.column, ["town", "status"])

@@ -144,7 +144,7 @@ export function FindATime({ state, openings = [], forced = [], sort, onSort, sel
 
       {state === "none" && <EmptyState title={noneBefore ? `No open day before ${noneBefore}.` : "No time open."} line="Pick a day yourself." className="py-6" />}
 
-      {state === "outside" && <EmptyState icon={MapPinOff} title="Outside the six towns." line="Pick a day yourself." className="py-6" />}
+      {state === "outside" && <EmptyState icon={MapPinOff} title="Outside the six cities." line="Pick a day yourself." className="py-6" />}
 
       {state === "results" && (
         <>

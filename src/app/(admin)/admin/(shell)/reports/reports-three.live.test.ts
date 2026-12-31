@@ -76,7 +76,7 @@ async function completeVisits() {
 }
 
 describe("Products and services on real data", () => {
-  it("is every complete visit on the day it was complete, at the amount the visit itself reads, tax included, by line name and town", async () => {
+  it("is every complete visit on the day it was complete, at the amount the visit itself reads, tax included, by line name and city", async () => {
     const repair = await callApi(write(), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-07-20", price: 290, confirm: true })
     await db.update(s.visit).set({ status: "completed", completedOn: "2027-06-08" }).where(eq(s.visit.id, repair.id))
     // a second line on the same visit, taxable, and one that was canceled: the visit is still one Repair visit

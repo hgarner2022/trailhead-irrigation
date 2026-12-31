@@ -13,7 +13,7 @@ const ROWS: Row[] = [
 ]
 const sum = (rows: object[], f: (r: Row) => number) => (rows as Row[]).reduce((n, r) => n + f(r), 0)
 const COLUMNS: GridColumnDef<Row>[] = [
-  { id: "town", accessorFn: (r) => r.town, header: "Town", meta: { bare: true } },
+  { id: "town", accessorFn: (r) => r.town, header: "City", meta: { bare: true } },
   { id: "visits", accessorFn: (r) => r.visits, header: "Visits", meta: { align: "right", total: (rows) => String(sum(rows, (r) => r.visits)) } },
   { id: "revenue", accessorFn: (r) => r.revenue, header: "Revenue", meta: { align: "right", total: (rows) => `$${sum(rows, (r) => r.revenue).toLocaleString("en-US")}` }, cell: ({ row }) => `$${row.original.revenue.toLocaleString("en-US")}` },
 ]
@@ -25,7 +25,7 @@ const meta = {
   parameters: { layout: "padded", docs: { description: { component: "The total row of a DataGrid: each column that gives `meta.total`, over every row that matches the filters. On a phone it is one line under the cards." } } },
   globals: { viewport: { value: "laptop", isRotated: false } },
   args: { value: "$16,240" },
-  render: () => <DataGrid columns={COLUMNS} data={ROWS} getRowId={(r) => r.id} filters={[{ column: "town", label: "Town", options: TOWNS }]} card={{ money: "revenue", when: ["visits"] }} exportName="work" />,
+  render: () => <DataGrid columns={COLUMNS} data={ROWS} getRowId={(r) => r.id} filters={[{ column: "town", label: "City", options: TOWNS }]} card={{ money: "revenue", when: ["visits"] }} exportName="work" />,
 } satisfies Meta<typeof DataGridTotalLine>
 export default meta
 type Story = StoryObj<typeof meta>
@@ -35,7 +35,7 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const total = () => canvasElement.querySelector("[data-slot=data-grid-total]")!
     await expect(total().textContent).toBe("Total91$16,240")
-    await userEvent.click(within(canvasElement.querySelector<HTMLElement>("[data-slot=data-grid-toolbar]")!).getByRole("button", { name: "Town" }))
+    await userEvent.click(within(canvasElement.querySelector<HTMLElement>("[data-slot=data-grid-toolbar]")!).getByRole("button", { name: "City" }))
     await userEvent.click(await within(document.body).findByRole("menuitemcheckbox", { name: "Erie" }))
     await expect(total().textContent).toBe("Total37$6,205")
   },

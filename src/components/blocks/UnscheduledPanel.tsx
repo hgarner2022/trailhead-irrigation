@@ -41,9 +41,6 @@ export interface UnscheduledPanelProps {
   className?: string
 }
 
-/** What the list is, in one line under its heading (docs/plans/2026-12-26-unscheduled-research.md). */
-export const UNSCHEDULED_LINE = "Visits waiting for a day."
-
 const words = (job: UnscheduledJob) => (
   <span className="type-admin-body min-w-0 flex-1">
     <span className="block break-words font-semibold text-foreground">{`${job.customer} · ${job.town}`}</span>
@@ -66,10 +63,10 @@ export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "olde
   const rows = sortJobs(jobs, sort)
   const hover = (id: string | null) => ({ onMouseEnter: () => onHover?.(id), onMouseLeave: () => onHover?.(null), onFocus: () => onHover?.(id), onBlur: () => onHover?.(null) })
   return (
-    <SidePanel variant="docked" open={open} onOpenChange={onOpenChange} title={`Unscheduled (${jobs.length})`} description={worklist && jobs.length > 0 ? UNSCHEDULED_LINE : undefined} toolbar={worklist && jobs.length > SORT_FROM ? <WorklistToolbar w={w} /> : undefined} className={className}>
+    <SidePanel variant="docked" open={open} onOpenChange={onOpenChange} title={`Unscheduled (${jobs.length})`} toolbar={worklist && jobs.length > SORT_FROM ? <WorklistToolbar w={w} /> : undefined} className={className}>
       <div className="flex flex-col gap-3">
         {jobs.length === 0 ? (
-          <EmptyState title="Every job has a day." line="A job with no day waits here until you schedule it." className="py-8" />
+          <EmptyState title="Every job has a day." line="Unscheduled jobs wait here until you schedule them." className="py-8" />
         ) : worklist ? (
           <WorklistBody w={w} onSchedule={onSchedule} onHover={onHover} hoverId={hoverId} dragProps={dragProps} dragWrap={dragWrap} />
         ) : (

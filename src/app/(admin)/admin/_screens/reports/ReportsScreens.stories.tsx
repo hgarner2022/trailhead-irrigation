@@ -110,7 +110,7 @@ export const ProductsAndServices: Story = {
     await expect(await canvas.findByRole("cell", { name: "Spring turn-on" })).toBeVisible()
     const total = () => canvasElement.querySelector("[data-slot=data-grid-total]")?.textContent
     const before = total()
-    await userEvent.click(canvas.getByRole("radio", { name: "By town" }))
+    await userEvent.click(canvas.getByRole("radio", { name: "By city" }))
     await expect(await canvas.findByRole("columnheader", { name: /Town/ })).toBeVisible()
     await expect(total()).toBe(before)
     await userEvent.click(canvas.getByRole("radio", { name: "By service" }))

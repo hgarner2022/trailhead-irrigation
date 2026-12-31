@@ -121,7 +121,7 @@ export const messagesSend = defineHandler({
       if (!visit || visit.customerId !== customer.id) throw new ApiError("not_found", "Visit not found")
       // On my way names the person (and any window) itself: it is the moment Ryan tells the customer who is coming.
       const facts = await loadVisitFacts(ctx.db, visit.id, origin, undefined, { told: input.kind === "on-the-way" })
-      if (!facts) throw new ApiError("unprocessable", "That visit has no day yet")
+      if (!facts) throw new ApiError("unprocessable", "That visit is unscheduled")
       if (input.kind === "on-the-way") {
         // The "On my way" button: only for a visit that is today, and once per visit per day.
         if (visit.status !== "scheduled") throw new ApiError("unprocessable", "On my way is for a visit that is scheduled, not one that is done or canceled")

@@ -43,7 +43,7 @@ describe("the Schedule's suggestion action", () => {
     expect(state.revalidated).toBe(0)
   })
 
-  it("New job's Find a time reads ranked rows for a town with exactly one Recommended source row, one day's starts, and a place's problems, never refreshing the page", async () => {
+  it("New job's Find a time reads ranked rows for a city with exactly one Recommended source row, one day's starts, and a place's problems, never refreshing the page", async () => {
     const found = await findTimes({ town: "Erie", serviceKey: "repair" })
     expect(found.ok).toBe(true)
     if (!found.ok) return

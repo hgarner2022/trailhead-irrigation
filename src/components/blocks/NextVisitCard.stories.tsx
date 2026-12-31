@@ -46,6 +46,6 @@ export const InsideCutoffPhone: Story = { ...phone, args: { visit: { ...booked, 
 export const InsideCutoffLaptop: Story = { ...laptop, args: { visit: { ...booked, actions: <TextRyan textHref="sms:+19706927270" /> } } }
 /** No day yet. */
 export const NoDayPhone: Story = { ...phone, args: { visit: { ...booked, heading: "Pick a day", detail: "", actions: <Button>Pick a day</Button> } } }
-export const NoDayComingSoonLaptop: Story = { ...laptop, args: { visit: { ...booked, heading: "Day coming soon", detail: "We'll text you when Ryan has one.", actions: undefined } } }
+export const NoDayComingSoonLaptop: Story = { ...laptop, args: { visit: { ...booked, heading: "Unscheduled", detail: "We'll text you when Ryan has one.", actions: undefined } } }
 export const NothingBookedPhone: Story = { ...phone, args: { visit: null } }
 export const NothingBookedLaptop: Story = { ...laptop, args: { visit: null } }

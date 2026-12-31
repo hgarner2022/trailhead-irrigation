@@ -114,7 +114,7 @@ export function AddressFields({ edit, value, onChange }: { edit: AddressEdit; va
           />
         </FormRow>
       </div>
-      <FormRow label="Town">
+      <FormRow label="City">
         <SelectField value={value.town} onChange={(e) => change({ street: value.street, town: e.target.value as Town })} className="min-h-(--control-touch)">
           {TOWN_NAMES.map((t) => (
             <option key={t}>{t}</option>

@@ -94,15 +94,15 @@ const TOWNS = [
     definition:
       "Erie's own NOAA station stopped reporting temperatures years ago, so there is no Erie column. Erie sits between the Longmont, Boulder and Northglenn stations, and its first freeze lands inside that range almost every year.",
   },
-  { term: "Longmont", definition: "The Longmont 2 ESE station, on the east side of town. Its record is complete from 2018." },
+  { term: "Longmont", definition: "The Longmont 2 ESE station, on the east side of the city. Its record is complete from 2018." },
   {
     term: "Louisville and Lafayette",
-    definition: "The Boulder station, the closest long-running record on the foothills side. Both towns sit a little lower and a little east of it, so their nights run close to Boulder's.",
+    definition: "The Boulder station, the closest long-running record on the foothills side. Both cities sit a little lower and a little east of it, so their nights run close to Boulder's.",
   },
   { term: "Broomfield", definition: "The Northglenn station, just east of Broomfield at about the same elevation." },
   {
     term: "Firestone",
-    definition: "The Brighton 3 SE station, out on the plains. Open ground east of I-25 cools fast on clear nights, which is why Firestone can freeze a few days before the towns nearer the foothills.",
+    definition: "The Brighton 3 SE station, out on the plains. Open ground east of I-25 cools fast on clear nights, which is why Firestone can freeze a few days before the cities nearer the foothills.",
   },
 ]
 
@@ -186,7 +186,7 @@ export default async function FirstFreezeDatesPage() {
 
       <PageBanner
         title="First freeze dates near Erie, Colorado"
-        description="When the first frost and the first hard freeze arrived each fall, from NOAA station records, for the six towns we work in."
+        description="When the first frost and the first hard freeze arrived each fall, from NOAA station records, for the six cities we work in."
       />
 
       {/* Answer first */}
@@ -203,7 +203,7 @@ export default async function FirstFreezeDatesPage() {
               />
               <p className="text-muted-foreground mt-5 mb-4">
                 A hard freeze is a night at or below 28 degrees, the point where water left in a sprinkler line or a
-                backflow assembly can freeze solid. At the four NOAA stations nearest our towns, the typical first hard
+                backflow assembly can freeze solid. At the four NOAA stations nearest our cities, the typical first hard
                 freeze falls between {medianLow} and {medianHigh}. The first frost, 32 degrees, usually comes two to
                 three weeks earlier.
               </p>
@@ -311,11 +311,11 @@ export default async function FirstFreezeDatesPage() {
       <section aria-labelledby="freeze-towns" className="bg-background section-padding-y">
         <div className="container-padding-x mx-auto max-w-7xl flex flex-col gap-10">
           <SectionHeader
-            tagline="Your town"
+            tagline="Your city"
             taglineAsEyebrow
             title="Which column to read"
             titleId="freeze-towns"
-            description="None of the six towns has a long-running NOAA temperature station of its own, so each one reads from the nearest station at a similar elevation."
+            description="None of the six cities has a long-running NOAA temperature station of its own, so each one reads from the nearest station at a similar elevation."
             align="left"
           />
           <DefinitionList items={TOWNS} variant="plain" columns={2} />

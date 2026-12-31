@@ -8,7 +8,7 @@ const visit = (id: string, day: string, over: Partial<EfficiencyVisitRow> = {}):
 const read = (over: Partial<Parameters<typeof efficiencyFacts>[0]> = {}) => efficiencyFacts({ visits: [], people: [ryan], timeOff: [], closed: { dates: [], yearly: [] }, events: [], today: "2027-10-20", ...over })
 
 describe("efficiencyFacts", () => {
-  it("is one row a person a day before today, with each visit's length or its kind's and its town", () => {
+  it("is one row a person a day before today, with each visit's length or its kind's and its city", () => {
     const facts = read({ people: [ryan, { ...ryan, id: "s" }], visits: [visit("b", "2027-10-05", { durationMinutes: null, kind: "repair", town: "Erie" }), visit("a", "2027-10-05"), visit("c", "2027-10-05", { personId: "s" }), visit("d", "2027-10-20"), visit("e", "2027-10-21")] })
     expect(facts.days.map((d) => [d.day, d.personId, d.visits.length])).toEqual([["2027-10-05", "r", 2], ["2027-10-05", "s", 1]])
     expect(facts.days[0]!.visits).toEqual(expect.arrayContaining([{ minutes: 30, town: "Longmont" }, { minutes: 120, town: "Erie" }]))
@@ -16,7 +16,7 @@ describe("efficiencyFacts", () => {
     expect(read().firstDay).toBeNull()
   })
 
-  it("drives from the start point through the visits and back by the straight-line estimate, town centres when a home has no point", async () => {
+  it("drives from the start point through the visits and back by the straight-line estimate, city centres when a home has no point", async () => {
     const own = { town: "Erie" as const, point: { lat: 40.05, lng: -105.05 } }
     const at = { lat: 40.17, lng: -105.1 }
     const facts = read({ people: [{ ...ryan, start: own }], visits: [visit("a", "2027-10-05", { startTime: "09:00", lat: at.lat, lng: at.lng }), visit("b", "2027-10-05", { startTime: "10:00", town: "Louisville" })] })

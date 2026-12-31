@@ -12,7 +12,7 @@ const meta = {
   render: (args: VisitRowProps) => (
     <ul className="mx-auto max-w-3xl divide-y divide-border rounded-lg border border-border bg-background px-4">
       <VisitRow {...args} />
-      <VisitRow {...booked} href="/account/visits/v2" dayWords="Day coming soon" service="Fall blowout" pill={{ status: "needs-a-day", label: "Pick a day" }} money="$120, charged after the visit" />
+      <VisitRow {...booked} href="/account/visits/v2" dayWords="Unscheduled" service="Fall blowout" pill={{ status: "needs-a-day", label: "Unscheduled" }} money="$120, charged after the visit" />
       <VisitRow href="/account/visits/v3" dayWords="Tue, Nov 3, 2026" service="Repair" who="Ryan" pill={{ status: "done", label: "Done" }} money="$145 · Paid" tone="paid" receiptHref="/account/receipts/pay_1" />
       <VisitRow href="/account/visits/v4" dayWords="Sat, Mar 20" service="Repair" pill={{ status: "done", label: "Done" }} money="Invoice sent, due Dec 1" tone="invoice-sent" />
       <VisitRow href="/account/visits/v7" dayWords="Sat, Mar 20" service="Repair" pill={{ status: "done", label: "Done" }} money="Past due since Apr 1" tone="past-due" />

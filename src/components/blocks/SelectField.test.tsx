@@ -16,7 +16,7 @@ describe("SelectField", () => {
   })
 
   it("is 44px high with 16px text on a phone and the shared focus ring", () => {
-    render(<SelectField aria-label="Town"><option>Erie</option></SelectField>)
+    render(<SelectField aria-label="City"><option>Erie</option></SelectField>)
     const cls = screen.getByRole("combobox").className
     expect(cls).toContain("min-h-(--control-touch)")
     expect(cls).toContain("type-ui-body")

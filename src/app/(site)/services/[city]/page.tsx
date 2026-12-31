@@ -135,7 +135,7 @@ export default async function CityPage({
           <Testimonials
             reviews={cityReviews}
             heading={reviewsAreLocal ? `What ${data.name} homeowners say` : "What homeowners say"}
-            description={reviewsAreLocal ? "Google reviews from customers in this town." : "Google reviews from customers across the Front Range."}
+            description={reviewsAreLocal ? "Google reviews from customers in this city." : "Google reviews from customers across the Front Range."}
             bg="cream"
             headingId="city-reviews"
           />

@@ -60,5 +60,5 @@ export function nextVisitLine(visits: NextVisit[], timing?: SeasonTiming): strin
   const name = kindName(next.kind)
   if (next.scheduledOn) return `Your ${name} is ${longDay(next.scheduledOn)}.`
   if (next.preference && (next.kind === "turn-on" || next.kind === "blowout")) return `Your ${name} is planned for ${preferencePhrase(next.kind, next.preference, timing)}. ${SCHEDULE_NOTE}`
-  return `Your ${name} is not scheduled yet. ${SCHEDULE_NOTE}`
+  return `Your ${name} is unscheduled. ${SCHEDULE_NOTE}`
 }

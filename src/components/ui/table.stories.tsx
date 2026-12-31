@@ -25,7 +25,7 @@ export const Default: Story = {
         <TableHeader className="sticky top-0 bg-card">
           <TableRow>
             <TableHead>Name</TableHead>
-            <TableHead>Town</TableHead>
+            <TableHead>City</TableHead>
             <TableHead className="text-right">Zones</TableHead>
             <TableHead>Blowout week</TableHead>
             <TableHead>Status</TableHead>

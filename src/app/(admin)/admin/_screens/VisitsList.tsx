@@ -46,7 +46,7 @@ export function VisitsList({ data, today, forJob, defaultFilters, onOpenVisit, r
       { column: "money", label: "Money", options: MONEY_OPTIONS },
       { column: "kind", label: "Service", options: KIND_OPTIONS },
       { column: "personId", label: "Who", options: [...routePeople(data.settings.people).map((p) => ({ value: p.id, label: p.name })), { value: "none", label: "No one yet" }] },
-      { column: "town", label: "Town", options: TOWNS.map((t) => ({ value: t, label: t })) },
+      { column: "town", label: "City", options: TOWNS.map((t) => ({ value: t, label: t })) },
     ],
     [data.settings.people],
   )

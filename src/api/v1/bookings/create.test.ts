@@ -174,7 +174,7 @@ describe("what bookings.create refuses, leaving nothing behind", () => {
     await nothingNew(before)
   })
 
-  it("an address outside the six towns, and an email with no mail server", async () => {
+  it("an address outside the six cities, and an email with no mail server", async () => {
     const before = await counts()
     const pick = (await slots())[0]!
     await expect(callBooking(asVisitor(), { ...fresh({ property: { address: "9 Far Rd", zip: "80301", city: "Boulder" } }), ...pick })).rejects.toMatchObject({ code: "unprocessable", issues: [{ message: "out-of-area" }] })
@@ -508,7 +508,7 @@ describe("a quoted service, or no day open, lands as a request", () => {
     await db.delete(s.request).where(inArray(s.request.id, made))
   })
 
-  it("an address outside the six towns is still refused, as before", async () => {
+  it("an address outside the six cities is still refused, as before", async () => {
     await expect(callApi(asVisitor(), bookingsCreate, { ...fresh({ service: "lights", property: { address: "1 Far Away Rd", zip: "80202" } }), note: "x" })).rejects.toMatchObject({ code: "unprocessable" })
   })
 })

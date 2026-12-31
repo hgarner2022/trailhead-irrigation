@@ -266,7 +266,7 @@ export default async function SprinklerBlowoutPage() {
             <Link href="/first-freeze-dates" className="text-primary-dark hover:underline font-semibold">
               first freeze dates by year
             </Link>{" "}
-            for the six towns, or read our{" "}
+            for the six cities, or read our{" "}
             <Link href="/blog/when-to-winterize-sprinklers-colorado" className="text-primary-dark hover:underline font-semibold">
               winterization guide
             </Link>

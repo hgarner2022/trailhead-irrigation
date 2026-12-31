@@ -56,7 +56,7 @@ async function placeOf(ctx: Ctx, input: { propertyId?: string; customerId?: stri
     if (!p) throw notFound("Property")
     return { town: p.town, point: p.lat !== null && p.lng !== null ? { lat: p.lat, lng: p.lng } : null, zones: p.zones ?? undefined }
   }
-  if (!input.town) throw new ApiError("invalid", "Give a property, a visit or a town")
+  if (!input.town) throw new ApiError("invalid", "Give a property, a visit or a city")
   return { town: input.town as z.infer<typeof Town>, point: input.lat !== undefined && input.lng !== undefined ? { lat: input.lat, lng: input.lng } : null, zones: undefined }
 }
 
@@ -125,7 +125,7 @@ export const scheduleCheck = defineHandler({
   method: "POST",
   path: "/schedule/check",
   scope: "read",
-  summary: "What a place breaks (docs/plans/2026-11-25-scheduler-design.md section 5.1, conflict words from docs/plans/2026-11-18-scheduling-engine-design.md section 6): for one visit (`visitId`) or a service at a property, put on one person's day at a start (or \"Any time\" when `start` is left out) and length, answers `hard` problems that cannot be forced (a visit that is done, canceled or skipped; a person off the schedule), `soft` problems the office may tick past (an overlap, not enough room for the drive, over the person's count for the kind, outside their hours or working days, outside the service's bookable dates, outside the six towns, inside the customer's 24 hours) and the minutes it would add to the person's driving. A POST only because the answer depends on a list of things; it moves, books, holds and sends nothing.",
+  summary: "What a place breaks (docs/plans/2026-11-25-scheduler-design.md section 5.1, conflict words from docs/plans/2026-11-18-scheduling-engine-design.md section 6): for one visit (`visitId`) or a service at a property, put on one person's day at a start (or \"Any time\" when `start` is left out) and length, answers `hard` problems that cannot be forced (a visit that is done, canceled or skipped; a person off the schedule), `soft` problems the office may tick past (an overlap, not enough room for the drive, over the person's count for the kind, outside their hours or working days, outside the service's bookable dates, outside the six cities, inside the customer's 24 hours) and the minutes it would add to the person's driving. A POST only because the answer depends on a list of things; it moves, books, holds and sends nothing.",
   input: z.object({
     visitId: Id.optional().describe("The visit being placed: its yard, kind, length and status, and its own booking leaves the day."),
     propertyId: Id.optional(),

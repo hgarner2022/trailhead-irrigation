@@ -171,7 +171,7 @@ describe("VisitsScreen", () => {
   it("shows the spec's columns and a row per visit, with New job in the header and no Passes button", () => {
     renderScreen(actions())
     const headers = screen.getAllByRole("columnheader").map((h) => h.textContent)
-    expect(headers.filter(Boolean)).toEqual(["Customer", "Town", "Service", "Day", "Time", "Who", "Status", "Money"])
+    expect(headers.filter(Boolean)).toEqual(["Customer", "City", "Service", "Day", "Time", "Who", "Status", "Money"])
     expect(headers).not.toContain("Truck")
     expect(screen.getByRole("button", { name: "Dana Reed" })).toBeInTheDocument()
     expect(screen.getAllByRole("cell").some((c) => c.textContent === "Ryan Garner")).toBe(true)
@@ -555,7 +555,7 @@ describe("New job", () => {
     expect(vi.mocked(a.createVisit).mock.calls[0]![0]).not.toHaveProperty("scheduledOn")
   })
 
-  it("takes a new customer with name, street and town, and shows the API's refusal", async () => {
+  it("takes a new customer with name, street and city, and shows the API's refusal", async () => {
     const a = actions({ createVisit: vi.fn().mockResolvedValue({ ok: false, message: "Truck 1 does not work on sundays" }) })
     renderScreen(a)
     await userEvent.click(screen.getByRole("button", { name: "New job" }))

@@ -133,7 +133,7 @@ describe("passes.create for the checkout", () => {
     const later = await create(body)
     expect(later.id).not.toBe(first.id)
   })
-  it("refuses an address outside the six towns, a missing phone and an unreachable email", async () => {
+  it("refuses an address outside the six cities, a missing phone and an unreachable email", async () => {
     reachable.mockResolvedValue(true)
     await expect(create({ property: { address: "9 Elm", town: "Erie", state: "CO", zip: "80516" }, customer: { firstName: "No", lastName: "Tester", email: "nophone@example.com" } })).rejects.toMatchObject({ code: "invalid", issues: [{ message: "contact" }] })
     reachable.mockResolvedValue(false)

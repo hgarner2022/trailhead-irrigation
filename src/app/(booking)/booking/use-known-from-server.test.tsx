@@ -20,7 +20,7 @@ function Live() {
 }
 
 describe("the live form's known address", () => {
-  it("asks the server once for the address and sends only the street, ZIP and town", async () => {
+  it("asks the server once for the address and sends only the street, ZIP and city", async () => {
     render(<Live />)
     await waitFor(() => expect(m.lookUpAddress).toHaveBeenCalled())
     expect(m.lookUpAddress.mock.calls.every((c) => JSON.stringify(c) === JSON.stringify([{ street: FIXTURE_HOME.line1, zip: FIXTURE_HOME.zip, town: FIXTURE_HOME.town }]))).toBe(true)

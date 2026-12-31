@@ -46,7 +46,7 @@ export function RescheduleControl({ job, visit, days = [], textHref, onReschedul
 /** The Cancel visit button for a visit, or null when the customer may not cancel it online. */
 export function CancelControl({ job, visit, today, textHref, onCancel }: VisitControlsProps) {
   if (visit.cancel !== "yes") return null
-  const dayWords = visit.scheduledOn ? (visitDayWords(visit, today) ?? timelineDay(visit.scheduledOn, today)) : "No day yet"
+  const dayWords = visit.scheduledOn ? (visitDayWords(visit, today) ?? timelineDay(visit.scheduledOn, today)) : "Unscheduled"
   return <CancelVisitSheet service={visit.name} dayWords={dayWords} consequence={cancelConsequence(cancelFactsOf(job, visit.id))} textHref={textHref} onCancel={onCancel?.bind(null, visit.id)} />
 }
 

@@ -158,9 +158,9 @@ describe("New job", () => {
   it("with no day Add job is on, says nothing is sent, and the job is made with no day and no time", async () => {
     const actions = open()
     await choose("repair")
-    expect(screen.getByRole("button", { name: "Day, No day yet" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Day, Unscheduled" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Add job" })).toBeEnabled()
-    expect(screen.getByText(/No day yet, nothing is sent/)).toBeInTheDocument()
+    expect(screen.getByText(/Unscheduled, nothing is sent/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Add job" }))
     await waitFor(() => expect(actions.createVisit).toHaveBeenCalledTimes(1))
     const sent = (actions.createVisit.mock.calls as unknown[][])[0]![0]

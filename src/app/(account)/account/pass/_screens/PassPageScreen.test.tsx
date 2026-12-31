@@ -21,7 +21,7 @@ describe("PassPageScreen", () => {
     // the sentence about when we schedule is said once under the list, not on every line
     expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day and time.")).toHaveLength(1)
     expect(screen.getByText("You pay after each visit, to your Visa ending 4242.")).toBeInTheDocument()
-    expect(document.body.textContent).not.toMatch(/Not scheduled|Scheduled|Completed|Reserved|Week of|Receipt|Unpaid|Paid/)
+    expect(document.body.textContent).not.toMatch(/Unscheduled|Scheduled|Completed|Reserved|Week of|Receipt|Unpaid|Paid/)
     // the card is changed on Details, once; this page keeps no Update card button while the card is good
     expect(screen.queryByRole("button", { name: "Update your card" })).toBeNull()
     expect(screen.queryByText("Card on file")).toBeNull()

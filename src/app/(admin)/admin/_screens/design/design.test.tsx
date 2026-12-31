@@ -240,7 +240,7 @@ describe("job page, more than one trip", () => {
     render(<JobPagePass data={passPageBoughtOf("april")} />)
     const rows = document.querySelectorAll<HTMLElement>("[data-slot=trip-row]")
     expect(within(rows[0]!).getByText(/Thu, Apr 29 · Ryan · 10:30 am/)).toBeInTheDocument()
-    expect(within(rows[1]!).getByText("Preference: Early October · No day yet")).toBeInTheDocument()
+    expect(within(rows[1]!).getByText("Preference: Early October")).toBeInTheDocument()
     expect(within(rows[1]!).getByRole("button", { name: "Schedule" })).toBeInTheDocument()
     expect(rows[1]!.querySelector("[data-slot=trip-body]")).toBeNull()
   })
@@ -249,7 +249,7 @@ describe("job page, more than one trip", () => {
     render(<JobPagePass data={passPageBoughtOf("january")} />)
     const band = document.querySelector("[data-slot=summary-band]") as HTMLElement
     expect(within(band).getByText("Preference: Early May")).toBeInTheDocument()
-    expect(within(band).getByText("No day yet")).toBeInTheDocument()
+    expect(within(band).getByText("Unscheduled")).toBeInTheDocument()
   })
 
   it("opens one trip at a time, the next ahead first, into its checklist, photos, notes and actions", () => {

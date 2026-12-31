@@ -18,7 +18,7 @@ export const reportsProductsAndServices = defineHandler({
   path: "/reports/products-and-services",
   scope: "read",
   summary:
-    "Work done, for the Products and services report. `visits` are the organization's complete visits, oldest first, each on the Mountain day it was complete, with its service by the line name (\"Repair\", \"Spring turn-on\", \"Fall blowout\"; the zone bands of a service are one service), the property's town, whether its job is a Season Pass, and its amount: the visit's own non-canceled lines with their sales tax, the same figure a visit's `amount` is, whether it was paid or not. `firstDay` is the day of the first complete visit, null while there is none. Money that came in is `reports.revenue`; the two are never added together.",
+    "Work done, for the Products and services report. `visits` are the organization's complete visits, oldest first, each on the Mountain day it was complete, with its service by the line name (\"Repair\", \"Spring turn-on\", \"Fall blowout\"; the zone bands of a service are one service), the property's city, whether its job is a Season Pass, and its amount: the visit's own non-canceled lines with their sales tax, the same figure a visit's `amount` is, whether it was paid or not. `firstDay` is the day of the first complete visit, null while there is none. Money that came in is `reports.revenue`; the two are never added together.",
   input: z.object({}),
   output: z.object({
     visits: z.array(z.object({ id: z.string(), day: Day, service: z.string(), town: z.string(), amount: z.number().int().describe("Whole dollars."), pass: z.boolean() })),

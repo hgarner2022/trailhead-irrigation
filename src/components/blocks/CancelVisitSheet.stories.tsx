@@ -28,7 +28,7 @@ export const OpenOtherVisitsPhone: Story = { ...phone, args: { service: "Repair"
 /** A job that already holds a payment: a cancel never moves money, and nothing is refunded here. */
 export const OpenHasPaymentPhone: Story = { ...phone, args: { service: "Repair", consequence: "Nothing more is charged. The $145 you already paid stays as it is." }, play: open }
 /** A visit with no day yet. */
-export const OpenNoDayPhone: Story = { ...phone, args: { dayWords: "No day yet" }, play: open }
+export const OpenNoDayPhone: Story = { ...phone, args: { dayWords: "Unscheduled" }, play: open }
 export const CanceledPhone: Story = {
   ...phone,
   play: async (ctx) => {

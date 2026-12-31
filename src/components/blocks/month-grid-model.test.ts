@@ -28,7 +28,7 @@ describe("keys", () => {
   })
 })
 describe("words", () => {
-  it("says stops, towns and the month", () => {
+  it("says stops, cities and the month", () => {
     expect(visitsWords(1)).toBe("1 visit")
     expect(visitsWords(5)).toBe("5 visits")
     expect(townsLine(["Erie", "Lafayette", "Longmont", "Firestone"])).toBe("Erie, Lafayette +2")

@@ -100,7 +100,7 @@ const INSTALL_FAQS = [
   {
     question: "Do you install irrigation systems outside Erie?",
     answer:
-      "Yes. We install sprinkler systems in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, and in the surrounding parts of Weld and Boulder counties. Each town has its own backflow and watering rules, and the design follows the rules where the house is.",
+      "Yes. We install sprinkler systems in Erie, Longmont, Louisville, Lafayette, Firestone and Broomfield, and in the surrounding parts of Weld and Boulder counties. Each city has its own backflow and watering rules, and the design follows the rules where the house is.",
   },
   {
     question: "How do I get a sprinkler installation quote?",
@@ -160,7 +160,7 @@ export default async function SprinklerInstallationPage() {
 
       <PageBanner
         title="Sprinkler and irrigation system installation in Northern Colorado"
-        description="New sprinkler systems for Erie and the towns around it, designed for clay soil and Front Range watering rules, with the zone layout and price in writing before anyone digs."
+        description="New sprinkler systems for Erie and the cities around it, designed for clay soil and Front Range watering rules, with the zone layout and price in writing before anyone digs."
         backgroundImage="/images/home-lawn-spring.jpg"
       />
 

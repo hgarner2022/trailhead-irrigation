@@ -390,10 +390,10 @@ test("a missing address is added on the quote, then corrected on the customer's 
   const add = page.getByRole("dialog", { name: "Add address" })
   const [taken] = await sql<{ address: string; town: string; name: string }>("select p.address, p.town, concat_ws(' ', c.first_name, c.last_name) as name from property p join customer c on c.id = p.customer_id where p.id <> $1 and p.address <> 'Address needed' order by p.created_at, p.id limit 1", [quote!.property_id])
   await add.getByRole("combobox", { name: "Address" }).fill(taken!.address)
-  await add.getByRole("combobox", { name: "Town" }).selectOption(taken!.town)
+  await add.getByRole("combobox", { name: "City" }).selectOption(taken!.town)
   await expect(add.getByText(/is already at this address\.$/)).toBeVisible()
   await add.getByRole("combobox", { name: "Address" }).fill("14 Fern Hollow Ln")
-  await add.getByRole("combobox", { name: "Town" }).selectOption("Lafayette")
+  await add.getByRole("combobox", { name: "City" }).selectOption("Lafayette")
   await expect(add.getByText(/is already at this address/)).toHaveCount(0)
   await add.getByRole("button", { name: "Save" }).click()
   await expect.poll(place).toEqual({ address: "14 Fern Hollow Ln", town: "Lafayette" })
@@ -430,7 +430,7 @@ test("a second property is added on the customer's page and New job goes to it",
   const card = page.locator('section, [data-slot="section-card"]').filter({ has: page.locator("#property-h") }).last()
   await card.getByRole("button", { name: "Add property" }).click()
   await card.getByRole("combobox", { name: "Address" }).fill("33 Cottonwood Pl")
-  await card.getByRole("combobox", { name: "Town" }).selectOption("Lafayette")
+  await card.getByRole("combobox", { name: "City" }).selectOption("Lafayette")
   await card.getByLabel("Zones").fill("5")
   await card.getByRole("button", { name: "Add property" }).click()
   const properties = () => sql<{ id: string; address: string; town: string; zones: number }>("select id, address, town, zones from property where customer_id = $1 order by created_at, id", [who!.id])
@@ -579,8 +579,7 @@ test("the Schedule suggests a day from the offer rule, schedules without a text,
     // the suggestion is read after the page has drawn; it is a day the rule offers, inside the turn-on's own dates
     await expect(line).toContainText("Recommended: ")
     const said = (await line.textContent())!
-    // the list says what it is, and a row is a customer with their town on its own line, on screen without opening anything (Dec 26 2026)
-    await expect(page.getByText("Visits waiting for a day.")).toBeVisible()
+    // a row is a customer with their town on its own line, on screen without opening anything (Dec 26 2026)
     await expect(row.locator('[data-slot="row-where"]')).toBeVisible()
     // Map takes the calendar's place at the calendar's size, the list stays beside it; closing the map brings the calendar back
     await page.getByRole("button", { name: "Map", exact: true }).click()
@@ -777,7 +776,7 @@ test("Reports lists six reports; Aged receivables, Products and services, Effici
   await expect(page.getByRole("heading", { level: 1, name: "Products and services" })).toBeVisible()
   await expect(page.getByText(/Counted on complete visits/)).toBeVisible()
   await expect(page.getByRole("row", { name: /Spring turn-on/ })).toBeVisible()
-  await page.getByRole("radio", { name: "By town" }).click()
+  await page.getByRole("radio", { name: "By city" }).click()
   await expect(page.getByRole("row", { name: /Erie/ })).toBeVisible()
 
   // Efficiency counts the days before today that had a visit: Rhea's repair is one

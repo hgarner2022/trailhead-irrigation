@@ -62,8 +62,8 @@ describe("placementProblems: the conflict table of engine design section 6", () 
     expect(words(placementProblems(base({ start: null, blocked: [{ personId: "ryan", day: "2026-04-27", off: true }] })))).toEqual(["Ryan is off that day."])
   })
 
-  it("an address outside the six towns", () => {
-    expect(words(placementProblems(base({ place: { town: "Denver" as never } })))).toEqual(["Outside the six towns."])
+  it("an address outside the six cities", () => {
+    expect(words(placementProblems(base({ place: { town: "Denver" as never } })))).toEqual(["Outside the six cities."])
   })
 
   it("inside the customer's 24 hours, only when the visit's customer can change it online", () => {

@@ -5,7 +5,7 @@ import type { AdminData } from "@/lib/admin/types"
 import { PassSeason } from "./PassSeason"
 
 const pass = (snapshot as AdminData).passes.find((p) => p.status === "active")!
-const base = { pass, today: "2026-11-12T19:56:30Z", facts: [["Town", "Erie"], ["Zones", "8"], ["Status", "Active"]] as [string, string][], card: "Card ending 4242, expires 08/28", visits: [], charges: [] }
+const base = { pass, today: "2026-11-12T19:56:30Z", facts: [["City", "Erie"], ["Zones", "8"], ["Status", "Active"]] as [string, string][], card: "Card ending 4242, expires 08/28", visits: [], charges: [] }
 
 describe("PassSeason", () => {
   it("stacks the facts under the card on a phone and beside it from sm up, so they never wrap a letter to a line", () => {

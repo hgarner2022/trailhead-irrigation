@@ -7,7 +7,7 @@ const data = snapshot as AdminData
 const friday = data.visits.filter((v) => v.startAt?.startsWith("2026-11-13")).filter(hasPoint)
 
 describe("townBounds", () => {
-  it("frames the six towns, west and south first", () => {
+  it("frames the six cities, west and south first", () => {
     expect(townBounds()).toEqual([[-105.132, 39.92], [-104.936, 40.167]])
   })
 })

@@ -65,7 +65,7 @@ export const publicCheckAddress = defineHandler({
   path: "/public/check-address",
   scope: "read",
   checkout: true,
-  summary: "Whether Trailhead serves a ZIP code (the service area's ZIP codes, Settings data; the ZIP decides) and which town it is. It looks at nothing but the ZIP: it never says whether anyone lives at an address or is a customer.",
+  summary: "Whether Trailhead serves a ZIP code (the service area's ZIP codes, Settings data; the ZIP decides) and which city it is. It looks at nothing but the ZIP: it never says whether anyone lives at an address or is a customer.",
   input: z.object({ zip: z.string().regex(/^\d{5}$/, "Five digits") }),
   output: z.object({ served: z.boolean(), town: z.string().nullable(), message: z.string() }),
   async run(ctx, input) {

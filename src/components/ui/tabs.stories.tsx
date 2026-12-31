@@ -17,7 +17,7 @@ export const Default: Story = {
         <TabsTrigger value="past-due">Past due</TabsTrigger>
       </TabsList>
       <TabsContent value="all" className="text-sm">
-        Every pass sold this season, across all six towns.
+        Every pass sold this season, across all six cities.
       </TabsContent>
       <TabsContent value="confirmed" className="text-sm">
         Passes with a blowout date on the calendar.

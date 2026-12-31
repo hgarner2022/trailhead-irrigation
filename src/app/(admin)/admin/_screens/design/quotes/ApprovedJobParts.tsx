@@ -22,7 +22,7 @@ export function jobBand(job: ApprovedJob): SummaryItem[] {
   const dep = job.deposit?.paid && !job.deposit.paid.refundedOn ? job.deposit.amount : 0
   const billed = Boolean(job.deposit?.paid) || approvedTotal(job) !== undefined
   return bandItems({
-    when: { label: "When", value: job.canceled ? "None" : "No day yet", sub: job.canceled ? undefined : "Any time" },
+    when: { label: "When", value: job.canceled ? "None" : "Unscheduled", sub: job.canceled ? undefined : "Any time" },
     who: job.canceled ? "No one" : "No one yet",
     address: `${job.street}, ${job.town}`,
     total: money(total),

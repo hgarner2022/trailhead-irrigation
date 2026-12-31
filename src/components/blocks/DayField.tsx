@@ -40,7 +40,7 @@ export interface DayFieldProps {
   className?: string
 }
 
-export function DayField({ label, value, start = "", onChange, from, to, timed = false, timesFor, offers = [], clearable = false, empty = "No day yet", hint, defaultOpen = false, className }: DayFieldProps) {
+export function DayField({ label, value, start = "", onChange, from, to, timed = false, timesFor, offers = [], clearable = false, empty = "Unscheduled", hint, defaultOpen = false, className }: DayFieldProps) {
   const [open, setOpen] = useState(defaultOpen)
   const panel = useId()
   const words = value ? `${longDay(value)}${timed ? ` at ${start ? clock12(start) : "any time"}` : ""}` : empty
@@ -110,7 +110,7 @@ export interface DayPopoverFieldProps {
 const LEAP = 2028
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
-export function DayPopoverField({ id, label, value, onChange, from, to, yearless = false, empty = "No day yet", clearable = false, className }: DayPopoverFieldProps) {
+export function DayPopoverField({ id, label, value, onChange, from, to, yearless = false, empty = "Unscheduled", clearable = false, className }: DayPopoverFieldProps) {
   const [open, setOpen] = useState(false)
   const iso = value ? (yearless ? `${LEAP}-${value}` : value) : ""
   const words = value ? (yearless ? `${MONTH_NAMES[+value.slice(0, 2) - 1]} ${+value.slice(3, 5)}` : longDay(value)) : empty

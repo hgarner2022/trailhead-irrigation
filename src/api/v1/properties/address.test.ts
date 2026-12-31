@@ -29,7 +29,7 @@ const lookups = () => db.select().from(s.queueItem).where(and(eq(s.queueItem.kin
 const words = async () => (await eventsOf(db, { kind: "property.edited", aboutId: id })).map((e) => eventWords(e as never).what)
 
 describe("properties.update, the address", () => {
-  it("corrects the street and town, forgets the old point, and looks the new one up every time it changes", async () => {
+  it("corrects the street and city, forgets the old point, and looks the new one up every time it changes", async () => {
     const out = await callApi(ctxFor(db, owner), propertiesUpdate, { id, address: "  482  Briggs St ", town: "Lafayette" })
     expect(out).toMatchObject({ address: "482 Briggs St", town: "Lafayette" })
     expect(await row()).toMatchObject({ lat: null, lng: null, geocodedAt: null })

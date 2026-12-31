@@ -77,7 +77,7 @@ const DEFINITIONS = [
   {
     term: "Why does the backflow preventer matter in spring?",
     definition:
-      "It is the one part of the system that sits above ground, so it is the part that feels winter first. We inspect it before any water goes through. Most Front Range towns also require a certified backflow test every year.",
+      "It is the one part of the system that sits above ground, so it is the part that feels winter first. We inspect it before any water goes through. Most Front Range cities also require a certified backflow test every year.",
   },
   {
     term: "What is a seasonal adjustment?",

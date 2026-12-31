@@ -38,7 +38,7 @@ describe("visit rows", () => {
 
   it("speaks to the customer: never the admin words", () => {
     const words = [...visitRows(pass), ...visitRows(scheduled), ...visitRows(allDone)].map((r) => r.label)
-    expect(words).not.toContain("Not scheduled")
+    expect(words).not.toContain("Unscheduled")
     expect(words).not.toContain("Scheduled")
     expect(words).not.toContain("Completed")
     expect(words).not.toContain("Reserved")

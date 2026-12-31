@@ -71,7 +71,7 @@ export const InstallPhone: Story = { ...phone, args: { model: { ...base, label: 
 /** A visit with no day yet: the model's own words (waitingDay), no Pick another day and no Text Ryan line; Cancel visit stays. */
 export const NoDayPhone: Story = {
   ...phone,
-  args: { model: { ...base, pill: { status: "needs-a-day", label: "Not scheduled yet" }, dayLine: "Not scheduled yet. We'll text you when Ryan has one.", dayHeading: "Not scheduled yet", dayDetail: "We'll text you when Ryan has one.", reschedule: "no", canCalendar: false, changeLine: null } },
+  args: { model: { ...base, pill: { status: "needs-a-day", label: "Unscheduled" }, dayLine: "Unscheduled. We'll text you when Ryan has one.", dayHeading: "Unscheduled", dayDetail: "We'll text you when Ryan has one.", reschedule: "no", canCalendar: false, changeLine: null } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText("To pick another day, text Ryan.")).toBeNull()
     await expect(canvas.queryByRole("link", { name: /Text Ryan/ })).toBeNull()

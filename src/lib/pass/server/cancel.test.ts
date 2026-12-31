@@ -24,7 +24,7 @@ describe("cancelPassTask", () => {
     expect(alerts[0]).toMatchObject({ kind: "pass-cancelled", key: jobId })
     expect(alerts[0]!.message).toMatch(/^Season Pass TH-\d{4}-\d{4} canceled: \w+, \w+$/)
   })
-  it("words the alert with the number, first name and town", () => {
+  it("words the alert with the number, first name and city", () => {
     expect(cancelledMessage("TH-2027-0004", "Andrea", "Erie")).toBe("Season Pass TH-2027-0004 canceled: Andrea, Erie")
   })
 })

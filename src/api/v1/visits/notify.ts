@@ -67,7 +67,7 @@ export const visitsNotifyPreview = defineHandler({
     if (!channel) return { channel: null, text: "", subject: null, editable: false, optOut: false, reason: await whyNot(ctx, customer) }
     const origin = readAppUrl()
     const facts = await loadVisitFacts(ctx.db, visit.id, origin, day)
-    if (!facts) throw new ApiError("unprocessable", "That visit has no day yet")
+    if (!facts) throw new ApiError("unprocessable", "That visit is unscheduled")
     const data = { ...baseData(origin, customer), visit: facts }
     const templates = await savedTemplates(ctx.db, ctx.organizationId)
     if (channel === "email") {
@@ -98,7 +98,7 @@ export const visitsNotifyMove = defineHandler({
       let words = input.text
       const origin = readAppUrl()
       const facts = await loadVisitFacts(ctx.db, visit.id, origin, day)
-      if (!facts) throw new ApiError("unprocessable", "That visit has no day yet")
+      if (!facts) throw new ApiError("unprocessable", "That visit is unscheduled")
       if (!words) {
         const body = dateMovedText({ ...baseData(origin, customer), visit: facts } as never, { optOut: false, templates: await savedTemplates(ctx.db, ctx.organizationId), company: await loadCompany(ctx.db, ctx.organizationId) })
         words = withoutOpening(body)

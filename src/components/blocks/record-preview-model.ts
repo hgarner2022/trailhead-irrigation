@@ -74,7 +74,7 @@ export function jobPreview(j: { id: string; name: string; customer: string; stat
     href: recordHref.job(j.id),
     subtitle: j.customer,
     pill: { status: j.status },
-    facts: cap([["Next visit", j.next ?? "No day yet"], ["Total", j.total]]),
+    facts: cap([["Next visit", j.next ?? "Unscheduled"], ["Total", j.total]]),
     openLabel: "Open job",
   }
 }
@@ -114,7 +114,7 @@ export function personPreview(p: { name: string; role: string; truck?: string; s
   }
 }
 
-/** A scheduled day: the stop count and who has it. A visit with no day has no such record, so nothing is built and the caller shows "No day yet". */
+/** A scheduled day: the stop count and who has it. A visit with no day has no such record, so nothing is built and the caller shows "Unscheduled". */
 export function dayPreview(d: { isoDay: string; label: string; stops: number; who: string }): RecordPreviewData {
   return {
     kind: "day",

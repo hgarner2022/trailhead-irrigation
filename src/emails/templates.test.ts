@@ -126,8 +126,8 @@ describe("wording per kind", () => {
     expect(text).toContain("Spring turn-on: Wednesday, May 5 at 8:00 am")
     expect(text).toContain("Where: 412 Ash St, Erie")
     expect(text).toContain("Who is coming: The Trailhead crew")
-    // a visit with no day and no preference (a day nobody could pick) reads "Not scheduled yet", and what happens is said once under the list
-    expect(text).toContain("Fall blowout: Not scheduled yet\n")
+    // a visit with no day and no preference (a day nobody could pick) reads "Unscheduled", and what happens is said once under the list
+    expect(text).toContain("Fall blowout: Unscheduled\n")
     expect(text.match(/Ryan sets the day and we text it to you\./g)).toHaveLength(1)
     expect(text).toContain("Hi Andrea,\n\nYour Season Pass for Erie is reserved for 2027.\n")
     expect(text).not.toMatch(/Ryan sets the days that are missing|What Ryan does|Ryan and the crew/)

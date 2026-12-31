@@ -63,7 +63,7 @@ describe("the live Schedule's world", () => {
     expect(w.visits[0]).toMatchObject({ done: true, waiting: true })
   })
 
-  it("titles a block with the street, from the property a tech has for their own visit; with none it is the customer's name, never the town", () => {
+  it("titles a block with the street, from the property a tech has for their own visit; with none it is the customer's name, never the city", () => {
     const base = withVisits([visit({ id: "v1" })])
     const noAddress: AdminData = { ...base, clients: data.clients.map((c) => ({ ...c, address: undefined, properties: undefined })) }
     expect(scheduleWorldOf(noAddress, TODAY).visits[0]!.title).toBe("Andrea Reyes")

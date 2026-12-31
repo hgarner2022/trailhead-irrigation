@@ -78,7 +78,7 @@ describe("CustomersScreen table", () => {
     expect(row.getByText("Season Pass 2027")).toHaveAttribute("data-slot", "status-pill")
   })
 
-  it("reads the property as the town alone and the next visit as None when nothing more is known, never as an old status word", () => {
+  it("reads the property as the city alone and the next visit as None when nothing more is known, never as an old status word", () => {
     const noContact: AdminData = { ...data, clients: data.clients.map(({ email: _e, phone: _p, address: _a, ...rest }) => (void [_e, _p, _a], rest)) }
     render(<CustomersScreen data={noContact} today={TODAY} />)
     const row = within(rowOf(`${andrea.firstName} ${andrea.lastName}`))

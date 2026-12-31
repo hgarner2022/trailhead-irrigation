@@ -29,7 +29,7 @@ export function NewCustomerSheet({ value, onChange }: { value: NewCustomerValue;
       <FormRow label="Street">
         <Input value={value.street} onChange={set("street")} autoComplete="street-address" className="h-12" />
       </FormRow>
-      <FormRow label="Town">
+      <FormRow label="City">
         <SelectField value={value.town ?? "Erie"} onChange={(e) => onChange({ ...value, town: e.target.value })}>
           {TOWNS.map((t) => (
             <option key={t} value={t}>

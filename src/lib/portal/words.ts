@@ -90,8 +90,8 @@ export function visitPill(v: PillFacts): VisitPill {
   if (v.status === "cancelled") return { status: "cancelled", label: "Canceled" }
   // one customer word for skipped and canceled: a pass visit the customer (or Ryan) skipped is Canceled to them
   if (v.status === "skipped") return { status: "skipped", label: "Canceled" }
-  if (v.notDoneReason) return { status: "needs-a-day", label: "Needs a new day" }
-  return { status: "needs-a-day", label: "Not scheduled yet" }
+  if (v.notDoneReason) return { status: "needs-a-day", label: "Unscheduled" }
+  return { status: "needs-a-day", label: "Unscheduled" }
 }
 
 export interface MoneyFacts {

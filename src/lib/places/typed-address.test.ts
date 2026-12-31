@@ -11,5 +11,5 @@ describe("splitTypedAddress", () => {
     ["14 Elm St 80516-1234", { street: "14 Elm St", town: "Erie", zip: "80516" }],
   ])("%s", (typed, read) => expect(splitTypedAddress(typed, area)).toEqual(read))
   it.each(["12 Oak St, Denver, CO 80202", "480 Briggs St", "12 Erie Way", "I will call you", ""])("leaves %j as typed", (typed) => expect(splitTypedAddress(typed, area)).toEqual({ street: typed, town: null, zip: null }))
-  it("reads the town of an address with no street number and keeps its words", () => expect(splitTypedAddress("Erie, CO 80516", area)).toEqual({ street: "Erie, CO 80516", town: "Erie", zip: "80516" }))
+  it("reads the city of an address with no street number and keeps its words", () => expect(splitTypedAddress("Erie, CO 80516", area)).toEqual({ street: "Erie, CO 80516", town: "Erie", zip: "80516" }))
 })

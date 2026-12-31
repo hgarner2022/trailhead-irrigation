@@ -66,7 +66,7 @@ describe("geocodeProperty", () => {
     await geocodeProperty(db, ids[1]!, { fetch: fetchStub })
     expect(fetchStub).toHaveBeenCalledTimes(1)
   })
-  it("puts the address, town, state and country in the query", async () => {
+  it("puts the address, city, state and country in the query", async () => {
     const p = await prop(ids[2]!)
     const fetchStub = answer([])
     await geocodeProperty(db, ids[2]!, { fetch: fetchStub })
@@ -93,7 +93,7 @@ describe("the geocode queue", () => {
 })
 
 describe("mapPoint", () => {
-  it("falls back to the town centre, flagged inexact, when there is no point", () => {
+  it("falls back to the city centre, flagged inexact, when there is no point", () => {
     expect(mapPoint({ lat: 40.1, lng: -105.2, town: "Erie" })).toEqual({ lat: 40.1, lng: -105.2, exact: true })
     expect(mapPoint({ lat: null, lng: null, town: "Erie" })).toEqual({ lat: 40.05, lng: -105.05, exact: false })
   })

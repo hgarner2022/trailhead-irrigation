@@ -73,11 +73,11 @@ export const CITY_DATA: CityData[] = [
     backflowDevice: "PVB or RPZ assemblies accepted per Colorado state requirements.",
     soilType: "Heavy clay-loam soil that expands when wet and contracts when dry. Cycle-and-soak irrigation is essential to prevent runoff.",
     housingAge: "Predominantly newer construction (post-2000). Major communities include Erie Highlands, Collier's Hill, Flatiron Meadows, Compass, and Brennan.",
-    cityNote: "Erie went through a water supply emergency in early 2026 that banned residential sprinkler use through March. The town now asks for two watering days a week.",
+    cityNote: "Erie went through a water supply emergency in early 2026 that banned residential sprinkler use through March. The city now asks for two watering days a week.",
     winterNote:
       "Every zone blown clear with compressed air before the first hard freeze, which near Erie usually comes in the second half of October.",
     introText: "Trailhead installs, repairs, blows out and turns on sprinkler systems across Erie. We know Erie's heavy clay, the Town's watering schedule and the neighborhoods.",
-    whyLocal: "We know the soil, the watering rules and the neighborhoods. We've worked in Erie Highlands, Collier's Hill, Flatiron Meadows and most of the newer developments in town.",
+    whyLocal: "We know the soil, the watering rules and the neighborhoods. We've worked in Erie Highlands, Collier's Hill, Flatiron Meadows and most of the newer developments in the city.",
     faqs: [
       {
         question: "What are Erie's watering restrictions in 2026?",
@@ -166,7 +166,7 @@ export const CITY_DATA: CityData[] = [
       rulesCheckedOn: "November 1, 2026",
       neighborhoods: ["Old Town", "Prospect", "Southmoor Park", "Somerset Meadows", "Idaho Creek", "Ute Creek"],
       ryanNote:
-        "Longmont has some of the most established yards around, with big trees and lawns that have been cared for over decades. I enjoy working on those older systems and keeping them running well. I work all over town, from Old Town out to the newer streets on the south and east side.",
+        "Longmont has some of the most established yards around, with big trees and lawns that have been cared for over decades. I enjoy working on those older systems and keeping them running well. I work all over the city, from Old Town out to the newer streets on the south and east side.",
       serviceNotes: {
         "/spring-turn-on": "Longmont asks you to hold off on automatic sprinklers until May, so we schedule turn-ons here to match.",
         "/sprinkler-repair": "Many Longmont systems date to the 70s and 80s, and we work on the older brass and galvanized parts as well as new PVC.",
@@ -193,13 +193,13 @@ export const CITY_DATA: CityData[] = [
     wateringTimeRestriction: "Recommended: water in the evening, overnight or early morning. The city asks you to wait until May or June to turn on sprinklers.",
     backflowDeadline: "September 30 each year. Test results are submitted through BSI Online (bsionline.com). Questions go to backflow@LouisvilleCO.gov or 303-335-4785.",
     backflowDevice: "RPZ or PVB assemblies accepted. Testing must be performed by a state-licensed backflow tester (required since July 2024).",
-    soilType: "Clay-loam soil at the base of the foothills. Terrain is slightly more varied than the plains cities, with some hillier lots near Coal Creek and the western edges of town. Slopes may need different head types and zone configurations.",
+    soilType: "Clay-loam soil at the base of the foothills. Terrain is slightly more varied than the plains cities, with some hillier lots near Coal Creek and the western edges of the city. Slopes may need different head types and zone configurations.",
     housingAge: "Median home built around 1991. Mix of 1970s-1990s neighborhoods with some newer development. The Marshall Fire (December 2021) destroyed 1,000+ homes in the Louisville/Superior area. Rebuilt homes present opportunities for modern irrigation systems.",
     cityNote: "Many Louisville homes rebuilt after the Marshall Fire now have brand-new irrigation systems with smart controllers.",
     winterNote:
       "Louisville sits at 5,335 feet, so the first freeze can come a little earlier here. Booking your blowout early in the season gives you the widest choice of days.",
     introText: "Trailhead serves Louisville. We install, repair, winterize and turn on sprinkler systems across the city, on established yards and brand-new ones.",
-    whyLocal: "Louisville's lots near Coal Creek and on the west side of town are hillier than the plains cities, so a head layout that works in Erie doesn't always work here. We lay out zones and pick heads for the slope.",
+    whyLocal: "Louisville's lots near Coal Creek and on the west side of the city are hillier than the plains cities, so a head layout that works in Erie doesn't always work here. We lay out zones and pick heads for the slope.",
     faqs: [
       {
         question: "Does Louisville have watering restrictions?",
@@ -215,7 +215,7 @@ export const CITY_DATA: CityData[] = [
       },
       {
         question: "How do I winterize my sprinklers in Louisville?",
-        answer: (p) => `Book a sprinkler blowout between late September and October, before the first hard freeze. Louisville sits at 5,335 feet, so freezes can come earlier here than in lower towns. A blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone.`,
+        answer: (p) => `Book a sprinkler blowout between late September and October, before the first hard freeze. Louisville sits at 5,335 feet, so freezes can come earlier here than in lower cities. A blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone.`,
       },
     ],
     relatedBlogSlugs: ["when-to-winterize-sprinklers-colorado", "what-to-expect-sprinkler-installation", "smart-irrigation-controllers-worth-it"],
@@ -227,12 +227,12 @@ export const CITY_DATA: CityData[] = [
       rulesCheckedOn: "November 1, 2026",
       neighborhoods: ["Old Town", "Coal Creek Ranch", "Harper Lake", "Centennial Valley", "Steel Ranch", "North End"],
       ryanNote:
-        "Louisville has some of the prettiest streets around, with mature trees and yards people really care about. I work all over town, from Old Town out to Coal Creek Ranch and Harper Lake, on brand-new systems and on ones that have been there for decades.",
+        "Louisville has some of the prettiest streets around, with mature trees and yards people really care about. I work all over the city, from Old Town out to Coal Creek Ranch and Harper Lake, on brand-new systems and on ones that have been there for decades.",
       serviceNotes: {
         "/spring-turn-on": "Louisville's lots get hillier near Coal Creek, so at turn-on we check the slope zones and the heads at the bottom of them.",
         "/sprinkler-repair": "Louisville's older streets have beautiful mature trees, and we're used to working around their roots when we repair a line.",
         "/sprinkler-blowout": "Louisville sits at 5,335 feet, so the first freeze can come a little earlier here. Booking your blowout early in the season gives you the widest choice of days.",
-        "/sprinkler-installation": "Louisville's terrain varies more than the plains towns, so we lay out zones and head types by slope.",
+        "/sprinkler-installation": "Louisville's terrain varies more than the plains cities, so we lay out zones and head types by slope.",
         "/smart-controllers": "Resource Central has offered free Rachio installs to eligible Louisville water customers, limited each season. If you already have one, we can set it up and dial it in.",
         "/water-efficiency": "Louisville residents can get a free Slow the Flow evaluation, and we can do the nozzle and drip upgrades it recommends.",
       },
@@ -317,7 +317,7 @@ export const CITY_DATA: CityData[] = [
     housingAge: "Almost entirely newer construction (post-2000). Firestone grew from under 2,000 residents in 2000 to over 20,000 today. Most homes are in planned subdivisions with HOA-managed common areas.",
     cityNote: "Firestone's water supply is changing. The Central Weld County Water District contract ends in August 2028, and the Town is securing other sources, so an efficient system is a good thing to have here.",
     winterNote:
-      "Firestone's newer systems want a blowout every fall too. The town is open and breezy, so we like to get blowouts here done early in the season while the weather is still nice.",
+      "Firestone's newer systems want a blowout every fall too. The city is open and breezy, so we like to get blowouts here done early in the season while the weather is still nice.",
     introText: "Almost every home in Firestone was built after 2000, so most systems are fairly new. We handle repairs, blowouts and spring turn-ons across Firestone.",
     whyLocal: "Nearly every system in Firestone is newer construction. A new system still wants a blowout each fall, a turn-on each spring and a head replaced now and then after the mower finds it.",
     faqs: [
@@ -345,12 +345,12 @@ export const CITY_DATA: CityData[] = [
       rulesCheckedOn: "November 1, 2026",
       neighborhoods: ["Saddleback", "Saint Vrain Ranch", "Booth Farms", "Stoneridge", "Barefoot Lakes", "Historic Firestone"],
       ryanNote:
-        "Firestone is growing fast, and most of the yards here are newer, which makes for clean systems that are a pleasure to keep running right. I work in Saddleback, Saint Vrain Ranch and most of the newer subdivisions in town.",
+        "Firestone is growing fast, and most of the yards here are newer, which makes for clean systems that are a pleasure to keep running right. I work in Saddleback, Saint Vrain Ranch and most of the newer subdivisions in the city.",
       serviceNotes: {
         "/spring-turn-on": "Firestone has no mandatory watering schedule, so at turn-on we set run times for the sandier soil on this side of I-25.",
         "/sprinkler-repair": "Most Firestone systems went in with the house after 2000, and we know the parts the builders used.",
-        "/sprinkler-blowout": "Firestone's newer systems want a blowout every fall too. The town is open and breezy, so we like to get blowouts here done early in the season while the weather is still nice.",
-        "/sprinkler-installation": "Firestone's soil runs sandier than the foothills towns, with pockets of expansive clay, so we check the soil before we lay out zones.",
+        "/sprinkler-blowout": "Firestone's newer systems want a blowout every fall too. The city is open and breezy, so we like to get blowouts here done early in the season while the weather is still nice.",
+        "/sprinkler-installation": "Firestone's soil runs sandier than the foothills cities, with pockets of expansive clay, so we check the soil before we lay out zones.",
         "/smart-controllers": "A Rachio 3 skips watering before rain or a freeze and adjusts run times by season. EPA WaterSense says a labeled controller can save an average home up to 15,000 gallons of water a year.",
         "/water-efficiency": "Firestone's newer lots are big and open, and rotary nozzles cut wind drift on the wide zones.",
       },
@@ -427,7 +427,7 @@ export const CITY_DATA: CityData[] = [
       rulesCheckedOn: "November 1, 2026",
       neighborhoods: ["Original Broomfield", "Anthem", "Anthem Ranch", "The Broadlands", "Wildgrass", "Baseline"],
       ryanNote:
-        "Broomfield has a bit of everything, from the original neighborhoods with their big trees to Anthem, the Broadlands and Baseline. I like the variety. I work all over the city and know how the soil and the watering window change from one part of town to the next.",
+        "Broomfield has a bit of everything, from the original neighborhoods with their big trees to Anthem, the Broadlands and Baseline. I like the variety. I work all over the city and know how the soil and the watering window change from one part of the city to the next.",
       serviceNotes: {
         "/spring-turn-on": "Broomfield only allows watering between 6 p.m. and 10 a.m., so at turn-on we set the controller to finish inside that window.",
         "/sprinkler-repair": "Broomfield asks homeowners to fix leaks within 10 days of notice, and we keep that in mind when we schedule repairs here.",

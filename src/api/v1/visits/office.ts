@@ -52,7 +52,7 @@ export const visitsMarkNotDone = defineHandler({
   output: VisitOut,
   async run(ctx, input) {
     const { visit } = await loadOpen(ctx, input.id, "marked not done")
-    if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit has no day yet, so there is nothing to mark not done")
+    if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit is unscheduled, so there is nothing to mark not done")
     if (input.reason === "other" && !input.note) throw new ApiError("invalid", "Say what happened when the reason is something else", [{ path: "note", message: "Add a short note" }])
     await ctx.db.update(s.visit).set({ status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null, awaitingPick: false, notDoneReason: input.reason }).where(eq(s.visit.id, visit.id))
     if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
@@ -98,7 +98,7 @@ export const visitsUpdate = defineHandler({
     }
     let reorder: { personId: string; day: string }[] = []
     if (input.unscheduled) {
-      if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit has no day to take back")
+      if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit is unscheduled, so there is no day to take back")
       Object.assign(set, { status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null })
       changed.unscheduled = { from: visit.scheduledOn }
       if (visit.personId && visit.scheduledOn) reorder = [{ personId: visit.personId, day: visit.scheduledOn }]
