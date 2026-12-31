@@ -107,8 +107,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
   const [failed, setFailed] = useState(false)
   // null: on a phone the list of entries; from a laptop up the first entry is open either way.
   const [tab, setTab] = useState<SettingsTab | null>(defaultTab ?? null)
-  // What the server holds, after Save or a key change refreshed the page, replaces what the screen holds. Edits still waiting for Save are kept: time off, a key and a refused Save all
-  // refresh the page. While a Save is on its way nothing is taken in; it is read once the answer is here.
+  // A refreshed page replaces what the screen holds, except edits waiting for Save (time off, a key and a refused Save refresh it too). Nothing is taken in while a Save is on its way.
   if (!pending && (data.settings !== seen.settings || keys !== seen.keys || data.services !== seen.services)) {
     setSeen({ settings: data.settings, keys, services: data.services })
     const edits = state.changes.slice(baseline).filter((c) => c.field !== "API keys")
@@ -119,11 +118,10 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
       (data.settings.people.some((p) => isNewTo(base.settings.people, p.id)) && state.settings.people.some((p) => isNewTo(base.settings.people, p.id))) ||
       ((data.services ?? []).some((x) => isNewTo(base.services ?? [], x.id)) && state.services.some((x) => isNewTo(base.services ?? [], x.id)))
     if (edits.length && !madeHalfway) {
-      // the next Save still compares with what these edits were made against, so it writes only what was changed here
       setWritten(base)
       setState({ ...state, keys: fresh().keys, changes: [...data.settingsChanges, ...edits] })
     } else {
-      setWritten(null)
+      setWritten(null) // the next Save compares with the new page
       setState(fresh())
     }
     setBaseline(data.settingsChanges.length)

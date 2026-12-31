@@ -45,12 +45,11 @@ describe("office bugs, Dec 31", () => {
     expect((await db.select().from(s.property).where(eq(s.property.customerId, "c100")))[0]!.zones).toBe(before)
   })
 
-  it("the only admin who signs in cannot clear their email or stop being an admin", async () => {
+  it("the only admin who signs in cannot clear their email", async () => {
     await db.update(s.person).set({ email: null }).where(eq(s.person.organizationId, ORG))
     await db.insert(s.person).values({ id: "person_only", organizationId: ORG, name: "Only Admin", initials: "OA", email: "only.admin@example.com", role: "admin" })
     await db.insert(s.person).values({ id: "person_quiet", organizationId: ORG, name: "No Email", initials: "NE", role: "admin" })
     await expect(callApi(as(), peopleUpdate, { id: "person_only", email: null })).rejects.toThrow("Keep at least one admin.")
-    await expect(callApi(as(), peopleUpdate, { id: "person_only", role: "tech" })).rejects.toThrow("Keep at least one admin.")
   })
 
   it("a time off request nobody answered before its days passed can still be opened", async () => {

@@ -164,16 +164,17 @@ export async function createPerson(ctx: Ctx, input: z.infer<z.ZodObject<typeof f
   return row!
 }
 
-/** Refuses when `person` is an active admin and no other active admin exists: they can neither leave, stop being one, nor clear the email they sign in with. An admin who signs in (has an email) needs another who does too; one without an email cannot sign in, so is no stand-in. A stored legacy owner counts as an admin. */
-async function assertAnotherAdmin(ctx: Ctx, person: PersonRow) {
+/** Refuses when `person` is an active admin and no other active admin exists: they can neither leave nor stop being one. With `signsIn` (they are clearing the email they sign in with) the other must have one. A stored legacy owner counts as an admin. */
+async function assertAnotherAdmin(ctx: Ctx, person: PersonRow, signsIn = false) {
   if (!isAdminRole(person.role) || !person.active) return
-  const [other] = await ctx.db.select({ id: s.person.id }).from(s.person).where(and(inOrg(ctx), inArray(s.person.role, ["owner", "admin"]), eq(s.person.active, true), ne(s.person.id, person.id), person.email ? isNotNull(s.person.email) : undefined))
+  const [other] = await ctx.db.select({ id: s.person.id }).from(s.person).where(and(inOrg(ctx), inArray(s.person.role, ["owner", "admin"]), eq(s.person.active, true), ne(s.person.id, person.id), signsIn ? isNotNull(s.person.email) : undefined))
   if (!other) throw new ApiError("unprocessable", LAST_ADMIN)
 }
 
 export async function updatePerson(ctx: Ctx, id: string, input: z.infer<z.ZodObject<typeof changes>>): Promise<PersonRow> {
   const person = await loadPerson(ctx, id)
-  if ((input.role !== undefined && input.role !== "admin") || (input.email === null && person.email)) await assertAnotherAdmin(ctx, person)
+  if (input.role !== undefined && input.role !== "admin") await assertAnotherAdmin(ctx, person)
+  if (input.email === null && person.email) await assertAnotherAdmin(ctx, person, true)
   if (input.email) await assertEmailFree(ctx, input.email, id)
   // The hours are checked as they will stand: a null clears one back to its 09:00 or 17:00.
   const now = hoursOf({ hoursStart: input.hoursStart === undefined ? person.hoursStart : input.hoursStart, hoursEnd: input.hoursEnd === undefined ? person.hoursEnd : input.hoursEnd })

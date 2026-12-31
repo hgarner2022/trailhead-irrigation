@@ -112,11 +112,6 @@ describe("people", () => {
   it("keeps at least one admin", async () => {
     const owners = (await callApi(ctxFor(db, readKey), peopleList, { active: "true" })).data.filter((p) => p.role === "admin")
     expect(owners).toHaveLength(2)
-    // one of the two has no email yet: they cannot sign in, so the other cannot leave
-    const signs = owners.find((p) => p.email)!
-    const quiet = owners.find((p) => !p.email)!
-    await expect(callApi(ctxFor(db, adminKey), peopleDeactivate, { id: signs.id })).rejects.toMatchObject({ code: "unprocessable", message: "Keep at least one admin." })
-    await callApi(ctxFor(db, adminKey), peopleUpdate, { id: quiet.id, email: "second.admin@example.com" })
     expect((await callApi(ctxFor(db, adminKey), peopleDeactivate, { id: owners[0]!.id })).active).toBe(false)
     await expect(callApi(ctxFor(db, adminKey), peopleDeactivate, { id: owners[1]!.id })).rejects.toMatchObject({ code: "unprocessable", message: "Keep at least one admin." })
     await expect(callApi(ctxFor(db, adminKey), peopleDeactivate, { id: "missing" })).rejects.toMatchObject({ code: "not_found" })
