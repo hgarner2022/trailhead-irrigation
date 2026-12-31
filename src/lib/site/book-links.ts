@@ -2,7 +2,7 @@ import "server-only"
 import { bookingLinksEnabled, checkoutEnabled } from "@/lib/flags"
 import { readOptionalEnv } from "@/lib/env"
 import { bookLinksOf } from "@/lib/booking/bookable-links"
-import { BOOK_LINKS_OFF, bookLink, quoteLink, withZones, type BookEntry, type BookLinks } from "@/lib/booking-links"
+import { BOOK_LINKS_OFF, blowoutClosed, bookLink, quoteLink, withZones, type BookEntry, type BookLinks } from "@/lib/booking-links"
 import type { BookingKey } from "@/lib/nav"
 import { CITY_RACHIO } from "@/lib/rachio-data"
 import { MIN_ZONES } from "@/lib/season-pass"
@@ -66,4 +66,14 @@ export function pageBookLinks(links: BookLinks): Record<string, string> | undefi
     }),
     ...quotes,
   ])
+}
+
+/** The Season Pass button's link while the blowout is not bookable online; undefined while it is, and while the switch is off. */
+export const closedPassHref = (links: BookLinks): string | undefined => (blowoutClosed(links) ? seasonPassLink(links) : undefined)
+
+/** For the header and the phone bar: the pages whose Book Online is the blowout's, and the Season Pass link that takes its place. Undefined while bookable. */
+export function closedBlowout(links: BookLinks): { paths: string[]; passHref: string } | undefined {
+  const passHref = closedPassHref(links)
+  if (!passHref) return undefined
+  return { paths: Object.entries(PAGE_BOOK_ENTRIES).flatMap(([path, entry]) => (entry === "winterization" ? [path] : [])), passHref }
 }

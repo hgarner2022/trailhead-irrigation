@@ -63,14 +63,19 @@ export const CALL_LINE = callLine()
  * at the top of the mobile menu, not in the header bar. The spring chip books a turn-on: its link is `turnOnHref`, which the
  * page hands in from `bookLink(links, "spring-turn-on")` (src/lib/booking-links.ts); the Jobber page when none is given.
  */
-export function getSeasonalPromo(date: Date, turnOnHref: string = JOBBER_BOOK_PATH): NavLink {
+export function getSeasonalPromo(date: Date, turnOnHref: string = JOBBER_BOOK_PATH, blowoutClosed = false): NavLink {
   const m = date.getMonth() // 0 = January
-  if (m === 10) return { label: "Still time for your blowout. Book this week.", href: "/sprinkler-blowout" }
+  if (m === 10) return { label: blowoutClosed ? NOT_BOOKING_BLOWOUTS : "Still time for your blowout. Book this week.", href: "/sprinkler-blowout" }
   if (m === 11 || m <= 2) return { label: "Book your Season Pass now", href: "/season-pass" }
   if (m <= 4) return { label: "Now booking: spring turn-ons", href: turnOnHref }
   if (m <= 7) return { label: "Now scheduling: new installs", href: "/sprinkler-installation" }
-  return { label: "Now booking: fall blowouts", href: "/sprinkler-blowout" }
+  return { label: blowoutClosed ? NOT_BOOKING_BLOWOUTS : "Now booking: fall blowouts", href: "/sprinkler-blowout" }
 }
+
+/** What stands where a blowout booking button was while Settings has the blowout not bookable online (`blowoutClosed`, src/lib/booking-links.ts), with the Season Pass button under it. */
+export const NOT_BOOKING_BLOWOUTS = "We're not booking blowouts right now."
+/** The Season Pass button's words. */
+export const GET_SEASON_PASS = "Get a Season Pass"
 
 /** The Jobber booking page (the embed): where every Book Online button goes while APP_BOOKING_LINKS is off. The one place the website writes it. */
 export const JOBBER_BOOK_PATH = "/book"

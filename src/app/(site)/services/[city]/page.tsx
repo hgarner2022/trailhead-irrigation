@@ -14,7 +14,7 @@ import { FaqList } from "@/components/sections/FaqList"
 import { CITY_DATA, cityFaqs, getCityData } from "@/lib/city-data"
 import { loadSiteFacts } from "@/lib/site/facts"
 import { bookLink } from "@/lib/booking-links"
-import { loadBookLinks } from "@/lib/site/book-links"
+import { closedPassHref, loadBookLinks } from "@/lib/site/book-links"
 
 export function generateStaticParams() {
   return CITY_DATA.map((city) => ({ city: city.slug }))
@@ -58,6 +58,7 @@ export default async function CityPage({
   // and in the JSON-LD `dateModified` so AI engines treat the page as fresh.
   const lastUpdatedISO = new Date().toISOString()
 
+  const book = await loadBookLinks()
   return (
     <>
       <script
@@ -101,7 +102,7 @@ export default async function CityPage({
         title={`Sprinkler service in ${data.name}, Colorado`}
         description={`Repairs, spring turn-ons, fall blowouts and new systems for ${data.name} yards.`}
       >
-        <SeasonalPill onDark turnOnHref={bookLink(await loadBookLinks(), "spring-turn-on")} />
+        <SeasonalPill onDark turnOnHref={bookLink(book, "spring-turn-on")} passHref={closedPassHref(book)} />
       </PageBanner>
       {/* Watering rules, backflow, provider, rebate */}
       <CityLocalSign data={data} />

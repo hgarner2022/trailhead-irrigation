@@ -16,7 +16,8 @@ import { loadSiteFacts } from "@/lib/site/facts"
 import { Testimonials } from "@/components/sections/Testimonials"
 import { pickReviews } from "@/lib/reviews"
 import { bookLink } from "@/lib/booking-links"
-import { loadBookLinks } from "@/lib/site/book-links"
+import { closedPassHref, loadBookLinks } from "@/lib/site/book-links"
+import { NotBookingBlowouts } from "@/components/sections/NotBookingBlowouts"
 
 // The description states the three prices people look up, read from the service rows Settings edits. The installation range is kept out of it (and out of
 // Google's snippet, see `data-nosnippet` below): under a link that says only "Pricing" it read as the price of everything (Hannah, Dec 28 2026).
@@ -78,6 +79,7 @@ const VALUE_REVIEWS = pickReviews("Lori Ginn", "Lauren Shields", "Nicole Duke")
 export default async function PricingPage() {
   // Each card's Book Online opens its service through the one booking helper (src/lib/booking-links.ts): /book while APP_BOOKING_LINKS is off.
   const book = await loadBookLinks()
+  const passHref = closedPassHref(book)
   const p = (await loadSiteFacts()).prices
   const PRICING_FAQS = pricingFaqs(p)
   return (
@@ -160,6 +162,7 @@ export default async function PricingPage() {
             <ServicePriceCard
               title="Winterization (blowout)"
               bookHref={bookLink(book, "fall-blowout")}
+              notice={passHref ? <NotBookingBlowouts passHref={passHref} size="sm" className="text-navy" buttonClassName="w-full max-md:h-11 max-md:type-site-small" /> : undefined}
               icon={Snowflake}
               price={dollars(p.blowout.price)}
               priceUnit={`up to ${p.blowout.includedZones} zones`}
