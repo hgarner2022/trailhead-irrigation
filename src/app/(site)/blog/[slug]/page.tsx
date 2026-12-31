@@ -1,3 +1,4 @@
+import { Fragment } from "react"
 import { Grid } from "@/components/ui/grid"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
@@ -12,8 +13,10 @@ import Image from "next/image"
 import { ArrowLeft } from "lucide-react"
 import { SectionHeader } from "@/components/sections/SectionHeader"
 import { loadSiteFacts } from "@/lib/site/facts"
-import { bookLink, bookLinkForPath, type BookLinks } from "@/lib/booking-links"
-import { loadBookLinks } from "@/lib/site/book-links"
+import { blowoutClosed, bookLink, bookLinkForPath, type BookLinks } from "@/lib/booking-links"
+import { JOBBER_BOOK_PATH } from "@/lib/nav"
+import { NotBookingBlowouts } from "@/components/sections/NotBookingBlowouts"
+import { closedPassHref, loadBookLinks } from "@/lib/site/book-links"
 import { blogPostJsonLd, breadcrumbJsonLd, siteConfig } from "@/lib/seo"
 
 export function generateStaticParams() {
@@ -83,6 +86,9 @@ function slugify(text: string): string {
     .replace(/(^-|-$)/g, "")
 }
 
+// The link a post writes for booking a blowout.
+const BLOWOUT_LINK = `${JOBBER_BOOK_PATH}?service=winterization`
+
 // A booking link inside a post's words (`/book`, `/book?service=winterization`) goes through the one booking helper like every button.
 function renderInlineFormatting(text: string, book: BookLinks) {
   const parts = text.split(/(\*\*.*?\*\*|\[[^\]]+\]\([^)]+\))/g)
@@ -97,6 +103,8 @@ function renderInlineFormatting(text: string, book: BookLinks) {
     const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
     if (linkMatch) {
       const [, label, written] = linkMatch
+      // A blowout booking link while it is not bookable: the post's words stay, unlinked; the line and the Season Pass button follow the first such block.
+      if (written === BLOWOUT_LINK && blowoutClosed(book)) return label
       const href = bookLinkForPath(book, written)
       const isExternal = /^https?:\/\//.test(href)
       if (isExternal) {
@@ -149,6 +157,9 @@ export default async function BlogPostPage({
   if (!post) notFound()
 
   const headings = getHeadings(post.content)
+  const passHref = closedPassHref(book)
+  const blocks = post.content.split("\n\n")
+  const noticeAfter = passHref ? blocks.findIndex((block) => block.includes(`](${BLOWOUT_LINK})`)) : -1
   const showToc = headings.length >= 4
   const readingTime = getReadingTime(post.content)
 
@@ -249,71 +260,80 @@ export default async function BlogPostPage({
 
         {/* Post content */}
         <div className="flex flex-col gap-4">
-          {post.content.split("\n\n").map((block, i) => {
-            if (block.startsWith("## ")) {
-              const text = block.replace("## ", "")
+          {blocks.map((block, i) => {
+            const element = (() => {
+              if (block.startsWith("## ")) {
+                const text = block.replace("## ", "")
+                return (
+                  <h2
+                    key={i}
+                    id={slugify(text)}
+                    className="type-site-sub text-foreground mt-6 mb-2 scroll-mt-24"
+                  >
+                    {text}
+                  </h2>
+                )
+              }
+              if (block.startsWith("### ")) {
+                const text = block.replace("### ", "")
+                return (
+                  <h3
+                    key={i}
+                    className="type-site-xl font-semibold text-foreground mt-4 mb-1"
+                  >
+                    {text}
+                  </h3>
+                )
+              }
+              if (block.startsWith("- ")) {
+                const items = block
+                  .split("\n")
+                  .map((line) => line.replace(/^- /, ""))
+                return (
+                  <ul
+                    key={i}
+                    className="list-disc pl-6 flex flex-col gap-2 my-2"
+                  >
+                    {items.map((item, j) => (
+                      <li key={j} className="text-muted-foreground">
+                        {renderInlineFormatting(item, book)}
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }
+              if (/^\d+\. /.test(block)) {
+                const items = block
+                  .split("\n")
+                  .map((line) => line.replace(/^\d+\.\s*/, ""))
+                return (
+                  <ol
+                    key={i}
+                    className="list-decimal pl-6 flex flex-col gap-2 my-2"
+                  >
+                    {items.map((item, j) => (
+                      <li key={j} className="text-muted-foreground">
+                        {renderInlineFormatting(item, book)}
+                      </li>
+                    ))}
+                  </ol>
+                )
+              }
               return (
-                <h2
+                <p
                   key={i}
-                  id={slugify(text)}
-                  className="type-site-sub text-foreground mt-6 mb-2 scroll-mt-24"
+                  className="text-muted-foreground leading-relaxed"
                 >
-                  {text}
-                </h2>
+                  {renderInlineFormatting(block, book)}
+                </p>
               )
-            }
-            if (block.startsWith("### ")) {
-              const text = block.replace("### ", "")
-              return (
-                <h3
-                  key={i}
-                  className="type-site-xl font-semibold text-foreground mt-4 mb-1"
-                >
-                  {text}
-                </h3>
-              )
-            }
-            if (block.startsWith("- ")) {
-              const items = block
-                .split("\n")
-                .map((line) => line.replace(/^- /, ""))
-              return (
-                <ul
-                  key={i}
-                  className="list-disc pl-6 flex flex-col gap-2 my-2"
-                >
-                  {items.map((item, j) => (
-                    <li key={j} className="text-muted-foreground">
-                      {renderInlineFormatting(item, book)}
-                    </li>
-                  ))}
-                </ul>
-              )
-            }
-            if (/^\d+\. /.test(block)) {
-              const items = block
-                .split("\n")
-                .map((line) => line.replace(/^\d+\.\s*/, ""))
-              return (
-                <ol
-                  key={i}
-                  className="list-decimal pl-6 flex flex-col gap-2 my-2"
-                >
-                  {items.map((item, j) => (
-                    <li key={j} className="text-muted-foreground">
-                      {renderInlineFormatting(item, book)}
-                    </li>
-                  ))}
-                </ol>
-              )
-            }
+            })()
+            if (!passHref || i !== noticeAfter) return element
             return (
-              <p
-                key={i}
-                className="text-muted-foreground leading-relaxed"
-              >
-                {renderInlineFormatting(block, book)}
-              </p>
+              <Fragment key={i}>
+                {element}
+                <NotBookingBlowouts passHref={passHref} className="items-start text-foreground" />
+              </Fragment>
             )
           })}
         </div>

@@ -16,7 +16,8 @@ import { StepList } from "@/components/sections/StepList"
 import { dollars, type Prices } from "@/lib/catalogue/prices"
 import { loadSiteFacts } from "@/lib/site/facts"
 import { bookLink } from "@/lib/booking-links"
-import { loadBookLinks } from "@/lib/site/book-links"
+import { closedPassHref, loadBookLinks } from "@/lib/site/book-links"
+import { NotBookingBlowouts } from "@/components/sections/NotBookingBlowouts"
 
 // The page re-renders once a day so the season copy below tracks the calendar, and the price follows the service rows Settings edits (`loadSiteFacts`).
 export const revalidate = 86400
@@ -162,6 +163,7 @@ const BLOWOUT_REVIEWS = pickReviews("Daniel Cooperider", "Jen Wilbers", "Paul Gr
 export default async function SprinklerBlowoutPage() {
   // The card's Book Online opens the blowout through the one booking helper (src/lib/booking-links.ts): /book?service=winterization while APP_BOOKING_LINKS is off.
   const book = await loadBookLinks()
+  const passHref = closedPassHref(book)
   const p = (await loadSiteFacts()).prices
   const BLOWOUT_FAQS = blowoutFaqs(p)
   const season = SEASON_COPY[blowoutPhase(new Date())]
@@ -207,6 +209,7 @@ export default async function SprinklerBlowoutPage() {
               sub={`for up to ${p.blowout.includedZones} zones`}
               points={["Every zone blown clear with compressed air", `${dollars(p.blowout.extraZonePrice)} for each additional zone`]}
               cta={{ href: bookLink(book, "winterization"), label: "Book Online" }}
+              notice={passHref ? <NotBookingBlowouts passHref={passHref} className="text-navy" buttonClassName="w-full" /> : undefined}
             />
           </SplitAside>
         </div>

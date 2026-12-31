@@ -4,7 +4,7 @@ import { Header } from "@/components/sections/Header"
 import { Footer } from "@/components/sections/Footer"
 import { StickyBar } from "@/components/sections/StickyBar"
 import { bookLink } from "@/lib/booking-links"
-import { loadBookLinks, pageBookLinks } from "@/lib/site/book-links"
+import { closedBlowout, loadBookLinks, pageBookLinks } from "@/lib/site/book-links"
 import { ConversionTracking } from "@/components/ConversionTracking"
 import { GoogleAnalytics } from "@/components/GoogleAnalytics"
 import { localBusinessJsonLd, organizationJsonLd, siteConfig } from "@/lib/seo"
@@ -74,6 +74,7 @@ export default async function RootLayout({
   const book = await loadBookLinks()
   // On a service page the header's Book Online and the phone bar go where that page's own button goes; nothing is handed down while the switch is off.
   const pageHrefs = pageBookLinks(book)
+  const closed = closedBlowout(book)
   return (
     <html lang="en" className={fontClassName}>
       <head>
@@ -87,9 +88,9 @@ export default async function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-background text-foreground">
-        <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} book={{ online: bookLink(book), turnOn: bookLink(book, "spring-turn-on") }} {...(pageHrefs ? { pageHrefs } : {})} />
+        <Header company={{ phoneDisplay: company.phoneDisplay, phoneTel: company.phoneTel }} book={{ online: bookLink(book), turnOn: bookLink(book, "spring-turn-on") }} {...(pageHrefs ? { pageHrefs } : {})} {...(closed ? { closed } : {})} />
         {children}
-        <StickyBar company={{ phoneTel: company.phoneTel }} bookHref={bookLink(book)} {...(pageHrefs ? { pageHrefs } : {})} />
+        <StickyBar company={{ phoneTel: company.phoneTel }} bookHref={bookLink(book)} {...(pageHrefs ? { pageHrefs } : {})} {...(closed ? { closed } : {})} />
         <Footer company={company} bookHref={bookLink(book)} />
         <Analytics />
         <ConversionTracking />

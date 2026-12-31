@@ -19,6 +19,8 @@ type AtAGlanceProps = {
   cta: { href: string; label: string }
   /** Book Online hides below lg, where the sticky bar carries it; a quote button always shows. */
   ctaOnPhone?: boolean
+  /** Stands where the button was (the blowout while it is not bookable online). */
+  notice?: React.ReactNode
 }
 
 /**
@@ -26,7 +28,7 @@ type AtAGlanceProps = {
  * button. The price or "Quoted", a short check list of what you get, the two trust facts, the one button. No timing, no "repairs"
  * row, no label and value pairs. One component so the seven pages cannot drift.
  */
-export function AtAGlance({ headline, sub, points, cta, ctaOnPhone = false }: AtAGlanceProps) {
+export function AtAGlance({ headline, sub, points, cta, ctaOnPhone = false, notice }: AtAGlanceProps) {
   return (
     <Card className="bg-cream h-full">
       <CardContent className="p-6 flex flex-col h-full">
@@ -44,9 +46,11 @@ export function AtAGlance({ headline, sub, points, cta, ctaOnPhone = false }: At
         )}
         <CheckList items={[...points, ...TRUST_POINTS]} className="mt-6 border-t border-border pt-6" />
         <div className={ctaOnPhone ? "mt-auto pt-6" : "mt-auto pt-6 hidden lg:block"}>
-          <Link href={cta.href} className={buttonVariants({ size: "lg", className: "w-full" })}>
-            {cta.label}
-          </Link>
+          {notice ?? (
+            <Link href={cta.href} className={buttonVariants({ size: "lg", className: "w-full" })}>
+              {cta.label}
+            </Link>
+          )}
         </div>
       </CardContent>
     </Card>

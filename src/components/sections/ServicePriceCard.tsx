@@ -26,6 +26,8 @@ type ServicePriceCardProps = {
   footnote?: string
   /** Booking link: the one booking helper's (`bookLink`, src/lib/booking-links.ts), handed in by the page. Defaults to today's, /book. */
   bookHref?: string
+  /** Stands where the button was (the blowout while it is not bookable online). */
+  notice?: React.ReactNode
   /** CTA button text. Defaults to "Book Online". */
   ctaLabel?: string
   /** Optional "Learn more" secondary link rendered above the booking CTA. */
@@ -49,6 +51,7 @@ export function ServicePriceCard({
   bookHref = bookLink(BOOK_LINKS_OFF),
   ctaLabel = "Book Online",
   learnMoreLink,
+  notice,
   className,
 }: ServicePriceCardProps) {
   return (
@@ -97,17 +100,21 @@ export function ServicePriceCard({
             {learnMoreLink.label}
           </Link>
         )}
-        <Link
-          href={bookHref}
-          className={cn(
-            buttonVariants({ size: "sm" }),
-            // 44 high with 14 text on a phone (it is the card's one action); the small 32 button from md
-            "w-full max-md:h-11 max-md:type-site-small",
-            !learnMoreLink && "mt-auto"
-          )}
-        >
-          {ctaLabel}
-        </Link>
+        {notice ? (
+          <div className={cn(!learnMoreLink && "mt-auto")}>{notice}</div>
+        ) : (
+          <Link
+            href={bookHref}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              // 44 high with 14 text on a phone (it is the card's one action); the small 32 button from md
+              "w-full max-md:h-11 max-md:type-site-small",
+              !learnMoreLink && "mt-auto"
+            )}
+          >
+            {ctaLabel}
+          </Link>
+        )}
       </CardContent>
     </Card>
   )

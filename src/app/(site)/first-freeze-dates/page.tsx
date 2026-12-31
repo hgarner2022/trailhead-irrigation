@@ -14,7 +14,8 @@ import { pickReviews } from "@/lib/reviews"
 import { FREEZE_STATIONS, FREEZE_DATA_GENERATED, type FreezeStation } from "@/lib/freeze-data"
 import { cn } from "@/lib/utils"
 import { bookLink } from "@/lib/booking-links"
-import { loadBookLinks } from "@/lib/site/book-links"
+import { closedPassHref, loadBookLinks } from "@/lib/site/book-links"
+import { NotBookingBlowouts } from "@/components/sections/NotBookingBlowouts"
 
 export const metadata: Metadata = withShare({
   title: "First Freeze Dates Near Erie, CO, by Year",
@@ -150,6 +151,7 @@ function Cell({ y }: { y?: { firstFrost: string | null; hardFreeze: string | nul
 export default async function FirstFreezeDatesPage() {
   // Book Online opens the blowout through the one booking helper (src/lib/booking-links.ts): /book?service=winterization while APP_BOOKING_LINKS is off.
   const book = await loadBookLinks()
+  const passHref = closedPassHref(book)
   const dataset = {
     "@context": "https://schema.org",
     "@type": "Dataset",
@@ -241,9 +243,13 @@ export default async function FirstFreezeDatesPage() {
                 </dl>
                 <p className="mt-4 type-site-fine text-muted-foreground">Data checked {long(FREEZE_DATA_GENERATED)}.</p>
                 <div className="mt-auto pt-6 hidden lg:block">
-                  <Link href={bookLink(book, "winterization")} className={buttonVariants({ size: "lg", className: "w-full" })}>
-                    Book Online
-                  </Link>
+                  {passHref ? (
+                    <NotBookingBlowouts passHref={passHref} className="text-navy" buttonClassName="w-full" />
+                  ) : (
+                    <Link href={bookLink(book, "winterization")} className={buttonVariants({ size: "lg", className: "w-full" })}>
+                      Book Online
+                    </Link>
+                  )}
                 </div>
               </CardContent>
             </Card>

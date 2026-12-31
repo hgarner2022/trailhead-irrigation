@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { useCallback, useSyncExternalStore } from "react"
 import { cn } from "@/lib/utils"
-import { getSeasonalPromo } from "@/lib/nav"
+import { getSeasonalPromo, NOT_BOOKING_BLOWOUTS, GET_SEASON_PASS } from "@/lib/nav"
+import { buttonVariants } from "@/components/ui/button"
 
 const noopSubscribe = () => () => {}
 
@@ -11,16 +12,16 @@ const noopSubscribe = () => () => {}
 // promo. The server snapshot is empty, which is the sanctioned way to let
 // server and client render differently without a hydration mismatch.
 // The spring chip books a turn-on: `turnOnHref` is the one booking helper's link (src/lib/booking-links.ts), handed in by a server parent; the
-// Jobber page when none is given.
-export function SeasonalPill({ className, onDark, turnOnHref }: { className?: string; onDark?: boolean; turnOnHref?: string }) {
+// Jobber page when none is given. `passHref` (only while the blowout is not bookable): the blowout chip says so, with the Season Pass button under it.
+export function SeasonalPill({ className, onDark, turnOnHref, passHref }: { className?: string; onDark?: boolean; turnOnHref?: string; passHref?: string }) {
   const promoKey = useCallback(() => {
-    const p = getSeasonalPromo(new Date(), turnOnHref)
+    const p = getSeasonalPromo(new Date(), turnOnHref, Boolean(passHref))
     return `${p.href}|${p.label}`
-  }, [turnOnHref])
+  }, [turnOnHref, passHref])
   const key = useSyncExternalStore(noopSubscribe, promoKey, () => "")
   if (!key) return null
   const [href, label] = key.split("|")
-  return (
+  const chip = (
     <Link
       href={href}
       className={cn(
@@ -35,5 +36,14 @@ export function SeasonalPill({ className, onDark, turnOnHref }: { className?: st
       <span className="h-2 w-2 rounded-full bg-primary-light" aria-hidden="true" />
       {label}
     </Link>
+  )
+  if (!passHref || label !== NOT_BOOKING_BLOWOUTS) return chip
+  return (
+    <div className={cn("flex w-fit flex-col items-start gap-2", className)}>
+      {chip}
+      <Link href={passHref} className={buttonVariants({ size: "sm" })}>
+        {GET_SEASON_PASS}
+      </Link>
+    </div>
   )
 }
