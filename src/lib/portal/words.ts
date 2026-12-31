@@ -165,6 +165,8 @@ export function dayParts(v: DayLineFacts, today: string, channel?: ContactChanne
     const note = v.personFirstName ? `${v.personFirstName} is coming.` : null
     return { heading, detail: note, sentence: note ? `${heading}. ${note}` : `${heading}.` }
   }
+  // the day has passed: nothing is promised about a time any more
+  if (v.scheduledOn && v.scheduledOn < today) return { heading: day, detail: null, sentence: `${day}.` }
   const note = channel === null ? "Call Ryan for the time." : timeLaterLine(channel)
   return { heading: day, detail: note, sentence: `${day}. ${note}` }
 }

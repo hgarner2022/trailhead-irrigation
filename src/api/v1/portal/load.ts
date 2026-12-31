@@ -130,7 +130,8 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
         completedOn: v.completedOn,
         canceledOn: goneAt.has(v.id) ? mountainDayOf(goneAt.get(v.id)!) : v.status === "cancelled" && j.cancelledAt ? mountainDayOf(j.cancelledAt) : null,
         windowTold: told.has(v.id),
-        window: (told.has(v.id) || chosen.has(v.id)) && v.status === "scheduled" ? timePhrase(v.startTime) : null,
+        // a visit whose day passed and was never marked complete (`not-closed`) still has the time it was booked at: the customer reads the same "Booked" visit
+        window: (told.has(v.id) || chosen.has(v.id)) && (v.status === "scheduled" || v.status === "not-closed") ? timePhrase(v.startTime) : null,
         month: v.window,
         // The person is shown with the window: Ryan names who is coming in the day-before text, not before it.
         personFirstName: told.has(v.id) ? customerFacingFirstName(v.personId ? nameOf.get(v.personId) : null) : null,
