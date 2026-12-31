@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react"
 import { CircleCheck, CircleX, Clock, Percent, TrendingUp } from "lucide-react"
+import { useBulkRemove, type BulkRemoveOptions } from "@/components/blocks/BulkRemove"
 import { DataGrid, type GridColumnDef } from "@/components/blocks/DataGrid"
 import type { GridCardSlots } from "@/components/blocks/DataGridCard"
 import { PageHeader } from "@/components/blocks/PageHeader"
@@ -11,6 +12,9 @@ import { TextLink } from "@/components/blocks/TextLink"
 import { recordHref } from "@/components/blocks/record-preview-model"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { quoteStays } from "@/lib/quotes/delete-rules"
+import { canQuote } from "@/lib/quotes/rules"
+import { QUOTE_ARCHIVE_REASONS } from "../requests/request-model"
 import { QuoteReminderDialog } from "./QuoteDialogs"
 import { QUOTE_TABS, closeRate, oldestWaitingDays, quoteRowsOf, quoteTotals, sortQuoteRows, tabCounts, type QuoteListRow, type QuoteTab } from "./quote-list-model"
 import { QUOTE_PILL, agoDays, dayOf, money, type Channel, type QuoteRecord } from "./quote-model"
@@ -55,9 +59,20 @@ export interface QuotesListProps {
   onNewQuote?: () => void
   /** the tab that is open on first render (a link from Home: Sent; the no-match story) */
   initialTab?: QuoteTab
+  /** bulk archive and delete; without them the list has no checkboxes */
+  onArchive?: BulkRemoveOptions<QuoteListRow>["onArchive"]
+  onDelete?: BulkRemoveOptions<QuoteListRow>["onDelete"]
 }
 
-export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "all", hrefOf = recordHref.quote, live = false }: QuotesListProps) {
+export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "all", hrefOf = recordHref.quote, live = false, onArchive, onDelete }: QuotesListProps) {
+  const bulk = useBulkRemove<QuoteListRow>({
+    noun: ["quote", "quotes"],
+    onArchive,
+    onDelete,
+    reasons: QUOTE_ARCHIVE_REASONS,
+    archiveStays: (r) => (canQuote(r.state, "archive") ? undefined : r.state === "archived" ? "Already archived" : r.state === "approved" ? "Approved" : "Replaced"),
+    deleteStays: (r) => quoteStays({ sentOn: r.sentOn, jobId: r.jobId, replaces: quotes.find((q) => q.id === r.id)?.replaces }),
+  })
   const [tab, setTab] = useState<QuoteTab>(initialTab)
   const [remind, setRemind] = useState<QuoteListRow | null>(null)
   const rows = useMemo(() => quoteRowsOf(quotes, now), [quotes, now])
@@ -161,6 +176,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
       </Tabs>
       <DataGrid
         columns={columns}
+        bulkActions={bulk.actions}
         card={CARD}
         data={data}
         getRowId={(r) => r.id}
@@ -173,6 +189,7 @@ export function QuotesList({ quotes, now, onRemind, onNewQuote, initialTab = "al
         emptyTitle={rows.length ? "No quotes match." : "No quotes yet"}
         emptyLine={rows.length ? "" : "A quote shows here when you make one."}
       />
+      {bulk.dialog}
       {remind && remindQuote && <QuoteReminderDialog quote={remindQuote} live={live} onClose={() => setRemind(null)} onSend={(o) => onRemind?.(remindQuote, o)} />}
     </div>
   )

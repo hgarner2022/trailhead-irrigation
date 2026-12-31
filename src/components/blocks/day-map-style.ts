@@ -1,13 +1,14 @@
+import type * as MapLibre from "maplibre-gl"
 import type { Person } from "@/lib/admin/types"
 import { personClass, readTokenColour, routesOf, shadeOf, type Stop } from "./day-map-helpers"
 
-// The pure-ish parts of DayMap kept out of its file: the tile style (OpenFreeMap, or a blank one when the tiles cannot load), whether WebGL is there, and the GeoJSON for the shaded patches and the route lines.
+// The pure-ish parts of DayMap kept out of its file: the map library and its style, whether WebGL is there, and the GeoJSON for the shaded patches and the route lines.
 
 export const STYLE = "https://tiles.openfreemap.org/styles/positron"
 /** Used when the tiles cannot be fetched: a plain background, so the pins and lines still draw. */
 const BLANK_STYLE = { version: 8 as const, sources: {}, layers: [{ id: "background", type: "background" as const, paint: { "background-color": "#F1F5F9" } }] }
 const STYLE_WAIT_MS = 4000
-export async function styleOrBlank(): Promise<string | typeof BLANK_STYLE> {
+async function styleOrBlank(): Promise<string | typeof BLANK_STYLE> {
   try {
     const ctl = new AbortController()
     const timer = setTimeout(() => ctl.abort(), STYLE_WAIT_MS)
@@ -18,6 +19,34 @@ export async function styleOrBlank(): Promise<string | typeof BLANK_STYLE> {
     return BLANK_STYLE
   }
 }
+/** Mapbox's quiet street map. */
+export const MAPBOX_STYLE = "mapbox://styles/mapbox/light-v11"
+
+/**
+ * The map is Mapbox's when its public token is set (every deployment), else OpenFreeMap through MapLibre: tests, the e2e harness and a laptop with no token call nothing at Mapbox,
+ * and an address the token is not allowed on (it works only on the website's own) still gets streets instead of a blank map.
+ * The two libraries share the calls DayMap makes, so it is typed as MapLibre's.
+ */
+async function mapboxAnswers(token: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://api.mapbox.com/v4/mapbox.mapbox-streets-v8.json?access_token=${token}`, { signal: AbortSignal.timeout(STYLE_WAIT_MS) })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
+export async function loadMapLibrary(): Promise<Pick<typeof MapLibre, "Map" | "Marker"> & { style: string | typeof BLANK_STYLE }> {
+  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
+  if (!token || !(await mapboxAnswers(token))) {
+    const [{ Map, Marker }, style] = await Promise.all([import("maplibre-gl"), styleOrBlank()])
+    return { Map, Marker, style }
+  }
+  const { default: mapbox } = await import("mapbox-gl")
+  mapbox.accessToken = token
+  return { Map: mapbox.Map as unknown as typeof MapLibre.Map, Marker: mapbox.Marker as unknown as typeof MapLibre.Marker, style: MAPBOX_STYLE }
+}
+
 /** Folds the compact credit to its button, which both libraries open on a small map until it is dragged. */
 export function collapseCredit(container: HTMLElement) {
   for (const el of container.querySelectorAll(".maplibregl-ctrl-attrib.maplibregl-compact, .mapboxgl-ctrl-attrib.mapboxgl-compact")) {

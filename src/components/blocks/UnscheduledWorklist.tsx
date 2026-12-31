@@ -131,6 +131,19 @@ function Row({ job, showPreference, onChoose, onSchedule, onHover, hoverId, drag
       <span className="type-admin-meta block tabular-nums text-muted-foreground">{`${job.service} · ${job.length}`}</span>
     </span>
   )
+  // A press on the words chooses the visit. Where the words are also what the row is dragged by, the drag source is already the control the keyboard reaches (and Schedule beside it does the same job
+  // for the keyboard), so only the press is added; anywhere else the words are a button of their own.
+  const choose = !onChoose ? (
+    words
+  ) : dragWrap ? (
+    <div data-slot="row-choose" onClick={() => onChoose(job)} className="min-w-0">
+      {words}
+    </div>
+  ) : (
+    <div role="button" tabIndex={0} data-slot="row-choose" aria-pressed={lit} onClick={() => onChoose(job)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onChoose(job))} className="min-h-(--control-touch) min-w-0 cursor-pointer rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {words}
+    </div>
+  )
   return (
     <li
       data-slot="unscheduled-row"
@@ -145,11 +158,7 @@ function Row({ job, showPreference, onChoose, onSchedule, onHover, hoverId, drag
       onBlur={() => onHover?.(null)}
       className={cn("grid items-start gap-x-2 px-4 py-2.5 max-xl:px-6 transition-colors duration-(--motion-fast) hover:bg-row-hover motion-reduce:transition-none", lit && "bg-stone hover:bg-stone", COLUMNS["value-end"])}
     >
-      {onChoose ? (
-        <Button type="button" variant="ghost" data-slot="row-choose" aria-pressed={lit} onClick={() => onChoose(job)} className="h-auto min-h-(--control-touch) min-w-0 justify-start whitespace-normal p-0 text-left font-normal">
-          {words}
-        </Button>
-      ) : dragWrap ? dragWrap(job, words) : words}
+      {dragWrap ? dragWrap(job, choose) : choose}
       <Button type="button" size="sm" variant="outline" className="max-xl:h-(--control-touch)" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
         Schedule
       </Button>

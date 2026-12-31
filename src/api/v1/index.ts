@@ -27,6 +27,8 @@ import { photosAdd, photosList, photosListForJob, photosRemove, photosUpdate } f
 import { bookingsAddPhoto, requestsAddPhoto, requestsPhotos } from "./photos/request-handlers"
 import { propertiesAtAddress, propertiesCreate, propertiesUpdate } from "./properties/handlers"
 import { quotesApprove, quotesArchive, quotesChangeService, quotesCreate, quotesCreateFromJob, quotesDecline, quotesGet, quotesList, quotesMarkApproved, quotesFinishDeposit, quotesRemind, quotesRevise, quotesSend, quotesSetDeposit, quotesStartDeposit, quotesUpdateLines, quotesView } from "./quotes/handlers"
+import { quotesDelete } from "./quotes/delete"
+import { requestsDelete } from "./requests/delete"
 import { requestsArchive, requestsCreate, requestsCreateJob, requestsGet, requestsList, requestsMarkSeen, requestsSendQuote } from "./requests/handlers"
 import { visitsCancelSelf } from "./portal/cancel"
 import { jobsGet, jobsList } from "./portal/jobs"
@@ -71,8 +73,8 @@ export const handlers: AnyHandler[] = [
   peopleList, peopleCreate, peopleUpdate, peopleDeactivate, peopleMe, peopleUpdateMe,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,
   propertiesCreate, propertiesUpdate, propertiesAtAddress, propertiesUpdateSelf,
-  requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive, requestsPhotos, requestsAddPhoto,
-  quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesSetDeposit, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesView, quotesApprove, quotesDecline, quotesStartDeposit, quotesFinishDeposit,
+  requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive, requestsDelete, requestsPhotos, requestsAddPhoto,
+  quotesCreate, quotesCreateFromJob, quotesList, quotesGet, quotesUpdateLines, quotesSetDeposit, quotesChangeService, quotesSend, quotesRemind, quotesRevise, quotesMarkApproved, quotesArchive, quotesDelete, quotesView, quotesApprove, quotesDecline, quotesStartDeposit, quotesFinishDeposit,
   scheduleWeek, scheduleDay, scheduleSlots, scheduleOfferDays, scheduleHold, scheduleSuggest, scheduleFindTime, scheduleCheck, scheduleTimeOffList, scheduleTimeOffAdd, scheduleTimeOffRemove, scheduleTimeOffRequests, scheduleTimeOffWithdraw, scheduleTimeOffDecide,
   servicesList, servicesCreate, servicesUpdate, servicesDeactivate, servicesDelete,
   settingsGet, settingsUpdate, settingsChangesList,

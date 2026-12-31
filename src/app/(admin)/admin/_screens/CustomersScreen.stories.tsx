@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, screen } from "storybook/test"
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
@@ -101,3 +102,31 @@ export const Empty: Story = {
     await expect(await canvas.findByText("No customers yet")).toBeInTheDocument()
   },
 }
+
+function BulkCustomers() {
+  const [held, setHeld] = useState(data)
+  return (
+    <AdminShell current="customers" user={{ initials: "HG", name: "Hannah" }}>
+      <CustomersScreen
+        data={held}
+        today={TODAY}
+        bulk={{
+          openWork: held.clients.slice(4, 5).map((c) => c.id),
+          deletable: held.clients.slice(0, 4).map((c) => c.id),
+          archive: async (picked) => {
+            setHeld((d) => ({ ...d, clients: d.clients.map((c) => (picked.includes(c.id) ? { ...c, archivedAt: TODAY } : c)) }))
+            return { ok: true }
+          },
+          delete: async (picked) => {
+            setHeld((d) => ({ ...d, clients: d.clients.filter((c) => !picked.includes(c.id)) }))
+            return { ok: true }
+          },
+        }}
+      />
+    </AdminShell>
+  )
+}
+
+/** Tick rows, then Archive or Delete. Only a customer with nothing yet can be deleted; one with open work is not archived. */
+export const Bulk: Story = { name: "Bulk archive and delete", render: () => <BulkCustomers />, globals: { viewport: { value: "wide", isRotated: false } } }
+export const BulkPhone: Story = { name: "Bulk archive and delete, phone", render: () => <BulkCustomers />, globals: { viewport: { value: "phone", isRotated: false } } }

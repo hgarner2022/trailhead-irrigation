@@ -12,6 +12,7 @@ import { hoursWords } from "@/lib/admin/day-fill"
 import { visitWhen } from "./schedule-prototype-model"
 import { shortDate, shortDay } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
+import { personDay } from "./schedule-engine"
 import { mapDayOf, mapDayWords, mondayOf, preferenceWeek, visitsOf, weekDaysShown } from "./schedule-prototype-view"
 import { daysInPreference } from "@/components/blocks/unscheduled-worklist-model"
 import type { JobPreference } from "@/components/blocks/scheduler-panels-types"
@@ -166,6 +167,7 @@ export function ScheduleProtoPanels({ p, mapHost, chosen }: { p: Proto; /** the 
       pressed={chosen.jobs.map((j) => j.id)}
       onPressedChange={chosen.choose}
       keyWords={{ scheduled: `Scheduled ${shortDay(mapDay)}`, unscheduled: left || chosen.one ? "Unscheduled" : "Unscheduled, next 2 weeks" }}
+      driving={p.shown.map((x) => ({ id: x.id, name: firstNameOf(x.name) ?? x.name, minutes: personDay({ people: p.people, visits: state.visits, meta: state.meta, timeOff: state.timeOff }, x, mapDay).driving }))}
       hoverId={chosen.one?.id ?? hover}
       onHover={p.setHoverId}
       selectedId={p.selectedId}

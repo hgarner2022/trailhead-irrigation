@@ -26,15 +26,21 @@ const set = async (ctx: Ctx, id: string, values: Partial<CustomerRow>) => {
 const told = (ctx: Ctx, id: string, detail: Record<string, unknown>) =>
   recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "customer", aboutId: id, customerId: id, kind: "customer.edited", detail, who: whoOf(ctx), at: ctx.now })
 
-/** The names of the customer's open jobs as their page titles them ("Repair", "Season Pass TH-2027-0014"): open, waiting on a quote or with a quote out; a pending pass is no job yet. Newest first. */
-export async function openJobNames(ctx: Ctx, customerId: string): Promise<string[]> {
+/**
+ * The names of each customer's open work as their page titles it ("Repair", "Season Pass TH-2027-0014"): a job open, waiting on a quote or with a
+ * quote out; a pending pass is no job yet. Quotes first, then jobs newest first. One customer, or every customer at once (the Customers list's
+ * bulk Archive), by the same rule.
+ */
+export async function openWorkByCustomer(ctx: Ctx, customerId?: string): Promise<Map<string, string[]>> {
   const db = ctx.db
   const org = ctx.organizationId
-  const jobs = (await db.select().from(s.job).where(and(eq(s.job.customerId, customerId), eq(s.job.organizationId, org), isNull(s.job.cancelledAt)))).filter((j) => j.season === null || j.soldOn)
+  const found = new Map<string, string[]>()
+  const add = (id: string, name: string) => found.set(id, [...(found.get(id) ?? []), name])
+  const jobs = (await db.select().from(s.job).where(and(customerId ? eq(s.job.customerId, customerId) : undefined, eq(s.job.organizationId, org), isNull(s.job.cancelledAt)))).filter((j) => j.season === null || j.soldOn)
   // a quote the customer still holds is open work too, with no job until they approve it
-  const waiting = await db.select({ serviceName: s.quote.serviceName }).from(s.quote).where(and(eq(s.quote.customerId, customerId), eq(s.quote.organizationId, org), isNotNull(s.quote.sentOn), isNull(s.quote.outcome), isNull(s.quote.replacedByQuoteId), isNull(s.quote.archivedAt), isNull(s.quote.jobId)))
-  const quoted = waiting.map((q) => q.serviceName)
-  if (!jobs.length) return quoted
+  const waiting = await db.select({ customerId: s.quote.customerId, serviceName: s.quote.serviceName }).from(s.quote).where(and(customerId ? eq(s.quote.customerId, customerId) : undefined, eq(s.quote.organizationId, org), isNotNull(s.quote.sentOn), isNull(s.quote.outcome), isNull(s.quote.replacedByQuoteId), isNull(s.quote.archivedAt), isNull(s.quote.jobId)))
+  for (const q of waiting) add(q.customerId, q.serviceName)
+  if (!jobs.length) return found
   const ids = jobs.map((j) => j.id)
   const [visits, lines, payments, kinds] = await Promise.all([
     db.select().from(s.visit).where(and(inArray(s.visit.jobId, ids), eq(s.visit.organizationId, org))),
@@ -42,14 +48,14 @@ export async function openJobNames(ctx: Ctx, customerId: string): Promise<string
     db.select().from(s.charge).where(and(inArray(s.charge.jobId, ids), eq(s.charge.organizationId, org))),
     loadJobKinds(db, org, jobs),
   ])
-  return [...quoted, ...jobs
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .filter((j) => {
-      const stage = stageOf({ kind: kinds.get(j.id)!, cancelledAt: j.cancelledAt, soldOn: j.soldOn, quoteSentOn: j.quoteSentOn, quoteAcceptedOn: j.quoteAcceptedOn, lines: lines.filter((l) => l.jobId === j.id), visits: visits.filter((v) => v.jobId === j.id), payments: payments.filter((p) => p.jobId === j.id) })
-      return stage === "open" || stage === "needs-a-quote" || stage === "quoted"
-    })
-    .map((j) => (j.season !== null ? `Season Pass ${j.passNumber ?? j.season}` : (lines.find((l) => l.jobId === j.id && !l.cancelledAt)?.name ?? "Job")))]
+  for (const j of jobs.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())) {
+    const stage = stageOf({ kind: kinds.get(j.id)!, cancelledAt: j.cancelledAt, soldOn: j.soldOn, quoteSentOn: j.quoteSentOn, quoteAcceptedOn: j.quoteAcceptedOn, lines: lines.filter((l) => l.jobId === j.id), visits: visits.filter((v) => v.jobId === j.id), payments: payments.filter((p) => p.jobId === j.id) })
+    if (stage === "open" || stage === "needs-a-quote" || stage === "quoted") add(j.customerId, j.season !== null ? `Season Pass ${j.passNumber ?? j.season}` : (lines.find((l) => l.jobId === j.id && !l.cancelledAt)?.name ?? "Job"))
+  }
+  return found
 }
+
+export const openJobNames = async (ctx: Ctx, customerId: string): Promise<string[]> => (await openWorkByCustomer(ctx, customerId)).get(customerId) ?? []
 
 /** The refusal, in the words of the reviewed page's dialog. */
 export const openJobsRefusal = (names: readonly string[]) => `Open jobs: ${names.join(", ")}. Finish or cancel them first.`

@@ -6,7 +6,10 @@ import { PEOPLE } from "./scheduler-panels-fixtures"
 
 // The map itself needs WebGL, so MapLibre is stood in for: markers land in the container and fitBounds is counted.
 const fits = vi.fn()
-vi.mock("./day-map-style", () => ({ styleOrBlank: async () => "", webglSupported: () => true }))
+vi.mock("./day-map-style", async () => {
+  const { Map, Marker } = await import("maplibre-gl")
+  return { loadMapLibrary: async () => ({ Map, Marker, style: "" }), collapseCredit: () => {}, webglSupported: () => true }
+})
 vi.mock("maplibre-gl", () => {
   class Map {
     el: HTMLElement

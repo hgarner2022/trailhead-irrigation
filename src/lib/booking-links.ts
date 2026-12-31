@@ -70,6 +70,12 @@ export function withZones(href: string, zones: number): string {
   return `${href}${href.includes("?") ? "&" : "?"}zones=${zones}`
 }
 
+/**
+ * The fall blowout is not bookable online (Settings > Services: Office only, We quote or off), so its booking buttons say so and offer the
+ * Season Pass instead. Only with the switch on: off, every link is today's. It comes back by itself when the service is bookable again.
+ */
+export const blowoutClosed = (links: BookLinks): boolean => links.on && !links.bookable.includes("fall-blowout")
+
 /** A link written inside a blog post's words: today's two booking paths become `bookLink`'s; any other link is returned as written. */
 export function bookLinkForPath(links: BookLinks, href: string): string {
   if (href === JOBBER_BOOK_PATH) return bookLink(links)

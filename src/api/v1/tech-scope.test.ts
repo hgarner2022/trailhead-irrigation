@@ -173,7 +173,7 @@ describe("the gate", () => {
       "settings.update", "settings.changes.list", "reports.revenue", "reports.productsAndServices", "reports.quotes", "reports.seasonPass", "reports.efficiency", "people.create", "people.update", "people.deactivate", "services.create", "services.update", "services.deactivate", "services.delete",
       "apiKeys.list", "apiKeys.create", "apiKeys.revoke", "webhooks.list", "webhooks.create", "webhooks.delete", "webhooks.test", "mirror.upsert", "schedule.hold", "schedule.timeOff.decide",
       "areas.create", "areas.update", "areas.delete", "customers.delete", "organization.get", "alerts.dismiss", "photos.update", "passes.create", "passes.activate", "passes.consent",
-      "bookings.create", "bookings.createPass", "bookings.passDays", "bookings.cardSession", "bookings.cardSaved", "bookings.cancel", "properties.create", "properties.atAddress", "bookings.addPhoto", "bookings.knownAddress", "bookings.knownEmail", "requests.photos", "requests.addPhoto", "requests.create", "requests.list", "requests.get", "requests.markSeen", "requests.sendQuote", "requests.createJob", "requests.archive", "quotes.createFromJob", "quotes.markApproved", "quotes.view", "quotes.approve", "quotes.decline", "quotes.startDeposit", "quotes.finishDeposit", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "consent.setEmailMarketing", "consent.unsubscribe", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "invoices.payWithSavedCard", "properties.updateSelf", "customers.archive", "customers.unarchive", "customers.setDoNotService", "customers.setContactBy", "customers.setEmailMarketing", "customers.consents.record",
+      "bookings.create", "bookings.createPass", "bookings.passDays", "bookings.cardSession", "bookings.cardSaved", "bookings.cancel", "properties.create", "properties.atAddress", "bookings.addPhoto", "bookings.knownAddress", "bookings.knownEmail", "requests.photos", "requests.addPhoto", "requests.create", "requests.list", "requests.get", "requests.markSeen", "requests.sendQuote", "requests.createJob", "requests.archive", "requests.delete", "quotes.delete", "quotes.createFromJob", "quotes.markApproved", "quotes.view", "quotes.approve", "quotes.decline", "quotes.startDeposit", "quotes.finishDeposit", "conversations.markRead", "conversations.markUnread", "visits.linkRequest", "visits.cancelSelf", "consent.setEmailMarketing", "consent.unsubscribe", "customers.me", "customers.updateSelf", "customers.startCardUpdate", "invoices.payWithSavedCard", "properties.updateSelf", "customers.archive", "customers.unarchive", "customers.setDoNotService", "customers.setContactBy", "customers.setEmailMarketing", "customers.consents.record",
     ]
     expect(handlers.filter((h) => h.tech === "deny").map((h) => h.name).sort()).toEqual([...adminOnly].sort())
     for (const h of handlers.filter((x) => x.tech === "deny")) await expect(call(tech, h, {}), h.name).rejects.toMatchObject(forbidden)
@@ -326,10 +326,11 @@ describe("what a tech makes is theirs to see", () => {
     await expect(call(tech2, invoicesCancel, { id: bill.id })).rejects.toMatchObject(notFound)
     // voiding an invoice is `admin` for a key; a tech voids the one on their own job
     expect((await call(tech, invoicesCancel, { id: bill.id })).cancelledAt).toBeTruthy()
-    // not done sends it back to the office's list, and a visit they made that nobody has stays theirs to see
+    // not done sends it back to the office's list, and it leaves the tech's (the owner, Dec 31 2026)
     const again = await call(tech, visitsCreate, { customerId: waiting.customerId, kind: "repair", price: 95, scheduledOn: "2027-04-22" })
     expect((await call(tech, visitsMarkNotDone, { id: again.id, reason: "other", note: "Gate locked" })).status).toBe("unscheduled")
-    expect((await call(tech, visitsCancel, { id: again.id })).status).toBe("cancelled")
+    await expect(call(tech, visitsGet, { id: again.id })).rejects.toMatchObject(notFound)
+    await expect(call(tech, visitsCancel, { id: again.id })).rejects.toMatchObject(notFound)
   })
 
   it("a job the office made for their customer is not theirs until they have a visit on it, and adding to it is refused", async () => {
@@ -612,13 +613,13 @@ const attempts = (): Record<string, Attempt[]> => ({
   "photos.add": [one({ id: f.visit, blobKey: `photos/${f.visit}/x.png` })], "photos.list": [one({ id: f.visit })], "photos.listForJob": [one({ id: f.job })],
   "checklist.list": [one({ id: f.visit })], "checklist.update": [one({ id: f.checklistItem, done: true }), one({ id: f.checklistItem, note: "Hacked" })],
   "photos.update": [one({ id: f.photo, shownToCustomer: true })], "photos.remove": [one({ id: f.photo })],
-  "requests.create": [one({})], "requests.list": [one({})], "requests.get": [one({ id: "any" })], "requests.markSeen": [one({ id: "any" })], "requests.sendQuote": [one({ id: "any" })], "requests.createJob": [one({ id: "any" })], "requests.archive": [one({ id: "any" })],
+  "requests.create": [one({})], "requests.list": [one({})], "requests.get": [one({ id: "any" })], "requests.markSeen": [one({ id: "any" })], "requests.sendQuote": [one({ id: "any" })], "requests.createJob": [one({ id: "any" })], "requests.archive": [one({ id: "any" })], "requests.delete": [one({ id: "any" })],
   "requests.photos": [one({ id: "any" })], "requests.addPhoto": [one({ id: "any", blobKey: "request-photos/any/x.png" })], "bookings.addPhoto": [one({ grant: "visit.any.9999999999.forged-signature", blobKey: "photos/any/x.png" })],
   "quotes.create": [one({ customerId: f.customer, serviceName: "Christmas lights" }), one({ customerId: mine.customerId, propertyId: f.property, serviceName: "Christmas lights" })],
   "quotes.createFromJob": [one({ jobId: f.job })], "quotes.list": [one({}), one({ customerId: f.customer }), one({ search: SECRET.lastName })],
   "quotes.get": [one({ id: f.quote })], "quotes.updateLines": [one({ id: f.quote, lines: [{ name: "x", quantity: 1, unitPrice: 1 }] })], "quotes.changeService": [one({ id: f.quote, serviceName: "Hack" })],
   "quotes.send": [one({ id: f.quote })], "quotes.remind": [one({ id: f.quote })], "quotes.revise": [one({ id: f.quote })], "quotes.markApproved": [one({ id: f.quote })], "quotes.archive": [one({ id: f.quote, reason: "spam" })],
-  "quotes.view": [one({ id: f.quote })], "quotes.approve": [one({ id: f.quote })], "quotes.decline": [one({ id: f.quote })],
+  "quotes.delete": [one({ id: f.quote })], "quotes.view": [one({ id: f.quote })], "quotes.approve": [one({ id: f.quote })], "quotes.decline": [one({ id: f.quote })],
   "quotes.setDeposit": [one({ id: f.quote, deposit: { amount: 1 } }), one({ id: f.quote, deposit: null })], "quotes.startDeposit": [one({ id: f.quote })], "quotes.finishDeposit": [one({ id: f.quote })],
   "properties.create": [one({ customerId: f.customer, address: "1 Hacked St", town: "Erie" }), one({ customerId: mine.customerId, address: "1 Hacked St", town: "Erie" })],
   "properties.update": [one({ id: f.property, gateCode: "0000" }), one({ id: f.property, address: "1 Hacked St" })], "properties.atAddress": [one({ propertyId: f.property, address: "1 Hacked St", town: "Erie" })], "properties.updateSelf": [one({ id: f.property, gateCode: "0000" })],

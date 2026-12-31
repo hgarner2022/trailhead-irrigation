@@ -6,15 +6,13 @@
 
 **Which map?** Mapbox (the owner, Dec 31). The free OpenFreeMap one stays as the fallback. The pictures below still show the old look. The trouble with the screen was what it did, which changing the map does not fix.
 
-**Proposed (Storybook pictures, "Screens / Schedule map flow (Dec 31, proposed)"; the live Schedule is unchanged):**
+**The new layout (the owner, Dec 31: "ok we can try this but I want mapbox"); it is what the live Schedule does:**
 
 1. The Unscheduled list beside **one** big view: the calendar, or the map when **Map** is pressed. Never both.
 2. Press an Unscheduled visit: its Recommended time shows as a dotted block on that day. Press Map and the same visit and day are on the map.
 3. Press **Schedule** to put it there. Nothing is placed or texted before that.
 4. The arrows at the top are the only day control. The map has no title, day buttons or toggle of its own.
 5. To move a Scheduled visit or give it to someone else: press it, then Edit.
-
-**Your yes is needed** before any of this goes on the live Schedule.
 
 ## Jobs to be done
 
@@ -77,9 +75,7 @@ Not legal advice. The points the map draws are looked up with Google first (`src
 
 ## What is built
 
-- `_screens/design/ScheduleMapFlow.tsx` and its stories: the proposal, on sample data, on no route.
-- `MapPanel`'s `onSchedule` switch (not passed by the live Schedule): one circle per address with a count and name, and a card with Schedule.
-- `UnscheduledPanel`'s `compact` worklist and `onChoose`, used only by the proposal: search and one Filter button.
-- **One fix goes live if this is merged:** the map no longer jumps back after being moved.
-
-New words on screen: "Unscheduled, next 2 weeks". Not checked on the live site (it needs a sign-in).
+- Live Schedule: `ScheduleStage`, `use-chosen-job.ts` (the pressed visit), `ScheduleProtoPanels`, `MapPanel` (`onSchedule`, `pressed`, `keyWords`), `UnscheduledPanel`'s `compact` worklist. Opening the map shows the Day view and closing it goes back to the view before. The phone's map credit starts folded to its button.
+- Gone from the Schedule: Group by, the separate filter chips, the list's "Visits waiting for a day." line, and the map's title, day buttons and Unscheduled chip on a laptop.
+- `_screens/design/ScheduleMapFlow.tsx`: the pictures' prototype, on sample data, on no route.
+- No Schedule all.

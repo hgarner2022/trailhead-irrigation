@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils"
 import { useMemo, useState } from "react"
+import { useBulkRemove } from "@/components/blocks/BulkRemove"
 import { DataGrid } from "@/components/blocks/DataGrid"
 import { PageHeader } from "@/components/blocks/PageHeader"
 import { Button } from "@/components/ui/button"
@@ -39,6 +40,17 @@ export interface CustomersScreenProps {
   visitActions?: VisitActions
   /** the job panel, for a job opened from a customer */
   jobActions?: JobActions
+  /** bulk archive and delete, the office's: without it the list has no checkboxes */
+  bulk?: CustomerBulk
+}
+
+export interface CustomerBulk {
+  /** customers with open work, by id: they are not archived */
+  openWork: string[]
+  /** customers with nothing yet, by id: the only ones deleted (`deletableCustomerIds`) */
+  deletable: string[]
+  archive: (ids: string[]) => Promise<{ ok: true } | { ok: false; message: string }>
+  delete: (ids: string[]) => Promise<{ ok: true } | { ok: false; message: string }>
 }
 
 const STATUS_OPTIONS = (["active", "new", "past", "archived"] as const).map((value) => ({ value, label: CUSTOMER_STATUS_WORDS[value] }))
@@ -54,9 +66,23 @@ interface GridProps {
   /** "Show archived" is pressed: the Status filter opens on every status */
   showArchived: boolean
   visitActions?: VisitActions
+  bulk?: CustomersScreenProps["bulk"]
 }
 
-function Grid({ rows, data, today, readOnly, tech, showArchived, visitActions }: GridProps) {
+function Grid({ rows, data, today, readOnly, tech, showArchived, visitActions, bulk }: GridProps) {
+  // a client copied from Jobber is not one of our customers, so there is nothing of ours to archive or delete
+  const ours = useMemo(() => new Set(data.clients.filter((c) => c.app).map((c) => c.id)), [data.clients])
+  const remove = useBulkRemove<CustomerRow>({
+    noun: ["customer", "customers"],
+    ...(bulk
+      ? {
+          onArchive: (picked: CustomerRow[]) => bulk.archive(picked.map((r) => r.id)),
+          onDelete: (picked: CustomerRow[]) => bulk.delete(picked.map((r) => r.id)),
+          archiveStays: (r: CustomerRow) => (!ours.has(r.id) ? "Only in Jobber" : r.status === "archived" ? "Already archived" : bulk.openWork.includes(r.id) ? "Has open work" : undefined),
+          deleteStays: (r: CustomerRow) => (!ours.has(r.id) ? "Only in Jobber" : bulk.deletable.includes(r.id) ? undefined : "Has records"),
+        }
+      : {}),
+  })
   const host = useOpenRecord()
   // one New job sheet for the whole list, opened for the row's customer (a new key each time so it starts empty)
   const [sheet, setSheet] = useState<{ customerId: string; key: number } | null>(null)
@@ -82,6 +108,7 @@ function Grid({ rows, data, today, readOnly, tech, showArchived, visitActions }:
         key={String(showArchived)}
         columns={columns}
         card={customerCard}
+        bulkActions={remove.actions}
         data={rows}
         getRowId={(r) => r.id}
         search={{ column: "name", placeholder: "Search by name or street" }}
@@ -94,12 +121,13 @@ function Grid({ rows, data, today, readOnly, tech, showArchived, visitActions }:
         emptyTitle="No customers yet"
         emptyLine="Customers appear as they book or as you add them."
       />
+      {remove.dialog}
       {sheet && <NewJob key={sheet.key} data={data} today={today} open={open} onOpenChange={setOpen} customerId={sheet.customerId} actions={visitActions} />}
     </>
   )
 }
 
-export function CustomersScreen({ data, today, defaultSelectedId, defaultJobId, defaultVisitId, readOnly = false, tech = false, visitActions, jobActions }: CustomersScreenProps) {
+export function CustomersScreen({ data, today, defaultSelectedId, defaultJobId, defaultVisitId, readOnly = false, tech = false, visitActions, jobActions, bulk }: CustomersScreenProps) {
   const rows = useMemo(() => customerRows(data, today, { tech }), [data, today, tech])
   const [showArchived, setShowArchived] = useState(false)
   const counted = useMemo(() => rows.filter((r) => showArchived || r.status !== "archived"), [rows, showArchived])
@@ -119,7 +147,7 @@ export function CustomersScreen({ data, today, defaultSelectedId, defaultJobId, 
             </>
           }
         />
-        <Grid rows={rows} data={data} today={today} readOnly={readOnly} tech={tech} showArchived={showArchived} visitActions={visitActions} />
+        <Grid rows={rows} data={data} today={today} readOnly={readOnly} tech={tech} showArchived={showArchived} visitActions={visitActions} bulk={bulk} />
       </RecordHost>
     </div>
   )

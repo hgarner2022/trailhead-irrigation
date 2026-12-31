@@ -89,6 +89,8 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `customers.sendCardUpdateLink` | POST `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. The same card link and email as `passes.sendCardUpdateLink`, for any customer. | `card-link.test.ts`; sweep |
 | `customers.startCardUpdate` | POST `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.unarchive` | POST `write` | No | Refused: the office's, as `customers.archive` is. | `keeps the admin-only calls closed to a tech`; sweep |
+| `requests.delete` | DELETE `write` | No | Refused: a tech has no requests (Dec 31 2026). | sweep |
+| `quotes.delete` | DELETE `write` | No | Refused: deleting is the office's (Dec 31 2026). | sweep |
 | `customers.delete` | DELETE `write` | No | Refused: deleting a customer with nothing yet is the office's (Dec 17 2026). | `keeps the admin-only calls closed to a tech`; sweep |
 | `customers.update` | PATCH `write` | Yes, own records | `id` as a customer: checked by `callApi` before the handler runs. | `reads and edits their customer and its property`; sweep |
 | `customers.updateSelf` | PATCH `write` | No | Refused: a customer's own call. | `keeps the admin-only calls closed to a tech`; sweep |
@@ -252,8 +254,8 @@ Updated for the new rule: `visible.test.ts`, `events/handlers.test.ts`, `payment
 2. **No ceiling on a price a tech types and then charges.** A tech may reprice their own visit (`visits.update`, `lines.*`) and press
    Charge on the card on file. Suggested, not built: a Home row for the office when a tech's charge is above the service's catalogue price
    by more than a set amount, or when a price was changed and charged within the hour; and a hard ceiling per charge in Settings › Billing.
-3. **Not done and Cancel take the visit off the tech.** Both clear the person, so the visit leaves their view (it goes to the office's
-   Unscheduled list) unless they made the job.
+3. **Not done and Cancel take the visit off the tech** (decided, the owner, Dec 31 2026: yes). This holds for a job the tech made too, and a job
+   with only canceled, skipped or Not done visits leaves their lists. The office keeps everything; a customer the tech has another visit with stays.
 4. **A job or pass shared with a colleague is the office's to cancel**, and so is skipping or re-timing the colleague's visit of it.
 5. **Messages with no visit** (an invoice text, a note sent from the customer) are not in a tech's Messages list, as before.
 6. **The nav still shows Settings and Reports** to a tech; the pages send them Home. Hiding the items is an `AdminShell` change, left

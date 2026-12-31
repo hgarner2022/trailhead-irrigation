@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, userEvent, within } from "storybook/test"
 import { RequestPage } from "./RequestPage"
@@ -278,3 +279,24 @@ export const CreateJobTest: Story = {
     await expect(matchOf(byId("rq-andrea"))?.customer.name).toBe("Andrea Dalton")
   },
 }
+
+/** The list with its records held, so Archive and Delete change what is on screen. */
+function BulkRequests() {
+  const [rows, setRows] = useState<readonly RequestData[]>(ALL)
+  const ids = (picked: RequestData[]) => new Set(picked.map((r) => r.id))
+  return (
+    <RequestsShell list={rows}>
+      <RequestsList
+        requests={rows}
+        now={NOW}
+        onOpen={() => undefined}
+        onArchive={(picked, reason) => setRows((all) => all.map((r) => (ids(picked).has(r.id) ? { ...r, archived: { reason: reason as NonNullable<RequestData["archived"]>["reason"], at: NOW } } : r)))}
+        onDelete={(picked) => setRows((all) => all.filter((r) => !ids(picked).has(r.id)))}
+      />
+    </RequestsShell>
+  )
+}
+
+/** Tick rows, then Archive or Delete. The dialog counts what will change and names what stays. */
+export const Bulk: Story = { name: "List, bulk archive and delete", args: List.args, render: () => <BulkRequests />, globals: laptop }
+export const BulkPhone: Story = { name: "List, bulk archive and delete, phone", args: List.args, render: () => <BulkRequests />, globals: phone }

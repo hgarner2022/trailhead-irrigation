@@ -26,7 +26,7 @@ export function MapPlaceCard({ jobs, onSchedule, onClose, inline }: MapPlaceCard
       data-slot="map-place-card"
       aria-label={names.join(", ")}
       onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}
-      className={cn("flex flex-col overflow-hidden rounded-lg border border-border bg-background", !inline && "absolute inset-x-2 bottom-2 z-20 max-h-[60%] shadow-xl sm:right-auto sm:w-80")}
+      className={cn("flex flex-col overflow-hidden rounded-lg border border-border bg-background", !inline && "absolute inset-x-2 bottom-12 z-20 max-h-[60%] shadow-xl sm:right-auto sm:w-80")}
     >
       <header className="flex items-start gap-2 border-b border-border py-2 pr-1 pl-3">
         <div className="type-admin-body min-w-0 flex-1">
