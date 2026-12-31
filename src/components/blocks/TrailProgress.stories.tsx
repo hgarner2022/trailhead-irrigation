@@ -5,8 +5,7 @@ import { FlowShell } from "./FlowShell"
 import { TrailProgress } from "./TrailProgress"
 
 // The step bar as a trail: a waypoint per step climbing to a summit, the walked stretch in orange, a small dog that trots
-// the curve when the step changes and the sun coming up behind the peak. For review (Hannah, Dec 31 2026); the live
-// booking form still draws the plain bar.
+// the curve when the step changes and the sun coming up behind the peak. The booking form draws it (Hannah, Dec 31 2026).
 const meta = {
   title: "Blocks/TrailProgress",
   component: TrailProgress,
@@ -48,7 +47,7 @@ export const InTheBookingForm: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Continue" }))
     await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "Step 3 of 7")
-    await expect(canvas.queryByText("Step 3 of 7")).not.toBeInTheDocument()
+    await expect(canvas.getByText("Step 3 of 7")).toHaveClass("sr-only")
   },
 }
 
