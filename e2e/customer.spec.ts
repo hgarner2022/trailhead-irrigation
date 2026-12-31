@@ -16,7 +16,7 @@ test("a customer asks for a sign-in link, signs in, reads Home and Visits and op
   await expect(page.getByRole("region", { name: "Visits" }).getByText("$145 · Paid")).toBeVisible()
 
   await page.getByRole("navigation", { name: "Your account" }).getByRole("link", { name: "Visits" }).click()
-  await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Repair")
+  await expect(page.getByRole("region", { name: "Coming up" })).toContainText("Sprinkler repair")
   await expect(page.getByRole("region", { name: "Past" })).toContainText("$145 · Paid")
 
   await page.getByRole("region", { name: "Coming up" }).getByRole("link").first().click()
@@ -102,13 +102,13 @@ test("a customer cancels a visit and the office sees the change on Home", async 
   await signIn(page, CUSTOMERS.leo.email)
   await page.goto(`/account/visits/${VISIT_IDS.leoComing}`)
   await page.getByRole("button", { name: "Cancel visit" }).click()
-  await page.getByRole("dialog", { name: "Cancel your repair?" }).getByRole("button", { name: "Cancel visit" }).click()
+  await page.getByRole("dialog", { name: "Cancel your sprinkler repair?" }).getByRole("button", { name: "Cancel visit" }).click()
   await expect(page.getByRole("dialog", { name: "Canceled. We sent you a note." })).toBeVisible()
   await expect.poll(async () => (await sql<{ status: string }>("select status::text from visit where id = $1", [VISIT_IDS.leoComing]))[0]?.status).toBe("cancelled")
 
   const office = await (await browser.newContext()).newPage()
   await signIn(office, OWNER.email, "/admin")
-  await expect(office.getByRole("link", { name: /Customer change: Leo Brandt canceled Repair/ })).toBeVisible()
+  await expect(office.getByRole("link", { name: /Customer change: Leo Brandt canceled Sprinkler repair/ })).toBeVisible()
   await office.context().close()
 })
 

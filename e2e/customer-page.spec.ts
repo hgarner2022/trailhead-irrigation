@@ -39,7 +39,7 @@ test("the office opens a customer from the list, edits the yard and the details,
   await settled(page)
   await expect(page.getByRole("heading", { level: 1, name: "Wren Calloway" })).toBeVisible()
   await expect(page.getByRole("dialog")).toHaveCount(0)
-  await expect(page.getByRole("region", { name: "Jobs" })).toContainText("Repair")
+  await expect(page.getByRole("region", { name: "Jobs" })).toContainText("Sprinkler repair")
   await expect(page.getByRole("heading", { name: "Property" })).toBeVisible()
 
   // the older address opens the page too

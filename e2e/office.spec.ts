@@ -32,7 +32,7 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await orRecover(
     async () => {
       await page.waitForURL(/\/admin\/jobs\/[^/?]+$/, { timeout: 5_000 })
-      await expect(page.getByRole("heading", { level: 1 })).toContainText("Repair")
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("Sprinkler repair")
       // the paragraph, because the browser tab says "Repair for Walter Pemberton" too
       await expect(page.locator("p").filter({ hasText: "for Walter Pemberton" })).toBeVisible()
       // a one-visit job has no Visits card: the band holds the visit's facts and the header acts on the visit (it is today, so Mark complete leads)
@@ -53,10 +53,10 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await page.goto(`/admin/schedule?view=day&day=${today}`)
 
   await settled(page)
-  await expect(page.getByRole("button", { name: /Aspen Way, Repair, Erie/ })).toBeVisible()
+  await expect(page.getByRole("button", { name: /Aspen Way, Sprinkler repair, Erie/ })).toBeVisible()
   await page.goto("/admin")
   await settled(page)
-  await expect(page.getByRole("tabpanel", { name: "By job" }).getByRole("button", { name: /Walter · Erie Repair/ })).toBeVisible()
+  await expect(page.getByRole("tabpanel", { name: "By job" }).getByRole("button", { name: /Walter · Erie Sprinkler repair/ })).toBeVisible()
 
   // From the job page: Mark complete (the visit is today, so it leads), How is this paid?, a check; the page reads Paid in full.
   await page.goto(jobPath)
@@ -84,15 +84,15 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await pay.getByRole("button", { name: "Record $145 paid" }).click()
   await expect(pay.getByText("Paid, check").first()).toBeVisible()
   // the browser tab still names the record after the actions
-  await expect(page).toHaveTitle(/^Repair for .+ · Trailhead admin$/)
+  await expect(page).toHaveTitle(/^Sprinkler repair for .+ · Trailhead admin$/)
   await page.reload()
   await settled(page)
   await expect(page.getByRole("region", { name: "Billing" })).toContainText("Paid in full")
   // The job's story is what the real screens wrote: added by the office, scheduled, marked complete and paid by check.
   const story = page.getByRole("region", { name: "Notes and history" })
-  await expect(story).toContainText(/Repair added by the office/)
-  await expect(story).toContainText(/Repair scheduled for/)
-  await expect(story).toContainText(/Repair marked complete/)
+  await expect(story).toContainText(/Sprinkler repair added by the office/)
+  await expect(story).toContainText(/Sprinkler repair scheduled for/)
+  await expect(story).toContainText(/Sprinkler repair marked complete/)
   await expect(story).toContainText(/\$145 paid by check/)
   await page.screenshot({ path: "test-results/job-walkthrough-paid-1280.png", fullPage: true })
 })
@@ -475,7 +475,7 @@ test("the Schedule opens its views, moves on a drag without texting, notifies fr
   // Day view: Kit's block is Ryan's; drag it straight across to Tech Two's column (the same day and the same time)
   await page.goto(`/admin/schedule?view=day&day=${today}`)
   await settled(page)
-  const label = /^(Stop \d+, )?Tamarack Dr, Repair, Erie/
+  const label = /^(Stop \d+, )?Tamarack Dr, Sprinkler repair, Erie/
   const dragToTech = async (dy = 0) => {
     const block = page.getByRole("button", { name: label })
     await expect(block).toBeVisible()
@@ -682,7 +682,7 @@ test("Cancel and text the customer queues one canceled-by-us text, cancels the v
   await page.keyboard.press("Escape")
   await expect(panel.getByRole("button", { name: "Cancel visit" })).toHaveCount(0)
   await panel.getByRole("button", { name: "Cancel job" }).click()
-  const ask = page.getByRole("dialog", { name: /Cancel Ned Quill's repair/ })
+  const ask = page.getByRole("dialog", { name: /Cancel Ned Quill's sprinkler repair/ })
   // the customer can be texted: the confirm is the choice, and the quiet way is under the caret
   await expect(ask.getByRole("button", { name: "Cancel and text the customer" })).toBeVisible()
   await ask.getByLabel("A line for the text").fill("Rain on Tuesday")
@@ -821,9 +821,9 @@ test("Settings, Services: one service opens at a time, a service is added, offer
   // closed: no field of any service is on the page; one opens, and opening another closes it
   await expect(page.getByRole("spinbutton", { name: /price$/ })).toHaveCount(0)
   await row("Sprinkler repair").getByRole("button", { name: "Sprinkler repair", exact: true }).click()
-  await expect(page.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })).toHaveValue("book")
+  await expect(page.getByRole("combobox", { name: "Sprinkler repair where it is offered" })).toHaveValue("book")
   await row("Fall blowout & winterization").getByRole("button", { name: "Fall blowout & winterization", exact: true }).click()
-  await expect(page.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })).toHaveCount(0)
+  await expect(page.getByRole("combobox", { name: "Sprinkler repair where it is offered" })).toHaveCount(0)
 
   // add one, name it, price it, save: it is a real row, office only
   await page.getByRole("button", { name: "Add a service" }).click()
