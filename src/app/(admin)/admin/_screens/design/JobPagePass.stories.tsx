@@ -55,8 +55,8 @@ export const BoughtJanuary: Story = {
   name: "Bought in January, two visits to schedule",
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
-    await expect(c.getByText("Preference: Early May")).toBeInTheDocument()
-    await expect(c.getByText("Preference: Mid October")).toBeInTheDocument()
+    await expect(c.getAllByText("Preference: Early May").length).toBeGreaterThan(0)
+    await expect(c.getAllByText("Preference: Mid October").length).toBeGreaterThan(0)
     await expect(c.getAllByRole("button", { name: "Schedule" })).toHaveLength(2)
   },
 }

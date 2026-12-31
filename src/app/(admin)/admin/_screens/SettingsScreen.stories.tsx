@@ -145,10 +145,10 @@ export const ServicesChecklist: Story = {
   args: { defaultTab: "services", defaultService: "repair" },
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
-    const first = (await canvas.findAllByRole("textbox", { name: "Sprinkler repair visit checklist item 1" }))[0]!
+    const first = (await canvas.findAllByRole("textbox", { name: "Sprinkler repair checklist item 1" }))[0]!
     await expect(first).toHaveValue("Run every zone")
-    await userEvent.type(canvas.getByRole("textbox", { name: "New Sprinkler repair visit checklist item" }), "Check the rain sensor{Enter}")
-    await expect(await canvas.findByRole("textbox", { name: "Sprinkler repair visit checklist item 6" })).toHaveValue("Check the rain sensor")
+    await userEvent.type(canvas.getByRole("textbox", { name: "New Sprinkler repair checklist item" }), "Check the rain sensor{Enter}")
+    await expect(await canvas.findByRole("textbox", { name: "Sprinkler repair checklist item 6" })).toHaveValue("Check the rain sensor")
   },
 }
 

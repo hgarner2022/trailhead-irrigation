@@ -25,9 +25,9 @@ const ok = async () => undefined
 
 describe("the pay page's summary and report", () => {
   it("names the service and the address under the title, and the invoice number", () => {
-    expect(introWords(bill)).toBe("Hi Andrea, here is invoice INV-2027-0001 for your repair at 480 Briggs St.")
+    expect(introWords(bill)).toBe("Hi Andrea, here is invoice INV-2027-0001 for your sprinkler repair at 480 Briggs St.")
     render(<PayScreen bill={bill} payAction={ok} />)
-    expect(screen.getByText("Hi Andrea, here is invoice INV-2027-0001 for your repair at 480 Briggs St.")).toBeInTheDocument()
+    expect(screen.getByText("Hi Andrea, here is invoice INV-2027-0001 for your sprinkler repair at 480 Briggs St.")).toBeInTheDocument()
     expect(screen.getByText("Due Apr 22")).toBeInTheDocument()
   })
 
@@ -78,7 +78,7 @@ describe("Stripe's card page, drawn", () => {
   it("shows the amount, what it is for, the drawn card boxes and the unticked save box, and puts no real field on the page", () => {
     const { container } = render(<StripeCardPage bill={bill} email="andrea.dalton@example.com" onPay={() => {}} onBack={() => {}} />)
     expect(screen.getByText("$145")).toBeInTheDocument()
-    expect(screen.getByText("Invoice INV-2027-0001 for your repair at 480 Briggs St")).toBeInTheDocument()
+    expect(screen.getByText("Invoice INV-2027-0001 for your sprinkler repair at 480 Briggs St")).toBeInTheDocument()
     expect(screen.getByText("1234 1234 1234 1234")).toBeInTheDocument()
     expect(screen.getByText("MM / YY")).toBeInTheDocument()
     expect(screen.getByText("CVC")).toBeInTheDocument()
