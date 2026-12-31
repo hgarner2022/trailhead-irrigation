@@ -83,13 +83,15 @@ export function WorklistToolbar({ w }: { w: Worklist }) {
 
 export interface WorklistRowProps {
   onSchedule: (job: UnscheduledJob) => void
+  /** the row's town line was pressed: the host opens the Schedule dialog on that day */
+  onTownDay?: (job: UnscheduledJob) => void
   onHover?: (id: string | null) => void
   hoverId?: string | null
   dragProps?: (id: string) => HTMLAttributes<HTMLElement>
   dragWrap?: (job: UnscheduledJob, words: ReactElement) => ReactNode
 }
 
-function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dragWrap }: WorklistRowProps & { job: UnscheduledJob; showPreference: boolean }) {
+function Row({ job, showPreference, onSchedule, onTownDay, onHover, hoverId, dragProps, dragWrap }: WorklistRowProps & { job: UnscheduledJob; showPreference: boolean }) {
   const lit = hoverId === job.id
   // where: the street with its number and the town, "480 Briggs St, Erie"; the town alone when the caller has no street (a tech off their own visit)
   const street = job.address ?? (job.street && job.street !== job.customer ? job.street : undefined)
@@ -127,6 +129,17 @@ function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dra
         Schedule
       </Button>
       {job.suggestion && <span data-slot="suggestion" className="type-admin-meta col-span-2 mt-0.5 block tabular-nums text-muted-foreground">{job.suggestion}</span>}
+      {job.townDay && (
+        <span data-slot="town-day" className="type-admin-meta col-span-2 block tabular-nums text-muted-foreground">
+          {onTownDay ? (
+            <TextLink touch="inline" underline="hover" onClick={() => onTownDay(job)} className="type-admin-meta inline-block max-xl:-my-3 max-xl:py-3" aria-label={`${job.townDay.words}, schedule ${job.customer}`}>
+              {job.townDay.words}
+            </TextLink>
+          ) : (
+            job.townDay.words
+          )}
+        </span>
+      )}
     </li>
   )
 }

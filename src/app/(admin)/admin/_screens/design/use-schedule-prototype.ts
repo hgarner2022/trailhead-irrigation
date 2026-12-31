@@ -5,11 +5,12 @@ import { useCalendarKeys } from "@/components/blocks/use-calendar-keys"
 import { useMedia } from "@/components/blocks/use-media"
 import type { ExternalDrop, MoveEvent, ResizeEvent } from "@/components/blocks/time-grid-types"
 import type { Opening, UnscheduledJob } from "@/components/blocks/scheduler-panels-types"
+import { townDayFor } from "./town-day"
 import { FOLD_AFTER_DAYS } from "@/components/blocks/unscheduled-worklist-model"
 import type { MoneyOf } from "./schedule-admin-data"
 import { bestTimesFor, suggestionFor } from "./schedule-best-times"
 import { openingsOfOffers, suggestionOfOffers, type OffersByVisit } from "@/lib/admin/schedule-offers"
-import { metaOfJob, placementProblems, protoStateOf, visitOfJob, type Action, type ProtoState, type ProtoStateInit, type ProtoWorld, type Target } from "./schedule-prototype-model"
+import { metaOfJob, placementProblems, protoStateOf, visitOfJob, type Action, type ProtoJob, type ProtoState, type ProtoStateInit, type ProtoWorld, type Target } from "./schedule-prototype-model"
 import { shift, type View } from "./schedule-prototype-view"
 import { createWorldStore, useWorldState, type WorldStore } from "./schedule-world-store"
 import type { ScheduleResult } from "./ScheduleDialog"
@@ -26,7 +27,7 @@ import type { AdminData } from "@/lib/admin/types"
 export type Dialog =
   | { kind: "confirm"; action: Action; problems: string[] }
   /** the one Schedule dialog: for a visit on the calendar (Move) or a job with no day (Schedule, from a row, with the row's suggestion picked) */
-  | { kind: "schedule"; id: string; job: boolean; pickId?: string }
+  | { kind: "schedule"; id: string; job: boolean; pickId?: string; /** an opening the dialog offers besides its own (the town hint): selected, never marked Recommended */ pick?: Opening }
   /** Order the day for one person's day (Day view) */
 
 export interface ProtoInitial {
@@ -69,6 +70,8 @@ export interface ProtoInitial {
   outside?: (kind: string, day: string) => string | null
   /** stories: how the Unscheduled worklist opens (its grouping and filters) */
   worklist?: { groupBy?: "preference" | "town"; filters?: { service?: string[]; town?: string[]; preference?: string[]; query?: string } }
+  /** PROTOTYPE stories: each Unscheduled row names the soonest day that already has work in its town */
+  townHint?: boolean
   /** the view and day are kept in the address (`?view=`, `?day=`, `?week=`) and follow the browser's Back */
   address?: boolean
 }
@@ -244,8 +247,9 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
       visits = [...visits, visitOfJob(j, { day: s.row.day, personId, start: h * 60 + m })]
       meta[j.id] = metaOfJob(j)
     }
-    return state.unscheduled.map((j) => ({ ...j, suggestion: found.get(j.id)?.words, pickId: found.get(j.id)?.rowId, pick: found.get(j.id)?.row }))
-  }, [state, people, today, init.outside, init.live])
+    const town = (j: ProtoJob) => (init.townHint && !isFar(j, today) ? (townDayFor(j, { state, people, today }) ?? undefined) : undefined)
+    return state.unscheduled.map((j) => ({ ...j, suggestion: found.get(j.id)?.words, pickId: found.get(j.id)?.rowId, pick: found.get(j.id)?.row, townDay: town(j) }))
+  }, [state, people, today, init.outside, init.live, init.townHint])
   const jobsRef = useRef(jobs)
   useEffect(() => { jobsRef.current = jobs })
 

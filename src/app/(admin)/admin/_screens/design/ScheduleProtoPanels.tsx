@@ -27,9 +27,12 @@ import type { Proto } from "./use-schedule-prototype"
 
 export const GRID_HEIGHT = "h-[max(40rem,min(48rem,calc(100dvh-11rem)))]"
 // below 1280 the same classes land on the bottom sheet: it keeps its own height for a short list and stops at 85% of the screen for a long one, where its body scrolls
-const ASIDE = "h-auto min-h-0 w-full flex-1 basis-0 overflow-hidden border-l-0 border-t first:border-t-0 max-xl:max-h-[85dvh]"
+export const PANEL_ASIDE = "h-auto min-h-0 w-full flex-1 basis-0 overflow-hidden border-l-0 border-t first:border-t-0 max-xl:max-h-[85dvh]"
 const FLOAT = "cal-enter absolute top-3 right-3 z-30 h-auto max-h-[calc(100%-1.5rem)] w-[360px] overflow-hidden rounded-lg border border-border shadow-xl"
 const ANCHORED = "cal-enter relative h-auto min-h-0 w-full flex-1 overflow-hidden rounded-lg border border-border"
+
+/** the one column a panel takes beside the calendar, from 1280 */
+export const PANEL_COLUMN = `cal-enter flex w-[328px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-background max-xl:contents ${GRID_HEIGHT}`
 
 const STAGE = '[data-slot="schedule-stage"]'
 /** The block (or Any time chip) of a visit on the clock, wherever it is drawn now. */
@@ -123,13 +126,14 @@ export function ScheduleProtoPanels({ p, mapHost }: { p: Proto; /** the stage's 
   const scheduleJob = (id: string) => setDialog({ kind: "schedule", id, job: true, pickId: jobs.find((j) => j.id === id)?.pickId })
   const list = (
     <UnscheduledPanel
-      className={ASIDE}
+      className={PANEL_ASIDE}
       open={unscheduledOpen}
       onOpenChange={(o) => p.setPanel("unscheduled", o)}
       jobs={jobs}
       hoverId={hover}
       onHover={p.setHoverId}
       onSchedule={(job) => scheduleJob(job.id)}
+      onTownDay={(job) => job.townDay && setDialog({ kind: "schedule", id: job.id, job: true, pickId: job.townDay.opening.id, pick: job.townDay.opening })}
       dragWrap={
         wide && !mapLarge
           ? (job, words) => (
@@ -144,7 +148,7 @@ export function ScheduleProtoPanels({ p, mapHost }: { p: Proto; /** the stage's 
   )
   const map = (
     <MapPanel
-      className={ASIDE}
+      className={PANEL_ASIDE}
       large={mapLarge}
       open={mapOpen}
       onOpenChange={(o) => p.setPanel("map", o)}
@@ -171,7 +175,7 @@ export function ScheduleProtoPanels({ p, mapHost }: { p: Proto; /** the stage's 
     <>
       {mapLarge && mapHost ? createPortal(map, mapHost) : null}
       {unscheduledOpen ? (
-        <div data-slot="schedule-panels" className={`cal-enter flex w-[328px] shrink-0 flex-col overflow-hidden rounded-lg border border-border bg-background ${GRID_HEIGHT}`}>
+        <div data-slot="schedule-panels" className={PANEL_COLUMN}>
           {list}
         </div>
       ) : null}

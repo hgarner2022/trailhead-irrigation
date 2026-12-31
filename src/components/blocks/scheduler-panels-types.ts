@@ -14,6 +14,12 @@ export interface JobPreference {
   opens: string
 }
 
+/** "Erie already on Tue, Apr 13", and the open time on that day it offers. */
+export interface TownDay {
+  words: string
+  opening: Opening
+}
+
 /** A job with no day, one row of the Unscheduled panel. */
 export interface UnscheduledJob {
   id: string
@@ -33,6 +39,8 @@ export interface UnscheduledJob {
   address?: string
   /** a Season Pass visit's Preference; a one-off job has none */
   preference?: JobPreference
+  /** PROTOTYPE: a day that already has work in this town, offered beside the Recommended time */
+  townDay?: TownDay
   /** the one quiet line of the best day and time, "Recommended: Thu, Nov 26 at 9:00 am · Ryan"; the row's Schedule button opens the Schedule dialog on it */
   suggestion?: string
 }
