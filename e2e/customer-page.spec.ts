@@ -71,7 +71,7 @@ test("the office opens a customer from the list, edits the yard and the details,
   // New job from the page, for this customer
   await page.getByRole("button", { name: "New job" }).first().click()
   const sheet = page.getByRole("dialog", { name: "New job" })
-  await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair visit" })
+  await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair" })
   await sheet.getByRole("button", { name: "Add job" }).click()
   await page.waitForURL(/\/admin\/jobs/, { timeout: 15_000 })
   expect((await sql<{ n: string }>("select count(*)::text as n from job where customer_id = $1", [WREN.id]))[0]?.n).toBe("2")

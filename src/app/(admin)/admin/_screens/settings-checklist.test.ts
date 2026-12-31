@@ -50,7 +50,7 @@ describe("setChecklist", () => {
   })
 
   it("logs a rename and a reorder, and nothing for an unchanged list", () => {
-    const g = group("Sprinkler repair visit")
+    const g = group("Sprinkler repair")
     const items = [...checklistOf(g)]
     expect(setChecklist(state, g, items, actor)).toBe(state)
     expect(setChecklist(state, g, moveItem(items, 0, 1), actor).changes).toHaveLength(1)
@@ -58,8 +58,8 @@ describe("setChecklist", () => {
   })
 
   it("drops blanks and duplicates, can empty a list, and refuses too long a label or list", () => {
-    const g = group("Sprinkler repair visit")
-    expect(checklistOf(group("Sprinkler repair visit")).length).toBe(5)
+    const g = group("Sprinkler repair")
+    expect(checklistOf(group("Sprinkler repair")).length).toBe(5)
     expect(setChecklist(state, g, ["a", " ", "a", "b"], actor).services.find((s) => s.key === "repair")!.checklist).toEqual(["a", "b"])
     const empty = setChecklist(state, g, [], actor)
     expect(empty.services.find((s) => s.key === "repair")!.checklist).toEqual([])
@@ -70,8 +70,8 @@ describe("setChecklist", () => {
 
   it("leaves a past visit's copy alone: the items a visit holds are its own array", async () => {
     const { checklistItems } = await import("@/components/blocks/Checklist")
-    const copy = checklistItems(checklistOf(group("Sprinkler repair visit")), 2)
-    setChecklist(state, group("Sprinkler repair visit"), ["only this"], actor)
+    const copy = checklistItems(checklistOf(group("Sprinkler repair")), 2)
+    setChecklist(state, group("Sprinkler repair"), ["only this"], actor)
     expect(copy).toHaveLength(5)
     expect(copy[0]!.label).toBe("Run every zone")
   })

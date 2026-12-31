@@ -124,7 +124,7 @@ export default async function BookPage() {
               href="/contact"
               className={buttonVariants({ size: "lg" })}
             >
-              Get an installation quote
+              Request a quote
             </Link>
             <a
               href={company.phoneTel}

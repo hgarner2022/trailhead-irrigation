@@ -110,7 +110,7 @@ describe("bookings.create from the public booking form", () => {
     const alerts = await db.select().from(s.adminAlert).where(eq(s.adminAlert.jobId, out.jobId))
     expect(alerts).toHaveLength(1)
     expect(alerts[0]).toMatchObject({ kind: "customer-changed" })
-    expect(alerts[0]!.message).toMatch(/booked Repair/)
+    expect(alerts[0]!.message).toMatch(/booked Sprinkler repair/)
     expect(alerts[0]!.key.startsWith(`${out.visitId}:`)).toBe(true)
     const staff = (await db.select().from(s.queueItem).where(eq(s.queueItem.kind, "message"))).filter((q) => q.key.startsWith(`admin-alert:new-booking:${out.visitId}`))
     expect(staff.length).toBeGreaterThan(0)

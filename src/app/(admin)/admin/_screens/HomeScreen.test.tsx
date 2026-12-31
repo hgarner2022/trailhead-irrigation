@@ -51,7 +51,7 @@ describe("HomeScreen", () => {
     expect(GROUPS.length).toBe(3)
     expect(screen.queryByText(/Past due|Active|Remaining|Completed/)).toBeNull()
     const past = within(document.querySelector<HTMLElement>('[data-group="past"]')!)
-    expect(past.getByRole("button", { name: /8:00 to 10:00 am.*Pat.*Erie.*Repair/ })).toBeInTheDocument()
+    expect(past.getByRole("button", { name: /8:00 to 10:00 am.*Pat.*Erie.*Sprinkler repair/ })).toBeInTheDocument()
   })
 
   it("strikes through a done visit's customer line and puts the money word at its right", () => {
@@ -108,7 +108,7 @@ describe("HomeScreen", () => {
   })
 
   it("gives every Needs action row its button and Dismiss, and Dismiss hides the row at once with Undo", async () => {
-    const item: Attention = { kind: "not-closed", key: "v1", visitId: "v1", message: "Dana's repair on Nov 9 is late", since: "2026-11-09T15:00:00Z" }
+    const item: Attention = { kind: "not-closed", key: "v1", visitId: "v1", message: "Dana's sprinkler repair on Nov 9 is late", since: "2026-11-09T15:00:00Z" }
     const onDismiss = vi.fn().mockResolvedValue({ ok: true })
     const onAction = vi.fn().mockResolvedValue({ ok: true, message: "Marked complete." })
     render(
@@ -140,9 +140,9 @@ describe("HomeScreen", () => {
 
     it("a row about one stop opens that stop's panel over Home, with the address updated, and goes nowhere", async () => {
       const visit = data.visits.find((v) => v.startAt)!
-      const item: Attention = { kind: "not-closed", key: visit.id, visitId: visit.id, message: "Dana's repair on Nov 9 is late", since: "2026-11-09T15:00:00Z" }
+      const item: Attention = { kind: "not-closed", key: visit.id, visitId: visit.id, message: "Dana's sprinkler repair on Nov 9 is late", since: "2026-11-09T15:00:00Z" }
       render(<HomeScreen data={row(item)} today={TODAY} visitActions={{} as never} />)
-      await userEvent.click(screen.getByRole("link", { name: /Dana's repair/ }))
+      await userEvent.click(screen.getByRole("link", { name: /Dana's sprinkler repair/ }))
       expect(await screen.findByRole("dialog")).toBeInTheDocument()
       expect(new URLSearchParams(window.location.search).get("visit")).toBe(visit.id)
       expect(window.location.pathname).toBe("/admin")

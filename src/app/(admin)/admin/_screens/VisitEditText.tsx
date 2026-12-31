@@ -72,7 +72,7 @@ export function EditDialog({ visit, people, actions, open, onOpenChange }: { vis
 
 /** The consent line the text shows before it goes: where it goes, what it says at the end. */
 export function textConsentLine(client: Pick<Client, "phone"> | undefined, contactHidden = false): string {
-  return client?.phone || contactHidden ? `Goes by text to ${client?.phone ? formatPhone(client.phone) : "the customer's mobile"}, with the opt-out line added. Replies of STOP are honored.` : "This customer has no mobile number, so a text cannot go."
+  return client?.phone || contactHidden ? `Goes by text to ${client?.phone ? formatPhone(client.phone) : "the customer's phone"}, with the opt-out line added. Replies of STOP are honored.` : "This customer has no phone number, so a text cannot go."
 }
 
 export function TextDialog({ client, visitId, actions, contactHidden, open, onOpenChange }: { client: Pick<Client, "id" | "phone" | "email"> | undefined; visitId?: string; actions?: VisitActions; contactHidden?: boolean } & Shown) {
@@ -82,7 +82,7 @@ export function TextDialog({ client, visitId, actions, contactHidden, open, onOp
   // While texts are paused the words go by email, so what matters is the address, not the mobile.
   const canSend = contactHidden ? Boolean(client) : paused ? Boolean(client?.email) : Boolean(client?.phone)
   const send = async () => {
-    if (!client) return { ok: false as const, message: paused ? pausedLine(undefined) : "This customer has no mobile number, so a text cannot go." }
+    if (!client) return { ok: false as const, message: paused ? pausedLine(undefined) : "This customer has no phone number, so a text cannot go." }
     if (!actions) return (console.info("send text", client.id, text), { ok: true as const })
     const out = await actions.sendText(client.id, visitId, text.trim())
     if (out.ok) setText("")

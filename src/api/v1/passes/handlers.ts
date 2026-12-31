@@ -93,7 +93,7 @@ export const passesList = defineHandler({
   path: "/passes",
   scope: "read",
   customerSelf: true,
-  summary: "List passes, newest first. Filter by season, status, city or a timing preference. A customer lists only their own.",
+  summary: "List passes, newest first. Filter by season, status, city or a Preference. A customer lists only their own.",
   input: z.object({
     season: z.coerce.number().int().optional(),
     status: PassStatus.optional(),
@@ -383,7 +383,7 @@ export const passesUpdatePreference = defineHandler({
   path: "/passes/{id}/preference",
   scope: "write",
   customerSelf: true,
-  summary: "Change the timing preference of the turn-on or the blowout. A customer may while the visit is unscheduled and its window has not opened.",
+  summary: "Change the Preference of the turn-on or the blowout. A customer may while the visit is unscheduled and its window has not opened.",
   input: z.object({ id: Id, kind: z.enum(["turn-on", "blowout"]), preference: Preference }),
   output: z.object({ id: Id, kind: z.enum(["turn-on", "blowout"]), preference: Preference }),
   async run(ctx, input) {
@@ -432,7 +432,7 @@ export const passesInspectionDays = defineHandler({
   scope: "read",
   customerSelf: true,
   summary:
-    "How the July inspection would be booked if added to this pass now, by the booking form's rule on the season dates Settings holds: `mode` is `exact` when the inspection's window in the pass's season is open or opens within the days Settings says, else `preference`. For `exact`, the open days and start times for the pass's yard from the later of tomorrow and the opening day to the closing day (the one offer rule; the caller's own holds count as free), one time marked `recommended`, never who is free or why. A pass that is not open, already has the inspection, or is past the last day it may be added is refused as `passes.addInspection` refuses it.",
+    "How the mid-season inspection would be booked if added to this pass now, by the booking form's rule on the season dates Settings holds: `mode` is `exact` when the inspection's window in the pass's season is open or opens within the days Settings says, else `preference`. For `exact`, the open days and start times for the pass's yard from the later of tomorrow and the opening day to the closing day (the one offer rule; the caller's own holds count as free), one time marked `recommended`, never who is free or why. A pass that is not open, already has the inspection, or is past the last day it may be added is refused as `passes.addInspection` refuses it.",
   input: idInput,
   output: z.object({ mode: z.enum(["exact", "preference"]), data: z.array(z.object({ day: Day, slots: z.array(z.object({ start: z.string(), end: z.string(), recommended: z.boolean() })) })) }),
   async run(ctx, input) {
@@ -451,7 +451,7 @@ export const passesAddInspection = defineHandler({
   scope: "write",
   customerSelf: true,
   summary:
-    "Add the July inspection to an open pass. A customer may until the day before its window opens; an admin while it is open. Optionally with what the customer picked by the booking form's rule (`passes.inspectionDays`): a `day` and `start` from the open times, booked on that person's day and saved as chosen (nothing automatic moves it; a time taken a moment ago is refused and nothing is added), or a `preference` kept on the inspection visit for the office to schedule about two weeks before. With neither the visit is added with no day, as before.",
+    "Add the mid-season inspection to an open pass. A customer may until the day before its window opens; an admin while it is open. Optionally with what the customer picked by the booking form's rule (`passes.inspectionDays`): a `day` and `start` from the open times, booked on that person's day and saved as chosen (nothing automatic moves it; a time taken a moment ago is refused and nothing is added), or a `preference` kept on the inspection visit for the office to schedule about two weeks before. With neither the visit is added with no day, as before.",
   input: z.object({
     id: Id,
     day: Day.optional().describe("With `start`: one of the open days of `passes.inspectionDays`."),

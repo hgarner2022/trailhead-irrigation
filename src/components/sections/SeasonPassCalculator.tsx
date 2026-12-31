@@ -29,7 +29,7 @@ const ZONE_OPTIONS = Array.from({ length: MAX_ZONES - MIN_ZONES + 1 }, (_, i) =>
 export function SeasonPassCalculator({
   className,
   ctaHref = "/contact",
-  ctaLabel = "Reserve my season",
+  ctaLabel = "Get a Season Pass",
   carryZones = false,
   visits = SEASON_PASS_VISITS,
 }: {

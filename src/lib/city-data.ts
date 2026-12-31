@@ -215,7 +215,7 @@ export const CITY_DATA: CityData[] = [
       },
       {
         question: "How do I winterize my sprinklers in Louisville?",
-        answer: (p) => `Book a sprinkler blowout between late September and October, before the first hard freeze. Louisville sits at 5,335 feet, so freezes can come earlier here than in lower cities. A blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone.`,
+        answer: (p) => `Book a sprinkler blowout between late September and October, before the first hard freeze. Louisville sits at 5,335 feet, so freezes can come earlier here than in lower cities. A blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, then ${dollars(p.blowout.extraZonePrice)} a zone.`,
       },
     ],
     relatedBlogSlugs: ["when-to-winterize-sprinklers-colorado", "what-to-expect-sprinkler-installation", "smart-irrigation-controllers-worth-it"],
@@ -335,7 +335,7 @@ export const CITY_DATA: CityData[] = [
       },
       {
         question: "How much is a sprinkler blowout in Firestone?",
-        answer: (p) => `A sprinkler blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone. Book between late September and October to get on the schedule before the first freeze.`,
+        answer: (p) => `A sprinkler blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, then ${dollars(p.blowout.extraZonePrice)} a zone. Book between late September and October to get on the schedule before the first freeze.`,
       },
     ],
     relatedBlogSlugs: ["when-to-winterize-sprinklers-colorado", "signs-irrigation-system-needs-repair", "how-to-adjust-sprinkler-heads"],
@@ -406,7 +406,7 @@ export const CITY_DATA: CityData[] = [
       {
         question: "How much is a sprinkler blowout in Broomfield?",
         answer:
-          (p) => `A sprinkler blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone. Book in September or October to get a date before the first hard freeze.`,
+          (p) => `A sprinkler blowout is ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, then ${dollars(p.blowout.extraZonePrice)} a zone. Book in September or October to get a date before the first hard freeze.`,
       },
       {
         question: "Do you service older sprinkler systems in Original Broomfield?",

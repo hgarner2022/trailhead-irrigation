@@ -109,7 +109,7 @@ export function personPreview(p: { name: string; role: string; truck?: string; s
     name: p.name,
     href: recordHref.person(),
     subtitle: p.role,
-    facts: cap([...(p.truck ? ([["Truck", p.truck]] as const) : []), ["Stops today", String(p.stopsToday)]]),
+    facts: cap([...(p.truck ? ([["Truck", p.truck]] as const) : []), ["Visits today", String(p.stopsToday)]]),
     openLabel: "Open in Settings",
   }
 }
@@ -120,7 +120,7 @@ export function dayPreview(d: { isoDay: string; label: string; stops: number; wh
     kind: "day",
     name: d.label,
     href: recordHref.day(d.isoDay),
-    facts: [["Stops", d.stops === 1 ? "1 stop" : `${d.stops} stops`], ["Who", d.who]],
+    facts: [["Visits", d.stops === 1 ? "1 visit" : `${d.stops} visits`], ["Who", d.who]],
     openLabel: "Open Schedule",
   }
 }

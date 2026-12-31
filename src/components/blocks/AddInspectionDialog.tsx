@@ -70,14 +70,14 @@ export function AddInspectionDialog({ pass, voice, today, timing, days, onAdd }:
     <Dialog onOpenChange={reset}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
-          Add July inspection
+          Add mid-season inspection
         </Button>
       </DialogTrigger>
       <DialogContent data-slot="add-inspection-dialog" data-done={Boolean(done)} className="max-h-[90vh] overflow-y-auto">
         {done ? (
           <>
             <DialogHeader>
-              <DialogTitle className="type-heading text-navy">The July inspection is on {who} pass.</DialogTitle>
+              <DialogTitle className="type-heading text-navy">The mid-season inspection is on {who} pass.</DialogTitle>
               {typeof done === "object" && (
                 <p data-slot="inspection-when" className="type-body text-foreground">
                   {"day" in done ? (done.start ? dayAtTime(done.day, done.start) : longDay(done.day)) : `Preference: ${timingLine("inspection", done.preference, timing)}`}
@@ -104,7 +104,7 @@ export function AddInspectionDialog({ pass, voice, today, timing, days, onAdd }:
             )}
             {plan?.mode === "preference" && (
               <div data-slot="inspection-preference">
-                <TimingChoice kind="inspection" label="July inspection, preference" value={preference} onChange={setPreference} plain timing={timing} />
+                <TimingChoice kind="inspection" label="Mid-season inspection, preference" value={preference} onChange={setPreference} plain timing={timing} />
                 <p className="mt-3 type-ui-body text-foreground">{SCHEDULE_NOTE}</p>
               </div>
             )}

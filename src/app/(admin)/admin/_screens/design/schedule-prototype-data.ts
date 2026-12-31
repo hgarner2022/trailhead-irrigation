@@ -63,7 +63,7 @@ export const SERVICES: { key: string; name: string; kind: VisitKind; minutes: nu
   { key: "turn-on", name: "Spring turn-on", kind: "turn-on", minutes: 60 },
   { key: "inspection", name: "Mid-season inspection", kind: "inspection", minutes: 90 },
   { key: "blowout", name: "Fall blowout", kind: "blowout", minutes: 30 },
-  { key: "repair", name: "Repair", kind: "repair", minutes: 60 },
+  { key: "repair", name: "Sprinkler repair", kind: "repair", minutes: 60 },
 ]
 
 /** The town named in an address, or null when it is none of the six. */

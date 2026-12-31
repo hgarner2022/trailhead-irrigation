@@ -80,7 +80,7 @@ describe("placementProblems: the conflict table of engine design section 6", () 
   })
 
   it("hard: a visit that is done, canceled or skipped, and a person not on the schedule", () => {
-    expect(placementProblems(base({ visitStatus: "completed" })).hard).toEqual([{ rule: "visit-closed", words: "This visit is done." }])
+    expect(placementProblems(base({ visitStatus: "completed" })).hard).toEqual([{ rule: "visit-closed", words: "This visit is complete." }])
     expect(placementProblems(base({ visitStatus: "cancelled" })).hard[0]!.words).toBe("This visit is canceled.")
     expect(placementProblems(base({ person: { ...ryan, name: "Tech Two", onSchedule: false } })).hard).toEqual([{ rule: "person-off-schedule", words: "Tech Two is not on the schedule." }])
     expect(placementProblems(base({ visitStatus: "completed" })).ok).toBe(false)

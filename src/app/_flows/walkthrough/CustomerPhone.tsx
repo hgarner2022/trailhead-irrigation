@@ -245,10 +245,10 @@ function Run({ start, situations, onStartOver }: { start: Where; situations?: Re
                 pass={inspection ? withInspection(passFor(s.jobs, passBought?.zones) ?? demoPass, inspection) : (passFor(s.jobs, passBought?.zones) ?? demoPass)}
                 today={passBought?.on ?? TODAY}
                 inspectionDays={sampleInspectionDays(passBought?.on ?? TODAY)}
-                onAddInspection={(_id, choice) => (setInspection(choice ?? { preference: "recommended" }), setNotice("The July inspection is added to your pass. It is charged after the visit."))}
+                onAddInspection={(_id, choice) => (setInspection(choice ?? { preference: "recommended" }), setNotice("The mid-season inspection is added to your pass. It is charged after the visit."))}
                 onCancelVisit={async () => ({ ok: true as const })}
                 onCancel={async () => ({ ok: true as const })}
-                onChangePreference={() => setNotice("Saved. We will use that timing.")}
+                onChangePreference={() => setNotice("Saved. We will use that Preference.")}
                 onUpdateCard={() => open("/account/pass/card-updated")}
               />
             </>,

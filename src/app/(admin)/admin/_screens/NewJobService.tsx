@@ -226,7 +226,7 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
           {quoteFirst
             ? "Needs a price before it can be scheduled. The job is made when the quote is approved."
             : day
-              ? "With a day, the customer is told the date by text, or by email with no mobile number."
+              ? "With a day, the customer is told the date by text, or by email with no phone number."
               : "Unscheduled, nothing is sent."}
         </p>
       </div>

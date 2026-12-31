@@ -30,7 +30,7 @@ describe("savedItemsOf: the services in Settings as Add a line lists them", () =
   })
   it("leads with the season's visits and repair, then the rest by name, whatever order Settings gives", () => {
     const names = savedItemsOf([...services].reverse()).map((i) => i.name)
-    expect(names.slice(0, 5)).toEqual(["Spring turn-on", "Fall blowout", "Mid-season inspection", "Sprinkler repair visit", "Larger sprinkler repair"])
+    expect(names.slice(0, 5)).toEqual(["Spring turn-on", "Fall blowout", "Mid-season inspection", "Sprinkler repair", "Larger sprinkler repair"])
     expect(names.slice(5)).toEqual([...names.slice(5)].sort((a, b) => a.localeCompare(b)))
   })
   it("finds an item by any words of its name", () => {

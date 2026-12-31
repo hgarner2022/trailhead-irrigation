@@ -349,7 +349,7 @@ export const visitsPick = defineHandler({
   scope: "write",
   customerSelf: true,
   visitLink: true,
-  summary: "A customer picks one of the offered days, and one of that day's open start times, for their visit (a pass visit or a one-off job of any service booked online), to set it or to change it. The visit lands on that day and time with the person whose slot it is, the time is saved as chosen (nothing automatic moves it) and the customer is texted the date and time (emailed when there is no mobile number). A day or time that is not on offer, or was taken a moment ago, is refused. A `start` left out books the day only, as before; the caller's own hold on the slot (schedule.hold) is used up.",
+  summary: "A customer picks one of the offered days, and one of that day's open start times, for their visit (a pass visit or a one-off job of any service booked online), to set it or to change it. The visit lands on that day and time with the person whose slot it is, the time is saved as chosen (nothing automatic moves it) and the customer is texted the date and time (emailed when there is no phone number number). A day or time that is not on offer, or was taken a moment ago, is refused. A `start` left out books the day only, as before; the caller's own hold on the slot (schedule.hold) is used up.",
   input: z.object({ id: Id, day: Day, start: z.string().regex(/^\d{2}:\d{2}$/).optional().describe("HH:MM, Mountain: one of the open start times offered for that day.") }),
   output: VisitOut,
   async run(ctx, input) {

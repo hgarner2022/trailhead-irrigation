@@ -70,7 +70,7 @@ export const NO_DEPOSIT: QuoteView = {
   service: "Larger sprinkler repair",
   address: "5 Birch Ln",
   lines: [
-    { name: "Sprinkler repair visit", description: "Find the fault and fix what we can that day.", amount: 145 },
+    { name: "Sprinkler repair", description: "Find the fault and fix what we can that day.", amount: 145 },
     { name: "Valve replacement", amount: 230 },
     { name: "New lines, zone 6", amount: 485 },
   ],

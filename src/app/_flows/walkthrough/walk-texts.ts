@@ -69,7 +69,7 @@ export function bookingMessages(f: TextFacts, channel: ContactChannel): FlowText
 
 // The invoice the Pay an invoice step starts from: the repair Ryan did on April 8, $145 (the catalogue's repair visit), due April 22, the amount the pay page shows.
 const invoiceOf = (f: TextFacts): InvoiceData =>
-  ({ ...base, firstName: f.firstName, invoiceNumber: "INV-2027-0001", visitName: "repair", address: f.street, lines: [{ name: "Repair", amount: priceOf("repair") }], total: priceOf("repair"), dueOn: "2027-04-22", payUrl: `${ORIGIN}/pay/inv_1?token=abc` }) as InvoiceData
+  ({ ...base, firstName: f.firstName, invoiceNumber: "INV-2027-0001", visitName: "sprinkler repair", address: f.street, lines: [{ name: "Sprinkler repair", amount: priceOf("repair") }], total: priceOf("repair"), dueOn: "2027-04-22", payUrl: `${ORIGIN}/pay/inv_1?token=abc` }) as InvoiceData
 
 /** The invoice message alone, which is where the Pay an invoice step begins: the invoice text and the real invoice email, each with its one pay link. */
 export function invoiceMessages(f: TextFacts, channel: ContactChannel): FlowText[] {
@@ -90,8 +90,8 @@ export function allMessages(first: TextFacts, channel: ContactChannel): FlowText
   const f: TextFacts = { ...first, day: shift(first.day, 1) }
   const setData: VisitData = { ...base, firstName: first.firstName, visit: visitOf(first) }
   const data: VisitData = { ...base, firstName: f.firstName, visit: visitOf(f) }
-  const invoice: InvoiceData = { ...base, firstName: f.firstName, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "480 Briggs St", lines: [{ name: "Repair", amount: priceOf("repair") }], total: priceOf("repair"), dueOn: "2027-04-22", payUrl: `${ORIGIN}/pay/inv_1?token=abc` } as InvoiceData
-  const receipt = receiptEmail({ ...base, firstName: f.firstName, amount: priceOf("repair"), serviceName: "repair", address: "480 Briggs St", paidOn: TODAY, total: priceOf("repair"), card: "Visa ending 4242", nextLine: "", receiptUrl: null })
+  const invoice: InvoiceData = { ...base, firstName: f.firstName, invoiceNumber: "INV-2027-0001", visitName: "sprinkler repair", address: "480 Briggs St", lines: [{ name: "Sprinkler repair", amount: priceOf("repair") }], total: priceOf("repair"), dueOn: "2027-04-22", payUrl: `${ORIGIN}/pay/inv_1?token=abc` } as InvoiceData
+  const receipt = receiptEmail({ ...base, firstName: f.firstName, amount: priceOf("repair"), serviceName: "sprinkler repair", address: "480 Briggs St", paidOn: TODAY, total: priceOf("repair"), card: "Visa ending 4242", nextLine: "", receiptUrl: null })
   const lines = receipt.text.split("\n").map((l) => l.trim()).filter(Boolean)
   return [
     // "Reply STOP to opt out." ends the first text this number gets and no later one (`isFirstText` in src/lib/messaging/saved.ts): the thread below is one number's texts in order.

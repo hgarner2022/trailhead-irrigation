@@ -45,9 +45,9 @@ export function ReminderDialog({ who, invoice, onClose, onSend }: ReminderDialog
           value={channel}
           onChange={(v) => setChannel(v as ReminderChannel)}
           options={[
-            { value: "text", label: "Text", disabled: !hasText, reason: "No mobile number on file" },
+            { value: "text", label: "Text", disabled: !hasText, reason: "No phone number on file" },
             { value: "email", label: "Email", disabled: !hasEmail, reason: "No email on file" },
-            { value: "both", label: "Both", disabled: !hasText || !hasEmail, reason: hasText ? "No email on file" : "No mobile number on file" },
+            { value: "both", label: "Both", disabled: !hasText || !hasEmail, reason: hasText ? "No email on file" : "No phone number on file" },
           ]}
         />
         <div className="flex flex-col gap-2">

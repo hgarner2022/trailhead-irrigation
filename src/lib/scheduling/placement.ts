@@ -104,7 +104,7 @@ export function placementProblems(p: PlacementInput): PlacementResult {
   const hard: Conflict[] = []
   const soft: Conflict[] = []
 
-  if (p.visitStatus === "completed") hard.push({ rule: "visit-closed", words: "This visit is done." })
+  if (p.visitStatus === "completed") hard.push({ rule: "visit-closed", words: "This visit is complete." })
   else if (p.visitStatus === "cancelled") hard.push({ rule: "visit-closed", words: "This visit is canceled." })
   else if (p.visitStatus === "skipped") hard.push({ rule: "visit-closed", words: "This visit is skipped." })
   if (p.person.active === false || p.person.onSchedule === false) hard.push({ rule: "person-off-schedule", words: `${p.person.name} is not on the schedule.` })

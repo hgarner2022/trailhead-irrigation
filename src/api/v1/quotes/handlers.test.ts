@@ -230,7 +230,7 @@ describe("requests.createJob", () => {
     const [svc] = await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.key, "repair")))
     const lines = await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, made.jobId))
     expect(lines).toHaveLength(1)
-    expect(lines[0]).toMatchObject({ name: "Repair", unitPrice: svc!.price, visitId: visits[0]!.id, serviceId: svc!.id })
+    expect(lines[0]).toMatchObject({ name: "Sprinkler repair", unitPrice: svc!.price, visitId: visits[0]!.id, serviceId: svc!.id })
     // nothing reaches the customer
     expect((await db.select().from(s.messageLog)).filter((m) => m.customerId === made.customerId)).toEqual([])
     expect(await callApi(staff(), requestsGet, { id })).toMatchObject({ becameJobId: made.jobId, becameQuoteId: null, customerId: made.customerId, state: "seen" })
@@ -288,7 +288,7 @@ describe("requests.createJob", () => {
 
   it("makes the job for the service the office chose, whatever the request said: a typed service, or another catalogue service", async () => {
     // the website's contact form: free text, no catalogue key
-    const typed = await officeRequest({ serviceName: "Repair", street: "51 Picker Lane" })
+    const typed = await officeRequest({ serviceName: "Sprinkler repair", street: "51 Picker Lane" })
     const made = await callApi(staff(), requestsCreateJob, { id: typed, serviceKey: "repair" })
     const [svc] = await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.key, "repair")))
     const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, made.jobId))
@@ -296,8 +296,8 @@ describe("requests.createJob", () => {
     expect(visits[0]).toMatchObject({ kind: "repair", status: "unscheduled", scheduledOn: null })
     const lines = await db.select().from(s.lineItem).where(eq(s.lineItem.jobId, made.jobId))
     expect(lines).toHaveLength(1)
-    expect(lines[0]).toMatchObject({ name: "Repair", unitPrice: svc!.price, serviceId: svc!.id })
-    expect(await callApi(staff(), requestsGet, { id: typed })).toMatchObject({ becameJobId: made.jobId, becameQuoteId: null, serviceKey: null, serviceName: "Repair" })
+    expect(lines[0]).toMatchObject({ name: "Sprinkler repair", unitPrice: svc!.price, serviceId: svc!.id })
+    expect(await callApi(staff(), requestsGet, { id: typed })).toMatchObject({ becameJobId: made.jobId, becameQuoteId: null, serviceKey: null, serviceName: "Sprinkler repair" })
     expect((await db.select().from(s.messageLog)).filter((m) => m.customerId === made.customerId)).toEqual([])
     // the chosen service wins over the request's own (here one with no set price)
     const lights = await officeRequest({ serviceKey: "lights", serviceName: undefined })
@@ -309,7 +309,7 @@ describe("requests.createJob", () => {
   it("refuses a chosen service with no set price, one that is turned off and one that does not exist, and leaves nothing behind", async () => {
     const customers = (await db.select().from(s.customer)).length
     const jobs = (await db.select().from(s.job)).length
-    const id = await officeRequest({ serviceName: "Repair" })
+    const id = await officeRequest({ serviceName: "Sprinkler repair" })
     await expect(callApi(staff(), requestsCreateJob, { id, serviceKey: "lights" })).rejects.toMatchObject({ code: "unprocessable", message: "Needs a price. Use Send a quote." })
     await db.update(s.service).set({ active: false }).where(and(eq(s.service.organizationId, ORG), eq(s.service.key, "aeration")))
     await expect(callApi(staff(), requestsCreateJob, { id, serviceKey: "aeration" })).rejects.toMatchObject({ code: "invalid", message: "That service is not offered" })
@@ -326,7 +326,7 @@ describe("requests.createJob", () => {
   })
 
   it("with a chosen service a double press still makes one job, and a later press with another service answers the same job", async () => {
-    const id = await officeRequest({ serviceName: "Repair" })
+    const id = await officeRequest({ serviceName: "Sprinkler repair" })
     const jobsBefore = (await db.select().from(s.job)).length
     const results = await Promise.all([callApi(staff(), requestsCreateJob, { id, serviceKey: "repair" }), callApi(staff(), requestsCreateJob, { id, serviceKey: "repair" }), callApi(staff(), requestsCreateJob, { id, serviceKey: "repair" })])
     expect(new Set(results.map((r) => r.jobId)).size).toBe(1)
@@ -428,7 +428,7 @@ describe("quotes.send", () => {
     await db.update(s.customer).set({ email: null }).where(eq(s.customer.id, "c100"))
     try {
       const q = await draft()
-      await expect(callApi(staff(), quotesSend, { id: q.id })).rejects.toMatchObject({ code: "unprocessable", message: expect.stringContaining("no mobile or email") })
+      await expect(callApi(staff(), quotesSend, { id: q.id })).rejects.toMatchObject({ code: "unprocessable", message: expect.stringContaining("no phone or email") })
       expect((await callApi(staff(), quotesGet, { id: q.id })).state).toBe("draft")
       // "Send without telling" still marks it sent, with no message
       const quiet = await callApi(staff(), quotesSend, { id: q.id, tell: false })

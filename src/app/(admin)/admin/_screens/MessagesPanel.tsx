@@ -169,7 +169,7 @@ export function MessagesPanel({ open, onOpenChange, conversationId, data, onOpen
 
   const send = async (id: string, _whole: string, words: string) => {
     const who = people.find((p) => p.clientId === id)
-    if (!who?.customerId) return { ok: false as const, message: "This customer has no mobile number, so a text cannot go." }
+    if (!who?.customerId) return { ok: false as const, message: "This customer has no phone number, so a text cannot go." }
     const res = await actions.send(who.customerId, words)
     if (res.ok) {
       // answering is reading: the thread is read for everyone, and the new text is in it on the next read

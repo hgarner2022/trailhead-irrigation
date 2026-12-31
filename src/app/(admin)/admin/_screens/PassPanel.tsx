@@ -65,7 +65,7 @@ export function CancelDialog({ pass, open, onOpenChange, onCancel }: { pass: Pas
 export function ChangePassDialog({ pass, actions, run, open, onOpenChange }: { pass: Pass; actions?: Omit<PassesActions, "addNote">; run: (call: () => Promise<Outcome>, done?: string) => void; open: boolean; onOpenChange: (open: boolean) => void }) {
   if (pass.status === "pending") return null
   return (
-    <ConfirmDialog slot="change-pass" size="md" title="Change the pass" message="Add the July inspection, change a timing preference, or cancel a visit." actions="none" open={open} onOpenChange={onOpenChange}>
+    <ConfirmDialog slot="change-pass" size="md" title="Change the pass" message="Add the mid-season inspection, change a Preference, or cancel a visit." actions="none" open={open} onOpenChange={onOpenChange}>
       <PassActions
         pass={pass}
         timing={pass.timing}

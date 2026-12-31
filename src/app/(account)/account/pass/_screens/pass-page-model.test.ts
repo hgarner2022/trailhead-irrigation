@@ -21,7 +21,7 @@ describe("visit rows", () => {
     // The admin's job states, from the one derivation: a charged turn-on, then two jobs that need a day.
     expect(pass.visits.map(visitStatus)).toEqual(["charged", "needs-a-day", "needs-a-day"])
     expect(visitRows(pass)).toEqual([
-      { kind: "turn-on", name: "Spring turn-on", when: "May 3", status: "charged", label: "Done" },
+      { kind: "turn-on", name: "Spring turn-on", when: "May 3", status: "charged", label: "Complete" },
       { kind: "inspection", name: "Mid-season inspection", when: "July", status: "needs-a-day", label: "July" },
       { kind: "blowout", name: "Fall blowout", when: "Preference: Our recommended, mid October", status: "needs-a-day", label: "Preference" },
     ])
@@ -43,7 +43,7 @@ describe("visit rows", () => {
     expect(words).not.toContain("Completed")
     expect(words).not.toContain("Reserved")
     expect(visitRows({ ...pass, visits: pass.visits.map((v) => ({ ...v, completedAt: undefined, scheduledAt: undefined, scheduledOn: undefined, payments: undefined })) })[0].label).toBe("Preference")
-    expect(visitRows(allDone).map((r) => r.label)).toEqual(["Done", "Done", "Done"])
+    expect(visitRows(allDone).map((r) => r.label)).toEqual(["Complete", "Complete", "Complete"])
   })
 })
 
@@ -83,7 +83,7 @@ describe("season caption", () => {
   })
 
   it("closes the season when every visit is done", () => {
-    expect(seasonCaption(allDone)).toBe("Every visit is done. We'll email you in January about 2028.")
+    expect(seasonCaption(allDone)).toBe("Every visit is complete. We'll email you in January about 2028.")
   })
 })
 
@@ -121,8 +121,8 @@ describe("passHeadline", () => {
     const booked: Pass = { ...fresh, visits: fresh.visits.map((v, i) => (i === 0 ? { ...v, scheduledAt: "2027-05-05T15:00:00Z" } : v)) }
     expect(passHeadline(booked, "2027-04-20")).toMatchObject({ action: "change-day", kind: "turn-on", title: "Next up: spring turn-on, May 5." })
     const done: Pass = { ...pass, visits: pass.visits.map((v) => ({ ...v, completedAt: v.completedAt ?? "2027-10-05T16:40:00Z" })) }
-    expect(passHeadline(done, "2027-10-20")).toMatchObject({ action: null, title: "Your 2027 season is done." })
-    expect(passHeadline(done, "2027-11-02")).toMatchObject({ action: null, title: "Your 2027 season is done.", line: "We'll email you in January about 2028." })
+    expect(passHeadline(done, "2027-10-20")).toMatchObject({ action: null, title: "Your 2027 season is complete." })
+    expect(passHeadline(done, "2027-11-02")).toMatchObject({ action: null, title: "Your 2027 season is complete.", line: "We'll email you in January about 2028." })
   })
 })
 

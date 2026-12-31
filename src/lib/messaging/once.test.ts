@@ -207,7 +207,7 @@ describe("the function is killed while it works", () => {
 })
 
 describe("a booking that asked for text and email, with no text sender", () => {
-  const visitData = (id: string, day: string) => ({ origin: "https://x.test", firstName: "Andrea", accountUrl: "https://x.test/account", signInUrl: "https://x.test/account/sign-in", serviceName: "repair", visit: { id, name: "repair", day, startTime: "09:00", who: null, address: "1 A St", location: "1 A St, Erie", icsUrl: "https://x.test/i" } })
+  const visitData = (id: string, day: string) => ({ origin: "https://x.test", firstName: "Andrea", accountUrl: "https://x.test/account", signInUrl: "https://x.test/account/sign-in", serviceName: "sprinkler repair", visit: { id, name: "repair", day, startTime: "09:00", who: null, address: "1 A St", location: "1 A St, Erie", icsUrl: "https://x.test/i" } })
   const twins = (key: string) => db.select().from(s.messageLog).where(and(eq(s.messageLog.customerId, "c100"), eq(s.messageLog.key, `${key}~email`)))
   it("gets the confirmation email and not a second one from the date text", async () => {
     const [v] = await db.select().from(s.visit).limit(1)

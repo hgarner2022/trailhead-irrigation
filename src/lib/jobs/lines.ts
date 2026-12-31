@@ -29,7 +29,7 @@ export const LINE_NAMES: Partial<Record<ServiceKind, string>> = {
   "turn-on": "Spring turn-on",
   inspection: "Mid-season inspection",
   blowout: "Fall blowout",
-  repair: "Repair",
+  repair: "Sprinkler repair",
   install: "Installation",
   "rachio-install": "Rachio controller install",
   other: "Other",

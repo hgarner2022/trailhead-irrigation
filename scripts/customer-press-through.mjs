@@ -259,7 +259,7 @@ if (on(11)) {
       } else {
         await shot(`pass ${l} ${h || "step"}`)
       }
-      const label = h === "Review" ? /Reserve my Season Pass/ : /^(Continue|Save card)$/
+      const label = h === "Review" ? /Get a Season Pass/ : /^(Continue|Save card)$/
       const ok = await btn(label)
       if (!ok) break
     }
@@ -274,7 +274,7 @@ if (on(12)) {
   await act("scroll", () => fr.locator("body").evaluate((b) => (document.scrollingElement ?? b).scrollTo(0, 99999)))
   await shot("season pass page, lower")
   await btn(/July inspection/)
-  await shot("add the July inspection")
+  await shot("add the mid-season inspection")
   for (const [s, l] of [["Just bought", "just bought"], ["Never held one", "never held"], ["Loading", "loading"]]) {
     await sit(s)
     await shot(`pass ${l}`)

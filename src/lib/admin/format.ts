@@ -108,7 +108,7 @@ export const KIND_WORDS: Record<Visit["kind"], string> = {
   "turn-on": "turn-on",
   inspection: "inspection",
   blowout: "blowout",
-  repair: "repair",
+  repair: "sprinkler repair",
   install: "install",
   other: "visit",
 }

@@ -169,7 +169,7 @@ describe("CheckoutFlow", () => {
     expect(screen.queryByText(/Did you mean/)).not.toBeInTheDocument()
   })
 
-  it("offers the July inspection as an add-on, off by default, and prices it for the zones", () => {
+  it("offers the mid-season inspection as an add-on, off by default, and prices it for the zones", () => {
     render(<CheckoutFlow season={2027} prefill={answers} initialStep={3} />)
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Add a mid-season inspection?")
     expect(screen.getByRole("button", { name: /No, just the two/, pressed: true })).toHaveFocus()
@@ -202,7 +202,7 @@ describe("CheckoutFlow", () => {
     expect(within(turnOn).getAllByRole("radio").length).toBeGreaterThan(3)
     expect(within(turnOn).getAllByRole("radio").every((r) => !(r as HTMLInputElement).checked)).toBe(true)
     // the inspection and the blowout are months away: a timing, never a calendar
-    const inspection = screen.getByRole("region", { name: "Your July inspection" })
+    const inspection = screen.getByRole("region", { name: "Your mid-season inspection" })
     expect(within(inspection).getAllByRole("button", { pressed: false }).length + within(inspection).getAllByRole("button", { pressed: true }).length).toBe(3)
     expect(within(screen.getByRole("region", { name: "Your fall blowout" })).getByRole("button", { name: /Our recommended/, pressed: true })).toBeInTheDocument()
     expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day and time.")).toHaveLength(2)

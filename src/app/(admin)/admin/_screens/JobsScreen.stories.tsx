@@ -70,10 +70,10 @@ export const JobFilterOpen: Story = {
     const names = (await body.findAllByRole("menuitemcheckbox")).map((i) => i.textContent?.trim())
     await expect(names.slice(0, 5)).toEqual([
       "Season Pass",
-      "Sprinkler repair visit",
+      "Sprinkler repair",
       "Spring turn-on & system check",
       "Fall blowout & winterization",
-      "Mid-season inspection & tune-up",
+      "Mid-season inspection",
     ])
     await expect(names).toContain("Core aeration")
   },

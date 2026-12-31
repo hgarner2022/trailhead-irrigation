@@ -89,7 +89,7 @@ export const messagesSend = defineHandler({
   name: "messages.send",
   tech: { refs: (i) => [["customer", i.customerId], ["visit", i.visitId]] }, method: "POST", path: "/messages", scope: "collect", status: 201,
   summary: "A tech may send only On my way and a free-text text, and only to a customer and about a visit they see; every other kind needs a manager. Send one of the app's messages to a customer (on-the-way is a text only, for a scheduled visit that is today, once per visit per day), on the channel its kind uses, through the same consent gate as every automatic message: transactional kinds by email always and by text when there is a mobile and no STOP. Receipts and card messages go out on their own events and are not sent here.",
-  input: z.object({ customerId: Id, kind: z.enum(MESSAGE_KINDS), visitId: Id.optional(), text: z.string().trim().min(1).max(NOTE_MAX).optional().describe("The words of a note: a free-text text to the customer's mobile, up to 320 characters.") }),
+  input: z.object({ customerId: Id, kind: z.enum(MESSAGE_KINDS), visitId: Id.optional(), text: z.string().trim().min(1).max(NOTE_MAX).optional().describe("The words of a note: a free-text text to the customer's phone, up to 320 characters.") }),
   output: MessageOut,
   async run(ctx, input) {
     // A key made only to collect sends none. A tech holds write too, but sends only On my way and a note, to a customer and about a visit they see
@@ -111,7 +111,7 @@ export const messagesSend = defineHandler({
         if (!v || v.customerId !== customer.id) throw new ApiError("not_found", "Visit not found")
       }
       const note = await queueNote(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: input.visitId, text: input.text, key, sentBy: whoOf(ctx) })
-      if (!note.ok) throw new ApiError("unprocessable", note.reason === "no-phone" ? "This customer has no mobile number to text." : note.reason === "paused-no-email" ? "Texts are paused and this customer has no email." : "This customer replied STOP, so no texts can go until they reply START.")
+      if (!note.ok) throw new ApiError("unprocessable", note.reason === "no-phone" ? "This customer has no phone number to text." : note.reason === "paused-no-email" ? "Texts are paused and this customer has no email." : "This customer replied STOP, so no texts can go until they reply START.")
       // Answering a customer reads their conversation for the whole team and clears its Home row.
       await markConversationRead(ctx.db, ctx.organizationId, { customerId: customer.id }, whoOf(ctx), ctx.now)
       queued = true
@@ -124,7 +124,7 @@ export const messagesSend = defineHandler({
       if (!facts) throw new ApiError("unprocessable", "That visit is unscheduled")
       if (input.kind === "on-the-way") {
         // The "On my way" button: only for a visit that is today, and once per visit per day.
-        if (visit.status !== "scheduled") throw new ApiError("unprocessable", "On my way is for a visit that is scheduled, not one that is done or canceled")
+        if (visit.status !== "scheduled") throw new ApiError("unprocessable", "On my way is for a visit that is scheduled, not one that is complete or canceled")
         if (facts.day !== today(ctx)) throw new ApiError("unprocessable", "On my way is for a visit that is today")
         const sentKey = `on-the-way-${visit.id}-${facts.day}`
         // On my way starts the visit (owner, Dec 3 2026): it is Active from this press until it is marked complete, whether or not a text can go
@@ -143,7 +143,7 @@ export const messagesSend = defineHandler({
         await start(sentNow)
         if (!sentNow) {
           const [raced] = await ctx.db.select({ id: s.messageLog.id, status: s.messageLog.status }).from(s.messageLog).where(and(eq(s.messageLog.customerId, customer.id), eq(s.messageLog.key, sentKey)))
-          throw raced?.status === "skipped" && textsPaused() ? new ApiError("unprocessable", "Texts are paused and this customer has no email.") : raced ? new ApiError("conflict", "This customer was already told you are on the way today") : new ApiError("unprocessable", "This customer has no mobile to text, or replied STOP")
+          throw raced?.status === "skipped" && textsPaused() ? new ApiError("unprocessable", "Texts are paused and this customer has no email.") : raced ? new ApiError("conflict", "This customer was already told you are on the way today") : new ApiError("unprocessable", "This customer has no phone to text, or replied STOP")
         }
         const [row] = await ctx.db.select().from(s.messageLog).where(and(eq(s.messageLog.customerId, customer.id), eq(s.messageLog.key, sentKey)))
         return { id: row!.id, customerId: row!.customerId, visitId: row!.visitId, channel: row!.channel, kind: row!.kind, subject: row!.subject, body: row!.body, status: row!.status, sentAt: row!.sentAt?.toISOString() ?? null, createdAt: row!.createdAt.toISOString(), ...(canSeeContact(ctx) ? { to: row!.to } : {}) }

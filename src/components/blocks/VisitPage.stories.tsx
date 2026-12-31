@@ -50,7 +50,7 @@ type Story = StoryObj<typeof meta>
 
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
-const done = { pill: { status: "done" as const, label: "Done" }, reschedule: "no" as const, cancel: "no" as const, canCalendar: false, changeLine: null, priceLine: "", label: null }
+const done = { pill: { status: "done" as const, label: "Complete" }, reschedule: "no" as const, cancel: "no" as const, canCalendar: false, changeLine: null, priceLine: "", label: null }
 
 /** A Season Pass visit before the cut-off, the window not told yet. */
 export const BookedPhone: Story = { ...phone }

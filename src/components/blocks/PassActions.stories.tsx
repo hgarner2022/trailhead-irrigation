@@ -29,9 +29,9 @@ export const WithInspection: Story = {
 
 export const AddInspection: Story = {
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add July inspection" }))
+    await userEvent.click(canvas.getByRole("button", { name: "Add mid-season inspection" }))
     await userEvent.click(await screen.findByRole("button", { name: "Add it" }))
-    await expect(await screen.findByRole("dialog", { name: "The July inspection is on your pass." })).toBeInTheDocument()
+    await expect(await screen.findByRole("dialog", { name: "The mid-season inspection is on your pass." })).toBeInTheDocument()
     await expect(args.onAddInspection).toHaveBeenCalledWith(twoVisits.id)
   },
 }

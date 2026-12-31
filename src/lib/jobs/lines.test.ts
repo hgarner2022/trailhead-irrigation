@@ -4,7 +4,7 @@ import { defaultVisitPrice, jobTotal, lineForVisitKind, linesForPass, lineTotal,
 import { SEASON_PASS_VISITS, visitPrice } from "@/lib/season-pass"
 import { SERVICES } from "@/lib/services"
 
-const line = (over: Partial<Line> = {}): Line => ({ name: "Repair", quantity: 1, unitPrice: 145, taxable: false, ...over })
+const line = (over: Partial<Line> = {}): Line => ({ name: "Sprinkler repair", quantity: 1, unitPrice: 145, taxable: false, ...over })
 
 describe("linesForPass", () => {
   it("makes three untaxed lines for a pass with the inspection, named for the visit and priced per zone", () => {
@@ -26,7 +26,7 @@ describe("linesForPass", () => {
 
 describe("lineForVisitKind", () => {
   it("names a repair, an installation and the pass visits in the backfill's words", () => {
-    expect(lineForVisitKind("repair", 145)).toMatchObject({ name: "Repair", unitPrice: 145, quantity: 1, taxable: false, visitKind: "repair" })
+    expect(lineForVisitKind("repair", 145)).toMatchObject({ name: "Sprinkler repair", unitPrice: 145, quantity: 1, taxable: false, visitKind: "repair" })
     expect(lineForVisitKind("install", 4200).name).toBe("Installation")
     expect(lineForVisitKind("blowout", 95).name).toBe("Fall blowout")
     expect(lineForVisitKind("other", 50).name).toBe("Other")

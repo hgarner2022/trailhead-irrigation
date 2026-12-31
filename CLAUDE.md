@@ -253,6 +253,8 @@ Provides 14 composable skills for structured software development:
 
 ---
 
+- **One word each (Hannah, Dec 31 2026; `docs/UX_WRITING.md` has the table and wins over older bullets here).** On every surface, the customer's included: Unscheduled (a visit with no day); city (never town, in words; the code keeps `town`); a set visit is booked, never confirmed; finished work is Complete, never Done; customers "Pick another day", the office "Move"; Book Online; Get a Season Pass; Mid-season inspection; Preference; visit, not stop; canceled; Phone, not Mobile; "$10 a zone"; Sprinkler repair; Request a quote.
+
 ## Pages (Live)
 
 | Route | Purpose |

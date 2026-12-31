@@ -66,7 +66,7 @@ async function planBill(ctx: Ctx, input: SendBill) {
   if (!customer || !organization) throw notFound("Customer")
   const live = visits.filter((v) => v.status !== "cancelled" && v.status !== "skipped")
   const done = live.filter((v) => v.status === "completed" || v.id === input.assumeDone)
-  if (done.length === 0 || (input.requireAllDone && done.length !== live.length)) throw new ApiError("unprocessable", "Mark the job done before sending an invoice")
+  if (done.length === 0 || (input.requireAllDone && done.length !== live.length)) throw new ApiError("unprocessable", "Mark the job complete before sending an invoice")
   if (await openInvoiceOf(ctx.db, org, job.id)) throw new ApiError("conflict", "An invoice is already open for this job")
   const liveLines = lines.filter((l) => !l.cancelledAt)
   // The same rule prices the job, its visits and the invoice, so the invoice's total is what the job owes.
@@ -87,7 +87,7 @@ async function planBill(ctx: Ctx, input: SendBill) {
   const credit = subtotal + jobTax(billable, rule) - owed
   if (credit > 0) frozen.push({ name: "Payments received", description: null, quantity: 1, unitPrice: -credit, taxable: false })
   // Checked before anything is written: an invoice nobody can be sent, or one with no site address to link to, is never left open.
-  if (!(await messageChannel(ctx.db, customer, "invoice"))) throw new ApiError("unprocessable", "This customer has no mobile or email to send the invoice to.")
+  if (!(await messageChannel(ctx.db, customer, "invoice"))) throw new ApiError("unprocessable", "This customer has no phone or email to send the invoice to.")
   const origin = readAppUrl()
   const amount = invoiceAmount(frozen)
   const tax = jobTax(frozen, rule)
@@ -144,7 +144,7 @@ export async function remindBill(ctx: Ctx, invoiceId: string): Promise<InvoiceRo
   const queued = await queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, kind: "invoice-reminder", key, data: billData(readAppUrl(), customer, row, await jobAddress(ctx.db, row.jobId), await visitWhoDay(ctx.db, row.lines.find((l) => l.visitId)?.visitId)) })
   if (!queued) {
     const [sent] = await ctx.db.select({ id: s.messageLog.id }).from(s.messageLog).where(and(eq(s.messageLog.customerId, customer.id), eq(s.messageLog.kind, "invoice-reminder"), eq(s.messageLog.key, key)))
-    if (!sent) throw new ApiError("unprocessable", `${customer.firstName} has no mobile or email to send the reminder to`)
+    if (!sent) throw new ApiError("unprocessable", `${customer.firstName} has no phone or email to send the reminder to`)
     return row
   }
   await emitEvent(ctx.db, ctx.organizationId, "invoice.reminded", { invoiceId: row.id, number: row.number, jobId: row.jobId, customerId: customer.id, total: row.total, dueOn: row.dueOn }, {
@@ -171,7 +171,7 @@ export async function resendBill(ctx: Ctx, invoiceId: string): Promise<InvoiceRo
   const queued = await queueMessage(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, kind: "invoice", key, data: billData(readAppUrl(), customer, row, await jobAddress(ctx.db, row.jobId), await visitWhoDay(ctx.db, row.lines.find((l) => l.visitId)?.visitId)) })
   if (!queued) {
     const [sent] = await ctx.db.select({ id: s.messageLog.id }).from(s.messageLog).where(and(eq(s.messageLog.customerId, customer.id), eq(s.messageLog.kind, "invoice"), eq(s.messageLog.key, key)))
-    if (!sent) throw new ApiError("unprocessable", `${customer.firstName} has no mobile or email to send the invoice to`)
+    if (!sent) throw new ApiError("unprocessable", `${customer.firstName} has no phone or email to send the invoice to`)
     throw new ApiError("conflict", RESENT_TODAY)
   }
   await recordEvent(ctx.db, { organizationId: ctx.organizationId, about: "invoice", aboutId: row.id, customerId: customer.id, jobId: row.jobId, kind: "invoice.sent", detail: { number: row.number, total: row.total, dueOn: row.dueOn, resent: true }, who: whoOf(ctx), at: ctx.now })

@@ -189,7 +189,7 @@ export default async function SprinklerInstallationPage() {
               headline="Quoted"
               sub="for your yard"
               points={["A system designed for your yard", "The zone layout and the price before anyone digs"]}
-              cta={{ href: quoteLink(book, "install"), label: "Get an installation quote" }}
+              cta={{ href: quoteLink(book, "install"), label: "Request a quote" }}
               ctaOnPhone
             />
           </SplitAside>

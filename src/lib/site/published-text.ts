@@ -19,15 +19,15 @@ export const PRICING_MD_TEMPLATE = `#
 | Service | Starting Price | Zone Pricing | What's Included |
 |---|---|---|---|
 | Spring Turn-On + System Check |
-| Mid-Season Sprinkler Inspection & Tune-Up |
+| Mid-season inspection |
 | Core Aeration | **Not offered for the 2026 season** | n/a | Not currently bookable |
 | Winterization (Sprinkler Blowout) |
 
 Repairs found during a seasonal service are priced before any work starts.
 
-## Season Pass (spring turn-on and fall blowout on one schedule; July inspection as an add-on)
+## Season Pass (spring turn-on and fall blowout on one schedule; mid-season inspection as an add-on)
 
-| Zones | Spring Turn-On | Fall Blowout | Season Pass total | With the July inspection add-on |
+| Zones | Spring Turn-On | Fall Blowout | Season Pass total | With the mid-season inspection add-on |
 |---|---|---|---|---|
 | Up to 6 |
 | 7 |
@@ -35,7 +35,7 @@ Repairs found during a seasonal service are priced before any work starts.
 | 9 |
 | 10 |
 | 12 |
-| Each additional zone |
+| Each zone after that |
 
 Two visits on one schedule Trailhead keeps for the customer:
 

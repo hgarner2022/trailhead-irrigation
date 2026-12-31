@@ -16,7 +16,7 @@ const bill: PayBill = {
   id: "inv_1",
   number: "INV-2027-0001",
   firstName: "Andrea",
-  serviceName: "repair",
+  serviceName: "sprinkler repair",
   address: "480 Briggs St",
   lines: [{ name: "Repair", description: "One hour on site, parts at cost.", quantity: 1, unitPrice: 145 }],
   tax: 0,

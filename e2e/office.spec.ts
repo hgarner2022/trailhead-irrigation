@@ -16,7 +16,7 @@ test("New job makes a customer and a scheduled job that shows on the Schedule an
   await sheet.getByRole("textbox", { name: "Street" }).fill("14 Aspen Way")
   await sheet.getByRole("textbox", { name: "Phone" }).fill("303-555-0177")
   await sheet.getByRole("textbox", { name: "Email" }).fill("walter.pemberton@e2e-customers.test")
-  await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair visit" })
+  await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair" })
   // The day is the one calendar behind the Day field; pick today on it.
   await sheet.getByRole("button", { name: /^Day, / }).click()
   await sheet.getByRole("grid").getByRole("button", { name: new RegExp(`^${new Date(`${today}T12:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}(,|$)`) }).click()
@@ -651,7 +651,7 @@ test("New job books a job from a Find a time row", async ({ page }) => {
   await sheet.getByRole("textbox", { name: "Street" }).fill("27 Cedar Ct")
   await sheet.getByRole("textbox", { name: "Phone" }).fill("303-555-0188")
   await sheet.getByRole("textbox", { name: "Email" }).fill("ines.calloway@e2e-customers.test")
-  await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair visit" })
+  await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair" })
   const rows = sheet.locator("[data-slot=opening]")
   await expect(rows.first()).toBeVisible({ timeout: 15_000 })
   await expect(sheet.locator("[data-slot=opening][data-recommended]")).toHaveCount(1)
@@ -820,7 +820,7 @@ test("Settings, Services: one service opens at a time, a service is added, offer
   const row = (name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 3, name, exact: true }) })
   // closed: no field of any service is on the page; one opens, and opening another closes it
   await expect(page.getByRole("spinbutton", { name: /price$/ })).toHaveCount(0)
-  await row("Sprinkler repair visit").getByRole("button", { name: "Sprinkler repair visit", exact: true }).click()
+  await row("Sprinkler repair").getByRole("button", { name: "Sprinkler repair", exact: true }).click()
   await expect(page.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })).toHaveValue("book")
   await row("Fall blowout & winterization").getByRole("button", { name: "Fall blowout & winterization", exact: true }).click()
   await expect(page.getByRole("combobox", { name: "Sprinkler repair visit where it is offered" })).toHaveCount(0)

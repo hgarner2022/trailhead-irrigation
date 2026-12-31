@@ -123,7 +123,7 @@ describe("messages.send", () => {
     const [v] = await db.select().from(s.visit).where(eq(s.visit.customerId, "c121"))
     await db.update(s.customer).set({ phone: null }).where(eq(s.customer.id, "c121"))
     await db.update(s.visit).set({ status: "scheduled", scheduledOn: "2027-05-06", startTime: "09:00", personId: "person_truck-1", startedAt: null }).where(eq(s.visit.id, v!.id))
-    await expect(callApi(ctxFor(db, writeKey, "2027-05-06T15:12:00Z"), messagesSend, { customerId: "c121", kind: "on-the-way", visitId: v!.id })).rejects.toMatchObject({ code: "unprocessable", message: "This customer has no mobile to text, or replied STOP" })
+    await expect(callApi(ctxFor(db, writeKey, "2027-05-06T15:12:00Z"), messagesSend, { customerId: "c121", kind: "on-the-way", visitId: v!.id })).rejects.toMatchObject({ code: "unprocessable", message: "This customer has no phone to text, or replied STOP" })
     expect((await db.select().from(s.visit).where(eq(s.visit.id, v!.id)))[0]!.startedAt?.toISOString()).toBe("2027-05-06T15:12:00.000Z")
     const started = await eventsOf(db, { kind: "visit.started", visitId: v!.id })
     expect(started).toHaveLength(1)

@@ -43,7 +43,7 @@ const data: AdminData = {
   ],
 }
 
-// Dana's repair was sold at $160 although the visit row still says 145: the line is the truth. A second, cancelled line shows struck through.
+// Dana's sprinkler repair was sold at $160 although the visit row still says 145: the line is the truth. A second, cancelled line shows struck through.
 const TURN_ON_TEXT = "Check every zone, program the controller, adjust heads and report anything that needs a repair."
 const withLines: AdminData = {
   ...data,
@@ -196,7 +196,7 @@ describe("VisitsScreen", () => {
     renderScreen(a, { defaultVisitId: "a" })
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Move" }))
     const move = ask()
-    expect(move.getByText("Moves the repair to Fri, Nov 20.")).toBeInTheDocument()
+    expect(move.getByText("Moves the sprinkler repair to Fri, Nov 20.")).toBeInTheDocument()
     await pickDay(move, userEvent, "2026-11-24")
     await pickTime(move, userEvent, "09:00")
     await userEvent.click(move.getByRole("button", { name: "Move and text the customer" }))
@@ -276,7 +276,7 @@ describe("VisitsScreen", () => {
     const a = actions()
     renderScreen(a, { defaultVisitId: "a" })
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel visit" }))
-    expect(ask().getByText(/Cancel Dana Reed's repair on Fri, Nov 20\?/)).toBeInTheDocument()
+    expect(ask().getByText(/Cancel Dana Reed's sprinkler repair on Fri, Nov 20\?/)).toBeInTheDocument()
     expect(ask().getByText(/\$145 will not be charged/)).toBeInTheDocument()
     expect(ask().getByRole("button", { name: "Keep it" })).toBeInTheDocument()
     expect(a.cancel).not.toHaveBeenCalled()

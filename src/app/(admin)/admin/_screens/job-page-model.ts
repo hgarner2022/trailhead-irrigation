@@ -56,7 +56,7 @@ export function bandOfFacts(facts: JobFacts, focus: Visit | undefined, activeSin
   const canceled = row.stage === "cancelled"
   // with nothing ahead the visit that leads is the last one, so it is never called the next
   const label = facts.pass || (facts.visits.length > 1 && row.stage === "open") ? (focus?.status === "completed" ? "Last visit" : "Next visit") : "When"
-  const value = canceled ? "None" : day ? dayLabel(day) : focus && (focus.status === "scheduled" || focus.status === "unscheduled") ? "Unscheduled" : row.stage === "done" ? "All done" : "Unscheduled"
+  const value = canceled ? "None" : day ? dayLabel(day) : focus && (focus.status === "scheduled" || focus.status === "unscheduled") ? "Unscheduled" : row.stage === "done" ? "All complete" : "Unscheduled"
   const sub = canceled ? "Canceled" : focus && day ? timeWords(focus) : undefined
   const moneyPill = row.money === "not-yet" ? [] : [{ status: row.money }]
   return bandItems({

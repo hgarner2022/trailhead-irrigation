@@ -86,7 +86,7 @@ export interface PillFacts {
 export function visitPill(v: PillFacts): VisitPill {
   // a booked visit whose day has passed and is not closed yet still reads Booked
   if (v.status === "scheduled" || v.status === "not-closed") return { status: "scheduled", label: "Booked" }
-  if (v.status === "completed") return { status: "done", label: "Done" }
+  if (v.status === "completed") return { status: "done", label: "Complete" }
   if (v.status === "cancelled") return { status: "cancelled", label: "Canceled" }
   // one customer word for skipped and canceled: a pass visit the customer (or Ryan) skipped is Canceled to them
   if (v.status === "skipped") return { status: "skipped", label: "Canceled" }

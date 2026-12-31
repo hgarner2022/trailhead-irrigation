@@ -90,7 +90,7 @@ const turnOnFaqs = (p: Prices) => [
   {
     question: "How much does a spring sprinkler turn-on cost?",
     answer:
-      `A spring turn-on and system check costs ${dollars(p.turnOn.price)} for up to ${p.turnOn.includedZones} zones, plus ${dollars(p.turnOn.extraZonePrice)} for each additional zone. The visit takes ${aboutLength(p.minutes.turnOn)}. Any repair is priced before any work starts.`,
+      `A spring turn-on and system check costs ${dollars(p.turnOn.price)} for up to ${p.turnOn.includedZones} zones, then ${dollars(p.turnOn.extraZonePrice)} a zone. The visit takes ${aboutLength(p.minutes.turnOn)}. Any repair is priced before any work starts.`,
   },
   {
     question: "When should I turn on my sprinklers in Colorado?",
@@ -180,7 +180,7 @@ export default async function SpringTurnOnPage() {
               sub={`for up to ${p.turnOn.includedZones} zones`}
               points={[
                 "Every zone run, heads adjusted, leaks checked and the controller programmed",
-                `${dollars(p.turnOn.extraZonePrice)} for each additional zone`,
+                `${dollars(p.turnOn.extraZonePrice)} a zone after ${p.turnOn.includedZones}`,
               ]}
               cta={{ href: bookLink(book, "spring-turn-on"), label: "Book Online" }}
             />

@@ -163,7 +163,7 @@ describe("visits.cancelSelf: a one-off visit", () => {
     expect(texts[0]!.body).toMatch(/is canceled, and nothing was charged\./)
     const alerts = (await db.select().from(s.adminAlert)).filter((a) => a.kind === "customer-changed" && a.key.startsWith(`${v.id}:`))
     expect(alerts).toHaveLength(1)
-    expect(alerts[0]!.message).toMatch(/^Dana Tester canceled Repair, .+, Erie\. The day is free\.$/)
+    expect(alerts[0]!.message).toMatch(/^Dana Tester canceled Sprinkler repair, .+, Erie\. The day is free\.$/)
     expect(alerts[0]!.message).not.toContain("payment")
     expect((await staffQueue(v.id)).filter((q) => !(q.payload as { channel?: string }).channel)).toHaveLength(1)
   })
@@ -192,7 +192,7 @@ describe("visits.cancelSelf: a one-off visit", () => {
     expect(v.status).toBe("unscheduled")
     await expect(callApi(me(dana), visitsCancelSelf, { id: v.id })).resolves.toMatchObject({ status: "cancelled" })
     const alert = (await db.select().from(s.adminAlert)).find((a) => a.kind === "customer-changed" && a.key.startsWith(`${v.id}:`))!
-    expect(alert.message).toMatch(/^Dana Tester canceled Repair, Erie\.$/)
+    expect(alert.message).toMatch(/^Dana Tester canceled Sprinkler repair, Erie\.$/)
   })
 
   it("a job that holds a payment keeps the job open, tells Ryan so and says what stays paid", async () => {
@@ -223,7 +223,7 @@ describe("the owner is texted on every customer cancel or move, beside the Home 
     const texts = (await db.select().from(s.queueItem)).filter((q) => q.kind === "message" && (q.payload as { channel?: string }).channel === "sms" && q.key.includes(v.id))
     expect(texts).toHaveLength(1)
     expect(texts[0]!.payload).toMatchObject({ staff: true, channel: "sms", to: "+19705550199" })
-    expect((texts[0]!.payload as { body: string }).body).toMatch(/^Trailhead: Dana Tester canceled Repair, .+, Erie\. The day is free\.$/)
+    expect((texts[0]!.payload as { body: string }).body).toMatch(/^Trailhead: Dana Tester canceled Sprinkler repair, .+, Erie\. The day is free\.$/)
     // the Home row and the email are still there
     expect((await db.select().from(s.adminAlert)).filter((a) => a.key.startsWith(`${v.id}:`))).toHaveLength(1)
     expect((await staffQueue(v.id)).filter((q) => !(q.payload as { channel?: string }).channel)).toHaveLength(1)

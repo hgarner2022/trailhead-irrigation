@@ -13,7 +13,7 @@ const weekdayName = (day: string) => WEEKDAYS[new Date(`${day}T12:00:00Z`).getUT
 
 /** "This visit is scheduled for Friday. Mark it done today?" when the visit's day is still ahead, else nothing. */
 export function aheadSentence(visitDay: string | undefined, today: string): string {
-  return visitDay && visitDay > today ? `This visit is scheduled for ${weekdayName(visitDay)}. Mark it done today?` : ""
+  return visitDay && visitDay > today ? `This visit is scheduled for ${weekdayName(visitDay)}. Mark it complete today?` : ""
 }
 
 export type FooterPrimary = "mark-done" | "collect" | null

@@ -127,10 +127,10 @@ describe("DataGrid search and filters", () => {
   it("leaves hiddenColumns out of the first view, and the Columns menu brings one back", async () => {
     const user = userEvent.setup()
     renderPasses({ hiddenColumns: ["town"] })
-    expect(screen.queryByRole("columnheader", { name: /Town/ })).toBeNull()
+    expect(screen.queryByRole("columnheader", { name: /City/ })).toBeNull()
     await user.click(screen.getByRole("button", { name: "Columns" }))
     await user.click(await screen.findByRole("menuitemcheckbox", { name: "City" }))
-    expect(screen.getByRole("columnheader", { name: /Town/ })).toBeInTheDocument()
+    expect(screen.getByRole("columnheader", { name: /City/ })).toBeInTheDocument()
   })
 
   it("uses the default empty copy with no rows at all", () => {
@@ -237,10 +237,10 @@ describe("DataGrid columns menu", () => {
   it("hides a column and moves one", async () => {
     const user = userEvent.setup()
     renderPasses()
-    expect(screen.getByRole("columnheader", { name: /Town/ })).toBeInTheDocument()
+    expect(screen.getByRole("columnheader", { name: /City/ })).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Columns" }))
     await user.click(await screen.findByRole("menuitemcheckbox", { name: "City" }))
-    expect(screen.queryByRole("columnheader", { name: /Town/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole("columnheader", { name: /City/ })).not.toBeInTheDocument()
     // The menu stays open; Zones cannot pass the pinned name, and a move skips the hidden Town.
     expect(screen.getByRole("menuitem", { name: "Move Zones up" })).toHaveAttribute("aria-disabled", "true")
     await user.click(screen.getByRole("menuitem", { name: "Move Turn-on up" }))
@@ -295,7 +295,7 @@ describe("DataGrid export", () => {
 describe("DataGrid loading and pages", () => {
   it("shows skeleton rows under the real header and disables the toolbar while loading", () => {
     const { container } = renderPasses({ loading: true, exportName: "passes" })
-    expect(screen.getByRole("columnheader", { name: /Town/ })).toBeInTheDocument()
+    expect(screen.getByRole("columnheader", { name: /City/ })).toBeInTheDocument()
     expect(bodyRows()).toHaveLength(8)
     expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThanOrEqual(8)
     expect(screen.getByRole("searchbox")).toBeDisabled()

@@ -40,7 +40,7 @@ const DEFAULT_VISITS = [
   },
   {
     key: "inspection",
-    name: "Mid-season inspection & tune-up",
+    name: "Mid-season inspection",
     when: "July",
     base: 145,
     includedZones: 8,

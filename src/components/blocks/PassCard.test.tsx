@@ -117,12 +117,12 @@ describe("PassCard at full size", () => {
     expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Abby, Broomfield, turn-on preference late April, blowout preference mid October")
     unmount()
     render(<PassCard pass={pass} />)
-    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Andrea, Erie, turn-on done on May 3, blowout preference mid October")
+    expect(card().getAttribute("aria-label")).toBe("Season Pass 2027 for Andrea, Erie, turn-on complete on May 3, blowout preference mid October")
   })
 
   it("describes a finished season by its blowout date", () => {
     render(<PassCard pass={allDone} />)
-    expect(card().getAttribute("aria-label")).toContain("blowout done on October 12")
+    expect(card().getAttribute("aria-label")).toContain("blowout complete on October 12")
     expect(screen.queryByText("Preference")).not.toBeInTheDocument()
   })
 

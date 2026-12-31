@@ -36,7 +36,7 @@ export function ContactActions({ directionsHref, callHref, onText, onDirections,
   const [note, setNote] = useState<Note | null>(null)
   const phone = phoneText ?? callHref?.replace(/^tel:/, "") ?? ""
   const items = [
-    { label: "Directions", name: `Directions to ${street}`, icon: Navigation, act: onDirections ?? (() => setNote({ title: street, line: "Prototype: the real app opens the phone's Maps app with directions to this address. Coming back lands on the same stop." })) },
+    { label: "Directions", name: `Directions to ${street}`, icon: Navigation, act: onDirections ?? (() => setNote({ title: street, line: "Prototype: the real app opens the phone's Maps app with directions to this address. Coming back lands on the same visit." })) },
     ...(callHref ? [{ label: "Call", name: `Call ${firstName}`, icon: Phone, act: onCall ?? (() => setNote({ title: `Calls ${phone}`, line: "Prototype: the real app opens the phone's dialer." })) }] : []),
     ...(callHref || onText ? [{ label: "Text", name: `Text ${firstName}`, icon: MessageSquare, act: onText ?? (() => setNote({ title: `Text ${firstName}`, line: "Prototype: the real app opens the message thread with this customer, in the app." })) }] : []),
   ]

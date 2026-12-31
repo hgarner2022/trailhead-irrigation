@@ -33,7 +33,7 @@ const FIELD_HIT = "[&_input:not([type=checkbox]):not([type=radio])]:min-h-(--con
 
 export const SEASON_PASS = "season-pass"
 /** How long the new job's panel waits for the screen's data to hold the job before it opens anyway. */
-const PASS_LINE = "The spring turn-on and the fall blowout at standard per-zone rates, invoiced after each visit. The July inspection is an add-on."
+const PASS_LINE = "The spring turn-on and the fall blowout at standard per-zone rates, invoiced after each visit. The mid-season inspection is an add-on."
 
 export interface NewJobInitial {
   /** "season-pass" or a service key */

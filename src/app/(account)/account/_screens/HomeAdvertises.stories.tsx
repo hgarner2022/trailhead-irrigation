@@ -41,7 +41,7 @@ const home = (props: ComponentProps<typeof HomeScreen>) => {
 /** The one filled button on the page is Book a visit, or Pay now while an invoice waits (Book a visit is then an outline); every offer is one link. */
 async function oneFilledButton(canvasElement: HTMLElement, names: string[], primary = "Book a visit") {
   const canvas = within(canvasElement)
-  await expect(canvas.getByRole("link", { name: "Book a visit" })).toBeInTheDocument()
+  await expect(canvas.getByRole("link", { name: "Book Online" })).toBeInTheDocument()
   await expect(filledButtons(canvasElement)).toEqual([primary])
   for (const name of names) await expect(canvas.getByRole("link", { name: new RegExp(`^${name}`) })).toBeInTheDocument()
   await expect(canvas.queryByRole("heading", { name: "Nothing booked right now." })).toBeNull()

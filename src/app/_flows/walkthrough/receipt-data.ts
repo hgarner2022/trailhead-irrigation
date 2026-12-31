@@ -46,7 +46,7 @@ const CARD_RECEIPT = "https://pay.stripe.com/receipts/example"
 
 const firstOf = (f?: ReceiptFacts) => f?.customerName?.split(" ")[0] ?? "Andrea"
 const serviceOf = (f?: ReceiptFacts) => (f?.jobName ? f.jobName.replace(/^Sprinkler repair$/i, "repair").toLowerCase() : SERVICE)
-const reportKey = (f?: ReceiptFacts): keyof typeof REPORT_STEPS | null => /^Season Pass/i.test(f?.jobName ?? "") ? null : (/blowout/i.test(f?.jobName ?? "") ? "fall blowout" : /turn-on/i.test(f?.jobName ?? "") ? "spring turn-on" : /inspection/i.test(f?.jobName ?? "") ? "July inspection" : "repair")
+const reportKey = (f?: ReceiptFacts): keyof typeof REPORT_STEPS | null => /^Season Pass/i.test(f?.jobName ?? "") ? null : (/blowout/i.test(f?.jobName ?? "") ? "fall blowout" : /turn-on/i.test(f?.jobName ?? "") ? "spring turn-on" : /inspection/i.test(f?.jobName ?? "") ? "mid-season inspection" : "repair")
 const streetOf = (f?: ReceiptFacts) => f?.address ?? STREET
 const amountOf = (f?: ReceiptFacts) => f?.amount ?? AMOUNT
 const idOf = (f?: ReceiptFacts) => f?.id ?? PAYMENT_ID
@@ -66,7 +66,7 @@ export function receiptOf(way: Exclude<Way, "refund">, ref?: string, photos = 2,
     customerName: facts?.customerName ?? "Andrea Dalton",
     address: streetOf(facts),
     jobName: facts?.jobName ?? "Sprinkler repair",
-    lines: [{ name: facts?.jobName ?? "Repair", quantity: 1, unitPrice: amountOf(facts) }],
+    lines: [{ name: facts?.jobName ?? "Sprinkler repair", quantity: 1, unitPrice: amountOf(facts) }],
     amount: amountOf(facts),
     method: way === "card" ? "card_now" : way,
     reference: way === "card" ? (cardOf(facts) === CARD ? CARD : null) : way === "check" ? clean(ref) || null : way === "venmo" ? ref ?? null : null,

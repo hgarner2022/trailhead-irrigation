@@ -15,7 +15,7 @@ export function Billing({ state, apply }: { state: SettingsState; apply: Apply }
   return (
     <SettingsList
       title="Billing"
-      description="What an invoice says when you press Send an invoice on a job that is done."
+      description="What an invoice says when you press Send an invoice on a job that is complete."
       changes={state.changes}
       rows={[
         {

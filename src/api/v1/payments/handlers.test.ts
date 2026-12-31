@@ -198,9 +198,9 @@ describe("payments.refund", () => {
     expect((await receipts()).length - before).toBe(1)
     const rows = (await receipts()).filter((m) => m.key === `refund-${refund.id}`)
     expect(rows[0]).toMatchObject({ channel: "email", to: "dana@example.com", visitId: v.id, status: "queued" })
-    expect(rows[0]!.subject).toBe("Refund: $80 to your Visa ending 4242 for your repair at 847 Main St")
-    expect(rows[0]!.body).toContain("We refunded $80 to your Visa ending 4242 for your repair at 847 Main St.")
-    expect(rows[0]!.data).toMatchObject({ amount: 80, serviceName: "repair", card: "Visa ending 4242", refundedOn: "2027-05-07" })
+    expect(rows[0]!.subject).toBe("Refund: $80 to your Visa ending 4242 for your sprinkler repair at 847 Main St")
+    expect(rows[0]!.body).toContain("We refunded $80 to your Visa ending 4242 for your sprinkler repair at 847 Main St.")
+    expect(rows[0]!.data).toMatchObject({ amount: 80, serviceName: "sprinkler repair", card: "Visa ending 4242", refundedOn: "2027-05-07" })
     // the second refund of the same payment is its own row and its own receipt
     await callApi(as(), paymentsRefund, { paymentId: card!.id })
     expect((await receipts()).length - before).toBe(2)
@@ -219,8 +219,8 @@ describe("payments.refund", () => {
     expect(one).toHaveLength(1)
     expect(rows.filter((m) => m.key === `refund-${second.id}`)).toHaveLength(1)
     expect(one[0]).toMatchObject({ channel: "email", to: "dana@example.com", visitId: w.id, status: "queued" })
-    expect(one[0]!.subject).toBe("Refund: $45 for your repair at 847 Main St")
-    expect(one[0]!.body).toContain("We refunded $45 for your repair at 847 Main St.")
+    expect(one[0]!.subject).toBe("Refund: $45 for your sprinkler repair at 847 Main St")
+    expect(one[0]!.body).toContain("We refunded $45 for your sprinkler repair at 847 Main St.")
     expect(one[0]!.data).toMatchObject({ amount: 45, card: null })
     // nothing about how the money went back or how long it takes
     expect(one[0]!.body).not.toMatch(/check|venmo|cash|card|days/i)
@@ -259,7 +259,7 @@ describe("the events a payment writes", () => {
     await db.insert(s.webhookEndpoint).values({ id: "wh-pay", organizationId: ORG, url: "https://hooks.test/p", secret: "shh", events: ["payment.succeeded", "charge.succeeded"] })
     const v = await repair()
     const row = await callApi(as(writeKey), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 145, method: "venmo" })
-    expect(await eventsOf(db, { kind: "payment.succeeded", jobId: v.jobId })).toMatchObject([{ kind: "payment.succeeded", about: "payment", aboutId: row.id, customerId: "c100", visitId: v.id, who: "api", detail: { amount: 145, method: "venmo", name: "Repair" } }])
+    expect(await eventsOf(db, { kind: "payment.succeeded", jobId: v.jobId })).toMatchObject([{ kind: "payment.succeeded", about: "payment", aboutId: row.id, customerId: "c100", visitId: v.id, who: "api", detail: { amount: 145, method: "venmo", name: "Sprinkler repair" } }])
     expect((await db.select().from(s.outboundEvent)).map((e) => e.event)).toEqual(expect.arrayContaining(["payment.succeeded", "charge.succeeded"]))
     // Refused again: still one event.
     await expect(callApi(as(writeKey), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 145, method: "venmo" })).rejects.toMatchObject({ code: "conflict" })

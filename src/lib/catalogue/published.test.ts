@@ -60,11 +60,11 @@ describe("the price module", () => {
     const p = edited((r) => (r.kind === "turn-on" ? { ...r, price: 155 } : r.key === "repair" ? { ...r, price: 165 } : r))
     const services = serviceJsonLd(p) as { "@id": string; offers?: { priceSpecification: { price: string; description: string } } }[]
     const turnOn = services.find((s) => s["@id"].endsWith("spring-turn-on"))!
-    expect(turnOn.offers?.priceSpecification).toMatchObject({ price: "155", description: "$155 for up to 8 zones, +$10 per additional zone" })
+    expect(turnOn.offers?.priceSpecification).toMatchObject({ price: "155", description: "$155 for up to 8 zones, then $10 a zone" })
     expect(services.find((s) => s["@id"].endsWith("sprinkler-repair"))!.offers?.priceSpecification.price).toBe("165")
     // the defaults keep the strings the page has always carried
     const blowout = (serviceJsonLd() as typeof services).find((s) => s["@id"].endsWith("sprinkler-winterization"))!
-    expect(blowout.offers?.priceSpecification).toMatchObject({ price: "95", description: "$95 for up to 6 zones, +$10 per additional zone" })
+    expect(blowout.offers?.priceSpecification).toMatchObject({ price: "95", description: "$95 for up to 6 zones, then $10 a zone" })
     expect(localBusinessJsonLd().priceRange).toBe("$95 - $6,000")
   })
 })

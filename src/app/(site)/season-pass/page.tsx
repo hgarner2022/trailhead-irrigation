@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const p = (await loadSiteFacts()).prices
   return withShare({
     title: "Sprinkler Season Pass: Turn-On and Blowout, Erie CO",
-    description: `Spring turn-on and fall blowout on one schedule, from $${p.seasonPassFrom} for up to 6 zones, with a July inspection if you want it. You pick your days when you reserve.`,
+    description: `Spring turn-on and fall blowout on one schedule, from $${p.seasonPassFrom} for up to 6 zones, with a mid-season inspection if you want it. You pick your days when you reserve.`,
     alternates: { canonical: `${siteConfig.url}/season-pass` },
   })
 }
@@ -51,7 +51,7 @@ const faqs = (p: Prices): FaqItem[] => [
   {
     question: "When do I pay?",
     answer:
-      "After each visit. We keep a card on file and charge it once the visit is done.",
+      "After each visit. We keep a card on file and charge it once the visit is complete.",
   },
   {
     question: "What if a repair is needed during a visit?",
@@ -61,13 +61,13 @@ const faqs = (p: Prices): FaqItem[] => [
   {
     question: "Can I cancel?",
     answer:
-      "Yes, any time. You're only charged after a visit is done, so cancelling simply takes the remaining visits off the calendar.",
+      "Yes, any time. You're only charged after a visit is complete, so cancelling simply takes the remaining visits off the calendar.",
   },
   {
     question: "What is the mid-season inspection, and do I need it?",
     answer:
-      "In July we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. The July inspection is an add-on. Add it at checkout. You pay after the visit, like the others.",
-    relatedLink: { href: "/sprinkler-tune-up", label: "What the inspection and tune-up covers" },
+      "In July we run every zone and look for coverage gaps, clogged nozzles and zones that run long. We adjust what we find. The mid-season inspection is an add-on. Add it at checkout. You pay after the visit, like the others.",
+    relatedLink: { href: "/sprinkler-tune-up", label: "What the mid-season inspection covers" },
   },
   {
     question: "Which cities can get the Season Pass?",
@@ -141,7 +141,7 @@ export default async function SeasonPassPage() {
             <div className="flex flex-col gap-5 text-white">
               <p className="order-first type-site-fine font-semibold uppercase tracking-widest text-primary-light">Season Pass</p>
               <h1 className="font-sans type-site-large md:type-site-xl font-semibold text-white/95 leading-snug max-w-xl" style={{ letterSpacing: 0 }}>
-                Sprinkler Season Pass in Erie, CO: spring turn-on and fall blowout on one schedule we keep for you, with a July inspection if you want it.
+                Sprinkler Season Pass in Erie, CO: spring turn-on and fall blowout on one schedule we keep for you, with a mid-season inspection if you want it.
               </h1>
               <p className="order-first type-site-hero">
                 Less time in the yard.<br />More time on the trail.
@@ -150,7 +150,7 @@ export default async function SeasonPassPage() {
                 Pass customers pick their October blowout date when they reserve, ahead of the busy weeks before the first freeze. We keep the schedule for you, and you pay after each visit.
               </p>
             </div>
-            <SeasonPassCalculator ctaHref={reserve} carryZones={carriesZones(reserve)} ctaLabel="Reserve my season" visits={p.passVisits} />
+            <SeasonPassCalculator ctaHref={reserve} carryZones={carriesZones(reserve)} ctaLabel="Get a Season Pass" visits={p.passVisits} />
           </SplitAside>
         </div>
       </section>
@@ -161,7 +161,7 @@ export default async function SeasonPassPage() {
           <SectionHeader
             tagline="What's included"
             taglineAsEyebrow
-            title="Two visits, and a July inspection if you want it"
+            title="Two visits, and a mid-season inspection if you want it"
             titleId="visits-heading"
             align="left"
           />
@@ -182,7 +182,7 @@ export default async function SeasonPassPage() {
                   </div>
                   <p className="type-site-small text-muted-foreground leading-relaxed">{VISIT_DETAILS[i]}</p>
                   <p className="mt-auto type-site-small font-semibold text-primary-dark tabular-nums">
-                    ${v.base} up to {v.includedZones} zones, +${v.extraZonePrice} per zone beyond
+                    ${v.base} up to {v.includedZones} zones, then ${v.extraZonePrice} a zone
                   </p>
                 </li>
               )
@@ -201,7 +201,7 @@ export default async function SeasonPassPage() {
                 taglineAsEyebrow
                 title="What it costs, by zone count"
                 titleId="table-heading"
-                description="Each visit is charged after it's done, at the price in this table. Pick your zone count in the card above for your exact total. Not sure how many zones you have? Count the stations on your controller, or we'll count them on the first visit."
+                description="Each visit is charged after it's complete, at the price in this table. Pick your zone count in the card above for your exact total. Not sure how many zones you have? Count the stations on your controller, or we'll count them on the first visit."
                 align="left"
                 tone="dark"
               />
@@ -217,7 +217,7 @@ export default async function SeasonPassPage() {
                     <th scope="col" className="px-4 py-3">Turn-on</th>
                     <th scope="col" className="px-4 py-3">Blowout</th>
                     <th scope="col" className="px-4 py-3">Season Pass</th>
-                    <th scope="col" className="px-4 py-3">With July inspection</th>
+                    <th scope="col" className="px-4 py-3">With mid-season inspection</th>
                   </tr>
                 </thead>
                 <tbody className="tabular-nums">

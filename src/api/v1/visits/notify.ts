@@ -29,7 +29,7 @@ import { loadVisit } from "./queries"
 // same link go from the Move dialog's "Move and text the customer". Both calls follow the queue, the consent gate (STOP), TEXTS_PAUSED, the first-text opt-out line and the 160/320 rule.
 
 const PreviewOut = z.object({
-  channel: z.enum(["sms", "email"]).nullable().describe("How the customer would be told: a text to the mobile, or an email when there is no mobile (or texts are paused); null when they cannot be reached."),
+  channel: z.enum(["sms", "email"]).nullable().describe("How the customer would be told: a text to the mobile, or an email when there is no phone number (or texts are paused); null when they cannot be reached."),
   text: z.string().describe("The ready-written words, with the new day, the time when one was chosen and the visit's link. Without the opening (\"Hey, this is Ryan with Trailhead Lawn & Irrigation.\", or \"Hello from ...\" when nobody is on the visit) and the opt-out line, which are added when it is sent."),
   subject: z.string().nullable().describe("An email's subject line."),
   editable: z.boolean().describe("The words of a text may be edited before Send; an email goes as written."),
@@ -49,7 +49,7 @@ async function loadMoved(ctx: Ctx, id: string) {
 async function whyNot(ctx: Ctx, customer: typeof s.customer.$inferSelect): Promise<string> {
   if (textsPaused() && !customer.email) return "Texts are paused and this customer has no email."
   if (customer.phone && !mayMessage(await currentConsent(ctx.db, customer.id), "date-moved", "sms", true)) return "This customer replied STOP, so no texts can go until they reply START."
-  return "This customer has no mobile number or email to tell."
+  return "This customer has no phone number or email to tell."
 }
 
 export const visitsNotifyPreview = defineHandler({
@@ -58,7 +58,7 @@ export const visitsNotifyPreview = defineHandler({
   method: "GET",
   path: "/visits/{id}/notify-preview",
   scope: "write",
-  summary: "The message Notify the customer would send for a moved visit, already written: the date-moved words (the office's saved wording when it has one) with the visit's new day, the exact time when one was chosen and the signed one-visit link, and how it would go (a text, or an email when there is no mobile). Nothing is queued or sent.",
+  summary: "The message Notify the customer would send for a moved visit, already written: the date-moved words (the office's saved wording when it has one) with the visit's new day, the exact time when one was chosen and the signed one-visit link, and how it would go (a text, or an email when there is no phone number). Nothing is queued or sent.",
   input: idInput,
   output: PreviewOut,
   async run(ctx, input) {
@@ -86,7 +86,7 @@ export const visitsNotifyMove = defineHandler({
   method: "POST",
   path: "/visits/{id}/notify",
   scope: "write",
-  summary: "Tell the customer their visit moved, with the message `visits.notifyPreview` shows. `text` is the words as the person edited them (a text only); left out, the ready-written words go. A text to the mobile, or the date-moved email when there is no mobile; a customer who replied STOP, or texts paused with no email, is refused in plain words. Records one `visit.notified` event.",
+  summary: "Tell the customer their visit moved, with the message `visits.notifyPreview` shows. `text` is the words as the person edited them (a text only); left out, the ready-written words go. A text to the mobile, or the date-moved email when there is no phone number; a customer who replied STOP, or texts paused with no email, is refused in plain words. Records one `visit.notified` event.",
   input: z.object({ id: Id, text: z.string().trim().min(1).max(NOTE_MAX).optional().describe("The edited words of a text, up to 320 characters, as the preview gave them (with the link). Ignored for an email.") }),
   output: z.object({ channel: z.enum(["sms", "email"]) }),
   async run(ctx, input) {
@@ -104,7 +104,7 @@ export const visitsNotifyMove = defineHandler({
         words = withoutOpening(body)
       }
       const note = await queueNote(ctx.db, { organizationId: ctx.organizationId, customerId: customer.id, visitId: visit.id, text: words, key, sentBy: whoOf(ctx), from: facts.person ?? null })
-      if (!note.ok) throw new ApiError("unprocessable", note.reason === "no-phone" ? "This customer has no mobile number to text." : note.reason === "paused-no-email" ? "Texts are paused and this customer has no email." : "This customer replied STOP, so no texts can go until they reply START.")
+      if (!note.ok) throw new ApiError("unprocessable", note.reason === "no-phone" ? "This customer has no phone number to text." : note.reason === "paused-no-email" ? "Texts are paused and this customer has no email." : "This customer replied STOP, so no texts can go until they reply START.")
     } else {
       const queued = await queueDateMessage(ctx.db, visit, "date-moved", day, { key })
       if (!queued) throw new ApiError("unprocessable", "This customer could not be told")

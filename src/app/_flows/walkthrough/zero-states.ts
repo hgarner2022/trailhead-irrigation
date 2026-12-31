@@ -18,7 +18,7 @@ export const ZERO_STATES: { title: string; states: ZeroState[] }[] = [
       z("empty", "new", "Nothing booked, new customer, April"),
       z("empty", "returning", "Nothing booked, returning, October"),
       z("empty", "offseason", "Nothing booked, January"),
-      z("empty", "alldone", "Season Pass, every visit done"),
+      z("empty", "alldone", "Season Pass, every visit complete"),
       z("empty", "nothingonoffer", "Nothing on offer"),
     ],
   },

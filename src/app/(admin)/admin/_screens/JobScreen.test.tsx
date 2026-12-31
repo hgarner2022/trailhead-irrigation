@@ -60,7 +60,7 @@ const more = async (name: string | RegExp) => {
 describe("the job page", () => {
   it("is titled with its service and who it is for, with the stage and money pills", () => {
     view("job-d")
-    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Repair")
+    expect(page().getByRole("heading", { level: 1 })).toHaveTextContent("Sprinkler repair")
     expect(document.querySelector('[data-slot="record-page"]')).toHaveTextContent(/for .+ · Sold/)
     expect(page().getByRole("link", { name: /Jobs/ })).toHaveAttribute("href", "/admin/jobs")
     for (const name of ["What's included", "Billing", "Messages"]) expect(page().getByRole("region", { name })).toBeInTheDocument()
@@ -108,7 +108,7 @@ describe("the job page", () => {
     view("job-a", { data: withReturnVisit(jobsData, "job-a"), actions: jobActions(), visitActions: visitActions() as VisitActions })
     const rows = [...document.querySelectorAll<HTMLElement>('[data-slot="trip-row"] > button[aria-expanded]')]
     expect(rows).toHaveLength(2)
-    const row = card("Visits").getByRole("button", { name: /Repair.*Thu, Nov 19/ })
+    const row = card("Visits").getByRole("button", { name: /Sprinkler repair.*Thu, Nov 19/ })
     expect(row).toHaveTextContent(/Thu, Nov 19, (Any time|\d+(:\d+)? to \d+(:\d+)? [ap]m), Ryan Garner/)
     expect(row).toHaveTextContent("Scheduled")
     // the visit that leads is open to begin with: its facts and its own buttons, and no panel over the page
@@ -276,7 +276,7 @@ describe("the job page", () => {
   })
 
   it("changes a line's price and quantity in place and says the API's refusal", async () => {
-    const actions = jobActions({ updateLine: vi.fn().mockResolvedValue({ ok: false, message: "That visit is done and paid, so its line cannot change" }) })
+    const actions = jobActions({ updateLine: vi.fn().mockResolvedValue({ ok: false, message: "That visit is complete and paid, so its line cannot change" }) })
     view("job-install", { actions })
     await userEvent.click(card("What's included").getByRole("button", { name: "Edit Controller" }))
     const qty = ask().getByLabelText("Quantity")
@@ -287,7 +287,7 @@ describe("the job page", () => {
     await userEvent.type(price, "250")
     await userEvent.click(ask().getByRole("button", { name: "Save" }))
     expect(actions.updateLine).toHaveBeenCalledWith("l-2", { name: "Controller", description: null, quantity: 2, unitPrice: 250 })
-    expect(await ask().findByText("That visit is done and paid, so its line cannot change")).toBeInTheDocument()
+    expect(await ask().findByText("That visit is complete and paid, so its line cannot change")).toBeInTheDocument()
   })
 
   it("offers Open quote on a job that waits on one to the office, never to a tech", () => {
@@ -372,7 +372,7 @@ describe("the job page", () => {
     expect(items.filter((i) => i === "Cancel job")).toHaveLength(1)
     expect(items).not.toContain("Cancel visit")
     await userEvent.click(screen.getByRole("menuitem", { name: "Cancel job" }))
-    expect(ask().getByRole("heading", { name: /^Cancel .+'s repair/ })).toBeInTheDocument()
+    expect(ask().getByRole("heading", { name: /^Cancel .+'s sprinkler repair/ })).toBeInTheDocument()
     await userEvent.click(ask().getByRole("button", { name: /^Cancel and (text|email) the customer$/ }))
     await waitFor(() => expect(actions.cancelJob).toHaveBeenCalledWith("job-a", { notify: true }))
     expect(cancelVisit).not.toHaveBeenCalled()
@@ -464,7 +464,7 @@ describe("the job page", () => {
   it("lists the property's earlier complete visits as Past visits, a row opening that visit's job, and says First visit here when there are none", () => {
     const { unmount } = view("job-d", { data: jobPageData })
     const past = within(page().getByRole("region", { name: /^Past visits at / }))
-    expect(past.getByRole("link", { name: /Repair/ })).toHaveAttribute("href", "/admin/jobs/job-ana-past")
+    expect(past.getByRole("link", { name: /Sprinkler repair/ })).toHaveAttribute("href", "/admin/jobs/job-ana-past")
     expect(document.body).toHaveTextContent("Replaced a cracked head in zone 5")
     unmount()
     view("job-a", { data: jobPageData })

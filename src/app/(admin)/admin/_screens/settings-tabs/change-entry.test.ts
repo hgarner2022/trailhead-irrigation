@@ -26,7 +26,7 @@ describe("entryOfChange", () => {
 
   it("tells a renamed service from a renamed person by the name", () => {
     expect(entryOfChange(line("Core aeration name", "Core aeration", "Lawn aeration"), names)).toBe("services")
-    expect(entryOfChange(line("Sprinkler repair visit name", "Sprinkler repair visit", "Fall blowout"), names)).toBe("services")
+    expect(entryOfChange(line("Sprinkler repair visit name", "Sprinkler repair", "Fall blowout"), names)).toBe("services")
     expect(entryOfChange(line("Hannahn.garner name", "Hannahn.garner", "Hannah Garner"), names)).toBe("people")
   })
 

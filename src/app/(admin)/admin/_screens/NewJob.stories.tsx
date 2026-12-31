@@ -88,7 +88,7 @@ export const SeasonPassFilledIn: Story = {
   args: { initial: filled },
   globals: wide,
   play: async () => {
-    await expect(await screen.findByText("Spring turn-on $165 · July inspection $165 · Fall blowout $135 · invoiced after each visit")).toBeInTheDocument()
+    await expect(await screen.findByText("Spring turn-on $165 · Mid-season inspection $165 · Fall blowout $135 · invoiced after each visit")).toBeInTheDocument()
     await expect(await screen.findByRole("button", { name: "Spring turn-on, Tuesday, May 4" })).toBeInTheDocument()
     await expect(await screen.findByRole("button", { name: "Sell pass" })).toBeEnabled()
   },

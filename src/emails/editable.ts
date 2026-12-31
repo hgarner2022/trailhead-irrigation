@@ -45,12 +45,12 @@ const TEXT_LOCKED = `{opening} Ends with the link to your ${ACCOUNT_NAME} and, o
 const EMAIL_LOCKED = `Above it: the greeting ("Hi Andrea,"). Under it: the day, who is coming and where, the calendar links, a button to your ${ACCOUNT_NAME}, the sign-off and our address. The subject stays as it is.`
 
 export const EDITABLE_MESSAGES: EditableMessage[] = [
-  { key: "date-set", channel: "sms", name: "Day set, text", body: "Your {service} is confirmed for {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
+  { key: "date-set", channel: "sms", name: "Day set, text", body: "Your {service} is booked for {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "date-set", channel: "email", name: "Day set, email", body: "Your {service} is booked for {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "date-moved", channel: "sms", name: "Day moved, text", body: "Your {service} is now {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "date-moved", channel: "email", name: "Day moved, email", body: "Your {service} moved to {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "date-confirm", channel: "sms", name: "A week before, text", body: "Your {service} is coming up on {day} at {time}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
-  { key: "date-confirm", channel: "email", name: "A week before, email", body: "We're confirming your {service}: {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: `${EMAIL_LOCKED} A line about what Ryan does at the visit follows your sentence.` },
+  { key: "date-confirm", channel: "email", name: "A week before, email", body: "Your {service} is booked: {day}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: `${EMAIL_LOCKED} A line about what Ryan does at the visit follows your sentence.` },
   { key: "day-before", channel: "sms", name: "Day before, text", body: "{who} will see you tomorrow at {time} for your {service}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
   { key: "day-before", channel: "email", name: "Day before, email", body: "{who} is coming tomorrow at {time} for your {service}.", required: [], allowed: ["firstName", "service", "address", "day", "time", "who"], locked: EMAIL_LOCKED },
   { key: "on-the-way", channel: "sms", name: "On the way, text", body: "{who} is on the way to {address} for your {service}.", required: [], allowed: ["service", "address", "day", "time", "who"], locked: TEXT_LOCKED },
@@ -124,7 +124,8 @@ const LEGACY_SEEDED = [
  * someone had written them; nobody did, so they read as not saved and today's words go out. Compared in today's placeholders.
  */
 const FORMER_TEXTS: Record<string, string[]> = {
-  "date-set": ["your {service} is {day} at {time}. {who} will be there."],
+  "date-confirm:email": ["We're confirming your {service}: {day}."],
+  "date-set": ["Your {service} is confirmed for {day} at {time}.", "your {service} is {day} at {time}. {who} will be there."],
   "date-moved": ["your {service} moved to {day} at {time}.", "your {service} moved to {day} at {time}. Another day?"],
   "date-confirm": ["your {service} is still {day} at {time}.", "your {service} is still {day} at {time}. Need another day?"],
   "day-before": ["{who} is coming tomorrow at {time} for your {service}.", "{who} is coming tomorrow, {day} at {time}, for your {service}."],
@@ -137,7 +138,7 @@ export function overridesOf(saved: { key: string; channel: Channel; body: string
   for (const m of saved ?? []) {
     if (LEGACY_SEEDED.includes(m.body)) continue
     const body = migratePlaceholders(m.body)
-    if (m.channel === "sms" && FORMER_TEXTS[m.key]?.includes(body)) continue
+    if (FORMER_TEXTS[m.channel === "sms" ? m.key : `${m.key}:${m.channel}`]?.includes(body)) continue
     if (templateProblem(m.key, m.channel, body) === null) out[slot(m.key, m.channel)] = body
   }
   return out

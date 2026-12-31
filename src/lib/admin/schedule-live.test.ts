@@ -19,7 +19,7 @@ describe("the live Schedule's world", () => {
 
   it("puts a visit with a day and a person who takes visits on the calendar, with its real minutes and time", () => {
     const w = scheduleWorldOf(withVisits([visit({ id: "v1" })]), TODAY)
-    expect(w.visits).toEqual([expect.objectContaining({ id: "v1", day: "2026-11-12", personId: "person_truck-1", start: 9 * 60, minutes: 90, kind: "repair", service: "Repair", name: "Andrea" })])
+    expect(w.visits).toEqual([expect.objectContaining({ id: "v1", day: "2026-11-12", personId: "person_truck-1", start: 9 * 60, minutes: 90, kind: "repair", service: "Sprinkler repair", name: "Andrea" })])
     expect(w.meta.v1).toMatchObject({ customer: "Andrea Reyes" })
   })
 
@@ -55,7 +55,7 @@ describe("the live Schedule's world", () => {
   it("lists a one-off with no day under Unscheduled, with its length in words", () => {
     const w = scheduleWorldOf(withVisits([visit({ id: "u1", jobId: "j1", status: "unscheduled", startAt: undefined, startTime: undefined, scheduledOn: undefined, personId: undefined, minutes: 90 })]), TODAY)
     expect(w.visits).toEqual([])
-    expect(w.unscheduled).toEqual([expect.objectContaining({ id: "u1", customer: "Andrea Reyes", service: "Repair", minutes: 90, length: "1 h 30 min" })])
+    expect(w.unscheduled).toEqual([expect.objectContaining({ id: "u1", customer: "Andrea Reyes", service: "Sprinkler repair", minutes: 90, length: "1 h 30 min" })])
   })
 
   it("marks a done visit done and carries Waiting on customer", () => {

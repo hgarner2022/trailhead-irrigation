@@ -73,7 +73,7 @@ describe("Aged receivables on real data", () => {
     const mine = (jobId: string) => rows.filter((r) => r.jobId === jobId)
     expect(mine(sent.jobId)).toMatchObject([{ amount: 145, days: 0, band: "not-due", invoice: { id: invoiceSent.id, number: invoiceSent.number }, customerId: "c100" }])
     expect(mine(late.jobId)).toMatchObject([{ amount: 120, days: 87, band: "over-60", invoice: { id: invoiceLate.id } }])
-    expect(mine(noInvoice.jobId)).toMatchObject([{ amount: 95, days: 0, band: "not-due", service: "Repair", cardFailed: false }])
+    expect(mine(noInvoice.jobId)).toMatchObject([{ amount: 95, days: 0, band: "not-due", service: "Sprinkler repair", cardFailed: false }])
     expect(mine(noInvoice.jobId)[0]).not.toHaveProperty("invoice")
     expect(mine(paid.jobId)).toEqual([])
 

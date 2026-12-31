@@ -34,7 +34,7 @@ export const BookAVisit: Story = {
   render: () => <CustomerPhone start="empty" />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
-    await userEvent.click(await c.findByRole("link", { name: "Book a visit" }))
+    await userEvent.click(await c.findByRole("link", { name: "Book Online" }))
     await expect(await c.findByRole("heading", { name: "Service" })).toBeInTheDocument()
     await expect(c.queryByRole("combobox", { name: "Street address" })).toBeNull()
   },
@@ -50,7 +50,7 @@ const SCREENS: [string, string, string][] = [
 const bookFrom = (step: string, key: string): Story["play"] => async ({ canvasElement }) => {
   const c = within(canvasElement)
   window.postMessage({ walk: "cmd", cmd: "situation", step, key }, "*")
-  await userEvent.click(await c.findByRole("link", { name: /^Book a visit$/ }))
+  await userEvent.click(await c.findByRole("link", { name: /^Book Online$/ }))
   await waitFor(() => expect(where(canvasElement)).toBe("book"))
   await expect(await c.findByRole("heading", { name: /^(Service|Day)$/ })).toBeInTheDocument()
   await expect(c.queryByRole("combobox", { name: "Street address" })).toBeNull()

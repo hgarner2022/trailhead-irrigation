@@ -144,17 +144,17 @@ export const PriceCards: Story = {
           icon={Sun}
           price={dollars(p.turnOn.price)}
           priceUnit={`up to ${p.turnOn.includedZones} zones`}
-          perZoneNote={`+${dollars(p.turnOn.extraZonePrice)} per additional zone`}
+          perZoneNote={`then ${dollars(p.turnOn.extraZonePrice)} a zone`}
           features={["Turn-on and full system check", "Head adjustments and leak check", "Controller programming", "Water efficiency check"]}
           footnote="We walk you through anything that needs fixing, with a price before we leave."
           learnMoreLink={{ href: "/spring-turn-on", label: "What a turn-on covers" }}
         />
         <ServicePriceCard
-          title="Mid-season sprinkler inspection and tune-up"
+          title="Mid-season inspection"
           icon={Search}
           price={dollars(p.inspection.price)}
           priceUnit={`up to ${p.inspection.includedZones} zones`}
-          perZoneNote={`+${dollars(p.inspection.extraZonePrice)} per additional zone`}
+          perZoneNote={`then ${dollars(p.inspection.extraZonePrice)} a zone`}
           features={["Full system check and adjustments", "Coverage gaps, clogged nozzles, zones running long", "Water efficiency check", "A list of anything that needs fixing, priced"]}
           footnote="We walk you through what we found and help you plan what's next."
           learnMoreLink={{ href: "/sprinkler-tune-up", label: "What a tune-up covers" }}

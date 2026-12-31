@@ -96,7 +96,7 @@ export interface GridBlock {
   planned?: { day: string; personId: string; start: number | null }
 }
 
-const SERVICE: Record<VisitKind, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout", repair: "Repair", install: "Installation", other: "Visit" }
+const SERVICE: Record<VisitKind, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout", repair: "Sprinkler repair", install: "Installation", other: "Visit" }
 
 /** A block from a visit that has a day and a person; null otherwise. The street is the caller's (a visit does not carry it). */
 export function blockOf(v: Visit, extra: { title: string } & Partial<Pick<GridBlock, "conflict" | "planned">>): GridBlock | null {

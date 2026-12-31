@@ -153,7 +153,7 @@ describe("SeasonLine in customer mode", () => {
     render(<SeasonLine season={2027} mode="customer" visits={visits} preferences={preferences} today="2027-06-15" />)
     const label = screen.getByRole("img").getAttribute("aria-label") ?? ""
     expect(label).toContain("Your 2027 season")
-    expect(label).toContain("turn-on done on May 3")
+    expect(label).toContain("turn-on complete on May 3")
     expect(label).toContain("inspection scheduled for July 14")
     expect(label).toContain("blowout preference mid October")
   })

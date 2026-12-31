@@ -64,7 +64,7 @@ export const DayFinished: Story = {
   ...phone,
   args: { day: myDay(FINISHED, TODAY) },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Every visit is done.")).toBeInTheDocument()
+    await expect(canvas.getByText("Every visit is complete.")).toBeInTheDocument()
     await expect(canvas.getByRole("heading", { name: /complete today/ })).toBeInTheDocument()
   },
 }

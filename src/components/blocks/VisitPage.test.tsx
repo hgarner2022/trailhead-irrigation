@@ -82,7 +82,7 @@ describe("VisitPage", () => {
   it("a done and paid visit: Paid, each payment in words with a Receipt link to our page, and nothing to change", () => {
     render(
       <VisitPage
-        model={{ ...base, pill: { status: "done", label: "Done" }, dayLine: "Done Tuesday, November 3, 2026.", reschedule: "no", cancel: "no", canCalendar: false, changeLine: null, priceLine: "", label: null, money: { tone: "paid", label: "Paid" }, receipts: [{ id: "pay_1", words: "Paid Nov 3, card $145", href: "/account/receipts/pay_1" }] }}
+        model={{ ...base, pill: { status: "done", label: "Complete" }, dayLine: "Complete Tuesday, November 3, 2026.", reschedule: "no", cancel: "no", canCalendar: false, changeLine: null, priceLine: "", label: null, money: { tone: "paid", label: "Paid" }, receipts: [{ id: "pay_1", words: "Paid Nov 3, card $145", href: "/account/receipts/pay_1" }] }}
         {...slots}
       />,
     )
@@ -93,7 +93,7 @@ describe("VisitPage", () => {
   })
 
   it("an unpaid done visit leads with its invoice and Pay now", () => {
-    render(<VisitPage model={{ ...base, pill: { status: "done", label: "Done" }, reschedule: "no", cancel: "no", canCalendar: false, changeLine: null, priceLine: "", money: { tone: "invoice-sent", label: "Invoice sent, due Dec 1" }, invoice: { id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" } }} {...slots} />)
+    render(<VisitPage model={{ ...base, pill: { status: "done", label: "Complete" }, reschedule: "no", cancel: "no", canCalendar: false, changeLine: null, priceLine: "", money: { tone: "invoice-sent", label: "Invoice sent, due Dec 1" }, invoice: { id: "inv_1", total: 115, dueOn: "2027-12-01", status: "sent", payHref: "/pay/inv_1?token=abc" } }} {...slots} />)
     expect(screen.getByRole("link", { name: "Pay now" })).toHaveAttribute("href", "/pay/inv_1?token=abc")
     // said once, in the banner (customer journeys audit, Nov 30 2026): no Money item repeating it
     expect(screen.queryByText("Invoice sent, due Dec 1")).toBeNull()

@@ -28,7 +28,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "The Season Pass path of the booking form, not an order: nothing is charged at sign-up. It holds the same visits the checkout sells on the day (mid-season the turn-on that is past is left out) with the July add-on and the season total. The pass card opens in place and holds the zones with each visit's price and \"We schedule your visits every season, so you never have to remember.\" A visit that is open now or within a month is booked with a calendar day (the time is texted the day before); every other visit, next season's included, takes Our recommended, Early season or Late season, and \"We'll schedule it about two weeks before and tell you the day and time.\" The preference is kept for every season. Then contact, the card (required, charged after each visit), review (\"Reserve my Season Pass\") and the reserved card with every visit. No opening day is shown. Nothing is sent.",
+          "The Season Pass path of the booking form, not an order: nothing is charged at sign-up. It holds the same visits the checkout sells on the day (mid-season the turn-on that is past is left out) with the July add-on and the season total. The pass card opens in place and holds the zones with each visit's price and \"We schedule your visits every season, so you never have to remember.\" A visit that is open now or within a month is booked with a calendar day (the time is texted the day before); every other visit, next season's included, takes Our recommended, Early season or Late season, and \"We'll schedule it about two weeks before and tell you the day and time.\" The preference is kept for every season. Then contact, the card (required, charged after each visit), review (\"Get a Season Pass\") and the reserved card with every visit. No opening day is shown. Nothing is sent.",
       },
     },
   },
@@ -229,7 +229,7 @@ const confirmApril = on(at("april", { step: "confirm", picks: picked, prefs: { b
     await expect(canvas.getByText("Season total")).toBeInTheDocument()
     await expect(canvas.getByText("$260")).toBeInTheDocument()
     await expect(canvas.getByText(/We schedule your visits every season/)).toBeInTheDocument()
-    await expect(canvas.getByRole("button", { name: "Reserve my Season Pass" })).toBeEnabled()
+    await expect(canvas.getByRole("button", { name: "Get a Season Pass" })).toBeEnabled()
     await expect(canvas.getByText("Visa ending 4242")).toBeInTheDocument()
     await expect(canvas.getByText("Due today")).toBeInTheDocument()
     await expect(canvas.getByText("$0")).toBeInTheDocument()
@@ -385,7 +385,7 @@ export const WholePassPathPhoneTest: Story = {
     // Review is a receipt with no Change links: nothing is due today and the card is charged after each visit
     await expect(c.queryByRole("button", { name: /^Change/ })).toBeNull()
     await expect(await c.findByText("Due today")).toBeInTheDocument()
-    await next("Reserve my Season Pass")
+    await next("Get a Season Pass")
     await expect(await c.findByRole("article", { name: /Season Pass 2027, reserved/ })).toBeInTheDocument()
     await expect(await c.findByText("Preference: Late season, early November")).toBeInTheDocument()
   },

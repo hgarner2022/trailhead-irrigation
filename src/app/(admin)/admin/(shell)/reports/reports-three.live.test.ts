@@ -105,13 +105,13 @@ describe("Products and services on real data", () => {
       expect(workTotals(workRows(facts.visits, ALL, "town")).revenue).toBe(revenue)
       const mine = facts.visits.find((v) => v.id === repair.id)!
       // 290 + 2 x 38 = 366, and 8 percent of the taxable 76 is $6 once tax is collected; the canceled line is nothing
-      expect(mine).toMatchObject({ day: "2027-06-08", service: "Repair", pass: false, amount: collects ? 372 : 366 })
+      expect(mine).toMatchObject({ day: "2027-06-08", service: "Sprinkler repair", pass: false, amount: collects ? 372 : 366 })
       expect(facts.visits.find((v) => v.id === ahead.id)).toBeUndefined()
       expect(facts.visits.filter((v) => v.pass && v.town === "Lafayette")).toMatchObject([{ day: "2027-05-03", service: "Spring turn-on", amount: listed.get(facts.visits.find((v) => v.pass && v.town === "Lafayette")!.id)!.amount }])
       expect(facts.firstDay).toBe(facts.visits[0]!.day)
       // the range and the Job type chip pick the same visits out
       const june = workRows(facts.visits, { from: "2027-06-08", to: "2027-06-08" }, "service", ["one-off"])
-      expect(june.find((r) => r.name === "Repair")!.revenue).toBeGreaterThanOrEqual(mine.amount)
+      expect(june.find((r) => r.name === "Sprinkler repair")!.revenue).toBeGreaterThanOrEqual(mine.amount)
       expect(workTotals(workRows(facts.visits, ALL, "service", ["pass"])).revenue + workTotals(workRows(facts.visits, ALL, "service", ["one-off"])).revenue).toBe(revenue)
     }
     const [org] = await db.select().from(s.organization).where(eq(s.organization.id, ORG))
