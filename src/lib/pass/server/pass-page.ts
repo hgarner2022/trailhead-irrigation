@@ -12,6 +12,10 @@ import { timeShown } from "@/lib/portal/window-told"
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { timeOffersOf } from "@/lib/portal/time-offers"
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
+import { loadCompany } from "@/lib/settings/server/company"
+import { loadVisitFacts } from "@/lib/messaging/data"
+import { calendarLinks } from "@/emails/calendar"
+import { readAppUrl } from "@/lib/env"
 import type { SeasonTiming } from "@/lib/settings/season-windows"
 
 const SEASONS_SHOWN = 6
@@ -48,6 +52,17 @@ export async function loadPassPage(ctx: Ctx, options: { pickDays?: boolean } = {
   const streetOf = (id: string) => homes.filter((h) => h.id === id).map((h) => [h.address, h.town].filter(Boolean).join(", "))[0]
   const passes = details.map((d) => ({ ...passFromApi(d, timing), ...(streetOf(d.propertyId) ? { at: streetOf(d.propertyId) } : {}) }))
   const [pass, ...others] = currentPasses(passes, { homes: homes.map((h) => h.id) }) as [Pass, ...Pass[]]
+  // Google's calendar link says what the visit page's and the messages' say: the street and the visit's own length (`loadVisitFacts`), never the town and a default two hours.
+  const ahead = [pass, ...others].flatMap((p) => p.visits).filter((v) => v.id && v.scheduledOn && !v.completedAt)
+  if (ahead.length > 0) {
+    const [company, origin] = [await loadCompany(ctx.db, ctx.organizationId), readAppUrl()]
+    await Promise.all(
+      ahead.map(async (v) => {
+        const facts = await loadVisitFacts(ctx.db, v.id!, origin)
+        if (facts) v.googleCalendarUrl = calendarLinks(facts, company).googleHref
+      }),
+    )
+  }
   const current = details.find((d) => d.id === pass.id)!
   const pickDays: PassPageData["pickDays"] = {}
   if (options.pickDays !== false && current.status === "active") {

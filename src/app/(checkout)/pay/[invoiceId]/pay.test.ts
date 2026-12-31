@@ -9,7 +9,7 @@ import { visitsCreate } from "@/api/v1/visits/office"
 import { adminKey, apiDb, ctxFor, ORG, writeKey } from "@/api/test-helpers"
 import { ctxForInvoice } from "@/lib/admin/api-ctx"
 import { signToken } from "@/lib/messaging/tokens"
-import { startBillPayment } from "@/lib/stripe/invoice-checkout"
+import { settleFromCardForm, startBillPayment } from "@/lib/stripe/invoice-checkout"
 import { stubStripe } from "@/lib/stripe/test-stripe"
 import { startPayment } from "./actions"
 import PayPage from "./page"
@@ -112,6 +112,23 @@ describe("the pay page's visitor", () => {
     await expect(callApi(ctx, invoicesGet, { id: a.invoice.id })).rejects.toMatchObject({ code: "forbidden" })
     await expect(callApi(ctx, invoicesSend, { jobId: a.visit.jobId })).rejects.toMatchObject({ code: "forbidden" })
     expect(await ctxForInvoice("no-such-bill", { database: () => db })).toBeNull()
+  })
+})
+
+describe("settleFromCardForm, the customer back before Stripe's notice", () => {
+  const [origin, now] = ["https://site.test", new Date("2027-05-10T16:00:00Z")]
+  it("writes nothing with no card form or an unpaid one, and settles a paid one once", async () => {
+    const { invoice } = await sentBill()
+    expect(await settleFromCardForm(db, stubStripe().stripe, invoice.id, origin, now)).toBe(false)
+    const form = stubStripe()
+    await startBillPayment(db, form.stripe, { invoiceId: invoice.id, token: signToken("invoice-pay", invoice.id), origin, now })
+    const session = { id: "cs_1", payment_status: "unpaid", payment_intent: "pi_back", amount_total: 14500, metadata: { purpose: "invoice", invoiceId: invoice.id } }
+    expect(await settleFromCardForm(db, stubStripe({ sessions: { cs_1: session } }).stripe, invoice.id, origin, now)).toBe(false)
+    const paid = stubStripe({ sessions: { cs_1: { ...session, payment_status: "paid" } }, intents: { pi_back: { id: "pi_back", latest_charge: { receipt_url: null }, payment_method: null } } })
+    expect(await settleFromCardForm(db, paid.stripe, invoice.id, origin, now)).toBe(true)
+    expect(await settleFromCardForm(db, paid.stripe, invoice.id, origin, now)).toBe(true)
+    const rows = await db.select().from(s.charge).where(eq(s.charge.jobId, invoice.jobId))
+    expect(rows.map((r) => r.amount)).toEqual([145])
   })
 })
 

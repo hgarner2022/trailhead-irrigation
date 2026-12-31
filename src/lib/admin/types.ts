@@ -343,6 +343,8 @@ export interface PassVisit {
   chargeFailed?: boolean
   /** the signed link to the visit's .ics file, from the API */
   calendarUrl?: string
+  /** Google's "Add to calendar" link, built where the visit's street and length are known; the customer's pass page reads it */
+  googleCalendarUrl?: string
   id?: string
   /** the name of the person who has the visit, "Ryan Garner"; the pass page shows it beside the date */
   personName?: string

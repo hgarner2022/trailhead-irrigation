@@ -39,7 +39,7 @@ export default async function VisitPage({ params, searchParams }: { params: Prom
 
   let ctx: Ctx | null
   if (link) ctx = link
-  else if (t && !signedIn) redirect("/account/sign-in")
+  else if (t && !signedIn) redirect(`/account/sign-in?next=${encodeURIComponent(`/account/visits/${visitId}`)}`)
   else {
     ctx = await customerCtx()
     if (!ctx) return <NotACustomer />

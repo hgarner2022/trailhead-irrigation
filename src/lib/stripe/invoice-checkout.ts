@@ -99,3 +99,16 @@ export async function startBillPayment(db: Database, stripe: Stripe, input: { in
     return { ok: false, message: noCardFormLine(await loadCompany(db, org)) }
   }
 }
+
+/**
+ * The customer is back from Stripe before Stripe's notice has arrived: the card form this invoice opened is read, and if it was paid the payment is written now, the one way the webhook
+ * writes it (`applyInvoicePayment`, safe to run twice). Nothing is charged here.
+ */
+export async function settleFromCardForm(db: Database, stripe: Stripe, invoiceId: string, origin: string, now = new Date()): Promise<boolean> {
+  const [invoice] = await db.select().from(s.invoice).where(eq(s.invoice.id, invoiceId))
+  if (!invoice?.stripeCheckoutSessionId) return false
+  const session = await stripe.checkout.sessions.retrieve(invoice.stripeCheckoutSessionId)
+  if (session.payment_status !== "paid") return false
+  await applyInvoicePayment(db, stripe, invoice.organizationId, session, origin, now)
+  return true
+}
