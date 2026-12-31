@@ -162,7 +162,7 @@ describe("payments.receipt", () => {
     const pay = await callApi(office(), paymentsRecord, { jobId: v.jobId, amount: 145, method: "cash" })
     await db.update(s.invoice).set({ paymentId: pay.id, paidOn: "2027-05-07" }).where(eq(s.invoice.id, invoice.id))
     const receipt = await callApi(me(dana), paymentsReceipt, { id: pay.id })
-    expect(receipt.lines).toEqual([{ name: "Repair", quantity: 1, unitPrice: 145 }, { name: "Tax", quantity: 1, unitPrice: 12 }])
+    expect(receipt.lines).toEqual([{ name: "Sprinkler repair", quantity: 1, unitPrice: 145 }, { name: "Tax", quantity: 1, unitPrice: 12 }])
   })
 
   it("builds a printable receipt from a check payment, for its own customer only", async () => {

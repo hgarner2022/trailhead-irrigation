@@ -9,12 +9,12 @@ const pass = (snapshot.passes as Pass[])[3]!
 const timing = pass.timing ?? DEFAULT_TIMING
 const offers = (today: string, voice: "customer" | "admin" = "customer") => {
   const { unmount } = render(<PassActions pass={{ ...pass, timing }} today={today} voice={voice} include={["inspection"]} />)
-  const shown = screen.queryByRole("button", { name: "Add July inspection" }) !== null
+  const shown = screen.queryByRole("button", { name: "Add mid-season inspection" }) !== null
   unmount()
   return shown
 }
 
-describe("Add July inspection is offered only while the server would take it", () => {
+describe("Add mid-season inspection is offered only while the server would take it", () => {
   const { opens, closes } = timing.windows.inspection
   it("to a customer until the day its dates open", () => {
     expect(offers(`${pass.season}-01-05`)).toBe(true)
