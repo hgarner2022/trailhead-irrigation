@@ -69,7 +69,7 @@ export const customersUpdateSelf = defineHandler({
   scope: "write",
   customerSelf: true,
   summary: "A customer changes their own name or mobile. The email on the account is not changed here (the office does that), so a sign-in link only ever goes to an address we have on record.",
-  input: z.object({ firstName: customerFields.firstName.optional(), lastName: customerFields.lastName, phone: customerFields.phone }),
+  input: z.object({ firstName: customerFields.firstName.optional(), lastName: customerFields.lastName, phone: customerFields.phone.nullable().describe("Null removes the mobile.") }),
   output: PortalCustomer,
   async run(ctx, input) {
     const id = mine(ctx)

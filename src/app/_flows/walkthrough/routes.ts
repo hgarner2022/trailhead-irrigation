@@ -27,13 +27,14 @@ export function classifyHref(href: string): Target {
   }
   if (url.origin !== "http://prototype.local" && !HOSTS.includes(url.hostname)) return { where: "outside" }
   const path = url.pathname.replace(/\/$/, "") || "/"
-  if (/^\/(booking|book)(\/|$)/.test(path)) return url.searchParams.get("service") ? { where: "book", service: url.searchParams.get("service")! } : { where: "book" }
-  if (path === "/account/pass") return { where: "pass" }
   // the website's Season Pass entry (the page's button, the calculator) lands in the booking form's pass path, never a form of its own; `?zones=` is the calculator's count
-  if (path === "/season-pass/checkout") {
+  const passEntry = path === "/booking" && url.searchParams.get("service") === "season-pass"
+  if (passEntry || path === "/season-pass/checkout") {
     const zones = Number(url.searchParams.get("zones"))
     return Number.isInteger(zones) && zones > 0 ? { where: "buypass", zones } : { where: "buypass" }
   }
+  if (/^\/(booking|book)(\/|$)/.test(path)) return url.searchParams.get("service") ? { where: "book", service: url.searchParams.get("service")! } : { where: "book" }
+  if (path === "/account/pass") return { where: "pass" }
   if (/^\/quote\/[^/]+$/.test(path)) return { where: "quote" }
   const live = LIVE.find(([re]) => re.test(path))
   if (live) return live[1]

@@ -1,3 +1,4 @@
+import { messageChannel } from "@/lib/messaging/queue"
 // @vitest-environment node
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { eq, and } from "drizzle-orm"
@@ -320,5 +321,16 @@ describe("a time somebody chose is shown at once; a stacked estimate waits for t
     // the office's move stored the fact, so ordering the day cannot restack it; a stack (the app's own estimate, as `orderDay` writes it) carries no fact and is hidden again
     await db.update(s.visit).set({ startTime: "09:00", startChosenBy: null, startChosenAt: null }).where(eq(s.visit.id, v.id))
     expect(await read()).toMatchObject({ window: null })
+  })
+})
+
+describe("a customer clearing their mobile", () => {
+  it("removes it, and a day message then goes by email", async () => {
+    await db.update(s.customer).set({ phone: "+19705550142", email: "dana.test@example.com", contactBy: "text" }).where(eq(s.customer.id, dana))
+    const after = await callApi(me(dana), customersUpdateSelf, { phone: null })
+    expect(after.phone).toBeNull()
+    const [row] = await db.select().from(s.customer).where(eq(s.customer.id, dana))
+    expect(row!.phone).toBeNull()
+    expect(await messageChannel(db, row!, "date-set")).toBe("email")
   })
 })

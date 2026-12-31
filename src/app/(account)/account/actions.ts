@@ -109,10 +109,10 @@ export async function removeMyPhoto(photoId: string): Promise<Result> {
   return { ok: true }
 }
 
-/** The customer's own name and mobile. A blank mobile is left as it is. */
+/** The customer's own name and mobile. A blank mobile is removed (the day messages then go by email). */
 export async function saveContact(fields: { firstName: string; lastName: string; phone: string }): Promise<Result> {
   try {
-    await callApi(await ctxFromAccount(), customersUpdateSelf, { firstName: fields.firstName, lastName: fields.lastName, ...(fields.phone.trim() ? { phone: fields.phone.trim() } : {}) })
+    await callApi(await ctxFromAccount(), customersUpdateSelf, { firstName: fields.firstName, lastName: fields.lastName, phone: fields.phone.trim() || null })
   } catch (error) {
     return failure(error, saveFailedLine(await loadCompany()))
   }
