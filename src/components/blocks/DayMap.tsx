@@ -10,6 +10,7 @@ import { styleOrBlank, webglSupported } from "./day-map-style"
 import { EmptyState } from "./EmptyState"
 import { fillMarker, focusMarker, hereElement, officeMarkers, placeMarkerLabels, spreadPoints, startLabel, type MarkerMode } from "./day-map-markers"
 import { hasPoint, personClass, routeNumbers, stopLine, stopsDescription, townBounds, type HollowStop } from "./day-map-helpers"
+import { drawWaiting, type Pin } from "./day-map-waiting"
 
 // One day's stops on real geography (Home, the Schedule's Map panel and Day view, the team app's Home): open tiles from OpenFreeMap (no key) and ONE numbered pin per visit in its person's colour
 // (the number is the stop's place in that person's route) with its start time beside it, a check once done, the next one emphasised. No route lines and no patches (the owner rejected them, Dec 3 2026);
@@ -26,6 +27,8 @@ export interface DayMapProps {
   onSelect: (visitId: string | undefined) => void
   /** jobs with no day, drawn as hollow pins (the Schedule's Map panel); they are not part of any route */
   hollow?: readonly HollowStop[]
+  /** with it, waiting jobs are one named circle per address, under the visits, and a press reports the job ids there (proposed, docs/plans/2026-12-31-schedule-map.md); left out, they are the plain circles */
+  onPlacePress?: (jobIds: string[]) => void
   /** the pin to light, a stop's id or a hollow stop's id, from outside the map */
   hoverId?: string
   /** the pointer is on a pin (its id) or has left it (undefined) */
@@ -39,19 +42,11 @@ export interface DayMapProps {
   className?: string
 }
 
-interface Pin {
-  marker: Marker
-  el: HTMLDivElement
-  /** what the element was last drawn from, so an unchanged pin is left alone */
-  key: string
-}
-
 /** the room the Home map keeps clear of its day line and the cards that overlap its foot, and of the labels at the right of a pin */
 const MARKER_PADDING = { top: 28, bottom: 128, left: 36, right: 84 }
 const HOVER_PIN = ["ring-4", "ring-primary", "scale-125", "z-10"]
-const HOLLOW_PIN = "flex size-6 cursor-pointer items-center justify-center rounded-full border-2 border-dashed border-navy bg-background shadow-md transition-transform"
 
-export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hoverId, onHover, pinLabel, pinName, markers, className }: DayMapProps) {
+export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPlacePress, hoverId, onHover, pinLabel, pinName, markers, className }: DayMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const MarkerCtor = useRef<typeof Marker | null>(null)
@@ -65,6 +60,13 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
   const select = useRef(onSelect)
   const selected = useRef(selectedId)
   const latest = useRef(stops)
+  const press = useRef(onPlacePress)
+  /** the ids at each waiting place's marker, by its key */
+  const places = useRef(new globalThis.Map<string, string[]>())
+  /** what the view was last fitted to: the same points never move a map the person has panned or zoomed */
+  const framed = useRef("")
+  const hollowFramed = useRef("")
+  const named = Boolean(onPlacePress)
   const [state, setState] = useState<"loading" | "ready" | "unsupported">("loading")
   useEffect(() => {
     select.current = onSelect
@@ -72,6 +74,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
     selected.current = selectedId
     mode.current = markers ?? officeMarkers(stops)
     latest.current = stops
+    press.current = onPlacePress
   })
 
   useEffect(() => {
@@ -106,10 +109,11 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
         // each time sits on the free side of its pin, or is left off when two pins are closer than a label is wide; pins that overlap are moved apart first
         layout.current = () => {
           if (!map) return
-          const at = [...pins.current].map(([id, pin]) => ({ id, ...map!.project(pin.marker.getLngLat()) }))
-          const spread = spreadPoints(at)
-          for (const [id, pin] of pins.current) pin.marker.setOffset(spread.get(id) ?? [0, 0])
-          placeMarkerLabels(pins.current, (point) => map!.project(point), el.getBoundingClientRect(), mode.current.stateOf, selected.current, spread)
+          // named waiting places are laid out with the visits, so neither hides the other; they rank last for a label
+          const all = new globalThis.Map(press.current ? [...pins.current, ...hollowPins.current] : pins.current)
+          const spread = spreadPoints([...all].map(([id, pin]) => ({ id, ...map!.project(pin.marker.getLngLat()) })))
+          for (const [id, pin] of all) pin.marker.setOffset(spread.get(id) ?? [0, 0])
+          placeMarkerLabels(all, (point) => map!.project(point), el.getBoundingClientRect(), (id) => (places.current.has(id) ? "done" : mode.current.stateOf(id)), selected.current, spread)
         }
         map.on("moveend", () => layout.current())
         MarkerCtor.current = MapMarker
@@ -125,6 +129,8 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
       livePins.clear()
       hereDot.current = null
       liveHollow.clear()
+      framed.current = ""
+      hollowFramed.current = ""
       map?.remove()
     }
   }, [])
@@ -158,6 +164,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
         pinEl.setAttribute("tabindex", "0")
         pinEl.setAttribute("aria-label", name)
         fillMarker(pinEl, { number: numbers.get(stop.id) ?? "", time: label, state, colour, focused: stop.id === selected.current })
+        if (named) pinEl.style.zIndex = "2"
       }
       const existing = pins.current.get(stop.id)
       if (existing?.key === key) return
@@ -183,13 +190,16 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
     })
     hereDot.current?.remove()
     hereDot.current = m.here ? new MarkerClass({ element: hereElement() }).setLngLat([...m.here]).addTo(map) : null
-    if (placed.length > 0) {
+    const frame = placed.map((s) => `${s.lng},${s.lat}`).join("|") + (m.here ? `|${m.here}` : "")
+    const moved = frame !== framed.current
+    framed.current = frame
+    if (placed.length > 0 && moved) {
       const lngs = [...placed.map((s) => s.lng), ...(m.here ? [m.here[0]] : [])]
       const lats = [...placed.map((s) => s.lat), ...(m.here ? [m.here[1]] : [])]
       map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: MARKER_PADDING, maxZoom: 14, duration: 0 })
     }
     layout.current()
-  }, [state, stops, people])
+  }, [state, stops, people, named])
 
   // The chosen pin is emphasised and moved to the middle of the map (the card or the row beside the map says the rest).
   useEffect(() => {
@@ -203,47 +213,37 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], hover
     eased.current = selectedId
   }, [state, stops, selectedId])
 
-  // Hollow pins are the jobs with no day: dashed rings at their points, kept by id like the stops' pins.
+  // Hollow pins are the jobs with no day: dashed rings at their points, kept by id like the stops' pins. With `onPlacePress` the jobs at one address share a named circle that can be pressed.
   useEffect(() => {
     const map = mapRef.current
     const MarkerClass = MarkerCtor.current
     if (state !== "ready" || !map || !MarkerClass) return
-    const keep = new Set(hollow.map((h) => h.id))
-    for (const [id, pin] of hollowPins.current) {
-      if (!keep.has(id)) {
-        pin.marker.remove()
-        hollowPins.current.delete(id)
-      }
+    const { list, places: at } = drawWaiting(MarkerClass, map, hollowPins.current, hollow, {
+      named,
+      onHover: (id) => hover.current?.(id),
+      onPress: (id) => press.current?.(places.current.get(id) ?? [id]),
+    })
+    places.current = at
+    const frame = `${stops.filter(hasPoint).length}|${list.map((p) => `${p.lng},${p.lat}`).join("|")}`
+    const moved = frame !== hollowFramed.current
+    hollowFramed.current = frame
+    if (moved && stops.filter(hasPoint).length === 0 && list.length > 0) {
+      const lngs = list.map((p) => p.lng)
+      const lats = list.map((p) => p.lat)
+      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: named ? MARKER_PADDING : 60, maxZoom: 14, duration: 0 })
     }
-    for (const h of hollow) {
-      const key = `${h.lng},${h.lat}`
-      const existing = hollowPins.current.get(h.id)
-      if (existing?.key === key) continue
-      if (existing) {
-        existing.marker.setLngLat([h.lng, h.lat])
-        existing.key = key
-        continue
-      }
-      const pin = document.createElement("div")
-      pin.className = HOLLOW_PIN
-      pin.dataset.unscheduled = h.id
-      pin.setAttribute("aria-hidden", "true")
-      pin.addEventListener("mouseenter", () => hover.current?.(h.id))
-      pin.addEventListener("mouseleave", () => hover.current?.(undefined))
-      hollowPins.current.set(h.id, { marker: new MarkerClass({ element: pin }).setLngLat([h.lng, h.lat]).addTo(map), el: pin, key })
-    }
-    if (stops.filter(hasPoint).length === 0 && hollow.length > 0) {
-      const lngs = hollow.map((h) => h.lng)
-      const lats = hollow.map((h) => h.lat)
-      map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 60, maxZoom: 14, duration: 0 })
-    }
-  }, [state, hollow, stops])
+    if (named) layout.current()
+  }, [state, hollow, stops, named])
 
   // A pin lit from outside (a row or a block under the pointer) is ringed and a little larger.
   useEffect(() => {
     if (state !== "ready") return
     for (const [id, pin] of pins.current) pin.el.toggleAttribute("data-hover", id === hoverId)
-    for (const [id, pin] of hollowPins.current) for (const c of HOVER_PIN) pin.el.classList.toggle(c, id === hoverId)
+    for (const [id, pin] of hollowPins.current) {
+      const lit = hoverId !== undefined && (id === hoverId || (places.current.get(id)?.includes(hoverId) ?? false))
+      if (places.current.has(id)) pin.el.toggleAttribute("data-hover", lit)
+      else for (const c of HOVER_PIN) pin.el.classList.toggle(c, lit)
+    }
   }, [state, stops, hollow, hoverId])
 
   if (state === "unsupported") {

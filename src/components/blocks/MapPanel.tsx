@@ -4,6 +4,7 @@ import { useState } from "react"
 import { cn } from "@/lib/utils"
 import type { Person, Visit } from "@/lib/admin/types"
 import { DayMap } from "./DayMap"
+import { MapPlaceCard } from "./MapPlaceCard"
 import { hoursWords } from "@/lib/admin/day-fill"
 import { PeopleMenu } from "./PeopleMenu"
 import { SidePanel } from "./SidePanel"
@@ -23,6 +24,8 @@ export interface MapPanelProps {
   people: Person[]
   /** jobs with no day; pass it to show the hollow pins and their chip */
   unscheduled?: readonly UnscheduledJob[]
+  /** proposed (docs/plans/2026-12-31-schedule-map.md): pass it and waiting jobs are named circles that open a card; its Schedule calls this with the job's id */
+  onSchedule?: (jobId: string) => void
   /** a place the office is looking at but has not booked (Find a time's chosen row), drawn as one more hollow pin whatever the chips say */
   ghost?: { id: string; lat: number; lng: number; name: string } | null
   /** the day the map shows, "Tue, Nov 24": the panel is titled with it */
@@ -46,9 +49,11 @@ export interface MapPanelProps {
 
 const CHIP = "type-admin-label inline-flex min-h-(--control-touch) cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 transition-colors duration-(--motion-fast) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none xl:min-h-9"
 
-export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost, day, days, dayValue, onDayChange, hoverId, onHover, selectedId, onSelect, driving, peopleMenu = true, large, className }: MapPanelProps) {
+export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost, day, days, dayValue, onDayChange, onSchedule, hoverId, onHover, selectedId, onSelect, driving, peopleMenu = true, large, className }: MapPanelProps) {
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set())
   const [showUnscheduled, setShowUnscheduled] = useState(true)
+  const [pressed, setPressed] = useState<readonly string[]>([])
+  const atPlace = onSchedule && showUnscheduled ? (unscheduled ?? []).filter((u) => pressed.includes(u.id)) : []
   const toggle = (id: string) => setHidden((h) => (h.has(id) ? new Set([...h].filter((x) => x !== id)) : people.length - h.size > 1 ? new Set([...h, id]) : h))
   const shown = stops.filter((s) => !hidden.has(s.personId ?? ""))
   const jobPins = unscheduled && showUnscheduled ? unscheduled.filter((u) => typeof u.lat === "number" && typeof u.lng === "number").map((u) => ({ id: u.id, lat: u.lat!, lng: u.lng!, name: u.customer })) : []
@@ -75,16 +80,21 @@ export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost
             </button>
           )}
         </div>
-        <DayMap
-          stops={shown}
-          people={people}
-          hollow={hollow}
-          hoverId={hoverId ?? undefined}
-          onHover={(id) => onHover?.(id ?? null)}
-          selectedId={selectedId}
-          onSelect={(id) => onSelect?.(id)}
-          className={large ? "h-auto min-h-72 flex-1 lg:h-auto" : "h-[60dvh] min-h-72 lg:h-80"}
-        />
+        {onSchedule && !stops.length && hollow.length > 0 && <p data-slot="map-no-visits" className="type-admin-meta text-muted-foreground">No visits yet.</p>}
+        <div className={cn("relative", large && "flex min-h-72 flex-1 flex-col")}>
+          <DayMap
+            stops={shown}
+            people={people}
+            hollow={hollow}
+            onPlacePress={onSchedule ? (ids) => setPressed(ids) : undefined}
+            hoverId={hoverId ?? undefined}
+            onHover={(id) => onHover?.(id ?? null)}
+            selectedId={selectedId}
+            onSelect={(id) => (setPressed([]), onSelect?.(id))}
+            className={large ? "h-auto min-h-72 flex-1 lg:h-auto" : "h-[60dvh] min-h-72 lg:h-80"}
+          />
+          {atPlace.length > 0 && <MapPlaceCard jobs={atPlace} onSchedule={(id) => (setPressed([]), onSchedule?.(id))} onClose={() => setPressed([])} />}
+        </div>
         {driving && driving.some((d) => d.minutes > 0) && (
           <ul data-slot="map-driving" aria-label="Driving" className="type-admin-body space-y-0.5 tabular-nums text-muted-foreground">
             {driving.filter((d) => d.minutes > 0).map((d) => <li key={d.id}>{`${d.name} ${hoursWords(d.minutes)} driving`}</li>)}
