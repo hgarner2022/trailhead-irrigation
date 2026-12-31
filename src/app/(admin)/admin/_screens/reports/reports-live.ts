@@ -1,3 +1,4 @@
+import { placeOf } from "@/lib/admin/properties"
 import type { AdminData } from "@/lib/admin/types"
 import type { SeasonPassFacts } from "@/lib/reports/season-pass-facts"
 import { passTotals } from "../design/reports/report-models"
@@ -30,7 +31,7 @@ export function unpaidItemsOf(invoiceRows: readonly InvoiceRow[], data: AdminDat
     customerId: r.customerId,
     customer: r.customerName,
     street: r.street ?? "",
-    town: clients.get(r.customerId)?.town ?? "",
+    town: placeOf(clients.get(r.customerId), sold.get(r.jobId)?.propertyId).town ?? "",
     service: r.jobName,
     amount: r.balance,
     completedOn: r.sentOn,
@@ -42,14 +43,15 @@ export function unpaidItemsOf(invoiceRows: readonly InvoiceRow[], data: AdminDat
     const billed = invoiced.get(job.id)
     const amount = job.owed - (billed ?? 0)
     if (amount <= 0 || (billed === undefined && job.money !== "owed" && job.money !== "failed")) continue
-    const client = clients.get(job.customerId)
+    // the job's own home, not the customer's first
+    const at = placeOf(clients.get(job.customerId), sold.get(job.id)?.propertyId)
     const done = data.visits.filter((v) => (v.jobId === job.id || sold.get(job.id)?.visitIds.includes(v.id)) && v.status === "completed" && v.completedOn).map((v) => v.completedOn!).sort()
     items.push({
       id: `job-${job.id}`,
       customerId: job.customerId,
       customer: job.name,
-      street: client?.address ?? "",
-      town: client?.town ?? "",
+      street: at.address ?? "",
+      town: at.town ?? "",
       service: job.title,
       amount,
       completedOn: done.at(-1) ?? today,

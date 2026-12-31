@@ -24,7 +24,7 @@ export interface ChangeNames {
 }
 
 /** The first part of a raw key and the entry that edits it. */
-const KEY_ENTRY: Record<string, ChangeEntry> = { billing: "billing", messages: "messages", seasonPass: "services", windows: "services", company: "company", serviceArea: "serviceArea" }
+const KEY_ENTRY: Record<string, ChangeEntry> = { billing: "billing", messages: "messages", seasonPass: "services", windows: "services", changeOnline: "services", company: "company", serviceArea: "serviceArea" }
 const RAW_KEY = /^[a-z][A-Za-z]*(\.[A-Za-z][A-Za-z0-9-]*)+$/
 
 const FIXED: ReadonlyMap<string, ChangeEntry> = new Map<string, ChangeEntry>([
@@ -53,6 +53,8 @@ export function entryOfChange(change: Pick<SettingsChange, "field" | "from" | "t
   if (RAW_KEY.test(field)) return null
   const fixed = FIXED.get(field)
   if (fixed) return fixed
+  // a deleted record is logged under its own name, which may be a person's or start with a service's: no entry owns it
+  if (change.to === "Deleted" && ["Customer", "Quote", "Request"].includes(change.from)) return null
   // a service added or deleted is logged under its name alone ("Drip check" from "Not a service" to "Added")
   if (change.from === SERVICE_ABSENT || change.from === SERVICE_PRESENT) return "services"
   // a person added or removed is logged under the name alone ("Tech Two" from "Not on the team" to "Added")

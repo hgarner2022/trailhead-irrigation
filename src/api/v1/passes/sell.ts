@@ -71,13 +71,13 @@ export const passesSell = defineHandler({
       if (!found && everyProp.length && isTech(ctx)) throw notFound("Property")
       if (!found) throw new ApiError("unprocessable", "This customer has no address on file; add one first")
       property = found
-      // The zone count just sold is what the yard has; the access note stays as the office last wrote it.
-      if (found.zones !== input.zones) [property] = (await ctx.db.update(s.property).set({ zones: input.zones, updatedAt: ctx.now }).where(eq(s.property.id, found.id)).returning()) as [typeof s.property.$inferSelect]
     }
-    // One pass per home per season: another home of the same customer may have its own.
-    const held = await passHeldAt(ctx.db, { organizationId: org, propertyId: property.id, season })
+    // One pass per home per season: another home of the same customer may have its own. A website checkout nobody finished holds nothing.
+    const held = await passHeldAt(ctx.db, { organizationId: org, propertyId: property.id, season }, { soldOnly: true })
     const street = customerStreet(property.address)
     if (held) throw new ApiError("unprocessable", `${customer.firstName} already holds the ${season} Season Pass, ${held.number}${street ? `, at ${street}` : ""}`)
+    // The zone count just sold is what the yard has (written only once the sale is going through); the access note stays as the office last wrote it.
+    if (property.zones !== input.zones) [property] = (await ctx.db.update(s.property).set({ zones: input.zones, updatedAt: ctx.now }).where(eq(s.property.id, property.id)).returning()) as [typeof s.property.$inferSelect]
 
     // Sold today: the job's `sold_on` is set with the rows, and the access note the office typed is already on the new property.
     const pass = await makePassRows(ctx.db, { organizationId: org, customerId: customer.id, propertyId: property.id, season, onSale, zones: input.zones, inspection: input.inspection, status: "active", source: "office", timing, now: ctx.now })

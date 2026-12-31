@@ -1,11 +1,12 @@
 import "server-only"
 import { receiptLink } from "@/lib/portal/receipt-path"
-import { and, eq, isNull } from "drizzle-orm"
+import { and, asc, eq, isNull } from "drizzle-orm"
 import * as s from "@/db/schema"
 import { readAppUrl } from "@/lib/env"
 import { visitName } from "@/lib/events/names"
 import { recordEventSafe, whoOf } from "@/lib/events/record"
 import { loadJobKind } from "@/lib/jobs/kind-load"
+import { lineTax } from "@/lib/jobs/tax"
 import { setVisitLinePrice } from "@/lib/jobs/write-lines"
 import { baseData, jobAddress, receiptLines, receiptNumber, visitWhoDay } from "@/lib/messaging/data"
 import { queueMessage } from "@/lib/messaging/queue"
@@ -58,6 +59,17 @@ async function settleOpenBill(ctx: Ctx, jobId: string, row: { id: string; method
   }
 }
 
+/** The price that, with its sales tax, comes to `amount`: the money taken is the visit's total. Where the rounding skips that exact total, the one a dollar under, so nothing is left unpaid. */
+async function priceBeforeTax(ctx: Ctx, visitId: string, amount: number): Promise<number> {
+  const rule = await loadTaxRule(ctx.db, ctx.organizationId)
+  const [line] = await ctx.db.select().from(s.lineItem).where(and(eq(s.lineItem.visitId, visitId), isNull(s.lineItem.cancelledAt))).orderBy(asc(s.lineItem.createdAt), asc(s.lineItem.id)).limit(1)
+  if (!line?.taxable || !rule.collectsSalesTax || rule.salesTaxPercent <= 0) return amount
+  const total = (price: number) => price + lineTax({ quantity: 1, unitPrice: price, taxable: true }, rule)
+  let price = Math.floor(amount / (1 + rule.salesTaxPercent / 100))
+  while (total(price + 1) <= amount) price++
+  return price
+}
+
 /**
  * Money the office was handed (check, Venmo or cash) as a succeeded payment row on the job: the one path under
  * `payments.record` and Done's "paid by" choices. A visit with no price yet takes the amount as its
@@ -106,7 +118,7 @@ export async function recordOfficePayment(ctx: Ctx, input: OfficePayment) {
     unpriced = price === 0
   }
   // A visit nothing has priced takes the amount as its price: its line is priced (or made), and the job's total follows from its lines.
-  if (visit && unpriced) await setVisitLinePrice(ctx.db, visit, input.amount, ctx.now)
+  if (visit && unpriced) await setVisitLinePrice(ctx.db, visit, await priceBeforeTax(ctx, visit.id, input.amount), ctx.now)
   const row = await recordPaymentRow(ctx.db, {
     organizationId: ctx.organizationId, jobId: job.id, visitId: visit?.id ?? null, customerId: job.customerId,
     amount: input.amount, method: input.method, reference: input.reference, paidOn: input.paidOn, status: "succeeded", once: `office:${job.id}:${seen.length}`, now: ctx.now,

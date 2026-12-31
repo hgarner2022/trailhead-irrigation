@@ -164,7 +164,7 @@ export function NewJob({ data, today, open, onOpenChange, customerId, actions, i
             )}
           </div>
 
-          {isPass && <NewJobPass data={data} today={today} choice={choice} actions={actions} initial={initial.pass} onDone={done} field={Boolean(field)} />}
+          {isPass && <NewJobPass key={choice.propertyId ?? choice.chosen ?? "new"} data={data} today={today} choice={choice} actions={actions} initial={initial.pass} onDone={done} field={Boolean(field)} />}
           {group && service && (
             <NewJobService
               key={group.id}

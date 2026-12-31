@@ -77,6 +77,7 @@ export async function carryPassesOn(db: Database, input: { organizationId: strin
       zones: property.zones ?? 6,
       inspection,
       ...passPreferences(mine),
+      inspectionPreference: mine.find((v) => v.kind === "inspection")?.preference ?? undefined,
       ...carried,
       status: "active",
       source: "renewal",
