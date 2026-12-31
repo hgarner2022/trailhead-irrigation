@@ -52,7 +52,7 @@ describe("chargeVisit", () => {
     expect(mail!.to).toMatch(/^maya\d+@example.com$/)
     expect(mail!.body).toContain("$145")
     expect(mail!.body).toMatch(/Paid: \$145 \(Visa ending 4242, /)
-    expect(mail!.body).toMatch(/Where: .+\n(Done: .+\n)?Receipt: R-[0-9A-F]{8}\n/)
+    expect(mail!.body).toMatch(/Where: .+\n(Complete: .+\n)?Receipt: R-[0-9A-F]{8}\n/)
     expect(mail!.body).toMatch(/Total {2,}\$145\n/)
     expect(mail!.body).not.toMatch(/Season Pass|TH-\d{4}/)
     // A success clears the customer's failure mark.
@@ -136,7 +136,7 @@ describe("chargeVisit", () => {
     expect(await chargeVisit(db, stripe, p.blowout, opts)).toBe("no-card")
   })
 
-  it("owes nothing when the visit's line was canceled after Done: no Stripe call, no payment row, no email", async () => {
+  it("owes nothing when the visit's line was canceled after Complete: no Stripe call, no payment row, no email", async () => {
     const p = await activePass()
     await db.update(s.visit).set({ status: "completed" }).where(eq(s.visit.id, p.turnOn))
     await db.update(s.lineItem).set({ cancelledAt: NOW }).where(eq(s.lineItem.visitId, p.turnOn))

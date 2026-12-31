@@ -102,8 +102,8 @@ export const ProductsServices: Story = {
     await expect(canvas.getByText(/Counted on complete visits/)).toBeVisible()
     const total = () => canvasElement.querySelector("[data-slot=data-grid-total]")?.textContent
     const before = total()
-    await userEvent.click(canvas.getByRole("radio", { name: "By town" }))
-    await expect(await canvas.findByRole("columnheader", { name: /Town/ })).toBeVisible()
+    await userEvent.click(canvas.getByRole("radio", { name: "By city" }))
+    await expect(await canvas.findByRole("columnheader", { name: /City/ })).toBeVisible()
     await expect(total()).toBe(before)
     // back to where the story opens, so the page a reader lands on is By service
     await userEvent.click(canvas.getByRole("radio", { name: "By service" }))
@@ -111,8 +111,8 @@ export const ProductsServices: Story = {
   },
 }
 export const ProductsServicesPhone: Story = { ...page("products-services", phone), name: "Products and services, phone" }
-export const ProductsServicesByTown: Story = { name: "Products and services, by town", globals: laptop, render: () => shell(<ProductsServicesReport visits={WORLD_WORK} today={TODAY} since={APP_START} initialBy="town" />) }
-export const ProductsServicesByTownPhone: Story = { ...ProductsServicesByTown, name: "Products and services, by town, phone", globals: phone }
+export const ProductsServicesByTown: Story = { name: "Products and services, by city", globals: laptop, render: () => shell(<ProductsServicesReport visits={WORLD_WORK} today={TODAY} since={APP_START} initialBy="town" />) }
+export const ProductsServicesByTownPhone: Story = { ...ProductsServicesByTown, name: "Products and services, by city, phone", globals: phone }
 
 /** Requests and what each became, quotes with Jobber's conversion rate and the days to a decision, then the months sent with dollars sent against dollars approved. */
 export const Quotes: Story = { ...page("quotes", laptop), name: "Quotes" }

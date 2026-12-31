@@ -4,7 +4,7 @@ import { ReportList } from "./ReportList"
 
 const GROUPS = [
   { title: "Financial reports", reports: [{ id: "revenue", name: "Revenue", line: "What came in each month, against last year.", href: "/admin/reports/revenue" }, { id: "aged-receivables", name: "Aged receivables", line: "Unpaid invoices and finished jobs, by how late they are.", href: "/admin/reports/aged-receivables" }] },
-  { title: "Work reports", reports: [{ id: "products-services", name: "Products and services", line: "Which services and towns the work comes from.", href: "/admin/reports/products-and-services" }] },
+  { title: "Work reports", reports: [{ id: "products-services", name: "Products and services", line: "Which services and cities the work comes from.", href: "/admin/reports/products-and-services" }] },
   { title: "Client reports", reports: [] },
 ]
 

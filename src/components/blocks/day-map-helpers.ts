@@ -101,10 +101,10 @@ export function routesOf(stops: readonly Stop[]): { personId: string; points: Po
 
 /** "Map of 4 stops: 1 Percy, Erie, blowout; 2 Alicia, Firestone, blowout." The map's accessible name. */
 export function stopsDescription(stops: readonly Visit[]): string {
-  if (stops.length === 0) return "Map with no stops"
+  if (stops.length === 0) return "Map with no visits"
   const numbers = routeNumbers(stops)
   const list = stops.map((s) => `${numbers.get(s.id)} ${s.clientName}, ${s.town}, ${KIND_WORDS[s.kind]}`).join("; ")
-  return `Map of ${stops.length} stop${stops.length === 1 ? "" : "s"}: ${list}.`
+  return `Map of ${stops.length} visit${stops.length === 1 ? "" : "s"}: ${list}.`
 }
 
 /** One line for a stop's popup: "Percy · Erie · blowout". */

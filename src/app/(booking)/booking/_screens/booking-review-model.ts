@@ -104,7 +104,7 @@ export function receiptOf(i: ReviewInput): Omit<BookingReceiptProps, "happens"> 
   const f = i.fields
   const street = f.place?.line1 ?? f.address
   const pass = i.service.kind === "pass"
-  const when = i.quote || i.plan ? undefined : i.callback ? (i.when.trim() ? `No day yet. You asked for: ${i.when.trim()}` : "No day yet.") : i.pick?.day && i.pick.start ? dayAtTime(i.pick.day, i.pick.start) : undefined
+  const when = i.quote || i.plan ? undefined : i.callback ? (i.when.trim() ? `Unscheduled. You asked for: ${i.when.trim()}` : "Unscheduled") : i.pick?.day && i.pick.start ? dayAtTime(i.pick.day, i.pick.start) : undefined
   const facts: (ReceiptFact | null)[] = [
     i.plan?.startsNextSeason ? { label: "Season", value: [String(i.plan.season)] } : null,
     { label: "Address", value: [street, `${i.town ?? ""}${i.town ? ", CO " : ""}${isOnFilePlace(f.place) ? "" : (f.place?.zip ?? "")}`.trim(), ...(!i.quote && i.onFile ? [PROPERTY_MARK.onFile] : [])] },

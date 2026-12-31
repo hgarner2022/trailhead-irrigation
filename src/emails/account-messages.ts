@@ -33,7 +33,7 @@ export function receiptEmail(d: ReceiptData): RenderedEmail {
   const how = d.paidBy ?? d.card
   const facts: [string, string][] = [
     ...(d.address ? ([["Where", d.address]] as [string, string][]) : []),
-    ...(d.day ? ([["Done", doneWords(d.day, d.who)]] as [string, string][]) : []),
+    ...(d.day ? ([["Complete", doneWords(d.day, d.who)]] as [string, string][]) : []),
     ...(d.number ? ([["Receipt", d.number]] as [string, string][]) : []),
     ...(d.invoiceNumber ? ([["Invoice", d.invoiceNumber]] as [string, string][]) : []),
   ]
@@ -60,7 +60,7 @@ const WHY_CARD = `You are getting this about the card in ${account}.`
 
 export function cardFailedEmail(d: CardFailedData): RenderedEmail {
   const lead = d.visitName
-    ? `Your ${d.visitName}${at(d.address)} is done, but your ${d.card ?? "card"} didn't go through${d.amount !== null ? ` for ${dollars(d.amount)}` : ""}.`
+    ? `Your ${d.visitName}${at(d.address)} is complete, but your ${d.card ?? "card"} didn't go through${d.amount !== null ? ` for ${dollars(d.amount)}` : ""}.`
     : `Here is the link to update the card in ${account}.`
   // CP 2: no "right away", no "it takes a minute", no promise of a reply; with no link the phone is the way.
   const how = d.updateUrl ? (d.visitName ? "Add a new card." : "") : `Call or text ${nameOf(d)} at ${phoneOf(d)} to update your card.`

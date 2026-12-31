@@ -80,7 +80,7 @@ export const RYAN_SCREENS: MapScreen[] = [
   s("A tech's day", "A2", `${t}app--team-line`, "rework", "Today a hidden mode with a back line. It becomes the one people control."),
   s("Move or reassign", "A2, R4", `${t}app--reassign-for-an-admin`, "built", "Who first, then the day."),
   s("Another day, Week", "T11, R1", `${t}app--ryan-schedule`, "rework", "What is coming, for Me, a person or Everyone."),
-  s("Unscheduled, Place", "R1, R4", `${t}app--place-from-unscheduled`, "built", "Nothing without a day is lost."),
+  s("Unscheduled, Place", "R1, R4", `${t}app--place-from-unscheduled`, "built", "Nothing unscheduled is lost."),
   s("Needs action (from Home)", "A3, R6", `${t}app--needs-action-for-an-admin`, "built", "Sections with chips and one action a row; a line on Home opens it, filtered."),
   s("Messages (a tab)", "R9", `${t}app--messages-for-an-admin`, "built", "One row per customer, the last message and how it went."),
   s("Thread", "R9, R3", `${t}messages--thread`, "built", "What they were told; Send a message."),

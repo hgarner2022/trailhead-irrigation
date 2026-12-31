@@ -191,7 +191,7 @@ export const PayPath: StoryObj<typeof CustomerPhone> = {
     await expect(await c.findByRole("heading", { level: 1, name: "Address" })).toBeInTheDocument()
     window.postMessage({ walk: "cmd", cmd: "go", step: "account" }, "*")
     await userEvent.click(await c.findByRole("link", { name: /Pay now/ }))
-    await expect(await c.findByText(/for your repair at 480 Briggs St/)).toBeInTheDocument()
+    await expect(await c.findByText(/for your sprinkler repair at 480 Briggs St/)).toBeInTheDocument()
     await expect(await c.findByRole("heading", { name: "What we did" })).toBeInTheDocument()
     await userEvent.click(await c.findByRole("button", { name: /Pay \$145 by card/ }))
     await expect(await c.findByRole("checkbox", { name: "Save my payment method for future use" })).not.toBeChecked()
@@ -218,7 +218,7 @@ export const PaySavedCardPath: StoryObj<typeof CustomerPhone> = {
     // the card on file is a control of the presentation outside the phone; the step opens on the invoice message, whose one link opens the pay page
     window.postMessage({ walk: "cmd", cmd: "payCard", card: "saved" }, "*")
     window.postMessage({ walk: "cmd", cmd: "go", step: "pay" }, "*")
-    await expect(await c.findByText(/Hello from Trailhead Lawn & Irrigation. Your invoice for the repair is \$145/)).toBeInTheDocument()
+    await expect(await c.findByText(/Hello from Trailhead Lawn & Irrigation. Your invoice for the sprinkler repair is \$145/)).toBeInTheDocument()
     await userEvent.click(await c.findByRole("button", { name: "trailheadirrigation.com/p/7k2m" }))
     await userEvent.click(await c.findByRole("button", { name: "Pay $145 with Visa ending 4242" }))
     await expect(await c.findByText(/your payment went through/, undefined, { timeout: 5000 })).toBeInTheDocument()

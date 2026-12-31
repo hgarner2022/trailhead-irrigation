@@ -29,19 +29,19 @@ const BLOWOUT_VISIT: VisitData["visit"] = { ...REPAIR_VISIT, id: "v3", name: "fa
 export const VISIT: VisitData = { ...base, visit: REPAIR_VISIT }
 export const MOVED_ASKED: VisitData = { ...base, visit: { ...REPAIR_VISIT, asked: true } }
 
-export const BOOKING: BookingConfirmationData = { ...base, serviceName: "repair", visit: REPAIR_VISIT }
+export const BOOKING: BookingConfirmationData = { ...base, serviceName: "sprinkler repair", visit: REPAIR_VISIT }
 
 const LINES = [{ name: "Repair", amount: 145, quantity: 1, unitPrice: 145 }]
 
 export const INVOICE: InvoiceData = {
-  ...base, invoiceNumber: "INV-2026-0042", visitName: "repair", address: STREET, who: "Ryan", day: "2027-04-28",
+  ...base, invoiceNumber: "INV-2026-0042", visitName: "sprinkler repair", address: STREET, who: "Ryan", day: "2027-04-28",
   lines: LINES, amount: 145, tax: 0, total: 145, dueOn: "2027-05-12", payUrl: `${ORIGIN}/pay/inv-42?token=abc`,
   // "Include the visit report" is checked when the office sends an invoice, so the invoice carries "What we did" unless it is unchecked (Hannah, Nov 19 and Nov 21 2026)
   report: reportFor("repair", 4, 2),
 }
 
 const RECEIPT: ReceiptData = {
-  ...base, amount: 145, serviceName: "repair", address: STREET, paidOn: "2027-04-29", who: "Ryan", day: "2027-04-28", number: receiptNumber("1a2b3c4d-0000"),
+  ...base, amount: 145, serviceName: "sprinkler repair", address: STREET, paidOn: "2027-04-29", who: "Ryan", day: "2027-04-28", number: receiptNumber("1a2b3c4d-0000"),
   lines: LINES, subtotal: 145, tax: 0, total: 145, invoiceNumber: "INV-2026-0042", card: null, nextLine: "Your fall blowout is planned for early October.", receiptUrl: null,
   // the receipt of that invoice carries the same report (the invoice's checkbox decides; a receipt for a payment with no invoice carries it whenever the visit is done)
   report: reportFor("repair", 4, 2),
@@ -53,9 +53,9 @@ export const RECEIPTS = {
   cash: { ...RECEIPT, paidBy: "cash" } satisfies ReceiptData,
 }
 
-export const REFUND: RefundData = { ...base, amount: 145, serviceName: "repair", address: STREET, card: CARD, refundedOn: "2027-05-03", number: "R-9F8E7D6C" }
+export const REFUND: RefundData = { ...base, amount: 145, serviceName: "sprinkler repair", address: STREET, card: CARD, refundedOn: "2027-05-03", number: "R-9F8E7D6C" }
 
-export const CARD_FAILED: CardFailedData = { ...base, amount: 145, visitName: "repair", card: CARD, address: STREET, updateUrl: "https://billing.stripe.com/s/1" }
+export const CARD_FAILED: CardFailedData = { ...base, amount: 145, visitName: "sprinkler repair", card: CARD, address: STREET, updateUrl: "https://billing.stripe.com/s/1" }
 export const CARD_LINK: CardFailedData = { ...base, amount: null, visitName: null, card: CARD, address: null, updateUrl: "https://billing.stripe.com/s/2" }
 export const CARD_EXPIRING: CardExpiringData = { ...base, card: CARD, cardState: "expires in July 2027", left: 190, updateUrl: "https://billing.stripe.com/s/3" }
 
@@ -72,7 +72,7 @@ const waits = (kind: "turn-on" | "inspection" | "blowout", name: string, amount:
 export const PURCHASE_PREFERENCES: PurchaseConfirmationData = {
   ...PURCHASE,
   lines: [{ name: "Spring turn-on", amount: 145 }, { name: "Mid-season inspection", amount: 145 }, { name: "Fall blowout", amount: 95 }],
-  visits: [waits("turn-on", "spring turn-on", 145, "Our recommended, early May"), waits("inspection", "July inspection", 145, "Our recommended, mid July"), waits("blowout", "fall blowout", 95, "Our recommended, mid October")],
+  visits: [waits("turn-on", "spring turn-on", 145, "Our recommended, early May"), waits("inspection", "mid-season inspection", 145, "Our recommended, mid July"), waits("blowout", "fall blowout", 95, "Our recommended, mid October")],
 }
 /** A pass bought as the turn-on opens: the turn-on on the day and time picked, the blowout on its preference. */
 export const PURCHASE_ONE_DAY: PurchaseConfirmationData = { ...PURCHASE, visits: [PURCHASE.visits[0]!, waits("blowout", "fall blowout", 95, "Our recommended, mid October")] }
@@ -82,8 +82,8 @@ export const BOOKING_NO_ONE: BookingConfirmationData = { ...BOOKING, visit: { ..
 /** The fall blowout of the pass, a visit with no day yet: the signed link opens that visit's page, where the timing choice is. */
 export const PREFERENCE_REQUEST: PreferenceRequestData = { ...base, kind: "blowout", address: STREET, chooseUrl: `${ORIGIN}/account/visits/v3?t=def` }
 export const CANCELLED: CancelledData = { ...base, season: 2027 }
-export const VISIT_CANCELLED: VisitCancelledData = { ...base, serviceName: "repair", address: STREET, day: "2027-04-28", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` }
-export const CANCELED_BY_US: CanceledByUsData = { ...base, serviceName: "repair", address: STREET, day: "2027-04-28", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` }
+export const VISIT_CANCELLED: VisitCancelledData = { ...base, serviceName: "sprinkler repair", address: STREET, day: "2027-04-28", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` }
+export const CANCELED_BY_US: CanceledByUsData = { ...base, serviceName: "sprinkler repair", address: STREET, day: "2027-04-28", paid: 0, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` }
 export const TIPS: TipsData = { origin: ORIGIN, firstName: "Andrea", accountUrl: `${ORIGIN}/account`, unsubscribeUrl: `${ORIGIN}/unsubscribe?token=sample` }
 export const SIGN_IN: SignInData = { origin: ORIGIN, url: `${ORIGIN}/account/sign-in/verify?token=abc123`, host: "www.trailheadirrigation.com" }
 export const PAUSED_TEXT: PlainData = { origin: ORIGIN, firstName: "Andrea", plainBody: "Hey, this is Ryan with Trailhead Lawn & Irrigation. I'm on the way to 480 Briggs St for your repair." }

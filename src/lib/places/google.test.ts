@@ -22,7 +22,7 @@ describe("typedPlace", () => {
 })
 
 describe("parseSecondaryText", () => {
-  it("reads the town and the state off Google's secondary text", () => {
+  it("reads the city and the state off Google's secondary text", () => {
     expect(parseSecondaryText("Erie, CO, USA")).toEqual({ town: "Erie", state: "CO" })
     expect(parseSecondaryText("Erie, CO")).toEqual({ town: "Erie", state: "CO" })
     expect(parseSecondaryText("Old Town, Erie, CO, USA")).toEqual({ town: "Old Town, Erie", state: "CO" })

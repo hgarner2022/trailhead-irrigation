@@ -25,7 +25,7 @@ export function HomeOffers({ offers, wide, quiet = false, book = BOOK_LINKS_OFF 
         </Grid>
         <div>
           <Button asChild variant={quiet ? "outline" : "default"}>
-            <a href={bookLink(book)}>Book a visit</a>
+            <a href={bookLink(book)}>Book Online</a>
           </Button>
         </div>
       </Stack>

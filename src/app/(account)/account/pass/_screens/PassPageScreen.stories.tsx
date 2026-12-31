@@ -104,11 +104,11 @@ export const NoPassLaptop: StoryObj = { globals: wide, render: () => <PassEmptyS
 
 /** "Add July inspection" in April: July is months away, so the dialog asks a timing preference (Our recommended pressed), and we schedule it about two weeks before. */
 export const AddInspectionLater: Story = {
-  name: "Add July inspection, months away",
+  name: "Add mid-season inspection, months away",
   args: { today: "2027-04-14" },
   globals: wide,
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Add July inspection" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Add mid-season inspection" }))
     const dialog = await screen.findByRole("dialog", { name: "Add the mid-season inspection?" })
     await expect(within(dialog).getByRole("button", { name: /^Our recommended/ })).toHaveAttribute("aria-pressed", "true")
     await expect(within(dialog).getByRole("button", { name: /Mid July$/ })).toBeInTheDocument()
@@ -122,11 +122,11 @@ export const AddInspectionLater: Story = {
 }
 /** "Add July inspection" on June 20: July opens in 11 days, so the dialog asks a day and a time on the calendar. */
 export const AddInspectionNow: Story = {
-  name: "Add July inspection, within two weeks",
+  name: "Add mid-season inspection, within two weeks",
   args: { today: "2027-06-20", inspectionDays: sampleInspectionDays("2027-06-20") },
   globals: wide,
   play: async ({ canvas, userEvent, args }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Add July inspection" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Add mid-season inspection" }))
     const dialog = await screen.findByRole("dialog", { name: "Add the mid-season inspection?" })
     await expect(within(dialog).getByText("July 2027")).toBeInTheDocument()
     await expect(within(dialog).queryByText("We'll send you the time the day before.")).toBeNull()

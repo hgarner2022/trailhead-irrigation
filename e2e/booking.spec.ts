@@ -73,7 +73,7 @@ test("a new customer books a repair at an exact time and the office sees it", as
 
   const owner = await (await browser.newContext()).newPage()
   await signIn(owner, OWNER.email, "/admin")
-  await expect(owner.getByRole("link", { name: /Customer change: Booking Walker booked Repair/ })).toBeVisible()
+  await expect(owner.getByRole("link", { name: /Customer change: Booking Walker booked Sprinkler repair/ })).toBeVisible()
   await owner.context().close()
 })
 

@@ -21,11 +21,11 @@ export const canceled = (day: string | null, id: string, serviceName = "spring t
   return { id, channel: "text", body: visitCancelledText(d, LATER) }
 }
 export const invoice = (id: string): FlowText => {
-  const d: InvoiceData = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "480 Briggs St", lines: [{ name: "Repair", amount: priceOf("repair") }], total: priceOf("repair"), dueOn: "2027-04-22", payUrl: `${ORIGIN}/pay/inv_1?token=abc` } as InvoiceData
+  const d: InvoiceData = { ...base, invoiceNumber: "INV-2027-0001", visitName: "sprinkler repair", address: "480 Briggs St", lines: [{ name: "Sprinkler repair", amount: priceOf("repair") }], total: priceOf("repair"), dueOn: "2027-04-22", payUrl: `${ORIGIN}/pay/inv_1?token=abc` } as InvoiceData
   return { id, channel: "text", body: invoiceText(d, LATER) }
 }
 export const receipt = (id: string, paidOn: string): FlowText => {
-  const e = receiptEmail({ ...base, amount: priceOf("repair"), serviceName: "repair", address: "480 Briggs St", paidOn, total: priceOf("repair"), card: "Visa ending 4242", nextLine: "", receiptUrl: null })
+  const e = receiptEmail({ ...base, amount: priceOf("repair"), serviceName: "sprinkler repair", address: "480 Briggs St", paidOn, total: priceOf("repair"), card: "Visa ending 4242", nextLine: "", receiptUrl: null })
   const lines = e.text.split("\n").map((l) => l.trim()).filter(Boolean)
   return { id, channel: "email", subject: e.subject, body: lines.slice(0, 3).join(" ") }
 }

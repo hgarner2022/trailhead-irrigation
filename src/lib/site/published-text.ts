@@ -19,15 +19,15 @@ export const PRICING_MD_TEMPLATE = `#
 | Service | Starting Price | Zone Pricing | What's Included |
 |---|---|---|---|
 | Spring Turn-On + System Check |
-| Mid-Season Sprinkler Inspection & Tune-Up |
+| Mid-season inspection |
 | Core Aeration | **Not offered for the 2026 season** | n/a | Not currently bookable |
 | Winterization (Sprinkler Blowout) |
 
 Repairs found during a seasonal service are priced before any work starts.
 
-## Season Pass (spring turn-on and fall blowout on one schedule; July inspection as an add-on)
+## Season Pass (spring turn-on and fall blowout on one schedule; mid-season inspection as an add-on)
 
-| Zones | Spring Turn-On | Fall Blowout | Season Pass total | With the July inspection add-on |
+| Zones | Spring Turn-On | Fall Blowout | Season Pass total | With the mid-season inspection add-on |
 |---|---|---|---|---|
 | Up to 6 |
 | 7 |
@@ -35,7 +35,7 @@ Repairs found during a seasonal service are priced before any work starts.
 | 9 |
 | 10 |
 | 12 |
-| Each additional zone |
+| Each zone after that |
 
 Two visits on one schedule Trailhead keeps for the customer:
 
@@ -161,7 +161,7 @@ Erie, CO | Longmont, CO | Louisville, CO | Lafayette, CO | Firestone, CO | Broom
 - Water Savings Calculator: https://www.trailheadirrigation.com/smart-controllers/water-savings-calculator
 - Pricing: https://www.trailheadirrigation.com/pricing
 - Water Rebates by City: https://www.trailheadirrigation.com/water-rebates
-- First Freeze Dates by Year (NOAA station data for the six towns; first frost and first hard freeze each fall, used for blowout timing): https://www.trailheadirrigation.com/first-freeze-dates
+- First Freeze Dates by Year (NOAA station data for the six cities; first frost and first hard freeze each fall, used for blowout timing): https://www.trailheadirrigation.com/first-freeze-dates
 - Blog (Irrigation Tips): https://www.trailheadirrigation.com/blog
 - Contact: https://www.trailheadirrigation.com/contact
 - Book a Service: https://www.trailheadirrigation.com/book

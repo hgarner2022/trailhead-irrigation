@@ -11,9 +11,9 @@ const receipt = EMAIL_FIXTURES.receipt as unknown as ReceiptData
 const invoice = EMAIL_FIXTURES.invoice as unknown as InvoiceData
 
 describe("the visit report fixtures match the job page's checklists", () => {
-  it("the repair is REPAIR_STEPS and each pass service is its TRIP_STEPS template, word for word", () => {
+  it("the sprinkler repair is REPAIR_STEPS and each pass service is its TRIP_STEPS template, word for word", () => {
     expect([...REPORT_STEPS.repair]).toEqual([...REPAIR_STEPS])
-    for (const service of ["spring turn-on", "fall blowout", "July inspection"] as const) expect([...REPORT_STEPS[service]]).toEqual([...TRIP_STEPS[service]!])
+    for (const service of ["spring turn-on", "fall blowout", "mid-season inspection"] as const) expect([...REPORT_STEPS[service]]).toEqual([...TRIP_STEPS[service]!])
   })
 })
 

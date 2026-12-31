@@ -80,7 +80,7 @@ export const Hourly: Story = {
   args: { defaultService: "repair" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByLabelText("Sprinkler repair visit price")).toHaveValue(145)
+    await expect(canvas.getByLabelText("Sprinkler repair price")).toHaveValue(145)
     await expect(canvas.getByText("Price an hour")).toBeInTheDocument()
   },
 }
@@ -121,7 +121,7 @@ export const RemoveUsed: Story = {
     const dialog = within(document.body)
     await expect(await dialog.findByText(/If it has never been used, it is deleted/)).toBeInTheDocument()
     await userEvent.click(within(await dialog.findByRole("dialog")).getByRole("button", { name: "Remove service" }))
-    await expect(await canvas.findByText("Sprinkler repair visit has been used, so it is kept and set to Not offered.")).toBeInTheDocument()
+    await expect(await canvas.findByText("Sprinkler repair has been used, so it is kept and set to Not offered.")).toBeInTheDocument()
   },
 }
 

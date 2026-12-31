@@ -71,7 +71,7 @@ describe("bookings.knownAddress: the address alone", () => {
     }
   })
 
-  it("an address not on file, another town's ZIP and an unserved ZIP answer `{ onFile: false }` alone", async () => {
+  it("an address not on file, another city's ZIP and an unserved ZIP answer `{ onFile: false }` alone", async () => {
     for (const q of [at("1 Nowhere Rd"), at(STREET, "80501"), at(STREET, "90210")]) expect(await callApi(visitor(), bookingsKnownAddress, q)).toEqual({ onFile: false })
   })
 

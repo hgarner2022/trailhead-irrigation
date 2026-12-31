@@ -85,7 +85,7 @@ const msg = (id: string, at: string, channel: "email" | "sms", kind: Message["ki
 const event = (id: string, at: string, what: string): TimelineLine => ({ id, at, actor: "Ryan", what, kind: "event" })
 
 /** The checklist template of each service of a pass (Settings › Services builds these). */
-export const TRIP_STEPS: Record<string, readonly string[]> = { "spring turn-on": CHECKLISTS["turn-on"]!, "fall blowout": CHECKLISTS.blowout!, "July inspection": CHECKLISTS.inspection! }
+export const TRIP_STEPS: Record<string, readonly string[]> = { "spring turn-on": CHECKLISTS["turn-on"]!, "fall blowout": CHECKLISTS.blowout!, "mid-season inspection": CHECKLISTS.inspection! }
 
 interface Svc { title: string; service: string; day: string; iso: string; price: number }
 export const SPRING: Svc = { title: "Spring turn-on", service: "spring turn-on", day: "Mon, May 3", iso: "2027-05-03T16:15:00Z", price: 145 }
@@ -166,7 +166,7 @@ export function tripOf(s: Svc, id: string, state: TripState, opts: { day?: strin
  * yet, Schedule is on the row, and the money word is the pass's. Ryan sees what to schedule (Hannah, Nov 20 2026).
  */
 export function preferenceTripOf(s: Svc, id: string, preference: string): TripData {
-  return { id, title: s.title, detail: `Preference: ${preference} · No day yet`, pills: [{ status: "needs-a-day" }], money: "Charged after this visit", actions: [act("Schedule")], preference }
+  return { id, title: s.title, detail: `Preference: ${preference}`, pills: [{ status: "needs-a-day" }], money: "Charged after this visit", actions: [act("Schedule")], preference }
 }
 
 const passColumns: RecordPageColumn[] = [
@@ -249,7 +249,7 @@ export function returnTripOf(): MultiTripData {
     columns: [{ heading: "Where", rows: WHERE }, { heading: "Who", rows: [["Phone", "(970) 555-0123"], ["Who", "Ryan Garner"], ["Card on file", "Visa ending 4242"]] }],
     tripsHeading: "Visits",
     trips: [
-      { id: "t1", title: "Sprinkler repair visit", detail: "Fri, Nov 6 · Ryan · Complete at 2:30 pm", pills: [{ status: "done" }], money: "Paid, card", actions: [] },
+      { id: "t1", title: "Sprinkler repair", detail: "Fri, Nov 6 · Ryan · Complete at 2:30 pm", pills: [{ status: "done" }], money: "Paid, card", actions: [] },
       { id: "t2", title: "Return visit: new valve", detail: "Fri, Nov 13 · Ryan · 9:00 am", pills: [{ status: "scheduled" }], money: null, actions: [act("Move"), act("Mark complete")] },
     ],
     lines: [{ name: "Repair", description: "A visit to find the problem and fix what we can that day.", amount: "$145" }, { name: "Valve replacement", description: "A new zone valve for the front lawn, installed on the return trip.", amount: "$85" }],

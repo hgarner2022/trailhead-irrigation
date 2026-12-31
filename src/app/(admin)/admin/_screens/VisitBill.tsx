@@ -55,7 +55,7 @@ export function SendBill({ jobId, actions }: { jobId: string; actions?: VisitAct
         onClick={() => (actions ? run(() => actions.sendBill(jobId), undefined, "Invoice sent.") : console.info("send an invoice", jobId))}>
         Send an invoice
       </Button>
-      <p className="mt-1 type-admin-body text-muted-foreground">Texts a pay link, or emails it when there is no mobile.</p>
+      <p className="mt-1 type-admin-body text-muted-foreground">Texts a pay link, or emails it when there is no phone number.</p>
       <p role="alert" className={`${FORM_STATUS} mt-1 ${error ? "text-destructive" : "text-muted-foreground"}`}>
         {error || done}
       </p>

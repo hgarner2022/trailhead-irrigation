@@ -66,7 +66,7 @@ describe("HomeScreen", () => {
     // each offer is one whole-card link into the booking with it chosen; Book a visit is the one filled button
     expect(screen.getByRole("link", { name: /^Spring turn-on/ })).toHaveAttribute("href", "/book?service=spring-turn-on")
     expect(screen.getByRole("link", { name: /^Sprinkler repair/ })).toHaveAttribute("href", "/book?service=repair")
-    expect(screen.getAllByRole("link", { name: "Book a visit" })).toHaveLength(1)
+    expect(screen.getAllByRole("link", { name: "Book Online" })).toHaveLength(1)
     // the visits that are done stay the Visits tab's; the Season Pass is sold under the offers with an outline button
     expect(screen.queryByText("Repair")).toBeNull()
     expect(screen.getByRole("heading", { name: "Become a Season Pass holder" })).toBeInTheDocument()
@@ -116,7 +116,7 @@ describe("VisitsScreen", () => {
     expect(coming.getAllByText("$145, charged after the visit")).toHaveLength(1)
     expect(coming.getAllByText("$115, charged after the visit")).toHaveLength(1)
     const past = within(screen.getByRole("region", { name: "Past" }))
-    expect(past.getAllByText("Done")).toHaveLength(2)
+    expect(past.getAllByText("Complete")).toHaveLength(2)
     expect(past.getByText("$145 · Paid")).toBeInTheDocument()
     expect(past.getByRole("link", { name: "Receipt" })).toHaveAttribute("href", "/account/receipts/pay_1")
     expect(past.getByText("Invoice sent, due Apr 22")).toBeInTheDocument()
@@ -147,7 +147,7 @@ describe("VisitsScreen", () => {
   it("says No visits yet with Book a visit when there is nothing", () => {
     render(<VisitsScreen customer={dana} jobs={[]} today={TODAY} />)
     expect(screen.getByText("No visits yet.")).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: "Book a visit" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Book Online" })).toBeInTheDocument()
   })
 
   it("reads a done visit by its done-on day and a visit in another year with the year", () => {
@@ -261,8 +261,8 @@ describe("DetailsScreen", () => {
   it("saves the contact through the action and says it saved", async () => {
     const onSaveContact = vi.fn(async () => ({ ok: true as const }))
     render(<DetailsScreen customer={andrea} onSaveContact={onSaveContact} />)
-    await userEvent.clear(screen.getByLabelText("Mobile"))
-    await userEvent.type(screen.getByLabelText("Mobile"), "9705550100")
+    await userEvent.clear(screen.getByLabelText("Phone"))
+    await userEvent.type(screen.getByLabelText("Phone"), "9705550100")
     await userEvent.click(within(document.querySelector("[data-slot=contact-form]") as HTMLElement).getByRole("button", { name: "Save your details" }))
     expect(onSaveContact).toHaveBeenCalledWith({ firstName: "Andrea", lastName: "Dalton", phone: "9705550100" })
     expect(await screen.findByText("Saved.")).toBeInTheDocument()

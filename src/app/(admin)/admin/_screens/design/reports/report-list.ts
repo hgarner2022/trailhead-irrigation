@@ -10,7 +10,7 @@ export type ReportId = "revenue" | "aged-receivables" | "products-services" | "q
 export const REPORTS: Record<ReportId, { name: string; line: string; href: string }> = {
   revenue: { name: "Revenue", line: "What came in each month, against last year.", href: "/admin/reports/revenue" },
   "aged-receivables": { name: "Aged receivables", line: "Unpaid invoices and finished jobs, by how late they are.", href: "/admin/reports/aged-receivables" },
-  "products-services": { name: "Products and services", line: "Which services and towns the work comes from.", href: "/admin/reports/products-and-services" },
+  "products-services": { name: "Products and services", line: "Which services and cities the work comes from.", href: "/admin/reports/products-and-services" },
   quotes: { name: "Quotes", line: "How many requests and quotes turn into work.", href: "/admin/reports/quotes" },
   "season-pass": { name: "Season Pass", line: "This season against last, and which passes carried on.", href: "/admin/reports/season-pass" },
   efficiency: { name: "Efficiency", line: "How full the days are, and how much of them is driving.", href: "/admin/reports/efficiency" },

@@ -141,7 +141,7 @@ export function VisitPage({ model: m, rescheduleSlot, cancelSlot, calendarSlot, 
           </p>
           {/* with an invoice to pay, Pay now is the one filled button */}
           <Button asChild variant={m.invoice ? "outline" : "default"}>
-            <a href={bookHref}>Book a visit</a>
+            <a href={bookHref}>Book Online</a>
           </Button>
         </section>
       )}

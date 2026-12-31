@@ -69,6 +69,6 @@ export function searchRecords(data: AdminData, today: string, query: string): Se
   // A canceled or skipped visit is not work: it is left out, so a search never offers a day that is gone or calls it "no day yet".
   const days = visitRows(data, today)
     .filter((r) => r.work !== "cancelled" && matches(words, `${r.search} ${r.kindLabel} ${r.passNumber ?? ""}`))
-    .map((r): SearchHit => ({ kind: "visit", id: r.id, title: r.name, detail: r.day ? `${r.kindLabel}, ${dayLabel(r.day)}` : `${r.kindLabel}, no day yet`, href: visitUrl(r.id) }))
+    .map((r): SearchHit => ({ kind: "visit", id: r.id, title: r.name, detail: r.day ? `${r.kindLabel}, ${dayLabel(r.day)}` : `${r.kindLabel}, Unscheduled`, href: visitUrl(r.id) }))
   return [...customers, ...capped(jobs, "job", "jobs", "/admin/jobs"), ...capped(invoices, "invoice", "invoices", "/admin/invoices"), ...capped(days, "visit", "days", "/admin/schedule?view=list")]
 }

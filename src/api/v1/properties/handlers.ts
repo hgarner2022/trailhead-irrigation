@@ -33,7 +33,7 @@ export const propertiesCreate = defineHandler({
   path: "/properties",
   scope: "write",
   status: 201,
-  summary: "Add a property to a customer who has another home, or who moved: the address, the town and what is known about the yard. Their other properties and the work done there stay as they are. An address this customer already has is refused.",
+  summary: "Add a property to a customer who has another home, or who moved: the address, the city and what is known about the yard. Their other properties and the work done there stay as they are. An address this customer already has is refused.",
   input: propertyInput.extend({ customerId: Id }),
   output: PropertyOut,
   async run(ctx, { customerId, address, town, ...yard }) {
@@ -82,7 +82,7 @@ export const propertiesAtAddress = defineHandler({
   method: "POST",
   path: "/properties/at-address",
   scope: "read",
-  summary: "The other customer already at a street address in a town, by name, or null. Give the `propertyId` being corrected, or the `customerId` a property is being added to: that customer is left out.",
+  summary: "The other customer already at a street address in a city, by name, or null. Give the `propertyId` being corrected, or the `customerId` a property is being added to: that customer is left out.",
   input: z.object({ propertyId: Id.optional(), customerId: Id.optional(), address: z.string().trim().min(3).max(200), town: Town }),
   output: z.object({ customer: z.object({ id: z.string(), name: z.string() }).nullable() }),
   async run(ctx, { propertyId, customerId, address, town }) {

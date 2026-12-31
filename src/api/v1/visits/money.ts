@@ -29,7 +29,7 @@ export const visitsMarkClosed = defineHandler({
   async run(ctx, input) {
     const { visit } = await loadVisit(ctx, input.id)
     if (input.undo) {
-      if (visit.status !== "completed") throw new ApiError("unprocessable", "This visit is not marked done")
+      if (visit.status !== "completed") throw new ApiError("unprocessable", "This visit is not marked complete")
       // Nothing is ever deleted: once this visit's money has moved, or may still be moving, the office refunds it from the job and the visit stays Done. A declined card moved nothing.
       // Its money is its own rows, its share of what was paid on the job as a whole (`loadJobCredit`), and any charge on the job still going through. Money for another visit is that visit's.
       const rows = await ctx.db.select({ visitId: s.charge.visitId, status: s.charge.status }).from(s.charge).where(and(eq(s.charge.organizationId, ctx.organizationId), eq(s.charge.jobId, visit.jobId), ne(s.charge.status, "failed")))
@@ -41,7 +41,7 @@ export const visitsMarkClosed = defineHandler({
       const named = open?.lines.flatMap((l) => (l.visitId ? [l.visitId] : [])) ?? []
       if (open && (named.length === 0 || named.includes(visit.id))) await cancelOpenBill(ctx, open)
       // The retry a declined card queued is dropped with the Done.
-      await dropQueuedCharges(ctx.db, visit.id, "marked done was undone", ctx.now)
+      await dropQueuedCharges(ctx.db, visit.id, "marked complete was undone", ctx.now)
       await ctx.db.update(s.visit).set({ status: "scheduled", completedOn: null }).where(eq(s.visit.id, visit.id))
       await recordChange(ctx, { customerId: visit.customerId, jobId: visit.jobId, visitId: visit.id, kind: "done-undone", detail: { name: visitName(visit.kind) } })
       return visitOut(ctx, await loadVisit(ctx, visit.id))
@@ -49,7 +49,7 @@ export const visitsMarkClosed = defineHandler({
     if (visit.status === "completed") return visitOut(ctx, await loadVisit(ctx, visit.id))
     if (!(["scheduled", "not-closed"] as string[]).includes(visit.status)) throw new ApiError("unprocessable", `A ${visit.status} visit cannot be closed`)
     const day = input.completedOn ?? today(ctx)
-    if (day > today(ctx)) throw new ApiError("unprocessable", "Done on can't be in the future.")
+    if (day > today(ctx)) throw new ApiError("unprocessable", "Completed on can't be in the future.")
     await ctx.db.update(s.visit).set({ status: "completed", completedOn: day }).where(eq(s.visit.id, visit.id))
     // a completed visit always has its own copy of the checklist, made as the service has it now (a no-op when it already has one)
     await ensureChecklist(ctx.db, ctx.organizationId, visit.id)

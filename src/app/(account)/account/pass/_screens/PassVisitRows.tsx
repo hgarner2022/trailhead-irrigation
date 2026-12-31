@@ -71,7 +71,7 @@ export function PassVisitRows({ pass, onChangePreference, times, note = true, to
                 {today && visit.id && cancelsOnline(visit, today, cutoffDays) && (
                   <CancelVisitSheet
                     service={row.name}
-                    dayWords={visit.scheduledOn ? longDay(visit.scheduledOn) : "No day yet"}
+                    dayWords={visit.scheduledOn ? longDay(visit.scheduledOn) : "Unscheduled"}
                     consequence={cancelConsequence({ pass: true, otherVisits: 0, paid: 0 })}
                     textAbout={{ name: [pass.firstName, pass.lastName].filter(Boolean).join(" "), address: pass.town, service: row.name, day: visit.scheduledOn ?? null }}
                     onCancel={onCancelVisit?.bind(null, visit.id)}

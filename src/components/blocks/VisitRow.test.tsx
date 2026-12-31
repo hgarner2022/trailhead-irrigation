@@ -22,9 +22,9 @@ describe("VisitRow", () => {
   })
 
   it("adds a Receipt link beside a paid visit that opens our printable page", () => {
-    inList(<VisitRow {...booked} dayWords="Tue, Nov 3, 2026" service="Repair" pill={{ status: "done", label: "Done" }} money="$145 · Paid" tone="paid" receiptHref="/account/receipts/pay_1" />)
+    inList(<VisitRow {...booked} dayWords="Tue, Nov 3, 2026" service="Repair" pill={{ status: "done", label: "Complete" }} money="$145 · Paid" tone="paid" receiptHref="/account/receipts/pay_1" />)
     expect(screen.getByRole("link", { name: "Receipt" })).toHaveAttribute("href", "/account/receipts/pay_1")
-    expect(screen.getByText("Done")).toBeInTheDocument()
+    expect(screen.getByText("Complete")).toBeInTheDocument()
   })
 
   it("strikes the day of a canceled visit and uses the customer's one word for it", () => {

@@ -111,7 +111,7 @@ export const jevPickDays = defineHandler({
   method: "POST",
   path: "/jev/pick-days",
   scope: "read",
-  summary: `Unscheduled: the day and time Jev would choose for each of up to ${MAX_JEV_VISITS} visits that have no day, among the days \`schedule.suggest\` answers, each checked again with \`schedule.check\`. A visit that has a day is never looked at. A visit Jev has no answer for is left out. Only reads.`,
+  summary: `Unscheduled: the day and time Jev would choose for each of up to ${MAX_JEV_VISITS} unscheduled visits, among the days \`schedule.suggest\` answers, each checked again with \`schedule.check\`. A visit that has a day is never looked at. A visit Jev has no answer for is left out. Only reads.`,
   input: z.object({ visitIds: z.array(Id).min(1).max(MAX_JEV_VISITS) }),
   output: z.object({ picks: z.array(Pick.extend({ visitId: Id })) }),
   async run(ctx, input) {

@@ -68,7 +68,7 @@ export function CustomerBilling({ billing, onUpdateCard, onRefund, onRemind, can
   )
   return (
     <SectionCard title="Billing" id="billing-h">
-      <BillingBody line={lineOf(billing)} facts={facts} invoices={invoices} payments={payments} card={cardRow} emptyLine="No invoice or payment yet. They show here when a job is done." onRemind={onRemind} onRefund={onRefund} />
+      <BillingBody line={lineOf(billing)} facts={facts} invoices={invoices} payments={payments} card={cardRow} emptyLine="No invoice or payment yet. They show here when a job is complete." onRemind={onRemind} onRefund={onRefund} />
     </SectionCard>
   )
 }

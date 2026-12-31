@@ -46,7 +46,7 @@ export function HomeMap({ visits, people, className }: { visits: Visit[]; people
           </>
         ) : (
           <p data-slot="home-map-empty" className="flex h-40 items-center justify-center rounded-lg border border-dashed border-border bg-cream type-admin-body text-muted-foreground">
-            No stops left today
+            No visits left today
           </p>
         )}
       </CardContent>

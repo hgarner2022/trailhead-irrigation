@@ -103,7 +103,7 @@ describe("visits.areaDays and visits.pick", () => {
     let texts = (await db.select().from(s.messageLog)).filter((m) => m.visitId === "p3-turn-on")
     expect(texts).toHaveLength(1)
     expect(texts[0]).toMatchObject({ channel: "sms", kind: "date-set", to: "303-555-0100", status: "queued" })
-    expect(texts[0]!.body).toMatch(/Need to move it\? https:\/\/site\.test\/l\/[a-z0-9]{8}/)
+    expect(texts[0]!.body).toMatch(/Pick another day: https:\/\/site\.test\/l\/[a-z0-9]{8}/)
     const second = (await callApi(me(), visitsAreaDays, { id: "p3-turn-on", count: 5 })).days.find((d) => d !== days[0] && d >= "2027-04-22")
     await callApi(me(), visitsPick, { id: "p3-turn-on", day: second! })
     texts = (await db.select().from(s.messageLog)).filter((m) => m.visitId === "p3-turn-on")
@@ -128,7 +128,7 @@ describe("visits.areaDays and visits.pick", () => {
     await setPass(db, "p3", { needsCustomerHome: true })
   })
 
-  it("emails the date when the customer has no mobile number", async () => {
+  it("emails the date when the customer has no phone number", async () => {
     await setPass(db, "p3", { needsCustomerHome: true })
     await db.update(s.customer).set({ phone: null }).where(eq(s.customer.id, customerId))
     await db.update(s.visit).set({ status: "unscheduled", scheduledOn: null, personId: null }).where(eq(s.visit.id, "p3-turn-on"))

@@ -102,7 +102,7 @@ export function BookingBooked({ service, where, channel, phone, email, pick, pho
   const links = (
     <div data-slot="done-links" className="mt-8 flex flex-col items-start">
       <p data-slot="done-account" className="type-body text-muted-foreground">
-        {"Change your day, see receipts and pay in "}
+        {"Pick another day, see receipts and pay in "}
         <Link href="/account" onClick={onOpenAccount ? (e) => (e.preventDefault(), onOpenAccount()) : undefined} className={LINK}>
           your Trailhead account
         </Link>

@@ -97,7 +97,7 @@ export function AgedReceivablesReport({ unpaid, today, initialBands = [], onBack
       { id: "customer", accessorFn: (r) => `${r.customer} ${r.street} ${r.invoice?.number ?? ""}`, header: "Customer", meta: { href: (r) => ((r as OwedRow).invoice ? invoiceHref((r as OwedRow).invoice!.id) : recordHref.job((r as OwedRow).jobId)), csv: (r) => (r as OwedRow).customer }, cell: ({ row: { original: r } }) => <span className="whitespace-nowrap">{r.customer}</span> },
       { id: "invoice", accessorFn: (r) => r.invoice?.number ?? "", header: "Invoice", meta: { csv: (r) => (r as OwedRow).invoice?.number ?? noInvoiceWords(r as OwedRow) }, cell: ({ row: { original: r } }) => (r.invoice ? <span className="whitespace-nowrap">{r.invoice.number}</span> : <span className={r.cardFailed ? "whitespace-nowrap text-destructive" : "whitespace-nowrap text-muted-foreground"}>{noInvoiceWords(r)}</span>) },
       { id: "service", accessorFn: (r) => r.service, header: "Service" },
-      { id: "town", accessorFn: (r) => r.town, header: "Town" },
+      { id: "town", accessorFn: (r) => r.town, header: "City" },
       { id: "due", accessorFn: (r) => r.invoice?.dueOn ?? "", header: "Due", sortUndefined: "last", meta: { csv: (r) => (r as OwedRow).invoice?.dueOn ?? "" }, cell: ({ row: { original: r } }) => (r.invoice ? <span className="whitespace-nowrap">{shortDate(r.invoice.dueOn)}</span> : <span className="sr-only">No due day</span>) },
       { id: "days", accessorFn: (r) => r.days, header: "Days past due", meta: { align: "right", csv: (r) => String((r as OwedRow).days) }, cell: ({ row: { original: r } }) => <span className={r.days > 0 ? "whitespace-nowrap font-medium text-destructive" : "whitespace-nowrap text-muted-foreground"}>{daysWords(r)}</span> },
       { id: "amount", accessorFn: (r) => r.amount, header: "Amount", meta: { align: "right", csv: (r) => String((r as OwedRow).amount), total: sumOf }, cell: ({ row: { original: r } }) => money(r.amount) },
@@ -133,7 +133,7 @@ export function AgedReceivablesReport({ unpaid, today, initialBands = [], onBack
         search={{ column: "customer", placeholder: "Search by name or number" }}
         filters={[
           { column: "band", label: "Age", options: AGE_BANDS.map((b) => ({ value: b.key, label: b.label })) },
-          { column: "town", label: "Town", options: towns.map((t) => ({ value: t, label: t })) },
+          { column: "town", label: "City", options: towns.map((t) => ({ value: t, label: t })) },
         ]}
         defaultFilters={preset.bands.length ? [{ column: "band", values: [...preset.bands] }] : []}
         hiddenColumns={["band", "status"]}

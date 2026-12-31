@@ -87,11 +87,11 @@ describe("a different email at an address on file", () => {
     const { emails, texts } = await sentToBooker(out.visitId)
     expect(emails.map((e) => e.to)).toEqual(["nate@example.com"])
     expect(texts.map((t) => t.to)).toEqual(["+13035550122"])
-    expect(emails[0]!.subject).toMatch(/^Your repair is booked for /)
+    expect(emails[0]!.subject).toMatch(/^Your sprinkler repair is booked for /)
     expect(emails[0]!.text).toContain("Hi Nate,")
     expect(emails[0]!.text).toContain(street)
     expect(emails[0]!.text).toContain("Need to change it? Text Ryan at (303) 555-0000.")
-    expect(texts[0]!.body).toMatch(/^Hey, this is Ryan with Trailhead Lawn & Irrigation\. Your repair is confirmed for [^?]* Reply STOP to opt out\.$/)
+    expect(texts[0]!.body).toMatch(/^Hey, this is Ryan with Trailhead Lawn & Irrigation\. Your sprinkler repair is booked for [^?]* Reply STOP to opt out\.$/)
     // Everything handed to the providers and kept in the queue, less the random text that is the booker's own: their visit's id, the queue items' ids (the once-only keys) and the calendar link's
     // signature. A random id holds any four digits about once in a thousand, which failed this test by chance against the gate code and the card (Dec 26 2026); with those out, no other id may be left.
     const items = await toBooker(out.visitId)

@@ -11,9 +11,9 @@ function Harness(props: Partial<DayFieldProps>) {
 }
 
 describe("DayField", () => {
-  it("reads No day yet, opens the one calendar, and reads the day and time chosen on it", async () => {
+  it("reads Unscheduled, opens the one calendar, and reads the day and time chosen on it", async () => {
     render(<Harness timed clearable />)
-    const field = screen.getByRole("button", { name: "Day, No day yet" })
+    const field = screen.getByRole("button", { name: "Day, Unscheduled" })
     expect(screen.queryByRole("grid")).toBeNull()
     await userEvent.click(field)
     expect(screen.getByRole("grid", { name: /^Day, November 2026/ })).toBeInTheDocument()
@@ -29,7 +29,7 @@ describe("DayField", () => {
     await pickDay(screen, userEvent, "2026-11-25")
     expect(screen.getByRole("button", { name: "Day, Wednesday, November 25 at 9:30 am" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Clear the day" }))
-    expect(screen.getByRole("button", { name: "Day, No day yet" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Day, Unscheduled" })).toBeInTheDocument()
   })
   it("does not offer a day before the first day or after the last, and has no clear button unless asked", async () => {
     render(<Harness defaultOpen to="2026-11-30" />)

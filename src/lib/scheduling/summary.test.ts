@@ -14,7 +14,7 @@ describe("crewSummary", () => {
     expect(crewSummary({ tomorrow: [v("Tech Two", "Erie")], movedInJobber: 0, notMarkedDone: 1 })).toBe("Tomorrow: 1 visit, Tech Two in Erie (1). 1 visit from yesterday is late.")
     expect(crewSummary({ tomorrow: [], movedInJobber: 0, notMarkedDone: 0 })).toBe("Tomorrow: nothing on the calendar.")
   })
-  it("lists three towns with commas and an and", () => {
+  it("lists three cities with commas and an and", () => {
     expect(crewSummary({ tomorrow: [v("Ryan Garner", "Erie"), v("Ryan Garner", "Lafayette"), v("Ryan Garner", "Louisville")], movedInJobber: 0, notMarkedDone: 0 })).toContain("Erie, Lafayette and Louisville (3)")
   })
 })

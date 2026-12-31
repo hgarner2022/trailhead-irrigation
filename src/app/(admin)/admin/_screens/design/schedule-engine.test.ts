@@ -15,7 +15,7 @@ const three = (): Calendar => {
 }
 
 describe("driving", () => {
-  it("is nothing inside one point and a whole number of minutes between towns", () => {
+  it("is nothing inside one point and a whole number of minutes between cities", () => {
     const c = three()
     expect(driveBetween(c.visits[0]!, c.visits[1]!, c.meta)).toBe(0)
     expect(driveBetween(c.visits[1]!, c.visits[2]!, c.meta)).toBeGreaterThan(10)

@@ -28,7 +28,7 @@ describe("field blocks, the sheets", () => {
     expect(pick).toHaveBeenCalledWith("quote")
     await userEvent.click(screen.getByRole("button", { name: "Not now" }))
     expect(later).toHaveBeenCalled()
-    expect(screen.getByLabelText("Mobile")).toHaveAttribute("inputmode", "tel")
+    expect(screen.getByLabelText("Phone")).toHaveAttribute("inputmode", "tel")
     expect(screen.getByLabelText("Unread")).toBeInTheDocument()
   })
   it("AppSignIn: email, then the code; Send link needs an address; UpdateRequired has one button", async () => {

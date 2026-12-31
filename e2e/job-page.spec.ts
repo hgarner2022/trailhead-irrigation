@@ -86,7 +86,7 @@ test("a one-visit job has no Visits card, and its aside has the Property and the
   await expect(property.getByRole("button", { name: "Edit" })).toBeVisible()
   // Nora's other job has a complete visit at this same property
   const past = page.getByRole("region", { name: /^Past visits at / })
-  await expect(past.getByRole("link", { name: /Repair/ })).toHaveAttribute("href", `/admin/jobs/${NJ.two}`)
+  await expect(past.getByRole("link", { name: /repair/i })).toHaveAttribute("href", `/admin/jobs/${NJ.two}`)
   await page.goto(`/admin/jobs/${NJ.two}`)
   await settled(page)
   await expect(page.getByRole("region", { name: "Visits", exact: true })).toBeVisible()

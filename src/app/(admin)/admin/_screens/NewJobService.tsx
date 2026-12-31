@@ -33,9 +33,9 @@ export function servicePriceLine(s: Pick<ServiceItem, "price" | "includedZones" 
   return priceRuleWords(s)!
 }
 
-/** "Booked Tue, Dec 8. Texted Amy." with a day; "Booked, no day yet." without one (nothing is sent). */
+/** "Booked Tue, Dec 8. Texted Amy." with a day; "Booked, unscheduled." without one (nothing is sent). */
 export function bookedLine(day: string, firstName?: string, channel: ContactChannel | null = "text"): string {
-  if (!day) return "Booked, no day yet. Nothing was sent."
+  if (!day) return "Booked, unscheduled. Nothing was sent."
   const d = new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })
   return `Booked ${d}.${firstName && channel ? ` ${sentLine(channel, firstName)}` : ""}`
 }
@@ -226,14 +226,14 @@ export function NewJobService({ data, today, choice, group, service, zones, onZo
           {quoteFirst
             ? "Needs a price before it can be scheduled. The job is made when the quote is approved."
             : day
-              ? "With a day, the customer is told the date by text, or by email with no mobile number."
-              : "No day yet, nothing is sent. The job waits on the Schedule's Unscheduled list."}
+              ? "With a day, the customer is told the date by text, or by email with no phone number."
+              : "Unscheduled, nothing is sent."}
         </p>
       </div>
       {field && <div data-slot="new-job-actions" className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-background px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         {!quoteFirst && (
           <Button type="button" size={field ? "lg" : undefined} className={field ? "min-h-(--control-lg) w-full" : ""} disabled={pending || !ready || t.needsTick} onClick={() => submit()}>
-            {field && first ? (day ? `Book and text ${first}` : `Book ${first}, no day yet`) : "Add job"}
+            {field && first ? (day ? `Book and text ${first}` : `Book ${first}, unscheduled`) : "Add job"}
           </Button>
         )}
         {quotes && (

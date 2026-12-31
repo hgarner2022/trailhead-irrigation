@@ -46,7 +46,7 @@ const repair = (price = 145) => callApi(as(writeKey), visitsCreate, { customerId
 describe("Done on a day", () => {
   it("refuses a done day after today, writing nothing, and takes today and earlier days", async () => {
     const v = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-19", price: 145 })
-    await expect(callApi(as(), visitsMarkClosed, { id: v.id, completedOn: "2027-05-08" })).rejects.toMatchObject({ code: "unprocessable", message: "Done on can't be in the future." })
+    await expect(callApi(as(), visitsMarkClosed, { id: v.id, completedOn: "2027-05-08" })).rejects.toMatchObject({ code: "unprocessable", message: "Completed on can't be in the future." })
     expect(await callApi(as(), visitsGet, { id: v.id })).toMatchObject({ status: "scheduled", completedOn: null })
     expect(await callApi(as(), visitsMarkClosed, { id: v.id, completedOn: "2027-05-07" })).toMatchObject({ status: "completed", completedOn: "2027-05-07" })
   })
@@ -197,7 +197,7 @@ describe("Done with Send an invoice", () => {
     expect(out).toMatchObject({ status: "completed", paymentStatus: "none", payments: [] })
     expect(await db.select().from(s.charge).where(eq(s.charge.visitId, v.id))).toEqual([])
     const [bill] = (await callApi(as(readKey), invoicesList, { jobId: v.jobId })).data
-    expect(bill).toMatchObject({ amount: 145, total: 145, status: "sent", paidOn: null, lines: [{ name: "Repair", unitPrice: 145, visitId: v.id }] })
+    expect(bill).toMatchObject({ amount: 145, total: 145, status: "sent", paidOn: null, lines: [{ name: "Sprinkler repair", unitPrice: 145, visitId: v.id }] })
     const mail = (await db.select().from(s.messageLog)).filter((m) => m.kind === "invoice" && m.key === `invoice-${bill!.id}`)
     expect(mail).toHaveLength(1)
     expect((await db.select().from(s.messageLog)).filter((m) => m.visitId === v.id && m.kind === "receipt")).toEqual([])
@@ -213,7 +213,7 @@ describe("Done with Send an invoice", () => {
     const v = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-25", price: 145 })
     const [first] = await db.select().from(s.visit).where(eq(s.visit.id, v.id))
     await db.insert(s.visit).values({ ...first!, id: `${v.id}-b` })
-    await db.insert(s.lineItem).values({ organizationId: ORG, jobId: v.jobId, visitId: `${v.id}-b`, name: "Repair", quantity: 1, unitPrice: 95 })
+    await db.insert(s.lineItem).values({ organizationId: ORG, jobId: v.jobId, visitId: `${v.id}-b`, name: "Sprinkler repair", quantity: 1, unitPrice: 95 })
     await callApi(as(), visitsMarkClosed, { id: v.id })
     await callApi(as(), visitsMarkClosed, { id: `${v.id}-b` })
     await callApi(as(), invoicesSend, { jobId: v.jobId })
@@ -270,7 +270,7 @@ describe("Done with Send an invoice", () => {
 
     const v = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-06-10", price: 145 })
     await db.update(s.customer).set({ email: null, phone: null }).where(eq(s.customer.id, "c100"))
-    await expect(donePaid(v.id, { method: "bill" })).rejects.toMatchObject({ code: "unprocessable", message: "This customer has no mobile or email to send the invoice to." })
+    await expect(donePaid(v.id, { method: "bill" })).rejects.toMatchObject({ code: "unprocessable", message: "This customer has no phone or email to send the invoice to." })
     await db.update(s.customer).set({ email: "dana@example.com" }).where(eq(s.customer.id, "c100"))
     expect(await db.select().from(s.invoice).where(eq(s.invoice.jobId, v.jobId))).toEqual([])
   })
@@ -280,7 +280,7 @@ describe("Done with Send an invoice", () => {
     const [first] = await db.select().from(s.visit).where(eq(s.visit.id, v.id))
     await db.insert(s.visit).values({ ...first!, id: `${v.id}-later` })
     await db.insert(s.lineItem).values({ organizationId: ORG, jobId: v.jobId, visitId: `${v.id}-later`, name: "Fall blowout", quantity: 1, unitPrice: 95 })
-    await expect(donePaid(v.id, { method: "bill" })).rejects.toMatchObject({ code: "unprocessable", message: "Mark the job done before sending an invoice" })
+    await expect(donePaid(v.id, { method: "bill" })).rejects.toMatchObject({ code: "unprocessable", message: "Mark the job complete before sending an invoice" })
     expect((await callApi(as(readKey), invoicesList, { jobId: v.jobId })).data).toEqual([])
   })
 
@@ -312,8 +312,8 @@ describe("the events Done and the money write", () => {
     const v = await repairOn("2027-07-06")
     await donePaid(v.id, { method: "check", reference: "1043" })
     const [row] = await db.select().from(s.charge).where(eq(s.charge.visitId, v.id))
-    expect(await eventsOf(db, { kind: "visit.done", visitId: v.id })).toMatchObject([{ about: "visit", aboutId: v.id, customerId: "c100", jobId: v.jobId, who: "api", detail: { name: "Repair", completedOn: "2027-05-07" } }])
-    expect(await eventsOf(db, { kind: "payment.succeeded", jobId: v.jobId })).toMatchObject([{ about: "payment", aboutId: row!.id, customerId: "c100", visitId: v.id, who: "api", detail: { amount: 145, method: "check", name: "Repair" } }])
+    expect(await eventsOf(db, { kind: "visit.done", visitId: v.id })).toMatchObject([{ about: "visit", aboutId: v.id, customerId: "c100", jobId: v.jobId, who: "api", detail: { name: "Sprinkler repair", completedOn: "2027-05-07" } }])
+    expect(await eventsOf(db, { kind: "payment.succeeded", jobId: v.jobId })).toMatchObject([{ about: "payment", aboutId: row!.id, customerId: "c100", visitId: v.id, who: "api", detail: { amount: 145, method: "check", name: "Sprinkler repair" } }])
     // Closing it again, or recording the same money again, changes nothing.
     await callApi(as(), visitsMarkClosed, { id: v.id })
     await expect(callApi(as(), paymentsRecord, { jobId: v.jobId, visitId: v.id, amount: 145, method: "check" })).rejects.toMatchObject({ code: "conflict" })
@@ -330,7 +330,7 @@ describe("the events Done and the money write", () => {
     const v = await repairOn("2027-07-08")
     await db.update(s.visit).set({ status: "completed", completedOn: "2027-05-07" }).where(eq(s.visit.id, v.id))
     await callApi(as(), visitsMarkClosed, { id: v.id, undo: true })
-    expect(await eventsOf(db, { kind: "visit.undone", visitId: v.id })).toMatchObject([{ about: "visit", aboutId: v.id, customerId: "c100", jobId: v.jobId, detail: { name: "Repair" } }])
+    expect(await eventsOf(db, { kind: "visit.undone", visitId: v.id })).toMatchObject([{ about: "visit", aboutId: v.id, customerId: "c100", jobId: v.jobId, detail: { name: "Sprinkler repair" } }])
   })
   it("a refund writes payment.refunded about the refund row, naming the payment it reverses; a refused refund writes none", async () => {
     const v = await repairOn("2027-07-09")
@@ -338,7 +338,7 @@ describe("the events Done and the money write", () => {
     const [paid] = await db.select().from(s.charge).where(eq(s.charge.visitId, v.id))
     await callApi(as(), paymentsRefund, { paymentId: paid!.id, amount: 45, reason: "Goodwill" })
     const [refund] = await db.select().from(s.charge).where(eq(s.charge.refundsPaymentId, paid!.id))
-    expect(await eventsOf(db, { kind: "payment.refunded", jobId: v.jobId })).toMatchObject([{ about: "payment", aboutId: refund!.id, customerId: "c100", visitId: v.id, who: "api", detail: { amount: 45, method: "venmo", refunds: paid!.id, reason: "Goodwill", name: "Repair" } }])
+    expect(await eventsOf(db, { kind: "payment.refunded", jobId: v.jobId })).toMatchObject([{ about: "payment", aboutId: refund!.id, customerId: "c100", visitId: v.id, who: "api", detail: { amount: 45, method: "venmo", refunds: paid!.id, reason: "Goodwill", name: "Sprinkler repair" } }])
     await expect(callApi(as(), paymentsRefund, { paymentId: paid!.id, amount: 500 })).rejects.toMatchObject({ code: "unprocessable" })
     expect(await eventsOf(db, { kind: "payment.refunded", jobId: v.jobId })).toHaveLength(1)
   })

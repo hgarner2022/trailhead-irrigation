@@ -112,7 +112,7 @@ export const PlayAddASecond: Story = {
     await expect(add).toBeDisabled()
     await retype(box, "311 s public")
     await userEvent.click(await screen.findByRole("option", { name: /311 S Public Rd/ }))
-    await expect(c.getByLabelText("Town")).toHaveValue("Lafayette")
+    await expect(c.getByLabelText("City")).toHaveValue("Lafayette")
     await userEvent.click(add)
     await expect((await card("Properties")).getByText("311 S Public Rd")).toBeInTheDocument()
   },

@@ -14,14 +14,14 @@ describe("PassPageScreen", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Season Pass")
     expect(screen.getByRole("article", { name: /Season Pass 2027 for Andrea, Erie/ })).toBeInTheDocument()
     expect(rows().map((r) => r.textContent)).toEqual([
-      "Spring turn-on · $145May 3Done",
+      "Spring turn-on · $145May 3Complete",
       "Mid-season inspection · $145July",
       "Fall blowout · $95Preference: Our recommended, mid October Change",
     ])
     // the sentence about when we schedule is said once under the list, not on every line
     expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day and time.")).toHaveLength(1)
     expect(screen.getByText("You pay after each visit, to your Visa ending 4242.")).toBeInTheDocument()
-    expect(document.body.textContent).not.toMatch(/Not scheduled|Scheduled|Completed|Reserved|Week of|Receipt|Unpaid|Paid/)
+    expect(document.body.textContent).not.toMatch(/Unscheduled|Scheduled|Completed|Reserved|Week of|Receipt|Unpaid|Paid/)
     // the card is changed on Details, once; this page keeps no Update card button while the card is good
     expect(screen.queryByRole("button", { name: "Update your card" })).toBeNull()
     expect(screen.queryByText("Card on file")).toBeNull()
@@ -50,7 +50,7 @@ describe("PassPageScreen", () => {
   it("shows the quiet timing banner while we are asking, and the same choice opens from it", () => {
     const onChangePreference = vi.fn()
     render(<PassPageScreen pass={pass} today="2027-09-10" ask="blowout" onChangePreference={onChangePreference} />)
-    const banner = screen.getByRole("region", { name: "Timing for your next visit" })
+    const banner = screen.getByRole("region", { name: "Preference for your next visit" })
     expect(banner).toHaveTextContent("When would you like your fall blowout?")
     expect(banner).toHaveTextContent("We'll schedule it about two weeks before and tell you the day and time.")
     fireEvent.click(within(banner).getByRole("button", { name: /Pick when/ }))
@@ -61,7 +61,7 @@ describe("PassPageScreen", () => {
 
   it("has no banner when nothing is being asked", () => {
     render(<PassPageScreen pass={pass} today="2027-09-10" />)
-    expect(screen.queryByRole("region", { name: "Timing for your next visit" })).toBeNull()
+    expect(screen.queryByRole("region", { name: "Preference for your next visit" })).toBeNull()
   })
 
   it("asks before cancelling and says what cancelling does", () => {

@@ -14,17 +14,17 @@ describe("HomeMap", () => {
     render(<HomeMap visits={[visit("a", "completed"), visit("b", "scheduled")]} people={people} />)
     expect(screen.getByTestId("map")).toBeInTheDocument()
     expect(screen.getByRole("list", { name: "People on the map" })).toBeInTheDocument()
-    expect(screen.queryByText("No stops left today")).toBeNull()
+    expect(screen.queryByText("No visits left today")).toBeNull()
   })
 
-  it("says No stops left today when every stop is done, instead of a blank map", () => {
+  it("says No visits left today when every stop is done, instead of a blank map", () => {
     render(<HomeMap visits={[visit("a", "completed")]} people={people} />)
-    expect(screen.getByText("No stops left today")).toBeInTheDocument()
+    expect(screen.getByText("No visits left today")).toBeInTheDocument()
     expect(screen.queryByTestId("map")).toBeNull()
   })
 
   it("says it too when nothing is booked", () => {
     render(<HomeMap visits={[]} people={people} />)
-    expect(screen.getByText("No stops left today")).toBeInTheDocument()
+    expect(screen.getByText("No visits left today")).toBeInTheDocument()
   })
 })

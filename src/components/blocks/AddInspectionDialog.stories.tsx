@@ -16,7 +16,7 @@ type Story = StoryObj<typeof meta>
 export const Preference: Story = {
   args: { today: "2027-04-14" },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add July inspection" }))
+    await userEvent.click(canvas.getByRole("button", { name: "Add mid-season inspection" }))
     await expect(within(await screen.findByRole("dialog")).getByRole("button", { name: /^Our recommended/ })).toBeInTheDocument()
   },
 }
@@ -25,7 +25,7 @@ export const Preference: Story = {
 export const Day: Story = {
   args: { today: "2027-06-20", days: sampleInspectionDays("2027-06-20") },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add July inspection" }))
+    await userEvent.click(canvas.getByRole("button", { name: "Add mid-season inspection" }))
     await expect(within(await screen.findByRole("dialog")).getByText("July 2027")).toBeInTheDocument()
   },
 }

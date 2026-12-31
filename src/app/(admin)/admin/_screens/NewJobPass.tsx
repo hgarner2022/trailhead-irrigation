@@ -19,7 +19,7 @@ import { FORM_STATUS, useRunner } from "./use-runner"
 // them, a day per visit (blank is Unscheduled), how the money comes, the terms box, Sell pass. The pass is active when the
 // call returns; the sheet closes and the toast says the pass number. The customer block above it is the sheet's.
 
-const NAMES: Record<SeasonPassVisit["key"], string> = { "turn-on": "Spring turn-on", inspection: "July inspection", blowout: "Fall blowout" }
+const NAMES: Record<SeasonPassVisit["key"], string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }
 const ZONE_CHOICES = Array.from({ length: MAX_ZONES - MIN_ZONES + 1 }, (_, i) => MIN_ZONES + i)
 export type PaysBy = NewPassInput["paysBy"]
 const PAYS_BY: { value: PaysBy; label: string }[] = [
@@ -103,7 +103,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
   return (
     <>
       <fieldset>
-        <legend className={LABEL}>Zones and the July inspection</legend>
+        <legend className={LABEL}>Zones and the mid-season inspection</legend>
         <Grid cols={{ base: 2 }} gap="snug" align="stretch">
           <SelectField aria-label="Zones" value={zones} onChange={(e) => setZones(Number(e.target.value))}>
             {ZONE_CHOICES.map((z) => (
@@ -114,7 +114,7 @@ export function NewJobPass({ data, today, choice, actions, initial = {}, onDone,
           </SelectField>
           <label className="flex min-h-(--control-touch) cursor-pointer items-center gap-2 rounded-lg border border-input px-3 type-ui-small has-[:checked]:border-primary has-[:checked]:bg-primary/10">
             <input type="checkbox" checked={inspection} onChange={(e) => setInspection(e.target.checked)} className="size-4 accent-primary" />
-            July inspection
+            Mid-season inspection
           </label>
         </Grid>
         <p data-slot="pass-prices" className="mt-2 type-ui-small text-muted-foreground">

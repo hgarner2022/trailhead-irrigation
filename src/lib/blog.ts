@@ -223,9 +223,9 @@ Rooflines, trees and bushes, walkways and railings, wreaths and garland. [See Ch
     relatedSlugs: ['erie-march-2026-water-restriction', 'new-to-erie-2026-lawn-irrigation-guide', 'erie-lawn-irrigation-month-by-month-guide'],
     content: `## What Erie Just Did, and Why It's Good News
 
-On May 26, Erie's Town Council adopted a new Water Allocation Policy. It is honestly one of the more encouraging things the town has done for irrigation customers this year, because it gives every homeowner a clear playbook for what's coming and how to plan around it.
+On May 26, Erie's Town Council adopted a new Water Allocation Policy. It is honestly one of the more encouraging things Erie has done for irrigation customers this year, because it gives every homeowner a clear playbook for what's coming and how to plan around it.
 
-The short version: Erie is being proactive. Two of the big regional water projects the town has invested in (Chimney Hollow and NISP) are taking longer to come online than originally planned, so the council put together a thoughtful framework to manage water smartly in the meantime. That kind of forward planning is exactly what you want from local leadership.
+The short version: Erie is being proactive. Two of the big regional water projects Erie has invested in (Chimney Hollow and NISP) are taking longer to come online than originally planned, so the council put together a thoughtful framework to manage water smartly in the meantime. That kind of forward planning is exactly what you want from local leadership.
 
 Mayor Andrew Moore [walked through the whole picture in a recent blog post](https://www.moore4erie.com/so/0bPw0cKoS?languageTag=en), and it's worth reading in full if you have ten minutes. If you don't, here's what I took from it as someone who works on Erie irrigation systems every week.
 
@@ -233,7 +233,7 @@ Mayor Andrew Moore [walked through the whole picture in a recent blog post](http
 
 Chimney Hollow Reservoir is the storage project Erie helped fund as a long-term backstop for summer water supply. It is real, it is built, and the first water is already flowing into it. The good news is the infrastructure exists. The timing of when Erie can start drawing from it is still being sorted out.
 
-**Uranium testing.** During initial fill, Northern Water found that natural uranium had leached out of a construction quarry into the pool. Northern Water is working through the testing and treatment process before releasing water downstream to participating towns. The current planning assumption is that Chimney Hollow water arrives in Erie 5 to 6 years from now. That is later than originally hoped, but the upside is that the testing is being done thoroughly. Nobody wants water released before it's clean.
+**Uranium testing.** During initial fill, Northern Water found that natural uranium had leached out of a construction quarry into the pool. Northern Water is working through the testing and treatment process before releasing water downstream to participating cities. The current planning assumption is that Chimney Hollow water arrives in Erie 5 to 6 years from now. That is later than originally hoped, but the upside is that the testing is being done thoroughly. Nobody wants water released before it's clean.
 
 **Building up storage.** The other factor is that this year's snowpack came in lower than usual (the South Platte basin peaked at 42 percent of normal in March), so it takes longer to fill the reservoir to useful levels. A few good winters in a row will change that picture fast.
 
@@ -241,7 +241,7 @@ The takeaway: Chimney Hollow is coming. It just isn't the immediate safety net f
 
 ## The NISP Investment
 
-The Northern Integrated Supply Project (NISP) is the other regional water project Erie has stake in. The town has invested about $30 million in NISP planning and permitting, which signals real long-term thinking. NISP is taking time to deliver, but it's another piece of the long-term water-security puzzle, and Erie is at the table.
+The Northern Integrated Supply Project (NISP) is the other regional water project Erie has stake in. Erie has invested about $30 million in NISP planning and permitting, which signals real long-term thinking. NISP is taking time to deliver, but it's another piece of the long-term water-security puzzle, and Erie is at the table.
 
 ## What the Water Allocation Policy Actually Does
 
@@ -251,9 +251,9 @@ In practical terms:
 
 - The voluntary drought-stage schedule (2 days a week, 8 p.m. to 8 a.m.) is now a known, stable framework. You can plan your watering around it instead of guessing.
 - New development is being managed thoughtfully, which protects existing residents' service.
-- The town is leaning into conservation and efficiency, and there are real rebate dollars on the table for homeowners who want to upgrade.
+- Erie is leaning into conservation and efficiency, and there are real rebate dollars on the table for homeowners who want to upgrade.
 
-This is a plan, not a panic. The town is bridging a real gap with intention, and homeowners have great tools to do their part.
+This is a plan, not a panic. Erie is bridging a real gap with intention, and homeowners have great tools to do their part.
 
 ## What This Means for Your Yard (and the Opportunity in It)
 
@@ -282,7 +282,7 @@ If you are an Erie homeowner reading this, here are the moves that make the bigg
 
 ## Why I'm Optimistic About the Next Few Years
 
-Erie has invested in big infrastructure, the town leadership is planning thoughtfully, and homeowners have more tools and rebates than ever to make their yards efficient and beautiful. The Water Allocation Policy gives all of us a clear road map.
+Erie has invested in big infrastructure, its leaders are planning thoughtfully, and homeowners have more tools and rebates than ever to make their yards efficient and beautiful. The Water Allocation Policy gives all of us a clear road map.
 
 Honestly, I think Erie homeowners who take a little action on their systems over the next year are going to come out of this period with yards that look better, water bills that are lower, and a lot more confidence about how their landscape handles a tough summer.
 
@@ -294,7 +294,7 @@ Mayor Moore's full post is worth a read for the policy context: [State of Erie's
     title: "The Erie Lawn & Irrigation Playbook: A Month-by-Month Guide for Front Range Homeowners",
     metaTitle: "Erie Lawn & Irrigation: A Month-by-Month Guide",
     date: '2026-05-19',
-    excerpt: "What your lawn and sprinkler system actually need, month by month, in Erie and the surrounding Front Range towns. Built around Colorado's drought reality, clay soil, and the cool-season grass cycle, with specific actions for each month and the common mistakes I see homeowners make.",
+    excerpt: "What your lawn and sprinkler system actually need, month by month, in Erie and the surrounding Front Range cities. Built around Colorado's drought reality, clay soil, and the cool-season grass cycle, with specific actions for each month and the common mistakes I see homeowners make.",
     metaDescription:
       "What your lawn and sprinkler system need each month in Erie and the Front Range, built around clay soil, drought rules and the cool-season grass cycle.",
     image: "/images/healthy-lawn-closeup.jpg",
@@ -302,7 +302,7 @@ Mayor Moore's full post is worth a read for the policy context: [State of Erie's
     relatedSlugs: ['new-to-erie-2026-lawn-irrigation-guide', 'spring-sprinkler-startup-colorado', 'when-to-winterize-sprinklers-colorado'],
     content: `## Why a Month-by-Month Guide
 
-Most lawn and sprinkler advice is written for a generic American climate that does not exist. Erie sits at about 5,000 feet, on heavy clay soil, in a town that runs out of water if everyone turns on their sprinklers a week early. The cool-season grasses that fill our yards have a different growth curve than warm-season grasses, and the calendar of what to do with your system here looks nothing like what a national lawn-care blog will tell you.
+Most lawn and sprinkler advice is written for a generic American climate that does not exist. Erie sits at about 5,000 feet, on heavy clay soil, in a place that runs out of water if everyone turns on their sprinklers a week early. The cool-season grasses that fill our yards have a different growth curve than warm-season grasses, and the calendar of what to do with your system here looks nothing like what a national lawn-care blog will tell you.
 
 This is the playbook I run for my own customers, broken down month by month. Some months you do almost nothing. A few months you do almost everything. Knowing which is which is most of the battle.
 
@@ -330,7 +330,7 @@ Common mistake: assuming the system will start up the same way it shut down. Hea
 
 ## March: The Dangerous Month in Erie
 
-This is the month that nearly broke Erie's water system in 2026. Carter Lake, where Erie gets its summer water through the Colorado-Big Thompson Project, does not open until April 1. Before that date, the town is running on a winter supply capacity that gets overwhelmed the moment a few thousand homeowners flip their sprinklers on early. [The full story is in this post](/blog/erie-march-2026-water-restriction).
+This is the month that nearly broke Erie's water system in 2026. Carter Lake, where Erie gets its summer water through the Colorado-Big Thompson Project, does not open until April 1. Before that date, Erie is running on a winter supply capacity that gets overwhelmed the moment a few thousand homeowners flip their sprinklers on early. [The full story is in this post](/blog/erie-march-2026-water-restriction).
 
 What to do this month: do not turn the system on. I do not care how warm March feels. Your lawn does not need water. The crown is starting to wake up but the roots are doing the work, and they have all the soil moisture they need from snowmelt.
 
@@ -396,7 +396,7 @@ Common mistake: panic watering. A lawn that looks rough in July does not need to
 
 ## August: Late-Summer Drought Risk
 
-If a drought stage is going to escalate, late July through August is when it happens. Reservoir levels drop, river flows fall, and the town pulls whatever lever it has.
+If a drought stage is going to escalate, late July through August is when it happens. Reservoir levels drop, river flows fall, and your water provider pulls whatever lever it has.
 
 Watering target: stay at 1.25 to 1.5 inches per week unless restrictions change it for you.
 
@@ -439,7 +439,7 @@ Common mistake: getting cocky about a warm October and leaving water in the line
 
 ## November: Winterization Month
 
-This is the most important system task of the year. Do not skip it. Frozen pipes and cracked valves cost $500 to $1,500 to repair, and the repairs sit in line behind every other broken system in town next spring.
+This is the most important system task of the year. Do not skip it. Frozen pipes and cracked valves cost $500 to $1,500 to repair, and the repairs sit in line behind every other broken system next spring.
 
 What to do:
 
@@ -465,9 +465,9 @@ Common mistake: turning the water back on during a warm December week to check s
 
 ## The One Thing That Matters Most
 
-If you take one thing from this guide, it is this: the calendar matters more than the weather. The town's water supply, your soil's absorption rate, and your grass's biological clock do not care that it feels like July in March. The months are the rhythm. Hit each one for what it actually is, and you will run a yard that looks better than your neighbor's on half the water.
+If you take one thing from this guide, it is this: the calendar matters more than the weather. The local water supply, your soil's absorption rate, and your grass's biological clock do not care that it feels like July in March. The months are the rhythm. Hit each one for what it actually is, and you will run a yard that looks better than your neighbor's on half the water.
 
-If you want help dialing it in, I run audits and full system service across [Erie](/services/erie) and the surrounding towns. [Pricing is here](/pricing). [Book a slot here](/book).
+If you want help dialing it in, I run audits and full system service across [Erie](/services/erie) and the surrounding cities. [Pricing is here](/pricing). [Book a slot here](/book).
 `,
   },
   {
@@ -483,9 +483,9 @@ If you want help dialing it in, I run audits and full system service across [Eri
     relatedSlugs: ['erie-march-2026-water-restriction', 'smart-irrigation-controllers-worth-it', 'spring-sprinkler-startup-colorado'],
     content: `## Welcome to Erie. Now Here Is What Just Happened.
 
-If you closed on a new home in Erie in the last year or two, you bought into a town that just made statewide news for the wrong reason. On March 20, 2026, Erie became the first Front Range town to escalate to a Level 4 water emergency, which is the most severe stage in the town's framework. Every sprinkler in town was ordered off, with town staff driving around handing out door hangers and threatening to shut off water service to anyone who kept running their system.
+If you closed on a new home in Erie in the last year or two, you bought into a community that just made statewide news for the wrong reason. On March 20, 2026, Erie became the first community on the Front Range to escalate to a Level 4 water emergency, which is the most severe stage in Erie's framework. Every sprinkler in Erie was ordered off, with Erie staff driving around handing out door hangers and threatening to shut off water service to anyone who kept running their system.
 
-I [wrote about that emergency in detail here](/blog/erie-march-2026-water-restriction) if you want the full story. The short version: a warm dry March, an early sprinkler turn-on by thousands of homeowners, and a water system that was running out of capacity within days. The emergency was lifted on April 4, but the town moved straight into Stage 1 drought and asked residents to keep voluntary watering down to two days a week.
+I [wrote about that emergency in detail here](/blog/erie-march-2026-water-restriction) if you want the full story. The short version: a warm dry March, an early sprinkler turn-on by thousands of homeowners, and a water system that was running out of capacity within days. The emergency was lifted on April 4, but Erie moved straight into Stage 1 drought and asked residents to keep voluntary watering down to two days a week.
 
 If you are a new Erie homeowner, you probably did not see any of this coming when you signed your closing papers. The builder showed you the sod, walked you through the controller in the garage, and that was the end of the irrigation conversation. So let's catch up on what actually matters.
 
@@ -493,11 +493,11 @@ If you are a new Erie homeowner, you probably did not see any of this coming whe
 
 Most Front Range cities sit on senior water rights tied to local sources. Boulder pulls from Boulder Creek. Lafayette has rights on Coal Creek. Longmont taps the St. Vrain. Those cities have a cushion when snowpack is bad.
 
-Erie does not have that cushion. The town gets most of its summer water through the Colorado-Big Thompson Project, which moves water from the Colorado River basin over the Continental Divide and into the Carter Lake canal system. That canal does not open until April 1. Before that date, Erie runs on a winter supply capacity of about 3.5 million gallons per day. Normal winter demand is around 2 million gallons. The moment a few thousand homeowners flip their sprinklers on early, the system runs out of headroom in days.
+Erie does not have that cushion. Erie gets most of its summer water through the Colorado-Big Thompson Project, which moves water from the Colorado River basin over the Continental Divide and into the Carter Lake canal system. That canal does not open until April 1. Before that date, Erie runs on a winter supply capacity of about 3.5 million gallons per day. Normal winter demand is around 2 million gallons. The moment a few thousand homeowners flip their sprinklers on early, the system runs out of headroom in days.
 
 That structural reality is not going away. Chimney Hollow Reservoir, the regional storage project Erie helped fund, was supposed to start storing water in late 2025, but construction delays pushed releases past 2026. South Platte snowpack this year landed at 54 percent of normal, which is the worst on record. Erie is going to keep hitting drought stages, and a lot of those stages are going to land before your lawn actually needs the water.
 
-You can [sign up for drought alerts on the town site](https://www.erieco.gov/1813/Outdoor-Irrigation). That is the single most useful thing a new Erie homeowner can do today.
+You can [sign up for drought alerts on the Erie website](https://www.erieco.gov/1813/Outdoor-Irrigation). That is the single most useful thing a new Erie homeowner can do today.
 
 ## What Builder-Installed Sprinkler Systems Almost Always Get Wrong
 
@@ -534,7 +534,7 @@ Most builder controllers can be reprogrammed to do all of this manually. It take
 
 I am not a salesperson for any specific brand, but I install enough Rachio controllers in Erie to have an opinion. A smart controller pulls local weather data and evapotranspiration rates, then adjusts your watering schedule on its own. On a cool wet week it skips runs entirely. On a hot dry stretch it ramps up. You stop overwatering on autopilot.
 
-For an Erie homeowner, the math is direct. The average yard in town runs about 80,000 to 120,000 gallons through the sprinkler each summer. A smart controller cuts that by 30 to 50 percent in my own customer data, which is real money on your water bill before you even count rebates.
+For an Erie homeowner, the math is direct. The average yard in Erie runs about 80,000 to 120,000 gallons through the sprinkler each summer. A smart controller cuts that by 30 to 50 percent in my own customer data, which is real money on your water bill before you even count rebates.
 
 I gave a fuller take on whether smart controllers are worth it in [this post](/blog/smart-irrigation-controllers-worth-it). For the Erie-specific rebate math, here is the city page: [Smart Controllers in Erie, CO](/smart-controllers/erie). Northern Water and several Front Range utilities stack rebates on top of each other, and on the cheapest Rachio model the rebates can cover most of the controller cost.
 
@@ -554,7 +554,7 @@ If you want a less aggressive option than a full xeriscape conversion, there is 
 
 ## The Rebates Worth Actually Chasing
 
-Most rebate programs that apply to Erie homeowners are not advertised loudly because they are managed by Northern Water and the regional providers, not by the town directly. Two are worth knowing about:
+Most rebate programs that apply to Erie homeowners are not advertised loudly because they are managed by Northern Water and the regional providers, not by Erie directly. Two are worth knowing about:
 
 - **Smart controller rebates.** Multiple programs stack. I keep the current Erie numbers on [this rebate page](/water-rebates/erie).
 - **Turf replacement rebates.** Some programs pay per square foot of high-water turf you remove and replace with drought-tolerant landscaping. The dollar amounts shift year to year, but on a 1,500 square foot conversion the rebates can cover a meaningful chunk of the project.
@@ -570,13 +570,13 @@ If you are reading this in May or June and you just bought, here is the order I 
 3. Reprogram the controller to cycle and soak. Three short runs beat one long run on clay.
 4. Check the rain sensor. If it is unplugged or set to ignore, fix it.
 5. Look at your last water bill. If you are above 15,000 gallons in a non-irrigation month, you have a leak somewhere.
-6. Book a professional audit if any of the above turned up something you cannot fix yourself. I run audits across [Erie and the surrounding towns](/services/erie), and you can [book one here](/book) or [look at pricing here](/pricing).
+6. Book a professional audit if any of the above turned up something you cannot fix yourself. I run audits across [Erie and the surrounding cities](/services/erie), and you can [book one here](/book) or [look at pricing here](/pricing).
 
 That gets you through this summer in decent shape. Anything bigger, like a controller upgrade or a turf-to-drip conversion, you have all winter to plan.
 
 ## The Honest Bottom Line
 
-Buying a new home in Erie is a great move. The schools are good, the town is growing into something interesting, and Town Center construction starts this year. The lawn that came with the house is not the move. It was put in for the closing photos, not for a Colorado drought.
+Buying a new home in Erie is a great move. The schools are good, Erie is growing into something interesting, and Town Center construction starts this year. The lawn that came with the house is not the move. It was put in for the closing photos, not for a Colorado drought.
 
 The fix is not dramatic. A spring audit, a cycle and soak program, and a smart controller will put you ahead of most of the homes in your neighborhood. If you are ready to do something bigger, the law and the rebates are on your side.
 
@@ -598,19 +598,19 @@ The fix is not dramatic. A spring audit, a cycle and soak program, and a smart c
 
 I've been running irrigation systems in Erie and across northern Colorado for years, and I've never seen anything quite like what happened on March 20, 2026.
 
-The Town of Erie issued an emergency directive — not a suggestion, not a gentle reminder — telling every resident, HOA, and business on town water to shut off their sprinkler systems immediately. Not just "please consider waiting." They said if you kept watering, they would physically turn off your water at the tap.
+The Town of Erie issued an emergency directive — not a suggestion, not a gentle reminder — telling every resident, HOA, and business on Erie water to shut off their sprinkler systems immediately. Not just "please consider waiting." They said if you kept watering, they would physically turn off your water at the tap.
 
-For most individual homes on town water, that meant no water to your entire house — no showers, no sink, nothing — until you complied.
+For most individual homes on Erie water, that meant no water to your entire house — no showers, no sink, nothing — until you complied.
 
 Here's the situation that triggered it: Erie's water system runs on a winter supply capacity of about 3.5 million gallons per day. In normal conditions, winter demand hovers around 2 million gallons per day. But after an unusually warm and dry March — with temperatures that felt more like late May than early spring — residents started firing up their irrigation systems weeks ahead of schedule.
 
 By March 19, usage had crept to 2.9 million gallons per day, increasing by 200,000 to 300,000 gallons every single day as more and more sprinkler systems came online. Town officials said they were days away from running completely out of water. Schools, hospitals, fire hydrants — all of it would have been affected.
 
-The town escalated Erie's drought status from "normal" to **emergency** — the highest level possible — with a target to reduce usage by over 45%. That's how serious it was.
+Officials escalated Erie's drought status from "normal" to **emergency** — the highest level possible — with a target to reduce usage by over 45%. That's how serious it was.
 
 ## Why Erie Is Especially Vulnerable
 
-This isn't just an Erie quirk — it's a structural issue that every homeowner in town should understand, especially if you're newer to the area.
+This isn't just an Erie quirk — it's a structural issue that every Erie homeowner should understand, especially if you're newer to the area.
 
 Erie and nearby Superior are among the only municipalities in Boulder County that rely almost entirely on **Colorado River water**. That's different from cities like Boulder and Lafayette, which hold senior water rights tied to local sources like Boulder Creek and St. Vrain Creek. Erie gets its summer water from the Carter Lake canal system, which doesn't open until April 1. That's the hard stop — no matter what's happening with the weather, the pipes simply aren't flowing yet.
 
@@ -622,12 +622,12 @@ Add in a winter with record-low snowpack across the Front Range, persistent warm
 
 To be clear about the rules as they stood:
 
-- **All sprinkler and irrigation system use was banned** from March 20 through the end of the month — no exceptions for HOAs, businesses, or individual homeowners on town water.
+- **All sprinkler and irrigation system use was banned** from March 20 through the end of the month — no exceptions for HOAs, businesses, or individual homeowners on Erie water.
 - **Hand-watering** of trees and gardens was still permitted. Sprinkler systems specifically were the problem because of the volume they put on the system.
-- The town had staff physically driving around in the mornings looking for running sprinklers. First you'd get a door hanger. Then a face-to-face conversation. Third strike, they turned off your tap.
+- Erie had staff physically driving around in the mornings looking for running sprinklers. First you'd get a door hanger. Then a face-to-face conversation. Third strike, they turned off your tap.
 - **Even-numbered addresses** could resume irrigation no earlier than April 4. **Odd-numbered addresses** no earlier than April 6.
 
-The emergency was officially lifted on April 4, once summer water supply levels came online and usage dropped back to manageable levels. But the town immediately moved into **Stage 1 drought**, asking residents to voluntarily limit outdoor watering to two days per week (with a potential third day during especially hot or dry conditions — you can sign up for text alerts at erieco.gov/drought).
+The emergency was officially lifted on April 4, once summer water supply levels came online and usage dropped back to manageable levels. But Erie immediately moved into **Stage 1 drought**, asking residents to voluntarily limit outdoor watering to two days per week (with a potential third day during especially hot or dry conditions — you can sign up for text alerts at erieco.gov/drought).
 
 ## What This Means for Your Irrigation System
 
@@ -639,7 +639,7 @@ Here's where I want to give you some practical advice as someone who works on th
 
 **Check your rain and soil sensors.** If you have sensors, make sure they're calibrated and functioning before the season starts. A malfunctioning rain sensor that tells your system it's always wet — or always dry — will either waste thousands of gallons or stress your lawn all summer.
 
-**Pay attention to drought stage communications.** This won't be the last time Erie enters a drought stage this year. The town has been clear that additional restrictions are possible as we head into summer. Sign up for text alerts (erieco.gov/drought) so you're not caught off guard.
+**Pay attention to drought stage communications.** This won't be the last time Erie enters a drought stage this year. Erie has been clear that additional restrictions are possible as we head into summer. Sign up for text alerts (erieco.gov/drought) so you're not caught off guard.
 
 **HOAs: get proactive now.** If you're managing an HOA's irrigation system, the time to audit your contract with your irrigation provider is now — not when restrictions hit. Know which zones draw from potable vs. non-potable water (Erie parks use non-potable reclaimed water; your neighborhood likely does not). Document what's in your system and have a plan for compliance before the next emergency, not during it.
 
@@ -647,7 +647,7 @@ Here's where I want to give you some practical advice as someone who works on th
 
 Erie has grown enormously over the past decade. The Arapahoe Ridge, Rex Ranch, and Colliers Hill neighborhoods alone have added thousands of new homes, most of them with irrigation systems designed to maintain Kentucky bluegrass lawns through Colorado summers. Those systems were installed when water was more available and restrictions weren't part of the conversation.
 
-We're in a different era now. The smart approach — both for your water bill and for staying ahead of restrictions — is to rethink what your landscape actually needs. Bluegrass lawns are water-intensive. There are native and adaptive alternatives that look great, handle Colorado's dry summers far better, and won't leave you scrambling every time the town declares a drought emergency.
+We're in a different era now. The smart approach — both for your water bill and for staying ahead of restrictions — is to rethink what your landscape actually needs. Bluegrass lawns are water-intensive. There are native and adaptive alternatives that look great, handle Colorado's dry summers far better, and won't leave you scrambling every time Erie declares a drought emergency.
 
 I'm not saying you need to rip out your lawn. I'm saying this is a good moment to have an honest conversation about your system — how much you're running it, when you're running it, and whether the timing and duration actually matches what your plants need.
 
@@ -725,7 +725,7 @@ The controller (the brain of the system) gets mounted in your garage or wherever
 Programming includes:
 
 - **Setting up each zone** with the correct run time based on head type, soil, and sun exposure
-- **Scheduling watering days** that comply with your town's watering restrictions
+- **Scheduling watering days** that comply with your city's watering restrictions
 - **Seasonal adjust settings** so you can easily dial water up in July and down in September
 - **Smart features** if you went with a Rachio, Hydrawise, or similar controller (weather adjustments, rain skip, app setup)
 
@@ -953,7 +953,7 @@ DIY adjustments handle about 80% of sprinkler head issues. But some problems go 
   },
   {
     slug: "backflow-preventer-testing-colorado",
-    title: "Backflow Preventer Testing in Colorado: What It Is and Why Your Town Requires It",
+    title: "Backflow Preventer Testing in Colorado: What It Is and Why Your City Requires It",
     metaTitle: "Backflow Preventer Testing in Colorado: What to Know",
     date: "2026-03-17",
     excerpt: "That metal device near your garage keeps irrigation water out of your drinking supply. Colorado requires annual testing, and skipping it can mean fines. Here's what you need to know.",
@@ -978,7 +978,7 @@ It's not enough to have one installed. The state and most local municipalities r
 
 **What happens if you skip it?** You'll get a notice from your water provider. Then another one. Then potentially a fine, and in some cases they can shut off your water service until you get compliant. Erie and Longmont both send annual reminders and follow up if you don't submit test results.
 
-Most towns require the test to be completed in spring, typically by May or June. Check with your specific water provider for the deadline.
+Most cities require the test to be completed in spring, typically by May or June. Check with your specific water provider for the deadline.
 
 ## What the Test Involves
 
@@ -1016,7 +1016,7 @@ But here's what you can do on your own:
 
 ## Don't Wait for the Deadline
 
-Most people scramble to get their test done right before the town's deadline, and every backflow tester in the area is booked solid. Schedule it early in the spring when you do your sprinkler startup and you'll avoid the rush.
+Most people scramble to get their test done right before the city's deadline, and every backflow tester in the area is booked solid. Schedule it early in the spring when you do your sprinkler startup and you'll avoid the rush.
 
 **Trailhead does not test backflow preventers.** The test has to come from a certified backflow tester. We do the spring startup, repairs and the fall blowout.`,
   },
@@ -1066,7 +1066,7 @@ Here's something most lawn care companies won't tell you: **it's okay to let you
 
 Kentucky bluegrass is a survivor. When it runs low on water, it goes dormant. The blades turn brown, but the crown and roots stay alive. When water comes back (either from rain or when you resume watering in fall), it greens up again. Bluegrass can handle 4-6 weeks of dormancy without permanent damage.
 
-If your town implements strict watering restrictions during a drought, don't panic. Reduce watering to once per week to keep the crowns alive, and let the grass go dormant. It'll come back.
+If your city implements strict watering restrictions during a drought, don't panic. Reduce watering to once per week to keep the crowns alive, and let the grass go dormant. It'll come back.
 
 **One rule though:** Once you commit to letting it go dormant, don't flip-flop. Watering just enough to break dormancy and then stopping again stresses the grass more than staying consistently dormant.
 
@@ -1109,7 +1109,7 @@ A smart controller connects to local weather data and adjusts automatically. Her
 - **Seasonal adjustment.** It dials back watering in spring and fall when your lawn needs less, and ramps up in July when it needs more. You don't have to remember to change it.
 - **Weather-based scheduling.** It factors in temperature, humidity, wind, and recent rainfall to calculate how much water your yard actually needs that day.
 - **App control.** Start, stop, or adjust any zone from your phone. Handy when you're on vacation and your neighbor calls about a broken head.
-- **Watering window compliance.** Program it to stay within your town's watering restrictions automatically.
+- **Watering window compliance.** Program it to stay within your city's watering restrictions automatically.
 
 ## Controllers We Install and Recommend
 
@@ -1345,7 +1345,7 @@ Here's what Erie residents should plan for:
 - **No watering on Mondays** (system-wide conservation day in some years)
 - Restrictions typically kick in **May 1** and run through September
 
-Erie's water comes from a mix of sources, and during drought years, the town has historically moved from voluntary to mandatory restrictions. If 2026 gets worse through summer, expect stricter rules and actual enforcement.
+Erie's water comes from a mix of sources, and during drought years, Erie has historically moved from voluntary to mandatory restrictions. If 2026 gets worse through summer, expect stricter rules and actual enforcement.
 
 **Keep an eye on the Town of Erie's water page** for updates. They'll post changes there before anywhere else.
 
@@ -1476,7 +1476,7 @@ We do hundreds of spring startups across Erie, Longmont, Louisville, and Lafayet
 - **Heads knocked off by snowplows.** If you have heads near the driveway or sidewalk, plow blades and snow shovels hit them all winter. We replace 5-10 heads on spring startups regularly.
 - **Controller lost its programming.** The backup battery died, power flickered, or someone accidentally reset it. If you have a smart controller like a Rachio, it stores everything in the cloud so this is less of an issue. Old-school timers? You're reprogramming from scratch.
 - **Valve diaphragms stuck from sitting all winter.** Valves that sat dry for six months sometimes don't open or close properly on the first run. Running each zone a couple times usually frees them up. If not, the diaphragm might need replacing ($75-$150 per valve).
-- **Backflow preventer damage.** This is the big one. Backflows sit above ground and take the worst of winter. Cracked bodies or blown internal seals need replacement, and in most Front Range towns, you need a certified test on your backflow every year anyway.
+- **Backflow preventer damage.** This is the big one. Backflows sit above ground and take the worst of winter. Cracked bodies or blown internal seals need replacement, and in most Front Range cities, you need a certified test on your backflow every year anyway.
 
 ## DIY Startup vs Hiring It Out
 
@@ -1757,7 +1757,7 @@ Old PVC pipes get brittle. Valves wear out. Wire connections corrode. At some po
 Irrigation isn't generic. What works in Dallas doesn't work in Erie. Here's what we deal with on the Front Range that a crew from out of state or a franchise tech won't know:
 
 - **Clay soil everywhere.** Erie, Longmont, Lafayette, and most of Weld County sit on heavy clay. Water absorbs slowly. If you design a system like you're working with sandy soil, half the water runs off into the street. We set up cycle-and-soak schedules and choose low-precipitation-rate nozzles because we've worked in this dirt for years.
-- **Water pressure varies town to town.** Longmont's water pressure runs higher than Lafayette's. Parts of Erie that are on well water are different from the neighborhoods on town water. A local company knows this before they show up. A chain company finds out after things don't work right.
+- **Water pressure varies city to city.** Longmont's water pressure runs higher than Lafayette's. Parts of Erie that are on well water are different from the neighborhoods on municipal water. A local company knows this before they show up. A chain company finds out after things don't work right.
 - **Local watering restrictions.** Erie has voluntary two-day-a-week schedules. Longmont enforces specific watering windows. These rules change year to year depending on drought conditions. We program controllers to comply because we live here and follow the same rules.
 - **Freeze-thaw cycles.** We get 300+ days of sunshine but nighttime temps in March and April still drop below freezing. That means your startup timing matters. Turn on too early and you're risking cracked pipes from a late freeze. We know the local weather patterns because we're watching the same forecasts you are.
 
@@ -1775,7 +1775,7 @@ Here's the difference that matters most: if something goes wrong, you call Ryan.
 
 You call the guy who owns the company and lives in Erie. I know where your backflow is. I know which zone has the head that sits low. I know your system because I built it or I've serviced it.
 
-That's not a sales pitch. That's just how small local companies work. Your satisfaction is my reputation. And in a town like Erie, reputation is everything.
+That's not a sales pitch. That's just how small local companies work. Your satisfaction is my reputation. And in a place like Erie, reputation is everything.
 
 ## The Price Difference Isn't What You Think
 
@@ -1788,7 +1788,7 @@ A local company has lower overhead. We're not paying for a Super Bowl ad. Our es
 Whether you hire us or someone else, ask these before signing anything:
 
 - **"How long have you worked in this area?"** If the answer is "we just expanded here," that's a red flag.
-- **"Do you know my town's watering restrictions?"** If they can't answer immediately, they haven't done their homework.
+- **"Do you know my city's watering restrictions?"** If they can't answer immediately, they haven't done their homework.
 - **"Who do I call if something goes wrong?"** You want a name, not a department.
 - **"Do you pull permits and handle backflow testing?"** This should be a yes, no hesitation.
 - **"What type of soil do we have here?"** If they don't say clay (or similar for your specific area), they don't know the region.

@@ -108,7 +108,7 @@ describe("each person's own start point (Settings, People, Start point)", () => 
     expect(erieOnly[0]!.score).toBeGreaterThan(slots[0]!.score)
   })
 
-  it("emptyDayDrive takes the start it is given; a stored pair becomes a place in the nearest town, an empty one none", () => {
+  it("emptyDayDrive takes the start it is given; a stored pair becomes a place in the nearest city, an empty one none", () => {
     const start = personStart({ startLat: longmontHome.lat, startLng: longmontHome.lng })!
     expect(start.town).toBe("Longmont")
     expect(emptyDayDrive(longmontCustomer, driveMinutes, start)).toBe(2 * driveMinutes(start, longmontCustomer))

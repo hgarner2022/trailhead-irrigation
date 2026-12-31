@@ -219,7 +219,7 @@ export const quotesSend = defineHandler({
   path: "/quotes/{id}/send",
   scope: "write",
   summary:
-    "Send a Draft quote. At least one line must have a price. The lines and what they come to (the tax from Settings › Billing, per line) are fixed as they are now, the deposit (when one was set) is fixed as whole dollars against that total and refused when it is above it, the quote is sent today, and one message with the signed quote link goes to the customer (a text when they have a mobile, an email otherwise; the queue's consent, practice-mode and paused-number rules apply). With `tell: false` (\"Send without telling\") nothing is sent and the link is for the office to hand over. A customer with no mobile or email is refused. A quote already sent is refused.",
+    "Send a Draft quote. At least one line must have a price. The lines and what they come to (the tax from Settings › Billing, per line) are fixed as they are now, the deposit (when one was set) is fixed as whole dollars against that total and refused when it is above it, the quote is sent today, and one message with the signed quote link goes to the customer (a text when they have a mobile, an email otherwise; the queue's consent, practice-mode and paused-number rules apply). With `tell: false` (\"Send without telling\") nothing is sent and the link is for the office to hand over. A customer with no phone or email is refused. A quote already sent is refused.",
   input: z.object({ id: Id, tell: z.boolean().default(true) }),
   output: QuoteOut,
   async run(ctx, input) {

@@ -22,7 +22,7 @@ const booking = () => [...document.querySelectorAll("a")].map((a) => a.getAttrib
 const cases: { name: string; ui: (book?: BookLinks) => React.ReactElement; off: string[]; on: string[] }[] = [
   {
     // the Season Pass card priced Dana's own yard (8 zones on her property), so its button carries the zones into the form
-    name: "Home with nothing booked: the offer cards, Book a visit and the Season Pass card",
+    name: "Home with nothing booked: the offer cards, Book Online and the Season Pass card",
     ui: (book) => <HomeScreen customer={dana} jobs={[repairJob]} today={TODAY} book={book} />,
     off: ["/book?service=spring-turn-on", "/book?service=repair", "/book", "/book?service=season-pass"],
     on: ["/booking?service=spring-turn-on", "/booking?service=repair", "/booking", "/booking?service=season-pass&zones=8"],

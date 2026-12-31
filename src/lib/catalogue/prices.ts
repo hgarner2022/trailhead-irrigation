@@ -72,7 +72,7 @@ export const DEFAULT_PRICES: Prices = pricesOf()
 export const dollars = (n: number): string => `$${n.toLocaleString("en-US")}`
 
 /** "$145 for up to 8 zones, +$10 per additional zone": the rule as the JSON-LD and pricing.md word it. */
-export const zoneRuleWords = (r: ZoneRule): string => `${dollars(r.price)} for up to ${r.includedZones} zones, +${dollars(r.extraZonePrice)} per additional zone`
+export const zoneRuleWords = (r: ZoneRule): string => `${dollars(r.price)} for up to ${r.includedZones} zones, then ${dollars(r.extraZonePrice)} a zone`
 
 /** "about 1 hour", "about 30 minutes": a stored visit length in a sentence. */
 export const aboutLength = (minutes: number): string => lengthWords(minutes).replace(/^About/, "about")

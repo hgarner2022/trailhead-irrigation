@@ -39,7 +39,7 @@ export function EarlierSeasons({ passes }: EarlierSeasonsProps) {
                     {pass.at && <span className="block type-meta text-muted-foreground">{pass.at}</span>}
                     <span className="block type-meta text-muted-foreground">{seasonSummary(pass)}</span>
                   </span>
-                  <StatusPill status={pass.status} label={pass.status === "active" ? "Done" : undefined} />
+                  <StatusPill status={pass.status} label={pass.status === "active" ? "Complete" : undefined} />
                   <DetailsPill />
                 </summary>
                 <ul className="mt-2 divide-y divide-border pl-1">

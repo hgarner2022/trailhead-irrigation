@@ -123,7 +123,7 @@ export async function Hero() {
                 "border-white bg-transparent text-white hover:bg-white/10 hover:text-white"
               )}
             >
-              Get an installation quote
+              Request a quote
             </Link>
           </div>
         </div>

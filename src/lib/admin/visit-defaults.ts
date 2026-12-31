@@ -7,7 +7,7 @@ export const KIND_MINUTES: Record<OfficeKind, number> = { "turn-on": 60, inspect
 /** Whole dollars where the price is fixed (`/pricing`: repair visit $145); a turn-on or blowout depends on zones and an install is quoted, so those start blank ("unpriced"). */
 export const KIND_PRICE: Partial<Record<OfficeKind, number>> = { repair: 145 }
 
-export const KIND_LABEL: Record<OfficeKind, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout", repair: "Repair", install: "Installation", other: "Other" }
+export const KIND_LABEL: Record<OfficeKind, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout", repair: "Sprinkler repair", install: "Installation", other: "Other" }
 
 /** What a visit is called on every office screen: its kind's name, and for a visit of kind "other" the service it was sold as ("Drip check"), never "Other" while that is known. */
 export const visitLabel = (visit: { kind: string; serviceName?: string }): string => (visit.kind === "other" && visit.serviceName ? visit.serviceName : (KIND_LABEL[visit.kind as OfficeKind] ?? "Visit"))

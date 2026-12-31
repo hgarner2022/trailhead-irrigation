@@ -24,7 +24,7 @@ export function SeasonPassSection({ visits }: { visits?: readonly SeasonPassVisi
               taglineAsEyebrow
               title="Turn-on and blowout, on a schedule we keep for you"
               titleId="season-pass-heading"
-              description="We turn your system on in spring and blow it out in October, and you never have to remember to call. Add a July inspection if you want a second look in the heat."
+              description="We turn your system on in spring and blow it out in October, and you never have to remember to call. Add a mid-season inspection if you want a second look in the heat."
               align="left"
             />
             <ul className="flex flex-col gap-5">

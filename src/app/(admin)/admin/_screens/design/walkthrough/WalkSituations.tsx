@@ -18,7 +18,7 @@ const WORDS: Record<JobState, string> = {
   unscheduled: "Unscheduled", scheduled: "Scheduled", today: "Today", "on-the-way": "On the way", active: "Active", late: "Late", "done-unpaid": "Complete, unpaid", "done-paid": "Complete, paid", "paid-check": "Paid, check",
   "paid-card": "Paid, card", "paid-deposit": "Paid, deposit", refunded: "Refunded", "part-refunded": "Part refunded", "invoice-sent": "Invoice sent", "past-due": "Past due", canceled: "Canceled",
 }
-const PASS_WORDS: Record<PassState, string> = { ahead: "Both ahead", "one-done": "One done", "both-done": "Both done", canceled: "Pass canceled" }
+const PASS_WORDS: Record<PassState, string> = { ahead: "Both ahead", "one-done": "One complete", "both-done": "Both complete", canceled: "Pass canceled" }
 const OWN = "own"
 
 const pick = (v: string): Situation => (v === OWN ? {} : v === "back" ? { back: true } : (PASS_STATES as readonly string[]).includes(v) ? { pass: v as PassState } : { state: v as JobState })

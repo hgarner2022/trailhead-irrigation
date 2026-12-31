@@ -193,7 +193,7 @@ export const Phone: Story = {
 
 const inPlaceRows: Attention[] = [
   { kind: "not-closed", key: "b1", visitId: "b1", message: "Percy's repair on Nov 9 is late", since: "2026-11-09T15:00:00Z" },
-  { kind: "unplaced", key: "b2", visitId: "b2", message: "Alicia's blowout has no day", since: "2026-11-10T15:00:00Z" },
+  { kind: "unplaced", key: "b2", visitId: "b2", message: "Alicia's blowout is unscheduled", since: "2026-11-10T15:00:00Z" },
 ]
 
 /** Needs action rows: each opens its record in the panel over Home (the unit tests press one; Storybook's link stub would leave the page), and the button beside it does the one thing. */

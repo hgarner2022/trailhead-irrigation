@@ -38,7 +38,7 @@ const US287_X = project(40.05, -105.102).x
 export function ServiceAreaMap({
   current,
   title = "Where we work",
-  description = "Erie and the five towns around it. Each one has its own watering rules, so each one has its own page.",
+  description = "Erie and the five cities around it. Each one has its own watering rules, so each one has its own page.",
   bg = "cream",
 }: {
   current?: string

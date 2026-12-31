@@ -73,7 +73,7 @@ describe("Record the payment on a complete and unpaid visit", () => {
 
   it("says to mark the visit done first when it is not", async () => {
     const made = await callApi(ctxFor(db, owner), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-05-11", price: 145 })
-    expect(await recordPayment(made.id, { method: "cash" })).toEqual({ ok: false, message: "Mark the visit done first" })
+    expect(await recordPayment(made.id, { method: "cash" })).toEqual({ ok: false, message: "Mark the visit complete first" })
     expect(await db.select().from(s.charge).where(eq(s.charge.visitId, made.id))).toEqual([])
   })
 })

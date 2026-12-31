@@ -32,7 +32,7 @@ export const paymentsChargeCard = defineHandler({
   output: PaymentOut,
   async run(ctx, input) {
     const { visit } = await loadVisit(ctx, input.visitId)
-    if (visit.status !== "completed") throw new ApiError("unprocessable", "Mark the visit done first")
+    if (visit.status !== "completed") throw new ApiError("unprocessable", "Mark the visit complete first")
     const [job] = await ctx.db.select().from(s.job).where(and(eq(s.job.id, visit.jobId), eq(s.job.organizationId, ctx.organizationId)))
     if (!job) throw new ApiError("unprocessable", "This visit has no job")
     const [customer] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.id, job.customerId), eq(s.customer.organizationId, ctx.organizationId)))

@@ -24,7 +24,7 @@ export function DaysStep({ state, offers: loaded, set, attempted = false }: Step
   if (loaded === null)
     return (
       <p role="status" data-slot="days-loading" className="type-body text-muted-foreground">
-        Finding the open days in your town.
+        Finding the open days in your city.
       </p>
     )
   const offers = loaded

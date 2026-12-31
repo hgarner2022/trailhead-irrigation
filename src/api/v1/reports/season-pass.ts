@@ -37,7 +37,7 @@ export const reportsSeasonPass = defineHandler({
   path: "/reports/season-pass",
   scope: "read",
   summary:
-    "Season Passes of this season and last, for the Season Pass report. `season` is this season (it rolls on November 1). Each pass is its job: the number, the customer's name, street and town, the day it was sold, whether it was canceled, whether a complete visit's card failed, how many of its visits are complete, what it is committed for (the job's total) and what was collected (its payments, refunds counting against). `from` says whether it carried on from a pass of an earlier season (`renews_job_id`) or is new; `next` says where a pass of last season went: it carried on (a later pass names it), a visit of it is still ahead, or it was canceled. A pass that was never paid for (an unfinished checkout) is not here.",
+    "Season Passes of this season and last, for the Season Pass report. `season` is this season (it rolls on November 1). Each pass is its job: the number, the customer's name, street and city, the day it was sold, whether it was canceled, whether a complete visit's card failed, how many of its visits are complete, what it is committed for (the job's total) and what was collected (its payments, refunds counting against). `from` says whether it carried on from a pass of an earlier season (`renews_job_id`) or is new; `next` says where a pass of last season went: it carried on (a later pass names it), a visit of it is still ahead, or it was canceled. A pass that was never paid for (an unfinished checkout) is not here.",
   input: z.object({}),
   output: z.object({ season: z.number().int(), passes: z.array(Pass) }),
   async run(ctx) {

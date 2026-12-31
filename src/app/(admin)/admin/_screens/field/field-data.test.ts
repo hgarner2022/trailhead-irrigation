@@ -140,7 +140,7 @@ describe("the one sample world", () => {
       expect(r.filter((w) => a.includes(w)), day).toEqual([])
     }
   })
-  it("a day is physically possible: no overlap for one person, and room for the drive between towns (the office's own offer rule: the straight line plus a quarter, at least ten minutes)", () => {
+  it("a day is physically possible: no overlap for one person, and room for the drive between cities (the office's own offer rule: the straight line plus a quarter, at least ten minutes)", () => {
     for (const list of [ryan, aaron]) {
       for (const day of new Set(list.map((s) => s.day))) {
         const stops = list.filter((s) => s.day === day).sort((a, b) => a.opens! - b.opens!)

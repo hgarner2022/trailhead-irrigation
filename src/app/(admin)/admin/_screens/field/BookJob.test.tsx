@@ -53,8 +53,8 @@ describe("Book a job in the field", () => {
 
   it("no day: the line says nothing is sent; the confirmation words are the office's", () => {
     render(<NewJob data={WALK_DATA} today={WALK_TODAY} open onOpenChange={() => undefined} customerId="andrea" initial={{ choice: "repair" }} field={{}} />)
-    expect(screen.getByText(/No day yet, nothing is sent/)).toBeInTheDocument()
-    expect(bookedLine("", "Andrea")).toBe("Booked, no day yet. Nothing was sent.")
+    expect(screen.getByText(/Unscheduled, nothing is sent/)).toBeInTheDocument()
+    expect(bookedLine("", "Andrea")).toBe("Booked, unscheduled. Nothing was sent.")
     expect(bookedLine("2026-12-08", "Amy")).toBe("Booked Tue, Dec 8. Texted Amy.")
     expect(bookedLine("2026-12-08", "Amy", "email")).toBe("Booked Tue, Dec 8. Emailed Amy.")
     expect(bookedLine("2026-12-08", "Amy", "both")).toBe("Booked Tue, Dec 8. Texted and emailed Amy.")

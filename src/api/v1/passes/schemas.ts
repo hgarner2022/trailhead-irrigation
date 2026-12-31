@@ -13,7 +13,7 @@ export const PassOut = z.object({
   firstName: z.string(),
   town: Town,
   zones: z.number().int(),
-  inspection: z.boolean().describe("The July inspection add-on."),
+  inspection: z.boolean().describe("The mid-season inspection add-on."),
   status: PassStatus,
   turnOnPreference: Preference,
   blowoutPreference: Preference,
@@ -95,7 +95,7 @@ export const passSellInput = z.object({
     .object({ ...customerFields, lastName: z.string().min(1).max(80), email: z.email().describe("Required: the confirmation goes by email."), property: propertyInput, accessNote: z.string().max(500).optional() })
     .optional(),
   zones: z.number().int().min(MIN_ZONES).max(MAX_ZONES),
-  inspection: z.boolean().default(false).describe("The July inspection add-on."),
+  inspection: z.boolean().default(false).describe("The mid-season inspection add-on."),
   days: SellDays.default({}).describe("A day per visit, each optional. A day goes through the same rules as a move: a day that is not open goes to the next open one and the move is recorded as `day-filled`, which the confirmation says."),
   paysBy: z.enum(["card-link", "at-visit"]).describe("`card-link`: the confirmation carries a link to add the card, charged after each visit once added. `at-visit`: no card; Done asks how each visit was paid (check, Venmo or cash)."),
   termsAccepted: z.literal(true).describe("Required: the terms were read to the customer and accepted; recorded as consent with source `admin`."),

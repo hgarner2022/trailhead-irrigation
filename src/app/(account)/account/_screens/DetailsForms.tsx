@@ -72,7 +72,7 @@ export function ContactForm({ customer, onSave }: { customer: Pick<PortalCustome
         <Input label="First name" value={firstName} onChange={(e) => setFirst(e.target.value)} autoComplete="given-name" required />
         <Input label="Last name" value={lastName} onChange={(e) => setLast(e.target.value)} autoComplete="family-name" />
       </Grid>
-      <Input label="Mobile" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+      <Input label="Phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
       <Footer pending={pending} note={note} label="Save your details" />
     </form>
   )

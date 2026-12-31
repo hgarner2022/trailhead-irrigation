@@ -133,9 +133,9 @@ describe("NeedsAttention", () => {
     render(<NeedsAttention items={[]} now={now} />)
     expect(rows()).toHaveLength(0)
     expect(document.querySelector('[data-slot="empty-state"]')).toHaveTextContent("Nothing needs you.")
-    expect(document.querySelector('[data-slot="empty-state"]')).toHaveTextContent("Failed cards, jobs with no day and late jobs show up here.")
+    expect(document.querySelector('[data-slot="empty-state"]')).toHaveTextContent("Failed cards, unscheduled jobs and late jobs show up here.")
     expect(document.querySelector('[data-slot="empty-state"]')?.textContent).not.toMatch(/visit/i)
-    expect(screen.getByText("Failed cards, jobs with no day and late jobs show up here.")).toBeInTheDocument()
+    expect(screen.getByText("Failed cards, unscheduled jobs and late jobs show up here.")).toBeInTheDocument()
   })
 
   it("shows visits not closed with the dashed circle, a muted icon and a link to the Schedule", () => {

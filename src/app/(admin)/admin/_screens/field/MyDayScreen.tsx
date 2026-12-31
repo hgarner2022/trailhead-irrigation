@@ -124,7 +124,7 @@ export function MyDayScreen({ day, now, sent = [], onOpen, onText, onMyWay, who 
       )}
       {askNotifications && <PermissionAsk kind="notifications" title={NOTIFICATIONS_ASK.title} line={NOTIFICATIONS_ASK.line} onAllow={askNotifications.onAllow} onLater={askNotifications.onLater} />}
       {day.empty && <FieldEmpty icon={Sun} title="Nothing booked today." />}
-      {day.finished && <FieldEmpty icon={CalendarCheck} title="Every visit is done." />}
+      {day.finished && <FieldEmpty icon={CalendarCheck} title="Every visit is complete." />}
       {next && <NextStopCard stop={cardOf(next)} state={nextSent ? "sent" : "next"} pastWindow={isPastWindow(next, now)} person={whose?.(next.id)?.name} onOpen={() => onOpen?.(next.id)} {...(onText ? { onText: () => onText(next.id) } : {})} />}
       {rows.length > 0 && (
         <div className="flex flex-col gap-5">

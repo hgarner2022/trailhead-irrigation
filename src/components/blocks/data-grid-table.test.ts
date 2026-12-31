@@ -19,7 +19,7 @@ describe("withFilterFns", () => {
   it("gives the search column a text filter and the chip columns a one-of filter", () => {
     const columns: GridColumnDef<Pass>[] = [
       { id: "firstName", accessorKey: "firstName", header: "Name" },
-      { id: "town", accessorKey: "town", header: "Town" },
+      { id: "town", accessorKey: "town", header: "City" },
       { id: "zones", accessorKey: "zones", header: "Zones" },
     ]
     const out = withFilterFns(columns, "firstName", ["town"])

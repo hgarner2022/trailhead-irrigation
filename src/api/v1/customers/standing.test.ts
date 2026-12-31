@@ -45,7 +45,7 @@ describe("archive", () => {
 
   it("is refused while a job is open, naming it, and allowed once the job is canceled", async () => {
     const made = await callApi(office(), visitsCreate, { customerId: id, serviceKey: "repair" })
-    await expect(callApi(office(), customersArchive, { id })).rejects.toMatchObject({ code: "conflict", message: "Open jobs: Repair. Finish or cancel them first." })
+    await expect(callApi(office(), customersArchive, { id })).rejects.toMatchObject({ code: "conflict", message: "Open jobs: Sprinkler repair. Finish or cancel them first." })
     expect((await row()).archivedAt).toBeNull()
     await callApi(office(), jobsCancel, { id: made.jobId })
     expect((await callApi(office(), customersArchive, { id })).archivedAt).not.toBeNull()

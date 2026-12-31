@@ -30,7 +30,7 @@ describe("the drive cushion", () => {
     expect(gap(11)).toBe(15)
     expect(gap(29)).toBe(40)
   })
-  it("is the town centres' line when a place has no point, and zero inside one town", () => {
+  it("is the city centres' line when a place has no point, and zero inside one city", () => {
     expect(driveMinutes({ town: "Erie" }, { town: "Erie" })).toBe(0)
     expect(driveMinutes({ town: "Erie" }, { town: "Longmont" })).toBeGreaterThan(20)
     expect(driveMinutes({ town: "Erie" }, { town: "Longmont" })).toBeLessThan(35)
@@ -205,7 +205,7 @@ describe("the edges of section 4.2", () => {
     expect(addDays("2026-04-27", 1)).toBe("2026-04-28")
   })
 
-  it("a nearby stop in another town (inside ten minutes) is tier 1 and preselected over an empty day", () => {
+  it("a nearby stop in another city (inside ten minutes) is tier 1 and preselected over an empty day", () => {
     const laf: BookedVisit[] = [{ personId: "ryan", day: "2026-04-29", start: "12:00", minutes: 60, kind: "turn-on", town: "Lafayette" }]
     const got = offerFor(empty({ property: { town: "Louisville" }, booked: laf }))
     const wed = got.find((o) => o.day === "2026-04-29")!

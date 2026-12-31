@@ -103,7 +103,7 @@ describe("step order", () => {
     expect(reducer(s, { type: "set", field: "turnOnPreference", value: "later" }).turnOnPreference).toBe("later")
   })
 
-  it("picks a place, reading the town from it, and drops the pick when typing resumes", () => {
+  it("picks a place, reading the city from it, and drops the pick when typing resumes", () => {
     const picked = reducer(initialState(), { type: "pickPlace", place: FIXTURE_HOME })
     expect(picked.address).toBe("123 Trailhead Way, Erie, CO 80516")
     expect(picked.place).toBe(FIXTURE_HOME)
@@ -117,7 +117,7 @@ describe("step order", () => {
 })
 
 describe("addressProblem", () => {
-  it("says nothing while typing, asks for a pick after Enter, and names the town outside the area", () => {
+  it("says nothing while typing, asks for a pick after Enter, and names the city outside the area", () => {
     expect(addressProblem({ place: null }, false)).toBeNull()
     expect(addressProblem({ place: null }, true)).toBe(PICK_ADDRESS)
     expect(addressProblem({ place: FIXTURE_HOME }, true)).toBeNull()
@@ -151,7 +151,7 @@ describe("contactProblem", () => {
 })
 
 describe("canContinue", () => {
-  it("address: needs a picked address inside the six towns and the access answer", () => {
+  it("address: needs a picked address inside the six cities and the access answer", () => {
     expect(canContinue({ ...initialState(), address: "123 Trailhead Way, Erie, CO 80516", place: null, access: "yes" })).toBe(false)
     expect(canContinue({ ...initialState(), address: boulder.label, place: boulder, access: "yes" })).toBe(false)
     expect(canContinue({ ...initialState(), address: FIXTURE_HOME.label, place: FIXTURE_HOME })).toBe(false)

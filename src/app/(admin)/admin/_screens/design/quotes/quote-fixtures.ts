@@ -12,7 +12,7 @@ const base = (p: Party & { id: string; lines: QuoteLine[]; createdOn: string; hi
 /** Beth Orr's Christmas lights: a quote out with a $300 deposit, sent nine days ago. */
 const BETH_LINES = [ln("b1", "Roofline lights", 900, "Front of the house."), ln("b2", "Porch columns", 300, "Both columns, wrapped.")]
 /** Greg Olsen's larger repair: a quote out with no deposit, sent four days ago and reminded once. */
-const GREG_LINES = [ln("g1", "Sprinkler repair visit", 145, "Find the fault and fix what we can that day."), ln("g2", "Valve replacement", 230), ln("g3", "New lines, zone 6", 485)]
+const GREG_LINES = [ln("g1", "Sprinkler repair", 145, "Find the fault and fix what we can that day."), ln("g2", "Valve replacement", 230), ln("g3", "New lines, zone 6", 485)]
 
 export const QUOTE_FIXTURES: QuoteRecord[] = [
   base({

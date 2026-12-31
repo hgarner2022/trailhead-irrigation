@@ -188,7 +188,7 @@ export const ThreadOffline: Story = {
 export const NoNumber: Story = {
   ...phone,
   render: () => <Live person={{ ...nick, phone: undefined }} />,
-  play: async ({ canvas }) => expect(canvas.getByText("No mobile number on file")).toBeInTheDocument(),
+  play: async ({ canvas }) => expect(canvas.getByText("No phone number on file")).toBeInTheDocument(),
 }
 /** The one whose text the carrier filtered: the office's words, in the warning colour. */
 export const NotDelivered: Story = {

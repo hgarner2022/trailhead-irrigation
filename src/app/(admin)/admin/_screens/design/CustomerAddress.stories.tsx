@@ -117,7 +117,7 @@ export const Saved: Story = {
   render: () => <OnCustomer />,
   play: async () => {
     await pick("950 Spr", /950 Spruce St/)
-    await expect((await card()).getByLabelText("Town")).toHaveValue("Louisville")
+    await expect((await card()).getByLabelText("City")).toHaveValue("Louisville")
     await userEvent.click((await card()).getByRole("button", { name: "Save" }))
     await waitFor(async () => expect((await card()).getByText("950 Spruce St, Louisville, CO")).toBeInTheDocument())
   },
@@ -133,12 +133,12 @@ export const Typed: Story = {
     await userEvent.type(box, "77 Quail Run, Lafayette, CO 80026")
     await userEvent.click((await card()).getByLabelText("Zones"))
     await expect(box).toHaveValue("77 Quail Run")
-    await expect((await card()).getByLabelText("Town")).toHaveValue("Lafayette")
+    await expect((await card()).getByLabelText("City")).toHaveValue("Lafayette")
   },
 }
 /** Outside the towns in Settings: it says so and Save is off. */
 export const OutOfArea: Story = {
-  name: "Outside our towns",
+  name: "Outside our cities",
   globals: laptop,
   render: () => <OnCustomer />,
   play: async () => {

@@ -5,7 +5,7 @@ import type { TimeOffRequest } from "./time-off-requests"
 // SAMPLE requests: one waiting, two approved, one declined with the admin's line.
 const who = { personId: "p2", personName: "Aaron Lee" }
 const list: TimeOffRequest[] = [
-  { ...who, id: "r1", from: "2027-04-23", to: "2027-04-23", start: null, end: null, note: "Family in town", state: "pending" },
+  { ...who, id: "r1", from: "2027-04-23", to: "2027-04-23", start: null, end: null, note: "Family in the city", state: "pending" },
   { ...who, id: "r2", from: "2027-05-03", to: "2027-05-05", start: null, end: null, note: "", state: "approved" },
   { ...who, id: "r3", from: "2027-04-30", to: "2027-04-30", start: 720, end: 840, note: "Dentist", state: "approved" },
   { ...who, id: "r4", from: "2027-04-16", to: "2027-04-16", start: null, end: null, note: "", state: "declined", declineNote: "We have six turn-ons that day. Can you take the Monday?" },

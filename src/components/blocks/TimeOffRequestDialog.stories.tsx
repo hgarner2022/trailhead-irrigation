@@ -10,7 +10,7 @@ const request: TimeOffRequest = {
   to: "2027-04-23",
   start: null,
   end: null,
-  note: "Family in town",
+  note: "Family in the city",
   state: "pending",
   inside: [
     { id: "v1", label: "Cassie, Erie" },

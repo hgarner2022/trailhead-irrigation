@@ -19,7 +19,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 const DETAIL = [
-  ["Town", "Erie"],
+  ["City", "Erie"],
   ["Zones", "6"],
   ["Blowout week", "October 5"],
   ["Status", "confirmed"],

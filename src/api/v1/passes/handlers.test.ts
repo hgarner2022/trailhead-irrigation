@@ -69,7 +69,7 @@ describe("passes.create", () => {
     expect(pass.visits.map((v) => v.kind)).toEqual(["inspection", "blowout"])
     await expect(create({ customer: { firstName: "Gone", lastName: "Tester", email: "gone@example.com" } }, "2027-11-10T17:00:00Z")).resolves.toMatchObject({ season: 2028 })
   })
-  it("refuses a blowout-less moment and bad input: out-of-area town, zones, missing terms", async () => {
+  it("refuses a blowout-less moment and bad input: out-of-area city, zones, missing terms", async () => {
     await expect(create({ property: { address: "1 Main St", town: "Denver" } })).rejects.toMatchObject({ code: "invalid" })
     await expect(create({ zones: 4 })).rejects.toMatchObject({ code: "invalid" })
     await expect(create({ zones: 20 })).rejects.toMatchObject({ code: "invalid" })
@@ -121,7 +121,7 @@ describe("passes.list and passes.get", () => {
     for (const secret of ["leak@example.com", "Gate code 9999", "Elm St"]) expect(detail).not.toContain(secret)
     expect(JSON.stringify(await callApi(ctxFor(db, writeKey), passesGet, { id: pass!.id }))).toContain("leak@example.com")
   })
-  it("filters by season, status, town and preference", async () => {
+  it("filters by season, status, city and preference", async () => {
     expect((await callApi(ctxFor(db, readKey), passesList, { season: 2027, status: "cancelled" })).data.map((p) => p.number)).toEqual(["TH-2027-0009"])
     const erie = await callApi(ctxFor(db, readKey), passesList, { town: "Erie", season: 2027, limit: 100 })
     expect(erie.data.every((p) => p.town === "Erie")).toBe(true)

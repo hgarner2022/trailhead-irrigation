@@ -54,7 +54,7 @@ const SEASON_COPY = {
   },
   off: {
     title: "Blowouts start in late September",
-    now: "Book ahead and we put you on the calendar before the October rush. You're charged after the visit is done.",
+    now: "Book ahead and we put you on the calendar before the October rush. You're charged after the visit is complete.",
     banner: "Compressed-air winterization every fall, late September through October.",
   },
 } as const
@@ -99,7 +99,7 @@ const why = (p: Prices) => [
 const blowoutFaqs = (p: Prices) => [
   {
     question: "How much does a sprinkler blowout cost?",
-    answer: `A sprinkler blowout costs ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone.`,
+    answer: `A sprinkler blowout costs ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, then ${dollars(p.blowout.extraZonePrice)} a zone.`,
   },
   {
     question: "When should I winterize my sprinklers in Northern Colorado?",
@@ -207,7 +207,7 @@ export default async function SprinklerBlowoutPage() {
             <AtAGlance
               headline={dollars(p.blowout.price)}
               sub={`for up to ${p.blowout.includedZones} zones`}
-              points={["Every zone blown clear with compressed air", `${dollars(p.blowout.extraZonePrice)} for each additional zone`]}
+              points={["Every zone blown clear with compressed air", `${dollars(p.blowout.extraZonePrice)} a zone after ${p.blowout.includedZones}`]}
               cta={{ href: bookLink(book, "winterization"), label: "Book Online" }}
               notice={passHref ? <NotBookingBlowouts passHref={passHref} className="text-navy" buttonClassName="w-full" /> : undefined}
             />
@@ -266,7 +266,7 @@ export default async function SprinklerBlowoutPage() {
             <Link href="/first-freeze-dates" className="text-primary-dark hover:underline font-semibold">
               first freeze dates by year
             </Link>{" "}
-            for the six towns, or read our{" "}
+            for the six cities, or read our{" "}
             <Link href="/blog/when-to-winterize-sprinklers-colorado" className="text-primary-dark hover:underline font-semibold">
               winterization guide
             </Link>

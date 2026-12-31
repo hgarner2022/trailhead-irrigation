@@ -155,7 +155,7 @@ const RAW: ServiceDef[] = [
     quoteOnly: false,
   },
   // Charged by the hour (the owner: "Sprinkler repair is $145 an hour, plus parts"); the hours and parts are lines on the job.
-  { key: "repair", name: "Sprinkler repair visit", description: DESCRIPTION.repair, kind: "repair", bookable: true, price: REPAIR_HOURLY_PRICE, priceUnit: "hour", slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: false },
+  { key: "repair", name: "Sprinkler repair", description: DESCRIPTION.repair, kind: "repair", bookable: true, price: REPAIR_HOURLY_PRICE, priceUnit: "hour", slotMinutes: REPAIR_SLOT_MINUTES, quoteOnly: false },
   // Off for the web form (Hannah, Nov 22 2026: "get rid of the free consultation"); the office can still make one. The audit's $75 assessment was a Jobber test value.
   { key: "consult", name: "Free consultation", description: DESCRIPTION.consult, kind: "consult", bookable: false, price: 0, slotMinutes: 30, quoteOnly: false },
   // Water efficiency and drip work is usually quoted (the owner, Nov 30 2026: "often a quote"), so the default is We quote; the $145 visit price stays on the row for the office (Hannah, Nov 22 2026:

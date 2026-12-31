@@ -37,7 +37,7 @@ export interface WorklistOptions {
 
 const GROUPS = [
   { value: "preference", label: "Preference" },
-  { value: "town", label: "Town" },
+  { value: "town", label: "City" },
 ] as const
 
 export function useWorklist(given: readonly UnscheduledJob[], options: WorklistOptions | undefined) {
@@ -87,7 +87,7 @@ export function WorklistToolbar({ w }: { w: Worklist }) {
       </div>
       <div role="group" aria-label="Filters" className="flex flex-wrap gap-2 xl:flex-nowrap xl:gap-1.5">
         <FilterChip touch summary="count" label="Service" options={w.choices.service} chosen={w.filters.service} onChange={(service) => set({ service })} />
-        <FilterChip touch summary="count" label="Town" options={w.choices.town} chosen={w.filters.town} onChange={(town) => set({ town })} />
+        <FilterChip touch summary="count" label="City" options={w.choices.town} chosen={w.filters.town} onChange={(town) => set({ town })} />
         <FilterChip touch summary="count" label="Preference" options={w.choices.preference} chosen={w.filters.preference} onChange={(preference) => set({ preference })} />
       </div>
       <div className="flex items-center justify-between gap-3">

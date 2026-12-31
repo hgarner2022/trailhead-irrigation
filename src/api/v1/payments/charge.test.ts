@@ -70,7 +70,7 @@ describe("payments.chargeCard", () => {
     expect(row).toMatchObject({ status: "succeeded", amount: 145, method: "card_on_file", visitId: v.id, jobId: v.jobId })
     expect(await rows(v.id)).toHaveLength(1)
     expect(stripe.calls.paymentIntentsCreate).toHaveBeenCalledTimes(1)
-    expect(stripe.calls.paymentIntentsCreate.mock.calls[0]![0]).toMatchObject({ amount: 14500, customer: "cus_dana", payment_method: "pm_dana", description: "Repair" })
+    expect(stripe.calls.paymentIntentsCreate.mock.calls[0]![0]).toMatchObject({ amount: 14500, customer: "cus_dana", payment_method: "pm_dana", description: "Sprinkler repair" })
     const receipts = (await db.select().from(s.messageLog)).filter((m) => m.visitId === v.id && m.kind === "receipt")
     expect(receipts).toHaveLength(1)
     expect(receipts[0]!.body).toMatch(/Paid: \$145 \(Visa ending 4242, /)
@@ -78,7 +78,7 @@ describe("payments.chargeCard", () => {
 
   it("refuses a visit that is not done, a second press once paid, and a visit paid by check, writing nothing", async () => {
     const open = await callApi(as(writeKey), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: day(), price: 145 })
-    await expect(callApi(as(), paymentsChargeCard, { visitId: open.id })).rejects.toMatchObject({ code: "unprocessable", message: "Mark the visit done first" })
+    await expect(callApi(as(), paymentsChargeCard, { visitId: open.id })).rejects.toMatchObject({ code: "unprocessable", message: "Mark the visit complete first" })
     const v = await doneRepair()
     await callApi(as(), paymentsChargeCard, { visitId: v.id })
     await expect(callApi(as(), paymentsChargeCard, { visitId: v.id })).rejects.toMatchObject({ code: "conflict", message: "This visit is already paid" })
@@ -156,7 +156,7 @@ describe("what the review found", () => {
     await callApi(as(), invoicesSend, { jobId: v.jobId })
     await expect(callApi(as(), paymentsChargeCard, { visitId: v.id })).rejects.toMatchObject({ code: "conflict", message: expect.stringMatching(/invoice is out/) })
     expect(stripe.calls.paymentIntentsCreate).not.toHaveBeenCalled()
-    // an item queued by the old Done: payload { visitId } alone
+    // an item queued by the old Complete: payload { visitId } alone
     const w = await doneRepair()
     await passCharge(db, { payload: { visitId: w.id } } as never)
     expect(stripe.calls.paymentIntentsCreate).not.toHaveBeenCalled()

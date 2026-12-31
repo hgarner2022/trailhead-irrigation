@@ -10,7 +10,7 @@ const billing = (id: string) => billingOf(facts(id), undefined, true)
 
 describe("the job page's model", () => {
   it("titles a job by its service and a Season Pass by its season", () => {
-    expect(pageService(facts("job-a"))).toBe("Repair")
+    expect(pageService(facts("job-a"))).toBe("Sprinkler repair")
     expect(pageService(facts("job_p-office"))).toMatch(/^Season Pass \d{4}$/)
   })
 
@@ -126,7 +126,7 @@ describe("the job page's model", () => {
   it("Past visits are the property's other complete visits, newest first, with the service, the day, who and the note", () => {
     const past = pastVisitsOf(jobPageData, "job-d", ANA_PROPERTY, JOBS_TODAY)
     expect(past.total).toBe(1)
-    expect(past.visits[0]).toMatchObject({ jobId: "job-ana-past", service: "Repair", date: "Oct 14, 2026", who: "Ryan", note: expect.stringContaining("cracked head") })
+    expect(past.visits[0]).toMatchObject({ jobId: "job-ana-past", service: "Sprinkler repair", date: "Oct 14, 2026", who: "Ryan", note: expect.stringContaining("cracked head") })
     // the job's own visits are not past visits of itself, and an unknown property has none
     expect(pastVisitsOf(jobPageData, "job-ana-past", ANA_PROPERTY, JOBS_TODAY).visits.map((v) => v.jobId)).toEqual(["job-d"])
     expect(pastVisitsOf(jobPageData, "job-d", undefined, JOBS_TODAY)).toEqual({ visits: [], total: 0 })

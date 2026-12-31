@@ -103,7 +103,7 @@ export interface PreferenceAskProps {
 
 export function PreferenceAsk({ timing, kind, value, onSave, className }: PreferenceAskProps) {
   return (
-    <section data-slot="preference-ask" data-kind={kind} aria-label="Timing for your next visit" className={`rounded-lg border border-primary-dark/30 bg-primary/5 p-4 ${className ?? ""}`}>
+    <section data-slot="preference-ask" data-kind={kind} aria-label="Preference for your next visit" className={`rounded-lg border border-primary-dark/30 bg-primary/5 p-4 ${className ?? ""}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0 flex-1 space-y-1">
           <p className="type-ui-body font-semibold text-foreground">{timingQuestion(kind)}</p>

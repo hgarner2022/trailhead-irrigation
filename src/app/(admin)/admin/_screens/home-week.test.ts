@@ -46,15 +46,15 @@ describe("weekView", () => {
 })
 
 describe("townsPhrase", () => {
-  it("names up to three towns and counts more", () => {
+  it("names up to three cities and counts more", () => {
     expect(townsPhrase(["Erie", "Erie"])).toBe("Erie")
     expect(townsPhrase(["Erie", "Longmont"])).toBe("Erie and Longmont")
-    expect(townsPhrase(["Erie", "Longmont", "Louisville", "Lafayette"])).toBe("4 towns")
+    expect(townsPhrase(["Erie", "Longmont", "Louisville", "Lafayette"])).toBe("4 cities")
   })
 })
 
 describe("mapStops", () => {
-  it("keeps a visit's own point and puts one without at its town's centre", () => {
+  it("keeps a visit's own point and puts one without at its city's centre", () => {
     const [own, none] = mapStops([visit({ id: "a", lat: 40.1, lng: -105.2 }), visit({ id: "b", town: "Longmont" })])
     expect(own).toMatchObject({ lat: 40.1, lng: -105.2 })
     expect(none).toMatchObject({ lat: 40.167, lng: -105.102 })

@@ -45,7 +45,7 @@ import { dayLabel, dayOfVisit, kindLabel, priceWords, timeWords, visitFacts, whe
 /** The job the visit belongs to, one line: "Season Pass TH-2027-0007 · 2027" or "Repair · sold Nov 3", linking to that job on Jobs: the way up from a visit. */
 function JobLine({ facts }: { facts: VisitFacts }) {
   const { pass, job, visit } = facts
-  const kind = job?.kind === "repair" ? "Repair" : job?.kind === "install" ? "Installation" : "Job"
+  const kind = job?.kind === "repair" ? "Sprinkler repair" : job?.kind === "install" ? "Installation" : "Job"
   const text = pass ? `Season Pass ${pass.number} · ${pass.season}` : `${kind}${job?.soldOn ? ` · sold ${shortDate(job.soldOn, TIME_ZONE)}` : ""}`
   return (
     <RecordLink kind={visit.jobId ? "job" : "customer"} id={visit.jobId ?? visit.clientId} href={visit.jobId ? jobUrl(visit.jobId) : customerUrl(visit.clientId)} className="text-primary-dark underline underline-offset-2">
@@ -185,7 +185,7 @@ export function VisitPanel({ data: given, today, visitId, open, onOpenChange, on
   // beat two says how many photos staff added on the visit ("2 photos added"), when any
   const staffPhotos = (data.photos ?? []).filter((p) => p.visitId === visit.id && !p.byCustomer).length
   const log = (what: string) => async () => (console.info(what, visit.id), { ok: true as const })
-  const notes = [facts.customerChange, states.dayPassed && visitDay ? `Late: the day was ${dayLabel(visitDay)}. Mark it done or move it.` : ""].filter(Boolean)
+  const notes = [facts.customerChange, states.dayPassed && visitDay ? `Late: the day was ${dayLabel(visitDay)}. Mark it complete or move it.` : ""].filter(Boolean)
   return (
     <RecordPanel
       open={open}
