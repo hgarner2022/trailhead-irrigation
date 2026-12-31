@@ -138,7 +138,7 @@ export async function loadPortalJobs(ctx: Ctx, customerId: string, only?: string
         money: visitMoney.get(v.id)!,
         mustBeHome: properties.find((p) => p.id === v.propertyId)?.mustBeHome ?? false,
         notDoneReason: v.status === "unscheduled" ? v.notDoneReason : null,
-        preference: v.status === "unscheduled" && j.season !== null && (v.kind === "turn-on" || v.kind === "blowout") ? (v.preference ?? "recommended") : null,
+        preference: v.status === "unscheduled" && j.season !== null && (v.kind === "turn-on" || v.kind === "blowout") ? (v.preference ?? "recommended") : j.season !== null && v.kind === "inspection" && v.status === "unscheduled" ? v.preference : null,
         ...changeFor({ status: v.status, scheduledOn: v.scheduledOn, picksOnline: picksOnline({ kind: v.kind, isPass: j.season !== null, serviceIds: [v.serviceId, ...linesOfVisit(lines, v.id).filter((l) => !l.cancelledAt).map((l) => l.serviceId)] }, services), jobOpen }, now, closedDays),
         cancelsBy: v.status === "scheduled" && v.scheduledOn ? cutoffWords({ scheduledOn: v.scheduledOn }, closedDays) : null,
       })),

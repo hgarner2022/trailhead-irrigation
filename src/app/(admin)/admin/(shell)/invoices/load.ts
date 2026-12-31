@@ -56,7 +56,8 @@ export async function loadInvoicePage(ctx: Ctx, id: string, who: { tech: boolean
   const settled = settledOf(inv, payments.data)
   const status = invoiceListStatus(inv, day, settled)
   const job = customer.jobs.find((j) => j.id === inv.jobId)
-  const property = customer.properties[0]
+  // the job's own home, for a customer with more than one
+  const property = customer.properties.find((p) => p.id === job?.propertyId) ?? customer.properties[0]
   const first = customer.firstName
   const phone = customer.phone ? formatPhone(customer.phone) : ""
   const email = customer.email ?? ""

@@ -98,6 +98,7 @@ export async function recordOfficePayment(ctx: Ctx, input: OfficePayment) {
   }
   let unpriced = false
   if (visit) {
+    if (visit.status === "cancelled") throw new ApiError("unprocessable", "This visit is canceled.")
     await assertNoCardChargeInFlight(ctx, visit.id)
     const { price, owed } = await visitBalance(ctx.db, ctx.organizationId, visit)
     if (price > 0 && owed === 0) throw new ApiError("conflict", "This visit is already paid")

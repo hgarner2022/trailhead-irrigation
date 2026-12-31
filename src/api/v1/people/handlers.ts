@@ -1,6 +1,6 @@
 import "server-only"
 import { randomUUID } from "node:crypto"
-import { and, asc, eq, inArray, ne, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, ne, sql, isNull } from "drizzle-orm"
 import { z } from "zod"
 import * as s from "@/db/schema"
 import { HHMM, TEXT_MAX, hoursInOrder, hoursOf, initialsOf, isCalendarLink } from "@/lib/admin/people"
@@ -198,6 +198,10 @@ export async function deactivatePerson(ctx: Ctx, id: string): Promise<PersonRow>
   const person = await loadPerson(ctx, id)
   await assertAnotherAdmin(ctx, person)
   await ctx.db.update(s.person).set({ active: false }).where(eq(s.person.id, id))
+  // a request still waiting has nobody to answer: it goes, and so does its Home row
+  const waiting = await ctx.db.update(s.timeOff).set({ removedAt: new Date() }).where(and(eq(s.timeOff.organizationId, ctx.organizationId), eq(s.timeOff.personId, id), eq(s.timeOff.status, "pending"), isNull(s.timeOff.removedAt))).returning({ requestId: s.timeOff.requestId })
+  const requests = waiting.flatMap((r) => (r.requestId ? [r.requestId] : []))
+  if (requests.length) await ctx.db.update(s.adminAlert).set({ resolvedAt: new Date() }).where(and(eq(s.adminAlert.organizationId, ctx.organizationId), eq(s.adminAlert.kind, "time-off-request"), inArray(s.adminAlert.key, requests)))
   return loadPerson(ctx, id)
 }
 
@@ -274,7 +278,8 @@ export const peopleUpdateMe = defineHandler({
   async run(ctx, input) {
     const before = await loadMe(ctx)
     if (input.email && input.email !== before.email && isTech(ctx)) throw new ApiError("forbidden", "An admin changes your email.")
-    const after = await updatePerson(ctx, before.id, input)
+    const initials = input.name && before.initials === initialsOf(before.name) ? { initials: initialsOf(input.name) } : {}
+    const after = await updatePerson(ctx, before.id, { ...input, ...initials })
     await logSettingsChanges(ctx, personLeaves(before, after))
     return personOut(after)
   },

@@ -62,8 +62,15 @@ export async function markConversationRead(db: Database, organizationId: string,
   await db
     .update(s.adminAlert)
     .set({ resolvedAt: now, updatedAt: now })
-    .where(and(eq(s.adminAlert.organizationId, organizationId), eq(s.adminAlert.kind, TEXT_REPLY), eq(s.adminAlert.key, id), isNull(s.adminAlert.resolvedAt), ne(s.adminAlert.message, "Dismissed")))
+    .where(and(eq(s.adminAlert.organizationId, organizationId), eq(s.adminAlert.kind, TEXT_REPLY), inArray(s.adminAlert.key, [id, ...(await unknownIdsOf(db, organizationId, ref))]), isNull(s.adminAlert.resolvedAt), ne(s.adminAlert.message, "Dismissed")))
   return unread.length
+}
+
+/** The conversation ids a customer's thread had while their number was unknown. */
+async function unknownIdsOf(db: Database, organizationId: string, ref: ConversationRef): Promise<string[]> {
+  if ("phone" in ref) return []
+  const [c] = await db.select({ phone: s.customer.phone }).from(s.customer).where(and(eq(s.customer.id, ref.customerId), eq(s.customer.organizationId, organizationId)))
+  return c?.phone ? [phoneConversationId(c.phone)] : []
 }
 
 /** One Home row per conversation: a repeat updates the words and opens the row again (a row that was already open keeps its age). */
