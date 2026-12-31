@@ -48,7 +48,7 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
     </>
   )
   return (
-    <div data-slot="flow-shell" data-step={step} className={cn("min-h-svh bg-stone text-foreground", className)}>
+    <div data-slot="flow-shell" data-step={step} className={cn("min-h-svh bg-stone text-foreground sm:flex sm:flex-col", className)}>
       <header className={cn(COLUMN, done && DONE_COLUMN, "flex items-center justify-between px-4 py-3 sm:px-0 sm:py-1")}>
         <a href={homeHref} aria-label="Trailhead Lawn & Irrigation, back to the website" className="inline-flex min-h-(--control-touch) items-center">
           <Image src="/images/logo-badge.png" alt="" width={102} height={72} priority className={"h-20 w-auto sm:h-14"} />
@@ -63,7 +63,8 @@ export function FlowShell({ question, step, total, children, onBack, onNext, nex
           </a>
         )}
       </header>
-      <div className={cn(COLUMN, done && DONE_COLUMN, "pb-8 sm:pb-4")}>
+      {/* From sm a short step's card sits in the middle of the screen (the bottom padding is the header's height, so it is the screen's middle, not the middle of what is left under the header); a tall step fills from the top as before. */}
+      <div className={cn(COLUMN, done && DONE_COLUMN, "pb-8 sm:flex sm:flex-1 sm:flex-col sm:justify-center sm:pb-16")}>
         <section data-slot="flow-surface" aria-labelledby="flow-heading" className="flex flex-col bg-background p-4 max-sm:min-h-[calc(100svh-8.5rem)] max-sm:border-y max-sm:border-border sm:rounded-lg sm:border sm:border-border sm:p-8 sm:shadow-sm">
           {!done && (
             <div data-slot="flow-progress" className="mb-6">
