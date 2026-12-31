@@ -1,5 +1,6 @@
 "use client"
 
+import { PhoneFilterButton, PhoneFilterSheet } from "./PhoneList"
 import { useEffect, useMemo, useState, type HTMLAttributes, type ReactElement, type ReactNode } from "react"
 import { ArrowRight, ChevronRight, Search } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -21,6 +22,8 @@ import { COLUMNS } from "@/components/ui/grid"
 // The host holds nothing of this: it passes the jobs and hears which are left after filtering (so the map can show the same ones). Pure props, client state.
 
 export interface WorklistOptions {
+  /** proposed (docs/plans/2026-12-31-schedule-map.md): search and one Filter button in place of three filters and Group by */
+  compact?: boolean
   /** YYYY-MM-DD: a season that opens more than a month after it starts folded */
   today: string
   /** the way to a Preference's first week, offered on its group's heading; null when the calendar already shows one of its days (or is not showing a week) */
@@ -56,12 +59,30 @@ export function useWorklist(given: readonly UnscheduledJob[], options: WorklistO
   }, [onFiltered, key])
   // a filter is a question about every group, so a folded season opens while one is on
   const folded = (g: WorklistGroup) => folds[g.key] ?? (g.far && !filtered)
-  return { groupBy, setGroupBy, filters, setFilters, choices, shown, groups, filtered, folded, toggle: (g: WorklistGroup) => setFolds((f) => ({ ...f, [g.key]: !folded(g) })), clear: () => setFilters(NO_FILTERS), total: jobs.length, weekOf: options?.weekOf }
+  return { groupBy, setGroupBy, filters, setFilters, choices, shown, groups, filtered, folded, toggle: (g: WorklistGroup) => setFolds((f) => ({ ...f, [g.key]: !folded(g) })), clear: () => setFilters(NO_FILTERS), total: jobs.length, weekOf: options?.weekOf, compact: options?.compact }
 }
 export type Worklist = ReturnType<typeof useWorklist>
 
 export function WorklistToolbar({ w }: { w: Worklist }) {
   const set = (patch: Partial<WorklistFilters>) => w.setFilters((f) => ({ ...f, ...patch }))
+  const [sheet, setSheet] = useState(false)
+  if (w.compact)
+    return (
+      <div data-slot="worklist-toolbar" className="flex items-center gap-2">
+        <Input type="search" aria-label="Search by name or street" placeholder="Search" value={w.filters.query} onChange={(e) => set({ query: e.target.value })} className="h-(--control-touch) min-w-0 flex-1 xl:h-(--control-compact)" />
+        <PhoneFilterButton active={w.filters.service.length + w.filters.town.length + w.filters.preference.length} onClick={() => setSheet(true)} />
+        <PhoneFilterSheet
+          open={sheet}
+          onOpenChange={setSheet}
+          filters={[
+            { id: "service", label: "Service", options: w.choices.service, value: [...w.filters.service] },
+            { id: "town", label: "City", options: w.choices.town, value: [...w.filters.town] },
+            { id: "preference", label: "Preference", options: w.choices.preference, value: [...w.filters.preference] },
+          ]}
+          onFilter={(id, value) => set({ [id]: value })}
+        />
+      </div>
+    )
   return (
     <div data-slot="worklist-toolbar" className="flex flex-col gap-2">
       <div className="relative">
@@ -82,6 +103,8 @@ export function WorklistToolbar({ w }: { w: Worklist }) {
 }
 
 export interface WorklistRowProps {
+  /** proposed: pressing the row's words chooses the visit, so the calendar and the map can show it */
+  onChoose?: (job: UnscheduledJob) => void
   onSchedule: (job: UnscheduledJob) => void
   onHover?: (id: string | null) => void
   hoverId?: string | null
@@ -89,7 +112,7 @@ export interface WorklistRowProps {
   dragWrap?: (job: UnscheduledJob, words: ReactElement) => ReactNode
 }
 
-function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dragWrap }: WorklistRowProps & { job: UnscheduledJob; showPreference: boolean }) {
+function Row({ job, showPreference, onChoose, onSchedule, onHover, hoverId, dragProps, dragWrap }: WorklistRowProps & { job: UnscheduledJob; showPreference: boolean }) {
   const lit = hoverId === job.id
   // where: the street with its number and the town, "480 Briggs St, Erie"; the town alone when the caller has no street (a tech off their own visit)
   const street = job.address ?? (job.street && job.street !== job.customer ? job.street : undefined)
@@ -108,6 +131,19 @@ function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dra
       <span className="type-admin-meta block tabular-nums text-muted-foreground">{`${job.service} · ${job.length}`}</span>
     </span>
   )
+  // A press on the words chooses the visit. Where the words are also what the row is dragged by, the drag source is already the control the keyboard reaches (and Schedule beside it does the same job
+  // for the keyboard), so only the press is added; anywhere else the words are a button of their own.
+  const choose = !onChoose ? (
+    words
+  ) : dragWrap ? (
+    <div data-slot="row-choose" onClick={() => onChoose(job)} className="min-w-0">
+      {words}
+    </div>
+  ) : (
+    <div role="button" tabIndex={0} data-slot="row-choose" aria-pressed={lit} onClick={() => onChoose(job)} onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onChoose(job))} className="min-h-(--control-touch) min-w-0 cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      {words}
+    </div>
+  )
   return (
     <li
       data-slot="unscheduled-row"
@@ -122,7 +158,7 @@ function Row({ job, showPreference, onSchedule, onHover, hoverId, dragProps, dra
       onBlur={() => onHover?.(null)}
       className={cn("grid items-start gap-x-2 px-4 py-2.5 max-xl:px-6 transition-colors duration-(--motion-fast) hover:bg-row-hover motion-reduce:transition-none", lit && "bg-stone hover:bg-stone", COLUMNS["value-end"])}
     >
-      {dragWrap ? dragWrap(job, words) : words}
+      {dragWrap ? dragWrap(job, choose) : choose}
       <Button type="button" size="sm" variant="outline" className="max-xl:h-(--control-touch)" aria-label={`Schedule ${job.customer}`} onClick={() => onSchedule(job)}>
         Schedule
       </Button>

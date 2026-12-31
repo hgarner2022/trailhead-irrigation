@@ -584,11 +584,11 @@ test("the Schedule suggests a day from the offer rule, schedules without a text,
     // Map takes the calendar's place at the calendar's size, the list stays beside it; closing the map brings the calendar back
     await page.getByRole("button", { name: "Map", exact: true }).click()
     const mapStage = page.locator('[data-slot="schedule-map-stage"]')
-    await expect(mapStage.getByRole("heading", { name: /^Map, / })).toBeVisible()
+    await expect(mapStage.locator('[data-slot="map-key"]')).toContainText("Unscheduled")
     await expect(page.locator('[data-slot="time-grid"]')).toHaveCount(0)
     expect((await mapStage.boundingBox())!.width).toBeGreaterThan(600)
     await expect(row).toBeVisible()
-    await mapStage.getByRole("button", { name: "Close panel" }).click()
+    await page.getByRole("button", { name: "Map", exact: true }).click()
     await expect(page.locator('[data-slot="time-grid"]')).toBeVisible()
 
     // Schedule opens the dialog on that day, its start marked Recommended; Cancel sends and changes nothing

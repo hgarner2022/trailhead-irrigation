@@ -38,6 +38,8 @@ export interface UnscheduledPanelProps {
   dragWrap?: (job: UnscheduledJob, words: ReactElement) => ReactNode
   /** the season's worklist in place of the plain sorted list: filters, groups by Preference or town, the Preference on the row */
   worklist?: WorklistOptions
+  /** proposed: a press on a row's words chooses the visit (worklist only) */
+  onChoose?: (job: UnscheduledJob) => void
   className?: string
 }
 
@@ -57,7 +59,7 @@ const SORTS = [
   { value: "name", label: "Name" },
 ] as const
 
-export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "oldest", onSortChange, onSchedule, onHover, hoverId, dragProps, dragWrap, worklist, className }: UnscheduledPanelProps) {
+export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "oldest", onSortChange, onSchedule, onHover, hoverId, dragProps, dragWrap, worklist, onChoose, className }: UnscheduledPanelProps) {
   const [sort, setSort] = useState<UnscheduledSort>(defaultSort)
   const w = useWorklist(jobs, worklist)
   const rows = sortJobs(jobs, sort)
@@ -68,7 +70,7 @@ export function UnscheduledPanel({ open, onOpenChange, jobs, defaultSort = "olde
         {jobs.length === 0 ? (
           <EmptyState title="Every job has a day." line="Unscheduled jobs wait here until you schedule them." className="py-8" />
         ) : worklist ? (
-          <WorklistBody w={w} onSchedule={onSchedule} onHover={onHover} hoverId={hoverId} dragProps={dragProps} dragWrap={dragWrap} />
+          <WorklistBody w={w} onChoose={onChoose} onSchedule={onSchedule} onHover={onHover} hoverId={hoverId} dragProps={dragProps} dragWrap={dragWrap} />
         ) : (
           <>
             {jobs.length > SORT_FROM && (

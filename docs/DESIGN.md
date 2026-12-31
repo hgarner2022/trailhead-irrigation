@@ -517,6 +517,8 @@ The word is **visit**, never "trip", on every admin screen and story ("Return vi
 
 ### The Unscheduled worklist (designed Dec 15 2026; live on the Schedule since Dec 16 2026, the owner: "Yes, build it")
 
+**Dec 31 2026 (replaces the older lines here about Group by, the filter chips and the map's own day buttons):** the list is search and one Filter button, beside ONE view, the calendar or the map (the header's Map button). A press on a row or a circle shows its Recommended time as a dotted block on that day and its house on that day's map; only Schedule places it. Until the list is filtered the map draws the Unscheduled visits of the next two weeks. See `docs/plans/2026-12-31-schedule-map.md`.
+
 Live: the Schedule's Unscheduled list is this worklist on real data. A Season Pass row's Preference is the pass's own choice in the saved season dates; its Recommended time is one of the Preference's days (`schedule.suggest`), never the same time as another row's, and absent when the Preference has no open time (the Schedule dialog then says "No open time in the preference." and offers the season's open days). A season that opens more than a month away is folded and gets no Recommended time yet. Nothing is scheduled or sent until a person presses Schedule.
 
 Research: `docs/plans/2026-12-15-season-scheduling-research.md`. Stories: Screens/Schedule prototype/Season of pass visits, Blocks/Scheduler/UnscheduledPanel (Worklist), Blocks/Scheduler/UnscheduledWorklist, Blocks/FilterChip. The live Schedule passes no `worklist` and is unchanged.
