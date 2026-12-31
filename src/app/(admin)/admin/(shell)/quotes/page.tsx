@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic"
  * button and a customer's New quote both lead here, the second with `&customer=<id>`); the customers the sheet searches are read only then.
  */
 export default async function QuotesPage({ searchParams }: { searchParams: Promise<{ quote?: string; status?: string; new?: string; customer?: string }> }) {
-  await requireAdmin()
+  const principal = await requireAdmin()
   const { quote, status, new: making, customer } = await searchParams
   const ctx = await ctxFromSession()
   if (quote) {
@@ -29,5 +29,5 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
   const data = making === "1" ? await getAdminData("live") : null
   // a customer the signed-in person cannot see (a tech's other customer, a stale link) is not named: the sheet opens with no one chosen
   const customerId = data && customer && data.clients.some((c) => c.id === customer && c.app) ? customer : undefined
-  return <QuotesScreen quotes={quotes} ids={ids} now={new Date().toISOString()} initialTab={tab} newQuote={data ? { data, customerId } : undefined} />
+  return <QuotesScreen quotes={quotes} ids={ids} now={new Date().toISOString()} initialTab={tab} newQuote={data ? { data, customerId } : undefined} office={principal.role !== "tech"} />
 }
