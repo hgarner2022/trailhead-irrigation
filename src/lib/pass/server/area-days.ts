@@ -32,8 +32,8 @@ export interface Slot {
  * cushion, under the person's cap, the visit itself leaving its present day). The person whose slot adds the least drive comes first on a
  * day, so `personFor` takes them; only the office and the scheduler read it (the customer's screens read `loadOffers`), so no notice is asked; `areaDay` marks a person who already has visits that day.
  */
-export async function openSlots(db: Database, visit: PickVisit, today: string, season?: number): Promise<Slot[]> {
-  const { open, inputs } = await loadOpenDays(db, { organizationId: visit.organizationId, kind: visit.kind, town: visit.town as Town, visitId: visit.id || undefined, season, today, noticeFrom: null })
+export async function openSlots(db: Database, visit: PickVisit, today: string, season?: number, onlyPersonId?: string): Promise<Slot[]> {
+  const { open, inputs } = await loadOpenDays(db, { organizationId: visit.organizationId, kind: visit.kind, town: visit.town as Town, visitId: visit.id || undefined, season, today, noticeFrom: null, onlyPersonId })
   const names = new Map((await routePeople({ db, organizationId: visit.organizationId })).map((p) => [p.id, p.name]))
   const out: Slot[] = []
   for (const o of open) {

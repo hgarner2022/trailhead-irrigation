@@ -24,7 +24,7 @@ import { cleanContact } from "../customers/handlers"
 import { today } from "../shared"
 import { finishPurchase, tellTomorrow } from "./finish"
 import { loadPass, passDetail, recordChange } from "./queries"
-import { admitCreated, canSee, isTech, ownProperties } from "../visible"
+import { admitCreated, canSee, isTech, ownPersonId, ownProperties } from "../visible"
 import { propertiesOfCustomer } from "../properties/queries"
 import { PassDetail, passSellInput } from "./schemas"
 
@@ -83,7 +83,7 @@ export const passesSell = defineHandler({
     const pass = await makePassRows(ctx.db, { organizationId: org, customerId: customer.id, propertyId: property.id, season, onSale, zones: input.zones, inspection: input.inspection, status: "active", source: "office", timing, now: ctx.now })
     // a tech sees the pass they have just sold, with its customer and property (the `job.sold` event below says so from the next call on)
     admitCreated(ctx, { jobId: pass.jobId, customerId: customer.id, propertyId: property.id })
-    const heldDays = await holdOfficeDays(ctx.db, pass.jobId, input.days, property.town, season, day)
+    const heldDays = await holdOfficeDays(ctx.db, pass.jobId, input.days, property.town, season, day, isTech(ctx) ? ownPersonId(ctx) : undefined)
     await emitEvent(ctx.db, org, "pass.bought", { passId: pass.id, number: pass.number })
     await recordChange(ctx, { customerId: customer.id, jobId: pass.id, kind: "sold", detail: { source: "office", name: "Season Pass", passNumber: pass.number, paysBy: input.paysBy, days: heldDays } })
     if (input.notes) await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: pass.jobId, customerId: customer.id, jobId: pass.jobId, kind: "note", detail: { text: input.notes }, who: whoOf(ctx), at: ctx.now })

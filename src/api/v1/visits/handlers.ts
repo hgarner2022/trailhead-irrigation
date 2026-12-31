@@ -40,7 +40,7 @@ import { isRoutePerson, personByAnyId, resolvePersonId } from "../people/handler
 import { recordChange } from "../passes/queries"
 import { loadVisit, visitItems, visitOut, visitsQuery } from "./queries"
 import { VisitOut, who } from "./schemas"
-import { canSeePerson, inScope, ownOffers } from "../visible"
+import { canSeePerson, inScope, ownOffers, ownPersonId } from "../visible"
 
 const FINAL = ["completed", "cancelled", "skipped"] as const
 
@@ -304,7 +304,7 @@ async function loadPickable(ctx: Ctx, id: string) {
 async function pickableOffers(ctx: Ctx, p: Awaited<ReturnType<typeof loadPickable>>, opts: { count: number; page?: number; holder?: boolean }) {
   const { row, visit, season, serviceKey } = p
   const ask = async (extra: { count: number; within?: { from: string; to: string }; excludeDays?: string[] }) =>
-    ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, serviceKey, town: row.town, visitId: visit.id, season, today: today(ctx), noticeFrom: noticeFrom(ctx), page: opts.page, ...(opts.holder ? { holder: holderOf(ctx), now: ctx.now } : {}), ...extra, excludeDays: [...(visit.scheduledOn ? [visit.scheduledOn] : []), ...(extra.excludeDays ?? [])] })))
+    ownOffers(ctx, await namedOffers(ctx.db, visit.organizationId, await loadOffers(ctx.db, { organizationId: visit.organizationId, kind: visit.kind, serviceKey, town: row.town, visitId: visit.id, season, today: today(ctx), noticeFrom: noticeFrom(ctx), onlyPersonId: ownPersonId(ctx), page: opts.page, ...(opts.holder ? { holder: holderOf(ctx), now: ctx.now } : {}), ...extra, excludeDays: [...(visit.scheduledOn ? [visit.scheduledOn] : []), ...(extra.excludeDays ?? [])] })))
   const within = opts.page ? null : await preferenceSpan(ctx, visit, season)
   if (!within) return ask({ count: opts.count })
   const inside = await ask({ count: opts.count, within })

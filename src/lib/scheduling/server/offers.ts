@@ -29,6 +29,10 @@ export interface OfferRequest {
   serviceKey?: string
   /** the visit being moved or placed: its own booking leaves the day, and its property and length are the defaults */
   visitId?: string
+  /**
+   * the technician asking (`ownPersonId`): the rule runs over their day alone. Filtering its answer is not enough, since it keeps one person per start and theirs would be lost to a colleague's.
+   */
+  onlyPersonId?: string
   /** a pass for a later season starts on January 1 of it */
   season?: number
   /**
@@ -273,7 +277,7 @@ export async function loadOfferInputs(db: Database, req: OfferRequest, shared?: 
   // Drive minutes for the places in play, from `DriveTimes` once per request (the estimate today, every result marked estimated). The rule stays pure and reads the lookup.
   const place = { town: req.town, point }
   // Mapbox (with the estimate as its fallback) answers when its token is set, otherwise the estimate; a road-time provider is asked about the pruned places only (3.3).
-  const offerPeople: OfferPerson[] = people.map(offerPersonOf)
+  const offerPeople: OfferPerson[] = people.filter((x) => !req.onlyPersonId || x.id === req.onlyPersonId).map(offerPersonOf)
   // each person's day starts from their own start point (the Erie fallback for anyone without one), so each distinct start is a place in play
   const starts: OfferLocus[] = offerPeople.length ? offerPeople.map(startOf) : [startOf(null)]
   const provider = req.driveTimes ?? driveTimesFor(db, org)

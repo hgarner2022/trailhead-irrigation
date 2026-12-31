@@ -50,6 +50,8 @@ and nothing changed (only empty lists where it expects `not_found`).
 - `people.list` and `schedule.week` name only the tech. `AdminData.blocks` holds only their own busy time; the settings change log is not loaded.
 - A tech reads the whole story of a record they see, money included, but a colleague's email reads as their name.
 - A visit a tech books with a day and no person lands on their own day. Naming a colleague is `not_found`.
+- The days a tech gives when selling a Season Pass land on their own schedule too, and a day they are not free moves to their own next open day (Dec 31 2026).
+- A tech's open times are worked out over their day alone (`OfferRequest.onlyPersonId`). Filtering the answer is not enough: the rule keeps one person per start time, so a colleague's would hide theirs. Any new offer read for a signed-in person passes `ownPersonId(ctx)`.
 - `act()` (`src/app/(admin)/admin/(shell)/act.ts`) no longer turns a tech away: the action runs and the API answers. The one action that
   works on the database without a handler (retry the queue) checks the role itself (`adminOnly`).
 - The admin pages no longer pass `readOnly` for a tech. Settings and Reports send a tech Home.
