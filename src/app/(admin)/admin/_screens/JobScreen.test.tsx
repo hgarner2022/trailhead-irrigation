@@ -290,6 +290,15 @@ describe("the job page", () => {
     expect(await ask().findByText("That visit is done and paid, so its line cannot change")).toBeInTheDocument()
   })
 
+  it("offers Open quote on a job that waits on one to the office, never to a tech", () => {
+    const openQuote = vi.fn()
+    const { unmount } = view("job-b", { actions: jobActions({ openQuote }) })
+    expect(screen.getByRole("region", { name: "Quote" })).toBeInTheDocument()
+    unmount()
+    view("job-b", { actions: jobActions({ openQuote }), tech: true })
+    expect(screen.queryByRole("region", { name: "Quote" })).toBeNull()
+  })
+
   it("a job that needs a quote leads with Add a line, which opens the line form, and adds a free line", async () => {
     const actions = jobActions()
     view("job-b", { actions })

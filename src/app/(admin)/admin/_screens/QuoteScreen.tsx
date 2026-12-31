@@ -16,7 +16,7 @@ import { changesService, depositOf, linesTotal, VIA_WORDS, type DepositInput, ty
 
 const SAVE_AFTER_MS = 600
 
-export function QuoteScreen({ data, now, justMade, addressActions }: { data: QuotePageData; now: string; justMade?: boolean; /** adds the property's address while there is none; a technician's page hands none in */ addressActions?: AddressActions }) {
+export function QuoteScreen({ data, now, justMade, addressActions }: { data: QuotePageData & { /** a tech reads this page */ tech?: boolean }; now: string; justMade?: boolean; /** adds the property's address while there is none; a technician's page hands none in */ addressActions?: AddressActions }) {
   const router = useRouter()
   const toast = useToast()
   const { id, quote: q } = data
@@ -138,5 +138,5 @@ export function QuoteScreen({ data, now, justMade, addressActions }: { data: Quo
   }
   const shown = useMemo(() => ({ ...q, lines, depositDraft }), [q, lines, depositDraft])
   const address = addressEditOf({ propertyId: data.propertyId, street: q.street, town: q.town }, addressActions)
-  return <QuotePageView quote={shown} address={address} job={data.job} others={data.others} timeline={data.timeline} savedItems={data.savedItems} actions={actions} now={now} live onAddNote={async (text) => { const out = await addRecordNote("quote", data.id, text); return out.ok ? { ok: true as const, line: out.data } : out }} autoFocusPrice={justMade} />
+  return <QuotePageView quote={shown} address={address} job={data.job} others={data.others} timeline={data.timeline} savedItems={data.savedItems} tech={data.tech} actions={actions} now={now} live onAddNote={async (text) => { const out = await addRecordNote("quote", data.id, text); return out.ok ? { ok: true as const, line: out.data } : out }} autoFocusPrice={justMade} />
 }

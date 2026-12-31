@@ -78,6 +78,8 @@ export interface QuotePageViewProps {
   address?: AddressEdit
   /** the saved items Add a line searches: the services in Settings on the live page */
   savedItems: readonly SavedItem[]
+  /** a tech reads this: marking a quote approved by phone is the office's */
+  tech?: boolean
 }
 
 export interface QuotePageProps {
@@ -154,7 +156,7 @@ export function QuotePage({ store, quoteId, now = QUOTES_NOW, photos, initialDia
   return <QuotePageView quote={q} job={q.jobId ? world.jobs[q.jobId] : undefined} others={Object.values(world.quotes)} actions={actions} now={now} photos={photos} initialDialog={initialDialog} autoFocusPrice={autoFocusPrice} address={address} savedItems={savedItems} />
 }
 
-export function QuotePageView({ quote, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, onAddNote, initialDialog = null, autoFocusPrice, address, savedItems }: QuotePageViewProps) {
+export function QuotePageView({ quote, job, others, actions, now = QUOTES_NOW, photos, timeline, live = false, onAddNote, initialDialog = null, autoFocusPrice, address, savedItems, tech = false }: QuotePageViewProps) {
   const q = address ? { ...quote, street: address.street, town: address.town } : quote
   const [dialog, setDialog] = useState<Dialog>(initialDialog)
   // the phone app sets `data-field-type` once it has mounted, so this reads it after the first paint
@@ -172,7 +174,7 @@ export function QuotePageView({ quote, job, others, actions, now = QUOTES_NOW, p
     q.state === "draft" ? (
       <RecordFooter primary={{ ...act(phone ? `Send to ${q.first}, ${money(quoteTotal(q))}` : "Send a quote", () => setDialog("send"), !canSend(q)), ...(canSend(q) ? {} : { describedBy: MISSING_ID }) }} destructive={archive} destructiveInMenu />
     ) : q.state === "sent" ? (
-      <RecordFooter primary={act(remindedToday ? "Reminded today" : "Send a quote reminder", () => setDialog("remind"), remindedToday)} secondary={[act("Mark approved", () => setDialog("approve")), act("Revise", () => setDialog("revise"))]} destructive={archive} destructiveInMenu />
+      <RecordFooter primary={act(remindedToday ? "Reminded today" : "Send a quote reminder", () => setDialog("remind"), remindedToday)} secondary={tech ? [act("Revise", () => setDialog("revise"))] : [act("Mark approved", () => setDialog("approve")), act("Revise", () => setDialog("revise"))]} destructive={archive} destructiveInMenu />
     ) : q.state === "approved" && q.jobId ? (
       <RecordFooter primary={link("Open job", recordHref.job(q.jobId))} destructive={archive} destructiveInMenu />
     ) : q.state === "replaced" && q.replacedBy ? (

@@ -35,6 +35,8 @@ export interface HomeScreenProps {
   today: string
   /** a tech sees the day and changes nothing: no row actions */
   readOnly?: boolean
+  /** a tech's Home: no Dismiss on a Needs action row (`alerts.dismiss` is the office's) */
+  tech?: boolean
   /** a Needs action row's button; a server action in the app */
   onAttentionAction?: NeedsAttentionProps["onAction"]
   /** Dismiss on a Needs action row, and its Undo; a server action in the app */
@@ -56,7 +58,7 @@ export interface HomeScreenProps {
   onOpenVisit?: (visitId: string) => void
 }
 
-export function HomeScreen({ data, today, readOnly = false, onAttentionAction, onDismiss, onAnswerTimeOff, visitActions, jobActions, needsActionLead, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
+export function HomeScreen({ data, today, readOnly = false, tech = false, onAttentionAction, onDismiss, onAnswerTimeOff, visitActions, jobActions, needsActionLead, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
   const view = todayView(data, today)
   const money = todayMoney(data.visits, (v) => visitPrice(data, v), today)
   // With nothing today the screen says when the next visits are, once, as a link to that day.
@@ -95,7 +97,7 @@ export function HomeScreen({ data, today, readOnly = false, onAttentionAction, o
             </CardHeader>
             <CardContent>
               {needsActionLead}
-              <HomeNeeds requests={data.timeOffRequests} onAnswer={onAnswerTimeOff} items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} />
+              <HomeNeeds requests={data.timeOffRequests} onAnswer={onAnswerTimeOff} items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} noDismiss={tech} />
             </CardContent>
           </Card>
         </Grid>
