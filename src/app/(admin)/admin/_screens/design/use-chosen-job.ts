@@ -32,6 +32,14 @@ export function useChosenJob(p: Proto) {
     one && pick && personId
       ? { id: one.id, day: pick.day, personId, start: clock(pick.start), minutes: clock(pick.end) - clock(pick.start), title: one.address ?? one.street ?? one.customer, name: one.customer.split(" ")[0]!, kind: "other", town: one.town, service: one.service, planned: { day: pick.day, personId, start: clock(pick.start) }, locked: true }
       : null
+  // the Week is wider than its frame: the dotted block is brought into view, or a press on a Friday looks like nothing happened
+  const shown = ghost && !p.mapLarge ? `${ghost.id}|${ghost.day}|${p.view}|${p.day}` : null
+  useEffect(() => {
+    if (!shown) return
+    const id = shown.split("|")[0]!
+    const frame = requestAnimationFrame(() => document.querySelector(`[data-slot="schedule-stage"] [data-slot="time-block"][data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest", inline: "center" }))
+    return () => cancelAnimationFrame(frame)
+  }, [shown])
   return { jobs, one, ghost, choose, clear: () => setIds([]) }
 }
 

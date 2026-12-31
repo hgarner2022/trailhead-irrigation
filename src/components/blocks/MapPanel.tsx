@@ -79,7 +79,12 @@ export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost
       )}
       {keyWords ? (
         <p data-slot="map-key" className="type-admin-meta flex flex-wrap items-center gap-x-4 text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-3 rounded-full bg-primary" />{keyWords.scheduled}</span>
+          {/* a day with no visits says so here, in the key, with no dot to look for */}
+          {shown.length > 0 ? (
+            <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-3 rounded-full bg-primary" />{keyWords.scheduled}</span>
+          ) : (
+            <span data-slot="map-no-visits">{`${keyWords.scheduled}: No visits yet.`}</span>
+          )}
           <span className="inline-flex items-center gap-1.5"><span aria-hidden className="size-3 rounded-full border-2 border-dashed border-navy" />{keyWords.unscheduled}</span>
         </p>
       ) : (
@@ -93,7 +98,6 @@ export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost
         )}
       </div>
       )}
-      {onSchedule && !stops.length && hollow.length > 0 && <p data-slot="map-no-visits" className="type-admin-meta text-muted-foreground">No visits yet.</p>}
       <div className={cn("relative", large && "flex min-h-72 flex-1 flex-col")}>
         <DayMap
           stops={shown}
@@ -101,6 +105,7 @@ export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost
           hollow={hollow}
           onPlacePress={onSchedule ? (ids) => setPressed(ids) : undefined}
           hoverId={hoverId ?? undefined}
+          focusId={atPlace[0]?.id}
           onHover={(id) => onHover?.(id ?? null)}
           selectedId={selectedId}
           onSelect={(id) => (id && unscheduled?.some((u) => u.id === id) ? onSelect?.(id) : (setPressed([]), onSelect?.(id)))}
@@ -113,7 +118,7 @@ export function MapPanel({ open, onOpenChange, stops, people, unscheduled, ghost
           {driving.filter((d) => d.minutes > 0).map((d) => <li key={d.id}>{`${d.name} ${hoursWords(d.minutes)} driving`}</li>)}
         </ul>
       )}
-      {empty && (
+      {empty && !keyWords && (
         <div role="status">
           <EmptyState size="sm" title="No visits yet." />
         </div>

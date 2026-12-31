@@ -79,3 +79,11 @@ Not legal advice. The points the map draws are looked up with Google first (`src
 - Gone from the Schedule: Group by, the separate filter chips, the list's "Visits waiting for a day." line, and the map's title, day buttons and Unscheduled chip on a laptop.
 - `_screens/design/ScheduleMapFlow.tsx`: the pictures' prototype, on sample data, on no route.
 - No Schedule all.
+
+## Fixes after looking at it live (Dec 31, 2026)
+
+- "Unscheduled, next 2 weeks" is judged by the visit's Recommended day, else its Preference. With none that soon, the map draws them all and the key says "Unscheduled".
+- Pressing a circle or a row keeps the other circles; the pressed one is ringed, and moved up when its card would cover it.
+- The map never zooms closer than city level.
+- A day with no visits says so in the key, not on its own line.
+- In Week view the pressed visit's dotted block is scrolled into view.
