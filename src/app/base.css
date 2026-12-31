@@ -346,3 +346,19 @@ h1, h2, h3 {
   .svc-panel, .svc-panel[data-open], .svc-chevron, .svc-card, .svc-card:has(> .opt:active), .svc-rule, .svc-card > .opt, .svc-card .svc-fade, .svc-arrow, .svc-quote { transition: none; }
   .svc-quote:active, .svc-quote:active .svc-arrow, .svc-card:has(> .opt:active), .svc-card:not([data-selected]):hover { transform: none; }
 }
+
+/* The website header's menu (sections/Header.tsx). One surface with the bar: a compact panel grows down from it, under its button, and the links arrive one step apart.
+   Moving from one menu to the other swaps in place (`data-instant`). Pointing at a link quiets the others.
+   Closed panels stay in the HTML for search engines, only hidden. */
+.menu-surface { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--motion-menu) var(--motion-menu-ease), visibility 0s linear var(--motion-menu); }
+.menu-surface > div { min-height: 0; overflow: hidden; }
+.menu-surface[data-open] { z-index: 1; grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows var(--motion-menu) var(--motion-menu-ease), visibility 0s; }
+.menu-surface[data-instant] { transition: none; }
+.menu-links li { opacity: 0; transform: translateY(calc(var(--spacing) * -2)); }
+.menu-surface[data-open] .menu-links li { opacity: 1; transform: none; transition: opacity var(--motion-menu) var(--motion-menu-link-ease) calc(var(--i) * var(--motion-menu-step)), transform var(--motion-menu) var(--motion-menu-link-ease) calc(var(--i) * var(--motion-menu-step)); }
+.menu-surface[data-instant] .menu-links li { transition: none; }
+.menu-links a { transition: opacity var(--motion-fast) var(--motion-ease), color var(--motion-fast) var(--motion-ease); }
+.menu-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-surface, .menu-surface[data-open], .menu-surface[data-open] .menu-links li, .menu-links a { transition: none; }
+}
