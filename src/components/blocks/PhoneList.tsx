@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
-import { Check, Search, SlidersHorizontal } from "lucide-react"
+import { useState, type ComponentProps } from "react"
+import { Search, SlidersHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
@@ -103,10 +104,20 @@ export function PhoneList({ rows, query, onQuery, placeholder, filters = [], onF
   )
 }
 
-/** The ONE Filter button of a phone list: a count while any filter is on, drawn on the button's corner so the button keeps its width and the search hint beside it is never cut off. */
-export function PhoneFilterButton({ active, onClick, disabled }: { active: number; onClick: () => void; disabled?: boolean }) {
+/** One choice of a filter, on the phone's sheet and the laptop's menu: an empty box that fills when it is on. A press anywhere on the row ticks it; the box is what the keyboard reaches. */
+export function CheckRow({ label, checked, onToggle, className }: { label: string; checked: boolean; onToggle: () => void; className?: string }) {
   return (
-    <Button type="button" variant="outline" className="relative h-12 shrink-0 px-4" onClick={onClick} disabled={disabled} aria-label={active ? `Filter, ${active} on` : "Filter"}>
+    <div data-slot="check-row" onClick={onToggle} className={cn("flex cursor-pointer items-center gap-3 type-admin-body text-foreground hover:bg-stone", className)}>
+      <Checkbox aria-label={label} checked={checked} className="border-muted-ink" />
+      {label}
+    </div>
+  )
+}
+
+/** The ONE Filter button of a phone list: a count while any filter is on, drawn on the button's corner so the button keeps its width and the search hint beside it is never cut off. */
+export function PhoneFilterButton({ active, className, ...props }: { active: number } & ComponentProps<typeof Button>) {
+  return (
+    <Button type="button" variant="outline" className={cn("relative h-12 shrink-0 px-4", className)} aria-label={active ? `Filter, ${active} on` : "Filter"} {...props}>
       <SlidersHorizontal className="size-4" aria-hidden />
       Filter
       {active > 0 && <span className="absolute -top-2 -right-2 rounded-full bg-navy px-2 type-admin-caption normal-case tracking-normal text-white">{active}</span>}
@@ -129,17 +140,11 @@ export function PhoneFilterSheet({ open, onOpenChange, filters, onFilter }: { op
             <fieldset key={f.id} className="mt-3">
               <legend className="type-admin-caption text-muted-foreground">{f.label}</legend>
               <ul className="mt-2 flex flex-col divide-y divide-border overflow-hidden rounded-lg border border-border">
-                {f.options.map((o) => {
-                  const on = f.value.includes(o.value)
-                  return (
-                    <li key={o.value}>
-                      <button type="button" role="checkbox" aria-checked={on} onClick={() => onFilter(f.id, on ? f.value.filter((v) => v !== o.value) : [...f.value, o.value])} className="flex min-h-(--control-lg) w-full cursor-pointer items-center justify-between gap-3 px-4 type-admin-body hover:bg-stone focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:outline-none">
-                        {o.label}
-                        {on && <Check className="size-5 text-navy" aria-hidden />}
-                      </button>
-                    </li>
-                  )
-                })}
+                {f.options.map((o) => (
+                  <li key={o.value}>
+                    <CheckRow label={o.label} checked={f.value.includes(o.value)} className="min-h-(--control-lg) px-4" onToggle={() => onFilter(f.id, f.value.includes(o.value) ? f.value.filter((v) => v !== o.value) : [...f.value, o.value])} />
+                  </li>
+                ))}
               </ul>
             </fieldset>
           ))}

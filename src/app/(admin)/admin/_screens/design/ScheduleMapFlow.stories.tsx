@@ -36,7 +36,10 @@ const oneCity: Story["play"] = async () => {
   const body = within(document.body)
   await userEvent.click(await body.findByRole("button", { name: /^Filter/ }))
   await userEvent.click(await body.findByRole("checkbox", { name: /^Longmont/ }))
-  await userEvent.click(await body.findByRole("button", { name: "Done" }))
+  // the phone's sheet closes with Done, the laptop's menu with Escape
+  const done = body.queryByRole("button", { name: "Done" })
+  if (done) await userEvent.click(done)
+  else await userEvent.keyboard("{Escape}")
 }
 export const Step6City: Story = { name: "6. A sitting: filter to one city, then take them one at a time", args: { map: true }, play: oneCity }
 export const Step1Phone: Story = { ...Step1Open, name: "1. Phone", globals: PHONE }
