@@ -5,6 +5,7 @@ import type { Database } from "@/db/types"
 import { mountainDay } from "@/api/v1/shared"
 import { linesForPassVisits } from "@/lib/jobs/lines"
 import { insertLines } from "@/lib/jobs/write-lines"
+import { stampVisitMinutes } from "@/lib/jobs/visit-minutes"
 import { timingMonthName, type SeasonKind, type SeasonTiming } from "@/lib/settings/season-windows"
 import { nextPassNumber } from "@/lib/pass/number"
 import type { SeasonPassVisit } from "@/lib/season-pass"
@@ -100,4 +101,6 @@ export async function insertPassVisits(db: Database, pass: PassVisitsFor, onSale
   // One visit per pass kind on a job (the visit_job_pass_kind_unique index enforces it), so the kind finds the visit.
   const lines = linesForPassVisits(onSale, pass.zones).map((line) => ({ ...line, visitId: made.find((v) => v.kind === line.visitKind)!.id }))
   await insertLines(db, { organizationId: pass.organizationId, jobId: pass.jobId, now, untaxed: true }, lines)
+  // the visits were made before their lines: each now takes the length of the service it was sold as
+  await stampVisitMinutes(db, pass.organizationId, pass.jobId)
 }

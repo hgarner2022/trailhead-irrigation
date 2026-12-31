@@ -8,6 +8,7 @@ import { assertCheckoutOpen } from "@/lib/booking/server/flag"
 import { enqueueGeocode } from "@/lib/geocode"
 import { linesForPassVisits } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteJobVisitLines, insertLines } from "@/lib/jobs/write-lines"
+import { stampVisitMinutes } from "@/lib/jobs/visit-minutes"
 import { assertBeforeCutoff, isCustomerCaller } from "../portal/cutoff"
 import { currentSeason } from "@/lib/pass/season"
 import { addOnOf, visitPrice, visitsOnSale } from "@/lib/season-pass"
@@ -498,6 +499,7 @@ export const passesAddInspection = defineHandler({
     }
     const lines = linesForPassVisits([addOn], zones).map((line) => ({ ...line, visitId: visit!.id }))
     await insertLines(ctx.db, { organizationId: ctx.organizationId, jobId: row.pass.id, now: ctx.now, untaxed: true }, lines)
+    await stampVisitMinutes(ctx.db, ctx.organizationId, row.pass.id)
     await recordChange(ctx, { customerId: row.pass.customerId, jobId: row.pass.id, visitId: visit!.id, kind: "inspection-added", detail: { amount } })
     return { id: row.pass.id, inspection: true as const, visitId: visit!.id, amount }
   },

@@ -95,6 +95,9 @@ describe("passes.sell", () => {
     expect(lines.map((l) => l.description)).toEqual([SERVICES["turn-on-12"]!.description, SERVICES["inspection-12"]!.description, SERVICES.blowout.description])
     expect(lines.map((l) => l.visitId).sort()).toEqual(pass.visits.map((v) => v.id).sort())
     expect(jobTotal(lines, NO_TAX)).toBe(pass.price)
+    // each visit takes the length of the service it was sold as, so a booked 12 zone turn-on holds its 90 minutes on the calendar
+    const lengths = await db.select({ kind: s.visit.kind, minutes: s.visit.durationMinutes }).from(s.visit).where(eq(s.visit.jobId, pass.id))
+    expect(Object.fromEntries(lengths.map((v) => [v.kind, v.minutes]))).toEqual({ "turn-on": SERVICES["turn-on-12"]!.slotMinutes, inspection: SERVICES["inspection-12"]!.slotMinutes, blowout: SERVICES.blowout.slotMinutes })
     const two = await sell({ newCustomer: newCustomer() })
     expect((await linesOfPass(db, two.id)).map((l) => l.visitKind)).toEqual(["turn-on", "blowout"])
   })

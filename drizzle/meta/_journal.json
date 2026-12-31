@@ -302,6 +302,13 @@
       "when": 1798552481587,
       "tag": "0042_time_off_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798760000000,
+      "tag": "0043_pass_visit_minutes",
+      "breakpoints": true
     }
   ]
 }
