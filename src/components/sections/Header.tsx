@@ -147,6 +147,31 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs, closed }: {
 
   // Keep the page from scrolling under the open sheet. The sheet closes
   // itself when any link inside it is tapped (see the nav's onClick).
+  // The phone menu is a dialog: it takes the focus, keeps it, closes on Escape and hands it back to the button that opened it.
+  const sheetRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const sheet = sheetRef.current
+    if (!mobileOpen || !sheet) return
+    const opener = document.activeElement as HTMLElement | null
+    const stops = () => [...sheet.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")]
+    stops()[0]?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return setMobileOpen(false)
+      if (e.key !== "Tab") return
+      const all = stops()
+      const [from, to] = e.shiftKey ? [all[0], all.at(-1)] : [all.at(-1), all[0]]
+      if (document.activeElement === from || !sheet.contains(document.activeElement)) {
+        e.preventDefault()
+        to?.focus()
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      if (sheet.contains(document.activeElement) || document.activeElement === document.body) opener?.focus()
+    }
+  }, [mobileOpen])
+
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : ""
     return () => {
@@ -228,6 +253,7 @@ export function Header({ company, book = HEADER_BOOK_OFF, pageHrefs, closed }: {
           backdrop-blur would trap a fixed-position child inside the bar. */}
       <div
         id="mobile-menu"
+        ref={sheetRef}
         role="dialog"
         aria-modal="true"
         aria-label="Site menu"

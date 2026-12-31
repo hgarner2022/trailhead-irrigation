@@ -32,7 +32,7 @@ export const GENERIC = genericLine()
 
 /** The sentence for a refusal: the app's own sentence when the handler gave one the customer can act on, else the generic line with Ryan's number. */
 export function problemWords(error: unknown, company?: Company): string {
-  if (error instanceof ApiError && ["unprocessable", "rate_limited", "conflict"].includes(error.code)) return error.message
+  if (error instanceof ApiError && ["unprocessable", "rate_limited", "conflict"].includes(error.code) && !error.message.includes("Idempotency-Key")) return error.message
   return genericLine(company)
 }
 

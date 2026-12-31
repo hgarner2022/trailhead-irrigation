@@ -38,6 +38,8 @@ const LAWN_PRESETS = [
 /** `bookHref` is the one booking helper's link (src/lib/booking-links.ts), handed in by the page; /book while APP_BOOKING_LINKS is off. */
 export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }: { rachio: { controller8Zone: number; controller16Zone: number }; bookHref?: string }) {
   const [sqft, setSqft] = useState<number>(3500)
+  // what is in the box while it is being typed; held to the range only when the box is left, so "2000" can be typed
+  const [typed, setTyped] = useState<string | null>(null)
 
   const result = useMemo(() => {
     const annualGallons = sqft * GALLONS_PER_SQFT_PER_WEEK * WATERING_WEEKS_PER_YEAR
@@ -81,7 +83,10 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                   <button
                     key={p.value}
                     type="button"
-                    onClick={() => setSqft(p.value)}
+                    onClick={() => {
+                      setSqft(p.value)
+                      setTyped(null)
+                    }}
                     className={cn(
                       "px-3 py-1.5 rounded-full type-site-small border transition-colors",
                       sqft === p.value
@@ -100,12 +105,16 @@ export function CalculatorClient({ rachio, bookHref = bookLink(BOOK_LINKS_OFF) }
                 min={500}
                 max={50000}
                 step={250}
-                value={sqft}
-                onChange={(e) =>
-                  setSqft(
-                    Math.max(500, Math.min(50000, Number(e.target.value) || 500))
-                  )
-                }
+                value={typed ?? sqft}
+                onChange={(e) => {
+                  setTyped(e.target.value)
+                  const n = Number(e.target.value)
+                  if (n >= 500 && n <= 50000) setSqft(n)
+                }}
+                onBlur={() => {
+                  if (typed !== null) setSqft(Math.max(500, Math.min(50000, Number(typed) || 500)))
+                  setTyped(null)
+                }}
                 className="w-full rounded-lg border border-border bg-background px-4 py-3 type-site-body text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <p className="type-site-fine text-muted-foreground mt-2">

@@ -181,5 +181,5 @@ export function useLiveBooking(live: boolean, done = false) {
     else if (result.problem === "slot-taken" && slotTaken) slotTaken(result.message)
     else setError(result.message)
   }
-  return { error, press, savedCard, setSavedCard, answer, setAnswer, slotTaken, setSlotTaken }
+  return { busy, error, press, savedCard, setSavedCard, answer, setAnswer, slotTaken, setSlotTaken }
 }

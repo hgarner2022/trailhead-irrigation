@@ -18,6 +18,7 @@ import { SectionHeader } from "@/components/sections/SectionHeader"
 export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay" | "phoneTel" | "email"> }) {
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState("")
+  const [sending, setSending] = useState(false)
 
   return (
     <>
@@ -74,6 +75,8 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                   className="flex flex-col gap-5"
                   onSubmit={async (e) => {
                     e.preventDefault()
+                    if (sending) return
+                    setSending(true)
                     setError("")
                     const form = e.currentTarget
                     const data = new FormData(form)
@@ -101,6 +104,8 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                       }
                     } catch {
                       setError("Something went wrong. Please call us instead.")
+                    } finally {
+                      setSending(false)
                     }
                   }}
                 >
@@ -157,7 +162,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                     rows={5}
                   />
                   {error && (
-                    <p className="type-site-small text-destructive">{error}</p>
+                    <p role="alert" className="type-site-small text-destructive">{error}</p>
                   )}
                   <p className="type-site-fine text-muted-foreground leading-relaxed">
                     By submitting this form, you agree to our{" "}
@@ -173,7 +178,7 @@ export function ContactPage({ company }: { company: Pick<Company, "phoneDisplay"
                     Irrigation about your inquiry. Message and data rates may
                     apply. Reply STOP at any time to opt out.
                   </p>
-                  <Button type="submit" size="lg">
+                  <Button type="submit" size="lg" disabled={sending} aria-busy={sending || undefined}>
                     Send message
                   </Button>
                 </form>
