@@ -114,17 +114,18 @@ export async function holdChosenDays(db: Database, jobId: string, days: ChosenDa
  * person with any open day, so `scheduleChosenDays` moves it to the next open day and records the move for the confirmation.
  * A kind with no open day at all is left with no day yet. Returns the kinds held.
  */
-export async function holdOfficeDays(db: Database, jobId: string, days: Partial<Record<ChosenDayInput["kind"], string | undefined>>, town: string, season: number, today: string): Promise<string[]> {
+export async function holdOfficeDays(db: Database, jobId: string, days: Partial<Record<ChosenDayInput["kind"], string | undefined>>, town: string, season: number, today: string, only?: string): Promise<string[]> {
   const held: string[] = []
   const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, jobId))
   for (const v of visits) {
     const day = days[v.kind as ChosenDayInput["kind"]]
     if (!day) continue
-    const slots = await openSlots(db, pickable(v, town), today, season)
+    // `only` is the technician making the sale: a day they give lands on their own day, never a colleague's (docs/plans/2026-12-02-tech-scope.md), with no time when they have none open
+    const slots = await openSlots(db, pickable(v, town), today, season, only)
     const slot = personFor(slots, day) ?? slots[0]
-    if (!slot) continue
-    const open = slot.day === day
-    await db.update(s.visit).set({ personId: slot.personId, scheduledOn: day, startTime: open ? slot.start : null, awaitingPick: false }).where(eq(s.visit.id, v.id))
+    const personId = only ?? slot?.personId
+    if (!personId) continue
+    await db.update(s.visit).set({ personId, scheduledOn: day, startTime: slot?.day === day ? slot.start : null, awaitingPick: false }).where(eq(s.visit.id, v.id))
     held.push(v.kind)
   }
   return held
@@ -145,7 +146,7 @@ export type Recommended = Record<string, { day: string; start: string } | null>
  * since, on the next open day. The touched days are ordered. A visit with no held day stays for the scheduler; one that is
  * already scheduled is left alone, so the webhook and the page both calling this changes nothing the second time.
  */
-export async function scheduleChosenDays(db: Database, jobId: string, town: string, season: number, today: string, now = new Date(), recommended?: Recommended): Promise<ShiftedDay[]> {
+export async function scheduleChosenDays(db: Database, jobId: string, town: string, season: number, today: string, now = new Date(), recommended?: Recommended, only?: string): Promise<ShiftedDay[]> {
   const visits = await db.select().from(s.visit).where(and(eq(s.visit.jobId, jobId), eq(s.visit.status, "unscheduled")))
   const shifted: ShiftedDay[] = []
   const touched = new Map<string, { personId: string; day: string }>()
@@ -161,7 +162,7 @@ export async function scheduleChosenDays(db: Database, jobId: string, town: stri
       })
       continue
     }
-    const slots = await openSlots(db, pickable(v, town), today, season)
+    const slots = await openSlots(db, pickable(v, town), today, season, only)
     const stillOpen = slots.some((x) => x.day === v.scheduledOn && x.personId === v.personId)
     const slot = stillOpen ? { personId: v.personId, day: v.scheduledOn } : nextOpen(slots, v.scheduledOn)
     if (!slot) {

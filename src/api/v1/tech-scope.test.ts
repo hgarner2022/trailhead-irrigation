@@ -391,6 +391,36 @@ describe("a customer with two properties: booking for them never opens the other
   })
 })
 
+describe("a tech sells a Season Pass with a day", () => {
+  it("the visit lands on their own day, never a colleague's, and the job stays theirs", async () => {
+    const pass = await call(tech, passesSell, { newCustomer: { firstName: "Nora", lastName: "Vale", email: "nora.vale@example.com", phone: "+13035550177", property: { address: "12 Pass Day Ln", town: "Erie" } }, zones: 6, days: { "turn-on": "2027-04-27" }, paysBy: "at-visit", termsAccepted: true })
+    const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))
+    expect(visits.find((v) => v.kind === "turn-on")).toMatchObject({ personId: ME, scheduledOn: "2027-04-27" })
+    expect((await getLiveAdminData(as(tech))).clients.map((c) => c.lastName)).toContain("Vale")
+  })
+})
+
+describe("a tech sells a Season Pass with a day nobody works", () => {
+  it("the move to the next open day stays on their own schedule", async () => {
+    const pass = await call(tech, passesSell, { newCustomer: { firstName: "Omar", lastName: "Reed", email: "omar.reed@example.com", phone: "+13035550178", property: { address: "14 Pass Day Ln", town: "Erie" } }, zones: 6, days: { "turn-on": "2027-04-25" }, paysBy: "at-visit", termsAccepted: true })
+    const visits = await db.select().from(s.visit).where(eq(s.visit.jobId, pass.id))
+    expect(visits.filter((v) => v.personId !== null && v.personId !== ME)).toEqual([])
+    expect(visits.find((v) => v.kind === "turn-on")!.personId).toBe(ME)
+  })
+})
+
+describe("the open times a tech is offered", () => {
+  it("are all of their own free times, though a colleague is free at the same times too", async () => {
+    const input = { service: serviceKey, town: "Erie", from: "2027-06-07", days: 5 }
+    const offered = await call(tech, scheduleSlots, input)
+    const office = await call(owner, scheduleSlots, input)
+    expect(offered.data.map((d: { personId: string }) => d.personId)).toEqual(Array(5).fill(ME))
+    // an empty week: every start of the working day, not only those no colleague could take
+    const most = Math.max(...office.data.map((d: { starts: string[] }) => d.starts.length))
+    for (const d of offered.data as { starts: string[] }[]) expect(d.starts.length).toBeGreaterThanOrEqual(most - 2)
+  })
+})
+
 describe("two techs on one job: a change to the whole job never reaches the colleague's visit", () => {
   it("a one-off job with a visit each: neither tech cancels it, the office does", async () => {
     const first = await call(owner, visitsCreate, { customerId: mine.customerId, kind: "repair", price: 145, scheduledOn: "2027-04-26", personId: ME })

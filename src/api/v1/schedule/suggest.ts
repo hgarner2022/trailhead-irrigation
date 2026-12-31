@@ -7,7 +7,7 @@ import { Day, Id, today } from "../shared"
 import { MAX_OFFERED } from "@/lib/pass/server/area-days"
 import { holderOf } from "@/lib/scheduling/server/holds"
 import { loadOffers, loadOfferShared, namedOffers } from "@/lib/scheduling/server/offers"
-import { ownOffers } from "../visible"
+import { ownOffers, ownPersonId } from "../visible"
 import { addDays } from "@/lib/scheduling/calendar"
 import { preferenceDates } from "@/lib/booking/pass-visits"
 import { SEASON_KINDS, type SeasonKind } from "@/lib/settings/season-windows"
@@ -81,7 +81,7 @@ export const scheduleSuggest = defineHandler({
       const offered = await Promise.all(
         group.map(async (row) => {
           const ask = async (within: { from: string; to: string } | null) =>
-            ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: row.kind, town: row.town, visitId: row.id, own: { minutes: row.minutes, lat: row.lat, lng: row.lng, zones: row.zones }, season: row.season ?? 0, today: today(ctx), noticeFrom: null, count: MAX_OFFERED, excludeDays: row.day ? [row.day] : [], holder: holderOf(ctx), now: ctx.now, within: within ?? undefined, alsoBooked }, shared), shared))
+            ownOffers(ctx, await namedOffers(ctx.db, ctx.organizationId, await loadOffers(ctx.db, { organizationId: ctx.organizationId, kind: row.kind, town: row.town, visitId: row.id, own: { minutes: row.minutes, lat: row.lat, lng: row.lng, zones: row.zones }, season: row.season ?? 0, today: today(ctx), noticeFrom: null, count: MAX_OFFERED, excludeDays: row.day ? [row.day] : [], holder: holderOf(ctx), onlyPersonId: ownPersonId(ctx), now: ctx.now, within: within ?? undefined, alsoBooked }, shared), shared))
           const within = withinOf(row)
           const inside = within ? await ask(within) : null
           // a Preference with no open time (or one that has passed) falls back to the season's open days, each marked as outside it
