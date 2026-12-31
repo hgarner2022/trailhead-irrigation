@@ -94,7 +94,7 @@ const TOWNS = [
     definition:
       "Erie's own NOAA station stopped reporting temperatures years ago, so there is no Erie column. Erie sits between the Longmont, Boulder and Northglenn stations, and its first freeze lands inside that range almost every year.",
   },
-  { term: "Longmont", definition: "The Longmont 2 ESE station, on the east side of the city. Its record is complete from 2018." },
+  { term: "Longmont", definition: "The Longmont 2 ESE station, on the east side of Longmont. Its record is complete from 2018." },
   {
     term: "Louisville and Lafayette",
     definition: "The Boulder station, the closest long-running record on the foothills side. Both cities sit a little lower and a little east of it, so their nights run close to Boulder's.",
