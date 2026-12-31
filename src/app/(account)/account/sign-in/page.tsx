@@ -19,5 +19,5 @@ export default async function SignInPage({ searchParams }: { searchParams: Param
     redirect(await requestSignIn("/account", formData, signIn, next))
   }
 
-  return <SignInCard audience="customer" state={error === "AccessDenied" ? "denied" : error ? "failed" : "form"} email={email} action={requestLink} />
+  return <SignInCard audience="customer" state={error === "AccessDenied" ? "denied" : error === "Verification" ? "expired" : error ? "failed" : "form"} email={email} action={requestLink} />
 }

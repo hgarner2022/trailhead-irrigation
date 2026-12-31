@@ -21,7 +21,7 @@ import { TextLink } from "./TextLink"
 // screen reader and a screenshot find it, instead of in the browser's bubble.
 
 export type SignInAudience = "admin" | "customer"
-export type SignInState = "form" | "sent" | "denied" | "failed"
+export type SignInState = "form" | "sent" | "denied" | "failed" | "expired"
 
 export interface SignInCardProps {
   audience: SignInAudience
@@ -38,6 +38,7 @@ export interface SignInCardProps {
 }
 
 const FAILED = "We couldn't send the link. Try again in a minute."
+const EXPIRED = "That sign-in link has expired or was already used. Enter your email for a new one."
 
 const COPY = {
   admin: {
@@ -58,7 +59,7 @@ export function SignInCard({ audience, state = "form", email = "", action, retry
   const copy = audience === "customer" ? { ...COPY.customer, denied: `${COPY.customer.denied} ${callAtLine(company)}` } : COPY[audience]
   const [problem, setProblem] = useState<string | null>(null)
   const sent = state === "sent"
-  const error = problem ?? (state === "denied" ? copy.denied : state === "failed" ? FAILED : null)
+  const error = problem ?? (state === "denied" ? copy.denied : state === "failed" ? FAILED : state === "expired" ? EXPIRED : null)
   return (
     <main className={cn("flex min-h-dvh items-center justify-center px-4 py-10", className)}>
       <Card data-slot="sign-in-card" data-audience={audience} data-state={state} className="w-full max-w-sm">
