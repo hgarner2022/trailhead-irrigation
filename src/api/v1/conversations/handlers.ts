@@ -10,7 +10,7 @@ import type { Ctx } from "../../core/context"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { Iso, canSeeContact, Id } from "../shared"
-import { isTech } from "../visible"
+import { canSee, isTech } from "../visible"
 import { conversationIdOf, phoneOwners, replyCustomer, seesConversation } from "./unread"
 
 const SCAN = 5000
@@ -84,9 +84,9 @@ async function loadThreads(ctx: Ctx): Promise<Map<string, Thread>> {
     const id = customerConversationId(m.customerId)
     if (threads.has(id) || typedTo.has(m.customerId)) thread(m.customerId, m.to).outbound.push(m)
   }
-  // A tech never reads what was invoiced or that a card needs attention, in a preview or a thread.
+  // A tech never reads what was invoiced or that a card needs attention, nor a text about a colleague's visit (it carries the customer's signed link), in a preview or a thread.
   if (isTech(ctx)) for (const [id, th] of threads) {
-    th.outbound = th.outbound.filter((m) => !TECH_HIDDEN_MESSAGE_KINDS.has(m.kind))
+    th.outbound = th.outbound.filter((m) => !TECH_HIDDEN_MESSAGE_KINDS.has(m.kind) && (!m.visitId || canSee(ctx, "visit", m.visitId)))
     if (th.inbound.length + th.outbound.length === 0) threads.delete(id)
   }
   return threads
