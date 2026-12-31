@@ -28,7 +28,10 @@ export interface GridFilter {
 
 export interface GridBulkAction<T> {
   label: string
-  onClick: (rows: T[]) => void
+  /** removes something: drawn in the destructive colour */
+  destructive?: boolean
+  /** `clear` unticks the rows, for when the action has gone through */
+  onClick: (rows: T[], clear: () => void) => void
 }
 
 interface ToolbarProps<T extends RowData> {
@@ -203,7 +206,9 @@ export function DataGridToolbar<T extends RowData>({ table, nameId, search, filt
 // made before a filter is reported as hidden, never silently acted on. The
 // live region is always mounted so the count is announced as it changes.
 export function DataGridBulkBar<T extends RowData>({ table, actions }: { table: GridTable<T>; actions: GridBulkAction<T>[] }) {
-  const selected = table.getSelectedRowIds().length
+  // a row that is gone (deleted) is no longer selected
+  const here = new Set(table.getCoreRowModel().rows.map((row) => row.id))
+  const selected = table.getSelectedRowIds().filter((id) => here.has(id)).length
   const present = table.getFilteredRowModel().rows.filter((row) => row.getIsSelected())
   const hidden = selected - present.length
   const text = selected === 0 ? "" : hidden > 0 ? `${present.length} selected, ${hidden} hidden by filters` : `${present.length} selected`
@@ -216,7 +221,7 @@ export function DataGridBulkBar<T extends RowData>({ table, actions }: { table: 
         <div data-slot="data-grid-bulk" className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-stone px-4 py-2 type-admin-body">
           <span className="font-medium">{text}</span>
           {actions.map((action) => (
-            <Button key={action.label} size="sm" variant="outline" disabled={present.length === 0} onClick={() => action.onClick(present.map((r) => r.original))}>
+            <Button key={action.label} size="sm" variant={action.destructive ? "destructive" : "outline"} disabled={present.length === 0} onClick={() => action.onClick(present.map((r) => r.original), () => table.resetRowSelection(true))}>
               {action.label}
             </Button>
           ))}

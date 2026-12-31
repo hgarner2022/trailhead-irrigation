@@ -3,8 +3,9 @@
 import { useMemo, useRef, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/components/blocks/Toast"
+import { archiveQuotes, deleteQuotes } from "../(shell)/bulk-actions"
 import { createQuote, remindQuote } from "../(shell)/requests-quotes-actions"
-import { quoteChannel } from "@/lib/admin/requests-quotes"
+import { quoteChannel, reasonKey, type ArchiveReasonKey } from "@/lib/admin/requests-quotes"
 import type { AdminData } from "@/lib/admin/types"
 import { quoteFor, quoteInputOf } from "./NewJobQuote"
 import { NewQuoteSheet } from "./design/quotes/NewQuoteSheet"
@@ -22,9 +23,11 @@ export interface QuotesScreenProps {
   initialTab?: QuoteTab
   /** the New quote sheet is open: the customers it searches and, from a customer's page, the customer it is for */
   newQuote?: { data: AdminData; customerId?: string }
+  /** bulk archive and delete are the office's: a tech has no checkboxes */
+  office?: boolean
 }
 
-export function QuotesScreen({ quotes, ids, now, initialTab, newQuote }: QuotesScreenProps) {
+export function QuotesScreen({ quotes, ids, now, initialTab, newQuote, office = false }: QuotesScreenProps) {
   const toast = useToast()
   const router = useRouter()
   const [, start] = useTransition()
@@ -40,6 +43,18 @@ export function QuotesScreen({ quotes, ids, now, initialTab, newQuote }: QuotesS
         initialTab={initialTab}
         hrefOf={hrefOf}
         onNewQuote={() => start(() => router.push("/admin/quotes?new=1"))}
+        {...(office
+          ? {
+              onArchive: async (picked: { id: string }[], reason: string) => {
+                const out = await archiveQuotes(picked.map((q) => ids[q.id] ?? q.id), reasonKey(reason) as ArchiveReasonKey)
+                return out.ok ? { ok: true as const } : { ok: false as const, message: out.message }
+              },
+              onDelete: async (picked: { id: string }[]) => {
+                const out = await deleteQuotes(picked.map((q) => ids[q.id] ?? q.id))
+                return out.ok ? { ok: true as const } : { ok: false as const, message: out.message }
+              },
+            }
+          : {})}
         onRemind={async (q) => {
           const out = await remindQuote(ids[q.id] ?? q.id)
           if (!out.ok) return { ok: false as const, message: out.message }

@@ -155,7 +155,7 @@ describe("DataGrid selection and bulk actions", () => {
     expect(liveRegion()).toHaveTextContent("2 selected")
     expect(bodyRows()[0]).toHaveAttribute("data-state", "selected")
     await user.click(screen.getByRole("button", { name: "Resend confirmation" }))
-    expect(resend).toHaveBeenCalledWith([passes[0], passes[1]])
+    expect(resend).toHaveBeenCalledWith([passes[0], passes[1]], expect.any(Function))
     await user.click(screen.getByRole("button", { name: "Clear" }))
     expect(bulkBar()).toBeNull()
     expect(liveRegion()).toHaveTextContent("")
@@ -173,7 +173,7 @@ describe("DataGrid selection and bulk actions", () => {
     expect(bulkBar()).toHaveTextContent("1 selected, 1 hidden by filters")
     expect(liveRegion()).toHaveTextContent("1 selected, 1 hidden by filters")
     await user.click(screen.getByRole("button", { name: "Resend confirmation" }))
-    expect(resend).toHaveBeenCalledWith([passes[0]])
+    expect(resend).toHaveBeenCalledWith([passes[0]], expect.any(Function))
   })
 
   it("selects every row on the page from the header checkbox", async () => {

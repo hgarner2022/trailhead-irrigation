@@ -524,3 +524,24 @@ export const PriceChangeQuietTest: Story = {
     await expect(c.queryByText(/has not been told/)).toBeNull()
   },
 }
+
+function BulkQuotes() {
+  const [rows, setRows] = useState(ALL_QUOTE_FIXTURES)
+  const ids = (picked: { id: string }[]) => new Set(picked.map((r) => r.id))
+  return (
+    <DesignShell current="quotes">
+      <QuotesList
+        quotes={rows}
+        now={QUOTES_NOW}
+        onArchive={(picked, reason) =>
+          setRows((all) => all.map((q) => (ids(picked).has(q.id) ? { ...q, state: "archived", archived: { reason: reason as NonNullable<(typeof q)["archived"]>["reason"], on: QUOTES_NOW.slice(0, 10) } } : q)))
+        }
+        onDelete={(picked) => setRows((all) => all.filter((q) => !ids(picked).has(q.id)))}
+      />
+    </DesignShell>
+  )
+}
+
+/** Tick rows, then Archive or Delete. A quote the customer was sent is archived, never deleted. */
+export const ListBulk: Story = { name: "List, bulk archive and delete", args, render: () => <BulkQuotes />, globals: laptop }
+export const ListBulkPhone: Story = { name: "List, bulk archive and delete, phone", args, render: () => <BulkQuotes />, globals: phone }
