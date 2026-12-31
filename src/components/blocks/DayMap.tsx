@@ -227,9 +227,11 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPla
     const frame = `${stops.filter(hasPoint).length}|${list.map((p) => `${p.lng},${p.lat}`).join("|")}`
     const moved = frame !== hollowFramed.current
     hollowFramed.current = frame
-    if (moved && stops.filter(hasPoint).length === 0 && list.length > 0) {
-      const lngs = list.map((p) => p.lng)
-      const lats = list.map((p) => p.lat)
+    // named places are framed with the day's visits, so a house that is pressed in the list is never off the map
+    if (moved && (named || stops.filter(hasPoint).length === 0) && list.length > 0) {
+      const all = [...(named ? stops.filter(hasPoint) : []), ...list]
+      const lngs = all.map((p) => p.lng)
+      const lats = all.map((p) => p.lat)
       map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: named ? MARKER_PADDING : 60, maxZoom: 14, duration: 0 })
     }
     if (named) layout.current()

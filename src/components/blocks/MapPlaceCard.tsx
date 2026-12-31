@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import type { UnscheduledJob } from "./scheduler-panels-types"
 
 // What a press on a waiting circle shows (proposed, docs/plans/2026-12-31-schedule-map.md): who is there, where, and each waiting visit with the Schedule button its row in Unscheduled has.
@@ -12,9 +13,11 @@ export interface MapPlaceCardProps {
   jobs: readonly UnscheduledJob[]
   onSchedule: (jobId: string) => void
   onClose: () => void
+  /** in the page's flow instead of over the foot of the map */
+  inline?: boolean
 }
 
-export function MapPlaceCard({ jobs, onSchedule, onClose }: MapPlaceCardProps) {
+export function MapPlaceCard({ jobs, onSchedule, onClose, inline }: MapPlaceCardProps) {
   const names = [...new Set(jobs.map((j) => j.customer))]
   const first = jobs[0]
   const where = first.address ?? first.street
@@ -23,7 +26,7 @@ export function MapPlaceCard({ jobs, onSchedule, onClose }: MapPlaceCardProps) {
       data-slot="map-place-card"
       aria-label={names.join(", ")}
       onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), onClose())}
-      className="absolute inset-x-2 bottom-2 z-20 flex max-h-[60%] flex-col overflow-hidden rounded-lg border border-border bg-background shadow-xl sm:right-auto sm:w-80"
+      className={cn("flex flex-col overflow-hidden rounded-lg border border-border bg-background", !inline && "absolute inset-x-2 bottom-2 z-20 max-h-[60%] shadow-xl sm:right-auto sm:w-80")}
     >
       <header className="flex items-start gap-2 border-b border-border py-2 pr-1 pl-3">
         <div className="type-admin-body min-w-0 flex-1">
@@ -41,6 +44,7 @@ export function MapPlaceCard({ jobs, onSchedule, onClose }: MapPlaceCardProps) {
               {names.length > 1 && <p className="font-semibold text-foreground">{job.customer}</p>}
               <p className="tabular-nums text-foreground">{`${job.service} · ${job.length}`}</p>
               {job.preference && <p className="type-admin-meta text-muted-foreground">{`Preference: ${job.preference.label}`}</p>}
+              {job.suggestion && <p className="type-admin-meta tabular-nums text-foreground">{job.suggestion}</p>}
             </div>
             <Button type="button" size="sm" variant="outline" className="shrink-0" aria-label={`Schedule ${job.customer}, ${job.service}`} onClick={() => onSchedule(job.id)}>
               Schedule
