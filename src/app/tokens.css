@@ -134,6 +134,11 @@
   --motion-base: 220ms;
   --motion-draw: 520ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  /* the website header's menu: the bar grows downward, then its links arrive one step apart */
+  --motion-menu: 280ms;
+  --motion-menu-step: 20ms;
+  --motion-menu-ease: cubic-bezier(0.3, 0.65, 0.05, 1);
+  --motion-menu-link-ease: cubic-bezier(0.19, 1, 0.22, 1);
   /* the booking form's service card, the one large surface that opens under the finger (base.css says why it has its own set) */
   --motion-card-step: 160ms;
   --motion-card-fill: 450ms;
