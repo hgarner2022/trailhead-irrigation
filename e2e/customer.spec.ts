@@ -1,5 +1,5 @@
 import { CUSTOMERS, INVOICE, OWNER, VISIT_IDS, dayFromToday } from "./harness/data"
-import { expect, payLink, payStripeSession, postStripe, quoteLink, settled, signIn, sql, stripeCalls, test, visitLink } from "./fixtures"
+import { expect, payLink, payStripeSession, postStripe, quoteLink, settled, signIn, sql, stripeCalls, test, visitLink, openHomeLine } from "./fixtures"
 
 // 1. A customer signs in by emailed link and reads their account.
 test("a customer asks for a sign-in link, signs in, reads Home and Visits and opens a visit", async ({ page }) => {
@@ -108,8 +108,7 @@ test("a customer cancels a visit and the office sees the change on Home", async 
 
   const office = await (await browser.newContext()).newPage()
   await signIn(office, OWNER.email, "/admin")
-  // news is under Home's Updates line (Jan 1 2027)
-  await office.getByText("Updates", { exact: true }).click()
+  await openHomeLine(office, "updates")
   await expect(office.getByRole("link", { name: /Customer change: Leo Brandt canceled Sprinkler repair/ })).toBeVisible()
   await office.context().close()
 })
@@ -221,6 +220,7 @@ test("a customer opens a quote's signed link, approves it, and the office sees t
   const office = await (await browser.newContext()).newPage()
   await signIn(office, OWNER.email, "/admin")
   await settled(office)
+  await openHomeLine(office, "updates")
   await expect(office.getByRole("link", { name: new RegExp(`Tom Okafor approved quote ${quote.number}, \\$1,200`) })).toBeVisible()
   await office.context().close()
 })
@@ -301,6 +301,7 @@ test("a customer approves a quote with a deposit by paying it: nothing is approv
   const office = await (await browser.newContext()).newPage()
   await signIn(office, OWNER.email, "/admin")
   await settled(office)
+  await openHomeLine(office, "updates")
   await expect(office.getByRole("link", { name: new RegExp(`Grace Lindqvist approved quote ${quote.number}, \\$1,200`) })).toBeVisible()
   await office.context().close()
 })

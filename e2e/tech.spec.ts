@@ -1,5 +1,5 @@
 import { COMPANY_NUMBER, CUSTOMERS, OWNER, TECH, VISIT_IDS } from "./harness/data"
-import { expect, explained, postTwilio, settled, signIn, sql, test } from "./fixtures"
+import { expect, explained, postTwilio, settled, signIn, sql, test, openHomeLine } from "./fixtures"
 
 // 8. A tech signs in and sees only what a tech may.
 test("a tech sees only their own conversations and visits, with the same visit buttons", async ({ page, browser }) => {
@@ -155,6 +155,7 @@ test("a tech asks for a day off from the Schedule, the owner approves it on Home
 
   const owner = await (await browser.newContext()).newPage()
   await signIn(owner, OWNER.email, "/admin")
+  await openHomeLine(owner, "time-off")
   await owner.getByRole("button", { name: "Review" }).click()
   await owner.getByRole("dialog", { name: "Time off request" }).getByRole("button", { name: "Approve" }).click()
   await expect.poll(async () => (await rows()).map((r) => r.status)).toEqual(["approved"])

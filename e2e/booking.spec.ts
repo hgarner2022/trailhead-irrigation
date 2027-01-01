@@ -1,6 +1,6 @@
 import { ORG_ID, OWNER } from "./harness/data"
 import type { Page } from "playwright/test"
-import { expect, saveStripeCard, signIn, sql, test } from "./fixtures"
+import { expect, saveStripeCard, signIn, sql, test, openHomeLine } from "./fixtures"
 
 // The new booking form, wired to the real backend and open here only (APP_BOOKING_FORM=on is set in e2e/harness/env.mjs and nowhere else).
 // 1. A new customer books a repair at an exact time, and the office sees it. 2. A request for a quote ("Send to Ryan") lands in the office's Requests and makes nothing else.
@@ -73,8 +73,7 @@ test("a new customer books a repair at an exact time and the office sees it", as
 
   const owner = await (await browser.newContext()).newPage()
   await signIn(owner, OWNER.email, "/admin")
-  // news is under Home's Updates line (Jan 1 2027)
-  await owner.getByText("Updates", { exact: true }).click()
+  await openHomeLine(owner, "updates")
   await expect(owner.getByRole("link", { name: /Customer change: Booking Walker booked Sprinkler repair/ })).toBeVisible()
   await owner.context().close()
 })
