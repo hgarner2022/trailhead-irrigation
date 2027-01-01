@@ -36,6 +36,11 @@ const openMenu = async () => {
   const buttons = await body().findAllByRole("button", { name: /^More for Fri, Nov 13/ })
   await userEvent.click(buttons.find((b) => b.offsetParent !== null) ?? buttons[0]!)
 }
+/** The story ends with the menu shut: an open menu hides the page behind it from a screen reader, which the accessibility check reads as a fault. Press the three dots to see it. */
+const closeMenu = async () => {
+  await userEvent.keyboard("{Escape}")
+  await waitFor(() => expect(body().queryByRole("menu")).toBeNull())
+}
 const choose = async (label: string) => userEvent.click(await body().findByRole("menuitem", { name: label }))
 const dialog = async (name: string) => within(await body().findByRole("dialog", { name }))
 
@@ -45,6 +50,7 @@ export const DayMenu: Story = {
     await openMenu()
     await expect(await body().findByRole("menuitem", { name: DAY_TOOLS.close })).toBeInTheDocument()
     await expect(body().getByRole("menuitem", { name: DAY_TOOLS.move })).toBeInTheDocument()
+    await closeMenu()
   },
 }
 export const DayMenuPhone = phone(DayMenu)
@@ -66,6 +72,7 @@ export const ClosedDay: Story = {
     await waitFor(() => expect(document.querySelector('[data-slot="day-count"]')?.textContent).toBe("Closed"))
     await openMenu()
     await expect(await body().findByRole("menuitem", { name: DAY_TOOLS.open })).toBeInTheDocument()
+    await closeMenu()
   },
 }
 export const ClosedDayPhone = phone({ ...ClosedDay, play: undefined })
