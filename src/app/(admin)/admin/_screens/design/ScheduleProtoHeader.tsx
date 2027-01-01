@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/blocks/PageHeader"
 import { SegmentedControl } from "@/components/blocks/SegmentedControl"
 import { shortDay } from "@/lib/admin/format"
 import { rangeWords, shift, type View } from "./schedule-prototype-view"
+import { ScheduleDayTools } from "./ScheduleDayTools"
 import type { Proto } from "./use-schedule-prototype"
 
 // The Schedule prototype's header (docs/plans/2026-11-25-scheduler-design.md, 7.1, with the reconciliation of Nov 25): the shell's bar holds the screen's name and the one filled button, New job (the
@@ -29,6 +30,8 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
   const range = view === "day" ? shortDay(day) : rangeWords(view, day)
   // The live List is every visit of the season (its own count line says so), not one week: it has no range to name and nothing to step through.
   const whole = view === "list" && Boolean(p.listData)
+  // the prototype of Close this day and Move this day's visits: the day's own menu, in the Day view only
+  const tools = p.dayTools && view === "day"
   return (
     <>
       <PageHeader
@@ -55,6 +58,7 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
             Today
           </Button>
         )}
+        {tools && <ScheduleDayTools p={p} />}
       </div>}
       <div data-slot="schedule-toolbar" className="flex items-center gap-x-1 gap-y-2 max-md:mt-2 md:flex-wrap md:gap-x-2">
         {!whole && <div role="group" aria-label={`Go to another ${UNIT[view]}`} className="flex items-center max-md:hidden">
@@ -69,6 +73,7 @@ export function ScheduleProtoHeader({ p }: { p: Proto }) {
           </Button>
         </div>}
         {!whole && <p data-slot="schedule-range" aria-live="polite" className="type-admin-card mr-2 min-w-0 truncate pl-2 text-navy max-md:hidden">{view === "day" ? rangeWords(view, day) : range}</p>}
+        {tools && <div className="-ml-2 mr-1 max-md:hidden"><ScheduleDayTools p={p} /></div>}
         <SegmentedControl label="Schedule view" dense compact options={VIEWS} value={view} onChange={(v) => p.setView(v as View)} className="max-md:min-w-0 max-md:flex-1" />
         <PeopleMenu people={p.people} hidden={p.hidden} onToggle={p.togglePerson} compact quiet />
         <div className="flex items-center gap-x-1 gap-y-2 md:ml-auto md:gap-x-2">

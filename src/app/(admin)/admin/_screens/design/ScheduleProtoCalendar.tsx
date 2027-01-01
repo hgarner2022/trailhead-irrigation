@@ -13,6 +13,7 @@ import { VisitsList } from "../VisitsList"
 import { adminDataOf, nowOn } from "./schedule-admin-data"
 import { driveLines, routeOf } from "./schedule-engine"
 import type { Proto } from "./use-schedule-prototype"
+import { CLOSED_WORD } from "./day-tools-words"
 
 // What sits under the toolbar: the clock for Week and Day (the Unscheduled rows and the grid share one drag provider, made by the screen), the month for Month, a line for List.
 // A time off band goes to Settings, People in the prototype; on the live Schedule a person's name and their band open the Time off dialog (`timeOffFor`).
@@ -37,7 +38,9 @@ export function ScheduleProtoCalendar({ p, ghost }: { p: Proto; /** the pressed 
   const lockedFor = p.live?.lockedFor
   const lockedOf = <T extends { personId: string }>(bs: T[]): (T & { locked?: boolean })[] => (lockedFor ? bs.map((b) => (lockedFor(b.personId) ? { ...b, locked: true } : b)) : bs)
   const visits = useMemo(() => state.visits.filter((b) => p.shown.some((x) => x.id === b.personId)), [state.visits, p.shown])
-  const timeOff = useMemo(() => state.timeOff.filter((o) => p.shown.some((x) => x.id === o.personId)), [state.timeOff, p.shown])
+  // a closed day is everyone's whole day off on the clock, and its head says Closed
+  const closed = state.closed
+  const timeOff = useMemo(() => [...state.timeOff.filter((o) => p.shown.some((x) => x.id === o.personId)), ...(closed ?? []).flatMap((d) => p.shown.map((x) => ({ id: `closed-${d}-${x.id}`, personId: x.id, day: d, start: null, end: null, closed: true })))], [state.timeOff, p.shown, closed])
   const drives = useMemo(() => allDriveLines(visits, state.meta, p.shown), [visits, state.meta, p.shown])
   // the visit under the pointer in Unscheduled: the days its customer asked for (the Preference) carry a quiet mark on their heads
   const asked = p.live ? undefined : state.unscheduled.find((j) => j.id === p.hoverId)?.preference
@@ -77,7 +80,7 @@ export function ScheduleProtoCalendar({ p, ghost }: { p: Proto; /** the pressed 
       people={p.shown}
       allPeople={p.people}
       personRow={false}
-      columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff).map((c) => (asked && c.day >= asked.from && c.day <= asked.to ? { ...c, mark: { label: asked.label, title: `Preference: ${asked.label}` } } : c))}
+      columns={columnsFor(view, day, p.shown, visits, state.meta, p.today, timeOff).map((c) => (asked && c.day >= asked.from && c.day <= asked.to ? { ...c, mark: { label: asked.label, title: `Preference: ${asked.label}` } } : c)).map((c) => (closed?.includes(c.day) ? { ...c, caption: CLOSED_WORD } : c))}
       blocks={[...lockedOf(visits.filter((b) => b.start !== null)), ...(ghost ? [ghost] : [])]}
       // a visit with a day and no time (the app's data has them: a one-off the office gave a day only) sits in the Any time strip under the day head; the prototype's world has none
       anytime={lockedOf(visits.filter((b) => b.start === null))}

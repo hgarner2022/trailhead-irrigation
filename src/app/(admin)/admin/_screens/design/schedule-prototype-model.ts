@@ -21,7 +21,7 @@ export interface Snapshot { visits: GridBlock[]; was: Record<string, Place>; uns
 /** What the confirmation says: "Moved to Thu, Nov 26, 9:00 am". `offerNotify` shows Notify the customer (not when the dialog already told them, or the start did not change); `undo` is null for "Customer notified". */
 export interface ProtoToast { key: number; message: string; ids: string[]; offerNotify: boolean; undo: Snapshot | null }
 /** `notify` is the queue of visits whose message is being written, in order: the first has the Send a message dialog */
-export interface ProtoState extends Snapshot { timeOff: TimeOff[]; toast: ProtoToast | null; seq: number; notify: string[] }
+export interface ProtoState extends Snapshot { timeOff: TimeOff[]; toast: ProtoToast | null; seq: number; notify: string[]; /** the days the whole company is closed (the prototype of Close this day): drawn as Closed, and no day a move may pick */ closed?: string[] }
 
 export interface Target { day: string; personId: string; start: number | null }
 /** The people, calendar and jobs a screen opens over (the walkthrough's world, or the standalone fixtures). */
@@ -60,6 +60,11 @@ export type Action =
   | { type: "notify-close" }
   | { type: "time-off-save"; value: TimeOff }
   | { type: "time-off-remove"; id: string }
+  /** Close this day / Open this day (prototype, docs/plans/2027-01-01-close-a-day-research.md): closing moves nothing and tells nobody */
+  | { type: "close-day"; day: string }
+  | { type: "open-day"; day: string }
+  /** Move this day's visits: every visit of the day that is not complete goes to `to` keeping its time and person, or, with `to` null, into Unscheduled */
+  | { type: "move-day"; day: string; to: string | null; notified?: boolean }
 
 const snapshotOf = (s: ProtoState): Snapshot => ({ visits: s.visits, was: s.was, unscheduled: s.unscheduled, meta: s.meta })
 const placeOf = (b: GridBlock): Place => ({ day: b.day, personId: b.personId, start: b.start, minutes: b.minutes })
@@ -84,6 +89,13 @@ function moveOne(s: ProtoState, id: string, patch: Partial<GridBlock>): Pick<Pro
   if (!before) return null
   return { visits: s.visits.map((b) => (b.id === id ? { ...b, ...patch, ...stale(patch) } : b)), was: "day" in patch || "start" in patch || "personId" in patch ? { ...s.was, [id]: placeOf(before) } : s.was }
 }
+
+/** The visits a whole-day move takes: everything on the day that is not complete. */
+export const movableOn = (s: Pick<ProtoState, "visits">, day: string): GridBlock[] => s.visits.filter((b) => b.day === day && !b.done)
+export const visitsWords = (n: number) => `${n} ${n === 1 ? "visit" : "visits"}`
+const lengthOf = (minutes: number) => [minutes >= 60 && `${Math.floor(minutes / 60)} h`, minutes % 60 > 0 && `${minutes % 60} min`].filter(Boolean).join(" ")
+/** A visit taken off its day waits in Unscheduled as the job it is. */
+const jobOfVisit = (b: GridBlock, meta: Meta | undefined): ProtoJob => ({ id: b.id, customer: meta?.customer ?? b.name, town: b.town, service: b.service, length: lengthOf(b.minutes), addedOn: b.day, lat: meta?.lat, lng: meta?.lng, street: b.title, minutes: b.minutes, kind: b.kind, phone: meta?.phone, email: meta?.email })
 
 export function reduce(s: ProtoState, a: Action): ProtoState {
   switch (a.type) {
@@ -142,14 +154,27 @@ export function reduce(s: ProtoState, a: Action): ProtoState {
       return { ...s, timeOff: [...s.timeOff.filter((o) => o.id !== a.value.id), a.value] }
     case "time-off-remove":
       return { ...s, timeOff: s.timeOff.filter((o) => o.id !== a.id) }
+    case "close-day":
+      return s.closed?.includes(a.day) ? s : { ...s, closed: [...(s.closed ?? []), a.day].sort(), seq: s.seq + 1, toast: { key: s.seq + 1, message: `Closed ${shortDay(a.day)}`, ids: [], offerNotify: false, undo: null } }
+    case "open-day":
+      return s.closed?.includes(a.day) ? { ...s, closed: s.closed.filter((d) => d !== a.day), seq: s.seq + 1, toast: { key: s.seq + 1, message: `Opened ${shortDay(a.day)}`, ids: [], offerNotify: false, undo: null } } : s
+    case "move-day": {
+      const moving = movableOn(s, a.day)
+      if (moving.length === 0) return s
+      const ids = new Set(moving.map((b) => b.id))
+      const count = visitsWords(moving.length)
+      if (a.to === null) return { ...s, visits: s.visits.filter((b) => !ids.has(b.id)), unscheduled: [...s.unscheduled, ...moving.map((b) => jobOfVisit(b, s.meta[b.id]))], seq: s.seq + 1, toast: stamp(s, `${count} moved to Unscheduled`, [], false) }
+      const to = a.to
+      return { ...s, visits: s.visits.map((b) => (ids.has(b.id) ? { ...b, day: to, ...stale({ day: to }) } : b)), was: { ...s.was, ...Object.fromEntries(moving.map((b) => [b.id, placeOf(b)])) }, seq: s.seq + 1, toast: stamp(s, `${count} moved to ${shortDay(to)}`, [...ids], !a.notified) }
+    }
   }
 }
 
 /** What a story or a screen may set over the world's own starting state. */
-export type ProtoStateInit = Partial<Pick<ProtoState, "timeOff" | "visits" | "unscheduled" | "meta" | "was">>
+export type ProtoStateInit = Partial<Pick<ProtoState, "timeOff" | "visits" | "unscheduled" | "meta" | "was" | "closed">>
 /** The state a screen opens in: the world's calendar, no toast, nothing to notify. */
 export const protoStateOf = (world: Pick<ProtoWorld, "visits" | "unscheduled" | "meta" | "timeOff" | "was">, over: ProtoStateInit = {}): ProtoState => ({
-  visits: over.visits ?? world.visits, unscheduled: over.unscheduled ?? world.unscheduled, meta: over.meta ?? world.meta, timeOff: over.timeOff ?? world.timeOff, was: over.was ?? world.was ?? {}, toast: null, seq: 0, notify: [],
+  visits: over.visits ?? world.visits, unscheduled: over.unscheduled ?? world.unscheduled, meta: over.meta ?? world.meta, timeOff: over.timeOff ?? world.timeOff, was: over.was ?? world.was ?? {}, toast: null, seq: 0, notify: [], closed: over.closed ?? [],
 })
 
 export const metaOfJob = (j: ProtoJob): Meta => ({ customer: j.customer, phone: j.phone, email: j.email, lat: j.lat ?? 40.05, lng: j.lng ?? -105.05 })

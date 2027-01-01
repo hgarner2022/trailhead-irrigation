@@ -45,7 +45,7 @@ export interface DayCalendarProps {
   /** the words for the current day's mark; default "Your day" */
   currentLabel?: string
   /** the office's calendar: any day from `from` to `to` (a year on by default) may be chosen; the days in `offers` keep their dot. `timesFor` gives a day outside the offers its start times. */
-  free?: { from: string; to?: string; timesFor?: (day: string) => readonly StartOption[] }
+  free?: { from: string; to?: string; timesFor?: (day: string) => readonly StartOption[]; /** days in the range that may not be chosen (a day the company is closed) */ except?: readonly string[] }
   /** "Any time" first among the times, chosen while `value.start` is null (the office; a customer is always given a time) */
   anyTime?: boolean
   /** one line under the times' heading */
@@ -110,7 +110,7 @@ export function DayCalendar({ offers, value, onChange, legend, headingLevel = 2,
   // the column a day sits in: its weekday, or (year-less, where the first of the month opens the row) its place in the week of seven
   const column = (day: string) => (yearless ? (+day.slice(8) - 1) % 7 : at(day).getUTCDay())
   const monthWords = yearless ? MONTHS[+month.slice(5) - 1] : `${MONTHS[+month.slice(5) - 1]} ${month.slice(0, 4)}`
-  const isOpenDay = (day: string) => open.has(day) || (free !== undefined && day >= free.from && day <= freeTo!)
+  const isOpenDay = (day: string) => open.has(day) || (free !== undefined && day >= free.from && day <= freeTo! && !free.except?.includes(day))
 
   if (!free && soonest === LOADING_DAY) return <Skeleton data-slot="day-calendar" data-state="loading" aria-busy="true" className={cn("h-80 w-full", className)} />
 
