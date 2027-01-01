@@ -1,6 +1,6 @@
 # Home's Needs action: research and a design to review
 
-January 1, 2027. Nothing is built. This is for Hannah's review first.
+January 1, 2027. Hannah approved the split the same day ("Sure. Sounds good.", then "Yes, build it" on the pictures) and it is live on Home: website bookings are news. Still not built from section 4: reading only open alerts, and a dismissed Late row coming back.
 
 ## The problem, in numbers
 
