@@ -39,9 +39,9 @@ export function TimeField({ id, label, value, onChange, from = "05:00", to = "21
           id={id}
           type="button"
           aria-label={`${label}, ${clock12(value)}`}
-          className={cn("flex min-h-(--control-touch) w-32 cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 text-left type-ui-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9 md:type-ui-small", className)}
+          className={cn("flex min-h-(--control-touch) w-36 cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-3 text-left type-ui-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9 md:type-ui-small", className)}
         >
-          <Clock aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <Clock aria-hidden className="hidden size-4 shrink-0 text-muted-foreground md:block" />
           <span className="min-w-0 flex-1 truncate tabular-nums">{clock12(value)}</span>
           <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
         </button>

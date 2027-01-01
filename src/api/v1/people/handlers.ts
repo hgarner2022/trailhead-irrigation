@@ -16,6 +16,7 @@ import { canSeePerson, isTech } from "../visible"
 import { enqueuePersonStartGeocode } from "@/lib/geocode"
 import { forgetFeed } from "@/lib/jobber-feed"
 import { enqueue } from "@/lib/queue"
+import { personPhotoUrl } from "@/lib/photos/rules"
 
 // A person who works here: an admin or a tech. The truck is a label on them, and an email
 // lets them sign in. The label puts them on the schedule; the functions exported here are what the
@@ -39,6 +40,7 @@ export const PersonOut = z.object({
   seasonStart: Day.nullable(), seasonEnd: Day.nullable(),
   hoursStart: z.string().nullable().describe("The weekly working hours, \"HH:MM\"; null reads as 09:00."), hoursEnd: z.string().nullable().describe("The end of the working day, \"HH:MM\"; null reads as 17:00."),
   active: z.boolean(),
+  photo: z.string().nullable().describe("Where their picture is read from (the app's own route, staff only), or null: their initials stand in. Set with people.setPhoto."),
   canSignIn: z.boolean().describe("True when the person has an email and is active."),
   startAddress: z.string().nullable().optional().describe("Where their day starts, as typed or picked (Settings, People, Start point). Staff data: never in a tech's answer. Null: the scheduler starts their day from Erie."),
   startPointFound: z.boolean().optional().describe("True once the start address has been looked up to a point the scheduler can use; false while it waits or when it was not found (their day is then costed from Erie). Never in a tech's answer."),
@@ -82,7 +84,7 @@ type Ctx = { db: import("@/db/types").Database; organizationId: string }
 export const personOut = (r: PersonRow, opts: { staff: boolean } = { staff: true }): PersonOut => ({
   id: r.id, name: r.name, initials: r.initials, email: r.email, phone: r.phone, role: normalizeRole(r.role), truck: r.truck, jobberUserId: r.jobberUserId,
   hasCalendarFeed: Boolean(r.calendarFeedUrl), workingDays: r.workingDays, capacityByKind: r.capacityByKind,
-  seasonStart: r.seasonStart, seasonEnd: r.seasonEnd, hoursStart: r.hoursStart, hoursEnd: r.hoursEnd, active: r.active, canSignIn: r.email !== null && r.active,
+  seasonStart: r.seasonStart, seasonEnd: r.seasonEnd, hoursStart: r.hoursStart, hoursEnd: r.hoursEnd, active: r.active, photo: personPhotoUrl(r.id, r.photoKey), canSignIn: r.email !== null && r.active,
   ...(opts.staff ? { startAddress: r.startAddress, startPointFound: r.startLat !== null && r.startLng !== null } : {}),
 })
 
@@ -256,7 +258,7 @@ export const peopleDeactivate = defineHandler({
 // change; the email too for an admin (a tech's is how they sign in, so an admin changes it). Everything else stays in Settings, People.
 
 /** The signed-in person's own row, or not found (a key is nobody). */
-async function loadMe(ctx: ApiCtx): Promise<PersonRow> {
+export async function loadMe(ctx: ApiCtx): Promise<PersonRow> {
   const email = ctx.principal.kind === "person" ? ctx.principal.email.toLowerCase() : null
   const [row] = email ? await ctx.db.select().from(s.person).where(and(inOrg(ctx), sql`lower(${s.person.email}) = ${email}`, eq(s.person.active, true))) : []
   if (!row) throw notFound("Person")

@@ -43,3 +43,14 @@ export interface TimeOffActions {
   answer?: (id: string, answer: "approve" | "decline", note?: string) => Promise<Outcome<{ told: boolean }>>
 }
 
+
+/**
+ * A staff member's picture (`(shell)/person-photo-actions.ts`): `set` keeps a file the browser already sent to the store (`people.setPhoto`), `remove`
+ * takes the picture away (`people.removePhoto`). An admin for anyone, a tech for themselves. Without them no photo button is drawn.
+ */
+export interface PersonPhotoActions {
+  set: (personId: string, blobKey: string) => Promise<Outcome>
+  remove: (personId: string) => Promise<Outcome>
+  /** the upload itself; swapped in stories and tests */
+  send?: (file: File, personId: string) => Promise<string>
+}

@@ -309,6 +309,13 @@
       "when": 1798760000000,
       "tag": "0043_pass_visit_minutes",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798835774073,
+      "tag": "0044_person_photo",
+      "breakpoints": true
     }
   ]
 }

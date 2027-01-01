@@ -56,7 +56,7 @@ export type AdminSection = "home" | "schedule" | "customers" | "requests" | "quo
 
 export interface AdminShellProps {
   current: AdminSection
-  user: { initials: string; name: string }
+  user: { initials: string; name: string; photo?: string | null }
   /** the organization switcher; nothing renders when undefined */
   switcher?: ReactNode
   /** signs the person out; the sign-out button does nothing without it (the catalog) */

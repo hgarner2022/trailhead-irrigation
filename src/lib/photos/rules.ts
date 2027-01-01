@@ -55,6 +55,13 @@ export const photoFolder = (visitId: string) => `photos/${visitId}/`
 /** The folder one request's files live in, in the same private store. A key outside it is never accepted for that request. */
 export const requestPhotoFolder = (requestId: string) => `request-photos/${requestId}/`
 
+/** The folder one staff member's picture lives in, in the same private store (docs/DATA_MODEL.md, person.photo_key). A key outside it is never accepted for that person. */
+export const personPhotoFolder = (personId: string) => `person-photos/${personId}/`
+
+/** Where a person's picture is read from: the app's own route, which checks who asks. The key's tail makes a new picture a new address, so a replaced one is never shown from the browser's copy. Null with no picture. */
+export const personPhotoUrl = (personId: string, photoKey: string | null | undefined): string | null =>
+  photoKey ? `/api/people/${encodeURIComponent(personId)}/photo?v=${encodeURIComponent(photoKey.replace(/[^A-Za-z0-9]/g, "").slice(-12))}` : null
+
 /** What an upload grant is for: one visit (a booked service) or one request. */
 export interface GrantTarget { kind: "visit" | "request"; id: string }
 

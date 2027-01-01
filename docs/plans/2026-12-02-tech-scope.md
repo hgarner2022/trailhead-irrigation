@@ -178,6 +178,8 @@ and nothing changed (only empty lists where it expects `not_found`).
 | `schedule.timeOff.decide` | POST `write` | No | An admin answers. | `time-off` tests; sweep |
 | `people.me` | GET `read` | Yes, own record | Reads the signed-in person's own row, found by their email; names no record. | `people` tests; sweep |
 | `people.updateMe` | PATCH `write` | Yes, own record | Name, phone, start point. A new email is refused for a tech. | `people` tests; sweep |
+| `people.setPhoto` | POST `write` | Yes, own record | Their own picture only (`personForPhoto`); a colleague's id answers not found, as a missing person does. | `people/photo` tests; sweep |
+| `people.removePhoto` | DELETE `write` | Yes, own record | Their own picture only; a colleague's id answers not found. | `people/photo` tests; sweep |
 | `schedule.week` | GET `read` | Yes, own rows | `inScope` on the visits and the tray; `people` is cut to themselves. | `edits, moves, confirms and notes their visit`; sweep |
 | `services.create` | POST `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |
 | `services.deactivate` | DELETE `admin` | No | Refused before the input is read: `forbidden`, "This is for an admin". | `keeps the admin-only calls closed to a tech`; sweep |

@@ -4,6 +4,7 @@ import { ChevronDown, CircleHelp, LogOut, UserRound, UsersRound, type LucideIcon
 import { cn } from "@/lib/utils"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { AccountMenuLink, AccountSignOut } from "./AccountMenu"
+import { PersonAvatar } from "./PersonAvatar"
 
 // The admin's account menu (docs/plans/2026-11-19-navigation-design.md): the person's name, then Profile, Help, Open as customer (only for a staff
 // member whose email is also a customer's) and Sign out. A row with no address is not drawn. Sign out lives here and nowhere else in the admin.
@@ -12,7 +13,8 @@ import { AccountMenuLink, AccountSignOut } from "./AccountMenu"
 // server action.
 
 export interface AdminAccountMenuProps {
-  user: { initials: string; name: string }
+  /** `photo` is their picture; the initials stand in without one */
+  user: { initials: string; name: string; photo?: string | null }
   profileHref?: string
   helpHref?: string
   /** set only when the signed-in email is also a customer's */
@@ -43,9 +45,7 @@ export function AdminAccountMenu({ user, profileHref, helpHref, customerHref, on
               : "text-navy hover:bg-stone focus-visible:ring-ring",
           )}
         >
-          <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-full type-admin-dense font-semibold text-white", rail ? "bg-sidebar-primary" : "bg-navy")}>
-            {user.initials}
-          </span>
+          <PersonAvatar size="sm" name={user.name} initials={user.initials} photo={user.photo} colour={rail ? "rail" : undefined} />
           {!compact && <span className={cn("font-display type-ui-large leading-none", rail && "min-w-0 flex-1 truncate text-left group-data-[collapsible=icon]:hidden")}>{user.name}</span>}
           <ChevronDown aria-hidden className={cn("size-4", rail && "shrink-0 rotate-180 group-data-[collapsible=icon]:hidden")} />
         </DropdownMenuTrigger>

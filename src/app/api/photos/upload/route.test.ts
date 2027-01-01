@@ -22,7 +22,15 @@ vi.mock("@/api/v1/photos/request-photos", async () => {
     authorizeRequestUpload: async (_contexts: unknown[], requestId: string) => { grants.requests.push(requestId); if (!state.allow) throw new ApiError("not_found", "Request not found") },
   }
 })
-vi.mock("@/lib/admin/api-ctx", () => ({ ctxForCheckout: async () => ({ clientIp: "203.0.113.1", now: new Date() }) }))
+const people = vi.hoisted(() => ({ asked: [] as string[], signedIn: true }))
+vi.mock("@/lib/admin/api-ctx", () => ({
+  ctxForCheckout: async () => ({ clientIp: "203.0.113.1", now: new Date() }),
+  ctxFromSession: async () => { if (!people.signedIn) throw new Error("no session"); return { who: "signed-in" } },
+}))
+vi.mock("@/api/v1/people/photo", async () => {
+  const { ApiError } = await import("@/api/core/errors")
+  return { personForPhoto: async (_ctx: unknown, id: string) => { people.asked.push(id); if (!state.allow) throw new ApiError("not_found", "Person not found") } }
+})
 
 import { POST } from "./route"
 
@@ -35,6 +43,8 @@ beforeEach(() => {
   grants.asked.length = 0
   grants.requests.length = 0
   grants.target = { kind: "request", id: "r1" }
+  people.asked.length = 0
+  people.signedIn = true
   vi.stubEnv("BLOB_READ_WRITE_TOKEN", "test-token")
   vi.stubEnv("APP_BOOKING_FORM", "on")
 })
@@ -96,5 +106,24 @@ describe("POST /api/photos/upload", () => {
   })
   it("refuses a body that is not JSON", async () => {
     expect((await POST(new Request("http://localhost/api/photos/upload", { method: "POST", body: "nope" }))).status).toBe(400)
+  })
+})
+
+describe("POST /api/photos/upload for a staff member's picture", () => {
+  it("issues a token for that person's own folder once the people rule admits the signed-in caller", async () => {
+    const res = await post("person-photos/person_1/me.jpg", { personId: "person_1" })
+    expect(res.status).toBe(200)
+    expect(people.asked).toEqual(["person_1"])
+    expect((await res.json()).options).toMatchObject({ maximumSizeInBytes: 10 * 1024 * 1024, addRandomSuffix: true, tokenPayload: JSON.stringify({ personId: "person_1" }) })
+  })
+  it("refuses another folder before asking anyone, a person the rule refuses (a tech naming a colleague), and a caller who is not signed in", async () => {
+    expect((await post("person-photos/person_2/me.jpg", { personId: "person_1" })).status).toBe(400)
+    expect((await post("photos/visit_1/me.jpg", { personId: "person_1" })).status).toBe(400)
+    expect(people.asked).toEqual([])
+    state.allow = false
+    expect((await post("person-photos/person_1/me.jpg", { personId: "person_1" })).status).toBe(404)
+    state.allow = true
+    people.signedIn = false
+    expect((await post("person-photos/person_1/me.jpg", { personId: "person_1" })).status).toBe(401)
   })
 })

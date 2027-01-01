@@ -30,7 +30,7 @@ export default async function ShellLayout({ children }: Readonly<{ children: Rea
   const initials = me?.initials ?? name.slice(0, 2).toUpperCase()
   return (
     <CompanyProvider company={company} texter={texter}>
-      <AdminShell current={sectionOf(pathname)} user={{ initials, name }} profileHref={me ? "/admin/profile" : undefined} tech={tech} requests={tech ? undefined : { count: counts.requests }} quotes={{ count: counts.quotes }} invoices={{ count: pastDue }} onSignOut={onSignOut} onSearch={searchAdmin} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread, readOnly: principal.role === "tech" }}>
+      <AdminShell current={sectionOf(pathname)} user={{ initials, name, photo: me?.photo ?? null }} profileHref={me ? "/admin/profile" : undefined} tech={tech} requests={tech ? undefined : { count: counts.requests }} quotes={{ count: counts.quotes }} invoices={{ count: pastDue }} onSignOut={onSignOut} onSearch={searchAdmin} banner={contactNobody() ? PRACTICE_MODE_BANNER : undefined} messages={{ actions: messageActions, unread, readOnly: principal.role === "tech" }}>
         <ServiceAreaProvider area={area}>{children}</ServiceAreaProvider>
       </AdminShell>
     </CompanyProvider>

@@ -5,8 +5,11 @@ import type { ProfilePerson } from "./ProfileScreen"
 
 export const PROFILE_TODAY = "2027-04-14"
 
-export const AARON: ProfilePerson = { id: "person_truck-2", name: "Aaron Lee", email: "aaron.lee@example.com", phone: "(970) 555-0142", startAddress: "", role: "tech" }
-export const RYAN: ProfilePerson = { id: "person_truck-1", name: "Ryan Garner", email: "ryan@example.com", phone: "(970) 555-0100", startAddress: "480 Briggs St, Erie, CO 80516", role: "admin" }
+/** The site's own picture of Ryan (the blog's byline), standing in for an uploaded photo. */
+export const SAMPLE_PHOTO = "/images/ryan-avatar.jpg"
+
+export const AARON: ProfilePerson = { id: "person_truck-2", name: "Aaron Lee", email: "aaron.lee@example.com", phone: "(970) 555-0142", startAddress: "", role: "tech", takesVisits: true }
+export const RYAN: ProfilePerson = { id: "person_truck-1", name: "Ryan Garner", email: "ryan@example.com", phone: "(970) 555-0100", startAddress: "480 Briggs St, Erie, CO 80516", role: "admin", takesVisits: true }
 
 const aaron = { personId: AARON.id, personName: AARON.name }
 

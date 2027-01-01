@@ -1,198 +1,122 @@
 "use client"
 
-import { Grid } from "@/components/ui/grid"
 import { useState } from "react"
 import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { FormRow } from "@/components/blocks/FormRow"
-import { SettingsList } from "@/components/blocks/SettingsList"
-import { TimeField } from "@/components/blocks/TimeField"
-import { TimeOffDialog, type TimeOffValue } from "@/components/blocks/TimeOffDialog"
-import { TimeOffList } from "@/components/blocks/TimeOffList"
-import type { TimeOff } from "@/components/blocks/time-grid-model"
-import { TimeOffRequests } from "@/components/blocks/TimeOffRequests"
-import type { TimeOffRequest } from "@/components/blocks/time-off-requests"
+import { Stack } from "@/components/ui/grid"
+import { ChangeLog } from "@/components/blocks/ChangeLog"
+import { DataGrid } from "@/components/blocks/DataGrid"
+import type { GridCardSlots } from "@/components/blocks/DataGridCard"
+import type { GridColumnDef } from "@/components/blocks/data-grid-table"
+import { PersonAvatar } from "@/components/blocks/PersonAvatar"
+import { SectionHeading } from "@/components/blocks/SectionHeading"
 import { WEEKDAYS } from "@/lib/admin/calendar"
-import { ROLES, ROLE_WORDS, hoursOf } from "@/lib/admin/people"
-import type { CapacityKind, Person, PersonRole, Weekday } from "@/lib/admin/types"
-import { KIND_PLURALS, MAX_CAPACITY, type SettingsState } from "../settings-model"
-import { addPerson, removePerson, setCalendarLink, setCapacity, setHours, setPersonName, setPersonRole, setPersonText, setStartAddress, setTakesVisits, toggleWorkingDay } from "../settings-people"
+import { ROLE_WORDS, hoursOf, routePeople } from "@/lib/admin/people"
+import type { Person } from "@/lib/admin/types"
+import { clock12 } from "@/lib/booking/day-time"
 import type { PlaceProvider } from "@/lib/places"
 import { fixturePlaces } from "@/lib/places/fixture"
-import { StartPointField } from "./StartPointField"
-import { CommitInput, ConfirmButton, SecretInput, TAP_TARGET, type Apply } from "./fields"
-import { SelectField } from "@/components/blocks/SelectField"
+import type { PersonPhotoActions } from "../action-types"
+import { PersonPage, type PeopleTimeOff } from "../person/PersonPage"
+import type { SettingsState } from "../settings-model"
+import { addPerson } from "../settings-people"
+import type { Apply } from "./fields"
 
-// People are rows of a SettingsList: who works here, how to reach them, what they are (owner, admin, tech), whether they take visits
-// (a person who does is a row on the Schedule; one who does not, an office admin, is here and nowhere else), the days and hours they
-// work and the most of each kind they take in a day. The Jobber user their visits go to while Jobber is the field display and the
-// schedule label sit under Advanced, with their Jobber calendar link ("Calendar sync", Jobber's own name for it): its busy time blocks
-// theirs, and it is a secret, so it is typed masked and never shown again. A person's season (the old "Season from" and "Season to") is not shown: the columns stay for the
-// engine step. A tech reads it (the screen disables the fieldset) and changes nothing.
+export type { PeopleTimeOff }
 
-const DAY_WORDS: Record<Weekday, string> = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" }
-const PER_DAY: CapacityKind[] = ["turn-on", "inspection", "blowout", "repair"]
-/** The native select, styled like `Input`. */
+// Settings, People is a LIST, Jobber's Manage Team (docs/plans/2027-01-01-profile-and-company-settings-research.md): one row per person with their picture, and a
+// row opens that person's page (`PersonPage`) in place, with "‹ People" back. Which person is open is state, as the open entry of Settings is. Add person
+// puts a new person on the list and opens their page; Save makes them. A person who takes visits is a row on the Schedule and their initials wear their
+// Schedule colour; one who does not (an office admin) is here and nowhere else. The edits are the same reducers and the same SaveBar as before.
 
-/** Time off per person (Settings, People; the live screen reads it from `AdminData.timeOff`): the list, one words line per block, and what Add and Remove do. */
-export interface PeopleTimeOff {
-  list: readonly TimeOff[]
-  words: (o: TimeOff) => string
-  today: string
-  onAdd: (v: TimeOffValue) => void | Promise<void>
-  onRemove: (id: string) => void | Promise<void>
-  /** requests waiting on an admin, and what opens one */
-  waiting?: readonly TimeOffRequest[]
-  onReview?: (request: TimeOffRequest) => void
+const DAY_WORDS = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" } as const
+const days = (p: Person) => WEEKDAYS.filter((d) => p.workingDays.includes(d)).map((d) => DAY_WORDS[d]).join(", ") || "None"
+const hours = (p: Person) => `${clock12(hoursOf(p).start)} to ${clock12(hoursOf(p).end)}`
+
+type Row = Person & { colour?: number }
+
+const COLUMNS: GridColumnDef<Row>[] = [
+  {
+    id: "name",
+    accessorKey: "name",
+    header: "Name",
+    cell: ({ row }) => (
+      <span className="inline-flex items-center gap-3 whitespace-nowrap">
+        <PersonAvatar size="sm" name={row.original.name} photo={row.original.photo} colour={row.original.colour} />
+        {row.original.name}
+      </span>
+    ),
+  },
+  { id: "role", accessorFn: (p) => ROLE_WORDS[p.role], header: "Role" },
+  { id: "visits", accessorFn: (p) => (p.truck ? "Yes" : "No"), header: "Takes visits" },
+  { id: "days", accessorFn: days, header: "Working days", enableSorting: false },
+  { id: "hours", accessorFn: hours, header: "Hours", enableSorting: false },
+  { id: "phone", accessorFn: (p) => p.phone ?? "", header: "Phone", enableSorting: false, cell: ({ row }) => <span className="whitespace-nowrap">{row.original.phone ?? ""}</span> },
+]
+const CARD: GridCardSlots = { title: "name", line: ["role", "phone"], when: ["days"] }
+const rowId = (p: Row) => p.id
+
+export interface PeopleProps {
+  state: SettingsState
+  apply: Apply
+  timeOff?: PeopleTimeOff
+  places?: PlaceProvider
+  /** a person's page open on first render (their id): a link that arrives with one, a story */
+  defaultOpen?: string
+  /** the signed-in admin's own id: their page says "you" */
+  meId?: string
+  /** the photo buttons, for the people the server holds (`savedIds`) */
+  photo?: PersonPhotoActions
+  savedIds?: ReadonlySet<string>
+  /** only the open person's page, with no list to go back to (the account menu's Profile) */
+  only?: boolean
 }
 
-function TimeOffRow({ person, t }: { person: Person; t: PeopleTimeOff }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <FormRow className="lg:col-span-2" label="Time off" inline htmlFor={`${person.id}-time-off-add`} hint="Days off and hours blocked. The Schedule draws them and offers nothing in them.">
-      <div className="flex flex-col items-start gap-1">
-        <TimeOffRequests list={(t.waiting ?? []).filter((r) => r.personId === person.id)} audience="approver" unnamed onReview={t.onReview} />
-        <TimeOffList person={person} list={t.list} words={t.words} onRemove={t.onRemove} none={(t.waiting ?? []).some((r) => r.personId === person.id) ? undefined : "None"} />
-        <Button id={`${person.id}-time-off-add`} type="button" variant="outline" aria-label={`Add time off for ${person.name}`} onClick={() => setOpen(true)}>
-          <Plus className="size-4" aria-hidden />
-          Add time off
-        </Button>
-        {open && (
-          <TimeOffDialog
-            open
-            hidePerson
-            onOpenChange={setOpen}
-            people={[{ id: person.id, name: person.name }]}
-            initial={{ personId: person.id, allDay: true, from: t.today, to: t.today, startTime: "12:00", endTime: "14:00", note: "" }}
-            onSave={t.onAdd}
-          />
-        )}
-      </div>
-    </FormRow>
-  )
-}
-
-/** The hint under Start point: what it is for, and while a new address waits for its lookup (after Save) or was not found, that Erie still stands in. */
-const startHint = (person: Person) =>
-  person.startAddress && !person.startPointFound ? "Found after Save. Until then, the Schedule counts their drive from Erie." : "Where their day starts. The Schedule counts the drive from here; with none, from Erie."
-
-function PersonFacts({ person, apply, timeOff, places }: { person: Person; apply: Apply; timeOff?: PeopleTimeOff; places: PlaceProvider }) {
-  const { name } = person
-  const hours = hoursOf(person)
-  return (
-    <>
-      <FormRow label="Name" inline>
-        <CommitInput label={`${name} name`} value={name} onCommit={(v) => apply((s, a) => setPersonName(s, person.id, v, a))} />
-      </FormRow>
-      <FormRow label="Email" inline hint="How they sign in">
-        <CommitInput label={`${name} email`} value={person.email ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "email", v, a))} />
-      </FormRow>
-      <FormRow label="Phone" inline>
-        <CommitInput label={`${name} phone`} value={person.phone ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "phone", v, a))} />
-      </FormRow>
-      <FormRow label="Role" inline>
-        <SelectField density="compact" aria-label={`${name} role`} value={person.role} onChange={(e) => apply((s, a) => setPersonRole(s, person.id, e.target.value as PersonRole, a))}>
-          {ROLES.map((role) => (
-            <option key={role} value={role}>
-              {ROLE_WORDS[role]}
-            </option>
-          ))}
-        </SelectField>
-      </FormRow>
-      <FormRow label="Takes visits" inline hint="On the Schedule">
-        <Checkbox className={`mt-2.5 ${TAP_TARGET}`} aria-label={`${name} takes visits`} checked={Boolean(person.truck)} onCheckedChange={(v) => apply((s, a) => setTakesVisits(s, person.id, v === true, a))} />
-      </FormRow>
-      <FormRow label="Working days" inline htmlFor={`${person.id}-mon`}>
-        <div className="flex flex-wrap gap-x-3 gap-y-1 pt-1">
-          {WEEKDAYS.map((day) => (
-            <div key={day} className="flex flex-col items-center gap-1.5">
-              <Checkbox id={`${person.id}-${day}`} className={TAP_TARGET} aria-label={`${DAY_WORDS[day]} for ${name}`} checked={person.workingDays.includes(day)} onCheckedChange={() => apply((s, a) => toggleWorkingDay(s, person.id, day, a))} />
-              <span aria-hidden className="type-admin-meta font-normal text-muted-foreground">
-                {DAY_WORDS[day]}
-              </span>
-            </div>
-          ))}
-        </div>
-      </FormRow>
-      <FormRow label="Hours" inline className="lg:col-span-2" htmlFor={`${person.id}-hours-start`} hint={timeOff ? "The weekly rule. A day off or a dentist visit goes under Time off." : "The weekly rule."}>
-        <div className="flex items-center gap-2">
-          <TimeField id={`${person.id}-hours-start`} label={`${name} day starts`} value={hours.start} onChange={(v) => apply((s, a) => setHours(s, person.id, "hoursStart", v, a))} />
-          <span className="type-admin-body text-muted-foreground">to</span>
-          <TimeField label={`${name} day ends`} value={hours.end} onChange={(v) => apply((s, a) => setHours(s, person.id, "hoursEnd", v, a))} />
-        </div>
-      </FormRow>
-      <FormRow label="Start point" inline className="lg:col-span-2" hint={startHint(person)}>
-        <StartPointField name={name} value={person.startAddress ?? ""} provider={places} onCommit={(v) => apply((s, a) => setStartAddress(s, person.id, v, a))} />
-      </FormRow>
-      {timeOff && <TimeOffRow person={person} t={timeOff} />}
-      <FormRow label="Most per day, by kind" inline className="lg:col-span-2" htmlFor={`${person.id}-most-turn-on`} hint="The most of each kind in one day. 0 means this person takes none of that kind.">
-        <Grid cols={{ base: 2, sm: 4 }} gap="snug" align="stretch" className="max-w-md">
-          {PER_DAY.map((kind) => (
-            <div key={kind} className="min-w-0 space-y-1">
-              <span aria-hidden className="block type-admin-meta text-muted-foreground">
-                {KIND_PLURALS[kind].replace(/^./, (c) => c.toUpperCase())}
-              </span>
-              <CommitInput
-                id={kind === "turn-on" ? `${person.id}-most-turn-on` : undefined}
-                type="number"
-                min={0}
-                max={MAX_CAPACITY}
-                label={`${name} most ${KIND_PLURALS[kind]} per day`}
-                value={person.capacityByKind[kind]}
-                onCommit={(v) => apply((s, a) => setCapacity(s, person.id, kind, Number(v), a))}
-              />
-            </div>
-          ))}
-        </Grid>
-      </FormRow>
-      <details className="lg:col-span-2">
-        <summary className="min-h-(--control-touch) cursor-pointer type-admin-label text-foreground md:min-h-0">Advanced</summary>
-        <Grid cols={{ lg: 2 }} gapX="xl" gapY="md" align="stretch" className="mt-3">
-          <FormRow label="Jobber user" inline hint="Where their visits go while Jobber is the field display">
-            <CommitInput label={`${name} Jobber user`} value={person.jobberUserId ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "jobberUserId", v, a))} />
-          </FormRow>
-          <FormRow label="Calendar sync" inline>
-            <SecretInput label={`${name} calendar sync`} saved={person.calendarFeedUrl === undefined ? person.hasCalendarFeed === true : person.calendarFeedUrl !== ""} onCommit={(v) => apply((s, a) => setCalendarLink(s, person.id, v, a))} />
-          </FormRow>
-          <FormRow label="Schedule label" inline hint="What names their row on the Schedule. Blank, and they take no visits.">
-            <CommitInput label={`${name} schedule label`} value={person.truck ?? ""} onCommit={(v) => apply((s, a) => setPersonText(s, person.id, "truck", v, a))} />
-          </FormRow>
-        </Grid>
-      </details>
-    </>
-  )
-}
-
-export function People({ state, apply, timeOff, places = fixturePlaces }: { state: SettingsState; apply: Apply; timeOff?: PeopleTimeOff; places?: PlaceProvider }) {
+export function People({ state, apply, timeOff, places = fixturePlaces, defaultOpen, meId, photo, savedIds, only = false }: PeopleProps) {
   const { people } = state.settings
+  const [openId, setOpenId] = useState<string | null>(defaultOpen ?? null)
+  // Add person: the new person is the last of the list once the reducer has run; their page opens then.
+  const [adding, setAdding] = useState<number | null>(null)
+  if (adding !== null && people.length > adding) {
+    setAdding(null)
+    setOpenId(people[people.length - 1]!.id)
+  }
+  const onRoute = routePeople(people)
+  const colourOf = (p: Person) => (p.truck ? onRoute.findIndex((x) => x.id === p.id) : undefined)
+  const open = people.find((p) => p.id === openId)
+  if (open)
+    return <PersonPage key={open.id} person={open} apply={apply} places={places} timeOff={timeOff} own={open.id === meId} colour={colourOf(open)} photo={!savedIds || savedIds.has(open.id) ? photo : undefined} onBack={only ? undefined : () => setOpenId(null)} />
   return (
-    <SettingsList
-      title="People"
-      changes={state.changes}
-      description="Who works here and how they are scheduled. A second person on the Schedule is a new row: a name, an email, Takes visits, days and hours."
-      action={
-        <Button variant="outline" onClick={() => apply((s, a) => addPerson(s, a))}>
+    <Stack gap="md" data-slot="people-list" role="region" aria-labelledby="people-list-title">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <Stack gap="xs" className="min-w-0">
+          <SectionHeading level={2} id="people-list-title">
+            People
+          </SectionHeading>
+          <p className="type-admin-meta text-muted-foreground">Who works here and how they are scheduled.</p>
+        </Stack>
+        <Button variant="outline" onClick={() => (setAdding(people.length), apply((s, a) => addPerson(s, a)))}>
           <Plus className="size-4" aria-hidden />
           Add person
         </Button>
-      }
-      empty={{ title: "No people yet", line: "Add a person who takes visits and the scheduler has someone to give visits to." }}
-      rows={people.map((person) => ({
-        id: person.id,
-        title: person.name,
-        subtitle: `${ROLE_WORDS[person.role]}${person.truck ? ", takes visits" : ", takes no visits"}`,
-        aside: (
-          <ConfirmButton
-            label={`Remove ${person.name}`}
-            title={`Remove ${person.name}?`}
-            description="They can no longer sign in and new visits are no longer offered to them. Visits already theirs keep their day until you move them."
-            confirm="Remove person"
-            onConfirm={() => apply((s, a) => removePerson(s, person.id, a))}
-          />
-        ),
-        children: <PersonFacts person={person} apply={apply} timeOff={timeOff} places={places} />,
-      }))}
-    />
+      </div>
+      <DataGrid
+        columns={COLUMNS}
+        data={people.map((p) => ({ ...p, colour: colourOf(p) }))}
+        getRowId={rowId}
+        toolbar={false}
+        rowOpens
+        onOpen={(p) => setOpenId(p.id)}
+        card={CARD}
+        emptyTitle="No people yet"
+        emptyLine="Add a person who takes visits and the scheduler has someone to give visits to."
+      />
+      {state.changes.length > 0 && (
+        <Stack gap="sm" role="region" aria-labelledby="settings-changes" className="pt-2">
+          <SectionHeading id="settings-changes">Changes</SectionHeading>
+          <ChangeLog changes={state.changes} />
+        </Stack>
+      )}
+    </Stack>
   )
 }

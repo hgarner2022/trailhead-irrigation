@@ -29,16 +29,16 @@ describe("44px tap targets below md", () => {
   })
 
   it("a Settings checkbox has a 44px hit area below md that goes away from md", () => {
-    render(<SettingsScreen data={data} today={TODAY} />)
-    const row = screen.getAllByRole("listitem")[0]!
-    const box = row.querySelector<HTMLElement>('[data-slot="checkbox"]')!
+    // a person's page (Settings, People, a row opened)
+    render(<SettingsScreen data={data} today={TODAY} defaultPerson={data.settings.people[0]!.id} />)
+    const box = document.querySelector<HTMLElement>('[data-slot="person-page"] [data-slot="checkbox"]')!
     expect(box.className).toContain("after:-inset-3.5")
     expect(box.className).toContain("md:after:hidden")
   })
 
   it("a Settings row's Remove-style button is 44px tall on a phone", () => {
-    render(<SettingsScreen data={data} today={TODAY} />)
-    const buttons = screen.getAllByRole("button").filter((b) => b.getAttribute("aria-label")?.match(/^(Remove|Deactivate)/))
+    render(<SettingsScreen data={data} today={TODAY} defaultPerson={data.settings.people[0]!.id} />)
+    const buttons = screen.getAllByRole("button").filter((b) => b.textContent?.match(/^(Remove|Deactivate)/))
     expect(buttons.length).toBeGreaterThan(0)
     // the 44 comes from the shared rule on every app button (`app-btn`, app.css: below md and on any touch screen), not from a size of its own
     for (const b of buttons) expect(b.className).toMatch(/(^| )app-btn( |$)/)

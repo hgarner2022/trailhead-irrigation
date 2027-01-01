@@ -10,6 +10,7 @@ Two roles, **Admin** and **Tech** (Hannah, Dec 1 2026). Owner and admin behaved 
 | Cancel a visit or a job, change a price or a line | Yes | Yes |
 | Notes, photos, checklists | Yes | Yes |
 | Time off (days off and blocked hours) | Anyone's, from the person's name on the Schedule or Settings, People; answers a tech's request with Approve or Decline | Asks for their own, from Profile or their own name at the top of their column on the Schedule: a request, which blocks nothing until an admin approves it (Dec 29 2026); never a colleague's (the API answers not found, and a colleague's name and band are not pressable). Settings stays admin-only |
+| Their own photo (staff only, never shown to a customer) | Anyone's, from the person's page in Settings, People; their own from Profile | Their own, from Profile |
 | Gate code and access notes | Every property | Their own visits |
 | Archive a customer, mark Do not service, change Contact by (Dec 16 2026) | Yes | No: reads the Archived banner, the Do not service mark and Contact by on their own customer, changes none (`customers.archive`, `unarchive`, `setDoNotService`, `setContactBy` are `tech: "deny"`) |
 | Record a customer's answer about tips and offers by email (Dec 17 2026) | Yes | No: reads the Consent card as facts, no switch (`customers.setEmailMarketing` is `tech: "deny"`) |

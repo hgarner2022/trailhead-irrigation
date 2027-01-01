@@ -146,6 +146,8 @@ export const person = pgTable(
     /** the start address's point, looked up like a property's (the `geocode` task); both null until found, and the scheduler then starts their day from Erie */
     startLat: real("start_lat"),
     startLng: real("start_lng"),
+    /** their picture's key in the private photo store (`person-photos/<id>/...`); staff only, served through `/api/people/<id>/photo`; null shows their initials */
+    photoKey: text("photo_key"),
     active: boolean("active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

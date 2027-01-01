@@ -14,6 +14,9 @@ import { ToastProvider, useToast } from "@/components/blocks/Toast"
 import type { TimeOffRequest } from "@/components/blocks/time-off-requests"
 import { fixturePlaces } from "@/lib/places/fixture"
 import type { PlaceProvider } from "@/lib/places"
+import { ROLE_WORDS } from "@/lib/admin/people"
+import type { PersonPhotoActions } from "../../action-types"
+import { PersonHead } from "../../person/PersonHead"
 import { StartPointField } from "../../settings-tabs/StartPointField"
 
 // PROTOTYPE (Storybook only, nothing wired; docs/plans/2026-12-28-personal-settings-time-off-research.md). Profile: the signed-in person's own page,
@@ -21,6 +24,9 @@ import { StartPointField } from "../../settings-tabs/StartPointField"
 // working days, hours and the rest stay in Settings, People (Hannah, Dec 28 2026: "Only Ryan"). A tech's email is how they sign in, so they read it and
 // an admin changes it. A tech's time off is a REQUEST an admin answers (Pending, Approved, Declined); pending blocks nothing on the Schedule. An
 // admin's own time off is added at once, as today. Details and the start point save through the SaveBar, as Settings does; time off acts at once.
+//
+// Jan 1 2027 (docs/plans/2027-01-01-profile-and-company-settings-research.md): the page opens with who they are (`PersonHead`: their picture or initials, name
+// and role line) and the photo acts at once. Live, this is a TECH's own page; an admin's Profile is the person page Settings, People opens (`PersonPage`).
 
 export interface ProfilePerson {
   id: string
@@ -29,6 +35,10 @@ export interface ProfilePerson {
   phone: string
   startAddress: string
   role: "admin" | "tech"
+  /** their picture's address; their initials without one */
+  photo?: string | null
+  /** on the Schedule, for the line under their name */
+  takesVisits?: boolean
 }
 
 export interface ProfileScreenProps {
@@ -49,11 +59,13 @@ export interface ProfileActions {
   save: (fields: Partial<Pick<ProfilePerson, "name" | "phone" | "email" | "startAddress">>) => Promise<{ ok: true } | { ok: false; message: string }>
   ask: (value: TimeOffValue) => Promise<{ ok: true } | { ok: false; message: string }>
   withdraw: (id: string) => Promise<{ ok: true } | { ok: false; message: string }>
+  /** the photo buttons at the top of the page; it acts at once, as photos do */
+  photo?: PersonPhotoActions
 }
 
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3))
 const FIELDS = ["name", "phone", "email", "startAddress"] as const
-const FIELDS_CHANGED = (a: ProfilePerson, b: ProfilePerson) => FIELDS.some((f) => a[f] !== b[f])
+const FIELDS_CHANGED = (a: ProfilePerson, b: ProfilePerson) => FIELDS.some((f) => a[f] !== b[f]) || a.photo !== b.photo
 const FIELD_WORDS: Record<(typeof FIELDS)[number], string> = { name: "Name", phone: "Phone", email: "Email", startAddress: "Start point" }
 
 export function ProfileScreen(props: ProfileScreenProps) {
@@ -119,6 +131,7 @@ function Profile({ me, requests: initial, today, places = fixturePlaces, default
     <div data-slot="profile-screen" className="space-y-6">
       <PageHeader title="Profile" />
       <div className="flex max-w-3xl flex-col gap-4">
+        <PersonHead personId={me.id} name={saved.name} line={`${ROLE_WORDS[me.role]}${me.takesVisits === undefined ? "" : me.takesVisits ? ", takes visits" : ", takes no visits"}`} photo={me.photo} actions={actions?.photo} />
         <SectionCard title="Your details" id="profile-details">
           <div className="flex flex-col gap-4">
             <FormRow label="Name" inline htmlFor="profile-name">
