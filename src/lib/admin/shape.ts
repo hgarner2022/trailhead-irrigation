@@ -201,6 +201,23 @@ export function shapeAdminData(i: ShapeInput): AdminData {
   // The payment rows every money word is read from: the organization's own rows when live.ts loaded them, else what each visit carried; oldest first.
   const rows: PaymentRow[] = i.paymentRows ?? i.visits.flatMap((v) => (v.payments ?? []).map((p, n) => ({ ...p, attempt: n + 1, createdAt: new Date(p.createdAt ?? 0) })))
   const ordered = [...rows].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || a.id.localeCompare(b.id))
+  // Each list is read once into an index (Jan 1 2027): a job's visits, lines and payment rows were found by scanning every row for every job, which on a full season was most of the time the admin took to open.
+  // Every index keeps the order of the list it was made from, so what is read from it is what the scan answered.
+  const visitsByJob = groupBy(i.visits, (v) => v.jobId)
+  const visitsByPass = groupBy(i.visits, (v) => v.passId)
+  const visitById = new Map(i.visits.map((v) => [v.id, v]))
+  const linesByJob = groupBy(i.lineRows ?? [], (l) => l.jobId)
+  const rowsByVisit = groupBy(ordered, (r) => r.visitId)
+  const rowsByJob = groupBy(ordered, (r) => r.jobId)
+  const place = new Map(ordered.map((r, n) => [r, n]))
+  const visitsOfJob = (jobId: string) => visitsByJob.get(jobId) ?? []
+  const linesOfJob = (jobId: string) => linesByJob.get(jobId) ?? []
+  /** The payment rows of a job: the rows on the job, and the rows on its visits that carry no job id; oldest first, each once. */
+  const rowsOfJob = (jobId: string, visitIds: Iterable<string>) => {
+    const found = new Set(rowsByJob.get(jobId) ?? [])
+    for (const id of visitIds) for (const r of rowsByVisit.get(id) ?? []) found.add(r)
+    return [...found].sort((a, b) => place.get(a)! - place.get(b)!)
+  }
   // The visits the paid invoices of each job name, in the order the invoices were paid: what a payment on the job as a whole credits first.
   const paidBillVisits = (jobId: string) =>
     (i.invoiceRows ?? []).filter((r) => r.jobId === jobId && r.paidOn && !r.cancelledAt).sort((a, b) => (a.paidOn ?? "").localeCompare(b.paidOn ?? "")).flatMap((r) => r.lines.map((l) => l.visitId).filter((id): id is string => Boolean(id)))
@@ -208,20 +225,18 @@ export function shapeAdminData(i: ShapeInput): AdminData {
   // (`allocateJobPayments`); the job's own money counts the original rows, so nothing is counted twice.
   const credit = new Map<string, AdminPayment[]>()
   for (const jobId of new Set(ordered.filter((r) => r.jobId && !r.visitId && r.status === "succeeded").map((r) => r.jobId!))) {
-    const mine = i.visits.filter((v) => v.jobId === jobId)
-    const lines = (i.lineRows ?? []).filter((l) => l.jobId === jobId)
-    const ids = new Set(mine.map((v) => v.id))
-    const rowsOfJob = ordered.filter((r) => r.jobId === jobId || (r.visitId !== null && ids.has(r.visitId))).map(paymentOf)
-    const visitsOfJob = mine.map((v) => ({ id: v.id, done: v.status === "completed", cancelled: v.status === "cancelled" || v.status === "skipped", price: i.lineRows ? visitPriceOf(v, lines, rule) : lineAmountOf(v, rule), doneOn: v.completedOn }))
-    for (const [visitId, slices] of allocateJobPayments(rowsOfJob, visitsOfJob, paidBillVisits(jobId))) credit.set(visitId, slices)
+    const mine = visitsOfJob(jobId)
+    const lines = linesOfJob(jobId)
+    const paid = rowsOfJob(jobId, mine.map((v) => v.id)).map(paymentOf)
+    const visitFacts = mine.map((v) => ({ id: v.id, done: v.status === "completed", cancelled: v.status === "cancelled" || v.status === "skipped", price: i.lineRows ? visitPriceOf(v, lines, rule) : lineAmountOf(v, rule), doneOn: v.completedOn }))
+    for (const [visitId, slices] of allocateJobPayments(paid, visitFacts, paidBillVisits(jobId))) credit.set(visitId, slices)
   }
-  const paymentsOfVisit = (id: string) => [...ordered.filter((r) => r.visitId === id).map(paymentOf), ...(credit.get(id) ?? [])]
+  const paymentsOfVisit = (id: string) => [...(rowsByVisit.get(id) ?? []).map(paymentOf), ...(credit.get(id) ?? [])]
   // The open invoice of each job (a job has at most one): its money reads Invoice sent, on the visits its lines were invoiced after (every visit of the job when its lines name none).
   // An invoice is carried only while its job still owes money: one left open after the money arrived another way (a check, Venmo or cash) is no invoice at all, so Home, Remind and the money lines never dun a customer who has paid.
   const jobOwes = (jobId: string) => {
     if (!i.lineRows) return true
-    const ids = new Set(i.visits.filter((v) => v.jobId === jobId).map((v) => v.id))
-    return jobOwed(i.lineRows.filter((l) => l.jobId === jobId), ordered.filter((r) => r.jobId === jobId || (r.visitId !== null && ids.has(r.visitId))), rule) > 0
+    return jobOwed(linesOfJob(jobId), rowsOfJob(jobId, visitsOfJob(jobId).map((v) => v.id)), rule) > 0
   }
   const billOf = new Map<string, AdminInvoice>()
   for (const r of i.invoiceRows ?? []) {
@@ -321,7 +336,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
   ]
 
   const passes: Pass[] = i.passes.map((p) => {
-    const mine = i.visits.filter((v) => v.passId === p.id && v.status !== "cancelled" && v.status !== "skipped")
+    const mine = (visitsByPass.get(p.id) ?? []).filter((v) => v.status !== "cancelled" && v.status !== "skipped")
     const order = ["turn-on", "inspection", "blowout"]
     const passVisits: PassVisit[] = mine
       .filter((v) => order.includes(v.kind))
@@ -355,18 +370,20 @@ export function shapeAdminData(i: ShapeInput): AdminData {
 
   const messages: Message[] = i.messages
     .map((m): Message => {
-      const passId = m.visitId ? (i.visits.find((v) => v.id === m.visitId)?.passId ?? undefined) : undefined
+      const passId = m.visitId ? (visitById.get(m.visitId)?.passId ?? undefined) : undefined
       return { id: m.id, clientId: m.customerId, ...(passId ? { passId } : {}), ...(m.visitId ? { visitId: m.visitId } : {}), ...(m.jobId ? { jobId: m.jobId } : {}), channel: m.channel, kind: m.kind as MessageKind, body: m.channel === "email" ? (m.subject ?? m.body) : m.body, at: m.sentAt ?? m.createdAt, status: m.status, ...(m.deliveryStatus ? { deliveryStatus: m.deliveryStatus } : {}), ...(m.deliveryError ? { deliveryError: m.deliveryError } : {}) }
     })
     .sort((a, b) => a.at.localeCompare(b.at))
 
+  const passById = new Map(i.passes.filter((p) => p.id).map((p) => [p.id, p]))
+  const passPlace = new Map(i.passes.map((p, n) => [p.id, n]))
   const soldJobs: SoldJob[] | undefined = i.jobRows?.map((j) => {
-    const pass = i.passes.find((p) => p.id && i.visits.some((v) => v.passId === p.id && v.jobId === j.id))
-    const lines = (i.lineRows ?? []).filter((l) => l.jobId === j.id)
-    const mine = i.visits.filter((v) => v.jobId === j.id)
-    const mineIds = new Set(mine.map((v) => v.id))
+    const lines = linesOfJob(j.id)
+    const mine = visitsOfJob(j.id)
+    // the pass a visit of this job belongs to: the first in the order of the passes, as before
+    const pass = mine.map((v) => (v.passId ? passById.get(v.passId) : undefined)).filter((p): p is NonNullable<typeof p> => Boolean(p)).sort((a, b) => passPlace.get(a.id)! - passPlace.get(b.id)!)[0]
     // The job's own money: rows on the job, and rows on its visits that carry no job id.
-    const payments = ordered.filter((r) => r.jobId === j.id || (r.visitId !== null && mineIds.has(r.visitId))).map(paymentOf)
+    const payments = rowsOfJob(j.id, mine.map((v) => v.id)).map(paymentOf)
     const bill = billOf.get(j.id)
     const money = moneyOfJob(lines, payments, mine.map((v) => ({ id: v.id, cancelled: v.status === "cancelled" || v.status === "skipped", price: visitPriceOf(v, lines, rule), done: v.status === "completed", doneOn: v.completedOn })), rule, bill ? {} : undefined, paidBillVisits(j.id))
     // The stage is read from the facts (`stageOf`); the job has no typed status, price or notes: the price is the lines' total, the notes the newest note event.
@@ -379,7 +396,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
       ...(total > 0 ? { price: total } : {}), ...(note ? { notes: note } : {}), ...(j.soldOn ? { soldOn: j.soldOn } : {}),
       ...(j.quoteSentOn ? { quoteSentOn: j.quoteSentOn } : {}), ...(j.quoteAcceptedOn ? { quoteAcceptedOn: j.quoteAcceptedOn } : {}),
       ...(pass ? { passId: pass.id, passNumber: j.passNumber ?? pass.number } : {}), ...(j.legacyPassId ? { legacyPassId: j.legacyPassId } : {}), ...(j.renewsJobId ? { renewsJobId: j.renewsJobId } : {}),
-      visitIds: i.visits.filter((v) => v.jobId === j.id).map((v) => v.id),
+      visitIds: mine.map((v) => v.id),
     }
   })
 
@@ -414,6 +431,19 @@ const FOURTEEN_DAYS = 14 * DAY_MS
 const KIND_WORDS: Record<string, string> = { "turn-on": "spring turn-on", inspection: "inspection", blowout: "fall blowout", repair: "sprinkler repair", install: "installation" }
 const possessive = (name: string) => `${name}'s`
 
+/** The rows of a list under each key, in the order of the list; a row with no key is left out. */
+function groupBy<T>(rows: readonly T[], key: (row: T) => string | null | undefined): Map<string, T[]> {
+  const out = new Map<string, T[]>()
+  for (const row of rows) {
+    const k = key(row)
+    if (k === null || k === undefined) continue
+    const list = out.get(k)
+    if (list) list.push(row)
+    else out.set(k, [row])
+  }
+  return out
+}
+
 /**
  * The rows Home works out from the visits themselves, one per visit: a visit whose day has passed and nobody marked complete
  * (the last two weeks; the key is the visit), and a one-off visit the office took that still has no day. A pass's own
@@ -429,7 +459,12 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   }
   const appIds = new Set(app.map((v) => v.id))
   const cardOf = new Map(i.customers.filter((c) => c.card?.last4).map((c) => [c.id, c.card!]))
-  const jobOfVisit = (v: Visit) => jobs.find((j) => j.visitIds.includes(v.id))
+  // each visit and its job, found once (Jan 1 2027: every job was searched for every visit)
+  const jobByVisit = new Map<string, SoldJob>()
+  for (const j of jobs) for (const id of j.visitIds) if (!jobByVisit.has(id)) jobByVisit.set(id, j)
+  const visitOf = new Map(all.map((v) => [v.id, v]))
+  const placeOf = new Map(all.map((v, n) => [v.id, n]))
+  const jobOfVisit = (v: Visit) => jobByVisit.get(v.id)
   const unpaidOf = (v: Visit) => visitUnpaid(v)
   // Done and owed, one row per JOB: booked work whose visits are all done (or canceled) with money still to come, read from the lines and the payment rows
   // (`jobMoney`). A pass is charged to its card on its own, and a failed charge has its own row. The row opens the job's latest done visit that is itself owed (not paid up), else its latest done visit.
@@ -450,7 +485,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   }
   for (const j of jobs) {
     if (j.kind === "pass" || !j.money || j.money.owed <= 0 || j.invoice || cardOf.has(j.customerId)) continue
-    const mine = all.filter((v) => j.visitIds.includes(v.id) && appIds.has(v.id) && v.status !== "cancelled")
+    const mine = [...new Set(j.visitIds)].map((id) => visitOf.get(id)).filter((v): v is Visit => v !== undefined && appIds.has(v.id) && v.status !== "cancelled").sort((a, b) => placeOf.get(a.id)! - placeOf.get(b.id)!)
     const done = mine.filter((v) => v.status === "completed")
     if (!done.length || done.length !== mine.length) continue
     const latest = (list: Visit[]) => list.reduce((a, b) => ((b.completedOn ?? "") >= (a.completedOn ?? "") ? b : a))
@@ -497,9 +532,11 @@ export function attention(i: ShapeInput, passes: Pass[], visitRows: Attention[] 
   for (const c of i.customers) {
     if (c.card?.failedAt) out.push({ kind: "charge-failed", key: `${c.id}@${c.card.failedAt}`, customerId: c.id, message: `The card for ${fullName(c.firstName, c.lastName ?? undefined)} didn't go through; ${c.firstName} has the update link`, since: c.card.failedAt })
   }
+  const passVisit = new Map<string, PassVisit>()
+  for (const p of passes) for (const v of p.visits) if (v.id && !passVisit.has(v.id)) passVisit.set(v.id, v)
   for (const a of i.alerts ?? []) {
     // A no-card row goes away once the visit is paid (the money was recorded) or its pass is gone.
-    if (a.kind === "no-card" && (() => { const v = passes.flatMap((p) => p.visits).find((x) => x.id === a.key); return !v || visitPaid(v) })()) continue
+    if (a.kind === "no-card" && (() => { const v = a.key ? passVisit.get(a.key) : undefined; return !v || visitPaid(v) })()) continue
     // A customer's unread text reply (two-way texting): "Andrea Dalton texted: ..."; the row opens that thread in the Messages drawer and clears when the thread is read.
     if (a.kind === "text-reply") {
       if (a.key) out.push({ key: a.key, kind: "text-reply", conversationId: a.key, message: a.message, since: iso(a.createdAt) })
@@ -553,10 +590,11 @@ export function attention(i: ShapeInput, passes: Pass[], visitRows: Attention[] 
     }
   }
   const ap = new Map(i.passes.map((p) => [p.id, p]))
+  const toldCancelled = new Set((i.alerts ?? []).filter((a) => a.kind === "pass-cancelled").map((a) => a.passId))
   for (const p of passes) {
     const cancelledAt = ap.get(p.id)?.cancelledAt
     // The `pass-cancel` task's own alert says it already; the computed row is the fallback until the queue has run.
-    if ((i.alerts ?? []).some((a) => a.kind === "pass-cancelled" && a.passId === p.id)) continue
+    if (toldCancelled.has(p.id)) continue
     if (p.status === "cancelled" && cancelledAt && i.now.getTime() - Date.parse(cancelledAt) < FOURTEEN_DAYS)
       out.push({ kind: "pass-cancelled", key: p.id, passId: p.id, message: `${p.firstName} canceled ${p.number}`, since: cancelledAt })
   }
