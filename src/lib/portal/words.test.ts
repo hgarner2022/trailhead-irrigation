@@ -93,6 +93,9 @@ describe("dayParts", () => {
   const base = { status: "scheduled", scheduledOn: "2027-05-05", completedOn: null, canceledOn: null, windowTold: false, window: null, personFirstName: null as string | null, canPick: false }
   it("gives the exact time once there is one, and until then the day with the day-before promise", () => {
     expect(dayParts(base, "2027-04-20", "text").sentence).toBe("Wednesday, May 5. We'll text you the time the day before.")
+    // a visit whose day passed and was never marked complete: the day alone, no promise of a text about a day that is gone
+    expect(dayParts({ ...base, status: "not-closed" }, "2027-05-20", "text")).toMatchObject({ detail: null, sentence: "Wednesday, May 5." })
+    expect(dayParts({ ...base, status: "not-closed", window: "2:30 pm" }, "2027-05-20", "text").sentence).toBe("Wednesday, May 5 at 2:30 pm.")
     // by the customer's channel: an email-only customer is never promised a text, and a step that cannot know it says send (journeys finding 26)
     expect(dayParts(base, "2027-04-20", "email").sentence).toBe("Wednesday, May 5. We'll email you the time the day before.")
     expect(dayParts(base, "2027-04-20").sentence).toBe("Wednesday, May 5. We'll send you the time the day before.")
