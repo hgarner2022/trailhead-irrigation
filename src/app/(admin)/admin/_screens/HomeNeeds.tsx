@@ -1,6 +1,7 @@
 "use client"
 
 import { NeedsAttention, type NeedsAttentionProps } from "@/components/blocks/NeedsAttention"
+import { NeedsGroups } from "@/components/blocks/NeedsGroups"
 import type { TimeOffRequest } from "@/components/blocks/time-off-requests"
 import { useTimeOffAnswer, type AnswerTimeOff } from "./use-time-off-answer"
 
@@ -9,14 +10,21 @@ import { useTimeOffAnswer, type AnswerTimeOff } from "./use-time-off-answer"
 export interface HomeNeedsProps extends NeedsAttentionProps {
   requests?: readonly TimeOffRequest[]
   onAnswer?: AnswerTimeOff
+  /** PROTOTYPE (docs/plans/2027-01-01-home-needs-action-research.md): one line per kind with its count, and the news apart as Updates. Nothing in the app passes it yet. */
+  grouped?: boolean
+  updatesSeenAt?: string
+  defaultOpen?: readonly string[]
 }
 
-export function HomeNeeds({ requests = [], onAnswer, onAction, ...rest }: HomeNeedsProps) {
+export function HomeNeeds({ requests = [], onAnswer, onAction, grouped = false, updatesSeenAt, defaultOpen, ...rest }: HomeNeedsProps) {
   const { review, dialog } = useTimeOffAnswer(onAnswer)
+  const List = grouped ? NeedsGroups : NeedsAttention
+  const extra = grouped ? { updatesSeenAt, defaultOpen } : {}
   return (
     <>
-      <NeedsAttention
+      <List
         {...rest}
+        {...extra}
         onAction={
           onAction &&
           (async (item) => {

@@ -706,7 +706,7 @@ export interface Attention {
   visitId?: string
   /** the job an owed row, or an overdue invoice's row, is about */
   jobId?: string
-  /** whole dollars: what a Charge not pressed row's button will charge */
+  /** whole dollars the row is about: what a Card not charged row's button will charge; the grouped list (`needsView`) adds a kind's rows up when every one carries it */
   amount?: number
   /** the invoice an overdue row is about: what Remind sends the reminder of */
   invoiceId?: string

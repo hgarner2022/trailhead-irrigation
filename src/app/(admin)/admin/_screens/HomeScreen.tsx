@@ -50,6 +50,8 @@ export interface HomeScreenProps {
   /** the customer panel's marketing opt-out */
   /** rows drawn above the Needs action list (the prototype's request and quote rows, `RequestRows`); nothing in the app passes it yet */
   needsActionLead?: React.ReactNode
+  /** PROTOTYPE (docs/plans/2027-01-01-home-needs-action-research.md): Needs action as one line per kind with the news apart as Updates; nothing in the app passes it yet */
+  needs?: { updatesSeenAt?: string; defaultOpen?: readonly string[] }
   /** the record open on first render, from `?customer=`, `?job=` or `?visit=` in the address */
   defaultCustomerId?: string
   defaultJobId?: string
@@ -58,7 +60,7 @@ export interface HomeScreenProps {
   onOpenVisit?: (visitId: string) => void
 }
 
-export function HomeScreen({ data, today, readOnly = false, tech = false, onAttentionAction, onDismiss, onAnswerTimeOff, visitActions, jobActions, needsActionLead, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
+export function HomeScreen({ data, today, readOnly = false, tech = false, onAttentionAction, onDismiss, onAnswerTimeOff, visitActions, jobActions, needsActionLead, needs, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
   const view = todayView(data, today)
   const money = todayMoney(data.visits, (v) => visitPrice(data, v), today)
   // With nothing today the screen says when the next visits are, once, as a link to that day.
@@ -97,7 +99,7 @@ export function HomeScreen({ data, today, readOnly = false, tech = false, onAtte
             </CardHeader>
             <CardContent>
               {needsActionLead}
-              <HomeNeeds requests={data.timeOffRequests} onAnswer={onAnswerTimeOff} items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} noDismiss={tech} />
+              <HomeNeeds grouped={Boolean(needs)} updatesSeenAt={needs?.updatesSeenAt} defaultOpen={needs?.defaultOpen} requests={data.timeOffRequests} onAnswer={onAnswerTimeOff} items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} noDismiss={tech} />
             </CardContent>
           </Card>
         </Grid>
