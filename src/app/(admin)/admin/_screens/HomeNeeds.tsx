@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSyncExternalStore } from "react"
 import { NeedsAttention, type NeedsAttentionProps } from "@/components/blocks/NeedsAttention"
 import { NeedsGroups } from "@/components/blocks/NeedsGroups"
 import type { TimeOffRequest } from "@/components/blocks/time-off-requests"
@@ -11,6 +11,15 @@ import { useTimeOffAnswer, type AnswerTimeOff } from "./use-time-off-answer"
 const SEEN_KEY = "trailhead.home.updates-seen"
 /** later than any time: nothing is new yet */
 const UNREAD = "9999"
+
+const noChange = () => () => {}
+const readSeen = () => {
+  try {
+    return window.localStorage.getItem(SEEN_KEY) ?? ""
+  } catch {
+    return ""
+  }
+}
 
 export interface HomeNeedsProps extends NeedsAttentionProps {
   requests?: readonly TimeOffRequest[]
@@ -23,16 +32,9 @@ export interface HomeNeedsProps extends NeedsAttentionProps {
 
 export function HomeNeeds({ requests = [], onAnswer, onAction, grouped = false, updatesSeenAt, defaultOpen, ...rest }: HomeNeedsProps) {
   const { review, dialog } = useTimeOffAnswer(onAnswer)
-  // When Updates was last opened, kept per browser (a story or a test hands `updatesSeenAt` and nothing is stored). Until it has been read nothing is counted as new, so the count never flashes.
-  const [seen, setSeen] = useState<string>(updatesSeenAt ?? UNREAD)
-  useEffect(() => {
-    if (updatesSeenAt !== undefined) return
-    try {
-      setSeen(window.localStorage.getItem(SEEN_KEY) ?? "")
-    } catch {
-      setSeen("")
-    }
-  }, [updatesSeenAt])
+  // When Updates was last opened, kept per browser (a story or a test hands `updatesSeenAt` and nothing is stored). On the server, and until the browser has been read, nothing is counted as new, so the count never flashes.
+  const stored = useSyncExternalStore(noChange, readSeen, () => UNREAD)
+  const seen = updatesSeenAt ?? stored
   const looked = () => {
     if (updatesSeenAt !== undefined) return
     try {

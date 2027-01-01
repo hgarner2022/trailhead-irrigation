@@ -18,6 +18,7 @@ import { CollectDialog, CopyDialog } from "../CustomerDialogs"
 import { cardLinkCopy } from "../confirm-copy"
 import { contactOf, customerIdOf, rowOf } from "./jobs-data"
 import { useWalkMessages } from "./walk-messages"
+import { customerPage } from "./data"
 
 // Home over the Schedule's own calendar (docs/plans/2026-11-30-panels-to-pages-plan.md, decision 3): a stop on Home is a visit, so it PEEKS, the same
 // slim `VisitPeek` the Schedule opens (Edit, Mark complete for today or earlier, Open job), and the page stays under it. Open job, and Edit (which lives on the
@@ -65,7 +66,8 @@ export function WalkHome({ onOpenJob, onOpenCustomer }: { onOpenJob: (id: string
   }
   const collectVisit = collect ? state.visits.find((v) => v.id === collect) : undefined
   const collectName = collectVisit ? (state.meta[collectVisit.id]?.customer ?? collectVisit.name) : ""
-  const cardName = cardLink ? (state.meta[cardLink.visitId ?? ""]?.customer ?? rowOf(cardLink.jobId ?? "")?.name ?? "") : ""
+  // a failed card is the customer's own row (Jan 1 2027): it names the customer, not a visit or a job
+  const cardName = cardLink ? (state.meta[cardLink.visitId ?? ""]?.customer ?? rowOf(cardLink.jobId ?? "")?.name ?? (cardLink.customerId ? customerPage(cardLink.customerId)?.name : undefined) ?? "") : ""
   const reach = (name: string) => ({ first: name.split(" ")[0] ?? name, channel: "text" as const, phone: contactOf(name).text, email: contactOf(name).email })
   return (
     <>
