@@ -530,7 +530,7 @@ export const ScheduleNewJobBestTimesTest: Story = {
   },
 }
 
-/** Settings opens on People; each person has Time off with Remove and Add time off, which draws on the Schedule as a band. */
+/** Settings opens on People, a list; a person's page has Time off with Remove and Add time off, which draws on the Schedule as a band. */
 export const SettingsPeopleTimeOff: Story = { name: "Settings, People with time off", globals: laptop, args: { start: { screen: "settings" } } }
 export const SettingsPeopleTimeOffTest: Story = {
   name: "Settings, People with time off (test)",
@@ -539,12 +539,15 @@ export const SettingsPeopleTimeOffTest: Story = {
   args: { start: { screen: "settings" } },
   play: async ({ canvasElement }) => {
     const c = within(canvasElement)
+    // People is a list; a person's Time off is on their page
+    await userEvent.click((await c.findAllByRole("button", { name: "Aaron Lee" }))[0]!)
     await expect(await c.findByText("Mon, Nov 16, 2 to 4 pm")).toBeInTheDocument()
     await userEvent.click((await c.findAllByRole("button", { name: /^Add time off for / }))[0]!)
     const dialog = await within(document.body).findByRole("dialog", { name: "Time off" })
     await expect(within(dialog).queryByText("Person")).toBeNull()
     await userEvent.click(await within(dialog).findByRole("button", { name: "Add time off" }))
-    await expect((await c.findAllByText(/, all day$/)).length).toBeGreaterThan(1)
+    // Aaron had only the two hours on Monday: the all-day line is the one just added
+    await expect(await c.findByText(/, all day$/)).toBeInTheDocument()
   },
 }
 

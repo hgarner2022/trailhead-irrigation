@@ -9,8 +9,10 @@ import { clientIpFrom } from "@/app/(checkout)/season-pass/checkout/client-ip"
 import { ctxForCheckout } from "@/lib/admin/api-ctx"
 import { BOOKING_CLOSED } from "@/lib/booking/server/flag"
 import { bookingFormEnabled } from "@/lib/flags"
-import { grantFolder, MAX_PHOTO_BYTES, PHOTO_TYPES, photoFolder, PHOTO_WORDS, requestPhotoFolder } from "@/lib/photos/rules"
+import { grantFolder, MAX_PHOTO_BYTES, personPhotoFolder, PHOTO_TYPES, photoFolder, PHOTO_WORDS, requestPhotoFolder } from "@/lib/photos/rules"
 import { photosConfigured } from "@/lib/photos/store"
+import { personForPhoto } from "@/api/v1/people/photo"
+import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { photoContexts } from "../contexts"
 
 export const dynamic = "force-dynamic"
@@ -22,7 +24,8 @@ export const runtime = "nodejs"
  * The token is for one file path inside `photos/<visit id>/` and only after the photo rules (`assertCanAdd`) admit the caller for that visit;
  * it allows only the photo types, at most 10 MB, with a random suffix. There is no completion callback: nothing here writes a row.
  * Two more ways in, each to its own folder: the booking browser's `grant` (the short-lived upload grant its booking answered, bound to the one visit or request it made, honoured only while
- * online booking is open, rate-limited like the anonymous checkout and capped per grant), and the office's `requestId` (`request-photos/<request id>/`, staff with the write scope).
+ * online booking is open, rate-limited like the anonymous checkout and capped per grant), the office's `requestId` (`request-photos/<request id>/`, staff with the write scope), and a staff
+ * member's picture, `personId` (`person-photos/<person id>/`: an admin for anyone, a tech for themselves; `people.setPhoto` then keeps it).
  */
 export async function POST(request: Request) {
   let body: HandleUploadBody
@@ -41,12 +44,14 @@ export async function POST(request: Request) {
         let link: string | null = null
         let grant = ""
         let requestId = ""
+        let personId = ""
         try {
-          const parsed = JSON.parse(clientPayload ?? "{}") as { visitId?: unknown; link?: unknown; grant?: unknown; requestId?: unknown }
+          const parsed = JSON.parse(clientPayload ?? "{}") as { visitId?: unknown; link?: unknown; grant?: unknown; requestId?: unknown; personId?: unknown }
           visitId = typeof parsed.visitId === "string" ? parsed.visitId : ""
           link = typeof parsed.link === "string" && parsed.link ? parsed.link : null
           grant = typeof parsed.grant === "string" ? parsed.grant : ""
           requestId = typeof parsed.requestId === "string" ? parsed.requestId : ""
+          personId = typeof parsed.personId === "string" ? parsed.personId : ""
         } catch {
           // falls through to the refusal below
         }
@@ -66,6 +71,12 @@ export async function POST(request: Request) {
           if (!pathname.startsWith(requestPhotoFolder(requestId))) throw new ApiError("invalid", "That file is not in the request's folder")
           await authorizeRequestUpload(await photoContexts(requestId, null), requestId)
           return { ...token, tokenPayload: JSON.stringify({ requestId }) }
+        }
+        // A staff member's own picture (or, for an admin, anyone's): signed in, into that person's folder only.
+        if (personId) {
+          if (!pathname.startsWith(personPhotoFolder(personId))) throw new ApiError("invalid", "That file is not in this person's folder")
+          await personForPhoto(await ctxFromSession().catch(() => { throw new ApiError("unauthorized", "Sign in to add a photo") }), personId)
+          return { ...token, tokenPayload: JSON.stringify({ personId }) }
         }
         if (!visitId || !pathname.startsWith(photoFolder(visitId))) throw new ApiError("invalid", "That file is not in the visit's folder")
         await authorizeUpload(await photoContexts(visitId, link), visitId)

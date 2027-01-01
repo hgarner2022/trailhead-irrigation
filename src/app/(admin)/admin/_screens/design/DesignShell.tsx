@@ -48,7 +48,7 @@ export interface DesignShellProps {
   defaultSearchQuery?: string
   searchOrder?: AdminShellProps["searchOrder"]
   /** the signed-in person (the avatar's initials and name); Hannah when left out */
-  user?: { initials: string; name: string }
+  user?: { initials: string; name: string; photo?: string | null }
   /** where the account menu's Profile row goes; no row without it */
   profileHref?: string
 }

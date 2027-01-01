@@ -23,6 +23,7 @@ import { passesSell } from "./passes/sell"
 import { paymentsList, paymentsRecord, paymentsRefund } from "./payments/handlers"
 import { paymentsChargeCard } from "./payments/charge"
 import { peopleList, peopleCreate, peopleUpdate, peopleDeactivate, peopleMe, peopleUpdateMe } from "./people/handlers"
+import { peopleSetPhoto, peopleRemovePhoto } from "./people/photo"
 import { photosAdd, photosList, photosListForJob, photosRemove, photosUpdate } from "./photos/handlers"
 import { bookingsAddPhoto, requestsAddPhoto, requestsPhotos } from "./photos/request-handlers"
 import { propertiesAtAddress, propertiesCreate, propertiesUpdate } from "./properties/handlers"
@@ -70,7 +71,7 @@ export const handlers: AnyHandler[] = [
   organizationGet,
   passesList, passesGet, passesCreate, passesSell, passesActivate, passesConsent, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesStartCardUpdate, passesUpdatePreference, passesAddInspection, passesInspectionDays, passesSkipVisit,
   paymentsList, paymentsRecord, paymentsRefund, paymentsChargeCard, paymentsReceipt,
-  peopleList, peopleCreate, peopleUpdate, peopleDeactivate, peopleMe, peopleUpdateMe,
+  peopleList, peopleCreate, peopleUpdate, peopleDeactivate, peopleMe, peopleUpdateMe, peopleSetPhoto, peopleRemovePhoto,
   photosAdd, photosList, photosListForJob, photosUpdate, photosRemove,
   propertiesCreate, propertiesUpdate, propertiesAtAddress, propertiesUpdateSelf,
   requestsCreate, requestsList, requestsGet, requestsMarkSeen, requestsSendQuote, requestsCreateJob, requestsArchive, requestsDelete, requestsPhotos, requestsAddPhoto,

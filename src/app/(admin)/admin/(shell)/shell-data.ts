@@ -7,6 +7,7 @@ import { countPastDueInvoices } from "@/api/v1/invoices/past-due"
 import { isTech, loadVisibleScope } from "@/api/v1/visible"
 import { railCounts } from "@/lib/admin/requests-quotes-data"
 import { customerFacingFirstName } from "@/lib/portal/words"
+import { personPhotoUrl } from "@/lib/photos/rules"
 import { loadCompany } from "@/lib/settings/server/company"
 import { loadServiceArea } from "@/lib/settings/server/service-area"
 import type { ServiceArea } from "@/lib/settings/service-area"
@@ -25,7 +26,7 @@ export interface ShellData {
   /** the first name a text typed here opens with, or null */
   texter: string | null
   /** the signed-in person's own row, for the account menu and its Profile row; null when their email is nobody's */
-  me: { name: string; initials: string } | null
+  me: { name: string; initials: string; photo: string | null } | null
 }
 
 /**
@@ -47,10 +48,10 @@ export async function loadShellData(ctx: Ctx): Promise<ShellData> {
     loadCompany(ctx.db, ctx.organizationId),
     loadServiceArea(ctx.db, ctx.organizationId),
     ctx.db
-      .select({ name: s.person.name, initials: s.person.initials })
+      .select({ id: s.person.id, name: s.person.name, initials: s.person.initials, photoKey: s.person.photoKey })
       .from(s.person)
       .where(and(eq(s.person.organizationId, ctx.organizationId), sql`lower(${s.person.email}) = ${email.toLowerCase()}`, eq(s.person.active, true)))
-      .then((rows) => rows[0] ?? null)
+      .then((rows) => (rows[0] ? { name: rows[0].name, initials: rows[0].initials, photo: personPhotoUrl(rows[0].id, rows[0].photoKey) } : null))
       .catch(() => null),
   ])
   return { counts, unread, pastDue, company, area, texter: customerFacingFirstName(me?.name), me }

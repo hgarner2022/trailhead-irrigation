@@ -25,6 +25,12 @@ const pending = () => within(document.querySelector('[data-slot="save-bar-lines"
 const starts = (field: string) => new RegExp(`^${field.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} from `)
 
 const rowOf = (name: string) => within(screen.getByRole("heading", { level: 3, name }).closest("li") as HTMLElement)
+const RYAN = "person_truck-1"
+const TECH = "person_truck-2"
+/** Settings, People is a list; a person's fields are on their page, opened from their row (or with `defaultPerson`). */
+const openPerson = async (name: string) => userEvent.click(screen.getAllByRole("button", { name })[0]!)
+const backToPeople = async () => userEvent.click(screen.getByRole("button", { name: "People" }))
+const page = () => within(document.querySelector('[data-slot="person-page"]') as HTMLElement)
 
 describe("SettingsScreen shell", () => {
   it("lists the seven entries and nothing else: People, Services, Billing, Messages, API keys, Company settings, Service area", () => {
@@ -49,7 +55,7 @@ describe("SettingsScreen shell", () => {
 
   it("shows the save bar at the first change with the count of changed fields, and Discard puts everything back", async () => {
     const user = userEvent.setup()
-    render(<SettingsScreen data={data} today={TODAY} actions={{ save: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn() }} />)
+    render(<SettingsScreen data={data} today={TODAY} defaultPerson={TECH} actions={{ save: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn() }} />)
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull()
     const name = screen.getByRole("textbox", { name: "Tech Two name" })
     await user.clear(name)
@@ -67,20 +73,31 @@ describe("SettingsScreen shell", () => {
 })
 
 describe("SettingsScreen people", () => {
-  it("opens on the People entry, Ryan Garner first as an admin, a row per person with the role in a word", () => {
+  it("opens on the People entry as a list, Ryan Garner first as an admin, a row per person with the role in a word; a row opens that person's page and People goes back", async () => {
     render(<SettingsScreen data={data} today={TODAY} />)
     expect(screen.getByRole("tab", { name: "People" })).toHaveAttribute("aria-selected", "true")
-    const ryan = rowOf("Ryan Garner")
-    expect(ryan.getByRole("textbox", { name: "Ryan Garner name" })).toHaveValue("Ryan Garner")
-    const role = ryan.getByRole("combobox", { name: "Ryan Garner role" })
+    expect(screen.getByText("Who works here and how they are scheduled.")).toBeInTheDocument()
+    for (const column of ["Name", "Role", "Takes visits", "Working days", "Hours", "Phone"]) expect(screen.getByRole("columnheader", { name: new RegExp(`^${column}`) })).toBeInTheDocument()
+    const rows = screen.getAllByRole("row").slice(1)
+    expect(rows[0]).toHaveTextContent("Ryan Garner")
+    expect(rows[0]).toHaveTextContent("Admin")
+    expect(screen.queryByRole("textbox", { name: "Ryan Garner name" })).toBeNull()
+    await openPerson("Ryan Garner")
+    expect(page().getByRole("textbox", { name: "Ryan Garner name" })).toHaveValue("Ryan Garner")
+    expect(page().getByText("Admin, takes visits")).toBeInTheDocument()
+    for (const card of ["Details", "Start point", "Role and schedule"]) expect(page().getByRole("heading", { name: card })).toBeInTheDocument()
+    const role = page().getByRole("combobox", { name: "Ryan Garner role" })
     expect(role).toHaveValue("admin")
     expect(within(role).getByRole("option", { name: "Admin" })).toBeInTheDocument()
-    expect(rowOf("Tech Two").getByRole("combobox", { name: "Tech Two role" })).toHaveValue("tech")
+    expect(page().getByRole("button", { name: "Remove person" })).toBeInTheDocument()
+    await backToPeople()
+    await openPerson("Tech Two")
+    expect(page().getByRole("combobox", { name: "Tech Two role" })).toHaveValue("tech")
   })
 
   it("shows Takes visits from the schedule label, the hours as 09:00 to 17:00 when none are saved, and no season", () => {
-    render(<SettingsScreen data={data} today={TODAY} />)
-    const ryan = rowOf("Ryan Garner")
+    render(<SettingsScreen data={data} today={TODAY} defaultPerson={RYAN} />)
+    const ryan = page()
     expect(ryan.getByRole("checkbox", { name: "Ryan Garner takes visits" })).toBeChecked()
     expect(ryan.getByRole("button", { name: "Ryan Garner day starts, 9:00 am" })).toBeInTheDocument()
     expect(ryan.getByRole("button", { name: "Ryan Garner day ends, 5:00 pm" })).toBeInTheDocument()
@@ -92,7 +109,7 @@ describe("SettingsScreen people", () => {
 
   it("turns Takes visits off and on, logging it in words", async () => {
     const user = userEvent.setup()
-    render(<SettingsScreen data={data} today={TODAY} />)
+    render(<SettingsScreen data={data} today={TODAY} defaultPerson={TECH} />)
     await user.click(screen.getByRole("checkbox", { name: "Tech Two takes visits" }))
     expect(screen.getByRole("checkbox", { name: "Tech Two takes visits" })).not.toBeChecked()
     expect(pending().getByText(starts("Tech Two takes visits"))).toBeInTheDocument()
@@ -106,11 +123,11 @@ describe("SettingsScreen when the page is read again", () => {
 
   it("keeps the edits still waiting for Save (time off or a key refreshes the page), and Discard takes what the server holds", async () => {
     const user = userEvent.setup()
-    const page = render(<SettingsScreen data={data} today={TODAY} actions={actions()} />)
+    const page = render(<SettingsScreen data={data} today={TODAY} defaultPerson={TECH} actions={actions()} />)
     const name = screen.getByRole("textbox", { name: "Tech Two name" })
     await user.clear(name)
     await user.type(name, "Aaron{Enter}")
-    page.rerender(<SettingsScreen data={again()} today={TODAY} actions={actions()} />)
+    page.rerender(<SettingsScreen data={again()} today={TODAY} defaultPerson={TECH} actions={actions()} />)
     expect(screen.getByRole("textbox", { name: "Aaron name" })).toHaveValue("Aaron")
     expect(screen.getByRole("status")).toHaveTextContent("1 unsaved change")
     await user.click(screen.getByRole("button", { name: "Discard" }))
@@ -118,9 +135,9 @@ describe("SettingsScreen when the page is read again", () => {
   })
 
   it("takes the new page when nothing is waiting", () => {
-    const page = render(<SettingsScreen data={data} today={TODAY} actions={actions()} />)
+    const page = render(<SettingsScreen data={data} today={TODAY} defaultPerson={TECH} actions={actions()} />)
     const people = data.settings.people.map((p) => (p.name === "Tech Two" ? { ...p, name: "Aaron" } : p))
-    page.rerender(<SettingsScreen data={again({ people })} today={TODAY} actions={actions()} />)
+    page.rerender(<SettingsScreen data={again({ people })} today={TODAY} defaultPerson={TECH} actions={actions()} />)
     expect(screen.getByRole("textbox", { name: "Aaron name" })).toHaveValue("Aaron")
   })
 })
@@ -128,7 +145,7 @@ describe("SettingsScreen when the page is read again", () => {
 describe("SettingsScreen fields", () => {
   it("commits on Enter, keeps focus and logs one line", async () => {
     const user = userEvent.setup()
-    render(<SettingsScreen data={data} today={TODAY} />)
+    render(<SettingsScreen data={data} today={TODAY} defaultPerson={TECH} />)
     const name = screen.getByRole("textbox", { name: "Tech Two name" })
     await user.clear(name)
     await user.type(name, "Blowout truck{Enter}")
@@ -140,7 +157,7 @@ describe("SettingsScreen fields", () => {
 
   it("puts the old value back when a field is blank or out of range", async () => {
     const user = userEvent.setup()
-    render(<SettingsScreen data={data} today={TODAY} />)
+    render(<SettingsScreen data={data} today={TODAY} defaultPerson={RYAN} />)
     const blowouts = screen.getByRole("spinbutton", { name: "Ryan Garner most blowouts per day" })
     await user.clear(blowouts)
     await user.type(blowouts, "99{Enter}")
@@ -154,7 +171,7 @@ describe("SettingsScreen fields", () => {
 
   it("sets the hours, and says live that the day ends before it starts and turns Save off until it is fixed", async () => {
     const user = userEvent.setup()
-    render(<SettingsScreen data={data} today={TODAY} actions={{ save: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn() }} />)
+    render(<SettingsScreen data={data} today={TODAY} defaultPerson={TECH} actions={{ save: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn() }} />)
     await user.click(screen.getByRole("button", { name: /^Tech Two day starts/ }))
     await user.click(screen.getByRole("radio", { name: "5:30 pm" }))
     expect(screen.getByRole("button", { name: "Tech Two day starts, 5:30 pm" })).toBeInTheDocument()
@@ -181,13 +198,15 @@ describe("SettingsScreen fields", () => {
     expect(list.className).not.toContain("max-md:hidden")
   })
 
-  it("has the word truck nowhere on the People tab, and says a second person is a new row", () => {
+  it("has the word truck nowhere on the People list or on a person's page, and says what the list is", async () => {
     render(<SettingsScreen data={data} today={TODAY} />)
     // the change log below keeps the words it was written in; everything above it is the tab's own
     const tab = screen.getByRole("tabpanel").cloneNode(true) as HTMLElement
     tab.querySelector('[data-slot="change-log"]')?.remove()
     expect(tab.textContent).not.toMatch(/truck/i)
-    expect(tab.textContent).toContain("A second person on the Schedule is a new row: a name, an email, Takes visits, days and hours.")
+    expect(tab.textContent).toContain("Who works here and how they are scheduled.")
+    await openPerson("Ryan Garner")
+    expect(screen.getByRole("tabpanel").textContent).not.toMatch(/truck/i)
   })
 })
 
@@ -231,11 +250,14 @@ describe("SettingsScreen change log words", () => {
     const save = vi.fn(async () => ({ ok: true as const, data: undefined }))
     render(<SettingsScreen data={data} today={TODAY} actions={{ save, createKey: vi.fn(), revokeKey: vi.fn() }} />)
     const lines = document.querySelectorAll('[data-slot="change-log"] tbody tr').length
+    await openPerson("Ryan Garner")
     const field = screen.getByRole("spinbutton", { name: "Ryan Garner most repairs per day" })
     await user.clear(field)
     await user.type(field, "5{Enter}")
     expect(screen.getByRole("status")).toHaveTextContent("1 unsaved change")
     expect(within(screen.getByRole("list", { name: "Unsaved changes" })).getByText(/^Ryan Garner most repairs per day from \d+ to 5$/)).toBeInTheDocument()
+    // the log is under the list: the edit made on the person's page still waits there
+    await backToPeople()
     expect(log().queryByText("Ryan Garner most repairs per day")).toBeNull()
     expect(document.querySelectorAll('[data-slot="change-log"] tbody tr')).toHaveLength(lines)
     await user.click(screen.getByRole("button", { name: "Save" }))
@@ -310,7 +332,7 @@ describe("SettingsScreen with actions", () => {
     const user = userEvent.setup()
     const save = vi.fn().mockResolvedValueOnce({ ok: false, message: "Pick at least one city for Area 3 before saving." }).mockResolvedValueOnce({ ok: true, data: undefined })
     const actions = { save, createKey: vi.fn(), revokeKey: vi.fn() }
-    render(<SettingsScreen data={data} today={TODAY} actions={actions} />)
+    render(<SettingsScreen data={data} today={TODAY} defaultPerson={TECH} actions={actions} />)
     const name = screen.getByRole("textbox", { name: "Tech Two name" })
     await user.clear(name)
     await user.type(name, "Blowout truck{Enter}")
@@ -323,13 +345,15 @@ describe("SettingsScreen with actions", () => {
   })
 
   it("disables every field and offers no Save to a tech", () => {
-    render(<SettingsScreen data={data} today={TODAY} readOnly actions={{ save: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn() }} />)
+    const list = render(<SettingsScreen data={data} today={TODAY} readOnly actions={{ save: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn() }} />)
+    expect(screen.getByRole("button", { name: "Add person" })).toBeDisabled()
+    list.unmount()
+    render(<SettingsScreen data={data} today={TODAY} readOnly defaultPerson={TECH} actions={{ save: vi.fn(), createKey: vi.fn(), revokeKey: vi.fn() }} />)
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull()
     expect(screen.getByRole("textbox", { name: "Tech Two name" })).toBeDisabled()
     expect(screen.getByRole("combobox", { name: "Tech Two role" })).toBeDisabled()
     expect(screen.getByRole("checkbox", { name: /^Mon\s?for Tech Two$/ })).toBeDisabled()
-    expect(screen.getByRole("button", { name: "Add person" })).toBeDisabled()
-    expect(screen.getByRole("button", { name: "Remove Tech Two" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Remove person" })).toBeDisabled()
     expect(screen.getByRole("tab", { name: "People" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /^Tech Two day ends/ })).toBeDisabled()
     expect(screen.getByRole("checkbox", { name: "Tech Two takes visits" })).toBeDisabled()
@@ -599,13 +623,15 @@ describe("SettingsScreen time off (live)", () => {
   })
 
   it("draws no Time off row without the actions (the catalog)", () => {
-    render(<SettingsScreen data={withOff} today={TODAY} />)
+    render(<SettingsScreen data={withOff} today={TODAY} defaultPerson={RYAN} />)
+    expect(page().getByRole("heading", { name: "Details" })).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: /^Add time off for/ })).toBeNull()
   })
 
-  it("lists each person's upcoming time off in the People row's words, and Remove calls the action with that day's id", async () => {
+  it("lists a person's upcoming time off on their page, and Remove calls the action with that day's id", async () => {
     const timeOffActions = actions()
-    render(<SettingsScreen data={withOff} today={TODAY} timeOffActions={timeOffActions} />)
+    render(<SettingsScreen data={withOff} today={TODAY} defaultPerson={RYAN} timeOffActions={timeOffActions} />)
+    expect(page().getByRole("heading", { name: "Time off" })).toBeInTheDocument()
     expect(screen.getByText("Fri, Nov 20, 12 to 2 pm")).toBeInTheDocument()
     expect(screen.getByText("Sat, Nov 21, all day")).toBeInTheDocument()
     expect(screen.queryByText(/Nov 2, all day/)).toBeNull()
@@ -616,7 +642,7 @@ describe("SettingsScreen time off (live)", () => {
   it("Add time off opens the Time off dialog for that person and sends what was entered; visits already inside are named and stay", async () => {
     const timeOffActions = actions()
     timeOffActions.add.mockResolvedValueOnce({ ok: true, data: { visitsInside: [{ id: "v1", label: "Cassie, Erie" }, { id: "v2", label: "Nick, Longmont" }] } })
-    render(<SettingsScreen data={withOff} today={TODAY} timeOffActions={timeOffActions} />)
+    render(<SettingsScreen data={withOff} today={TODAY} defaultPerson={TECH} timeOffActions={timeOffActions} />)
     await userEvent.click(screen.getByRole("button", { name: "Add time off for Tech Two" }))
     const dialog = screen.getByRole("dialog", { name: "Time off" })
     expect(within(dialog).queryByRole("combobox", { name: "Person" })).toBeNull()
@@ -629,7 +655,7 @@ describe("SettingsScreen time off (live)", () => {
   it("shows the API's refusal in the bar", async () => {
     const timeOffActions = actions()
     timeOffActions.add.mockResolvedValueOnce({ ok: false, message: "That did not go through." })
-    render(<SettingsScreen data={withOff} today={TODAY} timeOffActions={timeOffActions} />)
+    render(<SettingsScreen data={withOff} today={TODAY} defaultPerson={TECH} timeOffActions={timeOffActions} />)
     await userEvent.click(screen.getByRole("button", { name: "Add time off for Tech Two" }))
     await userEvent.click(within(screen.getByRole("dialog", { name: "Time off" })).getByRole("button", { name: "Add time off" }))
     expect(await screen.findByRole("status")).toHaveTextContent("That did not go through.")

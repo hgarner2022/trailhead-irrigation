@@ -164,7 +164,6 @@ export const CONSISTENCY_ALLOW = {
   "src/app/(admin)/admin/_screens/settings-tabs/ApiKeys.tsx": { "hand-stack": 1 },
   "src/app/(admin)/admin/_screens/settings-tabs/ChecklistEditor.tsx": { "hand-stack": 2 },
   "src/app/(admin)/admin/_screens/settings-tabs/Messages.tsx": { "hand-stack": 1 },
-  "src/app/(admin)/admin/_screens/settings-tabs/People.tsx": { "hand-stack": 1 },
   "src/app/(admin)/admin/_screens/settings-tabs/Services.tsx": { "hand-stack": 6 },
   "src/app/(booking)/booking/_screens/booking-booked.tsx": { "typed-size": 2 },
   "src/app/(booking)/booking/_screens/booking-card.tsx": { "hand-stack": 2 },

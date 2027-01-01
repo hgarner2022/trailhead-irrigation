@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
+import { Stack } from "@/components/ui/grid"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { SaveBar } from "@/components/blocks/SaveBar"
@@ -12,13 +13,9 @@ import { DEFAULT_BILLING, DEFAULT_SEASON_PASS } from "@/lib/settings/defaults"
 import { DEFAULT_CHANGE_ONLINE } from "@/lib/portal/change-day"
 import { SERVICE_LIST } from "@/lib/services"
 import { checklistFor } from "@/lib/checklists"
-import type { Outcome, TimeOffActions } from "./action-types"
-import { dayOf } from "@/lib/admin/calendar"
-import { TIME_ZONE } from "@/lib/admin/format"
-import { insideWords } from "@/components/blocks/time-off-model"
-import { timeOffRowsOf } from "@/lib/admin/schedule-live"
+import type { Outcome, PersonPhotoActions, TimeOffActions } from "./action-types"
 import { useTimeOffAnswer } from "./use-time-off-answer"
-import { timeOffWords } from "./design/schedule-prototype-model"
+import { peopleTimeOffOf } from "./settings-time-off"
 import { SAMPLE_KEYS, createKey, type Actor, type ApiKey, type ApiScope, type SettingsState } from "./settings-model"
 import { Billing } from "./settings-tabs/Billing"
 import { Company } from "./settings-tabs/Company"
@@ -68,6 +65,14 @@ export interface SettingsScreenProps {
   timeOffActions?: TimeOffActions
   /** where People's Start point type-ahead asks: Google Places behind /api/places on the live page, the fixture addresses in the catalog */
   places?: "google" | "fixture"
+  /** People: a person's page open on first render (their id); a link that arrives with `?person=`, a story */
+  defaultPerson?: string
+  /** the signed-in admin's own person id: their page says "you" */
+  meId?: string
+  /** the photo buttons on a person's page; server actions in the app */
+  photoActions?: PersonPhotoActions
+  /** the account menu's Profile for an admin: only this person's page (their own) under the title Profile, with the same Save; no list of entries */
+  profileOf?: string
   /** Services: the service open on first render (its first row's key); for the catalog */
   defaultService?: string
 }
@@ -91,7 +96,7 @@ const TABS: { value: SettingsTab; label: string }[] = [
   { value: "serviceArea", label: "Service area" },
 ]
 
-export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff: given, timeOffActions, places = "fixture", defaultService }: SettingsScreenProps) {
+export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, readOnly = false, actions, timeOff: given, timeOffActions, places = "fixture", defaultService, defaultPerson, meId, photoActions, profileOf }: SettingsScreenProps) {
   // The fixtures carry no billing settings: they read the defaults, as an organization that never saved the tab does.
   const fresh = (): SettingsState => ({ settings: { ...data.settings, billing: data.settings.billing ?? DEFAULT_BILLING, seasonPass: data.settings.seasonPass ?? DEFAULT_SEASON_PASS, changeOnline: data.settings.changeOnline ?? DEFAULT_CHANGE_ONLINE }, changes: data.settingsChanges, keys: keys ?? SAMPLE_KEYS,
     // the live data carries each service's checklist (the saved template, else the default); the catalogue's fixtures carry the default
@@ -106,7 +111,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
   const [message, setMessage] = useState("")
   const [failed, setFailed] = useState(false)
   // null: on a phone the list of entries; from a laptop up the first entry is open either way.
-  const [tab, setTab] = useState<SettingsTab | null>(defaultTab ?? null)
+  const [tab, setTab] = useState<SettingsTab | null>(defaultTab ?? (defaultPerson ? "people" : null))
   // A refreshed page replaces what the screen holds, except edits waiting for Save (time off, a key and a refused Save refresh it too). Nothing is taken in while a Save is on its way.
   if (!pending && (data.settings !== seen.settings || keys !== seen.keys || data.services !== seen.services)) {
     setSeen({ settings: data.settings, keys, services: data.services })
@@ -190,30 +195,8 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
   }
   // Time off acts at once, like a key (it is not part of Save): Add and Remove call the actions, the page refreshes with what the API holds, and a refusal, or the visits already
   // inside the time off ("2 visits are inside this time. They stay where they are."), shows in the bar.
-  const todayDay = dayOf(today, TIME_ZONE)
   const requests = useTimeOffAnswer(timeOffActions?.answer)
-  const timeOff: PeopleTimeOff | undefined =
-    given ??
-    (timeOffActions
-      ? {
-          list: timeOffRowsOf(data.timeOff ?? []).filter((o) => o.day >= todayDay),
-          words: timeOffWords,
-          today: todayDay,
-          waiting: (data.timeOffRequests ?? []).filter((r) => r.state === "pending"),
-          onReview: requests.review,
-          onAdd: async (v) => {
-            const out = await timeOffActions.add(v)
-            setFailed(!out.ok)
-            if (!out.ok) return setMessage(out.message)
-            setMessage(insideWords(out.data.visitsInside))
-          },
-          onRemove: async (id) => {
-            const out = await timeOffActions.remove(id)
-            setFailed(!out.ok)
-            setMessage(out.ok ? "" : out.message)
-          },
-        }
-      : undefined)
+  const timeOff = given ?? (timeOffActions ? peopleTimeOffOf(data, today, timeOffActions, requests.review, (bad, words) => (setFailed(bad), setMessage(words))) : undefined)
   // Remove a service acts at once, like a key: the page then reads the services again, and the bar says whether it was deleted or kept as Not offered.
   const removeService: ServicesRemove | undefined = actions?.removeService
     ? {
@@ -227,6 +210,18 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
         },
       }
     : undefined
+  const savedIds = new Set(data.settings.people.map((p) => p.id))
+  const people = <People key={profileOf ?? "list"} state={shownFor("people")} apply={apply} timeOff={timeOff} places={places === "google" ? googlePlaces : fixturePlaces} defaultOpen={profileOf ?? defaultPerson} meId={profileOf ?? meId} photo={photoActions} savedIds={savedIds} only={Boolean(profileOf)} />
+  const bar = !readOnly && <SaveBar count={unsaved} lines={lines} problems={problems} pending={pending} message={message} failed={failed} onSave={save} onDiscard={discard} />
+  if (profileOf)
+    return (
+      <Stack data-slot="profile-screen">
+        <PageHeader title="Profile" />
+        {requests.dialog}
+        {people}
+        {bar}
+      </Stack>
+    )
   const open = tab ?? "people"
   const label = TABS.find((x) => x.value === open)!.label
 
@@ -260,7 +255,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
           </Button>
           <TabsContent value="people">
             <fieldset disabled={readOnly} className="min-w-0">
-              <People state={shownFor("people")} apply={apply} timeOff={timeOff} places={places === "google" ? googlePlaces : fixturePlaces} />
+              {people}
             </fieldset>
           </TabsContent>
           <TabsContent value="services">
@@ -292,7 +287,7 @@ export function SettingsScreen({ data, today, defaultTab, who = "Hannah", keys, 
               <ApiKeys state={shownFor("keys")} apply={apply} onCreate={onCreate} onRevoke={onRevoke} />
             </fieldset>
           </TabsContent>
-          {!readOnly && <SaveBar count={unsaved} lines={lines} problems={problems} pending={pending} message={message} failed={failed} onSave={save} onDiscard={discard} />}
+          {bar}
         </div>
       </Tabs>
     </div>

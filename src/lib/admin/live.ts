@@ -44,6 +44,7 @@ const personFromApi = (p: PersonOut): Person => ({
   ...(p.hoursStart ? { hoursStart: p.hoursStart } : {}), ...(p.hoursEnd ? { hoursEnd: p.hoursEnd } : {}),
   ...(p.startAddress ? { startAddress: p.startAddress, startPointFound: p.startPointFound === true } : {}),
   ...(p.hasCalendarFeed ? { hasCalendarFeed: true } : {}),
+  ...(p.photo ? { photo: p.photo } : {}),
 })
 /** How many of the organization's newest events the panels' stories are built from (decision 8 of the step 5 plan). */
 const EVENT_LOAD = 5000

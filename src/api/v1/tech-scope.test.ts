@@ -669,6 +669,8 @@ const attempts = (): Record<string, Attempt[]> => ({
   "schedule.timeOff.decide": [one({ id: f.timeOff, answer: "approve" })],
   "people.me": [one({})],
   "people.updateMe": [one({}), one({ email: "someone@example.com" })],
+  // a colleague's picture: not found, as a missing person is
+  "people.setPhoto": [one({ id: f.person, blobKey: `person-photos/${f.person}/x.jpg` })], "people.removePhoto": [one({ id: f.person })],
   "services.list": [one({})], "services.create": [one({})], "services.update": [one({ id: "any", price: 1 })], "services.deactivate": [one({ id: "any" })], "services.delete": [one({ id: "any" })],
   "settings.get": [one({})], "settings.update": [one({ section: "billing", value: { dueDays: 1, collectsSalesTax: true, salesTaxPercent: 9 } })], "settings.changes.list": [one({ limit: 100 })],
   "reports.revenue": [one({})], "reports.productsAndServices": [one({})], "reports.quotes": [one({})], "reports.seasonPass": [one({})], "reports.efficiency": [one({})],

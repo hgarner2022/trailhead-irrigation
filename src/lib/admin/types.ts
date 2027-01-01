@@ -444,6 +444,8 @@ export interface Person {
   hoursEnd?: string
   /** where their day starts (Settings, People, "Start point"); staff only, absent for a tech; the scheduler starts their day from Erie without one */
   startAddress?: string
+  /** read only: where their picture is read from (`/api/people/<id>/photo`), staff only; absent, their initials stand in */
+  photo?: string
   /** read only: the start address has been looked up to a point the scheduler uses */
   startPointFound?: boolean
   /** read only: they have a Jobber calendar link saved, so its busy time blocks theirs; the link itself is a secret and never comes back from the server */

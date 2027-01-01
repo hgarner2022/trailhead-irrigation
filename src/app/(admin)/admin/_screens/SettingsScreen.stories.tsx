@@ -33,9 +33,24 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+const RYAN = "person_truck-1"
+const TECH = "person_truck-2"
+
 /** The People tab: everyone who works here, owners first, with their role, days, hours and most per day. */
 export const People: Story = {
   globals: { viewport: { value: "laptop", isRotated: false } },
+}
+
+/** Settings, People as a list: one row a person with their picture or initials; a row opens that person's page. */
+export const PeopleList: Story = {
+  args: { defaultTab: "people" },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+}
+
+/** The list on a phone: a card a person. */
+export const PhonePeopleList: Story = {
+  args: { defaultTab: "people" },
+  globals: { viewport: { value: "phone", isRotated: false } },
 }
 
 // The live People row: the time off the API holds (one row a day) and the two server actions, which here answer at once.
@@ -53,11 +68,11 @@ const timeOffActions = {
 
 /** People with each person's Time off from the API: the days and hours listed, Remove beside each, and Add time off opening the Time off dialog; adding over a booked visit names it and says it stays. */
 export const PeopleTimeOff: Story = {
-  args: { data: withTimeOff, timeOffActions },
+  args: { data: withTimeOff, timeOffActions, defaultPerson: RYAN },
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByText("Fri, Nov 20, 12 to 2 pm")).toBeInTheDocument()
-    await userEvent.click(await canvas.findByRole("button", { name: "Add time off for Tech Two" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Add time off for Ryan Garner" }))
     await userEvent.click(await within(document.body).findByRole("button", { name: "Add time off" }))
     await expect(await canvas.findByText(/1 visit is inside this time\. It stays where it is\. Cassie, Erie/)).toBeInTheDocument()
   },
@@ -65,7 +80,7 @@ export const PeopleTimeOff: Story = {
 
 /** The same row on a phone, People open. */
 export const PhonePeopleTimeOff: Story = {
-  args: { data: withTimeOff, timeOffActions, defaultTab: "people" },
+  args: { data: withTimeOff, timeOffActions, defaultPerson: RYAN },
   globals: { viewport: { value: "phone", isRotated: false } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByText("Mon, Nov 23, all day")).toBeInTheDocument()
@@ -80,10 +95,12 @@ const withStart: AdminData = {
 
 /** Each person's Start point: Ryan's found address, Tech Two's empty box; picking from the type-ahead marks one unsaved change and says the address is found after Save. */
 export const PeopleStartPoint: Story = {
-  args: { data: withStart },
+  args: { data: withStart, defaultPerson: RYAN },
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByRole("combobox", { name: "Ryan Garner start point" })).toHaveValue("480 Briggs St, Erie, CO 80516")
+    await userEvent.click(canvas.getByRole("button", { name: /People$/ }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Tech Two" }))
     const box = await canvas.findByRole("combobox", { name: "Tech Two start point" })
     await userEvent.type(box, "480 Briggs")
     await userEvent.click(await canvas.findByRole("option", { name: /480 Briggs St/ }, { timeout: 5000 }))
@@ -95,7 +112,7 @@ export const PeopleStartPoint: Story = {
 
 /** The same at a phone width. */
 export const PhonePeopleStartPoint: Story = {
-  args: { data: withStart, defaultTab: "people" },
+  args: { data: withStart, defaultPerson: RYAN },
   globals: { viewport: { value: "phone", isRotated: false } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("combobox", { name: "Ryan Garner start point" })).toBeInTheDocument()
@@ -112,12 +129,15 @@ const openAdvanced: NonNullable<Story["play"]> = async ({ canvas, userEvent }) =
 
 /** Under Advanced, each person's Calendar sync: Ryan's link is saved (dots, with Remove), Tech Two has none; a pasted link is masked, the box empties, and the unsaved line says On file, never the link. */
 export const PeopleCalendarSync: Story = {
-  args: { data: withCalendar },
+  args: { data: withCalendar, defaultPerson: RYAN },
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async (context) => {
     const { canvas, userEvent } = context
     await openAdvanced(context)
     await expect(await canvas.findByRole("button", { name: "Remove Ryan Garner calendar sync" })).toBeInTheDocument()
+    await userEvent.click(canvas.getByRole("button", { name: /People$/ }))
+    await userEvent.click(await canvas.findByRole("button", { name: "Tech Two" }))
+    await openAdvanced(context)
     const box = await canvas.findByLabelText("Tech Two calendar sync")
     await expect(box).toHaveAttribute("type", "password")
     await userEvent.type(box, "http://getjobber.example/calendar.ics{Enter}")
@@ -129,7 +149,7 @@ export const PeopleCalendarSync: Story = {
 
 /** The same at a phone width. */
 export const PhonePeopleCalendarSync: Story = {
-  args: { data: withCalendar, defaultTab: "people" },
+  args: { data: withCalendar, defaultPerson: RYAN },
   globals: { viewport: { value: "phone", isRotated: false } },
   play: openAdvanced,
 }
@@ -273,6 +293,7 @@ export const PhoneEntry: Story = {
 
 /** The first change shows the save bar: the count, Discard and Save. */
 export const Unsaved: Story = {
+  args: { defaultPerson: TECH },
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     const name = await canvas.findByRole("textbox", { name: "Tech Two name" })
@@ -293,6 +314,7 @@ export const PhonePeopleOpens: Story = {
 
 /** A day that ends before it starts is named at once under the count, and Save is off. The hours are chosen on the one chip style, in a popover. */
 export const HoursProblem: Story = {
+  args: { defaultPerson: TECH },
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: /^Tech Two day starts/ }))
@@ -304,6 +326,7 @@ export const HoursProblem: Story = {
 
 /** An unsaved edit is listed in the save bar in words, and is not in the Changes log until Save. */
 export const UnsavedLine: Story = {
+  args: { defaultPerson: RYAN },
   globals: { viewport: { value: "laptop", isRotated: false } },
   play: async ({ canvas, userEvent }) => {
     const field = await canvas.findByRole("spinbutton", { name: "Ryan Garner most repairs per day" })

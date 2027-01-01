@@ -1,7 +1,7 @@
 "use client"
 
 import { upload } from "@vercel/blob/client"
-import { grantFolder, grantTarget, photoFolder, photoProblem, photoTypeOf, PHOTO_WORDS, safeFileName } from "./rules"
+import { grantFolder, grantTarget, personPhotoFolder, photoFolder, photoProblem, photoTypeOf, PHOTO_WORDS, safeFileName } from "./rules"
 import type { PhotoItem } from "./types"
 
 // The browser's half of adding a photo: check the file, ask `/api/photos/upload` for a token for this visit's folder, send the file straight to the
@@ -80,5 +80,30 @@ export async function addPhotoFlow(file: File, { visitId, link, confirm, send = 
     return await confirm(visitId, key)
   } catch {
     return { ok: false, message: PHOTO_WORDS.uploadFailed }
+  }
+}
+
+async function sendPersonPhoto(file: File, personId: string): Promise<string> {
+  const blob = await upload(`${personPhotoFolder(personId)}${safeFileName(file.name)}`, file, {
+    access: "private",
+    handleUploadUrl: "/api/photos/upload",
+    clientPayload: JSON.stringify({ personId }),
+    contentType: photoTypeOf(file),
+  })
+  return blob.pathname
+}
+
+/**
+ * A staff member's picture end to end: check the file, send it straight to the private store under that person's folder, then `confirm` (the
+ * `people.setPhoto` call) keeps it. Never throws: a refused or failed file answers the words to show.
+ */
+export async function setPersonPhotoFlow(file: File, personId: string, confirm: (personId: string, blobKey: string) => Promise<{ ok: true } | { ok: false; message: string }>, send: (file: File, personId: string) => Promise<string> = sendPersonPhoto): Promise<{ ok: true } | { ok: false; message: string }> {
+  const problem = photoProblem(file)
+  if (problem) return { ok: false, message: problem }
+  try {
+    const out = await confirm(personId, await send(file, personId))
+    return out.ok ? { ok: true } : out
+  } catch (error) {
+    return { ok: false, message: uploadWords(error) }
   }
 }
