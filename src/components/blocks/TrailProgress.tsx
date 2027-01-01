@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
-import { easingOf, msOf, sunRays, trailAt, trailHop, trailPath, trailPoints, trailShare, trailStride } from "./trail-progress-model"
+import { easingOf, msOf, sunRays, sunRise, trailAt, trailHop, trailPath, trailPoints, trailStride } from "./trail-progress-model"
 
 // A step bar drawn as a trail (Hannah, Dec 31 2026: "like you're going through a trail"). One waypoint per step climbs
 // from the lower left to a summit at the right; the stretch already walked is orange, a small dog trots the curve to the
-// present step when the step changes, and the badge's sun rises behind the peak a little with every step, so it is
+// present step when the step changes, and the badge's sun stays behind the peak until the last two steps and then rises, so it is
 // up when the last step is reached. It is still a real progress bar to a screen reader ("Step 2 of 7") and nothing
 // in it is a control. Plays once per step, never loops; under prefers-reduced-motion the dog is simply at its step.
 // The time and easing are tokens (--motion-trail, --motion-ease), read when a walk starts.
@@ -65,7 +65,7 @@ export function TrailProgress({ step, total, label = "Booking progress", classNa
   const points = trailPoints(total)
   const d = trailPath(points)
   const here = trailAt(points, position)
-  const share = trailShare(total, position)
+  const rise = sunRise(total, position)
   const summit = points[points.length - 1]
   const arrived = Math.abs(position - step) < 0.001
   const atSummit = arrived && step >= points.length
@@ -82,7 +82,7 @@ export function TrailProgress({ step, total, label = "Booking progress", classNa
       className={cn("relative h-14 pr-8 pl-4", className)}
     >
       <div className="relative h-full">
-        {/* the summit scene, hung so the peak's tip is the last waypoint: the sun comes up from behind the ridge as the trail is walked, and the box cuts it off at the foot of the peak */}
+        {/* the summit scene, hung so the peak's tip is the last waypoint: the sun comes up from behind the ridge over the last two steps, and the box cuts it off at the foot of the peak */}
         <div aria-hidden data-slot="trail-summit" className="absolute h-15 w-20 overflow-hidden" style={{ left: "calc(100% - var(--spacing) * 8)", top: `calc(${summit.y}% - var(--spacing) * 6)` }}>
           {atSummit && (
             <svg data-slot="trail-rays" viewBox="0 0 80 60" className="absolute inset-0 size-full fill-none stroke-primary-light stroke-2">
@@ -91,7 +91,7 @@ export function TrailProgress({ step, total, label = "Booking progress", classNa
               ))}
             </svg>
           )}
-          <span data-slot="trail-sun" data-up={atSummit || undefined} className="trail-sun absolute left-9 size-6 rounded-full bg-primary-light" style={{ top: `calc(var(--spacing) * ${13.5 - share * 9.5})` }} />
+          <span data-slot="trail-sun" data-up={atSummit || undefined} className="trail-sun absolute left-9 size-6 rounded-full bg-primary-light" style={{ top: `calc(var(--spacing) * ${13.5 - rise * 9.5})` }} />
           <svg viewBox="0 0 64 40" className="absolute bottom-0 left-0 h-10 w-16 fill-navy">
             <path d="M0,40 L14,22 L20,27 L32,4 L40,16 L46,11 L64,40 Z" />
           </svg>

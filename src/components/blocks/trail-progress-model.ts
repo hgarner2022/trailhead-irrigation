@@ -81,6 +81,14 @@ export function trailShare(total: number, position: number): number {
   return Math.min(1, Math.max(0, (position - 1) / (n - 1)))
 }
 
+/** how far up the sun is, 0 hidden behind the peak and 1 up: it stays down until the last two steps, so it is never a
+ * speck at the foot of the peak (Hannah, Jan 1 2027), and eases out, so on the step before the last it is clearly a rising sun */
+export function sunRise(total: number, position: number): number {
+  const n = Math.max(2, Math.floor(total))
+  const t = Math.min(1, Math.max(0, (position - (n - 2)) / 2))
+  return 1 - (1 - t) * (1 - t)
+}
+
 /** a CSS `cubic-bezier(a, b, c, d)` as a function of time, so the walk eases on the theme's own easing token; anything else reads as linear */
 export function easingOf(css: string): (time: number) => number {
   const m = /cubic-bezier\(([^)]+)\)/.exec(css)
