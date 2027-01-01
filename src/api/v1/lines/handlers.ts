@@ -55,7 +55,7 @@ async function assertVisitOpen(ctx: Ctx, line: typeof s.lineItem.$inferSelect, p
   if (!visit || visit.status !== "completed") return
   const own = payments.filter((p) => p.visitId === visit.id)
   const price = visitPrice(await ctx.db.select().from(s.lineItem).where(eq(s.lineItem.visitId, visit.id)), await loadTaxRule(ctx.db, ctx.organizationId))
-  if (isPaid(own, price)) throw new ApiError("conflict", "That visit is done and paid, so its line cannot change")
+  if (isPaid(own, price)) throw new ApiError("conflict", "That visit is complete and paid, so its line cannot change")
 }
 
 async function loadLine(ctx: Ctx, id: string) {

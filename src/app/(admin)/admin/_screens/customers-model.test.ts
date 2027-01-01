@@ -47,7 +47,7 @@ describe("customerRow", () => {
     expect(row).toMatchObject({ name: "Andrea Anderson", firstName: "Andrea", address: "12 Briggs St", town: "Erie", email: "andrea@example.com", phone: "+19705550123", property: "12 Briggs St, Erie", passSeason: 2027, passNumber: "TH-2027-0001" })
   })
 
-  it("reads the first name alone where no last name is on record, the town alone as the property, and leaves contact out when the caller may not see it", () => {
+  it("reads the first name alone where no last name is on record, the city alone as the property, and leaves contact out when the caller may not see it", () => {
     const row = customerRow({ id: "c2", firstName: "Ben", town: "Erie", jobberUrl: "", hasPass: false }, [], [], TODAY)
     expect(row.name).toBe("Ben")
     expect(row.property).toBe("Erie")

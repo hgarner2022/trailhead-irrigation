@@ -173,7 +173,7 @@ describe("the price and the review words", () => {
   it("a booking with no open day is a request: what was asked in place of the day, the price, and nothing about a card or today", () => {
     const fields = { ...initialState(), ...person, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const }
     const r = receiptOf({ service: svc("repair"), fields, town: "Erie", pick: undefined, when: "Mornings", callback: true, channel: "text", photos: 2, quote: false })
-    expect(r.when).toBe("No day yet. You asked for: Mornings")
+    expect(r.when).toBe("Unscheduled. You asked for: Mornings")
     expect(r.facts.find((f) => f.label === "Photos")?.value).toEqual(["2 photos"])
     expect(r.due).toBeUndefined()
   })

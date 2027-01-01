@@ -11,7 +11,7 @@ describe("jobFacts", () => {
   })
 
   it("heads the panel with the job and when it was sold", () => {
-    expect(facts(billedJobId).heading).toBe("Repair · sold Oct 28")
+    expect(facts(billedJobId).heading).toBe("Sprinkler repair · sold Oct 28")
     expect(facts(passJobId).heading).toBe("Season Pass TH-2027-0014 · 2027")
   })
 

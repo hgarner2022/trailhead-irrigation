@@ -76,7 +76,7 @@ describe("previewMessage", () => {
   })
   it("runs the invoice reminder text through the real renderer with a sample invoice", () => {
     const p = previewMessage(row("invoice-reminder", "sms"), data)
-    expect(p.text).toBe("Hello from Trailhead Lawn & Irrigation. A quick reminder that $145 for your repair is due May 21. You can pay here: https://www.trailheadirrigation.com/pay/sample?token=sample Reply STOP to opt out.")
+    expect(p.text).toBe("Hello from Trailhead Lawn & Irrigation. A quick reminder that $145 for your sprinkler repair is due May 21. You can pay here: https://www.trailheadirrigation.com/pay/sample?token=sample Reply STOP to opt out.")
   })
   it("shows an email's subject and plain text, built from the words in the row", () => {
     const edited = { ...row("date-set", "email"), body: "Hi {firstName}, you are on the list for {day}." }

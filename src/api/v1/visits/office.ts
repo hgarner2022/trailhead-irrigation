@@ -52,7 +52,7 @@ export const visitsMarkNotDone = defineHandler({
   output: VisitOut,
   async run(ctx, input) {
     const { visit } = await loadOpen(ctx, input.id, "marked not done")
-    if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit has no day yet, so there is nothing to mark not done")
+    if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit is unscheduled, so there is nothing to mark not complete")
     if (input.reason === "other" && !input.note) throw new ApiError("invalid", "Say what happened when the reason is something else", [{ path: "note", message: "Add a short note" }])
     await ctx.db.update(s.visit).set({ status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null, awaitingPick: false, notDoneReason: input.reason }).where(eq(s.visit.id, visit.id))
     if (visit.personId && visit.scheduledOn) await orderDay(ctx.db, { personId: visit.personId, day: visit.scheduledOn }, { stack: false })
@@ -98,7 +98,7 @@ export const visitsUpdate = defineHandler({
     }
     let reorder: { personId: string; day: string }[] = []
     if (input.unscheduled) {
-      if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit has no day to take back")
+      if (!hasDay(visit.status)) throw new ApiError("unprocessable", "This visit is unscheduled, so there is no day to take back")
       Object.assign(set, { status: "unscheduled", personId: null, scheduledOn: null, startTime: null, startChosenBy: null, startChosenAt: null, startedAt: null, stopOrder: null })
       changed.unscheduled = { from: visit.scheduledOn }
       if (visit.personId && visit.scheduledOn) reorder = [{ personId: visit.personId, day: visit.scheduledOn }]
@@ -138,7 +138,7 @@ export const visitsCancel = defineHandler({
   method: "POST",
   path: "/visits/{id}/cancel",
   scope: "write",
-  summary: "Cancel one visit. Its day is freed and a charge not yet made is not made. A pass's other visits stay; a job with no visit left is canceled with it. A cancel texts no one unless `notify` is true: then the customer gets one \"Visit canceled by us\" message (a text to the mobile, or the email when there is no mobile, a STOP or texts are paused; a customer who cannot be reached is simply not told, and the cancel still goes through), with the optional one-line `note` after the money sentence.",
+  summary: "Cancel one visit. Its day is freed and a charge not yet made is not made. A pass's other visits stay; a job with no visit left is canceled with it. A cancel texts no one unless `notify` is true: then the customer gets one \"Visit canceled by us\" message (a text to the mobile, or the email when there is no phone number, a STOP or texts are paused; a customer who cannot be reached is simply not told, and the cancel still goes through), with the optional one-line `note` after the money sentence.",
   input: z.object({
     id: Id,
     reason: z.string().trim().max(300).optional(),

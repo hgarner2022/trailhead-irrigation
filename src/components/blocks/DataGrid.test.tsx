@@ -28,7 +28,7 @@ const liveRegion = () => document.querySelector<HTMLElement>('[data-slot="data-g
 const BULK = [{ label: "Send card update link", onClick: () => {} }]
 
 const FILTERS = [
-  { column: "town", label: "Town", options: ["Erie", "Broomfield", "Lafayette", "Firestone", "Longmont"].map((t) => ({ value: t, label: t })) },
+  { column: "town", label: "City", options: ["Erie", "Broomfield", "Lafayette", "Firestone", "Longmont"].map((t) => ({ value: t, label: t })) },
   { column: "status", label: "Status", options: ["active", "cancelled", "lapsed"].map((s) => ({ value: s, label: s })) },
 ]
 
@@ -51,15 +51,15 @@ describe("DataGrid sorting", () => {
     const user = userEvent.setup()
     renderPasses()
     expect(firstName()).toBe("Andrea")
-    const town = headerButton("Town")
+    const town = headerButton("City")
     await user.click(town)
     expect(firstName()).toBe("Abby")
     expect(town.closest("th")).toHaveAttribute("aria-sort", "ascending")
-    expect(town).toHaveTextContent("Town, sorted ascending")
+    expect(town).toHaveTextContent("City, sorted ascending")
     await user.click(town)
     expect(firstName()).toBe("Katie")
     expect(town.closest("th")).toHaveAttribute("aria-sort", "descending")
-    expect(town).toHaveTextContent("Town, sorted descending")
+    expect(town).toHaveTextContent("City, sorted descending")
   })
 
   it("sorts next visit by its date and puts finished passes last", async () => {
@@ -91,17 +91,17 @@ describe("DataGrid search and filters", () => {
     renderPasses()
     expect(bodyRows()).toHaveLength(12)
     expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument()
-    const chip = toolbar().getByRole("button", { name: "Town" })
+    const chip = toolbar().getByRole("button", { name: "City" })
     expect(chip).toHaveAttribute("data-active", "false")
     await user.click(chip)
     await user.click(await screen.findByRole("menuitemcheckbox", { name: "Erie" }))
     expect(bodyRows()).toHaveLength(5)
-    const active = screen.getByRole("button", { name: "Town: Erie" })
+    const active = screen.getByRole("button", { name: "City: Erie" })
     expect(active).toHaveAttribute("data-active", "true")
-    expect(screen.getByRole("button", { name: "Clear Town filter" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Clear City filter" })).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Clear filters" }))
     expect(bodyRows()).toHaveLength(12)
-    expect(toolbar().getByRole("button", { name: "Town" })).toHaveAttribute("data-active", "false")
+    expect(toolbar().getByRole("button", { name: "City" })).toHaveAttribute("data-active", "false")
   })
 
   it("says nothing matches, with Clear filters, when rows exist and the search hides every one, and not the empty state", async () => {
@@ -127,10 +127,10 @@ describe("DataGrid search and filters", () => {
   it("leaves hiddenColumns out of the first view, and the Columns menu brings one back", async () => {
     const user = userEvent.setup()
     renderPasses({ hiddenColumns: ["town"] })
-    expect(screen.queryByRole("columnheader", { name: /Town/ })).toBeNull()
+    expect(screen.queryByRole("columnheader", { name: /City/ })).toBeNull()
     await user.click(screen.getByRole("button", { name: "Columns" }))
-    await user.click(await screen.findByRole("menuitemcheckbox", { name: "Town" }))
-    expect(screen.getByRole("columnheader", { name: /Town/ })).toBeInTheDocument()
+    await user.click(await screen.findByRole("menuitemcheckbox", { name: "City" }))
+    expect(screen.getByRole("columnheader", { name: /City/ })).toBeInTheDocument()
   })
 
   it("uses the default empty copy with no rows at all", () => {
@@ -168,7 +168,7 @@ describe("DataGrid selection and bulk actions", () => {
     const boxes = screen.getAllByRole("checkbox", { name: "Select row" })
     await user.click(boxes[0]) // Andrea, Erie
     await user.click(boxes[1]) // Reese, Firestone
-    await user.click(toolbar().getByRole("button", { name: "Town" }))
+    await user.click(toolbar().getByRole("button", { name: "City" }))
     await user.click(await screen.findByRole("menuitemcheckbox", { name: "Erie" }))
     expect(bulkBar()).toHaveTextContent("1 selected, 1 hidden by filters")
     expect(liveRegion()).toHaveTextContent("1 selected, 1 hidden by filters")
@@ -237,10 +237,10 @@ describe("DataGrid columns menu", () => {
   it("hides a column and moves one", async () => {
     const user = userEvent.setup()
     renderPasses()
-    expect(screen.getByRole("columnheader", { name: /Town/ })).toBeInTheDocument()
+    expect(screen.getByRole("columnheader", { name: /City/ })).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Columns" }))
-    await user.click(await screen.findByRole("menuitemcheckbox", { name: "Town" }))
-    expect(screen.queryByRole("columnheader", { name: /Town/ })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole("menuitemcheckbox", { name: "City" }))
+    expect(screen.queryByRole("columnheader", { name: /City/ })).not.toBeInTheDocument()
     // The menu stays open; Zones cannot pass the pinned name, and a move skips the hidden Town.
     expect(screen.getByRole("menuitem", { name: "Move Zones up" })).toHaveAttribute("aria-disabled", "true")
     await user.click(screen.getByRole("menuitem", { name: "Move Turn-on up" }))
@@ -254,10 +254,10 @@ describe("DataGrid columns menu", () => {
     await user.click(screen.getByRole("button", { name: "Columns" }))
     expect(screen.queryByRole("menuitemcheckbox", { name: "Name" })).not.toBeInTheDocument()
     expect(screen.queryByRole("menuitem", { name: /Move Name/ })).not.toBeInTheDocument()
-    expect(screen.getByRole("menuitem", { name: "Move Town up" })).toHaveAttribute("aria-disabled", "true")
-    await user.click(screen.getByRole("menuitem", { name: "Move Town down" }))
+    expect(screen.getByRole("menuitem", { name: "Move City up" })).toHaveAttribute("aria-disabled", "true")
+    await user.click(screen.getByRole("menuitem", { name: "Move City down" }))
     const headers = screen.getAllByRole("columnheader")
-    expect(headers.slice(1, 4).map((h) => h.textContent?.trim())).toEqual(["Name", "Zones", "Town"])
+    expect(headers.slice(1, 4).map((h) => h.textContent?.trim())).toEqual(["Name", "Zones", "City"])
     expect(headers[1]).toHaveClass("sticky", "left-10")
     expect(within(bodyRows()[0]).getAllByRole("cell")[1]).toHaveClass("sticky", "left-10")
     expect(within(bodyRows()[0]).getByRole("button", { name: "Andrea" })).toBeInTheDocument()
@@ -276,7 +276,7 @@ describe("DataGrid export", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {})
     renderPasses({ exportName: "passes" })
     await user.click(screen.getByRole("button", { name: "Columns" }))
-    await user.click(await screen.findByRole("menuitemcheckbox", { name: "Town" }))
+    await user.click(await screen.findByRole("menuitemcheckbox", { name: "City" }))
     await user.keyboard("{Escape}")
     expect(screen.getByRole("button", { name: "Export 12 rows" })).toBeInTheDocument()
     await user.type(screen.getByRole("searchbox"), "ree")
@@ -295,7 +295,7 @@ describe("DataGrid export", () => {
 describe("DataGrid loading and pages", () => {
   it("shows skeleton rows under the real header and disables the toolbar while loading", () => {
     const { container } = renderPasses({ loading: true, exportName: "passes" })
-    expect(screen.getByRole("columnheader", { name: /Town/ })).toBeInTheDocument()
+    expect(screen.getByRole("columnheader", { name: /City/ })).toBeInTheDocument()
     expect(bodyRows()).toHaveLength(8)
     expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThanOrEqual(8)
     expect(screen.getByRole("searchbox")).toBeDisabled()
@@ -307,7 +307,7 @@ describe("DataGrid loading and pages", () => {
     const user = userEvent.setup()
     const columns: GridColumnDef<Client>[] = [
       { id: "firstName", accessorKey: "firstName", header: "Name" },
-      { id: "town", accessorKey: "town", header: "Town" },
+      { id: "town", accessorKey: "town", header: "City" },
     ]
     render(<DataGrid columns={columns} data={clients.slice(0, 30)} getRowId={(c) => c.id} />)
     expect(bodyRows()).toHaveLength(25)

@@ -27,7 +27,7 @@ export interface WeekView {
 /** "Erie", "Erie and Longmont", "Erie, Longmont and Lafayette", "5 towns". */
 export function townsPhrase(towns: string[]): string {
   const unique = [...new Set(towns)]
-  if (unique.length > 3) return `${unique.length} towns`
+  if (unique.length > 3) return `${unique.length} cities`
   if (unique.length <= 1) return unique[0] ?? ""
   return `${unique.slice(0, -1).join(", ")} and ${unique[unique.length - 1]}`
 }

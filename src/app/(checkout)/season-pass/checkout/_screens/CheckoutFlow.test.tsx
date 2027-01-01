@@ -67,7 +67,7 @@ describe("CheckoutFlow", () => {
     expect(screen.getByLabelText("Street address")).toHaveFocus()
   })
 
-  it("moves on once an address in the six towns is picked from the list", async () => {
+  it("moves on once an address in the six cities is picked from the list", async () => {
     const user = userEvent.setup()
     render(<CheckoutFlow season={2027} />)
     const box = screen.getByRole("combobox", { name: "Street address" })
@@ -83,7 +83,7 @@ describe("CheckoutFlow", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("How many zones does your system have?")
   })
 
-  it("refuses an address outside the six towns and says so", async () => {
+  it("refuses an address outside the six cities and says so", async () => {
     const user = userEvent.setup()
     render(<CheckoutFlow season={2027} />)
     const box = screen.getByRole("combobox", { name: "Street address" })
@@ -169,7 +169,7 @@ describe("CheckoutFlow", () => {
     expect(screen.queryByText(/Did you mean/)).not.toBeInTheDocument()
   })
 
-  it("offers the July inspection as an add-on, off by default, and prices it for the zones", () => {
+  it("offers the mid-season inspection as an add-on, off by default, and prices it for the zones", () => {
     render(<CheckoutFlow season={2027} prefill={answers} initialStep={3} />)
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Add a mid-season inspection?")
     expect(screen.getByRole("button", { name: /No, just the two/, pressed: true })).toHaveFocus()
@@ -202,7 +202,7 @@ describe("CheckoutFlow", () => {
     expect(within(turnOn).getAllByRole("radio").length).toBeGreaterThan(3)
     expect(within(turnOn).getAllByRole("radio").every((r) => !(r as HTMLInputElement).checked)).toBe(true)
     // the inspection and the blowout are months away: a timing, never a calendar
-    const inspection = screen.getByRole("region", { name: "Your July inspection" })
+    const inspection = screen.getByRole("region", { name: "Your mid-season inspection" })
     expect(within(inspection).getAllByRole("button", { pressed: false }).length + within(inspection).getAllByRole("button", { pressed: true }).length).toBe(3)
     expect(within(screen.getByRole("region", { name: "Your fall blowout" })).getByRole("button", { name: /Our recommended/, pressed: true })).toBeInTheDocument()
     expect(screen.getAllByText("We'll schedule it about two weeks before and tell you the day and time.")).toHaveLength(2)
@@ -491,7 +491,8 @@ describe("the typed address", () => {
     expect(screen.getByText("We can't find it. Enter it here.")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Type it instead" })).not.toBeInTheDocument()
     expect(screen.queryByRole("combobox", { name: "Street address" })).not.toBeInTheDocument()
-    expect(screen.getByLabelText("Street address")).toHaveFocus()
+    // The fields open from the search's own answer, outside any user action, and take the focus in an effect a moment after they are drawn: wait for it.
+    await waitFor(() => expect(screen.getByLabelText("Street address")).toHaveFocus())
     expect(accessQuestion()).not.toBeInTheDocument()
     await user.type(screen.getByLabelText("City"), "Erie")
     // The ZIP is required, and it must be five digits before the address counts.
@@ -562,7 +563,8 @@ describe("the typed address", () => {
     await user.type(screen.getByRole("combobox", { name: "Street address" }), "9 Elm")
     expect(await screen.findByLabelText("City")).toBeInTheDocument()
     expect(screen.getByLabelText("Street address")).toHaveValue("9 Elm")
-    expect(screen.getByLabelText("Street address")).toHaveFocus()
+    // The fields open from the search's own answer, outside any user action, and take the focus in an effect a moment after they are drawn: wait for it.
+    await waitFor(() => expect(screen.getByLabelText("Street address")).toHaveFocus())
   })
 
   it("completes a suggestion without a zip from the details call, keeping the pick meanwhile, and keeps it as is when the call fails", async () => {

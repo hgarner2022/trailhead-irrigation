@@ -17,7 +17,7 @@ import { SidePanel, SidePanelLayout } from "./SidePanel"
 const passes = snapshot.passes as Pass[]
 const option = (value: string, label = value) => ({ value, label })
 const FILTERS = [
-  { column: "town", label: "Town", options: ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"].map((t) => option(t)) },
+  { column: "town", label: "City", options: ["Erie", "Longmont", "Louisville", "Lafayette", "Firestone", "Broomfield"].map((t) => option(t)) },
   { column: "status", label: "Status", options: (["pending", "active", "cancelled", "lapsed"] as const).map((s) => option(s, statusLabel(s))) },
 ]
 const VISIT_NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Turn-on", inspection: "Inspection", blowout: "Blowout" }
@@ -27,7 +27,7 @@ const visitLine = (visit: PassVisit) =>
 
 function PassDetail({ pass }: { pass: Pass }) {
   const facts: [string, React.ReactNode][] = [
-    ["Town", pass.town],
+    ["City", pass.town],
     ["Zones", pass.zones],
     ["Status", <StatusPill key="status" status={pass.status} />],
   ]

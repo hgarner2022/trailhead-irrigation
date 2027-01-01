@@ -24,7 +24,7 @@ describe("the days each preference names, from the seed dates", () => {
     const { opensOn, closesOn } = seed("blowout")
     expect(ranges("blowout")).toEqual({ earlier: { from: opensOn, to: "2027-10-07" }, recommended: { from: "2027-10-08", to: "2027-10-20" }, later: { from: "2027-10-21", to: closesOn } })
   })
-  it("splits the July inspection in thirds: Jul 1 to Jul 10, Jul 11 to Jul 20, Jul 21 to Jul 31", () => {
+  it("splits the mid-season inspection in thirds: Jul 1 to Jul 10, Jul 11 to Jul 20, Jul 21 to Jul 31", () => {
     const { opensOn, closesOn } = seed("inspection")
     expect(ranges("inspection")).toEqual({ earlier: { from: opensOn, to: "2027-07-10" }, recommended: { from: "2027-07-11", to: "2027-07-20" }, later: { from: "2027-07-21", to: closesOn } })
   })

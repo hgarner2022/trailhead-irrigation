@@ -39,7 +39,7 @@ test("the office opens a customer from the list, edits the yard and the details,
   await settled(page)
   await expect(page.getByRole("heading", { level: 1, name: "Wren Calloway" })).toBeVisible()
   await expect(page.getByRole("dialog")).toHaveCount(0)
-  await expect(page.getByRole("region", { name: "Jobs" })).toContainText("Repair")
+  await expect(page.getByRole("region", { name: "Jobs" })).toContainText("Sprinkler repair")
   await expect(page.getByRole("heading", { name: "Property" })).toBeVisible()
 
   // the older address opens the page too
@@ -71,7 +71,7 @@ test("the office opens a customer from the list, edits the yard and the details,
   // New job from the page, for this customer
   await page.getByRole("button", { name: "New job" }).first().click()
   const sheet = page.getByRole("dialog", { name: "New job" })
-  await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair visit" })
+  await sheet.getByRole("combobox", { name: "What are we doing?" }).selectOption({ label: "Sprinkler repair" })
   await sheet.getByRole("button", { name: "Add job" }).click()
   await page.waitForURL(/\/admin\/jobs/, { timeout: 15_000 })
   expect((await sql<{ n: string }>("select count(*)::text as n from job where customer_id = $1", [WREN.id]))[0]?.n).toBe("2")

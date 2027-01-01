@@ -79,7 +79,7 @@ export function previewMessage(message: MessageTemplate, data: AdminData): Messa
   const base = { origin, firstName, accountUrl: `${origin}/account`, signInUrl: `${origin}/account/sign-in` }
   const templates: Overrides = { [`${message.key}:${message.channel}`]: message.body }
   const visitData = { ...base, visit: sampleVisit(data) }
-  const invoiceData = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: visitData.visit.address, lines: [{ name: "Repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/sample?token=sample` }
+  const invoiceData = { ...base, invoiceNumber: "INV-2027-0001", visitName: "sprinkler repair", address: visitData.visit.address, lines: [{ name: "Sprinkler repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/sample?token=sample` }
   const input = message.key === "invoice-reminder" ? invoiceData : visitData
   if (message.channel === "sms") {
     const text = SMS_TEMPLATES[message.key as SmsKind](input as never, { optOut: true, templates, company: companyOf(data.settings.company, data.textPhone) })

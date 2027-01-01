@@ -52,7 +52,7 @@ export function NextVisitCard({ visit, className, quiet = false, bookHref = book
             className="py-4"
             action={
               <Button asChild variant={quiet ? "outline" : "default"}>
-                <a href={bookHref}>Book a visit</a>
+                <a href={bookHref}>Book Online</a>
               </Button>
             }
           />

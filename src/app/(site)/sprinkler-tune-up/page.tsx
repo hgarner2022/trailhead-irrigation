@@ -63,7 +63,7 @@ const STEPS = [
 
 const definitions = () => [
   {
-    term: "What is a mid-season inspection and tune-up?",
+    term: "What is a mid-season inspection?",
     definition:
       "A full check of a sprinkler system that is already running for the year. We run every zone, adjust the heads, look at the backflow and manifold for leaks, program the controller and check how efficiently the system is watering.",
   },
@@ -79,14 +79,14 @@ const definitions = () => [
   {
     term: "Is it part of the Season Pass?",
     definition:
-      "You can add it. The Season Pass is the spring turn-on and the fall blowout, and the July inspection is an add-on at the same per-zone price, paid after the visit like the others.",
+      "You can add it. The Season Pass is the spring turn-on and the fall blowout, and the mid-season inspection is an add-on at the same per-zone price, paid after the visit like the others.",
   },
 ]
 
 const tuneUpFaqs = (p: Prices) => [
   {
-    question: "How much does a sprinkler inspection and tune-up cost?",
-    answer: `A mid-season inspection and tune-up is ${dollars(p.inspection.price)} for up to ${p.inspection.includedZones} zones, plus ${dollars(p.inspection.extraZonePrice)} for each additional zone.`,
+    question: "How much does a mid-season inspection cost?",
+    answer: `A mid-season inspection is ${dollars(p.inspection.price)} for up to ${p.inspection.includedZones} zones, then ${dollars(p.inspection.extraZonePrice)} a zone.`,
   },
   {
     question: "What does the tune-up include?",
@@ -106,7 +106,7 @@ const tuneUpFaqs = (p: Prices) => [
   {
     question: "Can I add it to a Season Pass?",
     answer:
-      "Yes. The July inspection is an add-on to the Season Pass, at the same per-zone price as booking it on its own.",
+      "Yes. The mid-season inspection is an add-on to the Season Pass, at the same per-zone price as booking it on its own.",
   },
   {
     question: "Which cities do you serve for tune-ups?",
@@ -149,7 +149,7 @@ export default async function SprinklerTuneUpPage() {
           <SplitAside>
             <div className="max-w-[60ch] flex flex-col justify-center">
               <SectionHeader
-                tagline="Mid-season inspection and tune-up"
+                tagline="Mid-season inspection"
                 taglineAsEyebrow
                 title="Your system, tuned up for summer"
                 titleId="tune-up-overview"
@@ -171,7 +171,7 @@ export default async function SprinklerTuneUpPage() {
               sub={`for up to ${p.inspection.includedZones} zones`}
               points={[
                 "A full system check, head adjustments and a water efficiency check",
-                `${dollars(p.inspection.extraZonePrice)} for each additional zone`,
+                `${dollars(p.inspection.extraZonePrice)} a zone after ${p.inspection.includedZones}`,
               ]}
               cta={{ href: bookLink(book, "inspection"), label: "Book Online" }}
             />

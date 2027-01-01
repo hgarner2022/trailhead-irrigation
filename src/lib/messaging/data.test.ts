@@ -39,7 +39,7 @@ describe("loadVisitFacts", () => {
     expect(await loadVisitFacts(db, "p4-turn-on", origin, "2027-05-06")).toMatchObject({ day: "2027-05-06", startTime: null })
     await db.delete(s.messageLog).where(eq(s.messageLog.key, "p4-turn-on-2027-05-05"))
   })
-  it("carries the street address alone, and the location the calendar uses with the town", async () => {
+  it("carries the street address alone, and the location the calendar uses with the city", async () => {
     const facts = await loadVisitFacts(db, "p4-turn-on", origin)
     expect(facts!.address.length).toBeGreaterThan(3)
     expect(facts!.address).not.toContain(",")

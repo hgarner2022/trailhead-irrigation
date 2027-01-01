@@ -83,7 +83,7 @@ export const WorklistByTownPhone: Story = { ...WorklistByTown, globals: PHONE }
 export const WorklistFilterMenuOpen: Story = {
   ...worklist,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "Town" }))
+    await userEvent.click(await canvas.findByRole("button", { name: "City" }))
     const menu = within(await within(document.body).findByRole("menu"))
     await userEvent.click(menu.getByRole("menuitemcheckbox", { name: /Erie/ }))
     await userEvent.click(menu.getByRole("menuitemcheckbox", { name: /Firestone/ }))
@@ -102,7 +102,7 @@ export const WorklistThreeFilters: Story = {
     const chips = [...document.querySelectorAll<HTMLElement>('[data-slot="data-grid-chip"]')]
     await expect(chips).toHaveLength(3)
     await expect(new Set(chips.map((c) => Math.round(c.getBoundingClientRect().top))).size).toBe(1)
-    await expect(canvas.getByRole("button", { name: "Town, 2 chosen" })).toBeInTheDocument()
+    await expect(canvas.getByRole("button", { name: "City, 2 chosen" })).toBeInTheDocument()
   },
 }
 export const WorklistThreeFiltersPhone: Story = { ...WorklistThreeFilters, globals: PHONE, play: undefined }

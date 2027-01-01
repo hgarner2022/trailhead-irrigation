@@ -26,7 +26,7 @@ describe("entryOfChange", () => {
 
   it("tells a renamed service from a renamed person by the name", () => {
     expect(entryOfChange(line("Core aeration name", "Core aeration", "Lawn aeration"), names)).toBe("services")
-    expect(entryOfChange(line("Sprinkler repair visit name", "Sprinkler repair visit", "Fall blowout"), names)).toBe("services")
+    expect(entryOfChange(line("Sprinkler repair visit name", "Sprinkler repair", "Fall blowout"), names)).toBe("services")
     expect(entryOfChange(line("Hannahn.garner name", "Hannahn.garner", "Hannah Garner"), names)).toBe("people")
   })
 
@@ -54,5 +54,16 @@ describe("changesOfEntry", () => {
     expect(changesOfEntry(all, "services", names).map((c) => c.field)).toEqual(["Fall blowout price", "Fall blowout minutes"])
     expect(changesOfEntry(all, "people", names).map((c) => c.field)).toEqual(["Hannah Garner takes visits"])
     expect(changesOfEntry(all, "company", names)).toEqual([])
+  })
+})
+
+describe("lines that have no name to read by", () => {
+  const names = { people: ["Maya Rivera"], services: ["Repair"] }
+  it("lists the closed days setting under Services", () => {
+    expect(entryOfChange({ field: "changeOnline.closedDays", from: "1 day", to: "2 days" }, names)).toBe("services")
+  })
+  it("never files a deleted record under People or Services because of its name", () => {
+    expect(entryOfChange({ field: "Maya Rivera", from: "Customer", to: "Deleted" }, names)).toBeNull()
+    expect(entryOfChange({ field: "Repair Jones request", from: "Request", to: "Deleted" }, names)).toBeNull()
   })
 })

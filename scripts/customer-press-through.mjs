@@ -189,7 +189,7 @@ if (on(8)) {
   await rail("Your visits")
   await shot("visits list after the move", { expect: ["Thu, Apr 29 at 1:30 pm"], not: ["Tue, Apr 20 at 11:00 am"] })
   await rail("A visit")
-  for (const [s, l] of [["Tomorrow", "tomorrow"], ["Time told", "time told"], ["No day yet", "no day yet"], ["No photos", "no photos"], ["With photos", "with photos"], ["Paid", "paid"], ["Invoice out", "invoice out"], ["Canceled", "canceled"], ["We ask when", "we ask when"], ["Day refused", "day refused"], ["No open day", "no open day"]]) {
+  for (const [s, l] of [["Tomorrow", "tomorrow"], ["Time told", "time told"], ["Unscheduled", "unscheduled"], ["No photos", "no photos"], ["With photos", "with photos"], ["Paid", "paid"], ["Invoice out", "invoice out"], ["Canceled", "canceled"], ["We ask when", "we ask when"], ["Day refused", "day refused"], ["No open day", "no open day"]]) {
     await sit(s)
     await shot(`visit ${l}`)
   }
@@ -259,7 +259,7 @@ if (on(11)) {
       } else {
         await shot(`pass ${l} ${h || "step"}`)
       }
-      const label = h === "Review" ? /Reserve my Season Pass/ : /^(Continue|Save card)$/
+      const label = h === "Review" ? /Get a Season Pass/ : /^(Continue|Save card)$/
       const ok = await btn(label)
       if (!ok) break
     }
@@ -274,7 +274,7 @@ if (on(12)) {
   await act("scroll", () => fr.locator("body").evaluate((b) => (document.scrollingElement ?? b).scrollTo(0, 99999)))
   await shot("season pass page, lower")
   await btn(/July inspection/)
-  await shot("add the July inspection")
+  await shot("add the mid-season inspection")
   for (const [s, l] of [["Just bought", "just bought"], ["Never held one", "never held"], ["Loading", "loading"]]) {
     await sit(s)
     await shot(`pass ${l}`)

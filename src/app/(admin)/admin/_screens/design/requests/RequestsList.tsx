@@ -33,7 +33,7 @@ const columns: GridColumnDef<Row>[] = [
     meta: { csv: (r) => (r as Row).matchName || "No match" },
   },
   { id: "service", accessorFn: (r) => serviceWords(r), header: "Asked for" },
-  { id: "town", accessorFn: (r) => r.town || "Not given", header: "Town" },
+  { id: "town", accessorFn: (r) => r.town || "Not given", header: "City" },
   { id: "came", accessorKey: "receivedAt", header: "Came in", cell: ({ row }) => row.original.cameInWords, meta: { csv: (r) => (r as Row).receivedAt } },
   { id: "state", accessorKey: "state", header: "Status", cell: ({ row }) => <StatusPill status={REQUEST_PILL[row.original.state].status} label={REQUEST_PILL[row.original.state].label} />, meta: { csv: (r) => STATE_WORDS[(r as Row).state] } },
 ]

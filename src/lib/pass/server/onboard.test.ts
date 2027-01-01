@@ -25,7 +25,7 @@ describe("onboardPass", () => {
     expect(alerts[0]!.message).toMatch(/^New Season Pass: \w+, \w+, \d+ zones$/)
     expect(await db.select().from(s.visit).where(eq(s.visit.jobId, pass!.id))).toEqual(before)
   })
-  it("words the alert with first name, town and zones, and skips a pass that is not active", async () => {
+  it("words the alert with first name, city and zones, and skips a pass that is not active", async () => {
     expect(newPassMessage("Andrea", "Erie", 8)).toBe("New Season Pass: Andrea, Erie, 8 zones")
     const [cancelled] = await db.select().from(s.job).where(and(isNotNull(s.job.season), isNotNull(s.job.cancelledAt))).limit(1)
     if (cancelled) expect(await onboardPass(db, cancelled.id)).toBe(false)

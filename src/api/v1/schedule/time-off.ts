@@ -187,7 +187,7 @@ export const scheduleTimeOffRequests = defineHandler({
       .select({ row: s.timeOff, name: s.person.name })
       .from(s.timeOff)
       .innerJoin(s.person, eq(s.person.id, s.timeOff.personId))
-      .where(and(eq(s.timeOff.organizationId, ctx.organizationId), isNull(s.timeOff.removedAt), gte(s.timeOff.toDay, input.from), personId ? eq(s.timeOff.personId, personId) : undefined))
+      .where(and(eq(s.timeOff.organizationId, ctx.organizationId), isNull(s.timeOff.removedAt), or(gte(s.timeOff.toDay, input.from), eq(s.timeOff.status, "pending")), personId ? eq(s.timeOff.personId, personId) : undefined))
       .orderBy(asc(s.timeOff.fromDay), asc(s.timeOff.id))
     const groups = new Map<string, { name: string; rows: TimeOffRow[] }>()
     for (const f of found) {

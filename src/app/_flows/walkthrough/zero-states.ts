@@ -18,13 +18,13 @@ export const ZERO_STATES: { title: string; states: ZeroState[] }[] = [
       z("empty", "new", "Nothing booked, new customer, April"),
       z("empty", "returning", "Nothing booked, returning, October"),
       z("empty", "offseason", "Nothing booked, January"),
-      z("empty", "alldone", "Season Pass, every visit done"),
+      z("empty", "alldone", "Season Pass, every visit complete"),
       z("empty", "nothingonoffer", "Nothing on offer"),
     ],
   },
   {
     title: "Visits",
-    states: [z("list", "none", "No visits at all"), z("list", "past", "Only past visits"), z("visits", "noday", "A visit with no day yet"), z("visits", "nophotos", "A visit with no photos"), z("visits", "refused", "Pick another day, refused"), z("visits", "noopen", "Pick another day, nothing open")],
+    states: [z("list", "none", "No visits at all"), z("list", "past", "Only past visits"), z("visits", "noday", "An unscheduled visit"), z("visits", "nophotos", "A visit with no photos"), z("visits", "refused", "Pick another day, refused"), z("visits", "noopen", "Pick another day, nothing open")],
   },
   {
     title: "Season Pass and receipts",

@@ -70,7 +70,7 @@ describe("a taxable $145 repair with 8% sales tax on", () => {
     const bill = await callApi(as(), invoicesSend, { jobId: v.jobId })
     expect(bill).toMatchObject({ amount: 145, tax: 12, total: 157 })
     const message = (await db.select().from(s.messageLog)).find((m) => m.key === `invoice-${bill.id}`)!
-    expect(message.subject).toMatch(/^Your Trailhead invoice for the repair at .+: \$157$/)
+    expect(message.subject).toMatch(/^Your Trailhead invoice for the sprinkler repair at .+: \$157$/)
     expect(message.body).toMatch(/Sales tax {2,}\$12/)
     const visitor = ctxFor(db, { kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"], invoiceId: bill.id }, NOW)
     expect(await callApi(visitor, invoicesPayView, { id: bill.id })).toMatchObject({ tax: 12, total: 157 })
@@ -139,7 +139,7 @@ describe("a taxable $145 repair with 8% sales tax on", () => {
     await callApi(as(), paymentsRecord, { jobId: v.jobId, amount: 100, method: "check" })
     const bill = await callApi(as(), invoicesSend, { jobId: v.jobId })
     expect(bill).toMatchObject({ tax: 12, total: 57, amount: 45 })
-    expect(bill.lines.map((l) => [l.name, l.unitPrice])).toEqual([["Repair", 145], ["Payments received", -100]])
+    expect(bill.lines.map((l) => [l.name, l.unitPrice])).toEqual([["Sprinkler repair", 145], ["Payments received", -100]])
   })
 
   it("taxes only the taxable one of a visit's two lines", async () => {

@@ -88,7 +88,7 @@ describe("the customer's properties", () => {
     expect(screen.getByRole("button", { name: "Add address" })).toBeInTheDocument()
   })
 
-  it("a technician reads them and changes nothing; a street they may not read is its town", () => {
+  it("a technician reads them and changes nothing; a street they may not read is its city", () => {
     setup({ tech: true, data: withProperties([two[0]!, { ...two[1]!, address: undefined }]), actions: { addProperty: vi.fn() } })
     const card = cardOf("Properties")
     expect(card.getByRole("button", { name: /Lafayette/ })).toBeInTheDocument()

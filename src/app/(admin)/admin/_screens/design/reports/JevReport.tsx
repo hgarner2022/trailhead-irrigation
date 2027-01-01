@@ -61,7 +61,7 @@ export function JevReport({ figures, people = {}, spentUsd, capUsd, mode, onBack
     return [
       { id: "when", accessorFn: (r) => r.createdAt.getTime(), header: "When", meta: { bare: true, csv: (r) => (r as LoggedRow).createdAt.toISOString() }, cell: ({ row: { original: r } }) => <span className="whitespace-nowrap">{shortDate(r.createdAt.toISOString(), TIME_ZONE)}</span> },
       text("where", "Where it was asked", whereOf),
-      text("town", "Town", (r) => r.town ?? ""),
+      text("town", "City", (r) => r.town ?? ""),
       timed("rule", "Our rule's time", ruleWords, (r) => r.rule),
       timed("jev", "Jev's time", (r) => jevWords(r, people), (r) => r.jev ?? (r.answered ? r.rule : null)),
       timed("booked", "What was booked", bookedWords, (r) => r.chosen),

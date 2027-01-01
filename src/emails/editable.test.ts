@@ -37,8 +37,8 @@ describe("fillTemplate", () => {
   })
   it("reads 'We're' for an empty who, leaves out the sentence that says who will be there, and drops an empty time", () => {
     expect(fillTemplate(defaultBody("day-before", "sms"), { ...fill, who: null })).toBe("We will see you tomorrow at 8:00 am for your fall blowout.")
-    expect(fillTemplate(defaultBody("date-set", "sms"), fill)).toBe("Your fall blowout is confirmed for Fri, Oct 14 at 8:00 am.")
-    expect(fillTemplate(defaultBody("date-set", "sms"), { ...fill, who: null, time: null })).toBe("Your fall blowout is confirmed for Fri, Oct 14.")
+    expect(fillTemplate(defaultBody("date-set", "sms"), fill)).toBe("Your fall blowout is booked for Fri, Oct 14 at 8:00 am.")
+    expect(fillTemplate(defaultBody("date-set", "sms"), { ...fill, who: null, time: null })).toBe("Your fall blowout is booked for Fri, Oct 14.")
     expect(fillTemplate("your {service} is {day} at {time}. {who} will be there.", { ...fill, who: null, time: null })).toBe("your fall blowout is Fri, Oct 14.")
     expect(fillTemplate(defaultBody("day-before", "email"), { ...fill, who: null, day: "Friday, October 14" })).toBe("We're coming tomorrow at 8:00 am for your fall blowout.")
   })

@@ -43,7 +43,7 @@ const data: AdminData = {
   ],
 }
 
-// Dana's repair was sold at $160 although the visit row still says 145: the line is the truth. A second, cancelled line shows struck through.
+// Dana's sprinkler repair was sold at $160 although the visit row still says 145: the line is the truth. A second, cancelled line shows struck through.
 const TURN_ON_TEXT = "Check every zone, program the controller, adjust heads and report anything that needs a repair."
 const withLines: AdminData = {
   ...data,
@@ -171,7 +171,7 @@ describe("VisitsScreen", () => {
   it("shows the spec's columns and a row per visit, with New job in the header and no Passes button", () => {
     renderScreen(actions())
     const headers = screen.getAllByRole("columnheader").map((h) => h.textContent)
-    expect(headers.filter(Boolean)).toEqual(["Customer", "Town", "Service", "Day", "Time", "Who", "Status", "Money"])
+    expect(headers.filter(Boolean)).toEqual(["Customer", "City", "Service", "Day", "Time", "Who", "Status", "Money"])
     expect(headers).not.toContain("Truck")
     expect(screen.getByRole("button", { name: "Dana Reed" })).toBeInTheDocument()
     expect(screen.getAllByRole("cell").some((c) => c.textContent === "Ryan Garner")).toBe(true)
@@ -196,7 +196,7 @@ describe("VisitsScreen", () => {
     renderScreen(a, { defaultVisitId: "a" })
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Move" }))
     const move = ask()
-    expect(move.getByText("Moves the repair to Fri, Nov 20.")).toBeInTheDocument()
+    expect(move.getByText("Moves the sprinkler repair to Fri, Nov 20.")).toBeInTheDocument()
     await pickDay(move, userEvent, "2026-11-24")
     await pickTime(move, userEvent, "09:00")
     await userEvent.click(move.getByRole("button", { name: "Move and text the customer" }))
@@ -276,7 +276,7 @@ describe("VisitsScreen", () => {
     const a = actions()
     renderScreen(a, { defaultVisitId: "a" })
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel visit" }))
-    expect(ask().getByText(/Cancel Dana Reed's repair on Fri, Nov 20\?/)).toBeInTheDocument()
+    expect(ask().getByText(/Cancel Dana Reed's sprinkler repair on Fri, Nov 20\?/)).toBeInTheDocument()
     expect(ask().getByText(/\$145 will not be charged/)).toBeInTheDocument()
     expect(ask().getByRole("button", { name: "Keep it" })).toBeInTheDocument()
     expect(a.cancel).not.toHaveBeenCalled()
@@ -555,7 +555,7 @@ describe("New job", () => {
     expect(vi.mocked(a.createVisit).mock.calls[0]![0]).not.toHaveProperty("scheduledOn")
   })
 
-  it("takes a new customer with name, street and town, and shows the API's refusal", async () => {
+  it("takes a new customer with name, street and city, and shows the API's refusal", async () => {
     const a = actions({ createVisit: vi.fn().mockResolvedValue({ ok: false, message: "Truck 1 does not work on sundays" }) })
     renderScreen(a)
     await userEvent.click(screen.getByRole("button", { name: "New job" }))

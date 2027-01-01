@@ -76,7 +76,7 @@ async function completeVisits() {
 }
 
 describe("Products and services on real data", () => {
-  it("is every complete visit on the day it was complete, at the amount the visit itself reads, tax included, by line name and town", async () => {
+  it("is every complete visit on the day it was complete, at the amount the visit itself reads, tax included, by line name and city", async () => {
     const repair = await callApi(write(), visitsCreate, { customerId: "c100", kind: "repair", scheduledOn: "2027-07-20", price: 290, confirm: true })
     await db.update(s.visit).set({ status: "completed", completedOn: "2027-06-08" }).where(eq(s.visit.id, repair.id))
     // a second line on the same visit, taxable, and one that was canceled: the visit is still one Repair visit
@@ -105,13 +105,13 @@ describe("Products and services on real data", () => {
       expect(workTotals(workRows(facts.visits, ALL, "town")).revenue).toBe(revenue)
       const mine = facts.visits.find((v) => v.id === repair.id)!
       // 290 + 2 x 38 = 366, and 8 percent of the taxable 76 is $6 once tax is collected; the canceled line is nothing
-      expect(mine).toMatchObject({ day: "2027-06-08", service: "Repair", pass: false, amount: collects ? 372 : 366 })
+      expect(mine).toMatchObject({ day: "2027-06-08", service: "Sprinkler repair", pass: false, amount: collects ? 372 : 366 })
       expect(facts.visits.find((v) => v.id === ahead.id)).toBeUndefined()
       expect(facts.visits.filter((v) => v.pass && v.town === "Lafayette")).toMatchObject([{ day: "2027-05-03", service: "Spring turn-on", amount: listed.get(facts.visits.find((v) => v.pass && v.town === "Lafayette")!.id)!.amount }])
       expect(facts.firstDay).toBe(facts.visits[0]!.day)
       // the range and the Job type chip pick the same visits out
       const june = workRows(facts.visits, { from: "2027-06-08", to: "2027-06-08" }, "service", ["one-off"])
-      expect(june.find((r) => r.name === "Repair")!.revenue).toBeGreaterThanOrEqual(mine.amount)
+      expect(june.find((r) => r.name === "Sprinkler repair")!.revenue).toBeGreaterThanOrEqual(mine.amount)
       expect(workTotals(workRows(facts.visits, ALL, "service", ["pass"])).revenue + workTotals(workRows(facts.visits, ALL, "service", ["one-off"])).revenue).toBe(revenue)
     }
     const [org] = await db.select().from(s.organization).where(eq(s.organization.id, ORG))

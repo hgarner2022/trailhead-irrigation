@@ -272,7 +272,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPla
   if (state === "unsupported") {
     return (
       <div data-slot="day-map" data-state="unsupported" className={cn("flex items-center rounded-lg border border-border bg-stone", className)}>
-        <EmptyState icon={MapPinOff} title="Map needs a browser" line="The day's stops draw on a map here once the page is open in a browser with WebGL." className="w-full" />
+        <EmptyState icon={MapPinOff} title="Map needs a browser" line="The day's visits draw on a map here once the page is open in a browser with WebGL." className="w-full" />
       </div>
     )
   }
@@ -282,7 +282,7 @@ export function DayMap({ stops, people, selectedId, onSelect, hollow = [], onPla
       data-slot="day-map"
       data-state={state}
       role="region"
-      aria-label="Map of the day's stops"
+      aria-label="Map of the day's visits"
       className={cn("h-96 overflow-hidden rounded-lg border border-border bg-stone lg:h-[32rem]", className)}
     />
   )

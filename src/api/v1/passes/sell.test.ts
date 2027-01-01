@@ -54,8 +54,8 @@ describe("passes.sell", () => {
     const mail = await messages("c100")
     const confirmation = mail.find((m) => m.kind === "purchase-confirmation")!
     expect(confirmation).toMatchObject({ channel: "email", to: "andrea@example.com", status: "queued" })
-    // an office sale holds no day and no preference: each visit reads the account's "Not scheduled yet", and what happens next is said once, not once a visit
-    expect(confirmation.body).toContain("Your visits\nSpring turn-on: Not scheduled yet\nFall blowout: Not scheduled yet\n")
+    // an office sale holds no day and no preference: each visit reads the account's "Unscheduled", and what happens next is said once, not once a visit
+    expect(confirmation.body).toContain("Your visits\nSpring turn-on: Unscheduled\nFall blowout: Unscheduled\n")
     expect(confirmation.body.match(/The Trailhead crew sets the day and we email it to you\./g)).toHaveLength(1)
     expect(confirmation.body).not.toContain("Ryan sets the days that are missing")
     expect(confirmation.body).toContain("by check, Venmo or cash at the visit")

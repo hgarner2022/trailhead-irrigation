@@ -110,7 +110,7 @@ it("four settings changes, each with who, when, field, from and to", () => {
   }
 })
 
-it("every dated 2026 visit has a person with a stop order and a point near its town", () => {
+it("every dated 2026 visit has a person with a stop order and a point near its city", () => {
   const d = snapshot as AdminData
   const personIds = d.settings.people.map((p) => p.id)
   const dated = d.visits.filter((v) => v.startAt?.startsWith("2026") && v.status !== "cancelled")

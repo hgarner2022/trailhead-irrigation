@@ -5,7 +5,7 @@ How Trailhead's words work in the checkout, the pass page, texts, emails and the
 ## The ten rules
 
 1. **A button says what happens, with a verb.** "Save card and reserve", "Email me a link", "Keep my pass". Never "Submit", "OK" or a bare "Continue" where a verb fits. Why: people decide to press on the label alone (Polaris, Material).
-2. **One name per action, everywhere.** If the button says "Cancel a visit", the confirmation says "canceled", not "removed". Why: different verbs for one action read as different actions (Material). Example: not "closed" in one place and "marked done" in another.
+2. **One name per action, everywhere.** If the button says "Cancel a visit", the confirmation says "canceled", not "removed". Why: different verbs for one action read as different actions (Material). Example: not "closed" in one place and "marked complete" in another.
 3. **Name the field and the fix in an error.** "We need a ten-digit phone number for the day-of text." Say what is wrong, then what to do; keep what they typed. Why: vague errors cost minutes at checkout (Baymard, NN/g).
 4. **Never blame, never apologise twice.** "We couldn't save that day. Try another, or call Ryan at (970) 692-7270." Why: a calm, specific message keeps the sale (NN/g).
 5. **Short sentences, one idea each, active voice.** Aim for a reading age of about nine. Split on every semicolon. Why: GOV.UK content design; customers read on a phone in a driveway.
@@ -27,30 +27,39 @@ The cheap ones are held by the design gate (`scripts/design-gate/pattern-rules.m
 | visit | one trip to the property | appointment, job (customer side), service call |
 | spring turn-on | the April to May visit | start-up, activation, opening |
 | fall blowout | the October visit that clears the lines | winterization (page titles only), shut-down |
-| mid-season inspection, July inspection | the optional add-on | check-up, tune-up as a name |
+| Mid-season inspection | the July visit, the optional add-on (URLs, search titles and the menu name "Summer: Inspection and Tune Up" stay); Hannah, Dec 31 2026 | July inspection, Inspection and Tune-Up, check-up, tune-up as a name |
 | day | the date we come | slot, appointment time |
 | exact time | the visit's start ("at 8:00 am"), only when the visit has one; a visit with a day and no time says the day only. Never a range, a window or an arrival span to a customer (Hannah, Dec 3 2026: "We never tell a customer 2-hour windows"). `tests: src/lib/no-time-ranges.test.tsx` fails on one | window, "8 to 10", between, arrival time, ETA |
-| timing preference, "mid October" | what the customer asked for before a day is set | request, demand |
+| Preference, "mid October" | what the customer asked for before a day is set | timing, timing preference, request, demand |
 | Early season, Our recommended, Late season | the three timing choices a customer sees for a visit we schedule for them (the data's earlier, recommended, later), each with its month words under it, read from the days the choice names and never typed (Hannah, Dec 16 2026: Late April, Early May, Late May for the turn-on and Early October, Mid October, Early November for the blowout with the seed dates); Our recommended is the middle value and the default; Hannah, Nov 22 2026 | Mid season (there is no fourth value), Earlier, Later |
 | Season Pass tab, "Become a Season Pass holder" | the plan: the card, each visit's state or timing, how it is paid; for a customer with none, the one quiet page that explains it; never a card on Home or Visits | Season Pass in a Visits list, membership, plan |
-| truck | what the admin schedules | route, unit |
-| reserved | the pass is bought and the season is held: the checkout, the booking form ("Reserve my Season Pass", "Your Season Pass 2027 is reserved."), the pass card and every email. Hannah's decision, Nov 30 2026 | set up, setup, confirmed, approved, firm, locked in |
-| booked, moved | a visit that has a day is Booked (the pill, the booking confirmation, the day emails: "Your spring turn-on is booked for Tuesday, May 5"); a changed day is moved. Hannah's decision, Nov 30 2026 | set, set for, has a day, scheduled (customer side), rescheduled, proposed |
-| Pick another day | the one name for changing a visit's day: the button, the sheet and the texts; "Change this visit" is the email link that also covers canceling. Hannah's decision, Nov 30 2026 | Reschedule, Pick a new day, Need a different day |
-| Unscheduled | a visit with no day (the pill, the filter, the header line "1 unscheduled"); Hannah's word, Nov 17 2026 | no day yet, needs a day, unplaced |
+| reserved | the pass is bought and the season is held: the checkout, the booking form ("Your Season Pass 2027 is reserved."), the pass card and every email. Hannah's decision, Nov 30 2026 | set up, setup, confirmed, approved, firm, locked in |
+| booked, moved | a set visit is booked, never confirmed (the office's "Customer confirmed" is the customer answering). A visit that has a day is Booked (the pill, the booking confirmation, the day emails: "Your spring turn-on is booked for Tuesday, May 5"); a changed day is moved. Hannah's decision, Nov 30 2026 | set, set for, has a day, scheduled (customer side), rescheduled, proposed |
+| Get a Season Pass | every button that starts buying the pass; Hannah, Dec 31 2026 | Reserve my season, Reserve my Season Pass |
+| Book Online | every button that starts a booking | Book a visit, Book again |
+| Request a quote | every button that asks for a quote | Get an installation quote, Get a Free Quote |
+| Phone | the number field and its messages | Mobile |
+| $10 a zone | the price past the included zones | per zone beyond, each additional zone |
+| Sprinkler repair | the service's name | Repair, Sprinkler repair visit |
+| visit | one trip to a yard; a number in route order may still mark the pin | stop |
+| canceled | one l | cancelled |
+| Move | the office changing a visit's day | Reschedule |
+| Pick another day | the one name for a customer changing a visit's day: the button, the sheet and the texts; "Change this visit" is the email link that also covers canceling. Hannah's decision, Nov 30 2026 | Reschedule, Pick a new day, Need a different day |
+| Unscheduled | a visit with no day, on every surface, office and customer (the pill, the filter, the header line "1 unscheduled", an empty day field, emails, texts, error messages); Hannah's word, Nov 17 2026, restated Dec 31 2026 | no day yet, needs a day, needs a new day, not scheduled yet, waiting for a day, with no day, day coming soon, unplaced |
+| city | where a property is: the column, filter, field label, Group by, reports, errors, marketing pages; Hannah, Dec 31 2026. Official names stay ("Town of Erie", "Old Town"); the code and database keep `town` | town, towns |
 | Not complete | a visit that was tried and came back without a day; the reason follows the pill ("Not complete · could not get in") | failed visit, skipped |
 | Paid | money that arrived, by any method ("Paid this month", "Paid so far", "Paid, Venmo") | charged (a Jobber word) |
 | Past its window | on Home's Today, a visit whose window end has passed and that is not done; the heading counts it ("2 past their window"); Hannah's words, Nov 17 2026 | overdue, late, behind (Past due is an invoice word only) |
 | Ahead today | a visit scheduled today whose window is not over, or that has no window yet ("3 ahead today") | remaining, upcoming, active |
-| Done today | a visit done today, the customer line struck through, the money word at the right: "Paid, Venmo", "$95 unpaid", "Invoice sent" ("4 done today") | completed |
-| Invoice | what we send a customer for work that is done: Sent, Past due, Paid, Voided; the button is "Send an invoice", the Home row "Invoice past due", the header chip "2 invoices out"; Hannah's word, Nov 18 2026 | bill, billing (the Settings tab is the one place "Billing" stays) |
+| Complete today | a visit complete today, the customer line struck through, the money word at the right: "Paid, Venmo", "$95 unpaid", "Invoice sent" ("4 complete today") | done, completed |
+| Invoice | what we send a customer for work that is complete: Sent, Past due, Paid, Voided; the button is "Send an invoice", the Home row "Invoice past due", the header chip "2 invoices out"; Hannah's word, Nov 18 2026 | bill, billing (the Settings tab is the one place "Billing" stays) |
 | Invoice sent | the money word on a job or visit while an invoice is out before its due day ("$145 · Invoice sent, due Dec 1") | Bill sent, awaiting payment |
 | Past due | an invoice whose due day has passed ("$145 · Past due since Dec 1"); never for a visit | overdue |
 | Voided | an invoice that was canceled and stays on record; the button that does it still says Cancel | cancelled invoice |
-| Unpaid | money still to come on a done job or visit, with the amount ("$115 unpaid", "2 of 3 paid, $115 unpaid"); on Home "Done, unpaid"; Hannah's word, Nov 18 2026 | owed |
+| Unpaid | money still to come on a complete job or visit, with the amount ("$115 unpaid", "2 of 3 paid, $115 unpaid"); on Home "Complete, unpaid"; Hannah's word, Nov 18 2026 | owed |
 | Mark complete | the first beat of a finished visit: the button and the dialog; it writes that the visit happened and nothing else, so it never says charge, paid or receipt; when the visit's day is ahead the dialog asks "This visit is scheduled for Friday. Mark it complete today?"; Hannah's flow, Nov 18 2026 | Done and record payment, Complete |
 | How is this paid? | the second beat, opened by Mark complete or by the footer's "Collect $145"; its choices in this order: "Charge the Visa ending 4242 now" (a Season Pass visit: "Charge the card as agreed"), Check, Venmo, Cash, Send an invoice, Pay later (only with no card); no Tap to pay row is drawn until it exists; its buttons are "Charge $145", "Record $145 paid", "Send the invoice", "Leave it unpaid"; the result reads "Paid, card" and "Receipt emailed to Andrea." | Paid by, Record payment, Collect payment |
-| Card not charged | the Home row for a done visit whose customer has a card and nobody pressed Charge, from the next morning; its button is "Charge $145" | Uncharged, Not billed |
+| Card not charged | the Home row for a complete visit whose customer has a card and nobody pressed Charge, from the next morning; its button is "Charge $145" | Uncharged, Not billed |
 | Card failed | the Home row (and the panel's "The card didn't go through. Choose another way.") when a card charge did not go through; the customer was already emailed the card link | Charge failed |
 | Refund | taking a recorded check, Venmo or cash payment back: the button "Refund $145", a refund row, nothing deleted | Reverse, Void payment |
 | Quote sent | a job whose quote went out and has not been accepted | Quoted, proposed |
@@ -64,9 +73,9 @@ The cheap ones are held by the design gate (`scripts/design-gate/pattern-rules.m
 | Add your card, Update your card | the two card buttons, on the pass page, Details, the quote page and the emails; "Save card" stays the Stripe form's own button | Add a card, Update card |
 | Sent | what the web says after a change: "We sent you the new day.", "Canceled. We sent you a note." It never says "texted" on a screen, because a customer may be reached by email, or by email while texts are paused | We texted you |
 | Expired | a Season Pass whose season has passed without a renewal | Lapsed |
-| marked done | a visit is finished (admin) | closed, completed (in UI) |
-| Complete | a JOB whose work is finished (Jobs status and filter, job page badge, Flow step 5); a visit is Complete and Mark complete too on team screens (Hannah, Dec 3 2026; the customer's screens keep "Done"). The customer never sees a job status | Done on a job |
-| Late | a job or visit whose day passed and was never marked done (admin badge, Home row "Late jobs", "2 jobs are late", the crew note); Hannah, Dec 1 2026. The customer never sees it: they read Booked | Not closed, not marked done, overdue, day passed |
+| marked complete | a visit is finished (Hannah, Dec 31 2026: Complete on every screen, email and text, the customer's too) | marked done, closed, completed (in UI) |
+| Complete | a JOB whose work is finished (Jobs status and filter, job page badge, Flow step 5); a visit is Complete and Mark complete too on team screens (Hannah, Dec 3 2026; the customer's screens, emails and texts say Complete too, Hannah, Dec 31 2026). The customer never sees a job status | Done |
+| Late | a job or visit whose day passed and was never marked complete (admin badge, Home row "Late jobs", "2 jobs are late", the crew note); Hannah, Dec 1 2026. The customer never sees it: they read Booked | Not closed, not marked complete, overdue, day passed |
 | "Ryan" | when the person matters: who sets days, who comes | "our team", "a technician" |
 | "we" | Trailhead as a company: emails, texts, charges | "Trailhead will", "the company" |
 | Trailhead account, "your Trailhead account" | the customer's page for their visits, invoices, card and details (`/account`); the one name in every link, button and sentence, held in code as `ACCOUNT_NAME` | pass page, customer portal, dashboard, login |
@@ -106,11 +115,11 @@ One frame in `src/emails/layout.ts`; an email supplies words and picks parts and
 
 | Text | With someone on the visit: after "Hey, this is Ryan with Trailhead Lawn & Irrigation." | With no one: after "Hello from Trailhead Lawn & Irrigation." |
 |---|---|---|
-| Day set | Your repair is confirmed for Wed, Dec 30 at 9:00 am. Need to move it? link | the same |
-| Day moved | Your repair is now Mon, Dec 28 at 10:00 am. Need a different time? link | the same |
-| A week before | Your spring turn-on is coming up on Tue, May 4 at 9:00 am. Need to move it? You can until Sun, May 2: link | the same |
-| Day before | I'll see you tomorrow at 9:00 am for your repair. Here are your details: link | We will see you tomorrow at 9:00 am ... |
-| On my way | I'm on the way to 480 Briggs St for your repair. See your visit: link | We're on the way to 480 Briggs St ... |
+| Day set | Your sprinkler repair is booked for Wed, Dec 30 at 9:00 am. Pick another day: link | the same |
+| Day moved | Your sprinkler repair is now Mon, Dec 28 at 10:00 am. Need a different time? link | the same |
+| A week before | Your spring turn-on is coming up on Tue, May 4 at 9:00 am. Pick another day until Sun, May 2: link | the same |
+| Day before | I'll see you tomorrow at 9:00 am for your sprinkler repair. Here are your details: link | We will see you tomorrow at 9:00 am ... |
+| On my way | I'm on the way to 480 Briggs St for your sprinkler repair. See your visit: link | We're on the way to 480 Briggs St ... |
 | Invoice | (always Hello) | Your invoice for the repair is $145, due Jan 6. You can pay here: link |
 | Invoice reminder | (always Hello) | A quick reminder that $145 for your repair is due Jan 6. You can pay here: link |
 | Canceled | Your repair at 480 Briggs St on Thu, Dec 31 is canceled, and nothing was charged. See your visit: link | the same |
@@ -148,7 +157,7 @@ The owner accepted every proposal from the Nov 30 2026 language audit (`docs/aud
 | Something went wrong | the title of every customer error screen (`CUSTOMER_ERROR_TITLE`), with Try again, Text Ryan and Call Ryan |
 | This page could not load. | the admin's page error, with Try again |
 | That page is not here. | the admin's not-found page, with Back to Home |
-| Every visit is done. | the tech's My day when the day is finished, over the list of what was done |
+| Every visit is complete. | the tech's My day when the day is finished, over the list of what was done |
 
 Settings › Messages lists the day-of voice (day set, day moved, a week before, day before, on the way) and the invoice reminder text. Receipts, invoices, card, cancel, purchase and renewal (retired Dec 16 2026) carry money and consent wording and are never edited. Placeholders are plain words: `{firstName}`, `{service}`, `{address}`, `{day}`, `{window}`, `{who}`, `{amount}`, `{due}`, `{payLink}`. Under each field the screen shows what the sender always adds (the opening, both ways, the account link, the opt-out line, the sign-off, the footer). Save refuses an unknown placeholder, an em dash, an exclamation mark, a non-ASCII character in a text, and an invoice reminder without `{amount}` and `{payLink}`.
 

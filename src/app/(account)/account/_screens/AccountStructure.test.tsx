@@ -50,7 +50,7 @@ describe("Home", () => {
   it("shows the quiet timing banner only while we are asking, and saves what the customer chooses", async () => {
     const onSavePreference = vi.fn()
     const { rerender } = render(<HomeScreen customer={andrea} jobs={[passJob]} today="2027-09-10" pass={pass} ask="blowout" onSavePreference={onSavePreference} />)
-    const banner = screen.getByRole("region", { name: "Timing for your next visit" })
+    const banner = screen.getByRole("region", { name: "Preference for your next visit" })
     expect(banner).toHaveTextContent("When would you like your fall blowout?")
     fireEvent.click(within(banner).getByRole("button", { name: /Pick when/ }))
     expect(screen.getByRole("radio", { name: /Our recommended/ })).toBeChecked()
@@ -60,7 +60,7 @@ describe("Home", () => {
     expect(screen.getByRole("dialog", { name: "Saved: Late season, early November." })).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Done" }))
     rerender(<HomeScreen customer={andrea} jobs={[passJob]} today="2027-09-10" pass={pass} />)
-    expect(screen.queryByRole("region", { name: "Timing for your next visit" })).toBeNull()
+    expect(screen.queryByRole("region", { name: "Preference for your next visit" })).toBeNull()
   })
 })
 
@@ -104,10 +104,10 @@ describe("Details › Preferences", () => {
 describe("a visit page opened from the Preference request's link", () => {
   it("shows the same banner above the visit that has no day", () => {
     render(<VisitScreen customer={andrea} job={passJob} visitId="v2" today="2027-09-10" ask={{ kind: "blowout", value: "recommended" }} />)
-    expect(screen.getByRole("region", { name: "Timing for your next visit" })).toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "Preference for your next visit" })).toBeInTheDocument()
   })
   it("has none when nothing is being asked", () => {
     render(<VisitScreen customer={andrea} job={passJob} visitId="v2" today="2027-09-10" />)
-    expect(screen.queryByRole("region", { name: "Timing for your next visit" })).toBeNull()
+    expect(screen.queryByRole("region", { name: "Preference for your next visit" })).toBeNull()
   })
 })

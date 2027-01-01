@@ -197,7 +197,7 @@ describe("a request for a yard with more zones than the base price covers", () =
 })
 
 describe("a request whose address was typed in one box", () => {
-  it("keeps the street, the town and the ZIP apart, and the quote's yard is in that town", async () => {
+  it("keeps the street, the city and the ZIP apart, and the quote's yard is in that city", async () => {
     const request = await callApi(office(), requestsCreate, { firstName: "Rosa", email: "rosa.box@example.com", contact: "email", serviceName: "Repair", street: "200 Spruce Ct, Lafayette, CO 80026", source: "contact-form" } as never)
     expect((await db.select().from(s.request).where(eq(s.request.id, request.id)))[0]).toMatchObject({ street: "200 Spruce Ct", town: "Lafayette", zip: "80026" })
     const quote = await callApi(office(), requestsSendQuote, { id: request.id })

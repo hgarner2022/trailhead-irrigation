@@ -100,4 +100,4 @@ export function replyRows(messages: readonly Message[], people: readonly Message
 }
 
 /** Why a conversation has no reply box, in the office's own words (undefined when it has one): no mobile number, or the customer replied STOP. A number no customer has has no box either, but its answer is a button, not a sentence (`isUnknown`). */
-export const blockedFor = (messages: readonly Message[], person: Pick<MessagePerson, "clientId" | "phone">): string | undefined => (isUnknown(person.clientId) ? undefined : !person.phone ? "No mobile number on file" : optedOut(messages, person.clientId) ? OPTED_OUT_LINE : undefined)
+export const blockedFor = (messages: readonly Message[], person: Pick<MessagePerson, "clientId" | "phone">): string | undefined => (isUnknown(person.clientId) ? undefined : !person.phone ? "No phone number on file" : optedOut(messages, person.clientId) ? OPTED_OUT_LINE : undefined)

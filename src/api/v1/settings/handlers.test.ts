@@ -130,7 +130,7 @@ describe("settings", () => {
     await expect(callApi(ctxFor(fresh, writeKey), settingsUpdate, { section: "company", value: seed })).rejects.toMatchObject({ code: "forbidden" })
     await fresh.close()
   })
-  it("reads the service area at the seed until anyone saves it, logs one row per changed town, reaches every server reader and refuses a bad value", async () => {
+  it("reads the service area at the seed until anyone saves it, logs one row per changed city, reaches every server reader and refuses a bad value", async () => {
     const fresh = await apiDb()
     const before = (await callApi(ctxFor(fresh, readKey), settingsGet, {})).serviceArea.zips
     expect(Object.keys(before)).toHaveLength(10)

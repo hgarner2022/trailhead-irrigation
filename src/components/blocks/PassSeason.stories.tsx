@@ -18,7 +18,7 @@ const booked = state({ state: "scheduled", work: "scheduled", workLabel: "Schedu
 const open = state({})
 const gone = state({ state: "cancelled", work: "cancelled", workLabel: "Canceled" })
 
-const facts = (pass: Pass, status: string, money?: string): [string, string][] => [["Town", pass.town], ["Zones", String(pass.zones)], ["Status", status], ...(money ? ([["Money", money]] as [string, string][]) : [])]
+const facts = (pass: Pass, status: string, money?: string): [string, string][] => [["City", pass.town], ["Zones", String(pass.zones)], ["Status", status], ...(money ? ([["Money", money]] as [string, string][]) : [])]
 
 const props = (pass: Pass, status: string, visits: PassSeasonProps["visits"], extra: Partial<PassSeasonProps> = {}): PassSeasonProps => ({
   ...base,

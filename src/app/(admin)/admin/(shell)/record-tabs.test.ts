@@ -45,11 +45,11 @@ const tab = async (page: { generateMetadata: (p: { params: Promise<{ id: string 
 describe("a live record page's tab", () => {
   it("a job and its invoice", async () => {
     const made = await callApi(ctxFor(db, owner), visitsCreate, { customerId, serviceKey: "repair", price: 145 })
-    expect(await tab(job, made.jobId)).toEqual({ absolute: "Repair for Nora Pell · Trailhead admin" })
+    expect(await tab(job, made.jobId)).toEqual({ absolute: "Sprinkler repair for Nora Pell · Trailhead admin" })
     await db.update(s.visit).set({ status: "scheduled", scheduledOn: today(ctxFor(db, owner)) }).where(eq(s.visit.id, made.id))
     await callApi(ctxFor(db, owner), visitsMarkClosed, { id: made.id })
     const sent = await callApi(ctxFor(db, owner), invoicesSend, { jobId: made.jobId })
-    expect(await tab(invoice, sent.id)).toEqual({ absolute: `${sent.number} · Repair for Nora Pell · Trailhead admin` })
+    expect(await tab(invoice, sent.id)).toEqual({ absolute: `${sent.number} · Sprinkler repair for Nora Pell · Trailhead admin` })
   })
   it("a customer and a quote", async () => {
     expect(await tab(customer, customerId)).toEqual({ absolute: "Nora Pell · Customer · Trailhead admin" })

@@ -66,7 +66,7 @@ export const CALL_LINE = callLine()
 export function getSeasonalPromo(date: Date, turnOnHref: string = JOBBER_BOOK_PATH, blowoutClosed = false): NavLink {
   const m = date.getMonth() // 0 = January
   if (m === 10) return { label: blowoutClosed ? NOT_BOOKING_BLOWOUTS : "Still time for your blowout. Book this week.", href: "/sprinkler-blowout" }
-  if (m === 11 || m <= 2) return { label: "Book your Season Pass now", href: "/season-pass" }
+  if (m === 11 || m <= 2) return { label: GET_SEASON_PASS, href: "/season-pass" }
   if (m <= 4) return { label: "Now booking: spring turn-ons", href: turnOnHref }
   if (m <= 7) return { label: "Now scheduling: new installs", href: "/sprinkler-installation" }
   return { label: blowoutClosed ? NOT_BOOKING_BLOWOUTS : "Now booking: fall blowouts", href: "/sprinkler-blowout" }

@@ -135,7 +135,7 @@ export function HomeScreen({ company, timing, customer, jobs, today, pass, other
                     <p data-slot="pass-canceled" className="type-body text-foreground">
                       {`Your ${pass.season} Season Pass is canceled. We won't charge you again. `}
                       <a href={bookLink(book)} className="font-semibold text-primary-deep underline underline-offset-2">
-                        Book a visit
+                        Book Online
                       </a>
                     </p>
                   )}

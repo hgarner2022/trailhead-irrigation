@@ -144,7 +144,7 @@ describe("schedule.check", () => {
 
   it("a visit that is done cannot be placed, a person off the schedule cannot be forced, and a customer's visit inside 24 hours says so", async () => {
     await db.update(s.visit).set({ status: "completed" }).where(eq(s.visit.id, TARGET))
-    expect((await check({ visitId: TARGET, day: MON, start: "12:00" })).hard).toEqual([{ rule: "visit-closed", words: "This visit is done." }])
+    expect((await check({ visitId: TARGET, day: MON, start: "12:00" })).hard).toEqual([{ rule: "visit-closed", words: "This visit is complete." }])
     await db.update(s.visit).set({ status: "scheduled", scheduledOn: WED, personId: RYAN, startTime: "12:00", durationMinutes: 60 }).where(eq(s.visit.id, TARGET))
     // Today is Fri Apr 23; the visit's day Wed Apr 28 is outside 24 hours, a move to Sat Apr 24 is inside
     expect((await check({ visitId: TARGET, day: WED, start: "12:00" })).soft).toEqual([])

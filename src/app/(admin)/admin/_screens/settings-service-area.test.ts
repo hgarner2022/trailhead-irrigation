@@ -12,7 +12,7 @@ const state: SettingsState = { settings: (snapshot as AdminData).settings, chang
 const actor = { who: "Hannah", at: "2026-12-18T19:00:00Z" }
 
 describe("Service area", () => {
-  it("adds a ZIP code to a town and logs it as the town's zip code", () => {
+  it("adds a ZIP code to a city and logs it as the city's zip code", () => {
     const next = setTownZips(state, "Erie", "80516, 80514", actor)
     expect(zipsOfTown(serviceAreaOf(next.settings.serviceArea), "Erie")).toEqual(["80514", "80516"])
     expect(next.changes[0]).toMatchObject({ field: "Erie zip code", from: "80516", to: "80514, 80516" })

@@ -23,13 +23,13 @@ export function NewCustomerSheet({ value, onChange }: { value: NewCustomerValue;
       <FormRow label="Name">
         <Input value={value.name} onChange={set("name")} autoComplete="name" className="h-12" />
       </FormRow>
-      <FormRow label="Mobile">
+      <FormRow label="Phone">
         <Input value={value.mobile} onChange={set("mobile")} inputMode="tel" autoComplete="tel" className="h-12" />
       </FormRow>
       <FormRow label="Street">
         <Input value={value.street} onChange={set("street")} autoComplete="street-address" className="h-12" />
       </FormRow>
-      <FormRow label="Town">
+      <FormRow label="City">
         <SelectField value={value.town ?? "Erie"} onChange={(e) => onChange({ ...value, town: e.target.value })}>
           {TOWNS.map((t) => (
             <option key={t} value={t}>

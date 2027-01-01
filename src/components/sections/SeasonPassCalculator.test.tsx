@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { SeasonPassCalculator } from "./SeasonPassCalculator"
 import { SEASON_PASS_VISITS } from "@/lib/season-pass"
 
-const cta = () => screen.getByRole("link", { name: "Reserve my season" })
+const cta = () => screen.getByRole("link", { name: "Get a Season Pass" })
 
 describe("SeasonPassCalculator button", () => {
   it("goes where it is told, unchanged, by default", () => {

@@ -217,10 +217,10 @@ function whatOf(e: EventForWords, whoName?: string | null, timing?: SeasonTiming
       const kind = str(d.visit)
       const to = str(d.to)
       const label = kind === "turn-on" || kind === "blowout" ? (kind === "turn-on" ? "Spring turn-on" : "Fall blowout") : "The visit"
-      if (kind !== "turn-on" && kind !== "blowout") return `${label} timing changed`
+      if (kind !== "turn-on" && kind !== "blowout") return `${label} Preference changed`
       const phrase = (p: unknown) => (p === "earlier" || p === "recommended" || p === "later" ? preferencePhrase(kind, p, timing) : undefined)
       const from = phrase(d.from)
-      return to && phrase(to) ? `${label} timing changed${from ? ` from ${from}` : ""} to ${phrase(to)}` : `${label} timing changed`
+      return to && phrase(to) ? `${label} Preference changed${from ? ` from ${from}` : ""} to ${phrase(to)}` : `${label} Preference changed`
     }
     case "pass.inspection-added": return money(num(d.amount)) ? `Mid-season inspection added, ${money(num(d.amount))}` : "Mid-season inspection added"
     case "consent": return consentWords(d)

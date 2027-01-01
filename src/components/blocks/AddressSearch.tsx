@@ -141,12 +141,13 @@ export function AddressSearch({ id: inputId, value, picked, provider, onChange, 
         />
         {picked && !problem && <Tick className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2" />}
       </div>
+      {/* z-20: in front of the flow's sticky Continue bar (z-10), which comes later in the page. */}
       <ul
         id={listId}
         role="listbox"
         aria-label="Matching addresses"
         hidden={!expanded}
-        className="absolute inset-x-0 top-full z-10 mt-2 overflow-hidden rounded-lg border border-border bg-background shadow-lg"
+        className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-lg border border-border bg-background shadow-lg"
       >
         {suggestions.map((place, i) => (
           <li

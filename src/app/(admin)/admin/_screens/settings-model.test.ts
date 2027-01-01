@@ -278,7 +278,7 @@ describe("setServiceField", () => {
   it("switches a price between Fixed and Hourly, logs it as the price's words, and keeps a zones-priced service Fixed", () => {
     const fixed = setServiceField(state, "repair", "priceUnit", "fixed", actor)
     expect(edit(fixed, "repair").priceUnit).toBe("fixed")
-    expect(last(fixed)).toMatchObject({ field: "Sprinkler repair visit price", from: "$145 an hour", to: "$145" })
+    expect(last(fixed)).toMatchObject({ field: "Sprinkler repair price", from: "$145 an hour", to: "$145" })
     expect(last(setServiceField(fixed, "repair", "priceUnit", "hour", actor))).toMatchObject({ from: "$145", to: "$145 an hour" })
     expect(setServiceField(state, "repair", "priceUnit", "hour", actor)).toBe(state)
     expect(setServiceField(state, "repair", "priceUnit", "visit", actor)).toBe(state)

@@ -49,12 +49,12 @@ export function settingsProblems(after: OrganizationSettings): string[] {
     }
   const area = after.serviceArea ? serviceAreaProblem(after.serviceArea.zips) : null
   if (area) problems.push(area)
-  for (const a of after.areas) if (a.towns.length === 0) problems.push(`Pick at least one town for ${a.name} before saving.`)
+  for (const a of after.areas) if (a.towns.length === 0) problems.push(`Pick at least one city for ${a.name} before saving.`)
   const seen = new Map<string, string>()
   for (const a of after.areas)
     for (const t of a.towns) {
       const other = seen.get(t)
-      if (other) problems.push(`${t} is in both ${other} and ${a.name}; a town belongs to one area.`)
+      if (other) problems.push(`${t} is in both ${other} and ${a.name}; a city belongs to one area.`)
       seen.set(t, a.name)
     }
   return problems

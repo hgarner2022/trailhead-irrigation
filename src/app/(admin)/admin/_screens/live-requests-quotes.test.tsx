@@ -65,7 +65,7 @@ afterEach(() => vi.useRealTimers())
 describe("the Request page", () => {
   const known = [{ id: "c9", name: "Rosa Delgado", email: "rosa@example.com", phone: "(970) 555-0166", street: "212 Spruce Ct, Louisville" }]
   it("a request for a service with a set price leads with Create job, whose picker starts on that service; it states the effect, makes the job once and takes Ryan to its page", async () => {
-    render(<RequestScreen request={requestDataOf(request({ state: "seen", serviceKey: "repair", serviceName: "Sprinkler repair visit" }))} known={known} timeline={[]} now={NOW} initialPick={{ key: "repair", other: "" }} />)
+    render(<RequestScreen request={requestDataOf(request({ state: "seen", serviceKey: "repair", serviceName: "Sprinkler repair" }))} known={known} timeline={[]} now={NOW} initialPick={{ key: "repair", other: "" }} />)
     // its own service has a set price, so Create job is the one filled button and leads; Send a quote and Archive beside it
     const order = screen.getAllByRole("button").map((b) => b.textContent)
     expect(order.indexOf("Create job")).toBeLessThan(order.indexOf("Send a quote"))
@@ -89,7 +89,7 @@ describe("the Request page", () => {
   })
   it("Create job says why in the dialog when the API refuses, and goes nowhere", async () => {
     actions.createJobFromRequest.mockResolvedValueOnce({ ok: false, message: "Needs a price. Use Send a quote." })
-    render(<RequestScreen request={requestDataOf(request({ state: "seen", serviceKey: "repair", serviceName: "Sprinkler repair visit" }))} known={[]} timeline={[]} now={NOW} />)
+    render(<RequestScreen request={requestDataOf(request({ state: "seen", serviceKey: "repair", serviceName: "Sprinkler repair" }))} known={[]} timeline={[]} now={NOW} />)
     fireEvent.click(screen.getByRole("button", { name: "Create job" }))
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Create job" }))
     expect(await screen.findByText("Needs a price. Use Send a quote.")).toBeInTheDocument()
@@ -141,7 +141,7 @@ describe("the Request page", () => {
   })
   it("offers only the services the page was handed (the ones active in Settings), and a request that names one that is not among them starts empty", () => {
     const jobChoices = [{ key: "fall-blowout", name: "Fall blowout", serviceKey: "blowout", priced: true }]
-    render(<RequestScreen request={requestDataOf(request({ state: "seen", serviceKey: "repair", serviceName: "Sprinkler repair visit" }))} known={[]} timeline={[]} now={NOW} jobChoices={jobChoices} initialPick={{ key: "repair", other: "" }} />)
+    render(<RequestScreen request={requestDataOf(request({ state: "seen", serviceKey: "repair", serviceName: "Sprinkler repair" }))} known={[]} timeline={[]} now={NOW} jobChoices={jobChoices} initialPick={{ key: "repair", other: "" }} />)
     fireEvent.click(screen.getByRole("button", { name: "Create job" }))
     const picker = within(screen.getByRole("dialog")).getByLabelText("What is this for?")
     expect(picker).toHaveValue("")
@@ -157,7 +157,7 @@ describe("the Request page", () => {
     expect(dialog.getByRole("button", { name: "Create job" })).toBeEnabled()
   })
   it("a request that became a job opens the plain page that links the job", () => {
-    render(<RequestScreen request={requestDataOf(request({ state: "seen", becameJobId: "j7", customerId: "c1", serviceName: "Sprinkler repair visit" }))} known={[]} timeline={[]} now={NOW} />)
+    render(<RequestScreen request={requestDataOf(request({ state: "seen", becameJobId: "j7", customerId: "c1", serviceName: "Sprinkler repair" }))} known={[]} timeline={[]} now={NOW} />)
     expect(screen.getByRole("heading", { level: 1, name: "This request became a job" })).toBeInTheDocument()
     expect(screen.getByRole("link", { name: "Open job" })).toHaveAttribute("href", "/admin/jobs/j7")
   })
@@ -234,9 +234,11 @@ describe("New quote, on the Quotes list", () => {
     fireEvent.change(within(sheet).getByRole("combobox", { name: "What is this for?" }), { target: { value: "repair" } })
     fireEvent.click(within(sheet).getByRole("button", { name: "New quote" }))
     await waitFor(() => expect(actions.createQuote).toHaveBeenCalledWith({ customerId: "c9", serviceKey: "repair", serviceName: "Sprinkler repair" }))
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/quotes/q-made?new=1"))
-    // the sheet closing after the quote is made does not send Ryan back to the list
-    expect(replace).not.toHaveBeenCalled()
+    // replaced, not added, so Back never reopens a blank New quote
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/admin/quotes/q-made?new=1"))
+    // and the sheet closing after the quote is made does not send Ryan back to the list
+    expect(replace).toHaveBeenCalledTimes(1)
+    expect(push).not.toHaveBeenCalled()
   })
   it("with no customer chosen: search picks one, Something else is a name typed by hand, and a refusal stays in the sheet", async () => {
     actions.createQuote.mockResolvedValueOnce({ ok: false, message: "This customer has no property to quote for yet" })
@@ -403,11 +405,11 @@ describe("the Quote page, a Draft", () => {
     await waitFor(() => expect(actions.sendQuote).toHaveBeenCalledWith("q1", false))
   })
   it("shows the API's refusal in the dialog and does not claim the quote was sent", async () => {
-    actions.sendQuote.mockResolvedValueOnce({ ok: false, message: "Rosa has no mobile or email to send the quote to." })
+    actions.sendQuote.mockResolvedValueOnce({ ok: false, message: "Rosa has no phone or email to send the quote to." })
     render(<QuoteScreen data={pageData({ lines: [{ name: "Roofline", description: null, quantity: 1, unitPrice: 700, taxable: false, serviceKey: null }], total: 700, amount: 700 })} now={NOW} />)
     fireEvent.click(screen.getAllByRole("button", { name: "Send a quote" })[0]!)
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Send the quote" }))
-    expect(await screen.findByText("Rosa has no mobile or email to send the quote to.")).toBeInTheDocument()
+    expect(await screen.findByText("Rosa has no phone or email to send the quote to.")).toBeInTheDocument()
   })
 })
 

@@ -89,7 +89,7 @@ const companyOut = (settings: typeof s.organization.$inferSelect.settings) => co
 const ServiceAreaShape = z.object({ zips: z.record(z.string(), Town) })
 /** The ZIP codes Trailhead serves, each with its town (Settings, Service area): at least one, each five digits, each with one of the six towns. */
 const ServiceArea = z
-  .object({ zips: z.record(z.string(), Town).describe("Each ZIP code served (five digits) with the town it is in, one of the six. The ZIP decides whether a yard is served and which town it is in.") })
+  .object({ zips: z.record(z.string(), Town).describe("Each ZIP code served (five digits) with the city it is in, one of the six. The ZIP decides whether a yard is served and which city it is in.") })
   .superRefine((v, ctx) => {
     const problem = serviceAreaProblem(v.zips)
     if (problem) ctx.addIssue({ code: "custom", path: ["zips"], message: problem })
@@ -326,7 +326,7 @@ export function changedLeaves(section: Section, before: unknown, after: unknown)
 export const settingsGet = defineHandler({
   name: "settings.get",
   tech: "open", method: "GET", path: "/settings", scope: "read",
-  summary: "The scheduling windows, buffers, town orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount), how many bookings and requests the website takes, how long a tapped time is held and how fast a caller with no sign-in may ask (bookingLimits; send only the ones that change), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice), how often the Jobber calendars are read again (jobberCalendar), the minutes between a kind's offered start times (startEvery; send only the kinds that change) and what Jev may spend in a month (jev). People and areas have their own resources.",
+  summary: "The scheduling windows, buffers, city orders, message templates, billing, Season Pass timing, how long before a visit the customer may still change it online, the business's own details (company), the ZIP codes served (serviceArea), the Google review count (reviewCount), how many bookings and requests the website takes, how long a tapped time is held and how fast a caller with no sign-in may ask (bookingLimits; send only the ones that change), the days the company is closed (closedDates), the notice a customer's booking needs (bookingNotice), how often the Jobber calendars are read again (jobberCalendar), the minutes between a kind's offered start times (startEvery; send only the kinds that change) and what Jev may spend in a month (jev). People and areas have their own resources.",
   input: z.object({}), output: SettingsOut,
   async run(ctx) {
     const [org, confirmed] = await Promise.all([load(ctx), isConfirmed(ctx)])

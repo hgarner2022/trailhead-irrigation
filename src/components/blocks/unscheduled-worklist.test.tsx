@@ -37,7 +37,7 @@ describe("the worklist model", () => {
     expect(early.map((j) => j.town)).toEqual([...early.map((j) => j.town)].sort())
     expect(groups.reduce((n, g) => n + g.jobs.length, 0)).toBe(45)
   })
-  it("groups by town A to Z, each town by Preference date then name, never folded", () => {
+  it("groups by city A to Z, each city by Preference date then name, never folded", () => {
     const groups = groupJobs(SEASON_JOBS, "town", SEASON_TODAY)
     expect(groups.map((g) => g.label)).toEqual(["Broomfield", "Erie", "Firestone", "Lafayette", "Longmont", "Louisville"])
     expect(groups.every((g) => !g.far && !g.preference)).toBe(true)
@@ -45,7 +45,7 @@ describe("the worklist model", () => {
     expect(erie).toEqual([...erie].sort())
     expect(erie[0]).toBe("")
   })
-  it("filters by service, town and Preference together, and searches the name and the street", () => {
+  it("filters by service, city and Preference together, and searches the name and the street", () => {
     expect(isFiltered(NO_FILTERS)).toBe(false)
     expect(filterJobs(SEASON_JOBS, NO_FILTERS)).toHaveLength(45)
     const erieMid = filterJobs(SEASON_JOBS, { ...NO_FILTERS, town: ["Erie"], preference: ["Early May"] })
@@ -130,11 +130,11 @@ describe("UnscheduledPanel as a worklist", () => {
     await userEvent.click(screen.getByRole("button", { name: /^No preference/ }))
     expect(rows()).toHaveLength(38)
   })
-  it("groups by town with the Preference as a chip on the row", async () => {
+  it("groups by city with the Preference as a chip on the row", async () => {
     stub(true)
     panel()
     expect(document.querySelector('[data-slot="preference-chip"]')).toBeNull()
-    await userEvent.click(screen.getByRole("radio", { name: "Town" }))
+    await userEvent.click(screen.getByRole("radio", { name: "City" }))
     expect(rows()).toHaveLength(45)
     expect(document.querySelectorAll('[data-slot="preference-chip"]')).toHaveLength(42)
     expect(within(rows()[0] as HTMLElement).getByText("Preference:", { exact: false })).toBeInTheDocument()
@@ -169,15 +169,15 @@ describe("UnscheduledPanel as a worklist", () => {
     await userEvent.click(links[0]!)
     expect(go).toHaveBeenCalledOnce()
   })
-  it("says what the list is under its heading, and shows each customer with the street and town", () => {
+  it("has no line repeating its heading, and shows each customer with the street and city", () => {
     stub(true)
     panel()
-    expect(screen.getByText("Visits waiting for a day.")).toBeInTheDocument()
+    expect(screen.queryByText(/waiting for a day/)).toBeNull()
     const row = screen.getByRole("button", { name: "Schedule Andrea Dalton" }).closest("li")!
     expect(within(row as HTMLElement).getByText("480 Briggs St, Erie")).toBeInTheDocument()
     expect(within(row as HTMLElement).getByText("Spring turn-on · 1 h")).toBeInTheDocument()
   })
-  it("shows the street with its number when the host gives one, and the town alone when there is no street", () => {
+  it("shows the street with its number when the host gives one, and the city alone when there is no street", () => {
     stub(true)
     const [a, b] = SEASON_JOBS
     panel({ jobs: [{ ...a!, street: "Briggs St", address: "480 Briggs St" }, { ...b!, street: b!.customer }] })

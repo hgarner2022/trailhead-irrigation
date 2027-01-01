@@ -32,7 +32,7 @@ const story = (state: JobState, globals: typeof laptop): Story => ({ args: { job
 /** A Billing state: at 1280 each table fits the card it sits in and starts and ends on the card's own edges (a phone shows cards, so nothing to measure there). */
 const billingStory = (state: JobState, globals: typeof laptop): Story => ({ ...story(state, globals), ...(globals === laptop ? { play: ({ canvasElement }: { canvasElement: HTMLElement }) => expectTablesFitTheirCards(canvasElement) } : {}) })
 
-/** Ryan sees a repair with no day. The one primary action is Schedule. */
+/** Ryan sees an unscheduled repair. The one primary action is Schedule. */
 export const Unscheduled: Story = { ...story("unscheduled", laptop), name: "Unscheduled" }
 export const UnscheduledPhone: Story = { ...story("unscheduled", phone), name: "Unscheduled, phone" }
 

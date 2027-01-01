@@ -239,7 +239,7 @@ describe("replying", () => {
   it("refuses a customer who replied STOP, and a customer with no mobile, in the existing words", async () => {
     await expect(callApi(ctxFor(db, owner), messagesSend, { customerId: "c-bob", kind: "note", text: "hello" })).rejects.toMatchObject({ code: "unprocessable", message: "This customer replied STOP, so no texts can go until they reply START." })
     await db.insert(s.customer).values({ id: "c-nophone", organizationId: ORG, firstName: "No", lastName: "Phone" })
-    await expect(callApi(ctxFor(db, owner), messagesSend, { customerId: "c-nophone", kind: "note", text: "hello" })).rejects.toMatchObject({ message: "This customer has no mobile number to text." })
+    await expect(callApi(ctxFor(db, owner), messagesSend, { customerId: "c-nophone", kind: "note", text: "hello" })).rejects.toMatchObject({ message: "This customer has no phone number to text." })
   })
 
   it("while texts are paused the reply goes by email, so it is not in the text thread, and still reads the conversation", async () => {

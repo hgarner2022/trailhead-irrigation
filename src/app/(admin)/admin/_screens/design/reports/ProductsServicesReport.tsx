@@ -23,14 +23,14 @@ import { workRows, workTotals, type WorkBy, type WorkRow, type WorkType } from "
 // so nothing in it is a link. No costs, so this is revenue and never profit (decision 4). Pure props: the visits are the facts
 // `reports.productsAndServices` answers (the live page), or the sample world in the same shape (the prototype).
 
-const VIEWS = [{ value: "service", label: "By service" }, { value: "town", label: "By town" }] as const
+const VIEWS = [{ value: "service", label: "By service" }, { value: "town", label: "By city" }] as const
 const TYPES = [{ value: "pass", label: "Season Pass" }, { value: "one-off", label: "One-off" }] as const
 const CARD: GridCardSlots = { line: ["visits", "average"], when: ["share"], money: "revenue" }
 const sum = (f: (r: WorkRow) => number) => (rows: object[]) => (rows as WorkRow[]).reduce((n, r) => n + f(r), 0)
 const averageOf = (rows: object[]) => money(workTotals(rows as WorkRow[]).average)
 
 const columnsFor = (by: WorkBy): GridColumnDef<WorkRow>[] => [
-  { id: "name", accessorFn: (r) => r.name, header: by === "service" ? "Service" : "Town", meta: { bare: true }, cell: ({ row }) => <RowName>{row.original.name}</RowName> },
+  { id: "name", accessorFn: (r) => r.name, header: by === "service" ? "Service" : "City", meta: { bare: true }, cell: ({ row }) => <RowName>{row.original.name}</RowName> },
   { id: "visits", accessorFn: (r) => r.visits, header: "Visits", meta: { align: "right", total: (rows) => String(sum((r) => r.visits)(rows)) }, cell: ({ row: { original: r } }) => <span className="whitespace-nowrap">{r.visits}<span className="md:hidden"> {r.visits === 1 ? "visit" : "visits"}</span></span> },
   { id: "revenue", accessorFn: (r) => r.revenue, header: "Revenue", meta: { align: "right", total: (rows) => money(sum((r) => r.revenue)(rows)) }, cell: ({ row }) => money(row.original.revenue) },
   { id: "average", accessorFn: (r) => r.average, header: "Average per visit", meta: { align: "right", total: averageOf }, cell: ({ row }) => <span className="whitespace-nowrap">{money(row.original.average)}<span className="md:hidden"> a visit</span></span> },

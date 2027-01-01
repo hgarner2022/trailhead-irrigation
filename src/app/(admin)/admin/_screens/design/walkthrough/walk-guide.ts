@@ -57,7 +57,7 @@ export const TECH_STEPS: TechStep[] = [
   { key: "customer", label: "A customer's page", line: "Every action, and no gate code." },
   { key: "pastWindow", label: "Past its window", line: "A visit that is late." },
   { key: "nothingToday", label: "Nothing booked today", line: "Your day with no visits.", group: EMPTY_GROUP },
-  { key: "allDone", label: "Every visit done", line: "Your day when the last visit is done." },
+  { key: "allDone", label: "Every visit complete", line: "Your day when the last visit is complete." },
   { key: "nothingAhead", label: "Nothing ahead", line: "Your week with no visits." },
   { key: "notTheirs", label: "Not your visit", line: "Someone else's job reads as not found." },
 ]

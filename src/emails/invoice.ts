@@ -11,7 +11,7 @@ import type { InvoiceData, RenderedEmail } from "./types"
 
 function render(d: InvoiceData, subject: string, title: string, lead: string): RenderedEmail {
   const report = d.report ? visitReport(d.report) : null
-  const facts: [string, string][] = [["Invoice", d.invoiceNumber], ...(d.address ? ([["Where", d.address]] as [string, string][]) : []), ...(d.day ? ([["Done", doneWords(d.day, d.who)]] as [string, string][]) : [])]
+  const facts: [string, string][] = [["Invoice", d.invoiceNumber], ...(d.address ? ([["Where", d.address]] as [string, string][]) : []), ...(d.day ? ([["Complete", doneWords(d.day, d.who)]] as [string, string][]) : [])]
   const out = customerDoc(d, {
     preheader: `Due ${longDay(d.dueOn)}. Pay online, or see it in your account.`,
     title,

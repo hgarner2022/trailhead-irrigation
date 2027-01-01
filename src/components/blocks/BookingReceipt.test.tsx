@@ -25,7 +25,7 @@ describe("BookingReceipt", () => {
     expect(screen.getByText("We'll text a confirmation to (970) 555-0123.")).toBeInTheDocument()
   })
   it("a request has no due figure", () => {
-    render(<BookingReceipt title="Sprinkler repair" when="No day yet." facts={[]} lines={[{ name: "Price", value: "$145 an hour" }]} happens="These days are full. We'll call you to find one." />)
+    render(<BookingReceipt title="Sprinkler repair" when="Unscheduled" facts={[]} lines={[{ name: "Price", value: "$145 an hour" }]} happens="These days are full. We'll call you to find one." />)
     expect(document.querySelector("[data-slot=receipt-due]")).toBeNull()
   })
 })

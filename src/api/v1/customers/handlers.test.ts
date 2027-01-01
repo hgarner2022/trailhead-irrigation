@@ -53,7 +53,7 @@ describe("customers", () => {
     const [other] = await db.select().from(s.job).where(isNull(s.job.season)).limit(1)
     if (other) expect((await callApi(ctxFor(db, readKey), customersGet, { id: other.customerId })).jobs.find((j) => j.id === other.id)).toMatchObject({ passId: null })
   })
-  it("rejects a bad email, a missing name and a bad town", async () => {
+  it("rejects a bad email, a missing name and a bad city", async () => {
     await expect(callApi(ctxFor(db, writeKey), customersCreate, { firstName: "A", email: "nope" })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(ctxFor(db, writeKey), customersCreate, { email: "a@b.co" })).rejects.toMatchObject({ code: "invalid" })
     await expect(callApi(ctxFor(db, writeKey), customersCreate, { firstName: "A", property: { address: "1 Main St", town: "Denver" } })).rejects.toMatchObject({ code: "invalid" })

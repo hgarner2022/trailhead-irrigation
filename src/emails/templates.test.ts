@@ -16,7 +16,7 @@ const visit: VisitFacts = { id: "v1", name: "spring turn-on", day: "2027-05-05",
 const blowoutVisit: VisitFacts = { ...visit, id: "v2", name: "fall blowout", day: "2027-10-05", icsUrl: `${origin}/api/visits/v2/calendar.ics?token=def` }
 const TWO_DAYS = { ...base, passNumber: "TH-2027-0014", season: 2027, town: "Erie", address: "412 Ash St", passImageUrl: `${origin}/api/pass-image/p1?token=t`, cardLast4: "4242", visits: [{ kind: "turn-on", name: "spring turn-on", amount: 145, visit, fallback: "" }, { kind: "blowout", name: "fall blowout", amount: 95, visit: blowoutVisit, fallback: "", note: "Your first choice, Friday, October 1, filled up, so we put it on Tuesday, October 5." }] }
 
-const INVOICE = { ...base, invoiceNumber: "INV-2027-0001", visitName: "repair", address: "412 Ash St", lines: [{ name: "Repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
+const INVOICE = { ...base, invoiceNumber: "INV-2027-0001", visitName: "sprinkler repair", address: "412 Ash St", lines: [{ name: "Sprinkler repair", amount: 145 }], amount: 145, tax: 0, total: 145, dueOn: "2027-05-21", payUrl: `${origin}/pay/inv1?token=abc` }
 const QUOTE = { ...base, number: "Q-2027-0007", serviceName: "Christmas lights", address: "412 Ash St", lines: [{ name: "Roofline lights", amount: 900 }, { name: "Porch columns", amount: 300 }], total: 1200, quoteUrl: `${origin}/quote/Q-2027-0007?token=abc` }
 const RECEIPT = { ...base, amount: 145, serviceName: "spring turn-on", address: "412 Ash St", paidOn: "2027-05-05", card: "Visa ending 4242", nextLine: "Your fall blowout is planned for early October.", receiptUrl: "https://pay.stripe.com/r/1" }
 
@@ -28,7 +28,7 @@ const DATA: Record<keyof typeof EMAIL_TEMPLATES, Record<string, unknown>> = {
   "day-before": { ...base, visit },
   "date-confirm": { ...base, visit },
   receipt: RECEIPT,
-  refund: { ...base, amount: 145, serviceName: "repair", address: "412 Ash St", card: "Visa ending 4242", refundedOn: "2027-05-07", number: "R-9F8E7D6C" },
+  refund: { ...base, amount: 145, serviceName: "sprinkler repair", address: "412 Ash St", card: "Visa ending 4242", refundedOn: "2027-05-07", number: "R-9F8E7D6C" },
   invoice: INVOICE,
   "invoice-reminder": INVOICE,
   quote: QUOTE,
@@ -126,8 +126,8 @@ describe("wording per kind", () => {
     expect(text).toContain("Spring turn-on: Wednesday, May 5 at 8:00 am")
     expect(text).toContain("Where: 412 Ash St, Erie")
     expect(text).toContain("Who is coming: The Trailhead crew")
-    // a visit with no day and no preference (a day nobody could pick) reads "Not scheduled yet", and what happens is said once under the list
-    expect(text).toContain("Fall blowout: Not scheduled yet\n")
+    // a visit with no day and no preference (a day nobody could pick) reads "Unscheduled", and what happens is said once under the list
+    expect(text).toContain("Fall blowout: Unscheduled\n")
     expect(text.match(/Ryan sets the day and we text it to you\./g)).toHaveLength(1)
     expect(text).toContain("Hi Andrea,\n\nYour Season Pass for Erie is reserved for 2027.\n")
     expect(text).not.toMatch(/Ryan sets the days that are missing|What Ryan does|Ryan and the crew/)
@@ -148,9 +148,9 @@ describe("wording per kind", () => {
   })
   it("purchase-confirmation says each waiting visit's preference in the account's words and when it is scheduled, once: never a box per visit saying the same sentence", () => {
     const waiting = (kind: string, name: string, amount: number, preference: string) => ({ kind, name, amount, visit: null, fallback: "Ryan sets the day and we text it to you.", preference })
-    const all = { ...TWO_DAYS, visits: [waiting("turn-on", "spring turn-on", 145, "Our recommended, early May"), waiting("inspection", "July inspection", 145, "Our recommended, mid July"), waiting("blowout", "fall blowout", 105, "Late season, early November")] }
+    const all = { ...TWO_DAYS, visits: [waiting("turn-on", "spring turn-on", 145, "Our recommended, early May"), waiting("inspection", "mid-season inspection", 145, "Our recommended, mid July"), waiting("blowout", "fall blowout", 105, "Late season, early November")] }
     const { html, text } = renderEmail("purchase-confirmation", all)!
-    expect(text).toContain("Your visits\nSpring turn-on: Preference: Our recommended, early May\nJuly inspection: Preference: Our recommended, mid July\nFall blowout: Preference: Late season, early November\nWhere: 412 Ash St, Erie\nWe'll schedule each about two weeks before and tell you the day and time.\n")
+    expect(text).toContain("Your visits\nSpring turn-on: Preference: Our recommended, early May\nMid-season inspection: Preference: Our recommended, mid July\nFall blowout: Preference: Late season, early November\nWhere: 412 Ash St, Erie\nWe'll schedule each about two weeks before and tell you the day and time.\n")
     expect(text).not.toMatch(/Ryan sets the day|Who is coming|Add to Google Calendar/)
     expect(text.match(/about two weeks before/g)).toHaveLength(1)
     expect(html.match(/class="sum"/g)).toHaveLength(1)
@@ -168,7 +168,7 @@ describe("wording per kind", () => {
       const aaron = renderEmail(kind, { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "repair", who: null, person: "Aaron" } })!
       expect(aaron.text, kind).toContain("Who is coming: Aaron")
       // a row queued before `person` was carried reads the name it has
-      expect(renderEmail(kind, { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "repair", who: "Ryan" } })!.text, kind).toContain("Who is coming: Ryan")
+      expect(renderEmail(kind, { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "sprinkler repair", who: "Ryan" } })!.text, kind).toContain("Who is coming: Ryan")
     }
     expect(renderEmail("booking-confirmation", { ...base, serviceName: "sprinkler repair", visit: { ...visit, person: "Aaron" } })!.text).toContain("Hi Andrea,\n\nAaron will be there Wednesday, May 5 at 8:00 am.\n")
     expect(renderEmail("day-before", { ...base, visit: { ...visit, person: null } })!.text).toContain("Hi Andrea,\n\nThe Trailhead crew is coming tomorrow at 8:00 am for your spring turn-on.")
@@ -178,7 +178,7 @@ describe("wording per kind", () => {
     expect(of({ person: null })).toContain("The Trailhead crew turns the water on, runs every zone and checks the heads.")
     expect(of({ person: "Aaron" })).toContain("Aaron turns the water on, runs every zone and checks the heads.")
     expect(of({ name: "fall blowout", person: null })).toContain("The Trailhead crew blows the water out of every line before the first hard freeze.")
-    expect(of({ name: "July inspection", person: null })).toContain("The Trailhead crew runs every zone and looks for coverage gaps, clogged nozzles and zones that run long, then adjusts what they find.")
+    expect(of({ name: "mid-season inspection", person: null })).toContain("The Trailhead crew runs every zone and looks for coverage gaps, clogged nozzles and zones that run long, then adjusts what they find.")
     expect(of({ person: null })).not.toMatch(/Ryan (turns|blows|runs)/)
     expect(ryanSetsDayLine("text")).toBe("The Trailhead crew sets the day and we text it to you.")
     expect(ryanSetsDayLine()).toBe("The Trailhead crew sets the day and we send it to you.")
@@ -278,10 +278,10 @@ describe("wording per kind", () => {
     expect(renderEmail("date-set", { ...base, visit })!.text).toContain("Hi Andrea,\n\nYour spring turn-on is booked for Wednesday, May 5.")
   })
   it("the booking confirmation says who is coming, when, and what happens next", () => {
-    const repair = { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "repair", who: "Ryan" } }
+    const repair = { ...base, serviceName: "sprinkler repair", visit: { ...visit, name: "sprinkler repair", who: "Ryan" } }
     const { subject, text, html } = renderEmail("booking-confirmation", repair)!
     expect(subject).toBe("Your sprinkler repair is booked for Wednesday, May 5")
-    expect(html).toContain("Your repair is booked")
+    expect(html).toContain("Your sprinkler repair is booked")
     // a time that is in the sentence is not followed by a promise of a later one; only a day with no time yet says a reminder comes the day before
     expect(text).toContain("Hi Andrea,\n\nRyan will be there Wednesday, May 5 at 8:00 am.\n")
     expect(text).not.toContain("reminder the day before")
@@ -298,7 +298,7 @@ describe("wording per kind", () => {
     const { subject, text, html } = renderEmail("receipt", receipt)!
     expect(subject).toBe("Receipt: $145 for your spring turn-on at 412 Ash St")
     expect(html).toContain("Paid, thank you")
-    expect(text).toContain("Hi Andrea,\n\nThank you. Your spring turn-on at 412 Ash St is paid.\n\nPaid: $145 (Check, Wednesday, May 5)\nWhere: 412 Ash St\nDone: Wednesday, May 5, with Ryan\nReceipt: R-1A2B3C4D\n")
+    expect(text).toContain("Hi Andrea,\n\nThank you. Your spring turn-on at 412 Ash St is paid.\n\nPaid: $145 (Check, Wednesday, May 5)\nWhere: 412 Ash St\nComplete: Wednesday, May 5, with Ryan\nReceipt: R-1A2B3C4D\n")
     expect(text).toMatch(/Repair {2,}\$145\nTotal {2,}\$145\n/)
     expect(text).toContain("See it in your account: https://www.trailheadirrigation.com/account/sign-in?email=")
     expect(html).toContain(">See it in your account<")
@@ -307,10 +307,10 @@ describe("wording per kind", () => {
     expect(html).toContain("You are getting this because a visit of yours was completed.")
   })
   it("the receipt shows a quantity under the line, sales tax only when a line was taxed, the card in words, and a next visit when there is one", () => {
-    const receipt = { ...RECEIPT, who: null, day: "2027-05-05", number: "R-1A2B3C4D", lines: [{ name: "Repair", amount: 145, quantity: 1, unitPrice: 145 }, { name: "Extra zones", amount: 20, quantity: 2, unitPrice: 10 }], subtotal: 165, tax: 13, total: 178, amount: 178 }
+    const receipt = { ...RECEIPT, who: null, day: "2027-05-05", number: "R-1A2B3C4D", lines: [{ name: "Sprinkler repair", amount: 145, quantity: 1, unitPrice: 145 }, { name: "Extra zones", amount: 20, quantity: 2, unitPrice: 10 }], subtotal: 165, tax: 13, total: 178, amount: 178 }
     const { text, html } = renderEmail("receipt", receipt)!
-    expect(text).toContain("Done: Wednesday, May 5\n")
-    expect(text).toMatch(/Repair {2,}\$145\nExtra zones \(2 x \$10\) {2,}\$20\nSubtotal {2,}\$165\nSales tax {2,}\$13\nTotal {2,}\$178\n/)
+    expect(text).toContain("Complete: Wednesday, May 5\n")
+    expect(text).toMatch(/Sprinkler repair {2,}\$145\nExtra zones \(2 x \$10\) {2,}\$20\nSubtotal {2,}\$165\nSales tax {2,}\$13\nTotal {2,}\$178\n/)
     expect(text).toContain("Paid: $178 (Visa ending 4242, Wednesday, May 5)")
     expect(html).toContain("2 x $10")
     expect(text).toContain("Your fall blowout is planned for early October.")
@@ -321,35 +321,35 @@ describe("wording per kind", () => {
     expect(renderEmail("receipt", { ...receipt, receiptUrl: null })!.html).not.toContain("View the receipt")
   })
   it("the receipt for an invoice paid on the pay page lists its frozen lines and a credit as a minus, with the receipt and invoice numbers", () => {
-    const paid = { ...RECEIPT, serviceName: "repair", amount: 233, invoiceNumber: "INV-2027-0001", number: "R-9F8E7D6C", who: "Ryan", day: "2027-05-05", lines: [{ name: "Repair", amount: 145, quantity: 1, unitPrice: 145 }, { name: "Extra zones", amount: 20, quantity: 2, unitPrice: 10 }, { name: "Payments received", amount: -45, quantity: 1, unitPrice: -45 }], subtotal: 220, tax: 13, total: 233, nextLine: "", receiptUrl: "https://pay.stripe.com/r/2" }
+    const paid = { ...RECEIPT, serviceName: "sprinkler repair", amount: 233, invoiceNumber: "INV-2027-0001", number: "R-9F8E7D6C", who: "Ryan", day: "2027-05-05", lines: [{ name: "Sprinkler repair", amount: 145, quantity: 1, unitPrice: 145 }, { name: "Extra zones", amount: 20, quantity: 2, unitPrice: 10 }, { name: "Payments received", amount: -45, quantity: 1, unitPrice: -45 }], subtotal: 220, tax: 13, total: 233, nextLine: "", receiptUrl: "https://pay.stripe.com/r/2" }
     const { subject, text, html } = renderEmail("receipt", paid)!
-    expect(subject).toBe("Receipt: $233 for your repair at 412 Ash St")
+    expect(subject).toBe("Receipt: $233 for your sprinkler repair at 412 Ash St")
     expect(subject).not.toContain("INV-")
     expect(text).toContain("Receipt: R-9F8E7D6C\nInvoice: INV-2027-0001\n")
-    expect(text).toMatch(/Repair {2,}\$145\nExtra zones \(2 x \$10\) {2,}\$20\nPayments received {2,}-\$45\nSubtotal {2,}\$220\nSales tax {2,}\$13\nTotal {2,}\$233\n/)
+    expect(text).toMatch(/Sprinkler repair {2,}\$145\nExtra zones \(2 x \$10\) {2,}\$20\nPayments received {2,}-\$45\nSubtotal {2,}\$220\nSales tax {2,}\$13\nTotal {2,}\$233\n/)
     expect(text).toContain("Paid: $233 (Visa ending 4242, Wednesday, May 5)")
     expect(html).toContain("View the receipt")
     copyRules(text)
   })
   it("the invoice carries the job: where, who did it and when, the invoice number, each line, the totals, the amount due, the due day, one Pay button and one link to the account", () => {
-    const invoice = { ...INVOICE, who: "Ryan", day: "2027-05-04", lines: [{ name: "Repair", amount: 145, quantity: 1, unitPrice: 145 }] }
+    const invoice = { ...INVOICE, who: "Ryan", day: "2027-05-04", lines: [{ name: "Sprinkler repair", amount: 145, quantity: 1, unitPrice: 145 }] }
     const { subject, text, html } = renderEmail("invoice", invoice)!
-    expect(subject).toBe("Your Trailhead invoice for the repair at 412 Ash St: $145")
+    expect(subject).toBe("Your Trailhead invoice for the sprinkler repair at 412 Ash St: $145")
     expect(html).toContain("Your invoice is ready")
     // the preheader names no "job": the customer's words are invoice and visit (docs/UX_WRITING.md glossary)
     expect(html).toContain("Pay online, or see it in your account.")
     expect(html).not.toContain("see the job")
-    expect(text).toContain("Hi Andrea,\n\nHere is your invoice for the repair at 412 Ash St: $145, due Friday, May 21.\n\nAmount due: $145 (Due Friday, May 21)\nInvoice: INV-2027-0001\nWhere: 412 Ash St\nDone: Tuesday, May 4, with Ryan\n")
+    expect(text).toContain("Hi Andrea,\n\nHere is your invoice for the sprinkler repair at 412 Ash St: $145, due Friday, May 21.\n\nAmount due: $145 (Due Friday, May 21)\nInvoice: INV-2027-0001\nWhere: 412 Ash St\nComplete: Tuesday, May 4, with Ryan\n")
     expect(text).toContain(`Pay $145: ${origin}/pay/inv1?token=abc`)
-    expect(text).toMatch(/Repair {2,}\$145\nTotal {2,}\$145\n/)
+    expect(text).toMatch(/Sprinkler repair {2,}\$145\nTotal {2,}\$145\n/)
     expect(text).toContain("See it in your account: https://www.trailheadirrigation.com/account/sign-in?email=")
     expect(text).not.toContain("Sales tax")
     expect(html).not.toMatch(/Sales tax/)
     expect(html).toContain(">Pay $145<")
     expect(html.match(/Pay \$145/g)).toHaveLength(1)
     expect(html).toContain(">See it in your account<")
-    const taxed = renderEmail("invoice", { ...INVOICE, lines: [{ name: "Repair", amount: 145, quantity: 1, unitPrice: 145 }, { name: "Spring turn-on", amount: 100, quantity: 1, unitPrice: 100 }], amount: 245, tax: 12, total: 257 })!
-    expect(taxed.subject).toBe("Your Trailhead invoice for the repair at 412 Ash St: $257")
+    const taxed = renderEmail("invoice", { ...INVOICE, lines: [{ name: "Sprinkler repair", amount: 145, quantity: 1, unitPrice: 145 }, { name: "Spring turn-on", amount: 100, quantity: 1, unitPrice: 100 }], amount: 245, tax: 12, total: 257 })!
+    expect(taxed.subject).toBe("Your Trailhead invoice for the sprinkler repair at 412 Ash St: $257")
     expect(taxed.text).toMatch(/Subtotal {2,}\$245\nSales tax {2,}\$12\nTotal {2,}\$257\n/)
     expect(taxed.text).toContain("Amount due: $257 (Due Friday, May 21)")
     expect(taxed.html).toContain(">Pay $257<")
@@ -358,14 +358,14 @@ describe("wording per kind", () => {
     const { subject, text, html } = get("invoice-reminder")
     expect(subject).toBe("Your Trailhead invoice, $145, is still unpaid")
     expect(html).toContain("A reminder about your invoice")
-    expect(text).toContain("Hi Andrea,\n\nA reminder that $145 for the repair is still unpaid, due Friday, May 21")
+    expect(text).toContain("Hi Andrea,\n\nA reminder that $145 for the sprinkler repair is still unpaid, due Friday, May 21")
     expect(text).toContain(`Pay $145: ${origin}/pay/inv1?token=abc`)
   })
   it("card-failed says which card, for which visit and where, then how to fix it", () => {
     const { subject, text, html } = get("card-failed")
     expect(subject).toBe("The card for your spring turn-on didn't go through")
     expect(html).toContain("Your card needs a quick update")
-    expect(text).toContain("Hi Andrea,\n\nYour spring turn-on at 412 Ash St is done, but your Visa ending 4242 didn't go through for $145.")
+    expect(text).toContain("Hi Andrea,\n\nYour spring turn-on at 412 Ash St is complete, but your Visa ending 4242 didn't go through for $145.")
     // CP 2: no "right away", no promise of timing
     expect(text).toContain("Add a new card.")
     expect(text).not.toMatch(/right away|takes a minute|we'll help/i)
@@ -587,7 +587,7 @@ describe("the branches of each email keep to the template", () => {
   })
   it("a day email with no time and no person still has one button, a greeting and both calendar links", () => {
     for (const kind of ["date-set", "date-moved", "day-before", "date-confirm", "booking-confirmation"] as const) {
-      const r = renderEmail(kind, { ...base, serviceName: "repair", visit: { ...visit, startTime: null, who: null } })!
+      const r = renderEmail(kind, { ...base, serviceName: "sprinkler repair", visit: { ...visit, startTime: null, who: null } })!
       one(r.html)
       expect(r.html).toContain("Add to Google Calendar")
       expect(r.text).toMatch(/^Hi Andrea,$/m)
@@ -595,7 +595,7 @@ describe("the branches of each email keep to the template", () => {
     }
   })
   it("a receipt with no lines, no day and no receipt link has one button and its footer", () => {
-    const r = renderEmail("receipt", { ...base, amount: 145, serviceName: "repair", address: "412 Ash St", paidOn: "2027-05-05", card: null, paidBy: "cash", nextLine: "", receiptUrl: null })!
+    const r = renderEmail("receipt", { ...base, amount: 145, serviceName: "sprinkler repair", address: "412 Ash St", paidOn: "2027-05-05", card: null, paidBy: "cash", nextLine: "", receiptUrl: null })!
     one(r.html)
     expect(r.html).not.toContain("View the receipt")
     expect(r.text).toContain("You are getting this because a visit of yours was completed.")

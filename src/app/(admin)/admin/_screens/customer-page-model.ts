@@ -148,7 +148,8 @@ const invoiceRowOf = (i: ApiInvoiceRow): CustomerInvoiceRow => ({
 const timeOf = (v: Visit): string => timeWords(v) || "Any time"
 
 /** The job rows of the table: open work first, each with its next or last day, who has it, its stage and what has happened to the money. */
-export function jobTableRows(rows: readonly JobRow[], visits: readonly Visit[], today: string): CustomerJobRow[] {
+/** `hasCard`: the customer has a card on file. With none, nothing says a pass is charged by itself. */
+export function jobTableRows(rows: readonly JobRow[], visits: readonly Visit[], today: string, hasCard = false): CustomerJobRow[] {
   const day = dayOf(today, TIME_ZONE)
   return rows.map((r): CustomerJobRow => {
     const mine = visits.filter((v) => v.jobId === r.id && v.status !== "cancelled" && !v.skipped)
@@ -169,7 +170,7 @@ export function jobTableRows(rows: readonly JobRow[], visits: readonly Visit[], 
       status: STAGE_TONE[r.stage],
       statusLabel: STAGE_WORDS[r.stage],
       money,
-      ...(r.kind === "pass" && r.stage === "open" && day ? { note: "Charged after each visit" } : {}),
+      ...(r.kind === "pass" && r.stage === "open" && day && hasCard ? { note: "Charged after each visit" } : {}),
     }
   })
 }
@@ -221,7 +222,7 @@ export function customerPageOf({ client, data, today, invoices, quotes, replies 
   const name = fullName(client.firstName, client.lastName)
   const street = client.address ?? property?.address ?? ""
   const town = client.town || property?.town || ""
-  const jobs = withStreets(jobTableRows(mineRows, visits, today), soldJobs, client)
+  const jobs = withStreets(jobTableRows(mineRows, visits, today, Boolean(card)), soldJobs, client)
 
   const unpaidNow = tech ? 0 : unpaidOf(soldJobs, visits)
   const live = soldJobs.filter((j) => j.status !== "cancelled")

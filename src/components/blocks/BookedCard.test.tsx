@@ -16,7 +16,7 @@ describe("BookedCard", () => {
     expect(screen.getByText("123 Briggs St, Erie. The Trailhead crew is coming.")).toBeInTheDocument()
   })
 
-  it("is the clean wallet card for a Season Pass: the name, the status and the town and zones, with nothing dark over the art and no visits on it", () => {
+  it("is the clean wallet card for a Season Pass: the name, the status and the city and zones, with nothing dark over the art and no visits on it", () => {
     const { container } = render(<BookedCard service="Season Pass 2027" status="Reserved" detail="Erie · 8 zones" where="123 Briggs St, Erie" interactive={false} />)
     expect(screen.getByText("Season Pass 2027")).toBeInTheDocument()
     expect(screen.getByText("Reserved")).toBeInTheDocument()

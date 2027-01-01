@@ -74,7 +74,7 @@ describe("a repair booked online, moved, done, charged and refunded", () => {
     expect(r.jobs).toHaveLength(1)
     expect(r.properties).toHaveLength(1)
     expect(r.consents).toHaveLength(1)
-    expect(r.lines).toMatchObject([{ name: "Repair", quantity: 1, unitPrice: 145, visitId: out.visitId, cancelledAt: null }])
+    expect(r.lines).toMatchObject([{ name: "Sprinkler repair", quantity: 1, unitPrice: 145, visitId: out.visitId, cancelledAt: null }])
     expect(r.visits).toMatchObject([{ status: "scheduled", scheduledOn: open!.day, startTime: open!.start, startChosenBy: "customer" }])
     expect(r.events).toEqual(["card.saved", "consent", "job.sold", "note", "visit.scheduled"])
     expect(r.messages).toEqual(["booking-confirmation:email", "date-set:sms"])

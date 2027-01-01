@@ -73,7 +73,7 @@ export function EfficiencyReport({ days, bookings, today, since, onBack }: Effic
       figure("drive", "Driving per visit", (w) => w.drivePerVisit, driveWords, "Driving per visit"),
       figure("onSite", "Time at visits", (w) => w.onSite, onSiteWords, "Time at visits"),
       figure("taken", "Recommended taken", (w) => w.takenShare, takenCount, "Recommended taken"),
-      figure("oneTown", "Days in one town", (w) => w.oneTownDays, oneTownWords, "Days in one town"),
+      figure("oneTown", "Days in one city", (w) => w.oneTownDays, oneTownWords, "Days in one city"),
     ]
   }, [total])
   const band = [

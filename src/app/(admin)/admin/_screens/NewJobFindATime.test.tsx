@@ -49,7 +49,7 @@ const choose = (value: string) => userEvent.selectOptions(screen.getByLabelText(
 const sent = (a: { createVisit: { mock: { calls: unknown[][] } } }) => a.createVisit.mock.calls[0]![0]
 
 describe("Find a time in New job", () => {
-  it("asks the server for the customer's town and the chosen service, then lists the rows with the minutes each adds and marks exactly one Recommended", async () => {
+  it("asks the server for the customer's city and the chosen service, then lists the rows with the minutes each adds and marks exactly one Recommended", async () => {
     const actions = open()
     await choose("repair")
     expect(await screen.findByText("+14 min driving")).toBeInTheDocument()

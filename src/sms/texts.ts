@@ -46,8 +46,8 @@ const visitLinkTail = (key: EditableMessage["key"], v: VisitData["visit"], accou
   if (!url) return `Your ${ACCOUNT_NAME}: ${accountUrl}`
   if (key === "on-the-way") return `See your visit: ${url}`
   if (asked) return `Reply YES or pick another day: ${url}`
-  if (key === "date-confirm") return `Need to move it? You can until ${lastChangeDay(v.day, v.cutoffDays)}: ${url}`
-  if (key === "date-set") return `Need to move it? ${url}`
+  if (key === "date-confirm") return `Pick another day until ${lastChangeDay(v.day, v.cutoffDays)}: ${url}`
+  if (key === "date-set") return `Pick another day: ${url}`
   return sameDay ? `Doesn't work? Pick another day: ${url}` : `Need a different time? ${url}`
 }
 

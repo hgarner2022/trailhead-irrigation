@@ -37,12 +37,12 @@ const pricingFaqs = (p: Prices) => [
   {
     question: "How much does a spring sprinkler turn-on cost?",
     answer:
-      `Spring turn-on and system check is ${dollars(p.turnOn.price)} for up to ${p.turnOn.includedZones} zones, plus ${dollars(p.turnOn.extraZonePrice)} per additional zone. This includes turn-on, full system check, adjustments, leak check, controller programming, and a water efficiency check.`,
+      `Spring turn-on and system check is ${dollars(p.turnOn.price)} for up to ${p.turnOn.includedZones} zones, then ${dollars(p.turnOn.extraZonePrice)} a zone. This includes turn-on, full system check, adjustments, leak check, controller programming, and a water efficiency check.`,
   },
   {
     question: "How much does sprinkler winterization cost in Northern Colorado?",
     answer:
-      `Winterization (sprinkler blowout) costs ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, plus ${dollars(p.blowout.extraZonePrice)} for each additional zone. We recommend scheduling between late September and October, before the first hard freeze.`,
+      `Winterization (sprinkler blowout) costs ${dollars(p.blowout.price)} for up to ${p.blowout.includedZones} zones, then ${dollars(p.blowout.extraZonePrice)} a zone. We recommend scheduling between late September and October, before the first hard freeze.`,
     relatedLink: {
       href: "/blog/when-to-winterize-sprinklers-colorado",
       label: "Read the full winterization timing guide",
@@ -127,7 +127,7 @@ export default async function PricingPage() {
               icon={Sun}
               price={dollars(p.turnOn.price)}
               priceUnit={`up to ${p.turnOn.includedZones} zones`}
-              perZoneNote={`+${dollars(p.turnOn.extraZonePrice)} per additional zone`}
+              perZoneNote={`then ${dollars(p.turnOn.extraZonePrice)} a zone`}
               features={[
                 "Turn-on and full system check",
                 "Head adjustments and leak check",
@@ -141,12 +141,12 @@ export default async function PricingPage() {
               }}
             />
             <ServicePriceCard
-              title="Mid-season sprinkler inspection and tune-up"
+              title="Mid-season inspection"
               bookHref={bookLink(book, "inspection")}
               icon={Search}
               price={dollars(p.inspection.price)}
               priceUnit={`up to ${p.inspection.includedZones} zones`}
-              perZoneNote={`+${dollars(p.inspection.extraZonePrice)} per additional zone`}
+              perZoneNote={`then ${dollars(p.inspection.extraZonePrice)} a zone`}
               features={[
                 "Full system check and adjustments",
                 "Coverage gaps, clogged nozzles, zones running long",
@@ -166,7 +166,7 @@ export default async function PricingPage() {
               icon={Snowflake}
               price={dollars(p.blowout.price)}
               priceUnit={`up to ${p.blowout.includedZones} zones`}
-              perZoneNote={`+${dollars(p.blowout.extraZonePrice)} per additional zone`}
+              perZoneNote={`then ${dollars(p.blowout.extraZonePrice)} a zone`}
               features={[
                 "Every zone blown clear with compressed air",
               ]}
@@ -265,7 +265,7 @@ export default async function PricingPage() {
               className="mb-6"
             />
             <Link href="/contact" className={buttonVariants({ size: "lg" })}>
-              Get an installation quote
+              Request a quote
             </Link>
           </div>
         </div>

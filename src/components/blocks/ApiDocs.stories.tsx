@@ -17,7 +17,7 @@ const doc: OpenApiLike = {
   paths: {
     "/passes": {
       get: {
-        operationId: "passes.list", summary: "List passes, newest first. Filter by season, status, town or a timing preference.", tags: ["passes"], "x-scope": "read",
+        operationId: "passes.list", summary: "List passes, newest first. Filter by season, status, city or a Preference.", tags: ["passes"], "x-scope": "read",
         parameters: [
           { name: "season", in: "query", schema: { type: "integer" } },
           { name: "status", in: "query", schema: passProps.status },

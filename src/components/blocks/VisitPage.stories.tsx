@@ -50,7 +50,7 @@ type Story = StoryObj<typeof meta>
 
 const phone = { globals: { viewport: { value: "phone", isRotated: false } } } as const
 const laptop = { globals: { viewport: { value: "laptop", isRotated: false } } } as const
-const done = { pill: { status: "done" as const, label: "Done" }, reschedule: "no" as const, cancel: "no" as const, canCalendar: false, changeLine: null, priceLine: "", label: null }
+const done = { pill: { status: "done" as const, label: "Complete" }, reschedule: "no" as const, cancel: "no" as const, canCalendar: false, changeLine: null, priceLine: "", label: null }
 
 /** A Season Pass visit before the cut-off, the window not told yet. */
 export const BookedPhone: Story = { ...phone }
@@ -71,7 +71,7 @@ export const InstallPhone: Story = { ...phone, args: { model: { ...base, label: 
 /** A visit with no day yet: the model's own words (waitingDay), no Pick another day and no Text Ryan line; Cancel visit stays. */
 export const NoDayPhone: Story = {
   ...phone,
-  args: { model: { ...base, pill: { status: "needs-a-day", label: "Not scheduled yet" }, dayLine: "Not scheduled yet. We'll text you when Ryan has one.", dayHeading: "Not scheduled yet", dayDetail: "We'll text you when Ryan has one.", reschedule: "no", canCalendar: false, changeLine: null } },
+  args: { model: { ...base, pill: { status: "needs-a-day", label: "Unscheduled" }, dayLine: "Unscheduled. We'll text you when Ryan has one.", dayHeading: "Unscheduled", dayDetail: "We'll text you when Ryan has one.", reschedule: "no", canCalendar: false, changeLine: null } },
   play: async ({ canvas }) => {
     await expect(canvas.queryByText("To pick another day, text Ryan.")).toBeNull()
     await expect(canvas.queryByRole("link", { name: /Text Ryan/ })).toBeNull()

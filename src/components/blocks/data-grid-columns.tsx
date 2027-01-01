@@ -63,7 +63,7 @@ export function nextVisitSortKey(pass: Pass): string | undefined {
 
 export const passColumns: GridColumnDef<Pass>[] = [
   { id: "name", accessorFn: (pass) => fullName(pass.firstName, pass.lastName), header: "Name" },
-  { id: "town", accessorKey: "town", header: "Town" },
+  { id: "town", accessorKey: "town", header: "City" },
   { id: "zones", accessorKey: "zones", header: "Zones", meta: { align: "right" } },
   visitColumn("turn-on", "Turn-on"),
   visitColumn("inspection", "Inspection"),

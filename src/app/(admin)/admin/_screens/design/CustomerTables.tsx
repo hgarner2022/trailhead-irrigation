@@ -30,7 +30,7 @@ export const sortInvoices = (rows: readonly CustomerInvoiceRow[]): CustomerInvoi
 }
 export const sortPayments = (rows: readonly CustomerPaymentRow[]): CustomerPaymentRow[] => [...rows].sort((a, b) => b.sortDay.localeCompare(a.sortDay))
 
-const dayText = (r: CustomerJobRow) => (r.day ? `${r.day.label}, ${r.day.time}` : "No day yet")
+const dayText = (r: CustomerJobRow) => (r.day ? `${r.day.label}, ${r.day.time}` : "Unscheduled")
 const JOB_CARD: GridCardSlots = { line: ["whoText"], state: "status", when: ["dayText"], money: "billing" }
 const HIDDEN = ["dayText", "whoText"]
 // a customer with more than one property: each job says its street
@@ -61,7 +61,7 @@ export function JobsTable({ rows }: { rows: readonly CustomerJobRow[] }) {
               <span className={QUIET}>{r.day.time}</span>
             </span>
           ) : (
-            <span className="text-muted-foreground">No day yet</span>
+            <span className="text-muted-foreground">Unscheduled</span>
           ),
       },
       { id: "who", accessorFn: (r) => r.who ?? "No one yet", header: "Who", cell: ({ row: { original: r } }) => (r.who ? r.who.split(" ")[0]! : <span className="text-muted-foreground">No one yet</span>) },
