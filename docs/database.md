@@ -4,7 +4,17 @@ Postgres on Neon, Drizzle ORM. The schema is `src/db/schema.ts`; migrations are 
 
 ## Apply the migrations (Neon)
 
-The deploy does it. `npm run build` runs `scripts/db-migrate-on-build.mjs` first, which applies `drizzle/*.sql` when `DATABASE_URL` is set (it is, on Vercel's production builds; it is empty on a laptop, where the step skips). **On Vercel only a production build migrates and seeds (Dec 28 2026):** a preview build is given the same `DATABASE_URL`, so it leaves the database alone (`scripts/db-migrate-guard.mjs`); a preview of a branch that adds a column runs against the schema `main` has until it merges. `MIGRATE_ON_PREVIEW=on` is for a preview that has a database of its own. `src/db/migration-order.test.ts` fails a pull request whose migration is dated before one already on `main`, because drizzle would skip it without an error. When `SEED_ADMINS` is also set in the project's production environment, the seed runs after the migrations; both are idempotent, so every deploy may run them. Neon's variables are marked Sensitive in Vercel, so `npx vercel env pull` writes them empty: that is why the build, not a laptop, applies migrations.
+The deploy does it. `npm run build` runs `scripts/db-migrate-on-build.mjs` first, which applies `drizzle/*.sql` to the database the build is allowed to use. On a production build that is `DATABASE_URL` (empty on a laptop, where the step skips). `src/db/migration-order.test.ts` fails a pull request whose migration is dated before one already on `main`, because drizzle would skip it without an error. When `SEED_ADMINS` is also set, the seed runs after the migrations; both are idempotent, so every deploy may run them. Neon's variables are marked Sensitive in Vercel, so `npx vercel env pull` writes them empty: that is why the build, not a laptop, applies migrations.
+
+## Previews never use the live database (Jan 1 2027)
+
+One rule, `databaseUrlOf` (`src/db/url.ts` for the app, `scripts/db-url.mjs` for the build scripts; `src/db/url.test.ts` holds the two equal):
+
+- **Production on Vercel** reads `DATABASE_URL`, the live database.
+- **Every other deployment on Vercel** (a pull request's preview) reads `PREVIEW_DATABASE_URL` and nothing else. While it is unset the preview has NO database: the marketing pages draw with their typed defaults and a page that needs data fails. It never falls back to `DATABASE_URL`, whatever that holds in the Preview environment.
+- **Off Vercel** (a laptop, CI, the end-to-end stack) it is `DATABASE_URL`, as before.
+
+`PREVIEW_DATABASE_URL` is a separate Neon project connected to the Preview environment only, with the variable prefix `PREVIEW_` (so it holds made-up data and no customer's). Every preview shares it. A preview build migrates and seeds it; a failure there is printed and the build goes on, so two branches that disagree about the test schema never block a pull request (reset the test database in Neon when it drifts). `MIGRATE_ON_PREVIEW` is gone: it migrated whatever `DATABASE_URL` held. The rule rests on Vercel's own `VERCEL` and `VERCEL_ENV` variables being exposed to the build and the functions (Project Settings, Environment Variables, "Automatically expose System Environment Variables", on by default): do not turn that off.
 
 ### By hand, if ever needed
 

@@ -53,10 +53,13 @@ describe("the two places that read it", () => {
   it("sends the Neon driver to this machine when it is set, and not on Vercel", async () => {
     process.env.E2E_NEON_PROXY_URL = "http://127.0.0.1:4011"
     process.env.VERCEL = "1"
+    // production: a preview on Vercel has no DATABASE_URL to read at all (src/db/url.ts)
+    process.env.VERCEL_ENV = "production"
     await (await import("@/db")).db()
     expect(neonConfig.fetchEndpoint).toBe(original)
     vi.resetModules()
     delete process.env.VERCEL
+    delete process.env.VERCEL_ENV
     ;(await import("@/db")).db()
     expect(typeof neonConfig.fetchEndpoint === "function" && neonConfig.fetchEndpoint("h", 443)).toBe("http://127.0.0.1:4011/sql")
   })
