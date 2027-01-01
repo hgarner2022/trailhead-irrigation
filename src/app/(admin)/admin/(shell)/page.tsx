@@ -21,5 +21,5 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // an old `?job=<id>` address is the job's own page now
   if (job) redirect(jobUrl(job))
   const data = await getAdminData("live")
-  return <HomeScreen tech={isTechPrincipal(principal)} data={data} today={new Date().toISOString()} onAttentionAction={attentionAction} onDismiss={dismissAttention} onAnswerTimeOff={answerTimeOff} visitActions={visitActions} jobActions={jobActions} defaultCustomerId={customer} defaultJobId={job} defaultVisitId={visit} />
+  return <HomeScreen needs={{}} tech={isTechPrincipal(principal)} data={data} today={new Date().toISOString()} onAttentionAction={attentionAction} onDismiss={dismissAttention} onAnswerTimeOff={answerTimeOff} visitActions={visitActions} jobActions={jobActions} defaultCustomerId={customer} defaultJobId={job} defaultVisitId={visit} />
 }

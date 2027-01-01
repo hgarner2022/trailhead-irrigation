@@ -25,7 +25,7 @@ import { jobIdOfPass } from "@/lib/admin/links"
 // What Hannah opens to, as Today (17 Nov 2026, after Jobber's "Today's appointments": "a variation of this, today's visits in our
 // language, a little bit more useful"; the words are docs/plans/2026-11-18-admin-holistic-design.md, 5.1): the header ("Today" over the date), then the Today money strip (what is on today, what is done, what is ahead,
 // what the done visits owe, and View schedule), then today's jobs in three groups or by person beside the map, then Needs action
-// ("what needs me"), grouped by cause, every row with its button and Dismiss and opening its record in the panel over Home. Reports keeps everything else. Pure composition over
+// ("what needs me"): one line per kind of work with its count, opening to its rows, and the news under it as Updates (Jan 1 2027); every row has its button and opens its record in the panel over Home. Reports keeps everything else. Pure composition over
 // `data` and a fixed `today`; the route's page.tsx supplies both. Server component; the rows, the toggle and the map are client
 // code. The map folds under the groups on a phone.
 
@@ -50,6 +50,8 @@ export interface HomeScreenProps {
   /** the customer panel's marketing opt-out */
   /** rows drawn above the Needs action list (the prototype's request and quote rows, `RequestRows`); nothing in the app passes it yet */
   needsActionLead?: React.ReactNode
+  /** Needs action as one line per kind with the news apart as Updates (docs/plans/2027-01-01-home-needs-action-research.md): the live page passes `{}`; a story fixes when Updates was last seen and which lines are open. Absent, the old flat list. */
+  needs?: { updatesSeenAt?: string; defaultOpen?: readonly string[] }
   /** the record open on first render, from `?customer=`, `?job=` or `?visit=` in the address */
   defaultCustomerId?: string
   defaultJobId?: string
@@ -58,7 +60,7 @@ export interface HomeScreenProps {
   onOpenVisit?: (visitId: string) => void
 }
 
-export function HomeScreen({ data, today, readOnly = false, tech = false, onAttentionAction, onDismiss, onAnswerTimeOff, visitActions, jobActions, needsActionLead, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
+export function HomeScreen({ data, today, readOnly = false, tech = false, onAttentionAction, onDismiss, onAnswerTimeOff, visitActions, jobActions, needsActionLead, needs, defaultCustomerId, defaultJobId, defaultVisitId, onOpenVisit }: HomeScreenProps) {
   const view = todayView(data, today)
   const money = todayMoney(data.visits, (v) => visitPrice(data, v), today)
   // With nothing today the screen says when the next visits are, once, as a link to that day.
@@ -97,7 +99,7 @@ export function HomeScreen({ data, today, readOnly = false, tech = false, onAtte
             </CardHeader>
             <CardContent>
               {needsActionLead}
-              <HomeNeeds requests={data.timeOffRequests} onAnswer={onAnswerTimeOff} items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} noDismiss={tech} />
+              <HomeNeeds grouped={Boolean(needs)} updatesSeenAt={needs?.updatesSeenAt} defaultOpen={needs?.defaultOpen} requests={data.timeOffRequests} onAnswer={onAnswerTimeOff} items={attention} now={today} onAction={readOnly ? undefined : onAttentionAction} onDismiss={readOnly ? undefined : onDismiss} readOnly={readOnly} noDismiss={tech} />
             </CardContent>
           </Card>
         </Grid>

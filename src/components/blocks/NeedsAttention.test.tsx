@@ -99,11 +99,11 @@ describe("NeedsAttention", () => {
     expect(onAction).toHaveBeenCalledWith(row)
   })
 
-  it("a failed card on a job with no pass opens the customer, since the card link already went by email", () => {
+  it("a failed card is the customer's: the row opens the customer and its button sends their card link", () => {
     const row: Attention = { kind: "charge-failed", key: "c1@t", customerId: "c 1", message: "The card for Nora Vale didn't go through; Nora has the update link", since: "2026-11-17T19:00:00Z" }
     render(<NeedsAttention items={[row]} now={now} />)
     expect(screen.getByRole("link").getAttribute("href")).toBe("/admin/customers/c%201")
-    expect((document.querySelector('[data-slot="attention-action"]') as HTMLElement).textContent).toBe("Open customer")
+    expect((document.querySelector('[data-slot="attention-action"]') as HTMLElement).textContent).toBe("Send card link")
   })
 
   it("names an overdue invoice, opens its job and offers Remind; a tech reads it with no button", () => {

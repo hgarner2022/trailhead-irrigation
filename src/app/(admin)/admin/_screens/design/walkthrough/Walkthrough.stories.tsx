@@ -567,10 +567,10 @@ export const NeedsActionOpenVisit: Story = { name: "Needs action, Open visit", a
     await userEvent.click(await needsButton(canvasElement, "Open visit"))
     await waitFor(() => expect(route(canvasElement)).toMatch(/^job:job-f4/))
   } }
-export const NeedsActionOpenCustomer: Story = { name: "Needs action, Open customer", args: { start: { screen: "home" } }, globals: laptop, tags: HIDDEN,
+// A failed card is the customer's own row (Jan 1 2027): its button is Send card link, and the row itself opens the customer.
+export const NeedsActionOpenCustomer: Story = { name: "Needs action, a failed card opens the customer", args: { start: { screen: "home" } }, globals: laptop, tags: HIDDEN,
   play: async ({ canvasElement }) => {
-    await userEvent.click(await needsButton(canvasElement, "Open customer"))
-    await waitFor(() => expect(route(canvasElement)).toBe("customer:other-christopher-bishop"))
+    await expect(await within(canvasElement).findByRole("link", { name: /didn't go through/ })).toHaveAttribute("href", expect.stringContaining("/admin/customers/other-christopher-bishop"))
   } }
 export const NeedsActionRetry: Story = { name: "Needs action, Retry", args: { start: { screen: "home" } }, globals: laptop, tags: HIDDEN,
   play: async ({ canvasElement }) => {

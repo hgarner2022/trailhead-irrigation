@@ -12,7 +12,6 @@ import { consentsRecord } from "@/api/v1/customers/handlers"
 import { eventsNote } from "@/api/v1/events/handlers"
 import { invoicesRemind } from "@/api/v1/invoices/handlers"
 import { propertiesAtAddress, propertiesCreate, propertiesUpdate } from "@/api/v1/properties/handlers"
-import { customersSendCardUpdateLink } from "@/api/v1/customers/card-link"
 import { passesAddInspection, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesSkipVisit, passesUpdatePreference } from "@/api/v1/passes/handlers"
 import { servicesDeactivate, servicesDelete, servicesUpdate } from "@/api/v1/services/handlers"
 import { areasCreate, areasDelete, areasUpdate } from "@/api/v1/areas/handlers"
@@ -24,7 +23,8 @@ import type { YardChanges } from "@/app/(admin)/admin/_screens/visit-actions-typ
 import type { Attention, OrganizationSettings, ServiceItem, TimingPreference, Town } from "@/lib/admin/types"
 import { ctxFromSession } from "@/lib/admin/api-ctx"
 import { requireAdmin } from "@/lib/auth/guard"
-import { jobUrl } from "@/lib/admin/links"
+import { customerUrl, jobUrl } from "@/lib/admin/links"
+import { customersSendCardUpdateLink } from "@/api/v1/customers/card-link"
 import { retryQueueTasks } from "@/lib/admin/queue-retry"
 import { timelineOf, type TimelineLine } from "@/lib/events/timeline"
 import { act, adminOnly, failure, nothing, type ActionOutcome } from "./act"
@@ -170,6 +170,11 @@ export const addNote = async (about: "customer" | "property" | "job" | "visit" |
 export async function attentionAction(item: Attention): Promise<ActionOutcome | { ok: true; data: undefined; message: string }> {
   await requireAdmin()
   // A card that failed on a one-off job has no pass to send the link for: the row opens the visit, where the other ways to pay are.
+  // A failed card is the customer's (one row per customer, pass or not): the link is the customer's own.
+  if (item.kind === "charge-failed" && item.customerId && !item.passId) {
+    const sent = await act((ctx) => callApi(ctx, customersSendCardUpdateLink, { id: item.customerId! }))
+    return sent.ok ? { ok: true, data: undefined, message: "Card update link sent." } : sent
+  }
   if ((item.kind === "charge-failed" || item.kind === "card-expiring" || item.kind === "no-card") && item.passId) {
     const sent = await act((ctx) => callApi(ctx, passesSendCardUpdateLink, { id: item.passId }))
     return sent.ok ? { ok: true, data: undefined, message: "Card update link sent." } : sent
@@ -207,6 +212,8 @@ export async function attentionAction(item: Attention): Promise<ActionOutcome | 
   // A job that is complete and unpaid carries the visit that is unpaid in `visitId`, so it opens on Visits like any visit row, where the panel's Record the payment (or Send an invoice) asks how the money came.
   if (item.visitId) redirect(`/admin/schedule?visit=${encodeURIComponent(item.visitId)}`)
   if (item.passId) redirect(item.jobId ? jobUrl(item.jobId) : "/admin/jobs")
+  // a row about a customer and nothing else (a text that was not delivered, with no visit) opens the customer
+  if (item.customerId) redirect(customerUrl(item.customerId))
   redirect("/admin/schedule")
 }
 

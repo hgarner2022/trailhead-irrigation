@@ -189,3 +189,10 @@ export async function explained<T>(page: Page, what: string, step: () => Promise
     throw new Error(`${message}\n\n--- what was on the page when "${what}" failed ---\n${report}`, { cause: error })
   }
 }
+
+/** Home's Needs action is one folded line per kind, and the news is the Updates line (Jan 1 2027): open a line by its id (`NEED_GROUPS` in src/lib/admin/needs-groups.ts, or "updates") before reading a row in it. Leaves an open line open. */
+export async function openHomeLine(page: Page, id: string): Promise<void> {
+  const line = page.locator(`[data-group="${id}"] details`)
+  await line.waitFor()
+  if (!(await line.evaluate((d) => (d as HTMLDetailsElement).open))) await line.locator("summary").click()
+}

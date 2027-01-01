@@ -1,5 +1,5 @@
 import { COMPANY_NUMBER, CUSTOMERS, ORG_ID, OWNER, TECH, VISIT_IDS, dayFromToday, workdayFromToday } from "./harness/data"
-import { drainQueue, expect, orRecover, postTwilio, settled, signIn, sql, test } from "./fixtures"
+import { drainQueue, expect, orRecover, postTwilio, settled, signIn, sql, test, openHomeLine } from "./fixtures"
 
 test.beforeEach(async ({ page }) => {
   await signIn(page, OWNER.email, "/admin")
@@ -197,6 +197,7 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
   expect(visits.map((v) => v.kind).sort()).toEqual(["blowout", "turn-on"])
   await page.goto("/admin")
   await settled(page)
+  await openHomeLine(page, "updates")
   await expect(page.getByText("New Season Pass: Rosa, Erie, 8 zones")).toBeVisible()
   // The confirmation is in the log, never sent.
   await drainQueue()
@@ -214,6 +215,7 @@ test("an inbound text shows in Messages with the unread badge and a Home row, an
 
   await settled(page)
   await expect(page.getByRole("button", { name: /^Messages, \d+ unread$/ })).toBeVisible()
+  await openHomeLine(page, "texts")
   await expect(page.getByRole("link", { name: /Customer text: Tom Okafor texted: Can you come Thursday instead\?/ })).toBeVisible()
 
   await page.getByRole("button", { name: /^Messages/ }).click()
@@ -266,6 +268,7 @@ test("A contact form post becomes a request, a quote the customer approves, and 
   // Home shows it, and the row opens the request's own page
   await page.goto("/admin")
   await settled(page)
+  await openHomeLine(page, "requests")
   await page.getByRole("link", { name: /New request from Gwen Alder, Christmas lights/ }).click()
   await expect(page).toHaveURL(new RegExp(`/admin/requests/${saved!.id}$`))
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Gwen Alder")
@@ -335,6 +338,7 @@ test("A contact form post becomes a request, a quote the customer approves, and 
   await expect(page.getByRole("link", { name: "Open job" })).toHaveAttribute("href", `/admin/jobs/${job!.id}`)
   await page.goto("/admin")
   await settled(page)
+  await openHomeLine(page, "updates")
   await page.getByRole("link", { name: new RegExp(`Gwen Alder approved quote ${made!.number}, \\$1,200`) }).click()
   await expect(page).toHaveURL(new RegExp(`/admin/quotes/${made!.id}$`))
 

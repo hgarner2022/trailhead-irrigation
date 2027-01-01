@@ -4,6 +4,7 @@ import type { AdminData, Attention, Visit } from "@/lib/admin/types"
 import { expect, within } from "storybook/test"
 import { EMPTY_SETTINGS } from "@/lib/admin/empty-settings"
 import { AdminShell } from "@/components/blocks/AdminShell"
+import { BUSY_NOW, BUSY_SEEN, busyYear } from "@/lib/admin/fixtures/needs-busy-year"
 import { HomeScreen } from "./HomeScreen"
 
 const STORE = "trailhead.home.today-view"
@@ -257,3 +258,21 @@ export const ActiveVisitPanel: Story = {
   },
 }
 export const ActiveVisitPanelPhone: Story = { args: { data: withActive, defaultVisitId: "b3" }, globals: { viewport: { value: "phone", isRotated: false } } }
+
+/**
+ * PROTOTYPE for Hannah's review (docs/plans/2027-01-01-home-needs-action-research.md): Needs action as one line per kind of work with its count and dollars, the most urgent first, and the news
+ * folded under it as Updates. The rows are the shape of the simulated season's November (about 100 of them): the whole list fits under Today.
+ */
+export const NeedsGrouped: Story = {
+  args: { data: { ...busy, attention: busyYear }, today: BUSY_NOW, needs: { updatesSeenAt: BUSY_SEEN } },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+}
+
+/** The same with one line open: its rows, the longest waiting first, each with its one button. */
+export const NeedsGroupedOpen: Story = {
+  args: { data: { ...busy, attention: busyYear }, today: BUSY_NOW, needs: { updatesSeenAt: BUSY_SEEN, defaultOpen: ["past-due"] } },
+  globals: { viewport: { value: "laptop", isRotated: false } },
+}
+
+export const NeedsGroupedPhone: Story = { args: NeedsGrouped.args, globals: { viewport: { value: "phone", isRotated: false } } }
+export const NeedsGroupedOpenPhone: Story = { args: { ...NeedsGroupedOpen.args, needs: { updatesSeenAt: BUSY_SEEN, defaultOpen: ["updates"] } }, globals: { viewport: { value: "phone", isRotated: false } } }

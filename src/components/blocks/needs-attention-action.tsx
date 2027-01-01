@@ -50,14 +50,14 @@ export interface AttentionActionProps {
   noDismiss?: boolean
 }
 
-/** The row's button: a Card not charged row names the amount it will charge; a failed card on a job with no pass can only be opened. */
+/** The row's button: a Card not charged row names the amount it will charge. */
 export const attentionLabel = (item: Attention): string => {
   // The one row about the sending number (many texts, one cause) opens Settings, where Messages explains it.
   if (item.kind === "text-undelivered" && item.key === NUMBER_ROW_KEY) return "Open Settings"
   if (item.kind === "charge-not-pressed" && item.amount) return `Charge $${item.amount.toLocaleString("en-US")}`
   // a reply has no button: the whole row opens its thread
   if (item.kind === "text-reply") return "Open customer"
-  const base = item.kind === "charge-failed" && !item.passId ? "Open" : ACTION_LABELS[item.kind]
+  const base = ACTION_LABELS[item.kind]
   // a button names what it opens: the visit, the job or the customer the row is about (the choice `attentionRecord` makes in NeedsAttention.tsx)
   if (base === "Open" || base === "Open job") {
     if (item.visitId) return "Open visit"

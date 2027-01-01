@@ -706,7 +706,7 @@ export interface Attention {
   visitId?: string
   /** the job an owed row, or an overdue invoice's row, is about */
   jobId?: string
-  /** whole dollars: what a Charge not pressed row's button will charge */
+  /** whole dollars the row is about: what a Card not charged row's button will charge; the grouped list (`needsView`) adds a kind's rows up when every one carries it */
   amount?: number
   /** the invoice an overdue row is about: what Remind sends the reminder of */
   invoiceId?: string
@@ -714,6 +714,8 @@ export interface Attention {
   customerId?: string
   message: string
   since: string
+  /** the row shows no "3 days ago": what it waits on is a date ahead (a card that expires), and `since` only orders it */
+  noAge?: boolean
   /** a queue failure: the task kind, and the queue rows Retry puts back in line */
   queueKind?: string
   queueIds?: string[]

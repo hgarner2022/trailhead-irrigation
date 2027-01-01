@@ -102,7 +102,8 @@ describe("getLiveAdminData", () => {
 
   it("raises attention rows for a failed card and a failed queue item", () => {
     expect(data.attention).toEqual(expect.arrayContaining([
-      expect.objectContaining({ kind: "charge-failed", passId: "job_p3" }),
+      // one row per customer, named: the card is the customer's, not the pass's
+      expect.objectContaining({ kind: "charge-failed", customerId: expect.any(String), message: expect.stringMatching(/^The card for .+ didn't go through; .+ has the update link$/) }),
       expect.objectContaining({ kind: "jobs-failed", message: expect.stringContaining("429") }),
     ]))
   })

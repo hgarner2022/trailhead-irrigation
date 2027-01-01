@@ -439,7 +439,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   for (const v of all) {
     const j = jobOfVisit(v)
     if (!j || j.kind !== "pass" || !appIds.has(v.id) || v.status !== "completed" || cardOf.has(v.clientId) || j.invoice || visitPaid(v) || unpaidOf(v) <= 0) continue
-    out.push({ kind: "owed", key: v.id, jobId: j.id, visitId: v.id, message: `${possessive(v.clientName)} ${KIND_WORDS[v.kind] ?? "visit"} is complete, $${unpaidOf(v)} unpaid`, since: instantOf(v.completedOn ?? i.today, "12:00") })
+    out.push({ kind: "owed", key: v.id, jobId: j.id, visitId: v.id, amount: unpaidOf(v), message: `${possessive(v.clientName)} ${KIND_WORDS[v.kind] ?? "visit"} is complete, $${unpaidOf(v)} unpaid`, since: instantOf(v.completedOn ?? i.today, "12:00") })
   }
   for (const v of all) {
     const j = jobOfVisit(v)
@@ -459,7 +459,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
     if (owed <= 0) continue
     const unpaid = done.filter((v) => !visitPaid(v) && !visitRefunded(v))
     const last = latest(unpaid.length ? unpaid : done)
-    out.push({ kind: "owed", key: j.id, jobId: j.id, visitId: last.id, message: `${possessive(last.clientName)} ${KIND_WORDS[last.kind] ?? "visit"} is complete, $${owed} unpaid`, since: instantOf(last.completedOn ?? i.today, "12:00") })
+    out.push({ kind: "owed", key: j.id, jobId: j.id, visitId: last.id, amount: owed, message: `${possessive(last.clientName)} ${KIND_WORDS[last.kind] ?? "visit"} is complete, $${owed} unpaid`, since: instantOf(last.completedOn ?? i.today, "12:00") })
   }
   // An overdue invoice, one row per invoice: open (not paid, not canceled; `SoldJob.invoice` is only ever an open one) with its due day before today. Remind sends the reminder.
   // The key carries the due day, so a dismissed row is gone for that due day only.
@@ -467,7 +467,7 @@ function visitRows(i: ShapeInput, app: Visit[], all: Visit[], jobs: SoldJob[] = 
   for (const j of jobs) {
     const bill = j.money && j.money.owed <= 0 ? undefined : j.invoice
     if (!bill || bill.dueOn >= i.today) continue
-    out.push({ kind: "overdue", key: `invoice-${bill.id}@${bill.dueOn}`, invoiceId: bill.id, jobId: j.id, customerId: j.customerId, message: `${possessive(names.get(j.customerId) ?? "A customer")} invoice of $${bill.total} was due ${shortDate(bill.dueOn)}`, since: instantOf(bill.dueOn, "12:00") })
+    out.push({ kind: "overdue", key: `invoice-${bill.id}@${bill.dueOn}`, invoiceId: bill.id, jobId: j.id, customerId: j.customerId, amount: bill.total, message: `${possessive(names.get(j.customerId) ?? "A customer")} invoice of $${bill.total} was due ${shortDate(bill.dueOn)}`, since: instantOf(bill.dueOn, "12:00") })
   }
   // Waiting on customer (the Nov 18 design's Home row, docs/plans/2026-11-18-admin-holistic-design.md 5.1): a visit Ryan moved to a property that must be home, whose text asked the customer to reply YES, until
   // they answer or the office clears it (`waitingVisitIds`, read from the events). One row per visit, keyed by the visit and its day, so a dismissal lasts until the visit moves again; it waits since the move.
@@ -492,12 +492,10 @@ export function attention(i: ShapeInput, passes: Pass[], visitRows: Attention[] 
   for (const p of passes)
     if (p.status === "pending" && p.createdAt && i.now.getTime() - Date.parse(p.createdAt) > 60 * 60_000)
       out.push({ kind: "pending-pass", key: p.id, passId: p.id, message: `${p.firstName} started ${p.number} and has not paid`, since: p.createdAt })
-  for (const p of passes) {
-    if (p.status !== "cancelled" && p.cardFailedAt) out.push({ kind: "charge-failed", key: `${p.id}@${p.cardFailedAt}`, passId: p.id, message: `The card on ${p.number} didn't go through; ${p.firstName} has the update link`, since: p.cardFailedAt })
-  }
-  // A card that failed for a customer with no Season Pass (a one-off job): the pass rows above cover a pass holder, and the customer has the card link by email.
+  // A card that failed, ONE row per customer whatever they hold (Jan 1 2027: a customer with this season's pass and the next one read twice, and the row named the pass, not the person). The card is the
+  // customer's, so the row is too: it opens the customer and Send card link emails the customer's own link. A customer whose only passes are canceled and who has no other work still reads here while the card says failed.
   for (const c of i.customers) {
-    if (!c.hasPass && c.card?.failedAt) out.push({ kind: "charge-failed", key: `${c.id}@${c.card.failedAt}`, customerId: c.id, message: `The card for ${fullName(c.firstName, c.lastName ?? undefined)} didn't go through; ${c.firstName} has the update link`, since: c.card.failedAt })
+    if (c.card?.failedAt) out.push({ kind: "charge-failed", key: `${c.id}@${c.card.failedAt}`, customerId: c.id, message: `The card for ${fullName(c.firstName, c.lastName ?? undefined)} didn't go through; ${c.firstName} has the update link`, since: c.card.failedAt })
   }
   for (const a of i.alerts ?? []) {
     // A no-card row goes away once the visit is paid (the money was recorded) or its pass is gone.
@@ -546,9 +544,13 @@ export function attention(i: ShapeInput, passes: Pass[], visitRows: Attention[] 
     const row: QueueAttention = { kind: "jobs-failed", key: `${q.kind}@${iso(q.updatedAt)}`, message: `A ${q.kind} task ${q.status === "failed" ? "gave up" : "is retrying"}: ${q.lastError ?? "no error recorded"}`, since: iso(q.updatedAt), queueKind: q.kind, ...(q.id ? { queueIds: [q.id] } : {}), cause: causeOf(q.lastError) }
     out.push(row)
   }
+  // A card that expires before the blowout, ONE row per customer, named (Jan 1 2027). It has no age: it waits from the month the card ends, so the soonest to expire is first in its group and no row says "just now".
+  const expiring = new Set<string>()
   for (const p of passes) {
-    if (p.status === "active" && p.cardExpires && p.cardExpires < seasonMonthEnd("blowout", p.season, p.timing).slice(0, 7) && !p.cardFailedAt)
-      out.push({ kind: "card-expiring", key: p.id, passId: p.id, message: `The card on ${p.number} expires before the ${timingMonthName("blowout", p.timing)} blowout`, since: iso(i.now) })
+    if (p.status === "active" && p.cardExpires && p.cardExpires < seasonMonthEnd("blowout", p.season, p.timing).slice(0, 7) && !p.cardFailedAt && !expiring.has(p.clientId)) {
+      expiring.add(p.clientId)
+      out.push({ kind: "card-expiring", key: p.id, passId: p.id, customerId: p.clientId, noAge: true, message: `The card for ${fullName(p.firstName, p.lastName)} expires before the ${timingMonthName("blowout", p.timing)} blowout`, since: `${p.cardExpires}-01T00:00:00Z` })
+    }
   }
   const ap = new Map(i.passes.map((p) => [p.id, p]))
   for (const p of passes) {

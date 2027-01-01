@@ -34,11 +34,14 @@ export interface NeedsAttentionProps {
   readOnly?: boolean
   /** a tech's rows: each keeps its button and has no Dismiss */
   noDismiss?: boolean
+  /** when given, only rows of these kinds keep Dismiss (the grouped list: a row leaves when its work is done, and only a kind nothing else can clear is dismissed) */
+  dismissKinds?: ReadonlySet<Attention["kind"]>
   className?: string
 }
 
-const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: string }> = {
-  "new-pass": { icon: BadgeCheck, tone: "bg-success/10 text-success", name: "New pass" },
+/** Each kind's icon, its colour and its name; the grouped list (`NeedsGroups`) reads the same table. */
+export const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: string }> = {
+  "new-pass": { icon: BadgeCheck, tone: "bg-stone text-muted-foreground", name: "New pass" },
   "charge-failed": { icon: CreditCard, tone: "bg-warning/10 text-warning", name: "Card failed" },
   "charge-not-pressed": { icon: CreditCard, tone: "bg-warning/10 text-warning", name: "Card not charged" },
   "no-card": { icon: CreditCard, tone: "bg-warning/10 text-warning", name: "No card" },
@@ -57,7 +60,7 @@ const KINDS: Record<Attention["kind"], { icon: LucideIcon; tone: string; name: s
   "quote-request": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote request" },
   "quote-decided": { icon: ClipboardList, tone: "bg-primary/10 text-primary-dark", name: "Quote decided" },
   "quote-deposit": { icon: ClipboardList, tone: "bg-warning/10 text-warning", name: "Deposit" },
-  scheduled: { icon: CalendarCheck, tone: "bg-success/10 text-success", name: "Schedule run" },
+  scheduled: { icon: CalendarCheck, tone: "bg-stone text-muted-foreground", name: "Schedule run" },
   unplaced: { icon: CalendarX, tone: "bg-warning/10 text-warning", name: "Unscheduled" },
   // neutral, as the visit's own Waiting on customer pill is (the Nov 18 design's default); the clock is the calendar legend's mark for it
   waiting: { icon: Clock3, tone: "bg-stone text-muted-foreground", name: "Waiting on customer" },
@@ -108,9 +111,11 @@ function Row({ item, now, onAction, onDismiss, readOnly, noDismiss }: { item: At
           {name && !item.message.startsWith(`${name}:`) && <span className="sr-only">{`${name}: `}</span>}
           {item.message}
         </span>
-        <time dateTime={item.since} className="type-admin-meta text-muted-foreground">
-          {relativeTime(item.since, now)}
-        </time>
+        {!item.noAge && (
+          <time dateTime={item.since} className="type-admin-meta text-muted-foreground">
+            {relativeTime(item.since, now)}
+          </time>
+        )}
       </span>
     </>
   )
@@ -136,7 +141,7 @@ function Row({ item, now, onAction, onDismiss, readOnly, noDismiss }: { item: At
   )
 }
 
-export function NeedsAttention({ items, now, onAction, onDismiss, readOnly, noDismiss, className }: NeedsAttentionProps) {
+export function NeedsAttention({ items, now, onAction, onDismiss, readOnly, noDismiss, dismissKinds, className }: NeedsAttentionProps) {
   if (items.length === 0) {
     return <EmptyState className={className} title="Nothing needs you." line="Failed cards, unscheduled jobs and late jobs show up here." />
   }
@@ -144,7 +149,7 @@ export function NeedsAttention({ items, now, onAction, onDismiss, readOnly, noDi
   return (
     <ul data-slot="needs-attention" className={cn("divide-y divide-border", className)}>
       {items.map((item, i) => (
-        <Row key={`${item.kind}-${item.key ?? item.passId ?? i}`} item={item} now={at} onAction={onAction} onDismiss={onDismiss} readOnly={readOnly} noDismiss={noDismiss} />
+        <Row key={`${item.kind}-${item.key ?? item.passId ?? i}`} item={item} now={at} onAction={onAction} onDismiss={onDismiss} readOnly={readOnly} noDismiss={noDismiss || (dismissKinds ? !dismissKinds.has(item.kind) : false)} />
       ))}
     </ul>
   )
