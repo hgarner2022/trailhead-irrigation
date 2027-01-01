@@ -46,6 +46,11 @@ export async function organizationOfEvent(db: Database, event: Stripe.Event): Pr
       const pass = await resolvePassJobAnywhere(db, passId)
       if (pass) return pass.organizationId
     }
+    // A card link sent to a customer with no pass (the account's "Update your card", the customer page's Send card link, a one-off visit's declined card) names our customer, not a pass.
+    if (event.type === "checkout.session.completed" && obj.metadata?.purpose === "card-update" && obj.metadata.customerId) {
+      const [owner] = await db.select({ org: s.customer.organizationId }).from(s.customer).where(eq(s.customer.id, obj.metadata.customerId))
+      if (owner) return owner.org
+    }
     if (event.type.startsWith("payment_intent.") && obj.id) {
       const [c] = await db.select({ org: s.charge.organizationId }).from(s.charge).where(eq(s.charge.stripePaymentIntentId, obj.id))
       if (c) return c.org

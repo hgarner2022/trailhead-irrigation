@@ -83,6 +83,13 @@ describe("handleStripeEvent", () => {
     expect(owner).toMatchObject({ stripePaymentMethodId: "pm_new", stripeCustomerId: "cus_w" })
   })
 
+  it("finds the organization of a card link that names a customer and no pass, so the saved card is not dropped", async () => {
+    const p = await pendingPass()
+    const named = (customerId: string) => event(`evt_card_${customerId}`, "checkout.session.completed", { id: "cs_card", metadata: { purpose: "card-update", customerId } }) as unknown as Stripe.Event
+    expect(await organizationOfEvent(db, named(p.customerId))).toBe(ORG)
+    expect(await organizationOfEvent(db, named("no-such-customer"))).toBeNull()
+  })
+
   it("activates a pass whose Stripe session names the old pass id, and finds its organization by it", async () => {
     const p = await pendingPass()
     const old = `old-${p.passId}`
