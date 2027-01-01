@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { easingOf, msOf, sunRays, trailAt, trailHop, trailPath, trailPoints, trailShare } from "./trail-progress-model"
+import { easingOf, msOf, sunRays, sunRise, trailAt, trailHop, trailPath, trailPoints, trailShare } from "./trail-progress-model"
 
 describe("the trail step bar's geometry", () => {
   it("has one waypoint per step, left edge to right edge, climbing to the summit", () => {
@@ -45,5 +45,13 @@ describe("the trail step bar's geometry", () => {
     expect(rays).toHaveLength(5)
     expect(rays[2]).toEqual([44, 7, 44, 2])
     for (const [, y1, , y2] of rays) expect(y2).toBeLessThan(y1)
+  })
+
+  it("keeps the sun down until the last two steps", () => {
+    for (const step of [1, 2, 3, 4, 5]) expect(sunRise(7, step)).toBe(0)
+    expect(sunRise(7, 6)).toBe(0.75)
+    expect(sunRise(7, 7)).toBe(1)
+    expect(sunRise(6, 4)).toBe(0)
+    expect(sunRise(6, 5)).toBe(0.75)
   })
 })
