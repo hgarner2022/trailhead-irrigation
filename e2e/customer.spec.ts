@@ -108,6 +108,8 @@ test("a customer cancels a visit and the office sees the change on Home", async 
 
   const office = await (await browser.newContext()).newPage()
   await signIn(office, OWNER.email, "/admin")
+  // news is under Home's Updates line (Jan 1 2027)
+  await office.getByText("Updates", { exact: true }).click()
   await expect(office.getByRole("link", { name: /Customer change: Leo Brandt canceled Sprinkler repair/ })).toBeVisible()
   await office.context().close()
 })

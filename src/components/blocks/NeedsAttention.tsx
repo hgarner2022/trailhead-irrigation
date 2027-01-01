@@ -111,9 +111,11 @@ function Row({ item, now, onAction, onDismiss, readOnly, noDismiss }: { item: At
           {name && !item.message.startsWith(`${name}:`) && <span className="sr-only">{`${name}: `}</span>}
           {item.message}
         </span>
-        <time dateTime={item.since} className="type-admin-meta text-muted-foreground">
-          {relativeTime(item.since, now)}
-        </time>
+        {!item.noAge && (
+          <time dateTime={item.since} className="type-admin-meta text-muted-foreground">
+            {relativeTime(item.since, now)}
+          </time>
+        )}
       </span>
     </>
   )

@@ -714,6 +714,8 @@ export interface Attention {
   customerId?: string
   message: string
   since: string
+  /** the row shows no "3 days ago": what it waits on is a date ahead (a card that expires), and `since` only orders it */
+  noAge?: boolean
   /** a queue failure: the task kind, and the queue rows Retry puts back in line */
   queueKind?: string
   queueIds?: string[]

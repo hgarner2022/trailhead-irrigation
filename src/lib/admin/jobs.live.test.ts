@@ -243,7 +243,7 @@ describe("the money words, read from the payment rows", () => {
     expect(live.visits.find((v) => v.id === made.id)!.invoice).toMatchObject({ status: "overdue" })
     expect(visitJob(live.visits.find((v) => v.id === made.id)!, "2027-06-10", TZ)).toMatchObject({ money: "bill-sent", moneyLabel: "Invoice sent" })
     expect(live.attention.filter((a) => a.jobId === made.jobId)).toEqual([
-      { kind: "overdue", key: `invoice-${bill.id}@2027-05-04`, invoiceId: bill.id, jobId: made.jobId, customerId: "c100", message: expect.stringMatching(/'s invoice of \$145 was due May 4$/), since: "2027-05-04T18:00:00Z" },
+      { kind: "overdue", key: `invoice-${bill.id}@2027-05-04`, invoiceId: bill.id, jobId: made.jobId, customerId: "c100", amount: 145, message: expect.stringMatching(/'s invoice of \$145 was due May 4$/), since: "2027-05-04T18:00:00Z" },
     ])
     // The month's tile and the Visits link count it by the invoice's total, not twice with its owed number.
     expect(billsOverdue(live.jobs, "2027-06-10", TZ)).toEqual({ count: 1, total: 145 })

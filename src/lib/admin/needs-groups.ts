@@ -1,4 +1,4 @@
-// Home's Needs action as a short list (PROTOTYPE, docs/plans/2027-01-01-home-needs-action-research.md; Hannah, Jan 1 2027: "Sure. Sounds good."): one line per kind of work with its count, the most
+// Home's Needs action as a short list (docs/plans/2027-01-01-home-needs-action-research.md; Hannah, Jan 1 2027: "Sure. Sounds good."): one line per kind of work with its count, the most
 // urgent first, and the news (a new pass, a customer's own booking, move or cancel, a quote's answer) apart as Updates. Pure: the rows are the ones Home already has, only sorted into places.
 import type { Attention } from "./types"
 
@@ -68,6 +68,6 @@ export function needsView(items: readonly Attention[], now: string, seenAt?: str
     groups,
     single: items.filter((r) => !grouped.has(r.kind) && !UPDATE_KINDS.has(r.kind)),
     updates,
-    fresh: seenAt ? updates.filter((r) => r.since > seenAt).length : updates.length,
+    fresh: seenAt === undefined ? updates.length : updates.filter((r) => r.since > seenAt).length,
   }
 }

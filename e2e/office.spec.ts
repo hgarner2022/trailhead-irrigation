@@ -197,6 +197,8 @@ test("selling a Season Pass with no card makes the pass job and its two visits",
   expect(visits.map((v) => v.kind).sort()).toEqual(["blowout", "turn-on"])
   await page.goto("/admin")
   await settled(page)
+  // news is under Home's Updates line (Jan 1 2027)
+  await page.getByText("Updates", { exact: true }).click()
   await expect(page.getByText("New Season Pass: Rosa, Erie, 8 zones")).toBeVisible()
   // The confirmation is in the log, never sent.
   await drainQueue()

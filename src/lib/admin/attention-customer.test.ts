@@ -43,3 +43,21 @@ describe("Home's row for a customer's unread reply", () => {
     expect(attention(i, [])).toEqual([])
   })
 })
+
+describe("the card rows are the customer's (Jan 1 2027)", () => {
+  const now = new Date("2027-04-10T18:00:00Z")
+  const pass = (id: string, season: number, over: Record<string, unknown> = {}) => ({ id, number: `TH-${season}-0001`, season, clientId: "c1", firstName: "Devon", lastName: "Hale", status: "active", visits: [], ...over })
+  const base = (customers: unknown[]) => ({ ...input([]), now, customers }) as unknown as ShapeInput
+
+  it("a failed card is one row per customer, named, whatever passes they hold", () => {
+    const failedAt = "2027-04-09T15:00:00Z"
+    const customers = [{ id: "c1", firstName: "Devon", lastName: "Hale", hasPass: true, card: { last4: "4242", failedAt } }]
+    const rows = attention(base(customers), [pass("p1", 2027, { cardFailedAt: failedAt }), pass("p2", 2028, { cardFailedAt: failedAt })] as never)
+    expect(rows).toEqual([{ kind: "charge-failed", key: `c1@${failedAt}`, customerId: "c1", message: "The card for Devon Hale didn't go through; Devon has the update link", since: failedAt }])
+  })
+
+  it("a card that expires before the blowout is one row per customer, named, with no age, ordered by the month it ends", () => {
+    const rows = attention(base([]), [pass("p1", 2027, { cardExpires: "2027-06" }), pass("p2", 2028, { cardExpires: "2027-06" })] as never)
+    expect(rows).toEqual([{ kind: "card-expiring", key: "p1", passId: "p1", customerId: "c1", noAge: true, message: "The card for Devon Hale expires before the October blowout", since: "2027-06-01T00:00:00Z" }])
+  })
+})

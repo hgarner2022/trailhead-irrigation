@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { NeedsAttention, type NeedsAttentionProps } from "@/components/blocks/NeedsAttention"
 import { NeedsGroups } from "@/components/blocks/NeedsGroups"
 import type { TimeOffRequest } from "@/components/blocks/time-off-requests"
@@ -7,10 +8,14 @@ import { useTimeOffAnswer, type AnswerTimeOff } from "./use-time-off-answer"
 
 // Home's Needs action with the one row that is answered in place: a time off request's Review opens the request with Approve and Decline.
 
+const SEEN_KEY = "trailhead.home.updates-seen"
+/** later than any time: nothing is new yet */
+const UNREAD = "9999"
+
 export interface HomeNeedsProps extends NeedsAttentionProps {
   requests?: readonly TimeOffRequest[]
   onAnswer?: AnswerTimeOff
-  /** PROTOTYPE (docs/plans/2027-01-01-home-needs-action-research.md): one line per kind with its count, and the news apart as Updates. Nothing in the app passes it yet. */
+  /** one line per kind with its count, and the news apart as Updates (docs/plans/2027-01-01-home-needs-action-research.md); Home's own list since Jan 1 2027 */
   grouped?: boolean
   updatesSeenAt?: string
   defaultOpen?: readonly string[]
@@ -18,8 +23,26 @@ export interface HomeNeedsProps extends NeedsAttentionProps {
 
 export function HomeNeeds({ requests = [], onAnswer, onAction, grouped = false, updatesSeenAt, defaultOpen, ...rest }: HomeNeedsProps) {
   const { review, dialog } = useTimeOffAnswer(onAnswer)
+  // When Updates was last opened, kept per browser (a story or a test hands `updatesSeenAt` and nothing is stored). Until it has been read nothing is counted as new, so the count never flashes.
+  const [seen, setSeen] = useState<string>(updatesSeenAt ?? UNREAD)
+  useEffect(() => {
+    if (updatesSeenAt !== undefined) return
+    try {
+      setSeen(window.localStorage.getItem(SEEN_KEY) ?? "")
+    } catch {
+      setSeen("")
+    }
+  }, [updatesSeenAt])
+  const looked = () => {
+    if (updatesSeenAt !== undefined) return
+    try {
+      window.localStorage.setItem(SEEN_KEY, new Date().toISOString())
+    } catch {
+      // storage blocked: the count stays until the page is read again
+    }
+  }
   const List = grouped ? NeedsGroups : NeedsAttention
-  const extra = grouped ? { updatesSeenAt, defaultOpen } : {}
+  const extra = grouped ? { updatesSeenAt: seen, defaultOpen, onUpdatesOpen: looked } : {}
   return (
     <>
       <List
