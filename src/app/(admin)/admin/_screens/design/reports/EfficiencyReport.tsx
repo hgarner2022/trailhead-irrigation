@@ -28,7 +28,7 @@ const takenCount = (f: Figures) => (f.booked ? `${f.took} of ${f.booked}` : NOT_
 const oneTownWords = (f: Figures) => `${f.oneTownDays} of ${f.days}`
 const weekWords = (w: WeekFigures) => `${monthShort(Number(w.week.slice(5, 7)))} ${Number(w.week.slice(8, 10))}${w.soFar ? ", so far" : ""}`
 
-export interface EfficiencyReportProps {
+interface EfficiencyReportProps {
   days: readonly DayFact[]
   bookings: readonly BookingFact[]
   today: string

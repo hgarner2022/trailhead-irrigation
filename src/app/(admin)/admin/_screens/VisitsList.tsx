@@ -16,7 +16,7 @@ import { KIND_OPTIONS, MONEY_OPTIONS, WORK_OPTIONS, visitRows, visitsContext, ty
 // screen's record host. `forJob` (`?forJob=` in the address) keeps only one job's visits and says so, with a link back to all of them. Work with no day
 // is Unscheduled, a day's work is Day, today's is Home; any other slice is this view.
 
-export interface VisitsListProps {
+interface VisitsListProps {
   data: AdminData
   /** ISO datetime the states and "today" are read from */
   today: string

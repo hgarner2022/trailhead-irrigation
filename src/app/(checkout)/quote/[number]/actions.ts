@@ -12,7 +12,7 @@ import { loadCompany } from "@/lib/settings/server/company"
 import { clientIpFrom } from "../../season-pass/checkout/client-ip"
 import { resolveQuoteLink } from "../quote-link"
 
-export type QuoteDecision = { ok: true; view: QuoteViewOutType } | { ok: false; message: string }
+type QuoteDecision = { ok: true; view: QuoteViewOutType } | { ok: false; message: string }
 
 /** "Try again. Text or call Ryan at (970) 692-7270.", with the company's first name and phone (Settings, Company settings). */
 const tryAgain = async () => `Try again. ${callLine(await loadCompany())}`

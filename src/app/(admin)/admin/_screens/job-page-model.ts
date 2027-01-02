@@ -71,7 +71,7 @@ export function bandOfFacts(facts: JobFacts, focus: Visit | undefined, activeSin
 }
 
 /** "On my way sent 9:12 am": the note beside the Active pill, only when the on-the-way message really went out for the visit (never for a skipped or failed one). */
-export function onMyWaySent(messages: AdminData["messages"], visitId: string): string | undefined {
+function onMyWaySent(messages: AdminData["messages"], visitId: string): string | undefined {
   const sent = messages.filter((m) => m.visitId === visitId && m.kind === "on-the-way" && !m.direction && (m.status === "sent" || m.status === "delivered" || m.status === "queued")).sort((a, b) => b.at.localeCompare(a.at))[0]
   return sent ? `On my way sent ${clockWords(sent.at)}` : undefined
 }
@@ -91,7 +91,7 @@ const METHOD_NAMES: Record<string, string> = { check: "Check", venmo: "Venmo", c
 const refOf = (method: PaymentRowData["method"], ref: string) => (method === "check" && /^\d/.test(ref) ? `#${ref}` : ref)
 
 /** Every payment row of the job, newest first, in the Payments table's shape: a refund is a negative row under its payment. */
-export function paymentRows(payments: readonly AdminPayment[], card: { brand?: string; last4?: string } | undefined, canRefund: boolean): PaymentRowData[] {
+function paymentRows(payments: readonly AdminPayment[], card: { brand?: string; last4?: string } | undefined, canRefund: boolean): PaymentRowData[] {
   const ok = payments.filter((p) => p.status === "succeeded")
   const refunded = new Set(ok.filter((p) => p.refundsPaymentId).map((p) => p.refundsPaymentId!))
   return ok.map((p): PaymentRowData => {

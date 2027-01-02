@@ -3,7 +3,7 @@ import { eq, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 
-export type TwilioHealth = s.TwilioHealthRow["state"]
+type TwilioHealth = s.TwilioHealthRow["state"]
 
 /** What the last text attempt said about Twilio, or null before any text was tried. Kept in `organization.settings.integrations.twilio`: no table of its own. */
 export async function readTwilioHealth(db: Database, organizationId: string): Promise<s.TwilioHealthRow | null> {

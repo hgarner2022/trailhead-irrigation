@@ -22,7 +22,7 @@ const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${St
 const round = (n: number) => Math.round(n)
 
 /** A visit's place for the drive rule: its town and, when the calendar knows it, its point. */
-export function locOf(b: Pick<GridBlock, "id" | "town">, meta: Calendar["meta"]): OfferLocus {
+function locOf(b: Pick<GridBlock, "id" | "town">, meta: Calendar["meta"]): OfferLocus {
   const m = meta[b.id]
   return { town: b.town, point: m && Number.isFinite(m.lat) ? { lat: m.lat, lng: m.lng } : null }
 }
@@ -30,19 +30,19 @@ export function locOf(b: Pick<GridBlock, "id" | "town">, meta: Calendar["meta"])
 /** Minutes of driving between two visits, whole minutes. */
 export const driveBetween = (a: Pick<GridBlock, "id" | "town">, b: Pick<GridBlock, "id" | "town">, meta: Calendar["meta"]): number => round(driveMinutes(locOf(a, meta), locOf(b, meta)))
 
-export function offerPeople(people: readonly Person[]): OfferPerson[] {
+function offerPeople(people: readonly Person[]): OfferPerson[] {
   return people.map((p) => ({ id: p.id, workingDays: p.workingDays, hoursStart: p.hoursStart ?? null, hoursEnd: p.hoursEnd ?? null, capsByKind: { ...p.capacityByKind }, from: p.seasonStart?.slice(0, 10) ?? null, to: p.seasonEnd?.slice(0, 10) ?? null }))
 }
 
-export function bookedOf(cal: Pick<Calendar, "visits" | "meta">, excludeId?: string): BookedVisit[] {
+function bookedOf(cal: Pick<Calendar, "visits" | "meta">, excludeId?: string): BookedVisit[] {
   return cal.visits.filter((b) => b.id !== excludeId).map((b) => ({ ...locOf(b, cal.meta), personId: b.personId, day: b.day, start: b.start === null ? null : hhmm(b.start), minutes: b.minutes, kind: b.kind }))
 }
 
-export function blockedOf(timeOff: readonly TimeOff[]): BlockedSpan[] {
+function blockedOf(timeOff: readonly TimeOff[]): BlockedSpan[] {
   return timeOff.map((o) => ({ personId: o.personId, day: o.day, start: o.start === null || o.end === null ? null : hhmm(o.start), end: o.start === null || o.end === null ? null : hhmm(o.end) }))
 }
 
-export interface Ask {
+interface Ask {
   today: string
   town: Town
   point?: { lat: number; lng: number } | null
@@ -57,7 +57,7 @@ export interface Ask {
 }
 
 /** The engine's inputs for one ask over the calendar. The office may book any day of the year, so a service's dates are not passed (they are a note, see `outsideDates`). */
-export function inputsFor(cal: Calendar, a: Ask): OfferInputs {
+function inputsFor(cal: Calendar, a: Ask): OfferInputs {
   return {
     today: a.today,
     service: { minutes: a.minutes, kind: a.kind, ...a.dates },
@@ -98,7 +98,7 @@ export function slotsOn(cal: Calendar, a: Ask, day: string) {
 // ------------------------------------------------------------------------------------------------------------ driving
 
 /** Where every person's day starts and ends: the shop, in Erie (the Erie town centre, the one place the map already knows). */
-export const SHOP: OfferLocus = { town: "Erie", point: { lat: TOWN_CENTRES.Erie[1], lng: TOWN_CENTRES.Erie[0] } }
+const SHOP: OfferLocus = { town: "Erie", point: { lat: TOWN_CENTRES.Erie[1], lng: TOWN_CENTRES.Erie[0] } }
 
 /**
  * One person's day in the order it is driven: the visits with a time by start, each Any time stop where Order the day put it (after the timed stop it follows, `afterId`, in `order`), and
@@ -115,7 +115,7 @@ export function routeOf(visits: readonly GridBlock[], personId: string, day: str
   return [...after(null), ...timed.flatMap((t) => [t, ...after(t.id)]), ...tail]
 }
 
-export interface Leg { fromId: string; toId: string; minutes: number }
+interface Leg { fromId: string; toId: string; minutes: number }
 
 /** The drive between each pair of consecutive stops, and the day's total: those legs plus the first leg out of the shop and the last one back. */
 export function drivingOf(route: readonly GridBlock[], meta: Calendar["meta"]): { legs: Leg[]; total: number } {
@@ -146,9 +146,6 @@ export function driveLines(visits: readonly GridBlock[], meta: Calendar["meta"],
   return out
 }
 
-/** "38 min driving", "1 h 10 min driving"; empty with fewer than two stops. */
-export const drivingWords = (minutes: number, hours: (m: number) => string): string => (minutes > 0 ? `${hours(minutes)} driving` : "")
-
 /** The driving a visit moved to `to` adds to the world: the destination day with it less without it, less what its old day saved. Negative when the move saves driving. */
 export function netDriving(cal: Calendar, v: GridBlock, to: { day: string; personId: string; start: number | null }): number {
   const total = (visits: readonly GridBlock[], personId: string, day: string) => drivingOf(routeOf(visits, personId, day), cal.meta).total
@@ -162,7 +159,7 @@ export function netDriving(cal: Calendar, v: GridBlock, to: { day: string; perso
 
 // ------------------------------------------------------------------------------------------------------------ the day's fill
 
-export interface PersonDay {
+interface PersonDay {
   personId: string
   stops: number
   driving: number
@@ -198,10 +195,10 @@ export function personDay(cal: Calendar, person: Person, day: string): PersonDay
 
 // ------------------------------------------------------------------------------------------------------------ what a place breaks
 
-export interface Place { /** false leaves the added-driving line out, where the row already says it */ driving?: boolean; id: string; day: string; personId: string; start: number | null; minutes: number; town?: Town; kind?: string; point?: { lat: number; lng: number } | null }
+interface Place { /** false leaves the added-driving line out, where the row already says it */ driving?: boolean; id: string; day: string; personId: string; start: number | null; minutes: number; town?: Town; kind?: string; point?: { lat: number; lng: number } | null }
 
 /** The most added driving that goes without a word on a drop, in minutes. */
-export const DRIVING_WARNING = 15
+const DRIVING_WARNING = 15
 
 /** What a place breaks, in plain words: a day the person does not work, their hours, a visit or time off in the way, the room to drive between visits (`gap`), a full day, and 15 minutes or more of added driving. */
 export function placeProblems(cal: Calendar, p: Place): string[] {

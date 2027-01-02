@@ -35,7 +35,7 @@ function listen() {
   for (const type of ["pointerdown", "mousedown", "touchstart"]) document.addEventListener(type, () => void (lastWasKey = false), { capture: true, passive: true })
 }
 
-export interface KeyboardFocus {
+interface KeyboardFocus {
   /** the control holds the focus and the keyboard put it or is using it there */
   shown: boolean
   /** spread on the control that takes the focus */

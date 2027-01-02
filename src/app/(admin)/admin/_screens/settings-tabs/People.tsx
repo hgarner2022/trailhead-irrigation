@@ -56,7 +56,7 @@ const COLUMNS: GridColumnDef<Row>[] = [
 const CARD: GridCardSlots = { title: "name", line: ["role", "phone"], when: ["days"] }
 const rowId = (p: Row) => p.id
 
-export interface PeopleProps {
+interface PeopleProps {
   state: SettingsState
   apply: Apply
   timeOff?: PeopleTimeOff

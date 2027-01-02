@@ -2,12 +2,12 @@
 import { openText } from "@/sms/opening"
 import type { Company } from "@/lib/settings/company"
 
-export const STOP = " Reply STOP to opt out."
+const STOP = " Reply STOP to opt out."
 
 /** The most words a text may carry (`messages.send` refuses more). */
 export const MAX_WORDS = 320
 
-export type Channel = "text" | "email"
+type Channel = "text" | "email"
 
 /** What goes out: a text opens with the name of the person typing it, "Hey, this is Ryan with Trailhead Lawn & Irrigation." (`openText`, as the server builds it) and, as the first text a number gets, ends with the opt-out line; an email is the words alone. */
 export const sentWords = (channel: Channel, body: string, firstText: boolean, company?: Company, person?: string | null): string => (channel === "text" ? `${openText(body, company, person)}${firstText ? STOP : ""}` : body)

@@ -3,7 +3,7 @@ import type { StepKey } from "./routes"
 // The zero, empty, error and loading screens of the customer walk as steps of their own (Hannah, Dec 1 2026: "zero states weren't added"). Each is one step of the walk in one of
 // its "Prototype only" situations (`situations.ts`), so pressing it shows that screen at once, in the frame in use. The Prototype only choices stay under each step.
 
-export interface ZeroState {
+interface ZeroState {
   label: string
   step: StepKey
   /** the situation key under that step */

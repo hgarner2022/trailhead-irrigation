@@ -22,7 +22,7 @@ export interface VisitActions {
   onCancel?: (visitId: string, reason: string) => SheetResult | Promise<SheetResult>
 }
 
-export interface VisitControlsProps extends VisitActions {
+interface VisitControlsProps extends VisitActions {
   job: PortalJobType
   visit: PortalVisitType
   today: string

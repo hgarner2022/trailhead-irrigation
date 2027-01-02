@@ -11,7 +11,7 @@ export interface OutgoingText {
 
 export type TextSender = (message: OutgoingText) => Promise<{ id: string }>
 
-export interface TwilioEnv {
+interface TwilioEnv {
   accountSid: string
   authToken: string
   from: string
@@ -25,7 +25,7 @@ export class TwilioRejectedError extends Error {
   }
 }
 
-export const isTwilioRejection = (status: number, json: { code?: number; message?: string }): boolean =>
+const isTwilioRejection = (status: number, json: { code?: number; message?: string }): boolean =>
   status === 401 || status === 403 || json.code === 20003 || /authentication error/i.test(json.message ?? "")
 
 /** Twilio is optional until the owner finishes its registration: null while any of the three names is unset. */
@@ -37,7 +37,7 @@ export function readTwilioEnv(): TwilioEnv | null {
 }
 
 /** Where Twilio reports each text's delivery (the status route), on the public origin like every absolute link; null when the origin is unset, so a send never fails for want of it. */
-export const statusCallbackUrl = (): string | null => (readOptionalEnv("APP_URL") ? `${readAppUrl()}/api/webhooks/twilio/status` : null)
+const statusCallbackUrl = (): string | null => (readOptionalEnv("APP_URL") ? `${readAppUrl()}/api/webhooks/twilio/status` : null)
 
 /** How long any call to Twilio may take before it is given up: a hung connection must not hold a function (and the queue behind it) until the platform kills it. */
 export const TWILIO_TIMEOUT_MS = 10_000

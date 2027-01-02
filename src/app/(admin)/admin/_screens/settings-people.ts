@@ -26,7 +26,7 @@ export function setPersonName(state: SettingsState, personId: string, raw: strin
 }
 
 /** The text fields a person has besides the name; a blank clears the field. */
-export type PersonText = "email" | "phone" | "truck" | "jobberUserId"
+type PersonText = "email" | "phone" | "truck" | "jobberUserId"
 const TEXT_WORDS: Record<PersonText, string> = { email: "email", phone: "phone", truck: "schedule label", jobberUserId: "Jobber user" }
 
 /** A value too long for the API, or an email that is not shaped like one, is refused as the API would refuse it at Save. */

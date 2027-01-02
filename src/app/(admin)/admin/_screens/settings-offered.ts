@@ -14,7 +14,7 @@ import { setGroupField, type ServiceGroup } from "./settings-services"
 
 /** Where a service is offered: the one choice that replaces the live screen's "Online" select and "Active" box. */
 export type Offered = "book" | "quote" | "office" | "none"
-export const OFFERED: readonly Offered[] = ["book", "quote", "office", "none"]
+const OFFERED: readonly Offered[] = ["book", "quote", "office", "none"]
 
 /** The choice's words in the select. */
 export const OFFERED_WORDS: Record<Offered, string> = {
@@ -71,7 +71,7 @@ export function priceLine(group: ServiceGroup): string {
 export const NO_PRICE = "No price yet"
 
 /** "1 hr", or "1 hr to 2 hr" for a service whose sizes differ in length. */
-export function lengthLine(group: ServiceGroup): string {
+function lengthLine(group: ServiceGroup): string {
   const minutes = group.rows.map((r) => r.slotMinutes)
   const [low, high] = [Math.min(...minutes), Math.max(...minutes)]
   return low === high ? shortLength(low) : `${shortLength(low)} to ${shortLength(high)}`

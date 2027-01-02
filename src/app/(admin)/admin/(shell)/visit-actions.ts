@@ -27,7 +27,7 @@ import { requireAdmin } from "@/lib/auth/guard"
 // `callApi` as the signed-in person, an admin or a tech (see act.ts: the API decides what a tech's press may do). A routine action answers with what the screen needs to offer
 // Undo: where the visit was before.
 
-export interface Where {
+interface Where {
   day: string | null
   personId: string | null
   startTime: string | null
@@ -91,7 +91,7 @@ export const putBack = async (visitId: string, was: Where): Promise<ActionOutcom
     ),
   )
 
-export type PaidBy = { method: "check" | "venmo" | "cash"; reference?: string; amount?: number }
+type PaidBy = { method: "check" | "venmo" | "cash"; reference?: string; amount?: number }
 
 /** Mark complete and nothing else (`visits.markClosed`): no charge, no payment row, no invoice. How it is paid is the next step. */
 export const markDone = async (visitId: string, opts: { completedOn?: string } = {}): Promise<ActionOutcome> =>
@@ -156,7 +156,7 @@ export const sendOnTheWay = async (visitId: string): Promise<ActionOutcome> =>
     return undefined
   }, "tech")
 
-export interface NewVisitInput {
+interface NewVisitInput {
   customerId?: string
   newCustomer?: { firstName: string; lastName: string; email?: string; phone?: string; property: { address: string; town: string } }
   /** left out when `serviceKey` is given */

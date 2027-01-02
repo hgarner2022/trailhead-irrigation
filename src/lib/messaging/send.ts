@@ -19,7 +19,7 @@ import { mountainDayOf } from "@/lib/portal/change-day"
 import { SendRefusedError } from "./refused"
 import { findSentTexts, readTwilioEnv, sendTextNow, TwilioRejectedError, type TextFinder, type TextSender } from "./twilio"
 
-export type MessageRow = typeof s.messageLog.$inferSelect
+type MessageRow = typeof s.messageLog.$inferSelect
 
 export interface SendDeps {
   email: LoggedEmailSender
@@ -32,7 +32,7 @@ export interface SendDeps {
 
 export const defaultDeps: SendDeps = { email: sendEmailLogged, sms: sendTextNow, findTexts: findSentTexts, smsConfigured: () => readTwilioEnv() !== null }
 
-export type SendOutcome = "sent" | "skipped" | "gone"
+type SendOutcome = "sent" | "skipped" | "gone"
 
 const skip = (db: Database, row: MessageRow, reason: string) =>
   db.update(s.messageLog).set({ status: "skipped", error: reason, sentAt: null, updatedAt: new Date() }).where(eq(s.messageLog.id, row.id))
@@ -40,7 +40,7 @@ const skip = (db: Database, row: MessageRow, reason: string) =>
 /** The messages that say when a visit is, counted from the day they were meant to go: late, they say something false ("tomorrow" on the visit's own morning). */
 const DAY_TIMED_KINDS: readonly string[] = ["day-before", "date-confirm"]
 /** Why such a row was not sent. */
-export const STALE_REASON = "stale"
+const STALE_REASON = "stale"
 
 /**
  * Whether a day-before or reminder row no longer says something true, read from the visit as it stands now: the visit is gone, is no longer scheduled, was moved off the day the row was

@@ -14,7 +14,7 @@ import { logSettingsChanges } from "../settings/log"
 import { serviceLeaves } from "./log"
 import { revalidateSiteFacts } from "@/lib/site/revalidate"
 
-export const ServiceOut = z.object({
+const ServiceOut = z.object({
   id: Id, key: z.string(), name: z.string(), description: z.string().nullable().describe("What the visit includes, with no price in it."),
   kind: VisitKind, bookable: z.boolean(), taxable: z.boolean(), active: z.boolean().describe("False once deactivated: kept for its old jobs, offered nowhere."),
   minZones: z.number().int().nullable(), maxZones: z.number().int().nullable(), includedZones: z.number().int().nullable(),
@@ -80,8 +80,8 @@ async function mirrorWindow(ctx: Ctx & { now: Date }, service: typeof s.service.
 }
 
 /** Why a service is kept: the refusals of `services.delete`, which the Settings action reads to switch the service off instead. */
-export const SERVICE_BUILT_IN = "This service is part of the booking form, the Season Pass or the website's prices. Set it to not offered instead."
-export const SERVICE_USED = "This service is on a job, a quote or a request. Set it to not offered instead."
+const SERVICE_BUILT_IN = "This service is part of the booking form, the Season Pass or the website's prices. Set it to not offered instead."
+const SERVICE_USED = "This service is on a job, a quote or a request. Set it to not offered instead."
 
 export const servicesList = defineHandler({
   name: "services.list",

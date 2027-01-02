@@ -26,7 +26,7 @@ export interface FeedEvent {
 }
 
 /** The Mountain days between which an item that repeats is written out, both inclusive. */
-export interface FeedWindow { from: string; to: string }
+interface FeedWindow { from: string; to: string }
 
 /** Undo RFC 5545 line folding and split into lines. */
 function unfold(text: string): string[] {

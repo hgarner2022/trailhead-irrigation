@@ -26,7 +26,7 @@ const FIELDS = [
   { key: "phone", label: "Phone", type: "tel", autoComplete: "tel", inputMode: "tel", half: false },
 ] as const
 
-export interface BookingContactProps {
+interface BookingContactProps {
   fields: CheckoutFields
   set: <K extends keyof CheckoutFields>(field: K, value: CheckoutFields[K]) => void
   channel: ContactChannel

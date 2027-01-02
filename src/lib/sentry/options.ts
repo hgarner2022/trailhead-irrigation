@@ -5,7 +5,7 @@ import { scrubBreadcrumb, scrubEvent } from "./scrub"
  * `sentryOptions` returns null without one, and the init files then call nothing (CI, local runs, tests and Storybook have no DSN).
  * Privacy settings are fixed here, not per runtime: no PII, no tracing, no replay, no feedback widget, every event and breadcrumb scrubbed.
  */
-export interface SentryEnv {
+interface SentryEnv {
   dsn?: string
   vercelEnv?: string
   nodeEnv?: string

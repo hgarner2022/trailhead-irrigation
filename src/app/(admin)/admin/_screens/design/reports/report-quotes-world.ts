@@ -2,9 +2,9 @@
 // index of the sample customer it is for. An approved quote becomes complete work in `report-world.ts` nine days after it was approved, so the
 // dollars approved here are dollars of work there. Requests are held as counts by month: how many came in and what each became.
 
-export type QuoteOutcome = "approved" | "declined" | "waiting"
+type QuoteOutcome = "approved" | "declined" | "waiting"
 
-export interface QuoteSpec {
+interface QuoteSpec {
   number: string
   customer: number
   service: "install" | "repair"
@@ -43,8 +43,8 @@ export const QUOTE_SPECS: readonly QuoteSpec[] = [
   q(23, 34, "repair", 435, "2026-11-09", "waiting"),
 ]
 
-export type RequestOutcome = "quote" | "job" | "archived" | "new"
-export interface RequestSpec { id: string; receivedOn: string; outcome: RequestOutcome }
+type RequestOutcome = "quote" | "job" | "archived" | "new"
+interface RequestSpec { id: string; receivedOn: string; outcome: RequestOutcome }
 
 /** month, then how many became a quote, became a job, were archived and are still new */
 const REQUEST_MONTHS: readonly [string, number, number, number, number][] = [

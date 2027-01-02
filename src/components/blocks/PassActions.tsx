@@ -23,7 +23,7 @@ import { PreferenceDialog } from "./PreferenceDialog"
 // only calls the handlers; the wiring plan's passes.addInspection,
 // passes.updatePreference and passes.skipVisit do the work.
 
-export interface PassActionsProps {
+interface PassActionsProps {
   pass: Pass
   onAddInspection?: AddInspectionDialogProps["onAdd"]
   /** the open days and start times for adding the July inspection on a day (the server's offer on the live page; sample days in a story) */
@@ -44,12 +44,12 @@ export interface PassActionsProps {
 
 const NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }
 
-export const hasInspection = (pass: Pass) => pass.visits.some((v) => v.kind === "inspection")
-export const canSkip = (visit: PassVisit) => !visit.completedAt
-export const canChange = (visit: PassVisit): visit is PassVisit & { kind: "turn-on" | "blowout" } => visit.kind !== "inspection" && !visit.scheduledAt && !visit.completedAt
+const hasInspection = (pass: Pass) => pass.visits.some((v) => v.kind === "inspection")
+const canSkip = (visit: PassVisit) => !visit.completedAt
+const canChange = (visit: PassVisit): visit is PassVisit & { kind: "turn-on" | "blowout" } => visit.kind !== "inspection" && !visit.scheduledAt && !visit.completedAt
 
 /** What the cancel action answers: `ok: false` keeps the dialog open with the handler's words. */
-export type SkipResult = { ok: boolean; message?: string } | void
+type SkipResult = { ok: boolean; message?: string } | void
 
 /** The words a failed cancel shows, the Cancel visit sheet's. */
 const CANCEL_FAILED = "We couldn't cancel that."

@@ -15,7 +15,7 @@ import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { longDay } from "@/lib/portal/words"
 import type { BookedPassSummary } from "./booking-form-types"
 
-export const VISIT_NAMES: Record<PlanKind, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }
+const VISIT_NAMES: Record<PlanKind, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }
 /** "Spring turn-on", or "Spring turn-on 2028" for a visit that belongs to next season. */
 export const visitName = (v: Pick<PassVisitPlan, "kind" | "season" | "nextSeason">) => (v.nextSeason ? `${VISIT_NAMES[v.kind]} ${v.season}` : VISIT_NAMES[v.kind])
 
@@ -33,7 +33,7 @@ export const visitCostWords = (kind: PlanKind, zones: number, rates?: Rates) => 
 export const upsellPrices = (today: string, zones: number, rates?: Rates, timing?: SeasonTiming) => passPlanFor(today, false, timing).visits.map((v) => ({ name: visitName(v), price: visitCostWords(v.kind, zones, rates) }))
 
 /** "Preference: Our recommended, early May": the account's own phrasing (`timingLine`), so the form, the confirmation and the Season Pass tab read alike. */
-export const choiceStatement = (kind: PlanKind, preference: TimingPreference, timing?: SeasonTiming) => `Preference: ${timingLine(kind, preference, timing)}`
+const choiceStatement = (kind: PlanKind, preference: TimingPreference, timing?: SeasonTiming) => `Preference: ${timingLine(kind, preference, timing)}`
 
 /** What a visit with no day yet reads: its preference, or for the July inspection (which takes none) "Not scheduled yet" (`waitingDay`, the account's words). */
 const waitingWords = (kind: PlanKind, prefs: Prefs, timing?: SeasonTiming) => choiceStatement(kind, prefs[kind] ?? "recommended", timing)

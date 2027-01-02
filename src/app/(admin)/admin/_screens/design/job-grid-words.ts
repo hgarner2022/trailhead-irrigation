@@ -6,7 +6,7 @@ import type { PillStatus } from "@/components/blocks/StatusPill"
 export type BillingState = "owed" | "bill-sent" | "overdue" | "paid" | "refunded" | "failed"
 export const BILLING_WORDS: Record<BillingState, string> = { owed: "Unpaid", "bill-sent": "Invoice sent", overdue: "Past due", paid: "Paid", refunded: "Refunded", failed: "Failed" }
 /** The Billing filter the prototype lists; the live list lists the states its payment rows can be in (no Refunded, which no job reads yet; Failed, which one can). */
-export const PROTOTYPE_BILLING: BillingState[] = ["owed", "bill-sent", "overdue", "paid", "refunded"]
+const PROTOTYPE_BILLING: BillingState[] = ["owed", "bill-sent", "overdue", "paid", "refunded"]
 
 // The Jobs list holds only real work (Hannah, Nov 22 2026: a quote is its own record and a job is made when it is approved), so every job has a price (work that waits on a price is a Draft on Quotes) and Needs a quote and Quote sent are not job statuses: they are the quote's Draft and Sent, on the Quotes list
 export type GridStatus = "today" | "active" | "unscheduled" | "scheduled" | "late" | "done" | "cancelled"
@@ -42,8 +42,6 @@ export interface GridJob {
   /** what the Next column sorts by (a day), when the words do not sort by themselves */
   nextSort?: string
 }
-
-
 
 /** The Status filter's and the Billing filter's entries, in the design's order. */
 export const GRID_STATUS_OPTIONS = GRID_ORDER.map((value) => ({ value, label: GRID_WORDS[value] }))

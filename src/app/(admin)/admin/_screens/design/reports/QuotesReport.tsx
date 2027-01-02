@@ -47,7 +47,7 @@ const COLUMNS: GridColumnDef<QuoteMonthRow>[] = [
   { id: "dollarsApproved", accessorFn: (r) => r.dollarsApproved, header: "Dollars approved", meta: { align: "right", total: (rows) => money(sum(rows, (r) => r.dollarsApproved)) }, cell: ({ row }) => <span className="whitespace-nowrap">{money(row.original.dollarsApproved)}<span className="md:hidden"> approved</span></span> },
 ]
 
-export interface QuotesReportProps {
+interface QuotesReportProps {
   quotes: readonly QuoteFact[]
   requests: readonly RequestFact[]
   today: string

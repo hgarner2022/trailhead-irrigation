@@ -95,7 +95,7 @@ export function requestTotals(requests: readonly RequestFact[], range: DateRange
 // pass of last season is in one of three places: it carried on, a visit of it is still ahead (it carries on when that visit is finished), or it
 // was canceled.
 
-export interface PassTotals {
+interface PassTotals {
   season: number
   passes: number
   committed: number

@@ -20,7 +20,7 @@ const MIN_LENGTH = 2
 const digits = (s: string) => s.replace(/\D/g, "")
 
 /** The words of a query; one typed as a phone number, "(303) 555-0148" as the app itself writes it, is its digits (without a leading +1), one word. A street or a number of a record keeps its words. */
-export function wordsOf(query: string): string[] {
+function wordsOf(query: string): string[] {
   const typed = query.trim()
   const phone = /^\+?[\d\s().-]+$/.test(typed) ? digits(typed) : ""
   if (phone.length >= 7) return [phone.length === 11 ? phone.replace(/^1/, "") : phone]

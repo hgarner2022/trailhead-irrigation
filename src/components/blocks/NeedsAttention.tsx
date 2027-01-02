@@ -83,7 +83,7 @@ export function attentionRecord(item: Attention): { kind: RecordKey; id: string;
 }
 
 /** The page a row goes to: its record's, else the Jobs list for a pass with no job, else the Schedule for the kinds that live there; the rest have no page of their own. */
-export function attentionHref(item: Attention): string | undefined {
+function attentionHref(item: Attention): string | undefined {
   // a new request opens its page; a decided quote opens its page (which links the job it made)
   if (item.kind === "quote-request" && item.key) return `/admin/requests/${encodeURIComponent(item.key)}`
   if (item.kind === "quote-decided" && item.key) return `/admin/quotes/${encodeURIComponent(item.key)}`

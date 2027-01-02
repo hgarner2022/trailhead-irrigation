@@ -1,13 +1,10 @@
 // Pure wording helpers shared by the email and text templates. Only pure imports (the company's seed and reader), so a template stays a pure function.
-import { DEFAULT_COMPANY_DETAILS, textLine, type Company } from "@/lib/settings/company"
+import { DEFAULT_COMPANY_DETAILS, type Company } from "@/lib/settings/company"
 
 export type { Company }
 
 /** What every message calls the customer's page: the one name in every link, button and sentence (`your ${ACCOUNT_NAME}`). The portal design (docs/plans/2026-11-18-customer-portal-design.md) set it. */
 export const ACCOUNT_NAME = "Trailhead account"
-
-/** The change line of the day-before text and email: that day the online cut-off has passed, so the customer is sent to Ryan, never to "pick another day". At the seed's company; a message reads `textLine(company)`. */
-export const TEXT_RYAN_LINE = textLine()
 
 /** The receipt's own number, the payment id's short form: "R-1A2B3C4D". The receipt email and the receipt page in the account both carry it. */
 export const receiptNumber = (paymentId: string) => `R-${paymentId.replace(/-/g, "").slice(0, 8).toUpperCase()}`
@@ -108,7 +105,7 @@ export function noteLine(note: string | undefined): string {
 }
 
 /** "the Trailhead crew": who is coming when no one has the visit, in the words of the sign-off every customer email carries (never a second literal). */
-export const THE_CREW = `${SIGN_OFF.charAt(0).toLowerCase()}${SIGN_OFF.slice(1)}`
+const THE_CREW = `${SIGN_OFF.charAt(0).toLowerCase()}${SIGN_OFF.slice(1)}`
 
 /**
  * Who is coming, for EVERY customer email (the owner, Dec 26 2026: "It should default to whoever on the schedule is in there, and if it's unassigned, then it should say the Trailhead crew.
@@ -122,7 +119,6 @@ export const whoIsComingFirst = (v: Partial<Pick<VisitFacts, "who" | "person">>)
   const who = whoIsComing(v)
   return `${who.charAt(0).toUpperCase()}${who.slice(1)}`
 }
-
 
 /**
  * What happens at each visit, one plain line, said of whoever is coming (`whoIsComingFirst`: the person on the visit, else "The Trailhead crew"; the owner, Dec 26 2026: never a

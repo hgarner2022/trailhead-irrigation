@@ -16,7 +16,7 @@ export interface EventForWords {
   who: string
 }
 
-export interface EventWords {
+interface EventWords {
   /** "Ryan", "the customer" or "Trailhead" */
   actor: string
   /** the sentence on its own: "Spring turn-on marked complete, paid by Venmo" */

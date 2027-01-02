@@ -31,13 +31,13 @@ const SLOW_DOWN = "Too many requests. Wait a minute and try again."
 const knownAddressInput = z.object({ property: BookingProperty.pick({ address: true, zip: true }) })
 const knownEmailInput = knownAddressInput.extend({ email: z.string().trim().min(3).max(200) })
 
-export const knownAddressOutput = z.object({
+const knownAddressOutput = z.object({
   onFile: z.boolean(),
   zones: z.number().int().optional().describe("The yard's zone count, when the address is on file and the count is known."),
   controller: z.string().optional().describe("The controller, when the address is on file and it is known."),
   mustBeHome: z.boolean().optional().describe("Someone must be home for a visit, when the address is on file."),
 })
-export const knownEmailOutput = z.object({
+const knownEmailOutput = z.object({
   match: z.boolean(),
   firstName: z.string().optional(),
   lastName: z.string().optional(),

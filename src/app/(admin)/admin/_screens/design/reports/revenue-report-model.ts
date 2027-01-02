@@ -33,7 +33,7 @@ export interface PeriodRow {
   lastYearSource: Source | null
 }
 
-export interface Change {
+interface Change {
   amount: number
   /** whole percent; null when the earlier figure is 0 */
   percent: number | null
@@ -94,7 +94,7 @@ function monthFigures(facts: RevenueFacts, key: string, span: DateRange) {
 }
 
 /** a whole month's net and whose figure it is; null when neither the app nor Jobber has the month */
-export function monthNet(facts: RevenueFacts, key: string, today: string): { net: number; source: Source } | null {
+function monthNet(facts: RevenueFacts, key: string, today: string): { net: number; source: Source } | null {
   if (key > today.slice(0, 7)) return null
   const f = monthFigures(facts, key, { from: `${key}-01`, to: monthEnd(key) })
   return f.source ? { net: f.net, source: f.source } : null

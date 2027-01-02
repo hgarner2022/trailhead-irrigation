@@ -1,6 +1,6 @@
 // What each role may do (Hannah, Dec 1 2026), written once for the Design system's Roles section; `docs/ROLES.md` carries the same table. Pure data.
 
-export interface RoleRow { what: string; admin: string; tech: string }
+interface RoleRow { what: string; admin: string; tech: string }
 
 export const ROLE_TABLE: readonly RoleRow[] = [
   { what: "Schedule and My week", admin: "Every person's schedule", tech: "Their own visits, day and week only" },

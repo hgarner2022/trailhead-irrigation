@@ -6,12 +6,12 @@ import { queueStaffMessage } from "@/lib/messaging/queue"
 import type { QuoteRow } from "./queries"
 
 /** The alert kind on Home for a quote a customer decided. */
-export const QUOTE_DECIDED = "quote-decided"
+const QUOTE_DECIDED = "quote-decided"
 
 const dollars = (n: number) => `$${n.toLocaleString("en-US")}`
 
 /** The Home line: "Andrea Dalton approved quote Q-2027-0007, $1,200." */
-export const decidedMessage = (name: string, quote: Pick<QuoteRow, "number" | "total">, outcome: "approved" | "declined") => `${name} ${outcome} quote ${quote.number}, ${dollars(quote.total)}.`
+const decidedMessage = (name: string, quote: Pick<QuoteRow, "number" | "total">, outcome: "approved" | "declined") => `${name} ${outcome} quote ${quote.number}, ${dollars(quote.total)}.`
 
 /**
  * Tells the office a customer decided a quote (Hannah, Dec 8 2026: a Home row and an email, never a text): one Home row (`admin_alert`, kind `quote-decided`, whose key is the quote's

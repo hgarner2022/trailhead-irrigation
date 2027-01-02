@@ -140,7 +140,7 @@ function SearchButton({ onClick, className, iconOnly = false }: { onClick: () =>
 type RailAccount = Pick<AdminShellProps, "user" | "profileHref" | "helpHref" | "customerHref" | "onSignOut">
 
 /** The count beside a nav label (new requests, quotes waiting): a quiet cream chip, never a status colour. */
-export function CountBadge({ count, className, word = "new" }: { count: number; className?: string; word?: string }) {
+function CountBadge({ count, className, word = "new" }: { count: number; className?: string; word?: string }) {
   if (count <= 0) return null
   return (
     <span data-slot="nav-count" className={cn("ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-cream px-1.5 type-admin-dense font-semibold leading-5 text-navy tabular-nums group-data-[collapsible=icon]:hidden", className)}>

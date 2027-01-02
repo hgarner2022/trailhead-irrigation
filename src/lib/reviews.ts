@@ -32,7 +32,7 @@ import type { ReviewItem, ReviewTopic } from "./seo"
  * review count (`settings.reviewCount`, `settings.update` section
  * `reviewCount`).
  */
-export const REVIEWS: ReviewItem[] = [
+const REVIEWS: ReviewItem[] = [
   {
     author: "Dylon Lusin",
     rating: 5,

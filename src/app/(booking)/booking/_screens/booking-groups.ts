@@ -22,7 +22,7 @@ export interface OffersAsk {
   pass?: PlanKind
 }
 
-export const addDay = (iso: string, n: number) => new Date(new Date(`${iso}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
+const addDay = (iso: string, n: number) => new Date(new Date(`${iso}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10)
 
 /** A pass asks a day and a time only for a visit that is open now or within a month, with its own length, from tomorrow or the day its window opens, to the day it closes; any other service is one group. */
 export function dayGroups(a: { service: ServiceEntry | null; plan: PassPlan | null; today: string; town: string | null; street?: string; zones: number; offersFor: OffersFor; timing?: SeasonTiming }): DayGroup[] {
@@ -39,7 +39,7 @@ export function dayGroups(a: { service: ServiceEntry | null; plan: PassPlan | nu
 }
 
 /** The soonest day with a time open: the day that starts selected. */
-export const soonestDay = (offers: readonly DayTimeOffer[]): string | null => offers.find((o) => o.times.length > 0)?.day ?? null
+const soonestDay = (offers: readonly DayTimeOffer[]): string | null => offers.find((o) => o.times.length > 0)?.day ?? null
 
 /** The soonest day starts selected on each visit; a time is never selected for the customer. */
 export const heldPicksOf = (groups: readonly DayGroup[], picks: Record<string, DayTimePick>): Record<string, DayTimePick> =>

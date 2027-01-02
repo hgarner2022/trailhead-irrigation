@@ -160,7 +160,7 @@ export function messagesWith(saved: { key: string; channel: Channel; body: strin
   return EDITABLE_MESSAGES.map((m) => ({ key: m.key, channel: m.channel, body: overrides[slot(m.key, m.channel)] ?? m.body, enabled: true }))
 }
 
-export interface Fill {
+interface Fill {
   firstName?: string
   service?: string
   address?: string

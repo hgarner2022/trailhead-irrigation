@@ -19,7 +19,7 @@ import { APP_START, TODAY, WORLD, WORLD_REVENUE, WORLD_WORK } from "./report-wor
 // story; without it they are plain links to the addresses the real pages would have. Nothing is fetched or sent.
 
 /** the sample season: the season rolls on November 1, so on Nov 12, 2026 it is 2027 */
-export const SEASON = 2027
+const SEASON = 2027
 
 export function ReportsPrototype({ start = null, walk = false }: { start?: ReportId | null; walk?: boolean }) {
   const [page, setPage] = useState<ReportId | null>(start)

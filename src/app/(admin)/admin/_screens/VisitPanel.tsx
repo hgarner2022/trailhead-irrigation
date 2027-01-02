@@ -126,7 +126,7 @@ function JobBlock({ facts, today, onOpenVisit }: { facts: VisitFacts; today: str
   )
 }
 
-export interface VisitPanelProps {
+interface VisitPanelProps {
   data: AdminData
   today: string
   visitId: string | undefined

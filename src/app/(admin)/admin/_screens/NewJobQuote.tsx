@@ -28,7 +28,7 @@ export function quoteFor(choice: CustomerChoice, data: AdminData): string {
   return client ? fullName(client) : "the customer"
 }
 
-export interface NewJobQuoteProps {
+interface NewJobQuoteProps {
   data: AdminData
   /** what New job had: the customer (chosen, or typed in) and the service's name */
   from: { customer: CustomerChoice; serviceName: string }

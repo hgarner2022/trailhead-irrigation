@@ -39,7 +39,7 @@ const COLUMNS: GridColumnDef<PassReportRow>[] = [
   { id: "carried", accessorFn: carriedWords, header: "Carried on", cell: ({ row }) => <span className="whitespace-nowrap">{carriedWords(row.original)}</span> },
 ]
 
-export interface SeasonPassReportProps {
+interface SeasonPassReportProps {
   passes: readonly PassReportRow[]
   /** this season: 2027 */
   season: number

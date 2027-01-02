@@ -18,7 +18,7 @@ import type { Outcome } from "./action-types"
 // is not found is kept as typed. The first fields of the Property card's Edit, and the whole of the Add address dialog a record with no address opens. A live page builds what it
 // hands in with `addressEditOf` (`address-edit.ts`), saved through `properties.update`; a technician's page hands none in.
 
-export interface AddressValue {
+interface AddressValue {
   street: string
   town: Town
   /** why this address cannot be saved: it is outside the towns we serve */

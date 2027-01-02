@@ -28,7 +28,7 @@ export const sortInvoices = (rows: readonly CustomerInvoiceRow[]): CustomerInvoi
   const rank = (r: CustomerInvoiceRow) => (r.status === "overdue" ? 0 : r.status === "bill-sent" ? 1 : 2)
   return [...rows].sort((a, b) => rank(a) - rank(b) || b.sortDay.localeCompare(a.sortDay))
 }
-export const sortPayments = (rows: readonly CustomerPaymentRow[]): CustomerPaymentRow[] => [...rows].sort((a, b) => b.sortDay.localeCompare(a.sortDay))
+const sortPayments = (rows: readonly CustomerPaymentRow[]): CustomerPaymentRow[] => [...rows].sort((a, b) => b.sortDay.localeCompare(a.sortDay))
 
 const dayText = (r: CustomerJobRow) => (r.day ? `${r.day.label}, ${r.day.time}` : "Unscheduled")
 const JOB_CARD: GridCardSlots = { line: ["whoText"], state: "status", when: ["dayText"], money: "billing" }

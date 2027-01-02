@@ -5,7 +5,7 @@ import { EventOut } from "../events/schemas"
 import { PaymentOut } from "../payments/schemas"
 import { LineOut } from "../visits/schemas"
 
-export const MarketingChannels = z.array(Channel).describe("Channels the customer opted into for marketing.")
+const MarketingChannels = z.array(Channel).describe("Channels the customer opted into for marketing.")
 
 export const PropertyOut = z.object({
   id: Id,
@@ -29,7 +29,7 @@ export const ConsentOut = z.object({
 })
 
 /** What comes next for the customer: the first booked visit on or after today, else the first pass visit with no day, else a Jobber job with no visit. */
-export const NextOut = z.object({
+const NextOut = z.object({
   state: z.enum(["scheduled", "to-schedule", "none"]),
   kind: VisitKind.optional(),
   on: Day.optional(),
@@ -51,7 +51,7 @@ export const CustomerOut = z.object({
 })
 
 /** A job is the sold work (a pass, or booked work); its visits are the stops. */
-export const JobOut = z.object({
+const JobOut = z.object({
   id: Id,
   propertyId: Id.describe("The home this job is at."),
   kind: z.enum(["pass", "repair", "install", "other"]),

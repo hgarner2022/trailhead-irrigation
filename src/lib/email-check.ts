@@ -8,7 +8,7 @@
 
 const SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
-export const COMMON_DOMAINS = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com", "comcast.net", "aol.com", "me.com", "live.com", "msn.com", "protonmail.com", "q.com"] as const
+const COMMON_DOMAINS = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com", "comcast.net", "aol.com", "me.com", "live.com", "msn.com", "protonmail.com", "q.com"] as const
 
 /** Real domains a slip would otherwise be "corrected" away from. */
 const KNOWN = new Set(["mail.com", "ymail.com", "email.com", "rocketmail.com", "pm.me", "hey.com", "duck.com"])

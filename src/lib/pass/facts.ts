@@ -5,10 +5,10 @@ import { currentSeason } from "./season"
 
 export { currentSeason }
 
-export type PassStatusValue = "pending" | "active" | "cancelled" | "lapsed"
-export type PassPreference = "earlier" | "recommended" | "later"
+type PassStatusValue = "pending" | "active" | "cancelled" | "lapsed"
+type PassPreference = "earlier" | "recommended" | "later"
 
-export interface PassJobFacts {
+interface PassJobFacts {
   /** the Mountain day the pass was sold; empty while the checkout's card step is not finished */
   soldOn: string | null
   cancelledAt: Date | null

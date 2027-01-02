@@ -31,13 +31,13 @@ export interface HomeOffer {
   icon: ServiceIconName
 }
 
-export interface HomeOffers {
+interface HomeOffers {
   offers: HomeOffer[]
   /** the Season Pass sell card shows */
   sellPass: boolean
 }
 
-export interface HomeOffersInput {
+interface HomeOffersInput {
   /** ISO day */
   today: string
   /** the season dates and timing numbers Settings holds (`loadSeasonTiming`), for the months in words; the seed's when absent */
@@ -78,7 +78,7 @@ function inSeason(entry: ServiceEntry, kind: "turn-on" | "blowout" | undefined, 
 const year = (today: string) => Number(today.slice(0, 4))
 
 /** A live pass for this season or a later one, from the jobs or the pass Home was given. */
-export function holdsPass(jobs: readonly PortalJobType[], today: string, pass?: HomeOffersInput["pass"]): boolean {
+function holdsPass(jobs: readonly PortalJobType[], today: string, pass?: HomeOffersInput["pass"]): boolean {
   if (pass && (pass.status === "active" || pass.status === "pending") && pass.season >= year(today)) return true
   return jobs.some((j) => j.kind === "pass" && !j.canceled && (j.season ?? 0) >= year(today))
 }

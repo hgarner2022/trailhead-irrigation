@@ -3,7 +3,7 @@
 
 const AHEAD_DAYS = 14
 
-export interface PinJob {
+interface PinJob {
   id: string
   pick?: { day: string }
   preference?: { from: string }

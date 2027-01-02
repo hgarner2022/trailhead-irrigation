@@ -11,7 +11,7 @@ import { KINDS, NeedsAttention, type NeedsAttentionProps } from "./NeedsAttentio
 // leaves when its work is done, so only a kind nothing else clears keeps Dismiss. News (a new pass, a customer's own booking, move or cancel, a quote's answer) is not work: it sits under the lines as one folded
 // "Updates" line for fourteen days and is never dismissed. Native `details`, so it folds with no script and stays a server component.
 
-export interface NeedsGroupsProps extends NeedsAttentionProps {
+interface NeedsGroupsProps extends NeedsAttentionProps {
   /** ISO time the updates were last looked at: the ones after it are counted as new. Without it every update is new. */
   updatesSeenAt?: string
   /** the lines open on first render, by id (`needsView`'s group ids, or "updates") */

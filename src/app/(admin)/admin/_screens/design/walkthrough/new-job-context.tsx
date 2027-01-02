@@ -13,7 +13,7 @@ import { Grid } from "@/components/ui/grid"
 // property and the focus goes to "What are we doing?". The sheet is a page component this prototype does not edit, so the block is a portal into
 // the sheet's own column, found by its data-slot. Pure props apart from reading the sheet.
 
-export interface CustomerFacts {
+interface CustomerFacts {
   name: string
   street: string
   zones: number
@@ -24,7 +24,7 @@ export interface CustomerFacts {
   lastJob: string
 }
 
-export const CUSTOMER_FACTS: CustomerFacts[] = [
+const CUSTOMER_FACTS: CustomerFacts[] = [
   { name: "Andrea Dalton", street: "480 Briggs St, Erie", zones: 8, access: "Side gate by the garage, dog is friendly.", gate: "4417", contactBy: "Text", lastJob: "Sprinkler repair, Nov 6. $145 unpaid." },
   { name: "Marcus Bell", street: "91 Main St, Longmont", zones: 6, access: "Gate is never locked.", gate: "None", contactBy: "Text", lastJob: "Sprinkler repair, Oct 23. $145 unpaid." },
   { name: "Dale Whitaker", street: "212 Main St, Lafayette", zones: 6, access: "Call before coming, he works from home.", gate: "None", contactBy: "Email", lastJob: "Season Pass 2026, Oct 14. Paid." },

@@ -15,7 +15,7 @@ import { MIN_QUERY, NO_MATCH_QUERY, type PlaceProvider, type PlaceSuggestion } f
 // there. A query of NO_MATCH_QUERY characters that finds nothing tells the
 // parent (`onNoMatch`), which opens its typed fields.
 
-export interface AddressSearchProps {
+interface AddressSearchProps {
   /** the input's id, for a label drawn outside the block (`FormRow` gives it) */
   id?: string
   /** what is in the box */

@@ -8,7 +8,7 @@ import { aboutLength, dollars, zoneRuleWords, type Prices } from "./prices"
 import { LLMS_TEMPLATE, PRICING_MD_TEMPLATE } from "@/lib/site/published-text"
 
 /** One line a file must hold, found by its opening text. */
-export interface ManagedLine {
+interface ManagedLine {
   prefix: string
   line: string
 }
@@ -132,7 +132,7 @@ export function driftOf(text: string, managed: readonly ManagedLine[]): string[]
 }
 
 /** The file with every managed line rewritten. A prefix that matches no line, or more than one, is an error: the file's prose changed and the module must follow. */
-export function applyManaged(text: string, managed: readonly ManagedLine[]): string {
+function applyManaged(text: string, managed: readonly ManagedLine[]): string {
   const lines = text.split("\n")
   for (const { prefix, line } of managed) {
     const at = linesStarting(lines, prefix)

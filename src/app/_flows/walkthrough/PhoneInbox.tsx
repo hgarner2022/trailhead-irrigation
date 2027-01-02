@@ -12,7 +12,7 @@ import type { FlowText } from "../FlowFrame"
 const URL_RE = /(https?:\/\/[^\s]+)/g
 
 /** "trailheadirrigation.com/v/ab12" for a visit link, ".../p/7k2m" for the pay link: short, and nothing of the real address on screen. */
-export function shortLink(url: string): string {
+function shortLink(url: string): string {
   if (/\/pay\//.test(url)) return "trailheadirrigation.com/p/7k2m"
   if (/\/visits\//.test(url)) return "trailheadirrigation.com/v/ab12"
   if (/\/quote\//.test(url)) return "trailheadirrigation.com/q/4d8w"

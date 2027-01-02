@@ -1,8 +1,8 @@
 // What the sign-in pages' server actions do, with Auth.js's `signIn` injected so
 // the rule is testable: ask for a link, then say where the browser goes next.
 
-export type SignInBase = "/admin" | "/account"
-export type SignInFn = (provider: "resend", options: { email: string; redirect: false; redirectTo: string }) => Promise<unknown>
+type SignInBase = "/admin" | "/account"
+type SignInFn = (provider: "resend", options: { email: string; redirect: false; redirectTo: string }) => Promise<unknown>
 
 /** Only a path inside the area the person is signing in to; anything else is dropped. */
 export function safeNext(base: SignInBase, next: string | null | undefined): string {

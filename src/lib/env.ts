@@ -43,11 +43,6 @@ export function readStripeSecretKey(): string {
   return readEnv(["STRIPE_SECRET_KEY"]).STRIPE_SECRET_KEY
 }
 
-/** The publishable key for Stripe.js in the browser (Phase 8's embedded checkout). Safe to expose, so it is the one `NEXT_PUBLIC_` name. */
-export function readStripePublishableKey(): string {
-  return readEnv(["NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"]).NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-}
-
 /** The signing secret (`whsec_...`) of the Stripe webhook endpoint; the webhook route verifies every request with it and answers 503 while it is unset. */
 export function readStripeWebhookSecret(): string | undefined {
   return readOptionalEnv("STRIPE_WEBHOOK_SECRET")

@@ -14,7 +14,7 @@ import type { Route } from "./routes"
 
 // The office walkthrough's Messages, as the deep screens need them (docs/plans/2026-12-04-messages-two-way-research.md): the rows of customers' texts that wait (Home's Needs action reads them, one per red dot) and the way to open
 // one conversation in the drawer. The walk keeps the state and provides this; a screen outside the walk gets none.
-export interface WalkMessages {
+interface WalkMessages {
   /** one Home row per conversation that waits for a reply: "Nick Larson texted: Gate will be unlocked." */
   rows: Attention[]
   /** open the drawer on this conversation (a client id) */

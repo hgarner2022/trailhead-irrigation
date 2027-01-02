@@ -5,11 +5,11 @@ import { FIELD_FOCUS } from "./field-kit"
 // The inbox (docs/plans/2026-12-01-field-app-design.md, section 2): the same list the pushes come from. One row per thing that needs a person: a visit assigned or moved, a customer replied, a quote approved, a payment
 // received, a visit late. An unread row has a dot and a heavier title; opening it goes to the record. Read rows stay for the day. 72 high, the time at the right in meta.
 
-export type InboxKind = "assigned" | "moved" | "reply" | "quote" | "paid" | "late"
+type InboxKind = "assigned" | "moved" | "reply" | "quote" | "paid" | "late"
 
 const ICON: Record<InboxKind, LucideIcon> = { assigned: CalendarClock, moved: CalendarClock, reply: MessageSquare, quote: FileCheck, paid: CircleDollarSign, late: Timer }
 
-export interface InboxItem {
+interface InboxItem {
   id: string
   kind: InboxKind
   title: string

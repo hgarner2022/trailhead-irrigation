@@ -13,7 +13,7 @@ import { useUndoToast } from "./Toast"
 // offers Undo for ten seconds; Undo runs the same handler with `undo`. A refusal puts the row back and shows
 // the API's words under the buttons. Client because of the clicks; the list itself stays a server component.
 
-export const ACTION_LABELS: Record<Exclude<Attention["kind"], "text-reply">, string> = {
+const ACTION_LABELS: Record<Exclude<Attention["kind"], "text-reply">, string> = {
   "new-pass": "Open",
   "pending-pass": "Open",
   owed: "Collect payment",
@@ -41,7 +41,7 @@ export const ACTION_LABELS: Record<Exclude<Attention["kind"], "text-reply">, str
 /** What a server action answers: done, or the words to show. */
 export type ActionResult = { ok: true; message?: string } | { ok: false; message: string }
 
-export interface AttentionActionProps {
+interface AttentionActionProps {
   item: Attention
   onAction?: (item: Attention) => Promise<ActionResult | void>
   /** dismiss, or with `undo` bring it back */

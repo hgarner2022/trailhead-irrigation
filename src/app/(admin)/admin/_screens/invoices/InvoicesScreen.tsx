@@ -30,7 +30,7 @@ const CARD: GridCardSlots = { line: ["customer", "jobName"], state: "status", wh
 type Preset = { key: string; filters: { column: string; values: string[] }[] }
 const href = (id: string) => `/admin/invoices/${encodeURIComponent(id)}`
 
-export interface InvoicesScreenProps {
+interface InvoicesScreenProps {
   rows: InvoiceRow[]
   totals: InvoiceTotals
   /** "November": the month the Sent and Paid tiles speak of */

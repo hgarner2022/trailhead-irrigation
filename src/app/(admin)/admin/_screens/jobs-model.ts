@@ -102,8 +102,8 @@ export function billingWords(state: JobMoneyState, m: Pick<SoldJobMoney, "total"
   }
 }
 
-export const SOURCE_WORDS: Record<SoldJob["source"], string> = { checkout: "website", office: "office", site: "site", renewal: "renewal" }
-export const KIND_WORDS_JOB: Record<JobKind, string> = { pass: "Season Pass", repair: "Sprinkler repair", install: "Installation", other: "Other" }
+const SOURCE_WORDS: Record<SoldJob["source"], string> = { checkout: "website", office: "office", site: "site", renewal: "renewal" }
+const KIND_WORDS_JOB: Record<JobKind, string> = { pass: "Season Pass", repair: "Sprinkler repair", install: "Installation", other: "Other" }
 
 /** The line a job takes its name from: its first live line, else (every line canceled with the job) its first line, so a canceled job keeps its name. */
 const namingLine = (job: Pick<SoldJob, "lines">) => job.lines?.find((l) => !l.cancelledAt) ?? job.lines?.[0]
@@ -264,12 +264,10 @@ export function jobRows(data: AdminData, today: string): JobRow[] {
 /** What Collect payment asks for: the work complete and unpaid, else (a deposit before the work) what is still to pay on the whole job. */
 export const collectAmount = (row: Pick<JobRow, "owed" | "balance">): number => (row.owed > 0 ? row.owed : row.balance)
 
-export const MONEY_STATE_WORDS: Record<Exclude<JobMoneyState, "not-yet">, string> = { owed: "Unpaid", "bill-sent": "Invoice sent", overdue: "Past due", paid: "Paid", failed: "Failed", refunded: "Refunded" }
-
 /** The Money values the "invoices out" chip applies: a invoice sent and an invoice past its due day. */
 export const BILLS_OUT: JobMoneyState[] = ["bill-sent", "overdue"]
 export const billsOut = (rows: JobRow[]): number => rows.filter((r) => BILLS_OUT.includes(r.money)).length
-export const owedJobs = (rows: JobRow[]): number => rows.filter((r) => r.money === "owed").length
+const owedJobs = (rows: JobRow[]): number => rows.filter((r) => r.money === "owed").length
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 

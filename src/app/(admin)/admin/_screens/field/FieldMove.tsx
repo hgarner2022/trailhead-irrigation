@@ -15,7 +15,7 @@ import { soonestPick } from "./field-day"
 // day) and the primary says what the customer is told. A tech has no person row: his own stops stay his own. The office's `visits.move` takes the person and the day; the text goes unless the visit is moved quietly under More-free "Move without texting".
 // NEW words for Hannah: "Move or reassign", "Who". The rest are the office's own.
 
-export interface FieldMoveProps {
+interface FieldMoveProps {
   visit: Visit
   today: string
   actions?: VisitActions

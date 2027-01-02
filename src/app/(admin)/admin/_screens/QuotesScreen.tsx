@@ -16,7 +16,7 @@ import { VIA_WORDS, type QuoteRecord } from "./design/quotes/quote-model"
 // The live Quotes list: the reviewed list over the organization's quotes (a tech's: only the ones they made). A number opens the quote's own page; Remind sends the reminder of a quote that is waiting.
 // New quote, the page's one filled button, is the address `?new=1` (a customer's page leads here too, with `&customer=<id>`): the page then hands the reviewed New quote sheet the customers to search
 // (`newQuote`), the sheet makes one Draft quote (`quotes.create`, after `customers.create` for a customer typed in) and Ryan lands on the quote's page. Nothing is sent.
-export interface QuotesScreenProps {
+interface QuotesScreenProps {
   quotes: QuoteRecord[]
   ids: Record<string, string>
   now: string

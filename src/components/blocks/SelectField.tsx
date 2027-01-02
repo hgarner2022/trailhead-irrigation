@@ -9,7 +9,7 @@ import { focusRingClass } from "./option-styles"
 //   density="compact": the Settings rows, 44 on a phone and 36 from `md`, as the inputs beside it.
 // It fills its column like an `Input`; pass `className="w-auto"` for one that sits beside other things on a line. Give it a label through `FormRow`, or an `aria-label` when it has none.
 
-export interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
+interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   density?: "default" | "compact"
   /** the field's problem is showing: a red border, and `aria-invalid` for the screen reader */
   invalid?: boolean

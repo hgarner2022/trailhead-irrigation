@@ -18,7 +18,7 @@ import { soonestPick } from "./field-day"
 // here; the real build reads the offers) with its times above the buttons. "Move and text Christopher" is the primary; "Later" is the quiet way, which writes the reason and sends the visit to Unscheduled. "Something else"
 // asks what happened first. The reason is always written, with Undo at the bottom. Four presses: Not complete, a reason, Move and text.
 
-export interface FieldNotDoneProps {
+interface FieldNotDoneProps {
   visit: Visit
   today: string
   actions?: VisitActions

@@ -39,7 +39,7 @@ function useRequests(initial: readonly TimeOffRequest[], openFirst = false) {
   return { list, setOpen, dialog }
 }
 
-export interface ApprovalProps {
+interface ApprovalProps {
   requests: readonly TimeOffRequest[]
   /** ISO, what the row's age is measured from */
   now: string

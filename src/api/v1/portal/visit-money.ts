@@ -3,7 +3,7 @@ import { allocateJobPayments, isPaid, paidTotal, refundedInFull, type MoneyPayme
 import { moneyWord, type MoneyTone } from "@/lib/portal/words"
 
 /** What a customer reads on a visit's row about its money, from the payment rows and the open invoice (the words are `moneyWord`'s). */
-export interface VisitMoneyWords {
+interface VisitMoneyWords {
   tone: MoneyTone
   label: string
   /** the payments that paid this visit: its own rows and its share of a payment made on the job as a whole (a paid invoice); each an id the receipt page opens */

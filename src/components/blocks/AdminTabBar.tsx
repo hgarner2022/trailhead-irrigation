@@ -10,7 +10,7 @@ import { MoreMenu, type MoreExtra } from "./MoreMenu"
 // labels at 375px, in the rail's order (`TAB_ITEMS`; the reason for these four is beside it). More is a bordered, labelled button (`MoreMenu`) opening a sheet with the rest of the rail; Sign out is in the account menu. The bar pads
 // for `env(safe-area-inset-bottom)`, which the admin root layout enables with `viewport.viewportFit = "cover"`.
 
-export interface AdminTabBarProps {
+interface AdminTabBarProps {
   current: AdminSection
   /** a screen that has Requests: More holds it, with the count on the button */
   requests?: { count: number }

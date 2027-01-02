@@ -21,10 +21,10 @@ import { expireCheckoutSession } from "../invoices/cancel"
 import { openInvoiceOf } from "../invoices/queries"
 import { emitEvent } from "../webhooks/deliver"
 
-export const RECEIVED_BY = { check: "check", venmo: "Venmo", cash: "cash" } as const
-export type ReceivedBy = keyof typeof RECEIVED_BY
+const RECEIVED_BY = { check: "check", venmo: "Venmo", cash: "cash" } as const
+type ReceivedBy = keyof typeof RECEIVED_BY
 
-export interface OfficePayment {
+interface OfficePayment {
   jobId: string
   visitId?: string | null
   /** whole dollars received */

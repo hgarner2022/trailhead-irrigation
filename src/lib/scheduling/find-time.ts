@@ -21,7 +21,7 @@ const FORCED_DAYS = 10
 const FORCED_FIRST = 7 * 60
 const FORCED_LAST = 19 * 60
 
-export interface TimeRow {
+interface TimeRow {
   /** `YYYY-MM-DDTHH:MM|personId`, unique per person, day and start */
   id: string
   day: string
@@ -57,7 +57,7 @@ export interface FindTimeInput extends OfferInputs {
   serviceName?: string
 }
 
-export interface FindTimeResult {
+interface FindTimeResult {
   rows: TimeRow[]
   /** the id of the recommended row, the soonest and the least driving among all open rows (not only the shown ones) */
   recommendedId: string | null

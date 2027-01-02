@@ -11,7 +11,7 @@ export const STORAGE_KEY = "season-pass-checkout"
 /** The answers worth keeping; `today` is the page's, and the card fields are asked fresh. */
 const KEPT = ["address", "place", "town", "access", "accessNote", "zones", "inspection", "days", "firstName", "lastName", "email", "phone"] as const
 
-export interface Saved {
+interface Saved {
   step: number
   passId?: string
   fields: Partial<CheckoutFields>

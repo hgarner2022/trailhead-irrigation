@@ -16,7 +16,7 @@ import { timeOffersOf } from "@/lib/portal/time-offers"
 // the customer tapped (`schedule.hold`, as the booking form does), and the pick of a day AND a time (`visits.pick` with `start`). A refusal is answered in the handler's own words and
 // never thrown: the sheet shows a sentence, not an error page.
 
-export type Result = { ok: true } | { ok: false; message: string }
+type Result = { ok: true } | { ok: false; message: string }
 
 const failure = (error: unknown): Result => ({ ok: false, message: error instanceof ApiError && error.status < 500 ? error.message : DAY_FAILED })
 

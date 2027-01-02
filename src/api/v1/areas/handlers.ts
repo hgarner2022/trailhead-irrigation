@@ -6,7 +6,7 @@ import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { Id, idInput, okOutput, OK, Town } from "../shared"
 
-export const AreaOut = z.object({ id: Id, name: z.string(), towns: z.array(Town), springOrder: z.number().int(), fallOrder: z.number().int() })
+const AreaOut = z.object({ id: Id, name: z.string(), towns: z.array(Town), springOrder: z.number().int(), fallOrder: z.number().int() })
 const fields = { name: z.string().min(1).max(80), towns: z.array(Town).min(1).max(6), springOrder: z.number().int().min(0).max(20).default(0), fallOrder: z.number().int().min(0).max(20).default(0) }
 const out = (r: typeof s.area.$inferSelect) => ({ id: r.id, name: r.name, towns: r.towns, springOrder: r.springOrder, fallOrder: r.fallOrder })
 type Ctx = { db: import("@/db/types").Database; organizationId: string }

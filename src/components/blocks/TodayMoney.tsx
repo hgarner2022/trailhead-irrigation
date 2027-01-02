@@ -10,13 +10,13 @@ import { StatTile } from "./StatTile"
 // the button at the right; on a phone the figures wrap to two rows of two and the button runs full width under them. Pure
 // render over figures already formatted, a server component.
 
-export interface TodayMoneyFigure {
+interface TodayMoneyFigure {
   label: string
   /** already formatted whole dollars, "$420" */
   value: string
 }
 
-export interface TodayMoneyProps {
+interface TodayMoneyProps {
   figures: TodayMoneyFigure[]
   /** where "View schedule" goes: that day on the Schedule */
   scheduleHref: string

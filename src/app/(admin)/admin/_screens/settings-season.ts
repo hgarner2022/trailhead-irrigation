@@ -8,7 +8,7 @@ import { SEASON_PASS_WORDS, seasonPassOf, seasonPassProblem, type ShownSeasonPas
 import { monthDayWords } from "@/lib/services-window"
 import { record, type Actor, type SettingsState } from "./settings-model"
 
-export type SeasonPassField = ShownSeasonPassField
+type SeasonPassField = ShownSeasonPassField
 const show = (field: SeasonPassField, v: number | string) => (field === "exactWithinDays" ? `${v} days` : monthDayWords(String(v)))
 
 export function setSeasonPass(state: SettingsState, field: SeasonPassField, raw: string | number | null, actor: Actor): SettingsState {

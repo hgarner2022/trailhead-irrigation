@@ -10,24 +10,23 @@ import type {
 import type { CanceledByUsData } from "../account-messages"
 import type { RefundData } from "../account-messages"
 import type { TipsData } from "../prototypes"
-import type { NewRequestStaffData, QuoteDecidedStaffData, QuoteEmailData, RequestReceivedData } from "../design/quote-messages"
+import type { NewRequestStaffData, QuoteDecidedStaffData, QuoteEmailData } from "../design/quote-messages"
 import type { PreferenceRequestData } from "../design/preference-request"
 
 export const ORIGIN = "https://www.trailheadirrigation.com"
 export const STREET = "480 Briggs St"
-export const CARD = "Visa ending 4242"
-export const CHECK_NUMBER = "2210"
+const CARD = "Visa ending 4242"
+const CHECK_NUMBER = "2210"
 
 const base = { origin: ORIGIN, firstName: "Andrea", accountUrl: `${ORIGIN}/account`, signInUrl: `${ORIGIN}/account/sign-in?email=andrea%40example.com` }
 
-export const REPAIR_VISIT: VisitData["visit"] = {
+const REPAIR_VISIT: VisitData["visit"] = {
   id: "v1", name: "repair", day: "2027-04-28", startTime: "10:30", who: "Ryan", address: STREET, location: `${STREET}, Erie`,
   icsUrl: `${ORIGIN}/api/visits/v1/calendar.ics?token=t`, visitUrl: `${ORIGIN}/account/visits/v1?t=abc`,
 }
 const BLOWOUT_VISIT: VisitData["visit"] = { ...REPAIR_VISIT, id: "v3", name: "fall blowout", day: "2027-10-05", startTime: "08:00", icsUrl: `${ORIGIN}/api/visits/v3/calendar.ics?token=u`, visitUrl: `${ORIGIN}/account/visits/v3?t=def` }
 
 export const VISIT: VisitData = { ...base, visit: REPAIR_VISIT }
-export const MOVED_ASKED: VisitData = { ...base, visit: { ...REPAIR_VISIT, asked: true } }
 
 export const BOOKING: BookingConfirmationData = { ...base, serviceName: "sprinkler repair", visit: REPAIR_VISIT }
 
@@ -98,8 +97,6 @@ export const CREW = { person: "Tech Two", customer: "Andrea Dalton", town: "Erie
 
 const QUOTE_LINES = [{ name: "Roofline lights", description: "Front of the house.", amount: 900 }, { name: "Porch columns", description: "Both columns, wrapped.", amount: 300 }]
 export const QUOTE: QuoteEmailData = { ...base, number: "Q-2026-0007", serviceName: "Christmas lights", address: STREET, lines: QUOTE_LINES, total: 1200, deposit: 300, quoteUrl: `${ORIGIN}/quote/Q-2026-0007?token=abc` }
-export const QUOTE_NO_DEPOSIT: QuoteEmailData = { ...QUOTE, deposit: null }
 export const QUOTE_APPROVED: QuoteEmailData = { ...QUOTE, depositPaid: true }
-export const REQUEST_RECEIVED: RequestReceivedData = { origin: ORIGIN, firstName: "Rosa", serviceName: "Christmas lights", address: "212 Spruce Ct", words: "The roofline and the two front trees. Two stories." }
 export const NEW_REQUEST: NewRequestStaffData = { origin: ORIGIN, name: "Rosa Delgado", service: "Christmas lights", town: "Louisville", phone: "(970) 555-0166", email: "rosa.delgado@example.com", words: "The roofline and the two front trees. Two stories.", requestId: "rq-rosa" }
 export const QUOTE_DECIDED: QuoteDecidedStaffData = { origin: ORIGIN, name: "Andrea Dalton", number: "Q-2026-0007", total: 1200, deposit: 300, outcome: "approved", jobPath: "/admin/jobs?job=q-andrea" }

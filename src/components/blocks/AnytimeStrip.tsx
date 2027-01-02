@@ -9,7 +9,7 @@ import type { GridBlock } from "./time-grid-model"
 // into the strip clears it (the grid does both). Empty, the strip collapses to one thin line that says "Any time", so the label is
 // always there to drop onto. In the grid the gutter carries the label, so `labelled` is off there. Pure props.
 
-export interface AnytimeStripProps {
+interface AnytimeStripProps {
   blocks: readonly GridBlock[]
   personIndex?: number
   initials?: string

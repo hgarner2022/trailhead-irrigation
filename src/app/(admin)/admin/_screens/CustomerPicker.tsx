@@ -19,7 +19,7 @@ import { ChoiceRows } from "@/components/blocks/field"
 // by email) says so, and asks it of an existing customer who has none on file. Pure render over `CustomerChoice`.
 
 /** The towns a property can be in (the database's six) */
-export const TOWNS: readonly Town[] = TOWN_NAMES
+const TOWNS: readonly Town[] = TOWN_NAMES
 export const LABEL = "mb-1 block type-admin-label text-foreground"
 const digits = (s: string | undefined) => (s ?? "").replace(/\D/g, "")
 
@@ -62,7 +62,7 @@ export function propertyIdFor(choice: CustomerChoice, clients: Client[]): { prop
 }
 
 /** The customers a name, the street of any of their properties or a phone matches, the first few. Only the app's own customers can have a visit or a pass added. */
-export function findCustomers(clients: Client[], query: string, limit = 6): Client[] {
+function findCustomers(clients: Client[], query: string, limit = 6): Client[] {
   const q = query.trim().toLowerCase()
   if (q.length < 2) return []
   const d = digits(q)
@@ -114,7 +114,7 @@ function EmailField({ id, value, onChange, required, className }: { id: string; 
   )
 }
 
-export interface CustomerPickerProps {
+interface CustomerPickerProps {
   data: AdminData
   /** the customer already chosen, when the sheet opens from a customer: the block shows them and offers no change */
   customerId?: string

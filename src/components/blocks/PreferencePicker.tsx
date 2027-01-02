@@ -12,7 +12,7 @@ import { TIMING_CHOICES, TIMING_LABEL, TIMING_TITLE, timingMonth, type TimingKin
 // arrow keys and Space work with no code and a screen reader reads the group by the visit's name. The same block sits on Details › Preferences, in the dialog the Season Pass tab and the
 // banner open, and on the one-visit page a text's link opens. Controlled by its parent; nothing saves here. 44px tall targets, 16px body text.
 
-export interface PreferencePickerProps {
+interface PreferencePickerProps {
   /** the season dates Settings holds, for the month beside each choice; absent (stories) reads the seed */
   timing?: SeasonTiming
   kind: TimingKind

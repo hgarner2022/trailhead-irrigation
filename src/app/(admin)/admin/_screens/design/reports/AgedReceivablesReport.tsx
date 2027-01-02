@@ -66,12 +66,12 @@ function Actions({ row, onRemind, onCollect }: { row: OwedRow; onRemind: (r: Owe
 }
 
 /** The live page's side: the Invoices list's own actions, and how to reach each customer who owes (for the words of a confirmation). */
-export interface AgedReceivablesLive {
+interface AgedReceivablesLive {
   actions: InvoiceActions
   contacts?: Record<string, InvoiceContact>
 }
 
-export interface AgedReceivablesReportProps {
+interface AgedReceivablesReportProps {
   unpaid: readonly UnpaidItem[]
   today: string
   /** the Age chips set on first render (a story, or a link from the Reports home's Past due figure) */

@@ -5,8 +5,6 @@ import type { ConversationRead, ConversationSummary, ThreadMessage } from "@/lib
 // `conversations.list` answers, their threads in the shape `conversations.get` answers, and an in-memory `MessageActions` that reads and writes them, so a
 // story can open a thread, type, send and watch the bubble appear. Nothing here touches the API.
 
-export const NOW = "2026-12-04T19:00:00Z"
-
 const row = (id: string, over: Partial<ConversationSummary> & Pick<ConversationSummary, "name" | "last">): ConversationSummary => ({
   id, customerId: id.startsWith("customer:") ? id.slice(9) : null, unknown: id.startsWith("phone:"), phone: null, street: null, unread: false, unreadCount: 0, count: 2, ...over,
 })
@@ -50,12 +48,12 @@ export const THREADS: Record<string, ThreadMessage[]> = {
 }
 
 /** A thread's summary, computed from its texts like the API does. */
-export function summaryOf(base: ConversationSummary, messages: ThreadMessage[], unread: boolean): ConversationSummary {
+function summaryOf(base: ConversationSummary, messages: ThreadMessage[], unread: boolean): ConversationSummary {
   const last = messages[messages.length - 1]!
   return { ...base, unread, unreadCount: unread ? 1 : 0, count: messages.length, last: { preview: last.body.replace(/\s+/g, " ").slice(0, 120), at: last.at, direction: last.direction } }
 }
 
-export function readOf(id: string, threads: Record<string, ThreadMessage[]>, unreadIds: Set<string>): ConversationRead {
+function readOf(id: string, threads: Record<string, ThreadMessage[]>, unreadIds: Set<string>): ConversationRead {
   const base = CONVERSATIONS.find((c) => c.id === id)!
   const messages = threads[id] ?? []
   return { conversation: summaryOf(base, messages, unreadIds.has(id)), messages, truncated: false }

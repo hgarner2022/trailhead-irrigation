@@ -14,7 +14,7 @@ import type { ActivityRow } from "./activity-model"
 // Activity: what has happened, newest first, Today and Earlier (Jobber's Activity feed). Each row is the office's own sentence for the event (`eventWords`), the customer and street under it, and the time; a row opens its record. Empty, loading, failed
 // and offline are the app's own states.
 
-export interface ActivityScreenProps {
+interface ActivityScreenProps {
   today: ActivityRow[]
   earlier: ActivityRow[]
   /** "Chris Dawson, 154 Aspen Ct" for a row */

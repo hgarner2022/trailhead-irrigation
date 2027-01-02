@@ -31,7 +31,7 @@ export async function visitReportFor(db: Database, organizationId: string, custo
 }
 
 /** Whether the invoice was sent with the report: the office's "Include the visit report" box, kept on the `invoice.sent` event (on when it says nothing). */
-export async function invoiceIncludesReport(db: Database, invoice: Pick<InvoiceRow, "id" | "organizationId">): Promise<boolean> {
+async function invoiceIncludesReport(db: Database, invoice: Pick<InvoiceRow, "id" | "organizationId">): Promise<boolean> {
   const [sent] = await db
     .select({ detail: s.event.detail })
     .from(s.event)

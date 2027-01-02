@@ -11,12 +11,8 @@ import { type FooterPlan } from "./job-fixtures"
 // the visit's buttons on the job page (the shipped `visitBar`, so the page and the panel agree), what a technician keeps, and the customer page's
 // header actions. No React, no I/O.
 
-/** The prototype features with no backend yet. Each stays in the code, drawn only when a page is given `unbuilt` (Hannah, Nov 30 2026: hidden so the pages ship). */
-export const UNBUILT_FEATURES = ["archive", "merge", "delete", "do-not-service", "quotes", "checklist", "customer-photos", "customer-collect"] as const
-export type UnbuiltFeature = (typeof UNBUILT_FEATURES)[number]
-
 /** The labels in a footer that belong to an unbuilt feature: New quote (a job is canceled, never deleted). */
-export const UNBUILT_JOB_LABELS: readonly string[] = ["New quote"]
+const UNBUILT_JOB_LABELS: readonly string[] = ["New quote"]
 
 /** A job page's footer with the unbuilt actions taken out (or kept, with `unbuilt`). */
 export function withoutUnbuilt(plan: FooterPlan, unbuilt = false): FooterPlan {
@@ -35,7 +31,7 @@ export const LINE_REFUSALS = {
   paid: "This job is paid in full, so its lines cannot change",
 } as const
 
-export interface LinesFacts {
+interface LinesFacts {
   /** anyone without the write scope (a tech has it: Hannah, Dec 1 2026, a tech does every action an admin does) */
   readOnly?: boolean
   isPass: boolean

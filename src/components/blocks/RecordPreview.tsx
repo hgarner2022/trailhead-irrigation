@@ -9,7 +9,7 @@ import { TextLink } from "./TextLink"
 // one status pill, at most four facts and Open. It is also the summary a Cmd+K hit can show, because it only reads `RecordPreviewData`.
 // Pure props; "Open" does what the chip does (`onOpen` where a host opens the record in place, else the plain link).
 
-export const KIND_ICON: Record<Exclude<RecordKind, "customer" | "person">, LucideIcon> = {
+const KIND_ICON: Record<Exclude<RecordKind, "customer" | "person">, LucideIcon> = {
   property: MapPin,
   job: Briefcase,
   visit: CalendarCheck,
@@ -20,7 +20,7 @@ export const KIND_ICON: Record<Exclude<RecordKind, "customer" | "person">, Lucid
   quote: FileText,
 }
 
-export const initialsOf = (name: string) =>
+const initialsOf = (name: string) =>
   name
     .split(/\s+/)
     .filter(Boolean)
@@ -46,7 +46,7 @@ export function RecordMark({ kind, name, size }: { kind: RecordKind; name: strin
   )
 }
 
-export interface RecordPreviewProps {
+interface RecordPreviewProps {
   data: RecordPreviewData
   onOpen?: () => void
   className?: string

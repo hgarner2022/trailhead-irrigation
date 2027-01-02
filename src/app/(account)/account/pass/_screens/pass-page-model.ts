@@ -18,13 +18,13 @@ import { clock12 } from "@/lib/booking/day-time"
 import { timingLine, type PreferenceKind } from "@/lib/portal/preference-words"
 
 /** "Preference: Our recommended, mid October": a saved timing in the one phrasing the Season Pass tab uses. */
-export const prefStatement = (kind: PreferenceKind, preference: TimingPreference, timing?: SeasonTiming) => `Preference: ${timingLine(kind, preference, timing)}`
+const prefStatement = (kind: PreferenceKind, preference: TimingPreference, timing?: SeasonTiming) => `Preference: ${timingLine(kind, preference, timing)}`
 
-export const VISIT_NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }
+const VISIT_NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout" }
 
-export type RowStatus = JobState
+type RowStatus = JobState
 
-export interface VisitRow {
+interface VisitRow {
   kind: PassVisit["kind"]
   name: string
   /** the date once there is one, else the customer's preference, else the window (the inspection's July) */
@@ -82,9 +82,9 @@ export const visitRows = (pass: Pass): VisitRow[] => pass.visits.map((v) => visi
 /** The turn-on and the blowout can be moved by the customer until a day is set; the inspection has no preference. */
 export const canChange = (visit: PassVisit): visit is PassVisit & { kind: "turn-on" | "blowout" } => visit.kind !== "inspection" && !visit.scheduledAt && !visit.completedAt
 
-export type HeadlineAction = "change-day" | "update-card" | "book" | null
+type HeadlineAction = "change-day" | "update-card" | "book" | null
 
-export interface Headline {
+interface Headline {
   title: string
   line: string
   action: HeadlineAction

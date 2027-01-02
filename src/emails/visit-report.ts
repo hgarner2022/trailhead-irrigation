@@ -17,7 +17,7 @@ export interface VisitReportData {
 const type = (size: number, line: number, color: string, extra = "") => `font-family:${BODY};font-size:${size}px;line-height:${line}px;color:${color};${extra}`
 
 /** Where the photos can also be seen, for the plain-text twin ("3 photos are on your receipt page."). */
-export type ReportPage = "invoice" | "receipt"
+type ReportPage = "invoice" | "receipt"
 
 /** The labels of the items that were done, in order: the only items a customer ever sees. */
 export const checkedItems = (r: VisitReportData): string[] => r.items.filter((i) => i.done).map((i) => i.label)

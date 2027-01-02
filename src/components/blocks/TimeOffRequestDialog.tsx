@@ -15,7 +15,7 @@ import { requestWords, type TimeOffRequest } from "./time-off-requests"
 // already on those days (they stay where they are, as with any time off). Approve is the one filled button; Decline asks for an optional line for the
 // person first. Opened from the Home row and from the person's row in Settings, People. Pure props: the screen owns what each answer does.
 
-export interface TimeOffRequestDialogProps {
+interface TimeOffRequestDialogProps {
   request: TimeOffRequest
   open: boolean
   onOpenChange: (open: boolean) => void

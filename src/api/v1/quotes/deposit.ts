@@ -29,7 +29,7 @@ import { peopleOf } from "./send"
 // A closed card page changes nothing. Nothing here refunds anything: money that arrives for a quote that is no longer open is recorded and the office is told (decision 7).
 
 /** The alert kind on Home for a deposit that arrived for a quote that was no longer open (or already had its deposit). */
-export const QUOTE_DEPOSIT_ALERT = "quote-deposit"
+const QUOTE_DEPOSIT_ALERT = "quote-deposit"
 
 const dollars = (n: number) => `$${n.toLocaleString("en-US")}`
 
@@ -44,8 +44,7 @@ export function depositReceipt(quote: Pick<QuoteRow, "number">, amount: number) 
   return { serviceName: `deposit for quote ${quote.number}`, lines: [{ name: depositName(quote.number), amount }], subtotal: amount, tax: 0, total: amount }
 }
 
-export type StartDeposit = { url: string } | { approved: QuoteRow }
-
+type StartDeposit = { url: string } | { approved: QuoteRow }
 
 /** A Stripe call for the card page that did not go through (Stripe not answering, practice mode with a live key): no page is opened, the pay page's own sentence is the answer, and nothing is written. */
 async function orNoForm<T>(ctx: Ctx, what: string, call: () => Promise<T>): Promise<T> {
@@ -122,7 +121,7 @@ export async function settleQuoteDeposit(ctx: Ctx, stripe: Stripe, quoteId: stri
   return loadQuote(ctx, quote.id)
 }
 
-export type QuoteDepositResult = "recorded" | "already-recorded" | "ignored"
+type QuoteDepositResult = "recorded" | "already-recorded" | "ignored"
 
 /**
  * A quote's deposit session was paid: approves the quote (the one approve path: one job, once), writes the deposit as a payment row on that job, keeps the card when the customer ticked
@@ -190,7 +189,7 @@ export async function applyQuoteDeposit(ctx: Ctx, stripe: Stripe, session: Strip
 }
 
 /** The Home line for money nobody was waiting for. */
-export const unmatchedDepositMessage = (name: string, quote: Pick<QuoteRow, "number">, amount: number, second: boolean) =>
+const unmatchedDepositMessage = (name: string, quote: Pick<QuoteRow, "number">, amount: number, second: boolean) =>
   second ? `Second deposit received on quote ${quote.number}: ${name} paid ${dollars(amount)}. Refund it by hand.` : `Deposit received on a quote that is no longer open: ${name} paid ${dollars(amount)} on quote ${quote.number}. Refund it by hand.`
 
 /**

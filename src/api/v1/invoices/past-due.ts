@@ -9,7 +9,7 @@ import { inScope } from "../visible"
  * `invoiceListStatus(...) === "past-due"` (`src/lib/money/words.ts`) as a `where`: not canceled, not paid, and the day after its due day has come.
  * The Invoices list decides row by row with that function; this is the same rule for a count, and `past-due.test.ts` holds the two equal.
  */
-export const pastDueOn = (day: string) => and(isNull(s.invoice.cancelledAt), isNull(s.invoice.paidOn), lt(s.invoice.dueOn, day))
+const pastDueOn = (day: string) => and(isNull(s.invoice.cancelledAt), isNull(s.invoice.paidOn), lt(s.invoice.dueOn, day))
 
 /**
  * How many invoices are past due, as the caller may see them (a tech: their own jobs'): the count of the Invoices list's Past due tile (`invoices.rows` `totals.pastDue.count`),

@@ -9,7 +9,7 @@ import { TextLink } from "./TextLink"
 // report's own totals, chart and table. Every report says how it counts, because money in and work done are counted on different days and are
 // never mixed (decision 1). A report has no filled button: Export is the table's own outline button. Pure props, server-safe.
 
-export interface ReportPageProps {
+interface ReportPageProps {
   /** the report's name: "Revenue" */
   title: string
   /** the question it answers, in one line */

@@ -9,7 +9,7 @@ import { reportError } from "@/lib/sentry/report"
 import { ApiError } from "./errors"
 import type { AnyHandler } from "./handler"
 
-export interface RouteDeps {
+interface RouteDeps {
   database?: () => Database
   getSession?: () => Promise<PersonPrincipal | null>
 }

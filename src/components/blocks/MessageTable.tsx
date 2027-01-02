@@ -17,7 +17,7 @@ import { StatusPill, type PillStatus } from "./StatusPill"
 // the same rows are cards. It is a `DataGrid` underneath, so it sorts and pages like every other table; `compact` (in a side panel) leaves
 // the To column out. Client component.
 
-export interface MessageTableProps {
+interface MessageTableProps {
   messages: Message[]
   /** where each channel went: the customer's number and address */
   to: { sms: string; email: string }

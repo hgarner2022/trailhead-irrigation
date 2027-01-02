@@ -26,7 +26,7 @@ export const BOOK_LINKS_OFF: BookLinks = { on: false, bookable: [] }
 export type BookEntry = BookingKey | "winterization"
 
 /** Where a button goes today when it is not the plain Jobber page. */
-export type BookToday = "/contact" | "/season-pass/checkout" | `${typeof JOBBER_BOOK_PATH}?service=${BookingKey}`
+type BookToday = "/contact" | "/season-pass/checkout" | `${typeof JOBBER_BOOK_PATH}?service=${BookingKey}`
 
 const keyOf = (entry: BookEntry): BookingKey => (entry === "winterization" ? "fall-blowout" : entry)
 

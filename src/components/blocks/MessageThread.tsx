@@ -11,7 +11,7 @@ import { MessageSquare } from "lucide-react"
 // 2026-11-13); one-way, so there is no reply box; a failed or bounced row
 // is what Hannah checks before calling. Pure render, server component.
 
-export interface MessageThreadProps {
+interface MessageThreadProps {
   messages: Message[]
   /** the panels read newest first, so the last thing the customer was told is at the top */
   newestFirst?: boolean

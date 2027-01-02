@@ -13,7 +13,7 @@ import { FORM_STATUS, useRunner } from "./use-runner"
 // a tech's panels render none of it (the pay link is not even in a tech's data).
 
 /** The one line that says an invoice is out, with the pay link and Remind. */
-export function BillSent({ invoice, actions }: { invoice: AdminInvoice; actions?: VisitActions }) {
+function BillSent({ invoice, actions }: { invoice: AdminInvoice; actions?: VisitActions }) {
   const { pending, error, done, run } = useRunner()
   return (
     <div data-slot="bill-sent" className="type-admin-body">
@@ -44,7 +44,7 @@ export function BillSent({ invoice, actions }: { invoice: AdminInvoice; actions?
 }
 
 /** Send an invoice, for a Done job that owes money: freezes the lines and sends the pay link by text, or by email when there is no mobile. */
-export function SendBill({ jobId, actions }: { jobId: string; actions?: VisitActions }) {
+function SendBill({ jobId, actions }: { jobId: string; actions?: VisitActions }) {
   const { pending, error, done, run } = useRunner()
   return (
     <div data-slot="send-bill">

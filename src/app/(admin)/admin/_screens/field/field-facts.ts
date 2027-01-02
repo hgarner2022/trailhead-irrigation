@@ -23,11 +23,11 @@ export function visitOfStop(stop: FieldStop): Visit {
 }
 
 /** The one line a stop's job has: the service at the stop's price (an unpriced visit is 0, and its amount is typed). */
-export const jobOfStop = (stop: FieldStop, visit: Visit): SoldJob =>
+const jobOfStop = (stop: FieldStop, visit: Visit): SoldJob =>
   ({ id: visit.jobId ?? `job-${stop.id}`, customerId: visit.clientId, visitIds: [visit.id], lines: [{ id: `line-${stop.id}`, name: stop.service, description: stop.included, quantity: 1, unitPrice: stop.price, taxable: false, visitId: visit.id }] }) as unknown as SoldJob
 
 /** The stop's customer, from what the stop carries. */
-export const clientOfStop = (stop: FieldStop, visit: Visit): Client => ({ id: visit.clientId, firstName: stop.firstName, lastName: stop.customer.split(" ").slice(1).join(" ") || undefined, address: stop.street, town: stop.town, jobberUrl: "", hasPass: stop.isPass, ...(stop.phone ? { phone: stop.phone } : {}), ...(stop.card ? { card: stop.card } : {}) }) as Client
+const clientOfStop = (stop: FieldStop, visit: Visit): Client => ({ id: visit.clientId, firstName: stop.firstName, lastName: stop.customer.split(" ").slice(1).join(" ") || undefined, address: stop.street, town: stop.town, jobberUrl: "", hasPass: stop.isPass, ...(stop.phone ? { phone: stop.phone } : {}), ...(stop.card ? { card: stop.card } : {}) }) as Client
 
 /** `visitFacts` for a stop. `today` is the Mountain day the app is on. */
 export function factsOfStop(stop: FieldStop, today: string, lines?: readonly PageLine[]): VisitFacts {

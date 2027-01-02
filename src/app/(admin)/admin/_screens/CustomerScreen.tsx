@@ -12,7 +12,7 @@ import type { VisitActions } from "./visit-actions-types"
 // The live Customer page: the reviewed page (`design/CustomerPage.tsx`) over one customer on real data and real actions (docs/plans/2026-12-07-build-plan.md, stage 4).
 // It replaced the customer side panel. A technician gets the page without money, the card, the gate code, the access note, the contact phone or any edit (docs/ROLES.md).
 
-export interface CustomerScreenProps {
+interface CustomerScreenProps {
   load: CustomerPageLoad
   tech: boolean
   /** ISO datetime */

@@ -8,7 +8,7 @@ import { dayOfVisit } from "./visit-panel-model"
 // The ONE place a live customer's status and next visit are read: the customer page and the Customers list both call it, so a row and the
 // page it opens can never disagree. Pure; the status itself is `customerStatusOf` (src/lib/customers/status.ts), nobody types it.
 
-export interface CustomerFactsInput {
+interface CustomerFactsInput {
   /** the customer's own job rows (`jobRows`, narrowed to them) */
   rows: JobRow[]
   /** the customer's own visits */
@@ -20,7 +20,7 @@ export interface CustomerFactsInput {
   archivedAt?: string
 }
 
-export interface CustomerFacts {
+interface CustomerFacts {
   status: CustomerStatus
   statusFacts: CustomerStatusFacts
   /** the soonest visit with a day, today or later, not done, not canceled, not skipped */

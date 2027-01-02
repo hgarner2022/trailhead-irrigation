@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 // text a person must read to decide stays visible. Built on the Tooltip primitive; Radix opens a tooltip on hover and focus only, so a press toggles it as well, which is what a tap on a phone does.
 // Escape and tapping elsewhere close it. A 44px target around a 16px icon, named for what it explains. Pure props, client component.
 
-export interface InfoTipProps {
+interface InfoTipProps {
   /** what it explains, for a screen reader: "About how we reach you" */
   label: string
   children: ReactNode

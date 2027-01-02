@@ -6,7 +6,7 @@ import { CalendarDays, House, MessageSquare, Search, type LucideIcon } from "luc
 export type FieldTabId = "home" | "schedule" | "search" | "messages"
 export type FieldRole = "admin" | "tech"
 
-export interface FieldTab {
+interface FieldTab {
   id: FieldTabId
   label: string
   icon: LucideIcon

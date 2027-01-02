@@ -14,7 +14,7 @@ const denver = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver", ye
 /** The Mountain calendar day of an instant, YYYY-MM-DD: the `paid_on` a payment takes unless it says otherwise. */
 export const paidDay = (at: Date) => denver.format(at)
 
-export interface PaymentRowInput {
+interface PaymentRowInput {
   organizationId: string
   /** null only for money that arrived for a quote that was no longer open (a deposit paid as the quote was revised, archived or declined): a payment on the customer, with no job */
   jobId: string | null
@@ -114,7 +114,3 @@ export async function visitBalance(db: Database, organizationId: string, visit: 
   return { price, paid, owed: Math.max(0, price - paid) }
 }
 
-/** A job's payment rows, oldest first. */
-export async function paymentsOfJob(db: Database, organizationId: string, jobId: string): Promise<PaymentRow[]> {
-  return db.select().from(s.charge).where(and(eq(s.charge.organizationId, organizationId), eq(s.charge.jobId, jobId))).orderBy(s.charge.createdAt, s.charge.id)
-}

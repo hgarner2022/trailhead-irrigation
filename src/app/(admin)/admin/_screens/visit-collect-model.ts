@@ -30,7 +30,7 @@ export interface VisitFooterPlan {
 }
 
 /** The unpaid whole dollars of a visit: its price less what its own rows paid. */
-export const unpaidOf = (facts: Pick<VisitFacts, "visit" | "price">): number => Math.max(0, facts.price - paidTotal(facts.visit.payments ?? []))
+const unpaidOf = (facts: Pick<VisitFacts, "visit" | "price">): number => Math.max(0, facts.price - paidTotal(facts.visit.payments ?? []))
 
 /**
  * What a Refund here takes back. A payment on the job as a whole (a check recorded on the job's page, a paid invoice) reaches the visit as a slice with an id of its own

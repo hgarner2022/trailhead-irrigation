@@ -20,7 +20,7 @@ export interface BookedVisitLine {
   note?: string
 }
 
-export interface BookedCardProps {
+interface BookedCardProps {
   /** "Sprinkler repair" */
   service: string
   /** "Tuesday, April 20"; a Season Pass leaves it out */

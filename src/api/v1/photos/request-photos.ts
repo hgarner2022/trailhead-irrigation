@@ -19,19 +19,19 @@ import { checkedStoredPhoto } from "./stored"
 //   the anonymous booking browser adds to the one visit (or request) its booking made, through the grant, and nothing else;
 //   a request that became a job (directly, or through a quote that was approved) shows its photos on that job, READ through the request, never copied.
 
-export type RequestPhotoRow = typeof s.requestPhoto.$inferSelect
+type RequestPhotoRow = typeof s.requestPhoto.$inferSelect
 
 const isCustomer = (ctx: Ctx) => ctx.principal.kind === "person" && ctx.principal.type === "customer"
 
 /** Whether this caller reads requests and so their photos: staff with the read scope, never a tech, a customer or the public. */
-export function mayReadRequestPhotos(ctx: Ctx): boolean {
+function mayReadRequestPhotos(ctx: Ctx): boolean {
   const p = ctx.principal
   if (p.kind === "public" || isCustomer(ctx) || isTech(ctx)) return false
   return hasScope(p, "read")
 }
 
 /** Whether this caller adds a photo to a request by hand: staff with the write scope, never a tech, a customer or the public (the public adds only through a grant). */
-export function mayAddRequestPhotos(ctx: Ctx): boolean {
+function mayAddRequestPhotos(ctx: Ctx): boolean {
   const p = ctx.principal
   if (p.kind === "public" || isCustomer(ctx) || isTech(ctx)) return false
   return hasScope(p, "write")
@@ -72,7 +72,7 @@ async function namesOf(ctx: Ctx, emails: string[]): Promise<Map<string, string>>
 }
 
 /** Request photos as staff read them. */
-export async function shapeRequestPhotos(ctx: Ctx, rows: RequestPhotoRow[]): Promise<RequestPhotoOutType[]> {
+async function shapeRequestPhotos(ctx: Ctx, rows: RequestPhotoRow[]): Promise<RequestPhotoOutType[]> {
   const names = await namesOf(ctx, [...new Set(rows.map((r) => r.addedBy).filter((w) => w.includes("@")))])
   return rows.map((r) => ({
     id: r.id,
@@ -149,7 +149,7 @@ export async function grantRoom(ctx: Ctx, grant: string): Promise<GrantTarget> {
   return target
 }
 
-export type GrantPhotoOut = { kind: "visit" | "request"; id: string; targetId: string }
+type GrantPhotoOut = { kind: "visit" | "request"; id: string; targetId: string }
 
 /**
  * Records a photo the booking browser sent through its grant (`bookings.addPhoto`): on a booked visit it is the visit's own photo, added by `customer` (so the customer sees it as their own,
@@ -182,7 +182,7 @@ export async function addPhotoByGrant(ctx: Ctx, grant: string, blobKey: string):
 }
 
 /** The photo ids among these that were sent with the booking (their `visit.photo_added` event says so). */
-export async function bookedPhotoIds(ctx: Ctx, visitIds: string[]): Promise<Set<string>> {
+async function bookedPhotoIds(ctx: Ctx, visitIds: string[]): Promise<Set<string>> {
   if (visitIds.length === 0) return new Set()
   const rows = await ctx.db
     .select({ photoId: sql<string>`${s.event.detail}->>'photoId'` })

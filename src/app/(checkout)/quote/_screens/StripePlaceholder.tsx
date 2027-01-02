@@ -12,7 +12,7 @@ import { money, type QuoteView } from "./quote-view"
 // no deposit the Approved page's optional "Add a card" opens Stripe's setup page. Never a real card field: the boxes are drawn and say so, and nothing is
 // entered or charged. The sentence about how a saved card may be used is Hannah's to write, so it is a marked placeholder. Client component for the box.
 
-export interface StripePlaceholderProps {
+interface StripePlaceholderProps {
   mode: "deposit" | "save-card"
   quote: QuoteView
   /** the customer pressed Pay (or Save card) */

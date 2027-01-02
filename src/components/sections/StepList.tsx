@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 
-export type Step = { title: string; body: string }
+type Step = { title: string; body: string }
 
 // The one numbered list: a big orange display number beside a bold title
 // and one plain paragraph. Service pages use it for "what happens on the

@@ -13,7 +13,7 @@ const REASONS: Record<string, string> = {
   "21614": "Not a mobile number",
 }
 
-export interface DeliveryWords {
+interface DeliveryWords {
   /** "Sent" until a report arrives, then "Delivered" or "Not delivered" */
   label: "Sent" | "Delivered" | "Not delivered"
   /** why, for "Not delivered" only: "Filtered by the carrier"; null otherwise */

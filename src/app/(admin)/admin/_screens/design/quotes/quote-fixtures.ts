@@ -2,7 +2,6 @@ import { dayOf, jobFromQuote, jobIdOf, type ApprovedJob, type Channel, type Hist
 
 // The quotes of the prototype's world (Hannah, Nov 22 2026: a quote is its own record): the fixtures, the job made from the one that was approved, and the two ways a quote is made, from a request and by hand. Pure data.
 
-
 const ln = (id: string, name: string, amount: number, description?: string): QuoteLine => ({ id, name, amount, ...(description ? { description } : {}) })
 const num = (n: number) => `Q-2026-${String(n).padStart(4, "0")}`
 
@@ -188,7 +187,6 @@ export const fixtureQuote = (id: string): QuoteRecord => structuredClone(ALL_QUO
 
 /** The job made from Nora Quinn's approved quote: her $750 with the $200 deposit paid by card. */
 export const JOB_FIXTURES: ApprovedJob[] = [jobFromQuote(HISTORY_QUOTES[0]!, { by: "customer", at: "2026-11-06T16:30:00Z", deposit: { how: "card" } })]
-export const fixtureJob = (id: string): ApprovedJob => structuredClone(JOB_FIXTURES.find((j) => j.jobId === id)!)
 
 /** Priya Nair's new system: booked online as a design visit, which Ryan did on Nov 6. The price is set at the visit, so the quote is a Draft with the line unpriced; he prices it and sends it from the quote's page. */
 export const DESIGN_VISIT_QUOTE: QuoteRecord = base({

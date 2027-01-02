@@ -16,7 +16,7 @@ import { TextLink } from "./TextLink"
 // moves, so grids keep their columns. Below lg the panel is the whole sheet and there is no handle. Header, body and
 // footer are the same markup in both sizes; screens put only their content and footer buttons in.
 
-export interface SidePanelProps {
+interface SidePanelProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
@@ -42,9 +42,9 @@ export interface SidePanelProps {
 
 const LG = "(min-width: 1024px)"
 const XL = "(min-width: 1280px)"
-export const MIN_WIDTH = 360
-export const DEFAULT_WIDTH = 480
-export const STEP = 40
+const MIN_WIDTH = 360
+const DEFAULT_WIDTH = 480
+const STEP = 40
 const KEY = "trailhead.side-panel-width"
 // The body scrolls on its own, so it is a named region in the tab order for keyboard scrolling.
 const BODY = "min-w-0 flex-1 overflow-y-auto px-6 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"

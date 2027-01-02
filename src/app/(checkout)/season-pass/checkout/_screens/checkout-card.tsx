@@ -7,7 +7,7 @@ import { OrderSummary } from "./checkout-summary"
 // The card step: the order summary, then Stripe's embedded form when wired (a Stripe key, a session and the two server actions);
 // unwired (stories, the prototype) the placeholder, and the flow's own button saves. The terms were accepted on the contact step.
 
-export interface CardFormProps {
+interface CardFormProps {
   /** the publishable key; with `clientSecret` it makes the step wired */
   stripeKey?: string
   clientSecret?: string

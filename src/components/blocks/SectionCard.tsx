@@ -7,7 +7,7 @@ import { SectionHeading } from "./SectionHeading"
 // (the display-face heading, a quiet action at its right) with a hairline under it, then the body at 20px. `flush` lets a list or a grid run
 // edge to edge; with no title the card is a plain surface (a grid). Pure render, server component.
 
-export interface SectionCardProps {
+interface SectionCardProps {
   title?: string
   /** an id for the heading, so the card is a labelled region */
   id?: string

@@ -27,18 +27,18 @@ import { useKeyboardFocus } from "@/components/blocks/keyboard-focus"
 /** The live Schedule offers every half hour of a chosen day (the API decides what it accepts), as the Move dialog does. */
 const FREE_STARTS = OFFICE_STARTS.map((o) => Number(o.start.slice(0, 2)) * 60 + Number(o.start.slice(3, 5)))
 
-export const TODAY_LABEL = "Today, Thu Nov 12"
+const TODAY_LABEL = "Today, Thu Nov 12"
 const DAY_START = 9 * 60
 const DAY_END = 17 * 60
 const GAP = 15
 const GRID = 30
-export const PEOPLE = ["Ryan Garner", "Tech Two"] as const
+const PEOPLE = ["Ryan Garner", "Tech Two"] as const
 
 interface Stop { start: number; minutes: number; name: string; town: string; person: (typeof PEOPLE)[number] }
 interface Day { key: string; /** "2026-11-18" */ iso: string; label: string; stops: Stop[] }
 
 const s = (h: number, m: number, minutes: number, name: string, town: string, person: Stop["person"] = "Ryan Garner"): Stop => ({ start: h * 60 + m, minutes, name, town, person })
-export const TODAY_ISO = "2026-11-12"
+const TODAY_ISO = "2026-11-12"
 const DAYS: Day[] = [
   { key: "today", iso: TODAY_ISO, label: TODAY_LABEL, stops: [s(8, 0, 60, "Tom", "Erie"), s(13, 0, 60, "Mina", "Erie")] },
   { key: "d24", iso: "2026-11-18", label: "Wed, Nov 18", stops: [s(9, 0, 60, "Dana", "Erie"), s(10, 30, 60, "Percy", "Erie"), s(9, 0, 90, "Lee", "Longmont", "Tech Two")] },
@@ -55,7 +55,7 @@ const dayOf = (iso: string): Day =>
   DAYS.find((d) => d.iso === iso) ?? { key: `c-${iso}`, iso, label: new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }), stops: [] }
 
 /** Open starts for one person on one day: every half hour whose span, with the room to arrive and leave, misses every booked stop. */
-export function slotsOf(day: Day, person: string, minutes: number): { starts: number[]; stops: Stop[] } {
+function slotsOf(day: Day, person: string, minutes: number): { starts: number[]; stops: Stop[] } {
   const stops = day.stops.filter((x) => x.person === person).sort((a, b) => a.start - b.start)
   const starts: number[] = []
   for (let t = DAY_START; t + minutes <= DAY_END; t += GRID) if (stops.every((x) => t + minutes + GAP <= x.start || x.start + x.minutes + GAP <= t)) starts.push(t)
@@ -77,7 +77,7 @@ export interface Pick {
   instructions: string
 }
 
-export interface SchedulePickerProps {
+interface SchedulePickerProps {
   minutes?: number
   firstName: string
   channel?: "text" | "email"

@@ -10,13 +10,13 @@ import { cn } from "@/lib/utils"
 // split button, so this is written onto the app's tokens). With no `menu` it is just the button. Pure props; a menu item that is
 // `disabled` stays in the list so the reader sees why ("Always texts a booked time").
 
-export interface SplitMenuItem {
+interface SplitMenuItem {
   label: string
   onSelect: () => void
   disabled?: boolean
 }
 
-export interface SplitButtonProps {
+interface SplitButtonProps {
   label: string
   onClick: () => void
   /** the quieter twins, under the caret */

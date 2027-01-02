@@ -78,7 +78,7 @@ export async function loadPassPage(ctx: Ctx, options: { pickDays?: boolean } = {
   return { pass, others, passes, today: today(ctx), pickDays }
 }
 
-export interface InspectionChoiceData {
+interface InspectionChoiceData {
   /** the season dates and timing numbers Settings holds: the dialog's day-or-Preference rule reads them, as the booking form does */
   timing: SeasonTiming
   /** the server's open days and start times for the inspection on this pass's yard (empty when it takes a Preference, already has one, or cannot be added any more) */

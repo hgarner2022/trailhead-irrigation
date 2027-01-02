@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
 // scrim (z-60 over its z-50), sits at the TOP of the screen so it never covers a record panel footer (the next step after Mark complete is a footer button), marked live and given pointer events, so it stays clickable and read out while a panel is
 // open. Client component.
 
-export const UNDO_SECONDS = 10
+const UNDO_SECONDS = 10
 
 interface Toast {
   id: number
@@ -37,7 +37,7 @@ export function useUndoToast(): Show {
   return useContext(UndoContext) ?? (() => undefined)
 }
 
-export interface ToastAction {
+interface ToastAction {
   label: string
   onClick: () => void | Promise<unknown>
 }
@@ -162,7 +162,7 @@ export function UndoToastProvider({ children, seconds = UNDO_SECONDS }: { childr
 // changed state: this says so in one line at the bottom, with nothing to press, and goes by itself after four seconds (Hannah, Nov 19 2026:
 // "billing never holds a result message"). `useToast()` is a no-op outside the provider.
 
-export const TOAST_SECONDS = 4
+const TOAST_SECONDS = 4
 
 type ShowNote = (message: string) => void
 const ToastContext = createContext<ShowNote | null>(null)

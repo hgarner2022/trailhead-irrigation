@@ -13,7 +13,7 @@ import { ServicePicker } from "../requests/ServicePicker"
 // convert sheet has, ending in Something else. The service becomes the quote's first line, with the catalogue price when it has one. It makes a quote in Draft and the host opens its page; no request
 // is involved and nothing is sent. Opened from the Quotes list, a customer's page (and More) and New job's "New quote", which brings the customer and the service it already has. Pure props.
 
-export interface NewQuoteSheetProps {
+interface NewQuoteSheetProps {
   data: AdminData
   open: boolean
   onOpenChange: (open: boolean) => void

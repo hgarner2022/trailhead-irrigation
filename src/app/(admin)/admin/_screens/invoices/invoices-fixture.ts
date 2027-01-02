@@ -47,7 +47,6 @@ const msg = (id: string, at: string, kind: Message["kind"], body: string, channe
 const note = (id: string, at: string, what: string, actor = "Ryan"): TimelineLine => ({ id, at, actor, what, kind: "event" })
 
 export type PageFixture = "sent" | "past-due" | "paid" | "canceled"
-export const PAGE_FIXTURES: readonly PageFixture[] = ["sent", "past-due", "paid", "canceled"]
 
 const BELL = { id: "c-i42", name: "Marcus Bell", first: "Marcus", phone: "(970) 555-0188", email: "marcus.bell@example.com", street: "91 Main St", town: "Longmont, CO", channel: "text" as const }
 const base: InvoicePageData = {

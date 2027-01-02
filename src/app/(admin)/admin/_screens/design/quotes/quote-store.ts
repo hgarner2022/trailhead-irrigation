@@ -245,8 +245,6 @@ export function useQuoteWorld(store: QuoteStore = walkQuotes): QuoteWorld {
 }
 
 export const useQuotes = (store: QuoteStore = walkQuotes) => useQuoteWorld(store).quotes
-export const useQuote = (store: QuoteStore, id: string): QuoteRecord | undefined => useQuoteWorld(store).quotes[id]
-export const useApprovedJob = (store: QuoteStore, id: string): ApprovedJob | undefined => useQuoteWorld(store).jobs[id]
 
 /** The pill a request page shows for the job it became (Create job): read from the job in the walkthrough's store, Unscheduled when it is not one of the quotes' jobs. */
 export function useJobPill(jobId: string | undefined) {

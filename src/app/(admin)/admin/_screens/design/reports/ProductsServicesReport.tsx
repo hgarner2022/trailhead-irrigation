@@ -37,7 +37,7 @@ const columnsFor = (by: WorkBy): GridColumnDef<WorkRow>[] => [
   { id: "share", accessorFn: (r) => r.share, header: "Share of revenue", meta: { align: "right" }, cell: ({ row }) => <span className="whitespace-nowrap"><PhoneLabel>Share</PhoneLabel>{row.original.share}%</span> },
 ]
 
-export interface ProductsServicesReportProps {
+interface ProductsServicesReportProps {
   visits: readonly WorkVisit[]
   today: string
   /** the first day the range may reach back to: the first complete visit; today while there is none */

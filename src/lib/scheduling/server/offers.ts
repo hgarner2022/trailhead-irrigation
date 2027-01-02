@@ -18,7 +18,7 @@ import { SEASON_KINDS, type SeasonKind, type SeasonTiming } from "@/lib/settings
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
 
 /** What a booking asks the rule: the kind and town, where the customer is, and the visit (if any) that must not count against itself. */
-export interface OfferRequest {
+interface OfferRequest {
   organizationId: string
   kind: string
   town: Town
@@ -71,7 +71,7 @@ export interface OfferRequest {
 }
 
 /** What the rule reads of the visit being placed: its length and its yard. */
-export interface OwnVisit {
+interface OwnVisit {
   minutes: number | null
   lat: number | null
   lng: number | null
@@ -91,7 +91,7 @@ function mountainParts(iso: string): { day: string; minute: number } {
 }
 
 /** A Jobber calendar block as the busy spans of each Mountain day it touches; a day covered from midnight to midnight is a whole day, with no start and no end. */
-export function spansOfBlock(b: { personId: string; startAt: string; endAt: string }): BlockedSpan[] {
+function spansOfBlock(b: { personId: string; startAt: string; endAt: string }): BlockedSpan[] {
   const a = mountainParts(b.startAt)
   const z = mountainParts(b.endAt)
   const out: BlockedSpan[] = []
@@ -118,11 +118,6 @@ export function pickService(rows: readonly ServiceRow[], req: Pick<OfferRequest,
   return banded ?? ofKind[0]
 }
 
-/** The service whose length and dates apply: the key asked for, else the active one of the kind whose zone band holds `zones`, bookable ones first. */
-export async function serviceForOffer(db: Database, organizationId: string, req: Pick<OfferRequest, "kind" | "zones" | "serviceKey">) {
-  return pickService(await activeServices(db, organizationId), req)
-}
-
 /** A person row as the offer rule reads it: days, hours, caps, season and their own start point (`personStart`; the Erie fallback when they have none). */
 export const offerPersonOf = (p: typeof s.person.$inferSelect): OfferPerson => ({
   id: p.id,
@@ -137,7 +132,7 @@ export const offerPersonOf = (p: typeof s.person.$inferSelect): OfferPerson => (
 })
 
 /** The days a request reads the schedule over: from the day after its `today` (a later season's pass starts on January 1 of it) for 400 days. */
-export function offerWindow(req: Pick<OfferRequest, "today" | "season">): { today: string; first: string; last: string } {
+function offerWindow(req: Pick<OfferRequest, "today" | "season">): { today: string; first: string; last: string } {
   // A pass for a later season starts on January 1 of it, so the next run of the service's dates is that season's.
   const seasonStart = req.season ? addDays(`${req.season}-01-01`, -1) : req.today
   const today = seasonStart > req.today ? seasonStart : req.today
@@ -154,7 +149,7 @@ type Block = Awaited<ReturnType<typeof loadBlocks>>[number]
  * of the same request, so a list of visits (`schedule.suggest`), several held times or one visit asked twice does not read the schedule again. A request whose days it does not
  * cover reads its own.
  */
-export interface OfferShared {
+interface OfferShared {
   organizationId: string
   /** the Mountain days covered, inclusive */
   first: string

@@ -17,7 +17,7 @@ const ok = async () => ({ ok: true as const, data: undefined })
 const without = (changes: object) => Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v ?? undefined]))
 const keyOf = (p: { address?: string; town: string }) => `${addressKey({ line1: p.address ?? "", zip: "80516" })}|${p.town}`
 
-export interface CustomerPropertiesProps {
+interface CustomerPropertiesProps {
   start: PropertiesStart
   newJob?: boolean
   /** a Season Pass at each of the two homes */

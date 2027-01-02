@@ -20,7 +20,7 @@ import { SplitButton } from "@/components/blocks/SplitButton"
 // Send are forms with the dialog's own button; Cancel asks first and names the visit and the money (it is the one action here that
 // cannot be taken back). A refusal shows in the API's words in the dialog. Client component.
 
-export const TEXT_MAX = 320
+const TEXT_MAX = 320
 
 interface Shown {
   open: boolean
@@ -98,7 +98,7 @@ export function TextDialog({ client, visitId, actions, contactHidden, open, onOp
 }
 
 /** What Cancel visit says will happen to the money, in words. */
-export function cancelSentence(visit: Visit, pass?: Pass): string {
+function cancelSentence(visit: Visit, pass?: Pass): string {
   const rest = pass ? ` The rest of Season Pass ${pass.number} stays.` : ""
   const paid = visitPaid(visit)
   const money = paid ? `The ${priceWords(visit)} already collected is not returned here.` : (visit.price ?? 0) > 0 ? `${priceWords(visit)} will not be charged.` : "Nothing will be charged."
@@ -106,7 +106,7 @@ export function cancelSentence(visit: Visit, pass?: Pass): string {
 }
 
 /** How the customer would be told of a cancel, by the same rules the Send a text dialog follows: a text to the mobile, an email when there is no mobile or texts are paused, nobody when there is neither. A tech's data carries no phone or email, so the API decides (`contactHidden`). */
-export function cancelTold(client: Pick<Client, "phone" | "email"> | undefined, paused: boolean, contactHidden = false): "text" | "email" | null {
+function cancelTold(client: Pick<Client, "phone" | "email"> | undefined, paused: boolean, contactHidden = false): "text" | "email" | null {
   if (contactHidden) return client ? "text" : null
   if (!paused && client?.phone) return "text"
   return client?.email ? "email" : null

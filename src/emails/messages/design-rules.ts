@@ -15,7 +15,7 @@ export const ANATOMY: { part: string; what: string }[] = [
   { part: "Footer", what: "Business name, address, phone, a link to your Trailhead account, and one sentence on why this arrived. A marketing email adds \"Unsubscribe\" to that sentence." },
 ]
 
-export interface Rule {
+interface Rule {
   rule: string
   because: string
   /** the page it comes from; "(unverified)" when no fetched page states it */
@@ -66,7 +66,7 @@ export const contrast = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-export interface ColourRow {
+interface ColourRow {
   role: string
   name: string
   value: string

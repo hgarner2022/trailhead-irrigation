@@ -11,7 +11,7 @@ import type { QuoteViewer } from "./quote-access"
 // Quote page (editor, Send a quote dialog, reminder, Revise, Mark approved by hand, Archive) through the same routes as More > Quotes. A person who sees only their own work sees the quotes of their own customers and the ones they made
 // (`quote-access.ts`). Nothing here is the field's own wording or state.
 
-export interface FieldNewQuoteProps {
+interface FieldNewQuoteProps {
   store: QuoteStore
   viewer: QuoteViewer
   open: boolean

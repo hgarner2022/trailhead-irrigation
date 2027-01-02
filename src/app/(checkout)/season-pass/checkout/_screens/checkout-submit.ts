@@ -37,8 +37,6 @@ export type BeginResult = { ok: true; passId: string; sessionId: string; clientS
 export type FinishResult = { ok: true; pass: Pass } | { ok: false; problem: CheckoutProblem; message: string }
 
 export type BeginCheckout = (submission: CheckoutSubmission, passId?: string) => Promise<BeginResult>
-/** Called when the card form opens: records the terms as agreed on the pending pass. Best effort, never throws. */
-export type RecordConsent = (passId: string, consent: CheckoutConsent) => Promise<void>
 export type FinishCheckout = (passId: string, sessionId: string, consent: CheckoutConsent, firstName?: string) => Promise<FinishResult>
 
 /** The answers as the server takes them; null while the address is not picked in one of the six towns. */

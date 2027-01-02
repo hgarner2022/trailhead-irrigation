@@ -11,7 +11,6 @@ import { SelectField } from "@/components/blocks/SelectField"
 // The two questions a request asks (docs/plans/2026-11-20-requests-and-quotes-research.md, 4.4). Both are staff decisions and neither sends the person
 // anything, so neither has a "without notifying" caret. The dialog states the exact effect before the button does it.
 
-
 /** The two ways out of a request: a job at once (Create job, for a priced service) or a quote in Draft to price and send (the job is made only when the quote is approved). */
 export type CreateMode = "job" | "quote"
 
@@ -37,7 +36,7 @@ export interface ChosenService {
 
 type Outcome = { ok: true } | { ok: false; message: string }
 
-export interface CreateJobDialogProps {
+interface CreateJobDialogProps {
   request: RequestData
   match: Match | null
   mode: CreateMode
@@ -111,7 +110,7 @@ export function CreateJobDialog({ request, match, mode, onClose, onCreate, initi
   )
 }
 
-export interface ArchiveDialogProps {
+interface ArchiveDialogProps {
   request: RequestData
   onClose: () => void
   onArchive: (reason: ArchiveReason) => void | Outcome | Promise<void | Outcome>

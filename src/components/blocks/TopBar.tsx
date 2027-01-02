@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 // the bar on every screen that has it), Search as an icon, the account's initials. The title and action slots are refs so `PageHeader` can portal
 // into them; the controls are passed in, so the bar is pure layout.
 
-export interface TopBarProps {
+interface TopBarProps {
   phone?: boolean
   /** laptop only: the rail toggle */
   leading?: ReactNode

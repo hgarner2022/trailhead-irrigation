@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 // The one service card: the homepage tiles (with a photo) and the city page cards (without). The whole card is the link: no button
 // text and no arrow (Hannah, Dec 30 2026). A lift and an orange title on hover make that obvious, and the drawn icon answers.
 
-export interface ServiceLinkCardProps {
+interface ServiceLinkCardProps {
   href: string
   title: string
   body: string

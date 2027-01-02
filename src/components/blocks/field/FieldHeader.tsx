@@ -12,7 +12,7 @@ import { useFieldColumn } from "./field-column"
 // The top of every field screen is the admin's page header on a phone: the title in `type-admin-title` (navy, Barlow Condensed), one quiet line of context under it, the page's controls at the right (the same outline icon
 // button the admin uses), and on a drill-in screen "‹ Today" above the title, as the admin's side panels have it. Only the hit area is larger (48), and the safe area is padded at the top.
 
-export interface FieldHeaderProps {
+interface FieldHeaderProps {
   title: string
   /** the line under the title: the day, or the customer and the service */
   line?: ReactNode

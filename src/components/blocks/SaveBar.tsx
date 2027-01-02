@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 // just now" until the next edit. Leaving the page with changes waiting asks first. Presentational: the screen owns the changes, and
 // draws no bar at all for a reader who may not change anything.
 
-export interface SaveBarProps {
+interface SaveBarProps {
   /** how many fields changed since the last save */
   count: number
   /** the unsaved edits in words ("Ryan Garner most repairs per day from 4 to 5"), listed under the count; they are not in the log until Save */

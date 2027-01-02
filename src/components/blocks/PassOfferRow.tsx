@@ -9,7 +9,7 @@ import { Tick } from "@/components/blocks/Tick"
 
 export const PASS_ROW_TITLE = "Make it a Season Pass"
 export const PASS_ROW_ADDED = "Season Pass added"
-export const PASS_ROW_ADDED_LINE = "We schedule both every year. You pay after each visit."
+const PASS_ROW_ADDED_LINE = "We schedule both every year. You pay after each visit."
 
 export interface PassOfferRowProps {
   on: boolean

@@ -26,7 +26,7 @@ import { REPORTS, plural, reportsCrumb } from "./report-list"
 // (decision 5: never silently compared). By week is the app's own payments only: Jobber's history has no weeks. Pure props: the prototype
 // hands in its sample world and the live page what `reports.revenue` answers; nothing is fetched here.
 
-export type RevenueView = "month" | "week"
+type RevenueView = "month" | "week"
 const VIEWS = [{ value: "month", label: "By month" }, { value: "week", label: "By week" }] as const
 // one change a line on a phone: the month before, then the same month last year (the notice above names Jobber's months)
 const MONTH_CARD: GridCardSlots = { line: ["before"], when: ["lastYear"], money: "net" }
@@ -38,7 +38,7 @@ const spanWords = (rows: readonly PeriodRow[], back = 0) => {
   return rows.length === 0 ? "" : rows.length === 1 ? words(rows[0]!) : `${words(rows[0]!)} to ${words(rows.at(-1)!)}`
 }
 
-export interface RevenueReportProps {
+interface RevenueReportProps {
   /** the app's own payments, Jobber's month totals by invoice date and the app's first day */
   revenue: RevenueFacts
   today: string

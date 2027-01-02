@@ -22,7 +22,7 @@ interface LineJson { id: string; name: string; description: string | null; quant
 /** A payment row as the database hands it inside JSON. */
 interface PaymentJson { id: string; job_id: string | null; visit_id: string | null; customer_id: string | null; amount: number; method: PaymentOutType["method"]; reference: string | null; status: PaymentOutType["status"]; paid_on: string | null; receipt_url: string | null; refunds_payment_id: string | null; created_at: string }
 
-export const visitSelect = {
+const visitSelect = {
   // the visit's own story: its newest 50 events, newest first (staff only: `visitOut` leaves them out for a customer)
   events: visitEventsJson(s.visit.id, s.visit.organizationId),
   visit: s.visit,
@@ -48,7 +48,7 @@ export const visitsQuery = (db: Database) =>
   db.select(visitSelect).from(s.visit).innerJoin(s.customer, eq(s.customer.id, s.visit.customerId)).innerJoin(s.property, eq(s.property.id, s.visit.propertyId)).leftJoin(s.person, eq(s.person.id, s.visit.personId))
 
 /** A visit as the query returns it; `credit` is its share of the payments made on the job as a whole, added by `withJobCredit`. */
-export type VisitJoined = Awaited<ReturnType<ReturnType<typeof visitsQuery>["limit"]>>[number] & { credit?: PaymentJson[] }
+type VisitJoined = Awaited<ReturnType<ReturnType<typeof visitsQuery>["limit"]>>[number] & { credit?: PaymentJson[] }
 
 /**
  * Adds to each visit its share of the payments made on its job as a whole (an invoice paid on the pay page), by the one allocation rule

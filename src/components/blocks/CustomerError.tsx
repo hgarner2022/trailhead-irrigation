@@ -11,9 +11,9 @@ import { Button } from "@/components/ui/button"
 /** The title of every customer error screen (approved Nov 30 2026, docs/UX_WRITING.md). */
 export const CUSTOMER_ERROR_TITLE = "Something went wrong"
 /** PROPOSAL (new words): what Text Ryan opens the customer's messages with. */
-export const CUSTOMER_ERROR_TEXT = "Hi Ryan, a page on your website did not load."
+const CUSTOMER_ERROR_TEXT = "Hi Ryan, a page on your website did not load."
 
-export interface CustomerErrorProps {
+interface CustomerErrorProps {
   title?: string
   /** one sentence under the title; left out by the route boundaries (the title and the buttons say it all) */
   line?: string

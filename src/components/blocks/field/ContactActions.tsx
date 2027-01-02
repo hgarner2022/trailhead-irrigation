@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 // Directions and Call: in the real build (`live`) they are the phone's own hand-offs (the default maps app with directions to the address; the dialer). In Storybook they are not wired, so each opens a small stand-in sheet
 // (prototype wording, not app UI) and never navigates away; `onDirections` / `onCall` replace the stand-in.
 
-export interface ContactActionsProps {
+interface ContactActionsProps {
   /** the real build's maps URL, used as a link only when `live` */
   directionsHref: string
   /** the `tel:` address; its presence means the customer gave a number */

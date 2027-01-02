@@ -7,14 +7,8 @@ import type { AdminData } from "./types"
 /** One job, on its own page (`/admin/jobs/<id>`); an old `?job=<id>` address anywhere in the admin lands here too. */
 export const jobUrl = (jobId: string): string => `/admin/jobs/${encodeURIComponent(jobId)}`
 
-/** One job's page with one of its visits open in place (the visit panel over it). */
-export const jobVisitUrl = (jobId: string, visitId: string): string => `${jobUrl(jobId)}?visit=${encodeURIComponent(visitId)}`
-
 /** One customer, on their own page (`/admin/customers/<id>`). An older `?customer=` address redirects here. */
 export const customerUrl = (customerId: string): string => `/admin/customers/${encodeURIComponent(customerId)}`
-
-/** The visits of one job, on the Schedule's List view with the job filter applied. */
-export const visitsOfJob = (jobId: string): string => `/admin/schedule?view=list&forJob=${encodeURIComponent(jobId)}`
 
 /** One visit, open in its panel on the Schedule (the week it is in). */
 export const visitUrl = (visitId: string): string => `/admin/schedule?visit=${encodeURIComponent(visitId)}`

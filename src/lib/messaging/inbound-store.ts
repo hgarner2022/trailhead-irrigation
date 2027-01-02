@@ -7,7 +7,7 @@ import { normalizePhone } from "@/lib/format/contact"
 import { BODY_MAX, customerConversationId, fullName, phoneConversationId, phoneForms, previewOf, raiseReplyAlert } from "./conversations"
 import { handleInboundText, type InboundOutcome } from "./inbound"
 
-export interface InboundText {
+interface InboundText {
   from: string
   body: string
   /** Twilio's MessageSid; a text without one is acted on (STOP, START) but not stored */
@@ -16,7 +16,7 @@ export interface InboundText {
   numMedia?: string
 }
 
-export interface InboundResult {
+interface InboundResult {
   outcome: InboundOutcome
   /** false for a repeat of a text already stored, and for one with no sid */
   stored: boolean

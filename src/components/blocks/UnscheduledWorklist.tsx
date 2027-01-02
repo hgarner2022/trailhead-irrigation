@@ -61,7 +61,7 @@ export function useWorklist(given: readonly UnscheduledJob[], options: WorklistO
   const folded = (g: WorklistGroup) => folds[g.key] ?? (g.far && !filtered)
   return { groupBy, setGroupBy, filters, setFilters, choices, shown, groups, filtered, folded, toggle: (g: WorklistGroup) => setFolds((f) => ({ ...f, [g.key]: !folded(g) })), clear: () => setFilters(NO_FILTERS), total: jobs.length, weekOf: options?.weekOf, compact: options?.compact }
 }
-export type Worklist = ReturnType<typeof useWorklist>
+type Worklist = ReturnType<typeof useWorklist>
 
 export function WorklistToolbar({ w }: { w: Worklist }) {
   const set = (patch: Partial<WorklistFilters>) => w.setFilters((f) => ({ ...f, ...patch }))
@@ -98,7 +98,7 @@ export function WorklistToolbar({ w }: { w: Worklist }) {
   )
 }
 
-export interface WorklistRowProps {
+interface WorklistRowProps {
   /** proposed: pressing the row's words chooses the visit, so the calendar and the map can show it */
   onChoose?: (job: UnscheduledJob) => void
   onSchedule: (job: UnscheduledJob) => void

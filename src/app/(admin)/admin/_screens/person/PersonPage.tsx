@@ -48,7 +48,7 @@ export interface PeopleTimeOff {
   onReview?: (request: TimeOffRequest) => void
 }
 
-export interface PersonPageProps {
+interface PersonPageProps {
   person: Person
   apply: Apply
   places: PlaceProvider
@@ -63,7 +63,7 @@ export interface PersonPageProps {
   onBack?: () => void
 }
 
-export const roleLine = (person: Pick<Person, "role" | "truck">) => `${ROLE_WORDS[person.role]}${person.truck ? ", takes visits" : ", takes no visits"}`
+const roleLine = (person: Pick<Person, "role" | "truck">) => `${ROLE_WORDS[person.role]}${person.truck ? ", takes visits" : ", takes no visits"}`
 
 function TimeOffCard({ person, t }: { person: Person; t: PeopleTimeOff }) {
   const [open, setOpen] = useState(false)

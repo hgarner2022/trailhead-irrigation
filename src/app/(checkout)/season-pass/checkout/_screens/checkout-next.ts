@@ -6,13 +6,13 @@ import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 import { timingLine } from "@/lib/portal/preference-words"
 
 /** The two calendar buttons under a dated visit: Google's link, and the signed .ics file for Apple and Outlook once the server has one. */
-export interface CalendarLinks {
+interface CalendarLinks {
   google: string
   ics?: string
 }
 
 /** One line of "What happens next": the visit's day (the lead, in the display face), what Ryan does there, and its calendar buttons. */
-export interface NextLine {
+interface NextLine {
   key: string
   lead: string
   text: string

@@ -15,7 +15,7 @@ export const EARLY_COST = 0.01
 /** A repair weighs soonness more: a broken head waits a day only if it saves this many minutes. Replaces DAY_COST for a repair. */
 export const REPAIR_DAY_COST = 20
 
-export interface ScoreFacts {
+interface ScoreFacts {
   /** open working days before this slot's day: 0 for the soonest open day, 1 for the next open day (a weekend or a closed day counts nothing) */
   openDayIndex: number
   /** minutes of driving this slot adds to the person's day */

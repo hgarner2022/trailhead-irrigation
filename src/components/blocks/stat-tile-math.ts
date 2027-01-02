@@ -5,7 +5,7 @@
 // stretched to it and index n of both lines shares one x. One point draws as
 // a flat line and no points draws nothing, so the polyline never sees NaN.
 
-export const MAX_POINTS = 24
+const MAX_POINTS = 24
 const TOP = 1
 const BOTTOM = 23
 

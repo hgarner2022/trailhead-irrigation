@@ -32,7 +32,7 @@ export function EmailFrame({ way, reference, height = 560, photos, facts }: { wa
 }
 
 /** A refund's page: the receipt's card with the money going the other way. */
-export function RefundPage({ facts }: { facts?: ReceiptFacts } = {}) {
+function RefundPage({ facts }: { facts?: ReceiptFacts } = {}) {
   return (
     <main data-slot="account-receipt" data-refund className="mx-auto max-w-xl space-y-4 container-padding-x py-8">
       <Card>

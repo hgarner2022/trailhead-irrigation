@@ -1,4 +1,4 @@
-export type ApiErrorCode =
+type ApiErrorCode =
   | "invalid"
   | "unauthorized"
   | "forbidden"
@@ -8,7 +8,7 @@ export type ApiErrorCode =
   | "rate_limited"
   | "not_implemented"
 
-export const STATUS: Record<ApiErrorCode, number> = {
+const STATUS: Record<ApiErrorCode, number> = {
   invalid: 400,
   unauthorized: 401,
   forbidden: 403,
@@ -19,7 +19,7 @@ export const STATUS: Record<ApiErrorCode, number> = {
   not_implemented: 501,
 }
 
-export interface ApiIssue {
+interface ApiIssue {
   path: string
   message: string
 }

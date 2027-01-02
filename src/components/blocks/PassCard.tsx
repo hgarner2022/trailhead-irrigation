@@ -21,7 +21,7 @@ import { SHEEN_REST, attachPointer, attachTilt, canRequestTilt, frameWriter, red
 // card is narrow the small capitals keep their size and give up letter spacing instead, and the band's labels take the
 // condensed display face (the pass number's own), so three visits and the number still fit a 288px card.
 
-export interface PassCardProps {
+interface PassCardProps {
   pass: Pass
   /**
    * full: 640px wide by default with `max-w-full`, so the parent controls the

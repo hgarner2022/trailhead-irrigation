@@ -21,7 +21,7 @@ export const NOTIFICATIONS_ASK = { title: "Tell you when a visit is assigned to 
 
 type Answer = { ok: true } | { ok: false; message: string }
 
-export interface MyDayScreenProps {
+interface MyDayScreenProps {
   day: MyDay
   /** minutes after midnight now, Mountain */
   now: number

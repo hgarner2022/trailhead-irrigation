@@ -20,7 +20,7 @@ import { useMedia } from "./use-media"
 
 const ROW = "type-admin-body flex min-h-(--control-touch) w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 text-left text-foreground transition-colors duration-(--motion-fast) hover:bg-stone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none aria-disabled:cursor-not-allowed"
 
-export interface PeopleMenuProps {
+interface PeopleMenuProps {
   /** everyone on the schedule, in colour order */
   people: readonly Person[]
   /** the ids that are hidden */

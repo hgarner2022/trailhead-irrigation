@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
 // a change this close goes through him. Both are 44px targets (). Text Ryan goes to the
 // number Trailhead texts from (`Company.textPhone`), Call Ryan to the company's phone; both and the first name come from `useCompany`.
 
-export interface TextRyanProps {
+interface TextRyanProps {
   /** the `sms:` link with the prefilled body; or give `message` and the link is built here with the number customers text */
   textHref?: string
   /** the words after "Hi Ryan, " in the text the button opens ("my invoice link did not open."), for a screen that has no company in hand */

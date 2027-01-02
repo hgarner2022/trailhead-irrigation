@@ -27,25 +27,25 @@ import { dayLabel, dayOfVisit, kindLabel, timeWords, visitFacts } from "./visit-
 // visit), its checklist, its photos and its notes. Client.
 
 /** The row's one line: "Tue, May 4, 9:00 am, Ryan Garner", as the old Visits rows said it. */
-export function tripDetail(v: Visit): string {
+function tripDetail(v: Visit): string {
   const d = dayOfVisit(v)
   return [d ? dayLabel(d) : "", timeWords(v), v.personName].filter(Boolean).join(", ")
 }
 
 /** The rows in the order of the season: visits with a day by their day, then the ones still waiting for a day, each group as the job holds them. */
-export function tripOrder(visits: readonly Visit[]): Visit[] {
+function tripOrder(visits: readonly Visit[]): Visit[] {
   const dated = visits.filter((v) => dayOfVisit(v)).sort((a, b) => dayOfVisit(a)!.localeCompare(dayOfVisit(b)!))
   return [...dated, ...visits.filter((v) => !dayOfVisit(v))]
 }
 
 /** A visit's two pills; while the job reads Past due, a visit under that invoice says it too (a visit's own words have no Past due). */
-export function tripStates(v: Visit, day: string, pass: Pass | undefined, money: JobMoneyState | undefined): Job {
+function tripStates(v: Visit, day: string, pass: Pass | undefined, money: JobMoneyState | undefined): Job {
   const states = visitJob(v, day, TIME_ZONE, pass?.cardFailedAt)
   const pastDue = money === "overdue" && (states.money === "owed" || states.money === "bill-sent")
   return pastDue ? { ...states, money: "overdue" as never, moneyLabel: "Past due" } : states
 }
 
-export interface JobVisitTripsProps {
+interface JobVisitTripsProps {
   data: AdminData
   today: string
   visits: Visit[]

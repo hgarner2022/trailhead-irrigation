@@ -27,7 +27,7 @@ export function peekMoreBar(bar: VisitBar): VisitBar {
   return { secondary: [], more: rest, destructive: bar.destructive }
 }
 
-export interface SchedulePeekMoreProps {
+interface SchedulePeekMoreProps {
   data: AdminData
   /** ISO datetime of now */
   today: string

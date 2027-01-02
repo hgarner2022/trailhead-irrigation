@@ -43,7 +43,7 @@ import { ACTIONS, CARD_NONE, CONFIRM_BOOK, CONFIRM_PASS, NO_EXTRAS, QUESTIONS, Q
 // included, zones, questions, access, a note and photos, and on a single turn-on or blowout the Season Pass offer row. Then the day as a calendar, who we reach, a card (the card on file only to the email on
 // file), a review, the booked card. A service we quote is address, services, "Details" and contact with no day. Back is the browser's Back; Close asks only once something is entered. Nothing is kept before contact.
 
-export type { Booked, BookedPassSummary, BookedPassVisit, BookingFormProps, BookingProgress, Requested } from "./booking-form-types"
+export type { Booked, BookedPassSummary,  BookingFormProps, BookingProgress,  } from "./booking-form-types"
 
 const PASS_KEY = "season-pass", SINGLE_PASS = new Set(["spring-turn-on", "fall-blowout"])
 const defaultOffers: OffersFor = (_k, m, _t, from, until) => fixtureCalendarDays(m, from, until)

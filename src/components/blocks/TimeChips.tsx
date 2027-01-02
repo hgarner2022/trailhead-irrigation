@@ -12,7 +12,7 @@ import { optionClass } from "./option-styles"
 // a time looks the same wherever it is chosen. `anyTime` puts "Any time" first, chosen while `value` is null (the office; a customer is always given a time). Native radios, so the arrow keys and Space
 // work with no code. Controlled. Pure props, client component.
 
-export interface TimeChipsProps {
+interface TimeChipsProps {
   options: readonly StartOption[]
   /** "09:00", or null for Any time (only with `anyTime`) or nothing chosen */
   value: string | null

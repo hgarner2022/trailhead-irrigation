@@ -6,9 +6,9 @@
 import type { BillingSettings } from "@/lib/admin/types"
 import { record, type Actor, type SettingsState } from "./settings-model"
 
-export type BillingField = keyof BillingSettings
+type BillingField = keyof BillingSettings
 export const MAX_DUE_DAYS = 120
-export const MAX_TAX_PERCENT = 20
+const MAX_TAX_PERCENT = 20
 
 /** How the change log names each field; the log's own filter reads them too (settings-tabs/change-entry.ts). */
 export const BILLING_WORDS: Record<BillingField, string> = { dueDays: "Invoices are due in", collectsSalesTax: "Collect Colorado sales tax", salesTaxPercent: "Sales tax percent" }

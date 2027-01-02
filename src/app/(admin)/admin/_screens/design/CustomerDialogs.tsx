@@ -62,7 +62,7 @@ export function LiveDelete({ name, remove, onClose, onDeleted }: { name: string;
   )
 }
 
-export interface CollectDialogProps {
+interface CollectDialogProps {
   who: Reach
   amount: number
   card?: { brand: string; last4: string }
@@ -98,7 +98,6 @@ export function CollectDialog({ who, amount, card, invoice, onClose, onPaid }: C
     </ConfirmDialog>
   )
 }
-
 
 export interface EditedDetails {
   name: string

@@ -27,7 +27,7 @@ export const dayAt = (day: string): string => `${day}T12:00:00Z`
 const when = (events: readonly Pick<EventOutType, "kind" | "at">[], kind: string): string | undefined => events.find((e) => e.kind === kind)?.at
 
 /** A request's photo as the Photos block reads it: staff view, the customer's own ("Added when booked" when they sent it with the request), never removable from here. */
-export const requestPhotoItem = (p: RequestPhotoOutType): PhotoItem => ({
+const requestPhotoItem = (p: RequestPhotoOutType): PhotoItem => ({
   id: p.id, visitId: "", jobId: "", customerId: "", url: p.url, contentType: p.contentType, bytes: p.bytes, addedBy: p.addedBy, addedByName: p.addedByName,
   byCustomer: p.byCustomer, shownToCustomer: false, checklistItemId: null, canRemove: false, createdAt: p.createdAt, addedAtBooking: p.byCustomer, fromRequest: true,
 })
@@ -106,7 +106,7 @@ export const quoteChannel = (p: Pick<QuoteParty, "phone" | "email">): Channel =>
 export const depositDraftOf = (d: QuoteOutType["deposit"]): DepositInput | undefined => (d ? (d.percent !== null ? { mode: "percent", value: String(d.percent) } : { mode: "dollars", value: String(d.amount) }) : undefined)
 
 /** A sent quote's deposit as the screens read it: the fixed dollars, the percent it was typed as, and how it was paid once it was (a refund reads from the day it was paid: the screens show only that it was refunded). */
-export function depositOfQuoteOut(d: QuoteOutType["deposit"]): Deposit | undefined {
+function depositOfQuoteOut(d: QuoteOutType["deposit"]): Deposit | undefined {
   if (!d) return undefined
   const on = d.paid?.paidOn ? dayAt(d.paid.paidOn) : ""
   return { amount: d.amount, ...(d.percent !== null ? { percent: d.percent } : {}), ...(d.paid ? { paid: { how: d.paid.how, ...(d.paid.reference ? { reference: d.paid.reference } : {}), on, ...(d.paid.refunded ? { refundedOn: on || "refunded" } : {}) } } : {}) }

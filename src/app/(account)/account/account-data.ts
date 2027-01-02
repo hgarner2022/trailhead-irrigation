@@ -20,7 +20,7 @@ export async function customerCtx(): Promise<Ctx | null> {
   return principal.type === "customer" ? await ctxFromAccount() : null
 }
 
-export interface AccountData {
+interface AccountData {
   ctx: Ctx
   customer: PortalCustomerType
   jobs: PortalJobType[]

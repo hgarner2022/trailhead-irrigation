@@ -16,7 +16,7 @@ const OTHER: Attention[] = [
   { kind: "not-closed", message: "2 jobs are late", since: "2026-11-10T22:00:00Z" },
 ]
 
-export interface RequestsHomeProps {
+interface RequestsHomeProps {
   requests: readonly RequestData[]
   quotes: readonly Extract<RequestRow, { kind: "quote-waiting" | "quote-decided" }>[]
   now: string

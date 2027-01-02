@@ -29,14 +29,14 @@ export interface RevenueFacts {
   appStart: string | null
 }
 
-export interface PaymentFact {
+interface PaymentFact {
   amount: number
   method: string
   status: string
   paidOn: string | null
   createdAt: Date
 }
-export interface MirrorInvoiceFact {
+interface MirrorInvoiceFact {
   status: string | null
   total: number | null
   issuedAt: Date | null

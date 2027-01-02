@@ -12,7 +12,7 @@ import { queueMessage } from "@/lib/messaging/queue"
  * whose customer has neither a phone nor an email gets none. Returns whether a row was queued.
  */
 /** What Ryan's own move adds (`visits.move`): his line, the YES ask for a property that must be home, a time he chose (it carries the window and who is coming), and a key of its own so every move he makes is texted. */
-export interface DateMessageOptions {
+interface DateMessageOptions {
   key?: string
   note?: string
   asked?: boolean

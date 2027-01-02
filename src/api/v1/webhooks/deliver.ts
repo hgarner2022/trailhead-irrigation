@@ -22,13 +22,13 @@ export const EVENTS = [
   "request.received",
   "webhook.test",
 ] as const
-export type EventName = (typeof EVENTS)[number]
+type EventName = (typeof EVENTS)[number]
 
 /** Base64 HMAC-SHA256 of the body with the endpoint's secret, the scheme Jobber uses. */
 export const signBody = (body: string, secret: string) => createHmac("sha256", secret).update(body).digest("base64")
 
 /** The record an outbound event is about: given to `emitEvent`, it is also written to `event`, once, whether or not an endpoint listens. */
-export interface EventRecord {
+interface EventRecord {
   about: EventAbout
   aboutId: string
   customerId?: string | null
@@ -70,7 +70,7 @@ export async function emitEvent(db: Database, organizationId: string, event: Eve
   return endpoints.length
 }
 
-export interface DeliveryResult {
+interface DeliveryResult {
   delivered: boolean
   status?: number
   error?: string

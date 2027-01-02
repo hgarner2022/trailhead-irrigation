@@ -11,7 +11,7 @@ import { useCompany } from "@/components/blocks/company-context"
 // What /pay/* says when the link is wrong, old or reissued (UX audit row 2): the link is the problem, the way on is the customer's account where every invoice is, or Ryan.
 // Same card as the pay page, no marketing chrome. Pure render; a client component for the company's details (`useCompany`).
 
-export const payNotFoundLine = (name: string) => `This invoice link is old or wrong. Sign in to see your invoices, or text ${name}.`
+const payNotFoundLine = (name: string) => `This invoice link is old or wrong. Sign in to see your invoices, or text ${name}.`
 export const PAY_NOT_FOUND_LINE = payNotFoundLine("Ryan")
 
 export function PayNotFound() {

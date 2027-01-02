@@ -31,7 +31,7 @@ export interface SeasonTiming {
   nextSeasonFrom: string
 }
 
-export interface SeasonSource {
+interface SeasonSource {
   /** catalogue services: a row or entry names its season by `kind` (a service row) or `window` (a booking entry), and carries its bookable dates */
   services?: readonly { kind?: string; window?: string; bookableFrom?: string | null; bookableTo?: string | null }[]
   /** `settings.windows`: whole dates, only their month-days are read */
@@ -99,8 +99,8 @@ export function seasonMonthEnd(kind: SeasonKind, season: number, timing: SeasonT
 }
 
 /** The limits Settings and the API both keep: N is a whole number of days, and the recommended span is two real days with the end after the start. */
-export const MIN_EXACT_DAYS = 1
-export const MAX_EXACT_DAYS = 60
+const MIN_EXACT_DAYS = 1
+const MAX_EXACT_DAYS = 60
 export function seasonPassProblem(v: SeasonPassSettings): string | null {
   if (!Number.isInteger(v.exactWithinDays) || v.exactWithinDays < MIN_EXACT_DAYS || v.exactWithinDays > MAX_EXACT_DAYS) return `Pick a day within a whole number of days from ${MIN_EXACT_DAYS} to ${MAX_EXACT_DAYS}.`
   if (!isMonthDay(v.recommendedFrom) || !isMonthDay(v.recommendedTo)) return "Give the recommended span two real days."

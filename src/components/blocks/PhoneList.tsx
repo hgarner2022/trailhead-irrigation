@@ -37,7 +37,7 @@ export interface PhoneListFilter {
   value: string[]
 }
 
-export interface PhoneListProps {
+interface PhoneListProps {
   rows: PhoneListRow[]
   query: string
   onQuery: (q: string) => void

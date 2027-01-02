@@ -134,7 +134,7 @@ export function ownPersonId(ctx: Pick<Ctx, "principal">): string | undefined {
 }
 
 /** The scope `loadVisibleScope` read for this caller: null for anyone who is not a tech, the empty scope for a tech never loaded. */
-export function visibleScope(ctx: Pick<Ctx, "principal">): VisibleScope | null {
+function visibleScope(ctx: Pick<Ctx, "principal">): VisibleScope | null {
   if (!isTech(ctx)) return null
   return loaded.get(ctx.principal) ?? EMPTY_SCOPE
 }
@@ -217,7 +217,7 @@ const RECORD_LABEL: Record<TechRecord, string> = { ...LABEL, pass: "Pass", payme
  * are resolved to the visit and job they belong to; a pass to its job; a person must be one whose schedule the tech may open (themselves).
  * A no-op for anyone who is not a tech. `callApi` runs it for every record a handler's `tech.refs` names (`assertTechRefs`).
  */
-export async function assertWithinTechScope(ctx: Ctx, kind: TechRecord, id: string | null | undefined): Promise<void> {
+async function assertWithinTechScope(ctx: Ctx, kind: TechRecord, id: string | null | undefined): Promise<void> {
   const scope = visibleScope(ctx)
   if (!scope) return
   const gone = notFound(RECORD_LABEL[kind])

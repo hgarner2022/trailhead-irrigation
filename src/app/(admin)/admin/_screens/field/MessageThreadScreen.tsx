@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button"
 // One customer's conversation (Jobber's two-way thread, Dec 4 2026; docs/plans/2026-12-04-messages-two-way-research.md): texts both ways as bubbles, who sent each of ours, the time and how it went, a button under a message about a
 // visit or a job that opens it, the reply box pinned at the bottom, and More with "Mark as unread" and "Open customer". It opens at the newest message. The replies are sample data until two-way texting is built.
 
-export interface MessageThreadScreenProps {
+interface MessageThreadScreenProps {
   person: MessagePerson
   messages: readonly Message[]
   /** the sample world's today, ISO */

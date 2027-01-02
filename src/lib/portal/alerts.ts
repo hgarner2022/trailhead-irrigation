@@ -11,7 +11,7 @@ import { shortDay } from "./words"
 /** The alert kind on Home for a change a customer made from their own account. */
 export const CUSTOMER_CHANGED = "customer-changed"
 
-export interface CustomerChange {
+interface CustomerChange {
   change: "cancelled" | "moved"
   customerName: string
   /** "Spring turn-on" */

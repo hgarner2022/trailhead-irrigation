@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { CheckList } from "@/components/sections/CheckList"
 
 /** The two trust facts every card ends with (the homepage trust strip states the same two). */
-export const TRUST_POINTS = ["5.0 on Google", "Licensed and insured"]
+const TRUST_POINTS = ["5.0 on Google", "Licensed and insured"]
 
 /** A headline that is a price ("$145", "$3,000") is drawn at the display size; a word ("Quoted") is not. */
 const isPrice = (headline: string) => /^\$\d/.test(headline)

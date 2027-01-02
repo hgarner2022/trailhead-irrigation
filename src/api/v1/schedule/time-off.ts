@@ -28,11 +28,11 @@ import { canSeePerson, inScope, isTech } from "../visible"
 // until an admin answers (`decide`). The rows of one Add share a `request_id`, so a span is one request with one answer and one Withdraw. An admin's
 // add, their own or somebody's, is "approved" at once. A request raises one Home row and an email to the admins; the answer is emailed to the person.
 
-export const NOTE_MAX = 140
+const NOTE_MAX = 140
 /** The most days one call adds. */
-export const MAX_DAYS = 31
+const MAX_DAYS = 31
 
-export const TimeOffOut = z.object({
+const TimeOffOut = z.object({
   id: Id,
   personId: Id,
   fromDay: Day,
@@ -158,7 +158,7 @@ export const scheduleTimeOffAdd = defineHandler({
   },
 })
 
-export const TimeOffRequestOut = z.object({
+const TimeOffRequestOut = z.object({
   id: Id,
   personId: Id,
   personName: z.string(),

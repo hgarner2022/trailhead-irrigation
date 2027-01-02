@@ -1,4 +1,4 @@
-import type { AreaGroup, BillingSettings, BookingLimitsSettings, CompanySettings, JevSettings, ServiceAreaSettings, SeasonPassSettings, CapacityKind, OrganizationSettings, Town } from "@/lib/admin/types"
+import type { BillingSettings, BookingLimitsSettings, CompanySettings, JevSettings, ServiceAreaSettings, SeasonPassSettings, OrganizationSettings, Town } from "@/lib/admin/types"
 
 /**
  * What the scheduler runs on until Ryan saves Settings once. Every value here comes from the wiring plan's Answers and
@@ -6,14 +6,11 @@ import type { AreaGroup, BillingSettings, BookingLimitsSettings, CompanySettings
  */
 export const DEFAULTS_CONFIRMED = false
 
-/** Visits of each kind that fit one truck-day (Answers 2). */
-export const DEFAULT_CAPACITY: Record<CapacityKind, number> = { "turn-on": 8, inspection: 6, blowout: 14, repair: 4, other: 2 }
-
 /** Weeks ahead each window is committed: spring 4, July 4, fall 2 (the fall forecast only sees a fortnight). */
 export const DEFAULT_LEAD_WEEKS = { "turn-on": 4, inspection: 4, blowout: 2 } as const
 
-export const DEFAULT_FALL_TOWN_ORDER: Town[] = ["Firestone", "Erie", "Longmont", "Broomfield", "Louisville", "Lafayette"]
-export const DEFAULT_SPRING_TOWN_ORDER: Town[] = [...DEFAULT_FALL_TOWN_ORDER].reverse()
+const DEFAULT_FALL_TOWN_ORDER: Town[] = ["Firestone", "Erie", "Longmont", "Broomfield", "Louisville", "Lafayette"]
+const DEFAULT_SPRING_TOWN_ORDER: Town[] = [...DEFAULT_FALL_TOWN_ORDER].reverse()
 
 /**
  * SEED DATA ONLY (Dec 1 2026, Hannah: season dates are backend data, never hard-coded). This populates an empty database and the Storybook fixtures; the Season Pass, the booking form and the
@@ -44,14 +41,6 @@ export const DEFAULT_BLOWOUT_RECOMMENDED = { from: "10-08", to: "10-20" } as con
 
 /** SEED: from November 1 a Season Pass is sold for next season (wiring plan, decision 15). Saved as `settings.seasonPass.nextSeasonFrom` (on no screen yet); read through `seasonTiming`, never directly. */
 export const DEFAULT_NEXT_SEASON_FROM = "11-01"
-
-/** Erie anchors a day and the second town rotates (Answers 1). */
-export const DEFAULT_AREAS: Pick<AreaGroup, "name" | "towns">[] = [
-  { name: "Erie and Firestone", towns: ["Erie", "Firestone"] },
-  { name: "Longmont", towns: ["Longmont"] },
-  { name: "Louisville and Lafayette", towns: ["Louisville", "Lafayette"] },
-  { name: "Broomfield", towns: ["Broomfield"] },
-]
 
 /** Invoices due in two weeks and no sales tax, until the office saves Settings › Billing (Ryan has not yet said whether he collects Colorado sales tax). */
 export const DEFAULT_BILLING: BillingSettings = { dueDays: 14, collectsSalesTax: false, salesTaxPercent: 0 }
@@ -118,9 +107,6 @@ export const defaultSettings = (season: number): Omit<OrganizationSettings, "peo
   billing: DEFAULT_BILLING,
   seasonPass: DEFAULT_SEASON_PASS,
 })
-
-/** The text-reminder hour in Mountain time (Answers); the day-before text goes out in the daily run, which sets the real hour. */
-export const DEFAULT_REMINDER_HOUR = 17
 
 export const DEFAULT_SETTINGS = defaultSettings(2027)
 

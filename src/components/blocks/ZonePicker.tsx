@@ -10,11 +10,11 @@ import { optionClass } from "./option-styles"
 // "They could have a lot. After the 12th it's probably the same pricing", so above 12 the price is the catalogue's per-zone rule and there is no new band). The count decides the price and the visit's
 // length. 44px buttons that wrap, each pressed state read aloud; the number box is a plain numeric input labelled "Number of zones". Controlled; pure props, client component.
 
-export const FEW = 6
-export const MANY_FROM = 13
-export const MAX_ZONE_COUNT = 99
+const FEW = 6
+const MANY_FROM = 13
+const MAX_ZONE_COUNT = 99
 
-export interface ZonePickerProps {
+interface ZonePickerProps {
   value: number
   onChange: (zones: number) => void
   className?: string

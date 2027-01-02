@@ -32,7 +32,7 @@ export interface DayChoice extends DayOffer {
   picked?: boolean
 }
 
-export const DAY_KINDS: readonly DayKind[] = ["turn-on", "inspection", "blowout"]
+const DAY_KINDS: readonly DayKind[] = ["turn-on", "inspection", "blowout"]
 
 /** "Tuesday, May 5": the day as it is written on a card and in the done step (`longDay`). */
 export const dayWords = longDay
@@ -72,7 +72,7 @@ export const withChoice = (held: readonly DayChoice[], offer: DayOffer, kind: Da
 ]
 
 /** "8:00 am" from "08:00": the same words `timeText` gives on the server. */
-export const clockWords = clock12
+const clockWords = clock12
 
 /**
  * Whether every visit that takes a day and has offers holds one the customer finished: a day with times needs its time tapped (the soonest day is selected for them, a time never is). A visit with no offers, or one that

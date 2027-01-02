@@ -6,7 +6,7 @@ import { passVisits, visitPrice as passVisitPrice, type SeasonPassVisit } from "
 import { serviceFor, SERVICE_LIST, type ServiceDef, type ServiceKind } from "@/lib/services"
 import { jobSubtotal, jobTax, type TaxLine, type TaxRule } from "./tax"
 
-export { jobSubtotal, jobTax, lineTax, visitTax, type TaxRule } from "./tax"
+export { jobSubtotal, jobTax,    } from "./tax"
 
 /** A line as the writers build it and the readers total it; the row adds its ids. */
 export interface Line {

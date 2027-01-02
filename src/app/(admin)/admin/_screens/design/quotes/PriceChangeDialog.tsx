@@ -14,7 +14,7 @@ import { Grid } from "@/components/ui/grid"
 // dialog says the new total. It is the Send a message pattern: Text, Email or Both preselected from the contact preference, a preview of exactly what the
 // customer reads, and a caret with the way that does not notify. The words are only the facts: the job, the street, what the total was and what it is now.
 
-export interface PriceChangeDialogProps {
+interface PriceChangeDialogProps {
   job: ApprovedJob
   change: PriceChange
   onClose: () => void

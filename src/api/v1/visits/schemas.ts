@@ -4,7 +4,7 @@ import { EventOut } from "../events/schemas"
 import { PaymentOut } from "../payments/schemas"
 import { Day, Id, Iso, Preference, Town, VisitKind, VisitStatus } from "../shared"
 
-export const ExceptionOut = z.object({ kind: z.literal("moved-in-jobber"), at: Iso, note: z.string() })
+const ExceptionOut = z.object({ kind: z.literal("moved-in-jobber"), at: Iso, note: z.string() })
 
 export const LineOut = z.object({
   id: Id,

@@ -33,7 +33,7 @@ export const MIN_QUERY = 3
 /** A query this long that finds nothing opens the typed fields on its own. */
 export const NO_MATCH_QUERY = 5
 /** The id prefix of an address the customer typed rather than picked. */
-export const TYPED_PREFIX = "typed:"
+const TYPED_PREFIX = "typed:"
 
 export const isTypedPlace = (id: string) => id.startsWith(TYPED_PREFIX)
 
@@ -57,10 +57,10 @@ export function typedPlace(line1: string, city: string, zip = ""): PlaceSuggesti
   }
 }
 
-export type Serviceability = { ok: true; town: Town } | { ok: false; place: string }
+type Serviceability = { ok: true; town: Town } | { ok: false; place: string }
 
 /** Five digits: a ZIP code a person can have typed or a provider can have answered. */
-export const isZip = (zip: string) => /^\d{5}$/.test(zip.trim())
+const isZip = (zip: string) => /^\d{5}$/.test(zip.trim())
 
 /**
  * Whether Trailhead serves the address. **The ZIP decides** (Hannah, Nov 22 2026: "we are validating the city by ZIP code, that's our region"): a ZIP in the service area's ZIP codes is served and

@@ -29,7 +29,7 @@ import { jobIdOfPass } from "@/lib/admin/links"
 // `data` and a fixed `today`; the route's page.tsx supplies both. Server component; the rows, the toggle and the map are client
 // code. The map folds under the groups on a phone.
 
-export interface HomeScreenProps {
+interface HomeScreenProps {
   data: AdminData
   /** ISO datetime the greeting, the date, "updated" and the day shown are read from */
   today: string

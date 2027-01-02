@@ -165,7 +165,7 @@ export function tripOf(s: Svc, id: string, state: TripState, opts: { day?: strin
  * A Season Pass visit that is months away: the customer gave only a preference ("Early October"), so there is no day, no person and no time. The row says the preference and that there is no day
  * yet, Schedule is on the row, and the money word is the pass's. Ryan sees what to schedule (Hannah, Nov 20 2026).
  */
-export function preferenceTripOf(s: Svc, id: string, preference: string): TripData {
+function preferenceTripOf(s: Svc, id: string, preference: string): TripData {
   return { id, title: s.title, detail: `Preference: ${preference}`, pills: [{ status: "needs-a-day" }], money: "Charged after this visit", actions: [act("Schedule")], preference }
 }
 

@@ -17,7 +17,7 @@ import { Grid } from "@/components/ui/grid"
 // property never know the difference. The city is typed, so a typed address
 // can be outside the six cities: the step then says so under the box.
 
-export interface TypedAddressProps {
+interface TypedAddressProps {
   /** the step's picked place; read back when it is a typed one, so going back and forth keeps the fields */
   place: PlaceSuggestion | null
   /** the street to start from: what was in the search box when the fields opened */
@@ -37,8 +37,8 @@ const FIELD = "h-14 rounded-lg bg-background px-4 type-body shadow-sm"
 const MIN_STREET = 3
 export const STREET_PROBLEM = "We need your street address, with the house number."
 export const CITY_PROBLEM = "Add your city."
-export const ZIP_PROBLEM = "A ZIP code is five digits."
-export const ZIP_MISSING = "Add your ZIP code."
+const ZIP_PROBLEM = "A ZIP code is five digits."
+const ZIP_MISSING = "Add your ZIP code."
 export const CANT_FIND = "We can't find it. Enter it here."
 
 const zipOk = (zip: string) => /^\d{5}$/.test(zip)

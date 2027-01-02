@@ -4,15 +4,6 @@ export const FIELD_FOCUS = "outline-hidden focus-visible:ring-2 focus-visible:ri
 
 export type FieldTone = "quiet" | "info" | "good" | "warn" | "bad"
 
-/** A tint, the ink that reads on it (4.5:1 or better, the StatusPill's own pairs) and a dot, so state is never colour alone. */
-export const TONE: Record<FieldTone, string> = {
-  quiet: "bg-stone text-foreground",
-  info: "bg-navy/10 text-navy",
-  good: "bg-positive/10 text-positive-deep",
-  warn: "bg-warning/14 text-warning-ink",
-  bad: "bg-destructive/10 text-destructive",
-}
-
 /** What the screens hand a block about one stop: only the words and the yard, no model types. */
 export interface StopCardData {
   id: string

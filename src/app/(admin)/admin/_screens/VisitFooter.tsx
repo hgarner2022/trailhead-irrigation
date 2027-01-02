@@ -74,7 +74,7 @@ function MarkDoneDialog({ visit, today, visitDay, open, onOpenChange, onDone, ac
   )
 }
 
-export interface VisitFooterProps {
+interface VisitFooterProps {
   facts: VisitFacts
   people: AdminData["settings"]["people"]
   plan: VisitFooterPlan

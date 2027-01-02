@@ -7,7 +7,7 @@
 // Scanners fetch pages; they do not press buttons. Pure, used by the
 // sender and the page.
 
-export const CONFIRM_PATH = "/sign-in/confirm"
+const CONFIRM_PATH = "/sign-in/confirm"
 const CALLBACK_PREFIX = "/api/auth/callback/"
 
 /** The link to put in the email for Auth.js's callback `url`. */
@@ -16,7 +16,7 @@ export function confirmLinkFor(callbackUrl: string): string {
   return `${u.origin}${CONFIRM_PATH}?to=${encodeURIComponent(u.pathname + u.search)}`
 }
 
-export interface ConfirmForm {
+interface ConfirmForm {
   /** the callback path the form submits to */
   action: string
   /** the callback's query, as hidden fields */

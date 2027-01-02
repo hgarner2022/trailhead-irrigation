@@ -27,7 +27,7 @@ export const PASS_SELL_WORDS = {
   b: { eyebrow: "Season Pass", heading: "Turn-on and blowout, on a schedule we keep for you", sentence: "A Season Pass is your spring turn-on and your fall blowout." },
 } as const
 
-export const PASS_SELL_BUTTON = "Get a Season Pass"
+const PASS_SELL_BUTTON = "Get a Season Pass"
 
 const zonesWords = (zones: number) => `${zones} ${zones === 1 ? "zone" : "zones"}`
 

@@ -14,7 +14,7 @@ const billingOf = (stop: FieldStop): Pick<GridJob, "billingState" | "billing"> =
   !stop.done ? { billingState: null, billing: "" } : stop.money === "paid" ? { billingState: "paid", billing: stop.moneyWord } : stop.money === "bill-sent" ? { billingState: "bill-sent", billing: stop.moneyWord } : { billingState: null, billing: "" }
 
 /** The Jobs grid's row for one stop: its service, where it is, who has it and where it stands on `today`. */
-export function gridRowOfStop(stop: FieldStop, today: string): GridJob {
+function gridRowOfStop(stop: FieldStop, today: string): GridJob {
   const stage: GridJob["stage"] = stop.done ? "done" : stop.notDone ? "unscheduled" : stop.day === today ? "today" : stop.day < today ? "late" : "scheduled"
   return {
     id: jobIdOfStop(stop),

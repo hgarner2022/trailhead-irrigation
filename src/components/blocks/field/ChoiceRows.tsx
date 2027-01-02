@@ -18,7 +18,7 @@ export interface ChoiceRow {
   disabled?: boolean
 }
 
-export interface ChoiceRowsProps {
+interface ChoiceRowsProps {
   legend: string
   options: ChoiceRow[]
   value: string

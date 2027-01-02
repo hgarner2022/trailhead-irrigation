@@ -14,9 +14,9 @@ import { daysComplete, choicesAfterOffer, exactKindsOf, type DayChoice, type Off
 import { consentForApi, givenConsent } from "@/lib/consent/given"
 import { MAX_ZONES, MIN_ZONES, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 
-export type StepKey = "address" | "zones" | "inspection" | "days" | "contact" | "card" | "done"
+type StepKey = "address" | "zones" | "inspection" | "days" | "contact" | "card" | "done"
 
-export interface Step {
+interface Step {
   key: StepKey
   /** the question in the display face; the live region reads it too */
   question: string
@@ -117,7 +117,7 @@ export type CheckoutAction =
   | { type: "restore"; step: number; passId?: string; fields: Partial<CheckoutFields> }
 
 /** Said once when a reload or a return visit lands on the contact step from the card step. */
-export const RESTORED_CARD_NOTICE = "Welcome back. Your details are saved. Accept the terms and continue to open the card form."
+const RESTORED_CARD_NOTICE = "Welcome back. Your details are saved. Accept the terms and continue to open the card form."
 
 const clampStep = (step: number) => Math.min(STEP_COUNT, Math.max(1, Math.trunc(step)))
 
@@ -146,7 +146,7 @@ export function initialState(prefill: Partial<CheckoutState> = {}): CheckoutStat
   }
 }
 
-export const digits = (phone: string) => phone.replace(/\D/g, "")
+const digits = (phone: string) => phone.replace(/\D/g, "")
 
 /** Why a contact field cannot pass yet, in the words the screen shows; null when it can. */
 export function contactProblem(field: "firstName" | "lastName" | "email" | "phone", value: string): string | null {
@@ -165,19 +165,6 @@ export function addressProblem(state: Pick<CheckoutFields, "place" | "serviceAre
     return check.ok ? zipCityMismatch(state.place, state.serviceArea) : outOfAreaMessage(check, state.serviceArea)
   }
   return attempted ? PICK_ADDRESS : null
-}
-
-/** The fields of the step on screen that cannot pass yet, named for the error summary (each one's own message sits beside it). */
-export function stepProblems(state: CheckoutState): string[] {
-  const label = { firstName: "First name", lastName: "Last name", email: "Email", phone: "Phone" } as const
-  switch (STEPS[state.step - 1]?.key) {
-    case "address":
-      return [...(addressProblem(state, true) ? ["Address"] : []), ...(state.place && state.access === null ? ["Access"] : [])]
-    case "contact":
-      return (["firstName", "lastName", "email", "phone"] as const).filter((f) => contactProblem(f, state[f]) !== null).map((f) => label[f])
-    default:
-      return []
-  }
 }
 
 /** Whether the step on screen has what it needs to move on. */

@@ -24,7 +24,7 @@ const ERRORS: [string, string][] = [
 const pathParams = (path: string) => [...path.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!)
 
 /** The resource a handler belongs to: the first part of its name ("passes.list" is "passes"). */
-export const resourceOf = (h: { name: string }) => h.name.split(".")[0]!
+const resourceOf = (h: { name: string }) => h.name.split(".")[0]!
 
 /** OpenAPI 3.1, generated from every registered handler's Zod schemas. */
 export function openapiDocument(handlers: readonly AnyHandler[] = registry) {

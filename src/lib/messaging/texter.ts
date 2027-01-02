@@ -19,11 +19,3 @@ export const typedBy = async (db: Database, organizationId: string, sentBy: stri
 export const personOn = async (db: Database, organizationId: string, personId: string | null | undefined): Promise<string | null> =>
   personId ? firstName(db, organizationId, eq(s.person.id, personId)) : null
 
-/** `typedBy` for the admin's layout: a failed read names nobody rather than stopping the page (the server still opens the text itself). */
-export async function loadTexter(organizationId: string, email: string): Promise<string | null> {
-  try {
-    return await typedBy((await import("@/db")).db(), organizationId, email)
-  } catch {
-    return null
-  }
-}

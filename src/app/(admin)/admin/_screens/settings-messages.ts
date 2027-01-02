@@ -64,7 +64,7 @@ function sampleVisit(data: AdminData) {
   }
 }
 
-export interface MessagePreview {
+interface MessagePreview {
   subject: string | null
   text: string
   /** how many parts a text goes as; null for an email */

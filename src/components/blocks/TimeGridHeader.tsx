@@ -14,7 +14,7 @@ import type { GridColumn, PersonPress } from "./time-grid-types"
 export const GUTTER = "w-14 shrink-0"
 
 /** What the Week head's card says, line by line: "Erie 2, Lafayette 1", "Ryan 4 h open. 38 min driving.". Empty when there is nothing to say. */
-export function dayDetailLines(column: GridColumn, people: readonly Person[]): string[] {
+function dayDetailLines(column: GridColumn, people: readonly Person[]): string[] {
   const lines: string[] = []
   if (column.towns) lines.push(column.towns)
   for (const p of people) {
@@ -25,9 +25,6 @@ export function dayDetailLines(column: GridColumn, people: readonly Person[]): s
   }
   return lines
 }
-
-/** A person column narrower than this (px) names its person by initials; at or over it, by first name. One rule for every width, panel and head (the grid's columns are never under 92 px). */
-export const NAME_MIN_PX = 80
 
 /** Under the Week's day: each person column named by its colour dot and first name, or by initials when the column is under 80 px (a container query on the column itself, so the choice follows the real width). The full name is the accessible name and the hover title either way. Nothing for one person. */
 export function PersonSubRow({ people, colourOf, day, press, touch }: { people: readonly Person[]; colourOf: (id: string) => number; /** the day of the column, handed to `press.open` */ day?: string; press?: PersonPress; /** a phone: the name is a 44 px target */ touch?: boolean }) {

@@ -78,7 +78,7 @@ function ServiceQuestions({ service, extras, onExtras }: { service: ServiceEntry
   return null
 }
 
-export interface ServiceDetailsProps extends Shared {
+interface ServiceDetailsProps extends Shared {
   service: ServiceEntry
   plan?: PassPlan | null
   zones: number

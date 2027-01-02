@@ -21,7 +21,7 @@ export interface DailyResult {
 }
 
 /** Visits whose day has passed with no completion become `not-closed`, which Home shows as "Late". Nothing charges on its own. Returns how many. */
-export async function notClosedCheck(db: Database, organizationId: string, today: string): Promise<number> {
+async function notClosedCheck(db: Database, organizationId: string, today: string): Promise<number> {
   const rows = await db
     .update(s.visit)
     .set({ status: "not-closed" })
@@ -37,7 +37,7 @@ function rowFailed(error: unknown, step: string, visitId: string): void {
 }
 
 /** The day-before text (email with no mobile number) for every scheduled visit tomorrow, with its exact start time when it has one. A visit that fails is reported and left out; the rest still go. */
-export async function dayBeforeMessages(db: Database, organizationId: string, tomorrow: string): Promise<number> {
+async function dayBeforeMessages(db: Database, organizationId: string, tomorrow: string): Promise<number> {
   const rows = await db
     .select({ visit: s.visit, customer: s.customer })
     .from(s.visit)
@@ -61,7 +61,7 @@ export async function dayBeforeMessages(db: Database, organizationId: string, to
  * The advance reminder (a text, or an email with no mobile number) for every scheduled visit on `day`, the reminder's lead ahead (`reminderDays`, a week until saved), once per visit,
  * unless the customer was sent the day (Day set or Day moved) within half that lead before `now`: that message already said it (`dayToldRecently`).
  */
-export async function dateConfirmMessages(db: Database, organizationId: string, day: string, now: Date = new Date(), reminderDays?: number): Promise<number> {
+async function dateConfirmMessages(db: Database, organizationId: string, day: string, now: Date = new Date(), reminderDays?: number): Promise<number> {
   const rows = await db
     .select({ visit: s.visit, customer: s.customer })
     .from(s.visit)
@@ -84,7 +84,7 @@ export async function dateConfirmMessages(db: Database, organizationId: string, 
 }
 
 /** The crew note to every admin: one `message` queue row each, sent by the messaging layer. */
-export async function crewSummaryEmails(db: Database, organizationId: string, today: string): Promise<number> {
+async function crewSummaryEmails(db: Database, organizationId: string, today: string): Promise<number> {
   const tomorrow = addDays(today, 1)
   const rows = await db
     .select({ visit: s.visit, personName: s.person.name, town: s.property.town })
@@ -112,7 +112,7 @@ export async function crewSummaryEmails(db: Database, organizationId: string, to
 }
 
 /** Which timed jobs `daily` does: the office's and housekeeping (`office`), only the customer messages (`customer`), or both (`all`, what a hand run and the older tests do). */
-export type DailyPart = "office" | "customer" | "all"
+type DailyPart = "office" | "customer" | "all"
 
 /**
  * The customer messages that are timed, nothing else: the day-before text (email with no mobile number) for tomorrow's visits and the advance reminder for

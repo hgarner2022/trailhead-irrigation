@@ -13,7 +13,7 @@ import { PageContainer } from "@/components/ui/page-container"
 // every season; Hannah, Nov 22 2026), each service address with the yard facts the customer knows best (editable), and the card on file with Update your card. Sign out is in the account menu, once. The email is not editable here: a sign-in link must only ever go to an address on record,
 // so a change is one text to Ryan. Marketing is the one switch, Tips and offers by email, when the page binds its action. Pure composition; the actions are server actions the page binds.
 
-export interface DetailsScreenProps {
+interface DetailsScreenProps {
   customer: PortalCustomerType
   /** the season dates and timing numbers Settings holds (`loadSeasonTiming`), for the months in words; the seed's when absent */
   timing?: SeasonTiming

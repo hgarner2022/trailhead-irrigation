@@ -3,10 +3,10 @@
  * after the buffer, and the order the towns are worked in. The busy-time helpers are Phase 6's, re-exported so the scheduler
  * and the Schedule screen subtract blocks the same way.
  */
-import { addDays, blockedMinutes, blocksOn, capacityAfterBlocks, WORKDAY_MINUTES, weekdayOf } from "@/lib/admin/calendar"
+import { addDays, WORKDAY_MINUTES, weekdayOf } from "@/lib/admin/calendar"
 import type { CapacityKind, SchedArea, SchedSettings, SchedPerson, Town } from "./types"
 
-export { addDays, blockedMinutes, blocksOn, capacityAfterBlocks, WORKDAY_MINUTES, weekdayOf }
+export { addDays,     weekdayOf }
 
 /** Every day from `from` to `to` (inclusive) that the person works; none for a person out of service. */
 export function workingDays(person: Pick<SchedPerson, "workingDays" | "active">, from: string, to: string): string[] {
@@ -17,9 +17,9 @@ export function workingDays(person: Pick<SchedPerson, "workingDays" | "active">,
 }
 
 /** The first two weeks of a window run on the early buffer, the rest on the late one. */
-export const EARLY_DAYS = 14
+const EARLY_DAYS = 14
 
-export interface DayCapacity {
+interface DayCapacity {
   /** visits of the kind the day takes after the buffer */
   visits: number
   /** working minutes the day takes after the buffer */
@@ -49,5 +49,3 @@ export function townOrder(areas: SchedArea[], season: "spring" | "fall"): Town[]
   return areaOrder(areas, season).flatMap((a) => a.towns)
 }
 
-/** The area a town sits in; a town no area lists is its own area. */
-export const areaIdOf = (areas: SchedArea[], town: Town): string => areas.find((a) => a.towns.includes(town))?.id ?? town

@@ -16,11 +16,11 @@ import { TIMING_LABEL } from "@/lib/portal/preference-words"
 // nothing here says what a choice means in days: that mapping is the scheduler's.
 
 /** The booking form's names for the three answers: names only, no dates and no month (Hannah, Nov 22 2026). "Our recommended" is the stored "recommended", the middle of the three values. */
-export const PLAIN_NAMES: Record<TimingPreference, string> = TIMING_LABEL
+const PLAIN_NAMES: Record<TimingPreference, string> = TIMING_LABEL
 /** The plain names in the order the booking form shows them: the preselected one first. */
-export const PLAIN_ORDER: readonly TimingPreference[] = ["recommended", "earlier", "later"]
+const PLAIN_ORDER: readonly TimingPreference[] = ["recommended", "earlier", "later"]
 
-export interface TimingChoiceProps {
+interface TimingChoiceProps {
   kind: "turn-on" | "blowout" | "inspection"
   /** the heading element that names the group, already on screen; or `label` when there is none to point at */
   labelledBy?: string

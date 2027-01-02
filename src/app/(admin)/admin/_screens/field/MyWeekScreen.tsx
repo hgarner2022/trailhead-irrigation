@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils"
 // The Schedule tab (research, job 8; Storybook only): the next days, each its written date over its visits in route order, read only; a day with nothing says "No visits yet." and keeps its place. For an owner or an admin the
 // header carries the people picker (Me, each person, All): Hannah's rule of Dec 1 2026, the only difference between a tech and Ryan is which schedule they see. A tech is given no `people`, so no picker is drawn.
 
-export interface MyWeekScreenProps {
+interface MyWeekScreenProps {
   days: WeekDay[]
   /** an admin: whose schedule the People menu can show (a tech is given none and sees no control) */
   people?: Person[]

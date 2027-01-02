@@ -10,7 +10,7 @@ import type { AdminData, Visit } from "@/lib/admin/types"
 import { dayByPerson, type PersonDay } from "./home-model"
 import { dayLabel } from "./visit-panel-model"
 
-export interface WeekView {
+interface WeekView {
   /** the day shown, YYYY-MM-DD; null when nothing is on the calendar from today on */
   day: string | null
   isToday: boolean

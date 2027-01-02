@@ -12,7 +12,7 @@ import { EmptyState } from "./EmptyState"
 // sorts and pages like every other table and its rows are cards on a phone; a change is not a record with a page, so nothing in a
 // row is a link. The times are read in Mountain time. Client component.
 
-export interface ChangeLogProps {
+interface ChangeLogProps {
   changes: SettingsChange[]
   /** Rows per page; default 5 */
   pageSize?: number

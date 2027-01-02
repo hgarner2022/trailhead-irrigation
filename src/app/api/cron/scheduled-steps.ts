@@ -19,7 +19,7 @@ export function cronAuthorised(request: Request): boolean {
 }
 
 /** How long a cron route gives its work in all, well inside `maxDuration` (60 s) so the answer and the error report still go out. */
-export const CRON_WORK_MS = 45_000
+const CRON_WORK_MS = 45_000
 
 /**
  * Runs a cron route's steps so that one failure never costs the steps after it (above all the queue drain at the end). Each failed step is reported with its name, as before,

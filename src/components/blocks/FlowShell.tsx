@@ -11,7 +11,7 @@ import { TrailProgress } from "./TrailProgress"
 // and Continue as a pair, which stays at the bottom of the screen on every width. On a phone the card runs edge to edge and the pair is fixed to the bottom of the screen, 48px tall. Continue is never off for a missing answer (Hannah, Nov 25 2026); it is disabled only while busy. An optional line (`legal`) sits above the pair.
 // The last screen has no Back and no Continue. Plain surface, no photo. Pure props; the flow owns the answers.
 
-export interface FlowShellProps {
+interface FlowShellProps {
   /** the question in the display face, the page's one h1 (on the last screen a small label, see `done`) */
   question: string
   step: number

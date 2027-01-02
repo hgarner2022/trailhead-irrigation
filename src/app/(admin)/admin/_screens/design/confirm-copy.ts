@@ -51,7 +51,7 @@ export interface ConfirmFacts {
 }
 
 /** The invoice's own pay link: the page is named by the invoice, never by another job's number. */
-export const payLink = (invoiceNumber = "INV-2026-0001") => `trailheadirrigation.com/pay/${invoiceNumber}`
+const payLink = (invoiceNumber = "INV-2026-0001") => `trailheadirrigation.com/pay/${invoiceNumber}`
 
 export const reminderText = (f: ConfirmFacts, line = ""): string =>
   `${textOpening()} A reminder that your ${f.amount} invoice for the ${f.service} ${f.pastDue ? "was due" : "is due"} ${f.dueOn}. Pay here: ${payLink(f.invoiceNumber)}${line.trim() ? ` ${line.trim()}` : ""}`
@@ -60,9 +60,9 @@ export const reminderText = (f: ConfirmFacts, line = ""): string =>
 export type Reach = Pick<ConfirmFacts, "first" | "channel" | "phone" | "email">
 
 /** "by text at (970) 555-0123" or "by email at andrea@example.com": the customer's own channel. */
-export const via = (c: Reach): string => (c.channel === "email" ? `by email at ${c.email ?? "the address on file"}` : `by text at ${c.phone}`)
+const via = (c: Reach): string => (c.channel === "email" ? `by email at ${c.email ?? "the address on file"}` : `by text at ${c.phone}`)
 /** A receipt is not a notification: every payment sends one, by the customer's own channel(s), so no payment has a "without notifying". */
-export const receiptBy = (c: { channel?: "text" | "email" | "both" }): string => (c.channel === "email" ? "by email" : c.channel === "both" ? "by text and email" : "by text")
+const receiptBy = (c: { channel?: "text" | "email" | "both" }): string => (c.channel === "email" ? "by email" : c.channel === "both" ? "by text and email" : "by text")
 const notify = (c: Reach) => `and notify the customer ${via(c)}`
 
 /** The toast after the money has gone through or the invoice has gone out: the page already shows the new state in Billing. */

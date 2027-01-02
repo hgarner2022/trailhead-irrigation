@@ -22,7 +22,7 @@ const SAME_AS_PROFILES = [
 export const GOOGLE_PROFILE_URL = SAME_AS_PROFILES[0]
 
 /** The picture a shared link shows when the page has none of its own. */
-export const SHARE_IMAGE = { url: "/images/logo-new.png", width: 800, height: 600, alt: "Trailhead Lawn & Irrigation LLC" }
+const SHARE_IMAGE = { url: "/images/logo-new.png", width: 800, height: 600, alt: "Trailhead Lawn & Irrigation LLC" }
 
 export const siteConfig = {
   url: SITE_URL,
@@ -289,12 +289,6 @@ export function serviceJsonLd(p: Prices = DEFAULT_PRICES) {
   return servicesFor(p).map(buildService)
 }
 
-/** Individual service lookup — useful for service-specific landing pages. */
-export function singleServiceJsonLd(id: string, p: Prices = DEFAULT_PRICES) {
-  const svc = servicesFor(p).find((s) => s.id === id)
-  return svc ? buildService(svc) : null
-}
-
 // ───────────────────────────────────────────────────────────────────────────
 // Person schema — Ryan Garner. Major E-E-A-T signal for AI citation.
 // ───────────────────────────────────────────────────────────────────────────
@@ -366,7 +360,7 @@ export type ReviewTopic =
   | "smart-controller"
   | "value"
 
-export function reviewJsonLd(review: ReviewItem) {
+function reviewJsonLd(review: ReviewItem) {
   return {
     "@context": "https://schema.org",
     "@type": "Review",

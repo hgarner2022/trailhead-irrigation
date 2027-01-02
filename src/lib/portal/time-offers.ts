@@ -5,7 +5,7 @@
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 
 /** The slice of an offer this reads: the day and its open starts, one marked `recommended` (the customer's view, `CustomerOfferOut`, or the office's `OfferOut`). */
-export interface OfferedDay {
+interface OfferedDay {
   day: string
   slots: readonly { start: string; recommended?: boolean }[]
 }

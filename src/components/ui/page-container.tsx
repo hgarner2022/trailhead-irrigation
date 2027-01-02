@@ -12,7 +12,7 @@ const WIDTH: Record<Width, string> = {
   page: "max-w-(--page)",
 }
 
-export interface PageContainerProps extends React.HTMLAttributes<HTMLElement> {
+interface PageContainerProps extends React.HTMLAttributes<HTMLElement> {
   /** `form`: one form or one card. `text`: a page that is read. `page`: two columns. */
   width?: Width
   /** the element drawn; a page's own wrapper is its `main` */

@@ -50,7 +50,7 @@ export async function principalFromRequest(
   return getSession()
 }
 
-export interface ApiCallRecord {
+interface ApiCallRecord {
   method: string
   path: string
   status: number

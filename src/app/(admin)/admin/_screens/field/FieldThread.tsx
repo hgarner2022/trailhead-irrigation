@@ -9,7 +9,7 @@ import type { FieldStop } from "./field-model"
 import type { Route } from "../design/walkthrough/routes"
 
 // One customer's conversation inside the app: the screen, the shared red dots (opening a thread reads it for everyone, More marks it unread), the draft kept per customer and what sending adds (a text typed by the person, sent now).
-export interface FieldThreadProps {
+interface FieldThreadProps {
   person: MessagePerson
   focus?: boolean
   /** the stop the thread was opened from: Back returns to it */

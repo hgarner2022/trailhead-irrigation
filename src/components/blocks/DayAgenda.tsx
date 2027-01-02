@@ -13,7 +13,7 @@ import type { ColumnStat, PersonPress } from "./time-grid-types"
 // mark of its state at the right, and the quiet "12 min drive" line between rows. Time off is a labelled row and the now marker a thin line between rows. With two or more people the same list is grouped
 // under each person's name with their open time and driving. A row is one button that opens the visit (the peek). No drag, no hover. Pure props, client component.
 
-export interface AgendaPerson {
+interface AgendaPerson {
   id: string
   name: string
   /** the first name, the group heading */
@@ -22,7 +22,7 @@ export interface AgendaPerson {
   colour: number
 }
 
-export interface DayAgendaProps {
+interface DayAgendaProps {
   day: string
   people: readonly AgendaPerson[]
   /** every visit of the day, timed or not; the Any time ones in the order they are driven */

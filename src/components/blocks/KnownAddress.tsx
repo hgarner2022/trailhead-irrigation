@@ -5,7 +5,7 @@ import { OnFileMark } from "@/components/blocks/OnFileMark"
 // contact step is the one on file. Pure render.
 
 /** The one sentence a known address may say. */
-export const KNOWN_ADDRESS_LINE = "We have worked at this address before."
+const KNOWN_ADDRESS_LINE = "We have worked at this address before."
 
 export function KnownAddress() {
   return (

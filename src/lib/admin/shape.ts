@@ -146,7 +146,7 @@ const paymentOf = (r: Pick<PaymentRow, "id" | "jobId" | "visitId" | "amount" | "
 })
 
 /** The yard as the screens hold it: a fact nobody set is left out. */
-export const yardOf = (y: YardWire): Yard => ({
+const yardOf = (y: YardWire): Yard => ({
   ...(y.zones ? { zones: y.zones } : {}), ...(y.controller ? { controller: y.controller } : {}), ...(y.backflowLocation ? { backflowLocation: y.backflowLocation } : {}),
   ...(y.gateCode ? { gateCode: y.gateCode } : {}), mustBeHome: y.mustBeHome, ...(y.accessNote ? { accessNote: y.accessNote } : {}),
   ...(y.contactName ? { contactName: y.contactName } : {}), ...(y.contactPhone ? { contactPhone: y.contactPhone } : {}), ...(y.notes ? { notes: y.notes } : {}),
@@ -409,7 +409,7 @@ export function shapeAdminData(i: ShapeInput): AdminData {
 }
 
 /** Revenue and completed visits by Mountain month: paid Jobber invoices and completed Jobber visits from the mirror; from the app, the succeeded payment rows by the day the money arrived (`paid_on`, refunds counting against) and the completed visits. */
-export function monthTotals(i: Pick<ShapeInput, "visits" | "mirror" | "paymentRows">): MonthTotal[] {
+function monthTotals(i: Pick<ShapeInput, "visits" | "mirror" | "paymentRows">): MonthTotal[] {
   const by = new Map<string, MonthTotal>()
   const bucket = (day: string) => {
     const key = day.slice(0, 7)

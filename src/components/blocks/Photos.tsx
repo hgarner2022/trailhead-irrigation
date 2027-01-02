@@ -33,7 +33,7 @@ export interface PendingPhoto {
   file?: File
 }
 
-export interface PhotosProps {
+interface PhotosProps {
   /** this visit's photos, oldest first */
   photos: PhotoItem[]
   audience?: "staff" | "customer"

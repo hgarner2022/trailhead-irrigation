@@ -18,7 +18,7 @@ import type { CreateAtEvent, TimeOffDragEvent } from "./time-grid-types"
 // pointer: a faint "+" under it (a click calls `onCreateAt`) and, dragged across, a time-off span (`onTimeOffDrag`). Keyboard users add a job
 // and time off from the day header. Registers its element so the drag can read where the pointer is. Pure props apart from the drag hook.
 
-export interface TimeGridColumnProps {
+interface TimeGridColumnProps {
   day: string
   person: Person
   personIndex: number

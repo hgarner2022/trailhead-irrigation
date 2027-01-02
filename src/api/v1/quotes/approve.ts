@@ -71,7 +71,7 @@ async function ensureJob(ctx: Ctx, quote: QuoteRow): Promise<string> {
   return jobId
 }
 
-export interface Approved {
+interface Approved {
   quote: QuoteRow
   jobId: string
   /** this call is the one that approved it (a repeat, a race lost to another approval and a retry answer false) */

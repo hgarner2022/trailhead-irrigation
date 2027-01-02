@@ -2,7 +2,7 @@ import type { BookingLimitsSettings } from "@/lib/admin/types"
 import { DEFAULT_BOOKING_LIMITS } from "./defaults"
 
 /** The most each limit may be set to: a typing slip never opens the door for good. */
-export const MAX_BOOKING_LIMIT = 10_000
+const MAX_BOOKING_LIMIT = 10_000
 
 export const BOOKING_LIMIT_KEYS = Object.keys(DEFAULT_BOOKING_LIMITS) as (keyof BookingLimitsSettings)[]
 

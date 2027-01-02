@@ -20,7 +20,7 @@ const hasCredential = (): boolean => Boolean(readOptionalEnv("AI_GATEWAY_API_KEY
 /** Jev can be asked: the switch is on and there is a way to sign in to the Gateway. */
 export const jevAvailable = (): boolean => jevEnabled() && hasCredential()
 
-export interface DoorCtx {
+interface DoorCtx {
   db: Database
   organizationId: string
   now: Date

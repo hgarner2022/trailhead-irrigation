@@ -52,7 +52,7 @@ export function quoteRowsOf(quotes: readonly QuoteRecord[], now: string): QuoteL
 }
 
 /** The quotes still waiting for an answer: Sent and undecided. The rail's count and Home's rows read the same. */
-export const waitingQuotes = (rows: readonly QuoteListRow[]) => rows.filter((r) => r.state === "sent")
+const waitingQuotes = (rows: readonly QuoteListRow[]) => rows.filter((r) => r.state === "sent")
 
 /** The rail's count: how many quotes are waiting for an answer. */
 export const waitingCount = (quotes: readonly QuoteRecord[]) => quotes.filter((q) => q.state === "sent").length

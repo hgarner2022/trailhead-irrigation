@@ -56,7 +56,7 @@ import { contactOf, customerIdOf, rowOf } from "../design/walkthrough/jobs-data"
 import { customerPage } from "../design/walkthrough/data"
 
 // The team's whole phone app on sample data (Storybook only; nothing is sent or saved). Tabs come from one spec (`fieldTabSpec`), the same for both roles: Home, Schedule, Search, Messages. See docs/plans/2026-12-02-field-app-holistic-design.md.
-export interface FieldAppProps {
+interface FieldAppProps {
   stops: FieldStop[]
   day: string
   now: number

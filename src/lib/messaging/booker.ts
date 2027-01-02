@@ -29,7 +29,7 @@ export interface BookerPayload extends Record<string, unknown> {
   data: BookingConfirmationData
 }
 
-export interface BookerRequest {
+interface BookerRequest {
   organizationId: string
   visitId: string
   origin: string

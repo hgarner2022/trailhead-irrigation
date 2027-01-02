@@ -7,7 +7,7 @@ import { createContext, useContext } from "react"
 // with `slot` fills it with an element, and a body block that has an action to place reads the element and portals into it. Outside a
 // panel there is no slot and the block draws its button where it is.
 
-export interface FooterSlot {
+interface FooterSlot {
   element: HTMLElement | null
   setElement: (element: HTMLElement | null) => void
 }

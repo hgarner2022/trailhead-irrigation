@@ -138,7 +138,7 @@ function billingOf(invoices: readonly InvoiceListRow[], payments: readonly Custo
 const msg = (id: string, at: string, w: WorldCustomer, kind: Message["kind"], email: string, text: string): Message => ({ id, clientId: "c-1", channel: w.channel === "email" ? "email" : "sms", kind, body: w.channel === "email" ? email : text, at, status: "sent" })
 
 /** What the one world sent this customer, texts and emails, made from their own visits (`world-messages.ts`), and the customer's replies by text (the backend stores them, `inbound_message`). A reply is a row of the Messages block and a line of Notes and history, "Replied by text: ...". */
-export const worldMessagesOf = (name: string): Message[] => WORLD_MESSAGES.filter((m) => worldClient(m.clientId) && clientName(worldClient(m.clientId)!) === name)
+const worldMessagesOf = (name: string): Message[] => WORLD_MESSAGES.filter((m) => worldClient(m.clientId) && clientName(worldClient(m.clientId)!) === name)
 
 function messagesOf(w: WorldCustomer, invoices: readonly InvoiceListRow[]): Message[] {
   return invoices.flatMap((i): Message[] => {
@@ -165,7 +165,7 @@ const repliesOf = (name: string): TimelineLine[] =>
   })
 
 /** The identity of someone with no fixture: a person made in the prototype, or one a request became. Read from the job's quote when it has one. */
-export function identityOf(id: string, rows: readonly GridJob[], quotes: readonly QuoteRecord[]): WorldCustomer | null {
+function identityOf(id: string, rows: readonly GridJob[], quotes: readonly QuoteRecord[]): WorldCustomer | null {
   const known = worldCustomer(id)
   if (known) return known
   const row = rows[0]
@@ -176,7 +176,7 @@ export function identityOf(id: string, rows: readonly GridJob[], quotes: readonl
   return { name, phone: q?.phone ?? "(970) 555-0123", email: q?.email ?? `${name.toLowerCase().replace(/\s+/g, ".")}@example.com`, channel: q?.contact === "email" ? "email" : "text", street: q?.street ?? street, town: q?.town ?? town, since: "2026-11-12" }
 }
 
-export interface WorldInput {
+interface WorldInput {
   /** this customer's rows of the Jobs grid */
   rows: readonly GridJob[]
   /** every invoice of the world; this customer's are picked out */

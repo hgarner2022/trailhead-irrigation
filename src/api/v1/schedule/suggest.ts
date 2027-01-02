@@ -31,8 +31,8 @@ export const SuggestedDay = z.object({
 })
 export type SuggestedDay = z.infer<typeof SuggestedDay>
 
-export const SuggestedVisit = z.object({ id: Id, days: z.array(SuggestedDay).describe("The offered days in the rule's order; empty when the service has no open day in its dates.") })
-export type SuggestedVisit = z.infer<typeof SuggestedVisit>
+const SuggestedVisit = z.object({ id: Id, days: z.array(SuggestedDay).describe("The offered days in the rule's order; empty when the service has no open day in its dates.") })
+type SuggestedVisit = z.infer<typeof SuggestedVisit>
 
 /** Minutes kept clear around a time recommended earlier in the same answer. */
 const PAD = 15

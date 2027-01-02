@@ -11,7 +11,7 @@ export type TrailIconName = "trail" | "signpost" | "compass" | "photo" | "receip
 
 export const TRAIL_ICONS: readonly TrailIconName[] = ["trail", "signpost", "compass", "photo", "receipt"]
 
-export interface TrailIconProps {
+interface TrailIconProps {
   name: TrailIconName
   /** milliseconds before the drawing starts */
   delay?: number

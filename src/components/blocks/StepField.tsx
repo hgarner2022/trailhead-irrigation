@@ -4,7 +4,7 @@
 // (Hannah, Nov 26 2026; docs/DESIGN.md, "Errors under the field"). A text control takes its error through FormRow; StepField is for a control that has no error state of its own
 // (the service cards, a group of chips): it outlines the control, puts the message under it and marks itself `data-invalid`, which is what the flow's focus rule looks for. Pure props.
 
-export interface StepFieldProps {
+interface StepFieldProps {
   /** what is missing, in the field's own words; nothing is drawn while it is empty, and it goes as soon as the choice is made */
   error?: string
   children: React.ReactNode

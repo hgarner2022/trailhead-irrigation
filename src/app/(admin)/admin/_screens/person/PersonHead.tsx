@@ -14,7 +14,7 @@ import type { PersonPhotoActions } from "../action-types"
 // (then Replace) picks a file, which goes straight to the private store, and Remove takes it away. Staff only: a customer never sees it. Without `actions`
 // (a person not saved yet, or a host with none) there are no buttons. Needs a ToastProvider above.
 
-export interface PersonHeadProps {
+interface PersonHeadProps {
   personId: string
   name: string
   /** "Admin, takes visits" */

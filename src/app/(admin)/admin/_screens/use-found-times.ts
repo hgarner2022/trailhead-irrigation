@@ -6,7 +6,7 @@ import type { Outcome } from "./action-types"
 // One read of New job's Find a time, held with its answer: `searching` while it runs, then the rows or the API's own words. The query is the key: a new one starts a new read after a short wait (so a zones box being
 // typed in asks once), and an answer that arrives after the query changed is dropped. A `null` query reads nothing.
 
-export type FoundState<T> = { status: "idle" } | { status: "searching" } | { status: "results"; found: T } | { status: "error"; message: string }
+type FoundState<T> = { status: "idle" } | { status: "searching" } | { status: "results"; found: T } | { status: "error"; message: string }
 
 const WAIT_MS = 250
 

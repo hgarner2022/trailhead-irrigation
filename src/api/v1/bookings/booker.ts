@@ -60,7 +60,7 @@ async function bookingsInTheLastHour(ctx: Ctx, by: { customerId: string } | { pr
   return rows.length
 }
 
-export interface Booker {
+interface Booker {
   /** the anonymous caller of the public form */
   visitor: boolean
   email: string
@@ -145,7 +145,7 @@ export interface MadeRows {
   propertyId: string | null
 }
 
-export interface Yard {
+interface Yard {
   zones?: number
   mustBeHome?: boolean
   controller?: string

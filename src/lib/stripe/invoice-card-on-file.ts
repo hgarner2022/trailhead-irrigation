@@ -18,7 +18,7 @@ import { paidCardOf } from "./kept-card"
 // is written (`settleInvoiceCardPayment`, which the Stripe webhook also runs, so a payment whose page died after Stripe said yes is still written once).
 
 /** The metadata purpose of the payment intent, which the webhook reads to finish a payment the page did not write. */
-export const INVOICE_CARD_PURPOSE = "invoice-card"
+const INVOICE_CARD_PURPOSE = "invoice-card"
 
 /**
  * One charge per invoice, card and attempt: a double tap, a retry after a lost answer and the office pressing while the customer taps all send this key, so Stripe
@@ -27,11 +27,11 @@ export const INVOICE_CARD_PURPOSE = "invoice-card"
  */
 export const invoiceCardKey = (invoiceId: string, paymentMethodId: string, declines = 0) => `invoice-${invoiceId}-card-${paymentMethodId}${declines ? `-${declines}` : ""}`
 
-export type InvoiceCardOutcome =
+type InvoiceCardOutcome =
   | { ok: true; paymentId: string }
   | { ok: false; reason: "not-payable" | "no-card" | "declined" | "blocked"; message: string }
 
-export interface InvoiceCardInput {
+interface InvoiceCardInput {
   organizationId: string
   invoiceId: string
   origin: string
@@ -100,7 +100,7 @@ async function recordDecline(db: Database, organizationId: string, invoice: type
  * number of times for one payment intent, in any order with the page: only the run that inserts the row emits the event, and every later step is a no-op the second
  * time. Returns the payment row's id, or null when the invoice is gone.
  */
-export async function settleInvoiceCardPayment(
+async function settleInvoiceCardPayment(
   db: Database,
   stripe: Stripe,
   organizationId: string,

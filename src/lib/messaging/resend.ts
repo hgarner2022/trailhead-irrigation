@@ -23,7 +23,7 @@ export type EmailSender = (message: OutgoingEmail) => Promise<void>
 export type LoggedEmailSender = (message: OutgoingEmail) => Promise<{ id: string | null }>
 
 /** The address every email is sent from. */
-export const FROM_ADDRESS = "contact@trailheadirrigation.com"
+const FROM_ADDRESS = "contact@trailheadirrigation.com"
 
 /**
  * The From header: the business's full name (Settings, Company settings; the owner, Dec 26 2026: "People don't know who Trailhead is") as a quoted display name, so an "&" or a comma

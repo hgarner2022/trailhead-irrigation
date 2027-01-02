@@ -4,13 +4,13 @@ import { SIGN_OFF } from "./format"
 import { button, compose, fallbackLink, small } from "./layout"
 import type { RenderedEmail } from "./types"
 
-export interface SignInEmailInput {
+interface SignInEmailInput {
   url: string
   /** the site's host, shown so people can see where the link goes */
   host: string
 }
 
-export type SignInEmail = RenderedEmail
+type SignInEmail = RenderedEmail
 
 const WHY = "You are getting this because someone asked to sign in to Trailhead with this email address."
 

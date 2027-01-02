@@ -13,7 +13,7 @@ import { useAdminBar } from "./admin-bar"
 // and outside a shell it renders where it is placed, and the row wraps so the
 // actions drop under the title.
 
-export interface PageHeaderProps {
+interface PageHeaderProps {
   title: string
   context?: string
   actions?: ReactNode

@@ -9,7 +9,7 @@ import { ctxForUnsubscribe } from "@/lib/admin/api-ctx"
 import { customerOfUnsubscribeToken } from "@/lib/messaging/tokens"
 import { clientIpFrom } from "../season-pass/checkout/client-ip"
 
-export type UnsubscribeResult = { ok: true } | { ok: false; message: string }
+type UnsubscribeResult = { ok: true } | { ok: false; message: string }
 
 const failed = async () => saveFailedLine(await loadCompany())
 

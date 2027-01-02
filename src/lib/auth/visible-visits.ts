@@ -16,7 +16,7 @@ export interface VisibleScope {
 }
 
 /** What a tech made themselves, beyond their own visits: jobs (with the customer and property each is for), customers and those customers' properties. */
-export interface OwnRecords {
+interface OwnRecords {
   jobs?: readonly { id: string; customerId: string; propertyId: string }[]
   customerIds?: readonly string[]
   propertyIds?: readonly string[]

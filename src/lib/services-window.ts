@@ -12,7 +12,7 @@ export interface BookableWindow {
 }
 
 /** "MM-DD" for a month 01 to 12 and a day that exists in it (February 29 counts: the span repeats every year). */
-export const MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+const MONTH_DAY = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
 const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 export function isMonthDay(value: string): boolean {
   const m = MONTH_DAY.exec(value)
@@ -20,7 +20,6 @@ export function isMonthDay(value: string): boolean {
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const
-export const MONTH_NAMES = MONTHS
 /** "Apr 15" from "04-15". */
 export const monthDayWords = (md: string): string => `${MONTHS[Number(md.slice(0, 2)) - 1]} ${Number(md.slice(3, 5))}`
 
@@ -80,7 +79,7 @@ export function windowDatesFor(w: BookableWindow, existing: { opensOn: string } 
 }
 
 /** A scheduling window as it is saved: whole dates, each carrying a year nothing rolls. */
-export interface DatedWindow {
+interface DatedWindow {
   opensOn: string
   closesOn: string
 }

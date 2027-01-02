@@ -25,7 +25,7 @@ import type { PortalJobType } from "./schemas"
 const iso = (d: Date | null) => (d ? d.toISOString() : null)
 
 /** The relative pay link of one open invoice, signed so the pay page opens it without a sign-in; the customer gets it only from their own account. */
-export const payPath = (invoiceId: string) => `/pay/${invoiceId}?token=${signToken("invoice-pay", invoiceId)}`
+const payPath = (invoiceId: string) => `/pay/${invoiceId}?token=${signToken("invoice-pay", invoiceId)}`
 
 /**
  * One customer's jobs as their account shows them, newest sale first: the jobs that were sold (a quote still waiting is not shown), each with its

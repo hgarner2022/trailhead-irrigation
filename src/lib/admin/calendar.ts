@@ -8,8 +8,6 @@
 import { DEFAULT_HOURS } from "@/lib/admin/people"
 import type { AreaGroup, BusyBlock, Person, Town, Visit, Weekday } from "@/lib/admin/types"
 
-export type { BusyBlock }
-
 export const WEEKDAYS: readonly Weekday[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 const WEEKDAY_WORDS: Record<Weekday, string> = { mon: "Mon", tue: "Tue", wed: "Wed", thu: "Thu", fri: "Fri", sat: "Sat", sun: "Sun" }
 const DAY_MS = 86_400_000

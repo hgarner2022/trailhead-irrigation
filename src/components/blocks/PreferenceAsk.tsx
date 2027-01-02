@@ -16,7 +16,7 @@ import { PreferencePicker } from "./PreferencePicker"
 // sentence that says what happens next with the one that says what happens with no answer (Hannah, Nov 30 2026), and one outline button that opens the dialog. When there is nothing to ask the banner is not on the page. `onSave` is where the wiring writes the
 // customer's preference for that kind; the prototype only swaps the words. Client because of the chosen state.
 
-export interface TimingDialogProps {
+interface TimingDialogProps {
   /** the season dates Settings holds, for the month beside each choice; absent (stories) reads the seed */
   timing?: SeasonTiming
   kind: TimingKind
@@ -91,7 +91,7 @@ export function TimingDialog({ timing, kind, value, onSave, label = "Change", as
   )
 }
 
-export interface PreferenceAskProps {
+interface PreferenceAskProps {
   /** the season dates Settings holds, for the month beside each choice; absent (stories) reads the seed */
   timing?: SeasonTiming
   kind: TimingKind

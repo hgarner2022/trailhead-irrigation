@@ -12,7 +12,7 @@ import { typedPlace, type PlaceProvider, type PlaceSuggestion } from "@/lib/plac
 const savedPlace = (address: string): PlaceSuggestion | null => (address ? typedPlace(address, "") : null)
 const placeLine = (p: PlaceSuggestion) => (p.zip ? `${p.line1}, ${p.town}, ${p.state} ${p.zip}` : [p.line1, p.town, p.state].filter(Boolean).join(", "))
 
-export interface StartPointFieldProps {
+interface StartPointFieldProps {
   name: string
   value: string
   provider: PlaceProvider

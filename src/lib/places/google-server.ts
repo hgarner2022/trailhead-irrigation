@@ -10,25 +10,25 @@ const AUTOCOMPLETE_URL = "https://places.googleapis.com/v1/places:autocomplete"
 const DETAILS_URL = "https://places.googleapis.com/v1/places/"
 /** Suggestions are biased to a 40 km circle around the six towns. */
 const AREA = { center: { latitude: 40.05, longitude: -105.05 }, radius: 40000 }
-export const MAX_SUGGESTIONS = 5
+const MAX_SUGGESTIONS = 5
 /** Google place ids: letters, digits, underscore and hyphen. */
-export const PLACE_ID = /^[\w-]{1,300}$/
+const PLACE_ID = /^[\w-]{1,300}$/
 
-export type Fetch = typeof fetch
+type Fetch = typeof fetch
 
-export interface Prediction {
+interface Prediction {
   placeId?: string
   text?: { text?: string }
   structuredFormat?: { mainText?: { text?: string }; secondaryText?: { text?: string } }
 }
 
-export interface AddressComponent {
+interface AddressComponent {
   longText?: string
   shortText?: string
   types?: string[]
 }
 
-export interface PlaceDetails {
+interface PlaceDetails {
   id?: string
   formattedAddress?: string
   addressComponents?: AddressComponent[]
@@ -75,7 +75,7 @@ export function suggestionFromDetails(place: PlaceDetails): PlaceSuggestion | nu
 /** One warning, naming the call and the status only: never the key, never what the customer typed. */
 const warn = (call: string, status: number | string) => console.warn(`Google Places ${call} answered ${status}`)
 
-export interface GoogleOptions {
+interface GoogleOptions {
   key: string
   /** the site's origin, sent as the referer so a key restricted to the website still answers a server call */
   referer?: string

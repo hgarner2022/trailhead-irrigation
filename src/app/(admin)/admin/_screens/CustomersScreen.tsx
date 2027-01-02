@@ -22,7 +22,7 @@ import { customerRows, customersContext, type CustomerRow } from "./customers-mo
 // customer marked Do not service carries the red tag beside the name (Dec 16 2026). Client because the New job sheet and Show archived are state; the route's
 // page.tsx supplies `data` and `today`.
 
-export interface CustomersScreenProps {
+interface CustomersScreenProps {
   data: AdminData
   /** ISO datetime; a visit on or after this day is ahead */
   today: string
@@ -44,7 +44,7 @@ export interface CustomersScreenProps {
   bulk?: CustomerBulk
 }
 
-export interface CustomerBulk {
+interface CustomerBulk {
   /** customers with open work, by id: they are not archived */
   openWork: string[]
   /** customers with nothing yet, by id: the only ones deleted (`deletableCustomerIds`) */

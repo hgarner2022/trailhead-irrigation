@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 // page that must leave it out (the invoice's "Include the visit report" is unchecked, or the visit is not complete) does not render it, so there is never an empty heading.
 // Pure props, server-safe.
 
-export interface VisitReportProps {
+interface VisitReportProps {
   report: VisitReportData
   /** the id the page's `aria-labelledby` can use when two reports could share a page */
   id?: string

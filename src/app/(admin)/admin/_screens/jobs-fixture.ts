@@ -12,7 +12,7 @@ export { VISITS_TODAY as JOBS_TODAY }
 const SOLD: Record<string, string> = { "job-a": "2026-11-03", "job-b": "2026-11-05", "job-c": "2026-11-06", "job-d": "2026-11-04", "job-e": "2026-11-02", "job-f": "2026-11-08", "job-g": "2026-10-28", "job-h": "2026-11-01" }
 
 /** Kim's invoice went out two weeks before it was due and the due day has gone. */
-export const KIM_BILL: AdminInvoice = { id: "inv-kim", jobId: "job-f", number: "INV-2026-0002", amount: 145, tax: 0, total: 145, sentOn: "2026-10-20", dueOn: "2026-11-03", status: "overdue", visitIds: ["office-day-passed"], payUrl: "https://www.trailheadirrigation.com/pay/inv-kim?token=story" }
+const KIM_BILL: AdminInvoice = { id: "inv-kim", jobId: "job-f", number: "INV-2026-0002", amount: 145, tax: 0, total: 145, sentOn: "2026-10-20", dueOn: "2026-11-03", status: "overdue", visitIds: ["office-day-passed"], payUrl: "https://www.trailheadirrigation.com/pay/inv-kim?token=story" }
 
 const line = (id: string, name: string, unitPrice: number, over: Partial<JobLine> = {}): JobLine => ({ id, name, quantity: 1, unitPrice, taxable: false, ...over })
 

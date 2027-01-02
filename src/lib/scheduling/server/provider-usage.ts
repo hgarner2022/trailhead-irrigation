@@ -5,7 +5,7 @@ import type { Database } from "@/db/types"
 import { TIME_ZONE } from "../types"
 import { stopAtFor, type ProviderProduct } from "./provider-limits"
 
-export const PROVIDER_LIMIT_KIND = "provider-limit"
+const PROVIDER_LIMIT_KIND = "provider-limit"
 
 /** The Mountain month of an instant, "YYYY-MM". */
 export function monthKey(now: Date): string {
@@ -16,8 +16,8 @@ export function monthKey(now: Date): string {
 const monthName = (now: Date) => new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, month: "long" }).format(now)
 
 /** The design's words (3.6), for the allowance row and for a provider that is not answering. */
-export const LIMIT_ROW = (month: string) => `Mapbox drive times paused for ${month}: the free allowance is nearly used. Estimated times are in use.`
-export const DOWN_ROW = "Mapbox is not answering. Estimated drive times are in use."
+const LIMIT_ROW = (month: string) => `Mapbox drive times paused for ${month}: the free allowance is nearly used. Estimated times are in use.`
+const DOWN_ROW = "Mapbox is not answering. Estimated drive times are in use."
 
 /**
  * Reserves `n` units of `product` for this month BEFORE a call, in one atomic statement: the row is made on first use and `used` is raised only where

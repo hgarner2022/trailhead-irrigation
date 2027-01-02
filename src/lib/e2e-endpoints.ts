@@ -6,7 +6,7 @@
 
 type Env = Readonly<Record<string, string | undefined>>
 
-export type E2eEndpointName = "E2E_NEON_PROXY_URL" | "E2E_STRIPE_API_URL"
+type E2eEndpointName = "E2E_NEON_PROXY_URL" | "E2E_STRIPE_API_URL"
 
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"])
 

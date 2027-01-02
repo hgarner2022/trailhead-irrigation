@@ -62,7 +62,6 @@ export function hereElement(): HTMLElement {
   return el
 }
 
-
 export interface LabelSpot {
   id: string
   /** the pin's centre in the map's pixels */
@@ -75,7 +74,7 @@ export interface LabelSpot {
   rank: number
 }
 
-export type LabelSide = "right" | "left" | "none"
+type LabelSide = "right" | "left" | "none"
 
 const PIN_R = 14
 /** the focused marker is drawn a quarter larger, with a ring */

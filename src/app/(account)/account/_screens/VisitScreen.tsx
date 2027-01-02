@@ -18,7 +18,7 @@ import { CancelControl, RescheduleControl, type VisitActions } from "./VisitCont
 // One visit's page (design section 4): the model from `visitPageOf` in `VisitPage`, with the buttons that carry the server actions as its slots, and Add to
 // calendar for any booked visit. The 24-hour rule was decided by the API; this only reads it.
 
-export interface VisitScreenProps extends VisitActions {
+interface VisitScreenProps extends VisitActions {
   customer: PortalCustomerType
   job: PortalJobType
   visitId: string

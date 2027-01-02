@@ -35,7 +35,7 @@ const CARD = "flex min-h-16 w-full cursor-pointer flex-wrap items-start justify-
 
 type Row<T extends RowData> = ReturnType<GridTable<T>["getRowModel"]>["rows"][number]
 
-export interface DataGridCardsProps<T extends RowData> {
+interface DataGridCardsProps<T extends RowData> {
   table: GridTable<T>
   rows: Row<T>[]
   slots: GridCardSlots

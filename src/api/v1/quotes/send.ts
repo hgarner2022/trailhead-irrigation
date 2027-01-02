@@ -14,7 +14,7 @@ import { today } from "../shared"
 import { loadQuote, quoteLinkOf, taxRuleFor, type QuoteRow } from "./queries"
 
 /** The message's arguments: the frozen lines, the tax, the total, the deposit when the quote asks for one (and whether it was received), the number and the signed quote link. */
-export function quoteData(origin: string, customer: { firstName: string; email: string | null }, quote: QuoteRow, address: string, o: { depositPaid?: boolean } = {}): QuoteData {
+function quoteData(origin: string, customer: { firstName: string; email: string | null }, quote: QuoteRow, address: string, o: { depositPaid?: boolean } = {}): QuoteData {
   return {
     ...baseData(origin, customer), number: quote.number, serviceName: quote.serviceName, address,
     lines: quote.lines.map((l) => ({ name: l.name, amount: l.quantity * l.unitPrice, quantity: l.quantity, unitPrice: l.unitPrice })),

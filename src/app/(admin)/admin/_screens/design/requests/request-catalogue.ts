@@ -6,7 +6,7 @@ import { SERVICE_LIST } from "@/lib/services"
 // repair, Christmas lights) is quoted first, so "Send a quote" (a Draft quote, never a job: the job is made when the quote is approved) is the primary button; a priced
 // service (a repair visit, a Rachio install, the free consultation) can be a job right away and "Create job" stays primary (Hannah is unsure of this one, Nov 22 2026). Read from the catalogue, never a list here.
 
-export interface CatalogueEntry {
+interface CatalogueEntry {
   name: string
   /** whole dollars the catalogue charges; 0 is free; undefined is quoted */
   price?: number
@@ -48,7 +48,7 @@ export const SERVICE_CHOICES: readonly ServiceChoice[] = CATALOGUE.filter((s) =>
 export const SOMETHING_ELSE = { key: "else", name: "Something else" } as const
 
 /** The choice a service name is, when the request or the job named a catalogue service ("Sprinkler repair visit" is "Sprinkler repair"); else undefined. */
-export const choiceOf = (service: string): ServiceChoice | undefined => (service ? SERVICE_CHOICES.find((c) => norm(c.name) === norm(service)) : undefined)
+const choiceOf = (service: string): ServiceChoice | undefined => (service ? SERVICE_CHOICES.find((c) => norm(c.name) === norm(service)) : undefined)
 
 /** What Ryan has picked in the picker: a catalogue key, or "else" with the name he typed. Empty until he chooses. */
 export interface ServicePick {

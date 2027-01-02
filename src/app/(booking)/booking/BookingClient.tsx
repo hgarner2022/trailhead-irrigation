@@ -35,7 +35,7 @@ const ASK_AGAIN = [3, 10, 20, 30]
 
 const newKey = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`)
 
-export interface BookingClientProps {
+interface BookingClientProps {
   /** the service rows as plain data: the entries carry functions, so the browser builds them */
   services: readonly ServiceDef[]
   today: string

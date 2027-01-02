@@ -55,7 +55,7 @@ const channelOf = (q: Party): Channel => (q.contact === "email" && q.email ? "em
 
 // ------------------------------------------------------------------------------------------------------------------------------ Send a quote
 
-export interface SendQuoteDialogProps {
+interface SendQuoteDialogProps {
   quote: QuoteRecord
   onClose: () => void
   /** `via: "none"` is "Send without notifying": the quote is Sent and no message goes out. The deposit is the one set in the quote editor. */
@@ -65,7 +65,7 @@ export interface SendQuoteDialogProps {
 }
 
 /** The one channel the API uses for a quote: the customer's mobile, else their email. */
-export const liveChannel = (q: Party): Channel => (q.phone ? "text" : "email")
+const liveChannel = (q: Party): Channel => (q.phone ? "text" : "email")
 
 export function SendQuoteDialog({ quote, onClose, onSend, live = false }: SendQuoteDialogProps) {
   const total = linesTotal(quote.lines)
@@ -104,7 +104,7 @@ export function SendQuoteDialog({ quote, onClose, onSend, live = false }: SendQu
 
 // ------------------------------------------------------------------------------------------------------------------------------ Remind
 
-export interface QuoteReminderDialogProps {
+interface QuoteReminderDialogProps {
   quote: QuoteRecord
   onClose: () => void
   onSend: (o: { via: Channel; line: string }) => void | Outcome | Promise<void | Outcome>
@@ -194,7 +194,7 @@ export function ArchiveQuoteDialog({ quote, onClose, onArchive }: { quote: Quote
 
 // ------------------------------------------------------------------------------------------------------------------------------ Mark approved by hand
 
-export interface ApproveByHandProps {
+interface ApproveByHandProps {
   quote: QuoteRecord
   onClose: () => void
   /** `tell`: the customer is sent the approval message. A deposit recorded always gets a receipt. */
@@ -252,4 +252,4 @@ export function ApproveByHandDialog({ quote, onClose, onApprove }: ApproveByHand
   )
 }
 
-export { LineDialog, type LineDialogProps } from "./LineDialog"
+export { LineDialog,  } from "./LineDialog"

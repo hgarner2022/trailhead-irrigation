@@ -8,9 +8,9 @@ import { normalizePhone } from "@/lib/format/contact"
 // Inbound texts live in `inbound_message`; outbound texts are the `message_log` rows on the sms channel (docs/plans/2026-12-04-two-way-texting-backend.md).
 
 /** The kind of Home row a customer's unread reply raises (`admin_alert`, key = the conversation id). */
-export const TEXT_REPLY = "text-reply"
+const TEXT_REPLY = "text-reply"
 
-export const PREVIEW_MAX = 120
+const PREVIEW_MAX = 120
 /** The longest text stored (Twilio's own limit for one inbound message). */
 export const BODY_MAX = 1600
 

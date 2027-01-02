@@ -1,12 +1,7 @@
 // The emails of requests and quotes that are NOT live (a declined quote, the thank-you after a request, the two notes to the office), on the live frame (src/emails/layout.ts). The live quote, reminder and approval are in src/emails/quote.ts. Prototypes: nothing sends them. Every sentence is built from a
-// fact the message holds (the service, the street, the total, the deposit, the number, the link) by `src/lib/portal/quote-words.ts`, or is Hannah's own answer of
-// Nov 20 2026: the thank-you after a request states no call-back time ("Thanks. We've got your request."), a quote is approved or declined from its link, a
-// reminder goes only when Ryan presses Remind, and a deposit's receipt always goes out. No promise of a time, no "free", no guarantee, no refund terms and no
-// expiry appear anywhere.
-import { quoteDeclinedLead, quoteDeclinedSubject, REQUEST_THANKS, requestReceivedSubject, type QuoteFacts } from "@/lib/portal/quote-words"
-import { BUSINESS, SIGN_OFF, dollars } from "../format"
+import { dollars } from "../format"
 import type { RenderedEmail } from "../types"
-import { button, compose, customerDoc, greetingLine, paragraph, summary } from "../layout"
+import { button, compose, summary } from "../layout"
 
 export interface QuoteEmailData {
   origin: string
@@ -27,23 +22,6 @@ export interface QuoteEmailData {
   quoteUrl: string
 }
 
-const facts = (d: QuoteEmailData): QuoteFacts & { depositPaid?: boolean } => ({ first: d.firstName, service: d.serviceName, address: d.address, total: dollars(d.total), ...(d.deposit ? { deposit: dollars(d.deposit) } : {}), number: d.number, link: d.quoteUrl, depositPaid: d.depositPaid })
-
-
-const WHY_QUOTE = "You are getting this because Trailhead sent you a quote."
-
-export function quoteDeclinedEmail(d: QuoteEmailData): RenderedEmail {
-  const f = facts(d)
-  const out = customerDoc(d, {
-    preheader: `Text or call Ryan at ${BUSINESS.phone}.`,
-    title: "Quote declined",
-    lead: quoteDeclinedLead(f),
-    parts: [summary({ facts: [["Quote", d.number], ["Where", d.address], ["Total", dollars(d.total)]] }), paragraph(`Text or call Ryan at ${BUSINESS.phone}.`)],
-    why: WHY_QUOTE,
-  })
-  return { subject: quoteDeclinedSubject(f), ...out }
-}
-
 // ---- the request ----------------------------------------------------------------------------------------------------------
 
 export interface RequestReceivedData {
@@ -54,24 +32,6 @@ export interface RequestReceivedData {
   address: string
   /** the person's own words */
   words: string
-}
-
-/**
- * The one email to a person who asked: that it arrived, and what they asked, so they can see it was read right. No call-back time (Hannah, Nov 20 2026), no account
- * link (a stranger's address could be typed by someone else), no button.
- */
-export function requestReceivedEmail(d: RequestReceivedData): RenderedEmail {
-  const out = compose({
-    origin: d.origin,
-    preheader: d.serviceName ? `${d.serviceName}${d.address ? ` at ${d.address}` : ""}.` : "Your request arrived.",
-    title: requestReceivedSubject,
-    greeting: greetingLine(d.firstName),
-    lead: REQUEST_THANKS,
-    parts: [summary({ facts: [...(d.serviceName ? [["Asked for", d.serviceName] as [string, string]] : []), ...(d.address ? [["Where", d.address] as [string, string]] : []), ...(d.words ? [["You wrote", d.words] as [string, string]] : [])] })],
-    why: "You are getting this because you sent a request on our website.",
-    signOff: SIGN_OFF,
-  })
-  return { subject: requestReceivedSubject, ...out }
 }
 
 // ---- to the office ----------------------------------------------------------------------------------------------------------

@@ -17,7 +17,7 @@ import type { FieldRole, FieldTabId } from "./field-tabs"
 // between, the one tab bar from `fieldTabSpec` (Home, Schedule, Search, Messages) and the round "+" above it. A root screen's title portals into the header (the office's PageHeader does it too), a drill-in screen draws its own crumb and the header
 // shows the mark. Only Home's header has the two buttons: More at the left (who is signed in, Notifications, Sign out) and the Activity bell at the right with its count.
 
-export interface FieldMoreRow {
+interface FieldMoreRow {
   id: string
   label: string
   icon: LucideIcon
@@ -25,7 +25,7 @@ export interface FieldMoreRow {
   onSelect: () => void
 }
 
-export interface FieldAppFrameProps {
+interface FieldAppFrameProps {
   role: FieldRole
   /** the lit tab */
   tab: FieldTabId | null

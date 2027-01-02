@@ -7,7 +7,7 @@ import { initialUnread, type MessagePerson } from "./conversation-model"
 // The conversations' state, one implementation for the phone app and the office prototype: the messages, the red dots (shared by everyone, so a thread opened by one person is read for all) and a draft kept per customer while the app is open.
 // Nothing is sent: a text typed here is added to the thread as sent now.
 
-export interface Conversations {
+interface Conversations {
   messages: Message[]
   setMessages: Dispatch<SetStateAction<Message[]>>
   unread: ReadonlySet<string>

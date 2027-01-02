@@ -15,7 +15,7 @@ const pad = (n: number) => String(n).padStart(2, "0")
 /** 570 to "09:30"; null is Any time. */
 export const hhmm = (minutes: number | null): string | null => (minutes === null ? null : `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`)
 
-export interface LiveEffects {
+interface LiveEffects {
   actions: VisitActions
   /** the day menu's actions (Close this day, Move this day's visits): an admin's. Without them the menu is not drawn */
   day?: DayActions

@@ -14,11 +14,11 @@ const ZONE = "America/Denver"
 /** "yes": the customer may do it online; "text": too close (or a service whose days are set with Ryan), text or call Ryan; "no": nothing to do online. */
 export type ChangeState = "yes" | "text" | "no"
 
-export interface CutoffFacts {
+interface CutoffFacts {
   scheduledOn: string | null
 }
 
-export interface ChangeFacts extends CutoffFacts {
+interface ChangeFacts extends CutoffFacts {
   status: string
   /** the offer rule has days for the visit's service that a customer may pick from online (`picksOnline`, src/lib/portal/pick-online.ts): never a quoted or inactive one */
   picksOnline: boolean
@@ -28,8 +28,8 @@ export interface ChangeFacts extends CutoffFacts {
 
 /** Whole days before the visit's day that a customer may not change it online, until the office saves another number. */
 export const DEFAULT_CUTOFF_DAYS = 1
-export const MIN_CUTOFF_DAYS = 1
-export const MAX_CUTOFF_DAYS = 14
+const MIN_CUTOFF_DAYS = 1
+const MAX_CUTOFF_DAYS = 14
 export const DEFAULT_CHANGE_ONLINE: ChangeOnlineSettings = { closedDays: DEFAULT_CUTOFF_DAYS }
 
 /** What is wrong with a number of closed days, in the words the Settings screen and the API both say; null when it is a whole number from 1 to 14. */

@@ -13,7 +13,7 @@ import { CUSTOM_RANGE, rangeWords, type RangeChoice, type RangePreset } from "./
 // calendar (`DayPopoverField`); a From after the To moves the To with it, so the range is never backwards. Controlled; pure props. The presets
 // come from `rangePresets(today)` in `date-range.ts`.
 
-export interface DateRangeFieldProps {
+interface DateRangeFieldProps {
   presets: readonly RangePreset[]
   value: RangeChoice
   onChange: (value: RangeChoice) => void

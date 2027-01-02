@@ -27,7 +27,7 @@ export const PassOut = z.object({
   createdAt: Iso,
 })
 
-export const ChargeOut = z.object({
+const ChargeOut = z.object({
   id: Id,
   visitId: Id,
   attempt: z.number().int(),
@@ -46,7 +46,7 @@ export const PassDetail = PassOut.extend({
   price: z.number().int().describe("What the pass's visits cost in total, whole dollars."),
 })
 
-export const ChosenDay = z
+const ChosenDay = z
   .object({
     kind: z.enum(["turn-on", "inspection", "blowout"]),
     day: Day,
@@ -76,7 +76,7 @@ export const passCreateInput = z.object({
 })
 
 /** The card step's boxes as ticked when the card form opened; the terms are required, the rest default to off. */
-export const checkoutConsentInput = z.object({
+const checkoutConsentInput = z.object({
   termsAccepted: z.literal(true).describe("Required: the terms were accepted on the card step."),
   marketingOptIn: z.boolean().default(false),
   marketingChannels: z.array(z.enum(["email", "sms"])).default([]).describe("The ticked marketing boxes; `sms` is dropped when the customer has no phone."),
@@ -85,7 +85,7 @@ export const checkoutConsentInput = z.object({
 export const passConsentInput = z.object({ id: Id, consent: checkoutConsentInput })
 
 /** The day the office typed for each visit kind; a kind left out, or blank, leaves that visit with no day yet. */
-export const SellDays = z.object({ "turn-on": Day.optional(), inspection: Day.optional(), blowout: Day.optional() })
+const SellDays = z.object({ "turn-on": Day.optional(), inspection: Day.optional(), blowout: Day.optional() })
 
 export const passSellInput = z.object({
   customerId: Id.optional().describe("An existing customer. Give this or `newCustomer`, not both."),

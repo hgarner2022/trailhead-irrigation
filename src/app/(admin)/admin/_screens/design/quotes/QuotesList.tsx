@@ -45,7 +45,7 @@ function NextAction({ row, onRemind }: { row: QuoteListRow; onRemind: (r: QuoteL
   )
 }
 
-export interface QuotesListProps {
+interface QuotesListProps {
   quotes: readonly QuoteRecord[]
   /** the moment ages are counted from */
   now: string

@@ -16,9 +16,9 @@ export interface Route {
   newQuote?: boolean
 }
 
-export const ROOTS: readonly Screen[] = ["home", "schedule", "requests", "jobs", "quotes", "customers", "invoices", "reports", "settings"]
+const ROOTS: readonly Screen[] = ["home", "schedule", "requests", "jobs", "quotes", "customers", "invoices", "reports", "settings"]
 export const isRoot = (r: Route) => ROOTS.includes(r.screen) && !r.id && !r.newJob && !r.newQuote
-export const sameRoute = (a: Route, b: Route) => a.screen === b.screen && a.id === b.id && Boolean(a.newJob) === Boolean(b.newJob) && Boolean(a.newQuote) === Boolean(b.newQuote) && a.filter === b.filter
+const sameRoute = (a: Route, b: Route) => a.screen === b.screen && a.id === b.id && Boolean(a.newJob) === Boolean(b.newJob) && Boolean(a.newQuote) === Boolean(b.newQuote) && a.filter === b.filter
 
 const SECTION: Record<string, Screen> = { "": "home", schedule: "schedule", requests: "requests", jobs: "jobs", quotes: "quotes", customers: "customers", invoices: "invoices", reports: "reports", settings: "settings" }
 const RECORD: Partial<Record<string, Screen>> = { requests: "request", jobs: "job", quotes: "quote", customers: "customer", invoices: "invoice" }
@@ -70,7 +70,7 @@ export const dayTitle = (iso: string) => {
   return Number.isNaN(d.getTime()) ? iso : DAY.format(d)
 }
 
-export const SCREEN_TITLE: Record<"home" | "schedule" | "requests" | "jobs" | "quotes" | "customers" | "invoices" | "reports" | "settings", string> = {
+const SCREEN_TITLE: Record<"home" | "schedule" | "requests" | "jobs" | "quotes" | "customers" | "invoices" | "reports" | "settings", string> = {
   home: "Home",
   schedule: "Schedule",
   requests: "Requests",

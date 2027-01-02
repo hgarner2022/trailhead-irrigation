@@ -14,9 +14,9 @@ import { TextLink } from "@/components/blocks/TextLink"
 // (140 characters, in both) and a quiet link to Settings where the wording lives. There is no "without notifying" caret: the reminder is
 // the notification. Pure props.
 
-export type ReminderChannel = "text" | "email" | "both"
+type ReminderChannel = "text" | "email" | "both"
 
-export interface ReminderDialogProps {
+interface ReminderDialogProps {
   who: Reach
   invoice: { number: string; amount: string; service: string; dueOn: string; pastDue?: boolean }
   onClose: () => void

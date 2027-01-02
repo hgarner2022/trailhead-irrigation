@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 const WIDE = { first: "lg:grid-cols-[1.1fr_0.9fr]", second: "lg:grid-cols-[0.8fr_1.2fr]", even: "lg:grid-cols-2", map: "lg:grid-cols-[1fr_1.2fr]" } as const
 const ALIGN = { stretch: "items-stretch", start: "items-start", center: "items-center" } as const
 
-export interface SplitAsideProps extends React.HTMLAttributes<HTMLDivElement> {
+interface SplitAsideProps extends React.HTMLAttributes<HTMLDivElement> {
   wide?: keyof typeof WIDE
   align?: keyof typeof ALIGN
 }

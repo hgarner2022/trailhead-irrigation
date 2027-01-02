@@ -8,7 +8,7 @@ import { byId, type Channel } from "./catalog"
 // On a phone: the text and the email at 375px. A channel that does not exist yet is badged
 // "Prototype, not built yet". Nothing is sent: the data is made up (./fixtures.ts) and the words come from the real renderers.
 
-export const PROTOTYPE_BADGE = "Prototype, not built yet"
+const PROTOTYPE_BADGE = "Prototype, not built yet"
 
 function Badge({ children, tone = "quiet" }: { children: string; tone?: "quiet" | "built" }) {
   return <span className={cn("rounded-full border px-2.5 py-0.5 text-xs font-medium", tone === "built" ? "border-success/40 bg-success/10 text-foreground" : "border-border bg-stone text-muted-foreground")}>{children}</span>

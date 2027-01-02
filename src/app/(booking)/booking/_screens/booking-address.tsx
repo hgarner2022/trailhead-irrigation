@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
 // account holds as choices (native radios in the form's one option style, AccessChoice's pattern), the first already chosen, and "Use a different address", which opens the same box under the choices.
 // Which one is chosen is read from the place itself, so Back and the review's Change come back to it. Pure props, client component.
 
-export interface BookingAddressProps extends AddressStepProps {
+interface BookingAddressProps extends AddressStepProps {
   /** the signed-in customer's properties; empty for any other visitor */
   properties: readonly PropertyOnFile[]
   /** "Use a different address": the box opens empty */

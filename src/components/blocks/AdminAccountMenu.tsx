@@ -12,7 +12,7 @@ import { PersonAvatar } from "./PersonAvatar"
 // first name, the avatar alone when the rail collapses to icons, the menu opening upward; Hannah, Nov 20 2026). Pure props; `onSignOut` is the layout's
 // server action.
 
-export interface AdminAccountMenuProps {
+interface AdminAccountMenuProps {
   /** `photo` is their picture; the initials stand in without one */
   user: { initials: string; name: string; photo?: string | null }
   profileHref?: string

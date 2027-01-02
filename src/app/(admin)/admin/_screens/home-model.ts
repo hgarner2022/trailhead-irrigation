@@ -16,9 +16,6 @@ import { NOT_CLOSED_LOOKBACK_DAYS, jobCounts, visitJob, visitUnpaid } from "@/li
 import { isOnToday, type TodayMoney } from "./today-model"
 import { billsOverdue, chargedSoFar, committedRevenue, formatMoney, monthComparison, quotesAwaiting, visitsOn } from "@/lib/admin/metrics"
 
-/** The season the Home line shows. The snapshot's passes are all 2027; the wiring phase derives this from the passes on hand. */
-export const SEASON = 2027
-
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
@@ -151,7 +148,7 @@ export function tileModels(data: AdminData, today: string): StatTileProps[] {
 export { NOT_CLOSED_LOOKBACK_DAYS }
 
 /** Jobs from the last `NOT_CLOSED_LOOKBACK_DAYS` Mountain-time days before today (today excluded) whose day passed and nobody marked complete, oldest first. The flag is `jobOf`'s, the one derivation. */
-export function notClosedVisits(visits: Visit[], today: string, timeZone: string): Visit[] {
+function notClosedVisits(visits: Visit[], today: string, timeZone: string): Visit[] {
   const todayDay = dayOf(today, timeZone)
   const earliest = addDays(todayDay, -NOT_CLOSED_LOOKBACK_DAYS)
   return visits
@@ -204,11 +201,6 @@ export function dayByPerson(visits: Visit[], dayIso: string, people: { id: strin
   const known = new Set(people.map((p) => p.id))
   const loose = onDay.filter((v) => !v.personId || !known.has(v.personId)).sort(order)
   return [...days, { personId: "none", name: "No one yet", stops: loose }].filter((d) => d.stops.length > 0)
-}
-
-/** The time a stop shows: its start ("8:00 am") when the route has one, else "Any time". */
-export function stopTime(visit: Pick<Visit, "startAt" | "startTime">): string {
-  return visit.startTime && visit.startAt ? clockTime(visit.startAt) : "Any time"
 }
 
 /**

@@ -1,7 +1,7 @@
 import "server-only"
 import type Stripe from "stripe"
 
-export interface SetupSessionInput {
+interface SetupSessionInput {
   passId: string
   /** the Stripe customer saved on the customer row, when the person has paid us before */
   customerId?: string | null
@@ -75,7 +75,7 @@ export async function paymentMethodFromSession(stripe: Stripe, sessionId: string
   }
 }
 
-export interface BookingSetupInput {
+interface BookingSetupInput {
   /** the booking's own key (`bookings.create`'s `clientKey`): the saved card is taken only by the booking that holds it */
   bookingKey: string
   email: string

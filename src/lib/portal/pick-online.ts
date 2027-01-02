@@ -2,7 +2,7 @@
 // (`visits.areaDays`, `visits.pick`) and the office's line about the customer's changes read the same one, so a button and its refusal never disagree.
 
 /** The slice of a catalogue row this reads: a database row, `AdminData.services`, or the defaults (`SERVICE_LIST`, which have no id). */
-export interface OnlineService {
+interface OnlineService {
   id?: string
   key: string
   kind: string

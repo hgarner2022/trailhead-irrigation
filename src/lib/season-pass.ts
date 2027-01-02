@@ -60,7 +60,7 @@ const DEFAULT_VISITS = [
 export const SEASON_PASS_VISITS: readonly SeasonPassVisit[] = DEFAULT_VISITS
 
 /** What `passVisitsFrom` reads from a service row (a `ServiceDef`, structurally, so this module imports nothing from services.ts). */
-export interface PassRateRow {
+interface PassRateRow {
   kind: string
   price?: number
   includedZones?: number
@@ -94,10 +94,6 @@ export function visitPrice(visit: Pick<SeasonPassVisit, "base" | "includedZones"
   return visit.base + Math.max(0, zones - visit.includedZones) * visit.extraZonePrice
 }
 
-/** The two visits every pass has, in season order. */
-export const SEASON_PASS_CORE: readonly SeasonPassVisit[] = [DEFAULT_VISITS[0], DEFAULT_VISITS[2]]
-/** The July visit, added when the customer asks for it. */
-export const SEASON_PASS_ADD_ON: SeasonPassVisit = DEFAULT_VISITS[1]
 /** The July visit of the visits given (priced from the rows). */
 export const addOnOf = (visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS): SeasonPassVisit => visitOf(visits, "inspection")
 
@@ -154,4 +150,3 @@ export const SEASON_PASS_TABLE = seasonPassTable()
 export const seasonPassFrom = (visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS) => seasonPassPrice(MIN_ZONES, false, visits)
 export const inspectionFrom = (visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS) => visitPrice(addOnOf(visits), MIN_ZONES)
 export const SEASON_PASS_FROM = seasonPassFrom()
-export const INSPECTION_FROM = inspectionFrom()

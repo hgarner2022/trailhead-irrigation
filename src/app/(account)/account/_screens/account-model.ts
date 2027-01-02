@@ -3,7 +3,7 @@
 import type { PortalJobType } from "@/api/v1/portal/schemas"
 import type { TimelineRow } from "@/lib/portal/timeline"
 
-export interface OpenInvoice {
+interface OpenInvoice {
   id: string
   jobId: string
   /** what the invoice is for: the name of the job */

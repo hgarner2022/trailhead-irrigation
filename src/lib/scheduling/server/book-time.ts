@@ -11,7 +11,7 @@ import { defaultMinutes } from "../types"
  * A time that has this fact is never changed by anything automatic: not ordering the day, not Place or Place all, not the scheduler run, not the
  * nightly runs. Only a person (the customer's own change, or the office's move) writes it again.
  */
-export type StartChosenBy = "customer" | "office"
+type StartChosenBy = "customer" | "office"
 
 /** The refusal for a day or time that is not on offer (any more): the app's existing sentence for it, so the screen never shows a new one. */
 export const SLOT_REFUSAL = "That day is not one of the days on offer; pick another."
@@ -51,7 +51,7 @@ async function lostTheRace(db: Database, visitId: string): Promise<boolean> {
   })
 }
 
-export interface BookTimeInput {
+interface BookTimeInput {
   visitId: string
   personId: string
   day: string

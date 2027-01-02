@@ -21,7 +21,7 @@ import { applyCardUpdate, createCardUpdateSession } from "./card-update"
 import { applyInvoicePayment } from "./invoice-payment"
 import { applyInvoiceCardIntent } from "./invoice-card-on-file"
 
-export type ReceiveResult = { status: 200; queued: boolean } | { status: 400 | 503; error: string }
+type ReceiveResult = { status: 200; queued: boolean } | { status: 400 | 503; error: string }
 
 export const WEBHOOK_NOT_CONFIGURED = "webhook not configured"
 

@@ -43,9 +43,6 @@ export function greetingName(firstName: string | null | undefined): string | nul
 /** "Hi Andrea,"; "Hi there," when no usable name is stored. The one greeting every customer email carries, on its own line under the heading. */
 export const greetingLine = (firstName: string | null | undefined) => `Hi ${greetingName(firstName) ?? "there"},`
 
-/** What a message says where a name goes in a sentence: the first name, or "there". */
-export const nameOrThere = (firstName: string | null | undefined) => greetingName(firstName) ?? "there"
-
 /** Body face. An email loads no web font (no `<link>`, a standing rule), so Helvetica Neue / Helvetica / Arial is what is read; Inter, the site's body face, leads the stack for a device that has it. */
 export const BODY = "'Inter','Helvetica Neue',Helvetica,Arial,sans-serif"
 /** Headline face: Outfit, the site's headline face, for a device that has it; otherwise the body's own fallbacks, bold (Outfit is not condensed, so Arial Narrow no longer stands in). */
@@ -68,13 +65,13 @@ const dot = (text: string) => esc(text)
 
 // ---- text parts -----------------------------------------------------------------------------------------------------------
 
-export const headline = (text: string): Part => ({
+const headline = (text: string): Part => ({
   html: `<h1 class="hl" style="margin:0 0 12px;font-family:${HEAD};mso-font-alt:'Arial';font-size:${SIZES.headline}px;line-height:${LINES.headline}px;font-weight:700;color:${C.navy}">${dot(text)}</h1>`,
   text: [text, ""],
 })
-export const greeting = (line: string): Part => ({ html: `<p class="ink" style="margin:0 0 12px;${t(SIZES.body, LINES.body, C.text)}">${dot(line)}</p>`, text: [line, ""] })
+const greeting = (line: string): Part => ({ html: `<p class="ink" style="margin:0 0 12px;${t(SIZES.body, LINES.body, C.text)}">${dot(line)}</p>`, text: [line, ""] })
 /** The one sentence that says what happened, to which service, at which address. */
-export const lead = (text: string): Part => ({ html: `<p class="ink" style="margin:0 0 24px;${t(SIZES.lead, LINES.lead, C.text)}">${dot(text)}</p>`, text: [text, ""] })
+const lead = (text: string): Part => ({ html: `<p class="ink" style="margin:0 0 24px;${t(SIZES.lead, LINES.lead, C.text)}">${dot(text)}</p>`, text: [text, ""] })
 export const paragraph = (text: string): Part => ({ html: `<p class="ink" style="margin:0 0 16px;${t(SIZES.body, LINES.body, C.text)}">${dot(text)}</p>`, text: [text, ""] })
 /** A paragraph with a phone link inside (the caller escapes what it passes). */
 export const paragraphHtml = (inner: string, plain: string): Part => ({ html: `<p class="ink" style="margin:0 0 16px;${t(SIZES.body, LINES.body, C.text)}">${inner}</p>`, text: [plain, ""] })
@@ -85,7 +82,7 @@ export const label = (text: string): Part => ({ html: `<p class="ink" style="mar
 
 // ---- the summary ----------------------------------------------------------------------------------------------------------
 
-export interface SummaryInput {
+interface SummaryInput {
   /** what the block lists, when it has no key figure: "Your visits" */
   title?: string
   /** small print inside the block, under the facts: what happens to a row that has no day yet, said once */
@@ -173,7 +170,7 @@ export const fallbackLink = (url: string): Part => ({
 
 // ---- the frame ------------------------------------------------------------------------------------------------------------
 
-export interface Doc {
+interface Doc {
   origin: string
   /** the grey line an inbox shows beside the subject: adds to the subject and the headline, never the lead; the frame pads it */
   preheader: string

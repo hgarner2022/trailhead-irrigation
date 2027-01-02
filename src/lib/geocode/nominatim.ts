@@ -1,7 +1,7 @@
 import "server-only"
 import { readGeocodeContact } from "@/lib/env"
 
-export interface Point { lat: number; lng: number }
+interface Point { lat: number; lng: number }
 
 const MIN_GAP_MS = 1000
 let lastCallAt = 0

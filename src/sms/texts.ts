@@ -16,7 +16,7 @@ import { quoteApprovedText, quoteReminderText, quoteText, type QuoteFacts } from
 
 export const OPT_OUT = "Reply STOP to opt out."
 
-export interface TextOptions {
+interface TextOptions {
   /** false once this number has had a text before; the default is the first-text form */
   optOut?: boolean
   /** saved words from Settings › Messages */
@@ -29,7 +29,6 @@ const tail = (o?: TextOptions) => (o?.optOut === false ? "" : ` ${OPT_OUT}`)
 
 /** "Mon, Apr 26": the last day a customer may change the visit online (the day before the cut-off midnight, so a Wednesday visit reads Monday at the default; `days` is the saved closed days, `VisitFacts.cutoffDays`). */
 export const lastChangeDay = (day: string, days?: number) => shortDay(mountainDayOf(new Date(cutoffAt({ scheduledOn: day }, days).getTime() - 1)))
-
 
 /**
  * The link every text about a visit ends with: that visit's own page, signed so it opens already signed in. The day-set text says "Need to move it?", the moved text "Need a different time?", and the
@@ -101,11 +100,11 @@ const dollarsOf = (n: number) => `$${n.toLocaleString("en-US")}`
 const quoteFacts = (d: QuoteData): QuoteFacts & { depositPaid?: boolean } => ({ first: d.firstName, service: d.serviceName, address: d.address, total: dollarsOf(d.total), ...(d.deposit ? { deposit: dollarsOf(d.deposit) } : {}), number: d.number, link: d.quoteUrl, depositPaid: d.depositPaid })
 
 /** The text that carries a quote's link, sent only when a person presses Send. Not edited by the office. */
-export const quoteSendText = (d: QuoteData, o?: TextOptions) => `${quoteText(quoteFacts(d), o?.company)}${tail(o)}`
+const quoteSendText = (d: QuoteData, o?: TextOptions) => `${quoteText(quoteFacts(d), o?.company)}${tail(o)}`
 /** Sent only when a person presses Remind. */
-export const quoteRemindText = (d: QuoteData, o?: TextOptions) => `${quoteReminderText(quoteFacts(d), o?.company)}${tail(o)}`
+const quoteRemindText = (d: QuoteData, o?: TextOptions) => `${quoteReminderText(quoteFacts(d), o?.company)}${tail(o)}`
 /** The confirmation after the customer approves from the link. */
-export const quoteApprovedSendText = (d: QuoteData, o?: TextOptions) => `${quoteApprovedText(quoteFacts(d), o?.company)}${tail(o)}`
+const quoteApprovedSendText = (d: QuoteData, o?: TextOptions) => `${quoteApprovedText(quoteFacts(d), o?.company)}${tail(o)}`
 
 export const SMS_TEMPLATES = { "date-set": dateSetText, "date-moved": dateMovedText, "day-before": dayBeforeText, "date-confirm": dateConfirmText, "on-the-way": onTheWayText, invoice: invoiceText, "invoice-reminder": invoiceReminderText, "visit-cancelled": visitCancelledText, "visit-cancelled-by-us": visitCancelledByUsText, quote: quoteSendText, "quote-reminder": quoteRemindText, "quote-approved": quoteApprovedSendText }
 export type SmsKind = keyof typeof SMS_TEMPLATES

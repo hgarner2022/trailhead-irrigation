@@ -41,7 +41,7 @@ const columns: GridColumnDef<Row>[] = [
 /** On a phone: who, what and where, the status, and when it came in. */
 const card: GridCardSlots = { title: "name", line: ["service", "town"], state: "state", when: ["came"] }
 
-export interface RequestsListProps {
+interface RequestsListProps {
   requests: readonly RequestData[]
   /** the moment "Came in" is counted from */
   now: string

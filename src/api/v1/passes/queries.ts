@@ -16,7 +16,7 @@ import { consentOut, latestConsent } from "../customers/handlers"
 import { visitOut, visitsQuery, withJobCredit } from "../visits/queries"
 
 /** A pass is a job with a season: its id is the job's, its number, season and sold day are the job's own columns, its zones the property's. */
-export const passSelect = {
+const passSelect = {
   pass: { id: s.job.id, organizationId: s.job.organizationId, customerId: s.job.customerId, propertyId: s.job.propertyId, createdAt: s.job.createdAt },
   job: { passNumber: s.job.passNumber, season: s.job.season, soldOn: s.job.soldOn, cancelledAt: s.job.cancelledAt },
   firstName: s.customer.firstName,
@@ -40,14 +40,14 @@ export const passesQuery = (ctx: Ctx) =>
 /** Only a job with a season is a Season Pass, and only the organization's: every `passesQuery` where starts with this. */
 export const passScope = (ctx: Ctx) => and(isNotNull(s.job.season), eq(s.job.organizationId, ctx.organizationId), inScope(ctx, s.job.id, "job"))
 
-export type PassJoined = Awaited<ReturnType<ReturnType<typeof passesQuery>["limit"]>>[number]
+type PassJoined = Awaited<ReturnType<ReturnType<typeof passesQuery>["limit"]>>[number]
 
 /** What a pass is, read from its job, its visits and its lines (`src/lib/pass/facts.ts`). */
-export type PassFacts = { status: ReturnType<typeof passStatus>; inspection: boolean; turnOnPreference: "earlier" | "recommended" | "later"; blowoutPreference: "earlier" | "recommended" | "later"; cancelledAt: Date | null }
-export type PassRow = PassJoined & { facts: PassFacts }
+type PassFacts = { status: ReturnType<typeof passStatus>; inspection: boolean; turnOnPreference: "earlier" | "recommended" | "later"; blowoutPreference: "earlier" | "recommended" | "later"; cancelledAt: Date | null }
+type PassRow = PassJoined & { facts: PassFacts }
 
 /** The facts of each row's pass, from one load of the visits and one of the lines of the rows' jobs. */
-export async function withPassFacts(ctx: Ctx, rows: PassJoined[]): Promise<PassRow[]> {
+async function withPassFacts(ctx: Ctx, rows: PassJoined[]): Promise<PassRow[]> {
   if (rows.length === 0) return []
   const jobIds = rows.map((r) => r.pass.id)
   // past a few hundred passes (the admin's whole-organization load) the ids are not listed: the organization's rows are read and grouped by job
@@ -82,7 +82,7 @@ export async function withPassFacts(ctx: Ctx, rows: PassJoined[]): Promise<PassR
 /** Pass rows as `passes.list` answers them, each with the facts of its pass: what the list handler and the admin's data load both return. */
 export const passItems = async (ctx: Ctx, rows: PassJoined[]) => (await withPassFacts(ctx, rows)).map((r) => passOut(ctx, r))
 
-export function passOut(ctx: Ctx, row: PassRow) {
+function passOut(ctx: Ctx, row: PassRow) {
   const p = row.pass
   return {
     id: p.id,

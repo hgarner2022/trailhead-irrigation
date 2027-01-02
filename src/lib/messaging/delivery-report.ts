@@ -6,19 +6,19 @@ import { MESSAGE_KIND_WORDS } from "@/lib/events/timeline"
 import { isUndelivered, reasonWords } from "./delivery"
 
 /** The statuses Twilio's status callback sends (`MessageStatus`). */
-export const DELIVERY_STATUSES = ["queued", "sending", "sent", "delivered", "undelivered", "failed"] as const
+const DELIVERY_STATUSES = ["queued", "sending", "sent", "delivered", "undelivered", "failed"] as const
 
 // Twilio sends reports as the message moves and not always in order: a later step is never overwritten by an earlier one.
 const RANK: Record<string, number> = { queued: 0, sending: 1, sent: 2, delivered: 3, undelivered: 3, failed: 3 }
 
-export interface DeliveryReport {
+interface DeliveryReport {
   sid: string
   status: string
   errorCode?: string | null
 }
 
 /** The kind of Home row a text that did not arrive raises. */
-export const TEXT_UNDELIVERED = "text-undelivered"
+const TEXT_UNDELIVERED = "text-undelivered"
 
 /** The Home line: "Text not delivered: Hannah, date set. Filtered by the carrier." */
 export const undeliveredMessage = (firstName: string, kind: string, errorCode: string | null | undefined): string =>

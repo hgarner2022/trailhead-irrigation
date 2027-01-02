@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 // colour, the one that undoes money (Refund $145). With nothing to hold it draws nothing, so a row with one action has no empty menu. `label` says whose menu it is to a
 // screen reader ("More for INV-2026-0042").
 
-export interface RowMoreItem {
+interface RowMoreItem {
   label: string
   onSelect?: () => void
   /** a link in place of an action; `external` opens it in a new tab */

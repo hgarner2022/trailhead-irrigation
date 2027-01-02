@@ -14,7 +14,7 @@ import { money, type PayBill } from "./pay-model"
 // sentence about how a saved card may be used is Hannah's to write (the quote page's open question), so it is the same marked placeholder, never invented. Prototype
 // furniture: the live page has no such screen of ours, it redirects to Stripe. Client component for the box and the pressed state.
 
-export interface StripeCardPageProps {
+interface StripeCardPageProps {
   bill: Pick<PayBill, "number" | "total" | "serviceName" | "address">
   /** the email Stripe shows, read-only, from the invoice's customer */
   email: string

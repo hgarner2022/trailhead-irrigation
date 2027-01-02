@@ -7,7 +7,7 @@ import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import { LATE_VISITS, MESSAGES, MESSAGE_CLIENTS } from "./field-fixture"
 import { customerIdOf } from "../design/walkthrough/jobs-data"
 
-export interface WorldAttention {
+interface WorldAttention {
   late: Attention[]
   unsent: Attention[]
   snapshot: Attention[]

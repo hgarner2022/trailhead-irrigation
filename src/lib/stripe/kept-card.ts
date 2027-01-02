@@ -7,7 +7,7 @@ import { cardColumns } from "@/lib/customer/card"
 import { recordEventSafe } from "@/lib/events/record"
 
 /** What a paid Checkout Session's payment intent says about the card: the card itself, Stripe's own receipt, and whether the customer ticked "Save my payment method for future use". */
-export interface PaidCard {
+interface PaidCard {
   method: Stripe.PaymentMethod | null
   receiptUrl: string | null
   cardKept: boolean

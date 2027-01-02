@@ -43,12 +43,12 @@ export interface CheckoutDeps {
 }
 
 /** The one line said wherever a submission arrives without the terms agreed (the screen always sends them at Continue). */
-export const TERMS_MESSAGE = "Accept the terms to continue."
+const TERMS_MESSAGE = "Accept the terms to continue."
 
 export const FINISH_UNAVAILABLE = "Your card was saved, but we couldn't finish setting up the pass. Nothing was charged. Press Try again, or call us and we'll finish it for you."
 
 /** "...Try again in an hour. Text or call Ryan at (970) 692-7270.", with the company's first name and phone (Settings, Company settings). */
-export const tooManyLine = (company?: Company) => `We've started a few passes for that email this hour. Try again in an hour. ${callLine(company)}`
+const tooManyLine = (company?: Company) => `We've started a few passes for that email this hour. Try again in an hour. ${callLine(company)}`
 
 const MESSAGE: Record<CheckoutProblem, string> = {
   // the seed's towns; `beginCheckoutWith` says the saved service area's (Settings, Service area)
@@ -82,7 +82,7 @@ export function problemOf(error: unknown): { problem: CheckoutProblem; message: 
 }
 
 /** One offered day with the engine's suggested start (`recommended`, null when the day holds none): the screen can mark that time. The person is empty for a customer, who is never told who is free. */
-export type OfferedDay = DayOffer & { recommended: string | null }
+type OfferedDay = DayOffer & { recommended: string | null }
 
 /** A chosen day with no person (a customer is not told who is free) leaves the person out, so the open slot at that start names its own. */
 const withPersonOrNone = <D extends { personId?: string }>(days: readonly D[]): D[] => days.map(({ personId, ...d }) => ({ ...d, ...(personId ? { personId } : {}) }) as D)
@@ -149,7 +149,7 @@ export async function beginCheckoutWith(deps: CheckoutDeps, f: CheckoutSubmissio
 }
 
 /** The pass the Done step shows, from what `passes.activate` returned. Links to Stripe and Jobber are for the admin and stay empty. */
-export function passForDone(d: z.infer<typeof PassDetail>, firstName: string, timing?: SeasonTiming): Pass {
+function passForDone(d: z.infer<typeof PassDetail>, firstName: string, timing?: SeasonTiming): Pass {
   return {
     ...(timing ? { timing } : {}),
     id: d.id,

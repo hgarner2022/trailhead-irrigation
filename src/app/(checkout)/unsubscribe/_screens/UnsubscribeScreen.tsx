@@ -17,7 +17,7 @@ export const STILL_GET = "You'll still get receipts and visit reminders either w
 /** At the seed's company; the screen says `saveFailedLine` with the company's first name and phone (Settings, Company settings). */
 export const UNSUBSCRIBE_FAILED = saveFailedLine()
 
-export type UnsubscribeResult = { ok: true } | { ok: false; message: string }
+type UnsubscribeResult = { ok: true } | { ok: false; message: string }
 
 export function UnsubscribeScreen({ onUnsubscribe }: { onUnsubscribe: () => Promise<UnsubscribeResult> | UnsubscribeResult }) {
   const [done, setDone] = useState(false)

@@ -5,7 +5,7 @@ import { EmptyState } from "./EmptyState"
 // What the admin shows when a screen cannot be read or the address is not a page (docs/DESIGN.md, Empty states): the one EmptyState, a single line
 // and one way on. `error` offers Try again (the route's `reset`), `not-found` offers Back to Home. Pure props.
 
-export interface AdminErrorStateProps {
+interface AdminErrorStateProps {
   kind: "error" | "not-found"
   /** Try again, for `error`: the route's `reset` */
   onRetry?: () => void

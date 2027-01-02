@@ -4,7 +4,7 @@ import { CHECKLISTS } from "@/lib/checklists"
 import type { VisitFacts } from "./format"
 import type { EmailKind } from "./render"
 
-export const ORIGIN = "https://www.trailheadirrigation.com"
+const ORIGIN = "https://www.trailheadirrigation.com"
 const base = { origin: ORIGIN, firstName: "Andrea", accountUrl: `${ORIGIN}/account`, signInUrl: `${ORIGIN}/account/sign-in?email=andrea%40example.com` }
 const visit: VisitFacts = { id: "v1", name: "spring turn-on", day: "2027-05-05", startTime: "08:00", who: "Ryan", address: "480 Briggs St", location: "480 Briggs St, Erie", icsUrl: `${ORIGIN}/api/visits/v1/calendar.ics?token=abc`, visitUrl: `${ORIGIN}/account/visits/v1?t=abc` }
 const blowout: VisitFacts = { ...visit, id: "v2", name: "fall blowout", day: "2027-10-05", icsUrl: `${ORIGIN}/api/visits/v2/calendar.ics?token=def` }
@@ -86,7 +86,7 @@ export const REPORT_STEPS: Record<"repair" | "spring turn-on" | "fall blowout" |
   "fall blowout": CHECKLISTS.blowout!,
   "mid-season inspection": CHECKLISTS.inspection!,
 }
-export const REPORT_PHOTOS = ["/images/sprinkler-head.jpg", "/images/sprinkler-repair.jpg"]
+const REPORT_PHOTOS = ["/images/sprinkler-head.jpg", "/images/sprinkler-repair.jpg"]
 /** `origin` is the site's for an email (a photo's address must be absolute there) and empty for a page (`""`, a path on the same site). */
 export function reportFor(service: keyof typeof REPORT_STEPS, done?: number, photos = 2, origin = ORIGIN): import("./visit-report").VisitReportData {
   const steps = REPORT_STEPS[service]

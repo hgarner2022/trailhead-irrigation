@@ -12,7 +12,7 @@ interface Redirect {
   /** false for a customer this host has no conversation for: the dialog stays */
   handles: (facts: ConfirmFacts) => boolean
 }
-export const MessageRedirectContext = createContext<Redirect | null>(null)
+const MessageRedirectContext = createContext<Redirect | null>(null)
 
 export function MessageRedirectProvider({ value, keepEmail = false, handles = () => true, children }: { value: (facts: ConfirmFacts) => void; keepEmail?: boolean; handles?: (facts: ConfirmFacts) => boolean; children: ReactNode }) {
   return <MessageRedirectContext.Provider value={{ open: value, keepEmail, handles }}>{children}</MessageRedirectContext.Provider>

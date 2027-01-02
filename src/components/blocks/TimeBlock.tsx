@@ -17,7 +17,7 @@ import { personStyle } from "./time-grid-style"
 // (docs/plans/2026-11-26-scheduler-review-research.md, point 2); there is no menu on it. Length changes by the bottom handle, or in Edit. Pure props; the grid
 // owns the drag refs and the position.
 
-export interface TimeBlockProps {
+interface TimeBlockProps {
   block: GridBlock
   personIndex?: number
   /** "RG": kept for callers; the block draws no avatar (its colour and its column say who) */

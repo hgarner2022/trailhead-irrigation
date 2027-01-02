@@ -34,7 +34,7 @@ export function jobBand(job: ApprovedJob): SummaryItem[] {
 }
 
 /** The deposit as the Payments table shows it, and its refund row when Ryan refunded it. */
-export function depositPayments(job: ApprovedJob): PaymentRowData[] {
+function depositPayments(job: ApprovedJob): PaymentRowData[] {
   const p = job.deposit?.paid
   if (!job.deposit || !p) return []
   const row: PaymentRowData = {

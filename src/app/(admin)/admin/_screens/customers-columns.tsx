@@ -13,7 +13,7 @@ import type { CustomerRow } from "./customers-model"
 // The Customers list's columns, in the order of the reviewed prototype (the walkthrough's Customers step): the customer (the row's one link), Status, Property,
 // Next visit, Unpaid, Season Pass and the row's New job. A tech's list has no Unpaid (a tech sees no money of a customer).
 
-export interface CustomerColumnOptions {
+interface CustomerColumnOptions {
   /** the row's New job; left out (no column) for a caller who may not make one */
   onNewJob?: (row: CustomerRow) => void
   /** false for a tech: the Unpaid column is left out */

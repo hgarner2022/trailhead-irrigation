@@ -2,12 +2,12 @@
  * The crew's morning note, pure: what tomorrow holds, who is where, what moved in Jobber this week and what yesterday
  * left unmarked. Plain sentences; a part with nothing to say is left out.
  */
-export interface CrewVisit {
+interface CrewVisit {
   personName: string
   town: string
 }
 
-export interface CrewSummaryInput {
+interface CrewSummaryInput {
   tomorrow: CrewVisit[]
   /** visits Ryan or the crew moved in Jobber this week */
   movedInJobber: number
@@ -18,7 +18,7 @@ export interface CrewSummaryInput {
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
 
 /** "Erie", "Erie and Firestone", "Erie, Firestone and Longmont". */
-export const listWords = (items: string[]): string => (items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`)
+const listWords = (items: string[]): string => (items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`)
 
 /** "Tomorrow: 12 visits, Ryan Garner in Erie and Firestone (7), Tech Two in Longmont (5). 3 moved in Jobber this week. 2 visits from yesterday are late." */
 export function crewSummary(input: CrewSummaryInput): string {

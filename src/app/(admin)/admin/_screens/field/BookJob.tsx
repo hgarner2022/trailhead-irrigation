@@ -33,7 +33,7 @@ export interface BookJobProps {
 }
 
 /** The fixtures' actions plus the Undo the confirmation offers: cancelling the visit just made. */
-export function fixtureBookActions(): VisitActions {
+function fixtureBookActions(): VisitActions {
   const made = makeNewJobActions(() => undefined)
   return { ...made, cancel: async (id: string) => (console.info("undo booking", id), { ok: true as const }) } as VisitActions
 }

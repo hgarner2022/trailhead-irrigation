@@ -9,10 +9,10 @@ import { canSeeContact } from "../shared"
 import type { EventOutType } from "./schemas"
 import { isTech, rowInScope } from "../visible"
 
-export type EventRow = typeof s.event.$inferSelect
+type EventRow = typeof s.event.$inferSelect
 
 /** Which events: the ones of a customer, a job, a visit, or about one record. Every query adds the organization. */
-export interface EventFilter {
+interface EventFilter {
   customerId?: string
   jobId?: string
   visitId?: string
@@ -117,7 +117,7 @@ export async function whoNameOf(ctx: Ctx, who: string): Promise<string | null> {
 }
 
 /** An event row as the database hands it inside JSON (the visit query's subselect). */
-export interface EventJson {
+interface EventJson {
   id: string
   about: string
   about_id: string
@@ -136,7 +136,7 @@ export const visitEventsJson = (visitId: unknown, organizationId: unknown) =>
   sql<EventJson[] | null>`(select json_agg(json_build_object('id', e.id, 'about', e.about, 'about_id', e.about_id, 'customer_id', e.customer_id, 'job_id', e.job_id, 'visit_id', e.visit_id, 'kind', e.kind, 'detail', e.detail, 'who', e.who, 'who_name', (select p.name from person p where p.organization_id = e.organization_id and lower(p.email) = lower(e.who) limit 1), 'at', e.at) order by e.at desc, e.id desc) from (select * from event where event.visit_id = ${visitId} and event.organization_id = ${organizationId} order by event.at desc, event.id desc limit 50) e)`
 
 /** A timestamp as Postgres prints it inside JSON, as an ISO string (zone-less text is UTC). */
-export const isoOfJson = (at: string) => new Date(/(Z|[+-]\d\d(:?\d\d)?)$/.test(at) ? at : `${at}Z`).toISOString()
+const isoOfJson = (at: string) => new Date(/(Z|[+-]\d\d(:?\d\d)?)$/.test(at) ? at : `${at}Z`).toISOString()
 
 /** The events of the visit query's JSON, as the API shows them to this caller. */
 export function eventsOfJson(ctx: Ctx, rows: EventJson[] | null): EventOutType[] {

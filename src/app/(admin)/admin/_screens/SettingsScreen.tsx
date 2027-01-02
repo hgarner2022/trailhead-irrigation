@@ -43,9 +43,9 @@ import { groupServices } from "./settings-services"
 // route's page.tsx supplies `data` and `today`; the log's times count up from `today` so a render
 // is the same each time.
 
-export type SettingsTab = "people" | "services" | "billing" | "messages" | "keys" | "company" | "serviceArea"
+type SettingsTab = "people" | "services" | "billing" | "messages" | "keys" | "company" | "serviceArea"
 
-export interface SettingsScreenProps {
+interface SettingsScreenProps {
   data: AdminData
   /** ISO datetime the first new change is stamped with */
   today: string

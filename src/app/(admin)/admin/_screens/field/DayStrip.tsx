@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 // The Schedule's day strip (decided Dec 2 2026: ONE Schedule that opens on today). Today first, then the next days, then Week (the office Schedule's own word for the days in one list). One row of 48px chips that
 // scrolls sideways; the chosen one is navy. Pressing Today from any day snaps back. Pure props.
 
-export interface DayStripItem {
+interface DayStripItem {
   value: string
   label: string
 }

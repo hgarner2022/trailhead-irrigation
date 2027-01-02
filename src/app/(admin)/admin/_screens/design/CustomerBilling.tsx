@@ -15,7 +15,7 @@ import type { CustomerBillingData } from "./customer-fixtures"
 // Open in Stripe leaves the app), then "Invoices and payments" (a paid invoice and its payment are one row) and "Payments" for the ones with no
 // invoice. Refund is under More on a payment row. Nothing here shows a result: an action's result is a toast and the table gains a row. Pure props.
 
-export interface CustomerBillingProps {
+interface CustomerBillingProps {
   billing: CustomerBillingData
   /** Update card: opens the card-link confirmation */
   onUpdateCard: () => void
@@ -30,7 +30,7 @@ export interface CustomerBillingProps {
 }
 
 /** The headline, from the customer's money: the invoice still out (newest first, past due on top) is named in the sentence. */
-export function lineOf(billing: CustomerBillingData): BillingLine {
+function lineOf(billing: CustomerBillingData): BillingLine {
   const out = sortInvoices(billing.invoices).find((i) => i.status === "overdue" || i.status === "bill-sent")
   const invoice = out ? { name: out.number } : undefined
   if (billing.line === "Not billed yet") return { tone: "none", title: billing.line }

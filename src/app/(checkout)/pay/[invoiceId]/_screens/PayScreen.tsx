@@ -14,7 +14,7 @@ import { PriceLines, PriceTotal } from "@/components/blocks/PriceLines"
 // links the receipt; a canceled one says so. It shows nothing but the invoice: no contact details, no other customer, no admin
 // data. Pure render from props (the page loads the invoice through `invoices.payView`), server component.
 
-export interface PayScreenProps {
+interface PayScreenProps {
   bill: PayBill
   /** opens Stripe's card form (redirects); a stub in stories */
   payAction: PayAction

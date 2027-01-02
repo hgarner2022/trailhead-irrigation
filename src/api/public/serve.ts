@@ -16,7 +16,7 @@ import type { AnyHandler } from "../core/handler"
 import { endpointAllowed, errorBody, PUBLIC_BODY_MAX_BYTES, retryAfterSeconds, tooBig } from "./limits"
 import { PUBLIC_TOOLS, toolByName } from "./tools"
 
-export interface PublicDeps {
+interface PublicDeps {
   database?: () => Database
   now?: () => Date
 }
@@ -62,7 +62,7 @@ async function gate(request: Request, deps: PublicDeps, withBody: boolean): Prom
 const result = (value: unknown, isError = false) => ({ ...(isError ? { isError: true } : {}), content: [{ type: "text" as const, text: JSON.stringify(value) }] })
 
 /** One MCP tool per public tool, each running through `callApi` as the anonymous principal, so the same scope, input check, rate brake and rules apply as for the booking form. */
-export function createPublicMcpServer(ctx: Ctx, list: readonly AnyHandler[] = PUBLIC_TOOLS) {
+function createPublicMcpServer(ctx: Ctx, list: readonly AnyHandler[] = PUBLIC_TOOLS) {
   const server = new McpServer(
     { name: "trailhead-booking", version: "1.0.0" },
     { instructions: "Trailhead Lawn & Irrigation, Northern Colorado. These tools do what the online booking form does: list services, check a ZIP is served, see open days and exact times, hold a time while booking, book, and check a booking by its key and email. Send the same `clientKey` to schedule.hold and bookings.create. Answers with code rate_limited carry retry_after_seconds." },

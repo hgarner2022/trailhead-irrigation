@@ -69,14 +69,13 @@ const blocksOf = (rows: Row[]): GridBlock[] => rows.flatMap((r) => { const b = b
 export const WEEK_BLOCKS: GridBlock[] = blocksOf(ROWS.filter((r) => r.at))
 /** Nothing here: every visit of the week with a day has a start (the Any time lane is drawn only when something is in it). */
 export const WEEK_ANYTIME: GridBlock[] = blocksOf(ROWS.filter((r) => !r.at))
-export const WEEK_VISITS: Visit[] = ROWS.map(visitOf)
 
 export const WEEK_OFF: TimeOff[] = [
   { id: "off1", personId: RYAN, day: WED, start: 12 * 60, end: 14 * 60 },
   { id: "off2", personId: TECH, day: THU, start: null, end: null },
 ]
 
-export const WEEK_COUNTS: Record<string, number> = Object.fromEntries(DAYS.map((d) => [d, ROWS.filter((r) => r.day === d).length]))
+const WEEK_COUNTS: Record<string, number> = Object.fromEntries(DAYS.map((d) => [d, ROWS.filter((r) => r.day === d).length]))
 export const WEEK_COLUMNS: GridColumn[] = dayColumns(DAYS, WEEK_COUNTS)
 export const DAY_COLUMNS: GridColumn[] = dayColumns([WED], { [WED]: WEEK_COUNTS[WED] ?? 0 }).map((c) => ({ ...c, caption: "4 visits", towns: "Erie 3, Lafayette 1", stats: { [RYAN]: { open: "4 h open", driving: "38 min" }, [TECH]: { open: "7 h open", driving: "12 min" } } }))
 

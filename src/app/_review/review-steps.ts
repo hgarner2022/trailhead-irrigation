@@ -19,7 +19,7 @@ export interface ReviewStep {
   note?: JourneyNote
 }
 
-export interface ReviewPart {
+interface ReviewPart {
   title: string
   intro: string
   steps: ReviewStep[]

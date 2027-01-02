@@ -10,7 +10,7 @@ export function kindOfServiceKind(kind: string | null | undefined): Exclude<JobK
   return kind === "repair" ? "repair" : kind === "install" ? "install" : "other"
 }
 
-export interface JobKindFacts {
+interface JobKindFacts {
   /** the job's `season`: a Season Pass has one */
   season: number | null
   /** the job's lines, oldest first; `serviceKind` is the `kind` of the catalogue service the line was priced from, when one fits */

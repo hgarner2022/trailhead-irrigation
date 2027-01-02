@@ -17,7 +17,7 @@ export interface Meta { customer: string; phone?: string; email?: string; addres
 /** A job with no day: the Unscheduled row plus what placing it needs. */
 export interface ProtoJob extends UnscheduledJob { street: string; minutes: number; kind: GridBlock["kind"]; phone?: string; email?: string }
 
-export interface Snapshot { visits: GridBlock[]; was: Record<string, Place>; unscheduled: ProtoJob[]; meta: Record<string, Meta> }
+interface Snapshot { visits: GridBlock[]; was: Record<string, Place>; unscheduled: ProtoJob[]; meta: Record<string, Meta> }
 /** What the confirmation says: "Moved to Thu, Nov 26, 9:00 am". `offerNotify` shows Notify the customer (not when the dialog already told them, or the start did not change); `undo` is null for "Customer notified". */
 export interface ProtoToast { key: number; message: string; ids: string[]; offerNotify: boolean; undo: Snapshot | null }
 /** `notify` is the queue of visits whose message is being written, in order: the first has the Send a message dialog */
@@ -196,14 +196,11 @@ export function changeWords(was: Pick<Place, "day" | "start"> & { minutes?: numb
 }
 
 /** What a resize says, in the toast and the history: "Now 8:00 to 8:45 am". */
-export const lengthChange = (b: { start: number | null; minutes: number }) => (b.start === null ? `Now ${b.minutes} minutes` : `Now ${rangeWords(b.start, b.minutes)}`)
-
-/** The jobs of the Unscheduled panel as it takes them (the panel reads UnscheduledJob; the extra fields ride along). */
-export const jobsOf = (s: Pick<ProtoState, "unscheduled">): UnscheduledJob[] => s.unscheduled
+const lengthChange = (b: { start: number | null; minutes: number }) => (b.start === null ? `Now ${b.minutes} minutes` : `Now ${rangeWords(b.start, b.minutes)}`)
 
 // What a place breaks, in plain words. A drop on any of these asks "Move anyway?"; an empty list moves at once.
 
-export interface PlaceInput { driving?: boolean; id: string; day: string; personId: string; start: number | null; minutes: number; town?: Town; kind?: string; point?: { lat: number; lng: number } | null }
+interface PlaceInput { driving?: boolean; id: string; day: string; personId: string; start: number | null; minutes: number; town?: Town; kind?: string; point?: { lat: number; lng: number } | null }
 
 /** What a place breaks: the one rule of `schedule-engine.ts` (hours, a visit or time off in the way, the room to drive, a full day, added driving). */
 export const placementProblems = (s: Pick<ProtoState, "visits" | "timeOff"> & Partial<Pick<ProtoState, "meta">>, people: readonly Person[], p: PlaceInput): string[] => placeProblems({ people, visits: s.visits, meta: s.meta ?? {}, timeOff: s.timeOff }, p)

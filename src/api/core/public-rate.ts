@@ -77,7 +77,7 @@ export const SLOW_DOWN = "Too many requests. Wait a minute and try again."
  *   sign-in links: asked from one client address, whatever emails it names (the cap per email is counted in the database, `auth/sign-in-limit.ts`).
  */
 export const CONTACT_POSTS_PER_CALLER_PER_MINUTE = 5
-export const CONTACT_POSTS_PER_CALLER_PER_HOUR = 20
+const CONTACT_POSTS_PER_CALLER_PER_HOUR = 20
 export const PLACES_CALLS_PER_CALLER_PER_MINUTE = 60
 export const SIGN_IN_ASKS_PER_CALLER_PER_HOUR = 20
 

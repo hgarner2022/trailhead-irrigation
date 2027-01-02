@@ -17,7 +17,7 @@ import type { MessagePerson } from "./messages-model"
 
 // The office's own pages inside the phone app (the lists Search leads to, and every record page): the same screens the office draws, on the phone's shell. A tech reads only the customers and jobs tied to his own visits.
 
-export interface FieldOfficeProps {
+interface FieldOfficeProps {
   route: Route
   role: "admin" | "tech"
   viewer: FieldViewer
@@ -32,7 +32,7 @@ export interface FieldOfficeProps {
 
 const CRUMB: Partial<Record<Route["screen"], string>> = { customer: "Customers", job: "Jobs", quote: "Quotes", invoice: "Invoices", request: "Requests" }
 
-export const jobCustomer = (jobId: string) => { const r = allRows().find((x) => x.id === jobId); return r ? customerIdOf(r.name) : undefined }
+const jobCustomer = (jobId: string) => { const r = allRows().find((x) => x.id === jobId); return r ? customerIdOf(r.name) : undefined }
 
 export function FieldOffice({ route, role, viewer, people, go, onText, onBack, onNew, onNewQuote }: FieldOfficeProps) {
   const recordRef = useRef<HTMLDivElement>(null)

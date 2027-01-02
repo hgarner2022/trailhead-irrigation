@@ -40,7 +40,7 @@ const group = <T>(rows: readonly T[], key: (row: T) => string | null): Map<strin
   return by
 }
 
-export interface Stories {
+interface Stories {
   /** every event of the customer and every message to or from them */
   ofCustomer: (customerId: string) => TimelineLine[]
   /** the events of the job: the sale, its visits, the pass, the notes */

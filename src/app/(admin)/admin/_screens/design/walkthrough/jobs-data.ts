@@ -12,7 +12,7 @@ import { WEEK_TODAY, WEEK_VISITS, weekDayShort, weekFacts, weekNext, weekVisitOf
 // The Schedule's calendar is the one place a visit's day, time and person live in the walkthrough: while it is open (`bindLive`, called by walk-schedule.ts once its store exists) the Jobs grid's
 // Next and Who, the customer page's next visit and the job page's Day, Time and Who are read from it, so a move on the Schedule changes all four. Without it (a test, a story with no calendar)
 // the rows are the world's own.
-export interface LiveVisit { day: string | null; personName: string; start: number | null; done: boolean }
+interface LiveVisit { day: string | null; personName: string; start: number | null; done: boolean }
 let live: ((id: string) => LiveVisit | undefined) | null = null
 export const bindLive = (read: ((id: string) => LiveVisit | undefined) | null) => void (live = read)
 /** The invoice of a job, bound by data.ts once INVOICES exists (data.ts imports this file, so this file cannot import it). */
@@ -35,8 +35,8 @@ import { passService } from "@/lib/admin/record-title"
 
 // Andrea, Marcus and Dale are the three with full histories; Priya, Hal, Ivy and Gus are the four of the customer-status design (New, Active by a job
 // 20 months ago with a past-due invoice, Past customer marked Do not service, Archived), so the Customers list shows every status.
-export const REAL_CUSTOMERS = ["andrea", "marcus", "dale", "priya", "hal", "ivy", "gus"] as const
-export type RealCustomer = (typeof REAL_CUSTOMERS)[number]
+const REAL_CUSTOMERS = ["andrea", "marcus", "dale", "priya", "hal", "ivy", "gus"] as const
+type RealCustomer = (typeof REAL_CUSTOMERS)[number]
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "")
 const REAL_NAMES: Record<string, RealCustomer> = { "Andrea Dalton": "andrea", "Marcus Bell": "marcus", "Dale Whitaker": "dale", "Priya Nair": "priya", "Hal Reed": "hal", "Ivy Lund": "ivy", "Gus Pratt": "gus" }
 export const customerIdOf = (name: string) => REAL_NAMES[name] ?? `other-${slug(name)}`
@@ -97,7 +97,7 @@ const newWeekRows: GridJob[] = WEEK_VISITS.filter((w) => w.isNew).map(newWeekRow
 export const GRID_ROWS: GridJob[] = [...BASE_ROWS.map(weekRow), ...newWeekRows]
 
 /** The invoice a job's page names: the fixtures all say INV-2026-0001 at /admin/invoices?invoice=inv-1, so each page is rewritten to its own invoice. */
-export const INVOICE_OF_JOB: Record<string, { id: string; number: string }> = {
+const INVOICE_OF_JOB: Record<string, { id: string; number: string }> = {
   "ana-repair-earlier": { id: "inv-42", number: "INV-2026-0042" },
   "marcus-repair": { id: "inv-35", number: "INV-2026-0035" },
   "g-reese": { id: "inv-38", number: "INV-2026-0038" },
@@ -131,7 +131,7 @@ export const customerOfJob = (id: string) => customerIdOf(rowOf(id)?.name ?? "")
 
 /** The situation a prototype-only chip asks a job page to show: a state of the one-visit page, or of the pass page, or the repair with a return visit. */
 export type Situation = { state?: JobState; pass?: PassState; back?: boolean }
-export type JobView = { kind: "flow" } | { kind: "quote-job" } | { kind: "page"; data: JobPageData } | { kind: "trips"; data: MultiTripData; customer?: PageCustomer; back?: boolean } | { kind: "none" }
+type JobView = { kind: "flow" } | { kind: "quote-job" } | { kind: "page"; data: JobPageData } | { kind: "trips"; data: MultiTripData; customer?: PageCustomer; back?: boolean } | { kind: "none" }
 
 /** A day of another year says it ("Fri, May 10, 2024"), so a weekday is never read against 2026. */
 const yearIfOld = (words: string, iso?: string) => (iso && !iso.startsWith("2026") ? `${words}, ${iso.slice(0, 4)}` : words)

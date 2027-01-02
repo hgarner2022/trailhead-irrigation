@@ -14,19 +14,18 @@ import { QUOTE_SPECS } from "./report-quotes-world"
 export const TODAY = INVOICE_TODAY
 /** the first day the app has its own payments and visits (the sample world's first payment is that day or after; the facts say this day) */
 export const APP_START = "2026-04-01"
-export { TOWNS }
-export type Town = (typeof TOWNS)[number]
-export type ServiceKey = "turn-on" | "inspection" | "blowout" | "repair" | "rachio-install" | "install"
-export const SERVICE_ORDER: readonly ServiceKey[] = ["turn-on", "inspection", "blowout", "repair", "rachio-install", "install"]
-/** the line names of `src/lib/jobs/lines.ts` */
-export const SERVICE_NAME: Record<ServiceKey, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout", repair: "Repair", "rachio-install": "Rachio controller install", install: "Installation" }
-export type Method = "card" | "check" | "venmo" | "cash"
 
-export interface WorldCustomer { id: string; name: string; street: string; town: Town; zones: number }
-export interface WorldVisit { id: string; day: string; customer: WorldCustomer; service: ServiceKey; amount: number; pass: boolean; who: string; jobId: string }
+type Town = (typeof TOWNS)[number]
+type ServiceKey = "turn-on" | "inspection" | "blowout" | "repair" | "rachio-install" | "install"
+/** the line names of `src/lib/jobs/lines.ts` */
+const SERVICE_NAME: Record<ServiceKey, string> = { "turn-on": "Spring turn-on", inspection: "Mid-season inspection", blowout: "Fall blowout", repair: "Repair", "rachio-install": "Rachio controller install", install: "Installation" }
+type Method = "card" | "check" | "venmo" | "cash"
+
+interface WorldCustomer { id: string; name: string; street: string; town: Town; zones: number }
+interface WorldVisit { id: string; day: string; customer: WorldCustomer; service: ServiceKey; amount: number; pass: boolean; who: string; jobId: string }
 /** money counts the day it is paid; a refund is a negative row on the day it went back */
-export interface WorldPayment { id: string; paidOn: string; amount: number; method: Method; visitId: string }
-export interface WorldPass { id: string; number: string; season: 2026 | 2027; customer: WorldCustomer; soldOn: string; inspection: boolean; canceledOn?: string; cardFailed?: boolean; visitsDone: number; visitsTotal: number; committed: number; collected: number; from: "new" | "carried-on"; next?: "carried-on" | "waiting" | "canceled" }
+interface WorldPayment { id: string; paidOn: string; amount: number; method: Method; visitId: string }
+interface WorldPass { id: string; number: string; season: 2026 | 2027; customer: WorldCustomer; soldOn: string; inspection: boolean; canceledOn?: string; cardFailed?: boolean; visitsDone: number; visitsTotal: number; committed: number; collected: number; from: "new" | "carried-on"; next?: "carried-on" | "waiting" | "canceled" }
 /** an unpaid thing as the sample world makes it: the service by key and the town one of the six; `World.unpaid` holds them as the report reads them (`UnpaidItem`, the service by name) */
 interface WorldUnpaid extends Omit<UnpaidItem, "service" | "town" | "invoice"> { town: Town; service: ServiceKey; invoice?: { id: string; number: string; sentOn: string; dueOn: string; remindedToday?: boolean } }
 
@@ -48,14 +47,14 @@ function mulberry(seed: number) {
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 /** a calendar day `n` days after `day`; with `workday` a weekend day moves to the Monday after */
-export function addDays(day: string, n: number, workday = false): string {
+function addDays(day: string, n: number, workday = false): string {
   const d = new Date(`${day}T12:00:00Z`)
   d.setUTCDate(d.getUTCDate() + n)
   if (workday && d.getUTCDay() === 6) d.setUTCDate(d.getUTCDate() + 2)
   if (workday && d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1)
   return iso(d)
 }
-export const visitPrice = (service: "turn-on" | "inspection" | "blowout", zones: number) => (service === "blowout" ? 95 + Math.max(0, zones - 6) * 10 : 145 + Math.max(0, zones - 8) * 10)
+const visitPrice = (service: "turn-on" | "inspection" | "blowout", zones: number) => (service === "blowout" ? 95 + Math.max(0, zones - 6) * 10 : 145 + Math.max(0, zones - 8) * 10)
 
 const TOWN_OF: Record<string, Town> = { "Reese Holloway": "Erie", "Joe Alvarez": "Longmont", "Marcus Bell": "Lafayette", "Lena Park": "Louisville", "Greg Olsen": "Erie" }
 const serviceOf = (jobName: string): ServiceKey => (jobName === "Fall blowout" ? "blowout" : "repair")
@@ -69,7 +68,7 @@ const OPEN_INVOICES: WorldUnpaid[] = [
   { id: "u2", customer: "Owen Fischer", street: "340 Ridge Rd", town: "Lafayette", service: "repair", amount: 145, completedOn: "2026-11-11", jobId: "j-u2" },
 ]
 
-export interface World { customers: WorldCustomer[]; visits: WorldVisit[]; payments: WorldPayment[]; passes: WorldPass[]; unpaid: UnpaidItem[] }
+interface World { customers: WorldCustomer[]; visits: WorldVisit[]; payments: WorldPayment[]; passes: WorldPass[]; unpaid: UnpaidItem[] }
 
 /** the pass holders of 2026 are the first 28 customers; 22 and 23 canceled after the turn-on, 26 and 27 still have the blowout ahead, 19's card failed on the blowout */
 const PASS_2026 = 28

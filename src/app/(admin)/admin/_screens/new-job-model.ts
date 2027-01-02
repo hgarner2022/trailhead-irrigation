@@ -9,7 +9,7 @@ import { serviceCost } from "@/lib/services"
 
 const BAND_SUFFIX = /,\s*(?:up to \d+|\d+ to \d+) zones$/i
 /** The most zones the sheet takes, as the Season Pass and the services' own rules do. */
-export const MAX_SHEET_ZONES = 16
+const MAX_SHEET_ZONES = 16
 /** Keys of the four services the office books most, in the order they lead the picker. */
 export const LEADING = ["repair", "turn-on", "blowout", "inspection"]
 
@@ -61,7 +61,7 @@ export function zoneCountOf(typed: string, group: ServiceGroup): number {
 }
 
 /** One entry of a job's own pickers (New visit, Add a line). */
-export interface OfficeService {
+interface OfficeService {
   /** the band for the yard's zones: its key is what is sent */
   service: ServiceItem
   /** the catalogue name without the band, as New job lists it */

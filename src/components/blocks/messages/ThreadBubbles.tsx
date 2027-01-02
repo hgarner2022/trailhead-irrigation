@@ -17,16 +17,16 @@ const TIME = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digi
 /** "9:15 am" */
 export const timeOf = (iso: string): string => TIME.format(new Date(iso)).replace(" AM", " am").replace(" PM", " pm")
 /** "Today", else "Tue, Nov 3" */
-export const dayLabel = (iso: string, today: string): string => (dayOf(iso, TIME_ZONE) === today ? "Today" : shortDay(dayOf(iso, TIME_ZONE)))
+const dayLabel = (iso: string, today: string): string => (dayOf(iso, TIME_ZONE) === today ? "Today" : shortDay(dayOf(iso, TIME_ZONE)))
 
-export interface BubbleProps {
+interface BubbleProps {
   message: Message
   /** the button under the message that opens the record it is about ("Open visit") */
   record?: { label: string; onOpen: () => void }
 }
 
 /** One message: a customer's on the left, ours on the right. A link in it is not printed: the words stand and the record button under the bubble opens what it was about; the whole text stays the bubble's accessible description (`aria-description`). */
-export function Bubble({ message, record }: BubbleProps) {
+function Bubble({ message, record }: BubbleProps) {
   const inbound = message.direction === "in"
   const trouble = !inbound && isTrouble(message)
   const words = readableBody(message.body)
@@ -47,7 +47,7 @@ export function Bubble({ message, record }: BubbleProps) {
   )
 }
 
-export interface BubblesProps {
+interface BubblesProps {
   messages: readonly Message[]
   /** the sample world's today, ISO */
   today: string

@@ -15,7 +15,7 @@ import { COLUMNS } from "@/components/ui/grid"
 // one `RecordFooter` (primary, outlines, More, the destructive one inside More); it provides the footer slot, so beat two puts its button there.
 // Pure props, nothing fetched.
 
-export interface RecordPageProps {
+interface RecordPageProps {
   /** the record's OWN name, by the one rule in `@/lib/admin/record-title` (a job is its service, a quote and an invoice their number, a request "Request from <person>", a customer their name) */
   title: string
   /** one muted line: who it is for and one key fact ("for Andrea Dalton · Added Nov 18"), never what a badge says */

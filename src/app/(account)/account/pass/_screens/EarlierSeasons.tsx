@@ -13,7 +13,7 @@ import { usd } from "@/lib/portal/words"
 // what each cost. Native details, so it works with no script. Server
 // component.
 
-export interface EarlierSeasonsProps {
+interface EarlierSeasonsProps {
   passes: Pass[]
 }
 

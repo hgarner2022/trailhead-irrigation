@@ -10,7 +10,7 @@ import { PageContainer } from "@/components/ui/page-container"
 // What /account/* says when a visit (or receipt) cannot be opened (UX audit row 3): the account header comes from the account layout around it, this is the body. The way on is
 // the customer's visits, or Ryan. Pure render; a client component for the company's first name (`useCompany`).
 
-export const accountNotFoundLine = (name: string) => `We can't open that visit. Go to your visits, or text ${name}.`
+const accountNotFoundLine = (name: string) => `We can't open that visit. Go to your visits, or text ${name}.`
 export const ACCOUNT_NOT_FOUND_LINE = accountNotFoundLine("Ryan")
 
 export function AccountNotFound() {

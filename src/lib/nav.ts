@@ -1,4 +1,3 @@
-import { callLine } from "@/lib/settings/company"
 import { CITY_DATA } from "@/lib/city-data"
 
 // One source of truth for site navigation. The header renders it as
@@ -9,7 +8,7 @@ import { CITY_DATA } from "@/lib/city-data"
 // to be plain, visible HTML for crawlers. Never remove links from the
 // footer to "clean it up".
 
-export type NavLink = {
+type NavLink = {
   label: string
   href: string
 }
@@ -53,10 +52,6 @@ export const PRIMARY_LINKS: NavLink[] = [
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
 ]
-
-// The marketing site's phone is the company's (Settings, Company settings), read by the pages through `loadSiteFacts` (src/lib/site/facts.ts); nothing here types it.
-/** The one line that sends a customer to Ryan by phone, used wherever a customer is told to call or text (`callLine(company)` where the saved company is in hand). */
-export const CALL_LINE = callLine()
 
 /**
  * The one rotating "seasonal" promo. Shown as a small chip in the hero and

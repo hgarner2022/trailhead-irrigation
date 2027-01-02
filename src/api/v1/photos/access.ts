@@ -25,7 +25,6 @@ import { customerSees } from "@/lib/photos/customer-sees"
 export type PhotoRow = typeof s.photo.$inferSelect
 export type VisitRow = Pick<typeof s.visit.$inferSelect, "id" | "organizationId" | "jobId" | "customerId" | "personId" | "status" | "kind">
 
-export { isTech }
 const isOwnerLike = (ctx: Ctx) => {
   const p = ctx.principal
   if (p.kind === "person") return p.type === "admin" && isAdminRole(p.role)

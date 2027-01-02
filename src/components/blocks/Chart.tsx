@@ -186,7 +186,7 @@ export function TrendLine({ data, label, height = 240, className }: TrendLinePro
 }
 
 /** One period of a `PairedBars` chart: the solid bar and, beside it, the dashed bar it is compared with. */
-export interface PairedBar {
+interface PairedBar {
   /** the tick under the bars: "Nov" */
   label: string
   /** the period in full, for the tooltip and the table: "November 2026" */

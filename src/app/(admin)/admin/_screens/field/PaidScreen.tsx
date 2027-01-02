@@ -22,7 +22,7 @@ import { FieldShell } from "./FieldShell"
 
 type Answer = { ok: true } | { ok: false; message: string }
 
-export interface PaidScreenProps {
+interface PaidScreenProps {
   stop: FieldStop
   declined?: boolean
   /** the way chosen, its reference (a check number, a Venmo handle) and, for a partial payment, the amount */

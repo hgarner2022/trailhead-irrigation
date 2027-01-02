@@ -20,10 +20,10 @@ import { cn } from "@/lib/utils"
 /** What adding a note answers: the note as a line of the story (shown at the top at once), or the API's words for why not. */
 export type NoteOutcome = { ok: true; line?: TimelineLine } | { ok: false; message: string }
 
-export const NOTE_MAX = 2000
+const NOTE_MAX = 2000
 
 /** The words under the button when the call itself throws (a dropped connection, a server that did not answer). */
-export const NOTE_PROBLEM = "That didn't go through. Try again."
+const NOTE_PROBLEM = "That didn't go through. Try again."
 
 /** "Nov 9", and "Nov 9, 2026" only when the line is not from this year, so an old record never reads as this year's. */
 export function lineDate(at: string, now: Date = new Date()): string {
@@ -32,7 +32,7 @@ export function lineDate(at: string, now: Date = new Date()): string {
   return year === yearOf(now) ? shortDate(at, TIME_ZONE) : `${shortDate(at, TIME_ZONE)}, ${year}`
 }
 
-export interface NotesAndHistoryProps {
+interface NotesAndHistoryProps {
   /** the story, newest first */
   lines: TimelineLine[]
   /** left out where the record takes no note of its own (an invoice's story is only what happened to it): no form is drawn */

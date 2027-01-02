@@ -14,7 +14,7 @@ import { recordEvent, whoOf } from "@/lib/events/record"
 import { assertSees, canSeeRow } from "../visible"
 import { servicePriceFor } from "../visits/office"
 
-export const LineOut = z.object({
+const LineOut = z.object({
   id: Id, jobId: Id, visitId: Id.nullable(), name: z.string(), description: z.string().nullable(), quantity: z.number().int(),
   unitPrice: z.number().int().describe("Whole dollars; 0 reads $0."), taxable: z.boolean(), cancelledAt: z.string().nullable(),
   jobTotal: z.number().int().describe("What the job comes to after this change, with its sales tax, canceled lines left out."),

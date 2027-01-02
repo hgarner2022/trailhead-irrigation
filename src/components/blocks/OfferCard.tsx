@@ -8,7 +8,7 @@ import { ServiceIcon, type ServiceIconName } from "@/components/ui/ServiceIcon"
 // it lifts and its edge darkens, and the arrow moves a little; nothing moves under prefers-reduced-motion. No button inside it: the page's one filled Book a visit sits under the
 // list. Type by role only. Pure props, server-safe.
 
-export interface OfferCardProps {
+interface OfferCardProps {
   /** "Spring turn-on" */
   name: string
   /** one sentence of what the visit includes, the catalogue's own */

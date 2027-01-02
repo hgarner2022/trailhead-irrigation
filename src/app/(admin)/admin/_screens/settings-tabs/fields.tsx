@@ -13,7 +13,7 @@ export const TAP_TARGET = "relative after:absolute after:-inset-3.5 md:after:hid
 /** What a tab calls to change the settings: a reducer and its arguments are applied and logged by the screen. */
 export type Apply = (change: (state: SettingsState, actor: Actor) => SettingsState) => void
 
-export interface CommitInputProps {
+interface CommitInputProps {
   value: string | number
   label: string
   onCommit: (raw: string) => void
@@ -139,7 +139,7 @@ export function CommitTextarea({ value, label, onCommit, rows = 4, id, "aria-des
   )
 }
 
-export interface ConfirmButtonProps {
+interface ConfirmButtonProps {
   label: string
   title: string
   description: string

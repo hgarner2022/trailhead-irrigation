@@ -22,7 +22,7 @@ import { timeLaterLine, type ContactChannel } from "@/lib/portal/channel-words"
 /** What a server action answers: `ok: false` keeps the sheet open with the message. */
 export type SheetResult = { ok: boolean; message?: string } | void
 
-export interface RescheduleSheetProps {
+interface RescheduleSheetProps {
   /** "Spring turn-on" */
   service: string
   /** "480 Briggs St" */

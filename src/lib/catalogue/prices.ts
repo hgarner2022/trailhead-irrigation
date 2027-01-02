@@ -76,4 +76,4 @@ export const zoneRuleWords = (r: ZoneRule): string => `${dollars(r.price)} for u
 
 /** "about 1 hour", "about 30 minutes": a stored visit length in a sentence. */
 export const aboutLength = (minutes: number): string => lengthWords(minutes).replace(/^About/, "about")
-export { lengthWords }
+

@@ -19,11 +19,11 @@ import { textConsentLine } from "./VisitEditText"
 // Opening a thread marks it read for the whole team (a manager's); a tech answers a thread of their own customers (the API shows them no others), has no Mark as
 // unread and does not mark a thread read by opening it. Client component.
 
-export const POLL_MS = 30_000
+const POLL_MS = 30_000
 /** A text just sent waits in the queue for a moment: the open thread is read again after each of these waits until it no longer says Queued, then the poll has it. */
 const QUEUED_MS = [1_000, 2_000, 4_000, 8_000]
 
-export interface MessagesPanelProps {
+interface MessagesPanelProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   /** the conversation open, or none for the list */

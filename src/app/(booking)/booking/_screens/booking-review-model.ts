@@ -17,8 +17,6 @@ import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { passReceiptLines, passVisitCost } from "./booking-pass-model"
 import { NO_EXTRAS, extraFacts, type Extras } from "./booking-extras"
 
-export { money }
-
 /** The card step's answer: saved, or put off ("Not now", a one-off only), or not asked yet. The stories draw Stripe's form and a saved card is always this Visa. */
 export type CardChoice = "saved" | "file" | "skipped" | null
 /** The stories' and the prototype's saved card; the live form names the card Stripe saved (`saved` below). */
@@ -36,8 +34,7 @@ export const cardCharged = (pass: boolean) => (pass ? CARD_FOR_PASS : "Charged a
 /** With no card kept, how a one-off visit is paid; the Booked screen says it under "After the visit". */
 export const PAY_AT_VISIT = "You pay by card, check, Venmo or cash."
 /** The review's one figure: nothing is charged when the button is pressed (a card is kept and never charged at booking; a Season Pass is charged after each visit). */
-export const DUE_TODAY = "Due today"
-
+const DUE_TODAY = "Due today"
 
 /** The one service price for a zone count: the turn-on, the blowout or the catalogue's own per-zone rule, or a Season Pass's visits added up. Null when the catalogue has none (the visit sets it). */
 export function priceFor(entry: ServiceEntry, zones: number, plan: PassPlan | null = null): number | null {
@@ -71,9 +68,9 @@ export function happensWords(a: { channel: ContactChannel; phone: string; email:
   return a.pass ? `${PASS_LINES[0]} ${sent}` : sent
 }
 
-export const channelLine = (c: ContactChannel) => (c === "text" ? "By text" : c === "email" ? "By email" : "By text and email")
+const channelLine = (c: ContactChannel) => (c === "text" ? "By text" : c === "email" ? "By email" : "By text and email")
 
-export interface ReviewInput {
+interface ReviewInput {
   /** the season dates and timing numbers the preference words read (`seasonTiming`) */
   timing?: SeasonTiming
   service: ServiceEntry

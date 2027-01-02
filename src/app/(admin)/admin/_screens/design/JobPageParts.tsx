@@ -60,7 +60,7 @@ function moneyWord(pills: PillData[], statusText: string | undefined, canceled: 
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 /** The Schedule's address for a day written "Wed, Nov 18" or "Oct 14, 2026" (2026 when no year); undefined for "None" or "Unscheduled". */
-export function dayHref(label: string): string | undefined {
+function dayHref(label: string): string | undefined {
   const m = /([A-Z][a-z]{2}) (\d{1,2})(?:, (\d{4}))?\b/.exec(label)
   const month = m ? MONTHS.indexOf(m[1]!) : -1
   if (!m || month < 0) return undefined
@@ -72,7 +72,7 @@ const split = (address: string | undefined): [string, string | undefined] => {
   return [street || "No address", rest.join(", ") || undefined]
 }
 
-export interface BandInput {
+interface BandInput {
   when: { label: string; value: string; sub?: string; activeSince?: string }
   who: string
   address?: string

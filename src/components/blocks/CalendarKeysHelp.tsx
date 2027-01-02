@@ -5,7 +5,7 @@ import { CALENDAR_KEYS } from "./use-calendar-keys"
 
 // The "?" list of the calendar's shortcuts (`useCalendarKeys`). A plain dialog with one definition list; Escape closes it. Pure props.
 
-export interface CalendarKeysHelpProps { open: boolean; onOpenChange: (open: boolean) => void }
+interface CalendarKeysHelpProps { open: boolean; onOpenChange: (open: boolean) => void }
 
 export function CalendarKeysHelp({ open, onOpenChange }: CalendarKeysHelpProps) {
   return (

@@ -38,7 +38,7 @@ function factsOf(v: Visit): VisitFacts {
 }
 
 /** The text of a visit's day-set, day-before and On my way, and the receipt email, each dated by the visit's own day and time and left out while that moment has not come. */
-export function messagesOfVisit(v: Visit, optOut: boolean, now = SAMPLE_NOW): Message[] {
+function messagesOfVisit(v: Visit, optOut: boolean, now = SAMPLE_NOW): Message[] {
   const c = worldClient(v.clientId)
   if (!c || !v.scheduledOn) return []
   const base = { origin: ORIGIN, firstName: c.firstName, accountUrl: `${ORIGIN}/account`, signInUrl: `${ORIGIN}/account/sign-in` }
@@ -86,7 +86,7 @@ const CONVERSATIONS: Message[] = [
 export const INITIALLY_READ: readonly string[] = ["c19", "c100", "c65"]
 
 /** Every message of the world, oldest first. The day-before text to Paul is the one the carrier filtered (the carrier filtered it). */
-export function worldMessages(now = SAMPLE_NOW): Message[] {
+function worldMessages(now = SAMPLE_NOW): Message[] {
   const seen = new Set<string>()
   const generated = [...MESSAGE_VISITS]
     .sort((a, b) => (a.scheduledOn ?? "").localeCompare(b.scheduledOn ?? ""))

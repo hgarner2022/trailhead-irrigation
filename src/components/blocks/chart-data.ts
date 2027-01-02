@@ -13,7 +13,7 @@ export interface YearSeries {
   data: MonthTotal[]
 }
 
-export type MonthRow = { month: string } & Record<string, number | string>
+type MonthRow = { month: string } & Record<string, number | string>
 
 export const yearKey = (year: number) => `y${year}`
 
@@ -48,7 +48,7 @@ export function describeBars(years: number[], months: number[] = SEASON_MONTHS):
 /** the label's type size for periods `band` px wide: a step smaller where twelve months share a phone's width */
 export const labelSize = (band: number) => (band < 28 ? 10 : 11)
 /** the clear space kept between two labels, in px */
-export const LABEL_GAP_PX = 3
+const LABEL_GAP_PX = 3
 /** the width of a label in px, in the display face (Outfit) with tabular figures, measured in the browser Dec 27 2026: a figure, "$" or "k" is 0.6 em, a comma or a point 0.3 em */
 export const labelWidth = (text: string, size = 11) => Math.ceil([...text].reduce((n, c) => n + (c === "," || c === "." ? 0.3 : 0.6), 0) * size)
 

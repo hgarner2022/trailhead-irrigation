@@ -23,7 +23,7 @@ export interface MessageActions {
   unreadCount: () => Promise<Outcome<number>>
 }
 
-export interface MessagesContextValue {
+interface MessagesContextValue {
   actions: MessageActions
   unread: number
   setUnread: (next: number | ((now: number) => number)) => void

@@ -29,7 +29,7 @@ import { dayOfVisit, timeWords } from "./visit-panel-model"
 // No React, no I/O. Every word is one the prototype or the money words already use.
 
 export type ApiInvoiceRow = z.infer<typeof InvoiceRowOut>
-export interface ApiQuoteRow {
+interface ApiQuoteRow {
   id: string
   number: string
   state: "draft" | "sent" | "approved" | "declined" | "replaced" | "archived"
@@ -50,7 +50,7 @@ export interface ApiReply {
 export const repliesOf = (customerId: string, replies: readonly ApiReply[]): Message[] =>
   replies.filter((r) => r.direction === "in").map((r) => ({ id: r.id, clientId: customerId, channel: "sms", kind: "note", body: r.body, at: r.at, status: "delivered", direction: "in" }))
 
-export interface CustomerPageInput {
+interface CustomerPageInput {
   /** the customer's row in the admin's shaped data */
   client: Client
   /** the shaped data (the customer's jobs, visits, passes and messages are taken from it) */
@@ -105,7 +105,7 @@ const paymentHow = (p: AdminPayment): string => {
 }
 
 /** Every payment of the customer's jobs, a refund as a negative row under the payment it reverses, newest first by the page. */
-export function paymentRowsOf(jobs: readonly SoldJob[], titles: ReadonlyMap<string, string>, invoices: readonly ApiInvoiceRow[], tech: boolean): CustomerPaymentRow[] {
+function paymentRowsOf(jobs: readonly SoldJob[], titles: ReadonlyMap<string, string>, invoices: readonly ApiInvoiceRow[], tech: boolean): CustomerPaymentRow[] {
   if (tech) return []
   const all = jobs.flatMap((j) => (j.payments ?? []).map((p) => ({ p, job: j })))
   const refunded = new Set(all.filter(({ p }) => p.refundsPaymentId && p.status === "succeeded").map(({ p }) => p.refundsPaymentId!))

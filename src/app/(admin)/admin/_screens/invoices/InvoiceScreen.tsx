@@ -31,7 +31,7 @@ import { INVOICE_PILL, invoicePageHeading, type InvoicePageData } from "./invoic
 const scrollTo = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
 type Dialog = "remind" | "collect" | "resend" | "cancel" | null
 
-export interface InvoiceScreenProps {
+interface InvoiceScreenProps {
   invoice: InvoicePageData
   actions: InvoiceActions
   initialDialog?: Dialog

@@ -11,7 +11,7 @@ import type { PhotoItem } from "./types"
 
 export type AddPhotoResult = { ok: true; photo: PhotoItem } | { ok: false; message: string }
 
-export interface AddPhotoOptions {
+interface AddPhotoOptions {
   visitId: string
   /** a text's link token, for a customer who opened the visit page by the link (no sign-in) */
   link?: string
@@ -24,7 +24,7 @@ export interface AddPhotoOptions {
 const KNOWN = new Set<string>(Object.values(PHOTO_WORDS))
 
 /** The sentence an upload error earns: the server's own when it is one of ours, else "Upload failed. Try again." */
-export const uploadWords = (error: unknown): string => (error instanceof Error && KNOWN.has(error.message) ? error.message : PHOTO_WORDS.uploadFailed)
+const uploadWords = (error: unknown): string => (error instanceof Error && KNOWN.has(error.message) ? error.message : PHOTO_WORDS.uploadFailed)
 
 async function sendToStore(file: File, visitId: string, link?: string): Promise<string> {
   const blob = await upload(`${photoFolder(visitId)}${safeFileName(file.name)}`, file, {

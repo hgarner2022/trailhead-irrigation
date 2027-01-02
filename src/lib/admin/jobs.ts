@@ -25,7 +25,7 @@
  * note; Routed is a start time in the Time column, not a state. `statesOf` derives both from the same row.
  */
 import type { TaxRule } from "@/lib/jobs/tax"
-import { isPaid, jobMoney as jobMoneyWords, METHOD_WORDS, paidTotal, refundedInFull, visitMoney, type MoneyInvoice, type MoneyPayment } from "@/lib/money/words"
+import { isPaid, jobMoney as jobMoneyWords, paidTotal, refundedInFull, visitMoney, type MoneyInvoice, type MoneyPayment } from "@/lib/money/words"
 import { addDays, dayOf } from "./calendar"
 import { TIME_ZONE, shortDate } from "./format"
 import type { AdminData, AdminInvoice, AdminPayment, JobLine, Pass, PassVisit, SoldJob, Visit, VisitStatus } from "./types"
@@ -43,7 +43,6 @@ export const JOB_WORDS: Record<JobState, string> = {
   skipped: "Skipped",
 }
 
-export const LATE_WORD = "Late"
 /** A visit somebody is on the way to or working at: On my way was pressed (owner, Dec 3 2026: Unscheduled, Scheduled, Late, Active, Complete). */
 export const ACTIVE_WORD = "Active"
 
@@ -52,11 +51,11 @@ export type MoneyState = "not-yet" | "paid" | "owed" | "bill-sent" | "failed" | 
 
 export const WORK_WORDS: Record<WorkState, string> = { "needs-a-day": "Unscheduled", scheduled: "Scheduled", done: "Complete", "not-done": "Not complete", cancelled: "Canceled" }
 export const MONEY_WORDS: Record<MoneyState, string> = { "not-yet": "", paid: "Paid", owed: "Unpaid", "bill-sent": "Invoice sent", failed: "Failed", refunded: "Refunded" }
-export { METHOD_WORDS }
+
 export const REASON_WORDS: Record<string, string> = { "could-not-get-in": "could not get in", "no-water": "no water on", "customer-asked-to-wait": "customer asked to wait", other: "something else" }
 
 /** What the two pills and the small note say about one visit. */
-export interface VisitStates {
+interface VisitStates {
   work: WorkState
   money: MoneyState
   /** "Paid, check" for a paid visit, else the money word */
@@ -179,7 +178,7 @@ const CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: TIME_ZONE, hour: "num
 export const clockWords = (instant: string): string => CLOCK.format(new Date(instant)).replace(/\s+/g, " ").toLowerCase()
 
 /** "Active since 9:12 am": the exact Mountain time On my way was pressed. */
-export function activeSince(startedAt: string): string {
+function activeSince(startedAt: string): string {
   return `${ACTIVE_WORD} since ${clockWords(startedAt)}`
 }
 
@@ -290,7 +289,7 @@ export function dayWords(visit: PassVisit | undefined): string {
   return visit.startTime ? `${short}, ${windowLabel(visit.startTime, visit.windowMinutes)}` : short
 }
 
-export interface JobCounts {
+interface JobCounts {
   /** jobs of active passes with no day */
   needsDay: number
   /** done jobs whose charge did not go through */
