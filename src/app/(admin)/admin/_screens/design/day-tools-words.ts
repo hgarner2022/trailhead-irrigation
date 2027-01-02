@@ -1,7 +1,7 @@
 import { longDay } from "@/lib/admin/format"
 import { visitsWords } from "./schedule-prototype-model"
 
-// The words of Close this day and Move this day's visits (prototype, docs/plans/2027-01-01-close-a-day-research.md). Not approved yet: Hannah reviews them in Storybook. One place, so a change
+// The words of Close this day and Move this day's visits (docs/plans/2027-01-01-close-a-day-research.md; built on Hannah's "Yes, build it", Jan 1 2027). One place, so a change
 // of a word is one edit. Pure.
 
 export const CLOSED_WORD = "Closed"

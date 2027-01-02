@@ -4,6 +4,8 @@ January 1, 2027. A Storybook prototype exists (Screens / Schedule prototype / Cl
 
 Her answer to the question at the end (Jan 1): **both choices**, a day she picks and Unscheduled. Her second answer (Jan 1): **yes, one press may text them all.** Keep "Move and text the customers"; each customer gets the text for their own visit. "Move without texting" stays under the arrow.
 
+**Built Jan 1, 2027** (her "Yes, build it"): live on the Schedule's Day view for an admin. How it works is in `docs/notes/schedule.md`.
+
 ## The problem
 
 It rains, or Ryan is sick, or it is a holiday. Today the office has two gaps:

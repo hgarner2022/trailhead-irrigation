@@ -5,7 +5,7 @@ import { SchedulePrototype } from "./SchedulePrototype"
 import { DAY_TOOLS } from "./day-tools-words"
 import { pickDay } from "@/components/blocks/day-calendar-kit"
 
-// Close this day and Move this day's visits: the PROTOTYPE for the owner's review (docs/plans/2027-01-01-close-a-day-research.md). Over the walkthrough's calendar: today is Thursday, Nov 12
+// Close this day and Move this day's visits: the screens as reviewed, on sample data (docs/plans/2027-01-01-close-a-day-research.md). Over the walkthrough's calendar: today is Thursday, Nov 12
 // 2026 and the day shown is Friday, Nov 13, which it rains on. The day's heading has a small menu. Closing a day moves nothing and tells nobody; its visits then go where the person says:
 // to one day (each keeps its time and person, what that breaks is listed first) or into Unscheduled. The app picks no day. Each state at a laptop and at 375. Nothing is sent or saved.
 
