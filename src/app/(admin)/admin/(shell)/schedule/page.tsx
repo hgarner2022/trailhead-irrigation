@@ -5,6 +5,7 @@ import { jobUrl } from "@/lib/admin/links"
 import { visitActions } from "../visit-action-set"
 import { jobActions } from "../job-action-set"
 import { addTimeOff, removeTimeOff } from "../time-off-actions"
+import { closeDay, moveDay, openDay, putBackDay } from "../day-actions"
 import { ScheduleScreen, type ScheduleView } from "@/app/(admin)/admin/_screens/ScheduleScreen"
 import { MONEY_OPTIONS, WORK_OPTIONS, filterFrom } from "@/app/(admin)/admin/_screens/visits-model"
 import { getAdminData } from "@/lib/admin/data"
@@ -29,6 +30,9 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 
 // Week, Day, Month and List (the old Visits page): `?view=list` is the List, `?forJob=` keeps one job's visits there and `?money=` and `?work=` are its filters.
 // A record in the address (`?visit=`, `?job=`, `?customer=`) opens in the panel over whichever view this is.
+/** The Day view's menu, an admin's: Close this day, Open this day, Move this day's visits. */
+const dayActions = { close: closeDay, open: openDay, move: moveDay, putBack: putBackDay }
+
 export default async function SchedulePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const me = await requireAdmin()
   const raw = await searchParams
@@ -59,6 +63,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
       visitActions={visitActions}
       jobActions={jobActions}
       timeOffActions={timeOffActions}
+      {...(me.role === "tech" ? {} : { dayActions })}
       {...(jevAvailable() ? { jev: true as const } : {})}
     />
   )

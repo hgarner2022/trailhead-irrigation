@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ConfirmDialog } from "@/components/blocks/ConfirmDialog"
 import { DayCalendar } from "@/components/blocks/DayCalendar"
 import { FormRow } from "@/components/blocks/FormRow"
@@ -16,10 +16,11 @@ import { DAY_TOOLS, closeQuestion, moveCount } from "./day-tools-words"
 import { movableOn, placementProblems, visitsWords } from "./schedule-prototype-model"
 import type { Proto } from "./use-schedule-prototype"
 
-// Close this day and Move this day's visits: a PROTOTYPE for the owner's review (docs/plans/2027-01-01-close-a-day-research.md; Jobber's Move Visits, Housecall Pro's bulk reschedule). The Day
+// Close this day and Move this day's visits (docs/plans/2027-01-01-close-a-day-research.md; Jobber's Move Visits, Housecall Pro's bulk reschedule). The Day
 // view's heading gets a small menu. Closing a day moves nothing and tells nobody; a closed day is drawn Closed and no move may pick it. Moving a day's visits is the person's choice of where:
 // to one day (each visit keeps its time and its person; what that would break is listed first, in the words a single move uses) or into Unscheduled. The app never picks the days. The split
-// button is Move's own (text the customers, or move without texting). Nothing is sent or saved; the live Schedule never draws this (`dayTools` is the prototype's).
+// button is Move's own (text the customers, or move without texting). The component only dispatches: in Storybook the change stays on the calendar, on the live page `liveStore` sends it to the
+// API (an admin's; `dayTools` is set only for one). There the warnings are the server's own (`schedule.check`, asked a visit when a day is picked), never the browser's guess.
 
 type Open = null | "close" | "move"
 const NOTE_MAX = 140
@@ -34,7 +35,11 @@ export function ScheduleDayTools({ p, open: initial = null }: { p: Proto; /** a 
     <>
       <RowMore
         label={`More for ${shortDay(day)}`}
-        items={[closed ? { label: DAY_TOOLS.open, onSelect: () => p.dispatch({ type: "open-day", day }) } : { label: DAY_TOOLS.close, onSelect: () => setOpen("close") }, moving.length > 0 && { label: DAY_TOOLS.move, onSelect: () => setOpen("move") }]}
+        items={[
+          // a day that is closed every year is not one this menu opens
+          closed ? !state.closedYearly?.includes(day) && { label: DAY_TOOLS.open, onSelect: () => p.dispatch({ type: "open-day", day }) } : { label: DAY_TOOLS.close, onSelect: () => setOpen("close") },
+          moving.length > 0 && { label: DAY_TOOLS.move, onSelect: () => setOpen("move") },
+        ]}
       />
       <ConfirmDialog
         slot="close-day"
@@ -61,8 +66,22 @@ function MoveDayDialog({ p, onClose }: { p: Proto; onClose: () => void }) {
   const [where, setWhere] = useState<"day" | "unscheduled">("day")
   const [to, setTo] = useState<string | null>(null)
   const [note, setNote] = useState("")
+  const nameOf = (id: string, name: string) => state.meta[id]?.customer ?? name
   // what each visit would break on the chosen day, in a single move's words; the day's own visits move together, so they never clash with each other
-  const problems = to ? moving.flatMap((b) => placementProblems(state, p.people, { id: b.id, day: to, personId: b.personId, start: b.start, minutes: b.minutes, town: b.town, kind: b.kind }).slice(0, 1).map((line) => `${state.meta[b.id]?.customer ?? b.name}: ${line}`)) : []
+  const local = to && !p.dayCheck ? moving.flatMap((b) => placementProblems(state, p.people, { id: b.id, day: to, personId: b.personId, start: b.start, minutes: b.minutes, town: b.town, kind: b.kind }).slice(0, 1).map((line) => `${nameOf(b.id, b.name)}: ${line}`)) : []
+  // the live page asks the server, a visit at a time, when a day is picked; until every answer is in the move waits
+  const [asked, setAsked] = useState<{ day: string; lines: string[] } | null>(null)
+  const check = p.dayCheck
+  useEffect(() => {
+    if (!check || !to) return
+    let gone = false
+    void Promise.all(moving.map(async (b) => ((await check(b.id, { day: to, personId: b.personId, start: b.start }, b.minutes)) ?? []).slice(0, 1).map((line) => `${nameOf(b.id, b.name)}: ${line}`))).then((all) => !gone && setAsked({ day: to, lines: all.flat() }))
+    return () => { gone = true }
+    // the visits of the day do not change while the dialog is open
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [check, to])
+  const checking = Boolean(check && to && asked?.day !== to)
+  const problems = check ? (asked && asked.day === to ? asked.lines : []) : local
   const toDay = where === "day"
   return (
     <ConfirmDialog
@@ -74,12 +93,12 @@ function MoveDayDialog({ p, onClose }: { p: Proto; onClose: () => void }) {
       open
       onOpenChange={(next) => !next && onClose()}
       onConfirm={async (variant) => {
-        p.dispatch({ type: "move-day", day, to: toDay ? to : null, notified: variant === "text" })
+        p.dispatch({ type: "move-day", day, to: toDay ? to : null, notified: variant === "text", ...(variant === "text" && note.trim() ? { note: note.trim() } : {}) })
         return { ok: true }
       }}
       renderConfirm={
         toDay
-          ? ({ confirm, pending }) => <SplitButton label={DAY_TOOLS.moveAndText} menuLabel="More ways to move" disabled={pending || !to} onClick={() => confirm("text")} menu={[{ label: DAY_TOOLS.moveQuiet, disabled: note.trim() !== "", onSelect: () => confirm("quiet") }]} />
+          ? ({ confirm, pending }) => <SplitButton label={DAY_TOOLS.moveAndText} menuLabel="More ways to move" disabled={pending || !to || checking} onClick={() => confirm("text")} menu={[{ label: DAY_TOOLS.moveQuiet, disabled: note.trim() !== "", onSelect: () => confirm("quiet") }]} />
           : undefined
       }
     >

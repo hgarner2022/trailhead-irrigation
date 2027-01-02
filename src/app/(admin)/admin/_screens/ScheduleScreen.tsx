@@ -19,6 +19,7 @@ import type { TimeOffActions } from "./action-types"
 import { ScheduleTimeOff, type TimeOffTarget } from "./ScheduleTimeOff"
 import { Notice } from "@/components/blocks/Notice"
 import type { VisitActions } from "./visit-actions-types"
+import type { DayActions } from "./day-actions-types"
 import { hhmm, liveStore } from "./live-schedule-effects"
 import { NewJob } from "./NewJob"
 import { RecordHost, useOpenVisit } from "./RecordHost"
@@ -64,6 +65,8 @@ export interface ScheduleScreenProps {
   jobActions?: JobActions
   /** a person's time off, set from their name or their band: add and remove, server actions in the app. Without them (the catalog) a name is plain text */
   timeOffActions?: TimeOffActions
+  /** the Day view's menu (Close this day, Open this day, Move this day's visits): server actions in the app, handed to an admin only. Without them there is no menu */
+  dayActions?: DayActions
   /** Jev is on (docs/JEV.md): it may choose which of the engine's days an Unscheduled row recommends. A function is the catalog's pretend Jev */
   jev?: true | AskJevDays
 }
@@ -85,7 +88,7 @@ export function ScheduleScreen(props: ScheduleScreenProps) {
   )
 }
 
-function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, canCollect, ownPersonId, visitActions, jobActions, timeOffActions, jev }: ScheduleScreenProps) {
+function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob, defaultFilters, readOnly = false, canCollect, ownPersonId, visitActions, jobActions, timeOffActions, dayActions, jev }: ScheduleScreenProps) {
   const router = useRouter()
   const openVisit = useOpenVisit()
   const world = useMemo(() => scheduleWorldOf(data, today), [data, today])
@@ -96,7 +99,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
   }, [base, world])
   const dataRef = useRef(data)
   useEffect(() => { dataRef.current = data })
-  const store = useMemo(() => (visitActions ? liveStore(base, { actions: visitActions }) : base), [base, visitActions])
+  const store = useMemo(() => (visitActions ? liveStore(base, { actions: visitActions, day: dayActions }) : base), [base, visitActions, dayActions])
   /** New job is open; `day` is the day it was asked from (the Day view, an empty slot on the clock) */
   const [job, setJob] = useState<{ day?: string } | null>(null)
   const [texting, setTexting] = useState<string | null>(null)
@@ -145,6 +148,7 @@ function ScheduleBody({ data, today, defaultTab, defaultDay, defaultWeek, forJob
     view: defaultTab ?? "week",
     day: defaultDay ?? defaultWeek,
     address: true,
+    dayTools: Boolean(visitActions && dayActions) && !readOnly,
     listData: data,
     listToday: today,
     forJob,

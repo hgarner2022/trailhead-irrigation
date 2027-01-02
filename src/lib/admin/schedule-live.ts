@@ -10,6 +10,7 @@ import { visitLabel } from "@/lib/admin/visit-defaults"
 import { routePeople } from "@/lib/admin/people"
 import { placeOf } from "@/lib/admin/properties"
 import { cutoffDaysOf } from "@/lib/portal/change-day"
+import { closedDatesOf, closedDaysBetween } from "@/lib/settings/scheduling"
 import type { AdminData, BusyBlock, Client, Person, TimeOffItem, Visit } from "@/lib/admin/types"
 import { defaultMinutes } from "@/lib/scheduling/types"
 import { trayItems } from "@/app/(admin)/admin/_screens/schedule-model"
@@ -136,5 +137,10 @@ export function scheduleWorldOf(data: Pick<AdminData, "visits" | "clients" | "pa
     })
   }
   const now = nowIn(today)
-  return { today: now.day, now, people, ...(former.length ? { former: former.map((p) => p.id) } : {}), visits, meta, unscheduled, timeOff: [...timeOffOf(data.blocks ?? []), ...timeOffRowsOf(data.timeOff ?? [])], was: {}, ...(data.settings?.changeOnline ? { cutoffDays: cutoffDaysOf(data.settings) } : {}) }
+  // The company's closed days are the calendar's own "Closed" (its head and its band), so the whole-day busy rows the data carries for them (one a person) are left out here: one day, one band
+  const closedDates = closedDatesOf(data.settings)
+  const closed = closedDaysBetween(closedDates, addDays(now.day, -7), addDays(now.day, 400))
+  const isClosed = new Set(closed)
+  const timeOff = [...timeOffOf(data.blocks ?? []), ...timeOffRowsOf(data.timeOff ?? [])].filter((o) => !(o.start === null && isClosed.has(o.day)))
+  return { today: now.day, now, people, ...(former.length ? { former: former.map((p) => p.id) } : {}), visits, meta, unscheduled, timeOff, ...(closed.length ? { closed, closedYearly: closed.filter((d) => closedDates.yearly.includes(d.slice(5))) } : {}), was: {}, ...(data.settings?.changeOnline ? { cutoffDays: cutoffDaysOf(data.settings) } : {}) }
 }
