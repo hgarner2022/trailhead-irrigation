@@ -96,8 +96,11 @@ describe("the company's closed days", () => {
     }
     const out = await callApi(office(), scheduleCheck, { serviceKey: "repair", town: "Erie", personId: TECH, day: "2027-05-06", start: "10:00" } as never)
     expect(JSON.stringify(out)).toContain("is off")
-    const band = scheduleWorldOf(await getLiveAdminData(ctxFor(db, adminKey, NOW)), NOW).timeOff
-    expect(band.filter((o) => o.day === "2027-05-06").map((o) => o.personId)).toEqual(expect.arrayContaining([RYAN, TECH]))
+    // the Schedule draws the day as the company's own Closed (its head and one band), not as each person's time off
+    const world = scheduleWorldOf(await getLiveAdminData(ctxFor(db, adminKey, NOW)), NOW)
+    expect(world.closed).toEqual(expect.arrayContaining(["2027-05-06", "2027-05-12"]))
+    expect(world.closedYearly).toContain("2027-05-12")
+    expect(world.timeOff.filter((o) => o.day === "2027-05-06" && o.start === null)).toEqual([])
   })
   it("refuses a day that is not one, and keeps the list in order with no repeats", async () => {
     await expect(save("closedDates", { dates: ["2027-02-30"], yearly: [] })).rejects.toThrow()

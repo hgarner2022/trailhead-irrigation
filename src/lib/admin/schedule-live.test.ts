@@ -162,3 +162,18 @@ describe("an Unscheduled row's Preference", () => {
   })
 })
 
+
+describe("the company's closed days", () => {
+  it("are the calendar's own Closed: the world names them, says which come back every year, and drops the whole-day busy rows the data carries for them", () => {
+    const settings = { ...data.settings, closedDates: { dates: ["2026-11-13"], yearly: ["12-25"] } }
+    const blocks = [{ personId: "person_truck-1", title: "Closed", startAt: "2026-11-13T07:00:00Z", endAt: "2026-11-14T07:00:00Z" }, { personId: "person_truck-1", title: "Dentist", startAt: "2026-11-16T16:00:00Z", endAt: "2026-11-16T18:30:00Z" }]
+    const w = scheduleWorldOf({ ...withVisits([]), settings, blocks }, TODAY)
+    expect(w.closed).toEqual(["2026-11-13", "2026-12-25"])
+    expect(w.closedYearly).toEqual(["2026-12-25"])
+    expect(w.timeOff.map((o) => o.day)).toEqual(["2026-11-16"])
+  })
+
+  it("a world with none carries no closed days", () => {
+    expect(scheduleWorldOf(withVisits([]), TODAY).closed).toBeUndefined()
+  })
+})

@@ -115,8 +115,10 @@ export interface TimeOff {
   /** minutes from midnight; both null is the whole day */
   start: number | null
   end: number | null
+  /** the whole company is closed that day (a closed day is drawn as everyone's day off): the band says Closed, not a person's name */
+  closed?: boolean
 }
-export const timeOffLabel = (o: TimeOff, who: string): string => `${who} off ${o.start === null || o.end === null ? "all day" : hoursSpan(o.start, o.end)}`
+export const timeOffLabel = (o: TimeOff, who: string): string => o.closed ? "Closed" : `${who} off ${o.start === null || o.end === null ? "all day" : hoursSpan(o.start, o.end)}`
 /** "12 to 2 pm", "9:30 am to 12 pm". */
 export function hoursSpan(start: number, end: number): string {
   const f = (m: number, bare: boolean) => (m % 60 === 0 ? `${Math.floor(m / 60) % 12 || 12}${bare ? "" : Math.floor(m / 60) % 24 < 12 ? " am" : " pm"}` : clockWords(m, bare))
@@ -179,6 +181,7 @@ export function conflictFor(c: { id: string; day: string; personId: string; star
   const clash = blocks.find((b) => b.id !== c.id && b.day === c.day && b.personId === c.personId && b.start !== null && !b.planned && overlaps(c.start!, end, b.start, b.start + b.minutes))
   if (clash) return `${who} has ${clash.title} at ${clockWords(clash.start!)}.`
   const away = off.find((o) => o.day === c.day && o.personId === c.personId && (o.start === null || o.end === null || overlaps(c.start!, end, o.start, o.end)))
+  if (away?.closed) return "That day is closed."
   if (away) return `${who} is off ${away.start === null || away.end === null ? "all day" : hoursSpan(away.start, away.end)}.`
   return null
 }

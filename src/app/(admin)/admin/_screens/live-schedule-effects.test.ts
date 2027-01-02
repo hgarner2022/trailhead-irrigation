@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import { protoStateOf, type ProtoWorld } from "./design/schedule-prototype-model"
 import { createWorldStore } from "./design/schedule-world-store"
 import type { VisitActions } from "./visit-actions-types"
+import type { DayActions } from "./day-actions-types"
 import { hhmm, liveStore } from "./live-schedule-effects"
 
 const RYAN = "p1"
@@ -126,5 +127,59 @@ describe("hhmm", () => {
     store.dispatch({ type: "undo" })
     await settle()
     expect(actions.putBack).toHaveBeenCalledWith("v1", { day: "2026-11-13", personId: RYAN, startTime: "09:00", notified: false })
+  })
+})
+
+describe("the live Schedule's day menu", () => {
+  const moved = (ids: string[]) => ({ ok: true as const, data: { moved: ids, failed: [] as { id: string; message: string }[] } })
+  function day(over: Partial<DayActions> = {}) {
+    const actions = { move: vi.fn(), edit: vi.fn(async () => ok), putBack: vi.fn(async () => ok) } as unknown as VisitActions
+    const acts = { close: vi.fn(async () => ok), open: vi.fn(async () => ok), move: vi.fn(async (m: { id: string }[]) => moved(m.map((x) => x.id))), putBack: vi.fn(async (r: { id: string }[]) => moved(r.map((x) => x.id))), ...over } as unknown as DayActions
+    const store = liveStore(createWorldStore(() => protoStateOf(world)), { actions, day: acts })
+    return { actions, acts, store }
+  }
+
+  it("Close this day shows Closed at once and saves it; a refusal opens the day again and says why", async () => {
+    const { acts, store } = day()
+    store.dispatch({ type: "close-day", day: "2026-11-12" })
+    expect(store.getSnapshot().closed).toEqual(["2026-11-12"])
+    await settle()
+    expect(acts.close).toHaveBeenCalledWith("2026-11-12")
+    const refused = day({ close: vi.fn(async () => ({ ok: false as const, message: "This is for an admin" })) })
+    refused.store.dispatch({ type: "close-day", day: "2026-11-12" })
+    await settle()
+    expect(refused.store.getSnapshot().closed).toEqual([])
+    expect(refused.store.getSnapshot().toast?.message).toBe("This is for an admin")
+  })
+
+  it("Move this day's visits is one call: each visit with its own time and person, texting only when the button said so, with the line", async () => {
+    const { acts, actions, store } = day()
+    store.dispatch({ type: "move-day", day: "2026-11-12", to: "2026-11-16", notified: true, note: "Rained out today" })
+    await settle()
+    expect(acts.move).toHaveBeenCalledTimes(1)
+    expect(acts.move).toHaveBeenCalledWith([{ id: "v1", personId: RYAN, startTime: "09:00" }, { id: "v2", personId: RYAN, startTime: null }], "2026-11-16", { notify: true, note: "Rained out today" })
+    expect(actions.move).not.toHaveBeenCalled()
+    // Undo is one call too, and texts again because the move did
+    store.dispatch({ type: "undo" })
+    await settle()
+    expect(acts.putBack).toHaveBeenCalledWith([{ id: "v1", day: "2026-11-12", personId: RYAN, startTime: "09:00", notified: true }, { id: "v2", day: "2026-11-12", personId: RYAN, startTime: null, notified: true }])
+  })
+
+  it("a quiet move texts nobody, and into Unscheduled comes back to its day on Undo", async () => {
+    const { acts, store } = day()
+    store.dispatch({ type: "move-day", day: "2026-11-12", to: null, notified: true })
+    await settle()
+    expect(acts.move).toHaveBeenCalledWith(expect.any(Array), null, { notify: false })
+    expect(store.getSnapshot().visits).toHaveLength(0)
+    store.dispatch({ type: "undo" })
+    await settle()
+    expect(acts.putBack).toHaveBeenCalledWith([{ id: "v1", day: "2026-11-12", personId: RYAN, startTime: "09:00", notified: false }, { id: "v2", day: "2026-11-12", personId: RYAN, startTime: null, notified: false }])
+  })
+
+  it("says the API's words for a visit that stayed", async () => {
+    const { store } = day({ move: vi.fn(async () => ({ ok: true as const, data: { moved: ["v2"], failed: [{ id: "v1", message: "This visit is complete." }] } })) })
+    store.dispatch({ type: "move-day", day: "2026-11-12", to: "2026-11-16" })
+    await settle()
+    expect(store.getSnapshot().toast?.message).toBe("Andrea Reyes: This visit is complete.")
   })
 })

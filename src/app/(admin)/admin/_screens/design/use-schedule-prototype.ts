@@ -31,7 +31,7 @@ export type Dialog =
 
 export interface ProtoInitial {
   view?: View
-  day?: string
+  day?: string; /** the Day view's menu, Close this day and Move this day's visits (docs/plans/2027-01-01-close-a-day-research.md); the live page sets it for an admin */ dayTools?: boolean
   panels?: { unscheduled?: boolean; map?: boolean }
   selectedId?: string
   dialog?: Dialog
@@ -288,7 +288,7 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
     shown, hidden, togglePerson, mapPick, setMapPick,
     state, store, dispatch, people, wide, peekFloats, view, setView: changeView, day, setDay, panels, setPanel, togglePanel, hoverId, setHoverId, selectedId, setSelectedId, dialog, setDialog,
     moneyOf: init.moneyOf, live: init.live, listData: init.listData, listToday: init.listToday, forJob: init.forJob, listFilters: init.listFilters, keys, openDay, notify, now: world.now, today, cutoffDays: world.cutoffDays, toastSeconds: init.toastSeconds, jobs, bestFor, schedule,
-    worklistInit: init.worklist,
+    worklistInit: init.worklist, dayTools: init.dayTools === true, dayCheck: liveCheck,
     /** from 1280 the open map takes the calendar's place, at the calendar's size; below it the map is its own sheet */
     mapLarge: wide && panels.map,
     commit, move, onMove, onResize, onDropExternal, onSelect, closePeek, openJob, markDone, onNewJob: init.onNewJob, onOpenSettings: init.onOpenSettings, timeOffFor: init.timeOffFor,

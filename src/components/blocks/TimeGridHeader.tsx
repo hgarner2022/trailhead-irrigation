@@ -73,7 +73,7 @@ export function DayHead({ column, people, colourOf, variant = "week", onOpenDay,
       <span aria-hidden>{column.mark.label}</span>
     </span>
   )
-  const chipEl = chip && <span data-slot="day-count" className={cn("type-admin-dense truncate tabular-nums", chip === "Full" ? "font-semibold text-warning-ink" : "text-muted-foreground")}>{chip}</span>
+  const chipEl = chip && <span data-slot="day-count" className={cn("type-admin-dense truncate tabular-nums", chip === "Full" ? "font-semibold text-warning-ink" : chip === "Closed" ? "font-semibold text-navy" : "text-muted-foreground")}>{chip}</span>
   if (variant === "week") {
     const lines = dayDetailLines(column, people)
     const trigger = onOpenDay ? (

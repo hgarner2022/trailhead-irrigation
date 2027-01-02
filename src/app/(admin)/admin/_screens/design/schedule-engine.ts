@@ -225,7 +225,7 @@ export function placeProblems(cal: Calendar, p: Place): string[] {
   for (const o of cal.timeOff) {
     if (o.day !== p.day || o.personId !== p.personId) continue
     const whole = o.start === null || o.end === null
-    if (whole || (p.start < o.end! && o.start! < end)) out.push(`${who} is off ${whole ? "all day" : hoursSpan(o.start!, o.end!)}.`)
+    if (whole || (p.start < o.end! && o.start! < end)) out.push(o.closed ? "That day is closed." : `${who} is off ${whole ? "all day" : hoursSpan(o.start!, o.end!)}.`)
   }
   if (out.length === 0) {
     // the room two visits need between them for the drive (the offer rule's `gap`)
