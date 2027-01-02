@@ -96,17 +96,12 @@ describe("callApi", () => {
       input: z.object({}), output: z.object({ ok: z.boolean() }),
       async run() { return { ok: true } },
     })
-    const ownPass = defineHandler({
-      name: "test.ownPass", method: "GET", path: "/pass/{id}", scope: "read", checkout: "own-pass", summary: "Own pass",
-      input: z.object({ id: z.string() }), output: z.object({ ok: z.boolean() }),
-      async run() { return { ok: true } },
-    })
     const closed = defineHandler({
       name: "test.closed", method: "GET", path: "/closed", scope: "read", summary: "Needs a scope",
       input: z.object({}), output: z.object({ ok: z.boolean() }),
       async run() { return { ok: true } },
     })
-    const visitor = (extra: { invoiceId?: string; passId?: string } = {}) => ({ kind: "public" as const, id: "checkout" as const, organizationId: ORG, scopes: ["checkout"] as ["checkout"], ...extra })
+    const visitor = (extra: { invoiceId?: string } = {}) => ({ kind: "public" as const, id: "checkout" as const, organizationId: ORG, scopes: ["checkout"] as ["checkout"], ...extra })
 
     it("reads only the invoice its link opened", async () => {
       const ctx = ctxFor(db, visitor({ invoiceId: "inv-1" }))
@@ -115,27 +110,16 @@ describe("callApi", () => {
     })
     it("refuses a visitor with no invoice, for any id", async () => {
       await expect(callApi(ctxFor(db, visitor()), bill, { id: "inv-1" })).rejects.toMatchObject({ code: "forbidden" })
-      await expect(callApi(ctxFor(db, visitor({ passId: "p1" })), bill, { id: "p1" })).rejects.toMatchObject({ code: "forbidden" })
     })
-    it("refuses a visitor with an invoice every other handler: the checkout's, own-pass, and any that needs a scope", async () => {
+    it("refuses a visitor with an invoice every other handler: the checkout's and any that needs a scope", async () => {
       const ctx = ctxFor(db, visitor({ invoiceId: "inv-1" }))
       await expect(callApi(ctx, open, {})).rejects.toMatchObject({ code: "forbidden" })
-      await expect(callApi(ctx, ownPass, { id: "inv-1" })).rejects.toMatchObject({ code: "forbidden" })
       await expect(callApi(ctx, closed, {})).rejects.toMatchObject({ code: "forbidden" })
       await expect(callApi(ctx, read, { n: 1 })).rejects.toMatchObject({ code: "forbidden" })
     })
     it("leaves the checkout visitor as it was", async () => {
       await expect(callApi(ctxFor(db, visitor()), open, {})).resolves.toEqual({ ok: true })
-      await expect(callApi(ctxFor(db, visitor({ passId: "p1" })), ownPass, { id: "p1" })).resolves.toEqual({ ok: true })
       await expect(callApi(ctxFor(db, visitor()), closed, {})).rejects.toMatchObject({ code: "forbidden" })
-    })
-    it("lets a visitor's pass id and the call's id each be the job's id or the old pass id, and refuses any other pass", async () => {
-      await expect(callApi(ctxFor(db, visitor({ passId: "p1" })), ownPass, { id: "job_p1" })).resolves.toEqual({ ok: true })
-      await expect(callApi(ctxFor(db, visitor({ passId: "job_p1" })), ownPass, { id: "p1" })).resolves.toEqual({ ok: true })
-      await expect(callApi(ctxFor(db, visitor({ passId: "job_p1" })), ownPass, { id: "job_p1" })).resolves.toEqual({ ok: true })
-      await expect(callApi(ctxFor(db, visitor({ passId: "p1" })), ownPass, { id: "p2" })).rejects.toMatchObject({ code: "forbidden" })
-      await expect(callApi(ctxFor(db, visitor({ passId: "p1" })), ownPass, { id: "job_p2" })).rejects.toMatchObject({ code: "forbidden" })
-      await expect(callApi(ctxFor(db, visitor({ passId: "no-such-pass" })), ownPass, { id: "no-such-pass" })).rejects.toMatchObject({ code: "forbidden" })
     })
   })
 })

@@ -80,8 +80,8 @@ const PASS_REVIEWS = reviewsFor("value", 3)
 
 export default async function SeasonPassPage() {
   const p = (await loadSiteFacts()).prices
-  // The card's button, through the one booking helper (src/lib/booking-links.ts): today the checkout (SEASON_PASS_CHECKOUT) or /contact; with
-  // APP_BOOKING_LINKS on, the booking form's Season Pass. The checkout and the form open on the zones chosen; /contact does not take them.
+  // The card's button, through the one booking helper (src/lib/booking-links.ts): /contact, or with
+  // APP_BOOKING_LINKS on, the booking form's Season Pass. The form opens on the zones chosen; /contact does not take them.
   const reserve = seasonPassLink(await loadBookLinks())
   const FAQS = faqs(p)
   const schema = {

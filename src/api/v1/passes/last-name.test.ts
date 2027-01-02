@@ -3,9 +3,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { eq, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
-import type { PublicPrincipal } from "@/lib/auth/types"
 import { callApi } from "../../core/call"
-import { apiDb, ctxFor, ORG, readKey, writeKey } from "../../test-helpers"
+import { apiDb, ctxFor, readKey, writeKey } from "../../test-helpers"
 import { customersCreate, customersGet, customersList, customersUpdate } from "../customers/handlers"
 import { passesCreate, passesGet } from "./handlers"
 
@@ -18,16 +17,13 @@ vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<ty
 let db: TestDb
 beforeAll(async () => {
   db = await apiDb()
-  // the legacy checkout is open: its handlers refuse the anonymous caller while SEASON_PASS_CHECKOUT is off
-  vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
   reachable.mockResolvedValue(true)
 })
 afterAll(() => db.close())
 
-const visitor: PublicPrincipal = { kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"] }
 const NOW = "2026-12-01T17:00:00Z"
 const property = { address: "5 Pine St", town: "Erie", state: "CO", zip: "80516" } as const
-const make = (customer: Record<string, unknown>, principal: Parameters<typeof ctxFor>[1] = visitor) =>
+const make = (customer: Record<string, unknown>, principal: Parameters<typeof ctxFor>[1] = writeKey) =>
   callApi(ctxFor(db, principal, NOW), passesCreate, { customer, property, zones: 8 } as never)
 const customerOf = async (email: string) => (await db.select().from(s.customer).where(sql`lower(${s.customer.email}) = ${email}`))[0]!
 
@@ -38,14 +34,7 @@ describe("passes.create stores the last name", () => {
     expect(row).toMatchObject({ firstName: "Hannah", lastName: "O'Brien-Van der Berg" })
     // The pass and its emails keep the first name; the full name rides on the customer the admin reads.
     expect(pass.firstName).toBe("Hannah")
-    expect(pass.customer).toBeUndefined()
     expect(await callApi(ctxFor(db, writeKey, NOW), passesGet, { id: pass.id })).toMatchObject({ firstName: "Hannah", customer: { firstName: "Hannah", lastName: "O'Brien-Van der Berg" } })
-  })
-
-  it("is required of the checkout: a visitor without a last name is sent back to the contact step", async () => {
-    await expect(make({ firstName: "Nolast", email: "lastname2@example.com", phone: "3035550112" })).rejects.toMatchObject({ code: "invalid", issues: [{ path: "reason", message: "contact" }] })
-    await expect(make({ firstName: "Nolast", lastName: "   ", email: "lastname2@example.com", phone: "3035550112" })).rejects.toMatchObject({ code: "invalid" })
-    expect(await db.select().from(s.customer).where(sql`lower(${s.customer.email}) = 'lastname2@example.com'`)).toHaveLength(0)
   })
 
   it("is not required of a key with the write scope, for the pass an admin makes by hand", async () => {
@@ -53,25 +42,14 @@ describe("passes.create stores the last name", () => {
     expect(pass.customer?.lastName).toBeNull()
   })
 
-  it("fills in a last name nobody had recorded, and never rewrites one that is there", async () => {
-    await make({ firstName: "Sam", email: "lastname4@example.com", phone: "3035550113" }, writeKey)
-    expect((await customerOf("lastname4@example.com")).lastName).toBeNull()
-    await make({ firstName: "Sam", lastName: "mason", email: "lastname4@example.com", phone: "3035550113" })
-    expect((await customerOf("lastname4@example.com")).lastName).toBe("Mason")
-    // Anyone can type an email: a second checkout by email alone does not rename the customer.
-    await make({ firstName: "Sam", lastName: "Someoneelse", email: "lastname4@example.com", phone: "3035550113" })
-    expect((await customerOf("lastname4@example.com")).lastName).toBe("Mason")
-  })
-
-  it("lets the checkout that holds the pass id correct the name it typed", async () => {
+  it("lets a second call that holds the pass id correct the name", async () => {
     const first = await make({ firstName: "Pat", lastName: "Tyop", email: "lastname5@example.com", phone: "3035550114" })
-    await callApi(ctxFor(db, { ...visitor, passId: first.id }, NOW), passesCreate, { passId: first.id, customer: { firstName: "Pat", lastName: "Typo-fixed", email: "lastname5@example.com", phone: "3035550114" }, property, zones: 8 } as never)
+    await callApi(ctxFor(db, writeKey, NOW), passesCreate, { passId: first.id, customer: { firstName: "Pat", lastName: "Typo-fixed", email: "lastname5@example.com", phone: "3035550114" }, property, zones: 8 } as never)
     expect((await customerOf("lastname5@example.com")).lastName).toBe("Typo-Fixed")
   })
 
-  it("shows the full name to the admin session and keeps the contact details from the visitor", async () => {
+  it("shows the full name to a write key and keeps the contact details from a read key", async () => {
     const pass = await make({ firstName: "Quinn", lastName: "Reed", email: "lastname6@example.com", phone: "3035550115" })
-    expect(pass.customer).toBeUndefined()
     const seen = await callApi(ctxFor(db, writeKey, NOW), passesGet, { id: pass.id })
     expect(seen.customer).toMatchObject({ firstName: "Quinn", lastName: "Reed", email: "lastname6@example.com" })
     const read = await callApi(ctxFor(db, readKey, NOW), passesGet, { id: pass.id })

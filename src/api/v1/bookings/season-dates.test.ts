@@ -54,7 +54,6 @@ const inside = (kind: Kind, days: string[]) => {
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
   vi.stubEnv("APP_BOOKING_FORM", "on")
-  vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
   db = await apiDb()
   // a person's own season is theirs, not a service's date: everyone works all year here
   await db.update(s.person).set({ seasonStart: null, seasonEnd: null } as never)
@@ -91,7 +90,7 @@ describe("the dates saved in Settings, on every surface", () => {
   it("the days offered: a one-off's, the checkout's and the Season Pass form's", async () => {
     const [turnOn] = await db.select().from(s.service).where(and(eq(s.service.organizationId, ORG), eq(s.service.kind, "turn-on")))
     inside("turn-on", (await callApi(asVisitor(), scheduleSlots, { service: turnOn!.key, town: "Erie", from: "2027-03-01", days: 60 })).data.map((d) => d.day))
-    for (const kind of ["turn-on", "inspection", "blowout"] as const) inside(kind, (await callApi(asVisitor(), scheduleOfferDays, { town: "Erie", kind, season: 2027, zones: 8 })).days.map((d) => d.day))
+    for (const kind of ["turn-on", "inspection", "blowout"] as const) inside(kind, (await callApi(office(), scheduleOfferDays, { town: "Erie", kind, season: 2027, zones: 8 })).days.map((d) => d.day))
     inside("turn-on", (await callApi(asVisitor(), bookingsPassDays, { kind: "turn-on", town: "Erie", zones: 8 })).data.map((d) => d.day))
   })
 
@@ -131,10 +130,10 @@ describe("the dates saved in Settings, on every surface", () => {
   })
 
   it("the legacy checkout and the office's sale sell by the same dates", async () => {
-    const legacy = await callApi(asVisitor(), passesCreate, { customer: { firstName: "Lee", lastName: "Legacy", email: "legacy@example.com", phone: "(303) 555-0102" }, property: { address: "1 Legacy St", town: "Erie", state: "CO", zip: "80516" }, zones: 8 })
+    const legacy = await callApi(office(), passesCreate, { customer: { firstName: "Lee", lastName: "Legacy", email: "legacy@example.com", phone: "(303) 555-0102" }, property: { address: "1 Legacy St", town: "Erie", state: "CO", zip: "80516" }, zones: 8 })
     expect(await windowsOf(legacy.id)).toEqual({ "turn-on": "March", blowout: "August" })
     // the seed would still sell a turn-on on April 10; the saved window closed on March 31
-    const late = await callApi(asVisitor("2027-04-10T15:00:00Z"), passesCreate, { customer: { firstName: "Lou", lastName: "Late", email: "late@example.com", phone: "(303) 555-0103" }, property: { address: "2 Legacy St", town: "Erie", state: "CO", zip: "80516" }, zones: 8 })
+    const late = await callApi(office("2027-04-10T15:00:00Z"), passesCreate, { customer: { firstName: "Lou", lastName: "Late", email: "late@example.com", phone: "(303) 555-0103" }, property: { address: "2 Legacy St", town: "Erie", state: "CO", zip: "80516" }, zones: 8 })
     expect(Object.keys(await windowsOf(late.id))).toEqual(["blowout"])
     const sold = await callApi(office("2027-04-10T15:00:00Z"), passesSell, { newCustomer: { firstName: "Ora", lastName: "Office", email: "ora@example.com", phone: "(303) 555-0104", property: { address: "3 Legacy St", town: "Erie", state: "CO", zip: "80516" } }, zones: 8, paysBy: "at-visit", termsAccepted: true })
     expect(await windowsOf(sold.id)).toEqual({ blowout: "August" })
@@ -143,7 +142,7 @@ describe("the dates saved in Settings, on every surface", () => {
   it("the season rolls on the saved day", async () => {
     expect((await callApi(office(NOW), reportsSeasonPass, {})).season).toBe(2027)
     expect((await callApi(office(AFTER_ROLL), reportsSeasonPass, {})).season).toBe(2028)
-    const next = await callApi(asVisitor(AFTER_ROLL), passesCreate, { customer: { firstName: "Nia", lastName: "Next", email: "next@example.com", phone: "(303) 555-0105" }, property: { address: "4 Legacy St", town: "Erie", state: "CO", zip: "80516" }, zones: 8 })
+    const next = await callApi(office(AFTER_ROLL), passesCreate, { customer: { firstName: "Nia", lastName: "Next", email: "next@example.com", phone: "(303) 555-0105" }, property: { address: "4 Legacy St", town: "Erie", state: "CO", zip: "80516" }, zones: 8 })
     expect(next.season).toBe(2028)
     expect((await buyInForm(AFTER_ROLL, [], { "turn-on": "recommended", blowout: "recommended" })).season).toBe(2028)
   })
@@ -164,7 +163,7 @@ describe("the dates saved in Settings, on every surface", () => {
     await db.update(s.organization).set({ settings: { ...org!.settings, windows: defaultWindows(2025) } }).where(eq(s.organization.id, ORG))
     await db.update(s.service).set({ bookableFrom: null, bookableTo: null }).where(eq(s.service.id, large!.id))
     try {
-      inside("turn-on", (await callApi(asVisitor(), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 16 })).days.map((d) => d.day))
+      inside("turn-on", (await callApi(office(), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 16 })).days.map((d) => d.day))
       // and what an agent reads of the organization is this season's run of the saved dates, not the year they were first typed in
       const { windows } = (await callApi(office(), organizationGet, {})).settings
       expect(windows).toEqual([

@@ -1,49 +1,12 @@
 import "server-only"
 import { resolveMx } from "node:dns/promises"
-import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm"
+import { and, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm"
 import { atomically } from "@/db/atomic"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
-import { passRecordOf } from "./record"
-import { canContinue, initialState, STEPS, type CheckoutState } from "@/lib/pass/checkout-state"
-import type { ServiceArea } from "@/lib/settings/service-area"
 
 /** An unpaid checkout lives 60 minutes (the Stripe session itself expires at 30). */
 const PENDING_PASS_MINUTES = 60
-
-interface CheckoutAnswers {
-  property: { address: string; town: string; state?: string; zip?: string }
-  zones: number
-  needsCustomerHome: boolean
-  customer: { firstName: string; lastName?: string; email: string; phone?: string }
-  today: string
-}
-
-/**
- * The first checkout step before the card whose rule the answers fail, or null. It runs the reducer's own
- * `canContinue` over a state built from the answers, so the browser and the server hold one rule. `area` is the saved service area (`loadServiceArea`), the seed's when left out.
- */
-export function failedCheckoutStep(a: CheckoutAnswers, area?: ServiceArea): (typeof STEPS)[number]["key"] | null {
-  const base = initialState({
-    ...(area ? { serviceArea: area } : {}),
-    today: a.today,
-    address: a.property.address,
-    place: { id: "", label: a.property.address, line1: a.property.address, town: a.property.town, state: a.property.state ?? "CO", zip: a.property.zip ?? "" },
-    access: a.needsCustomerHome ? "no" : "yes",
-    zones: a.zones,
-    firstName: a.customer.firstName,
-    lastName: a.customer.lastName ?? "",
-    email: a.customer.email,
-    phone: a.customer.phone ?? "",
-    // The days are the server's to hold, not a rule for the answers: a loaded, possibly empty, set of offers lets the step pass.
-    offers: {},
-  })
-  for (let step = 1; step <= STEPS.findIndex((x) => x.key === "card"); step++) {
-    const state: CheckoutState = { ...base, step }
-    if (!canContinue(state)) return STEPS[step - 1]!.key
-  }
-  return null
-}
 
 type MxLookup = (domain: string) => Promise<unknown[]>
 
@@ -67,29 +30,6 @@ export async function emailDomainReachable(email: string, lookup: MxLookup = (d)
 
 /** A pass job nobody has finished buying: it has a season, no sold day and no cancellation. */
 const unsold = and(isNotNull(s.job.season), isNull(s.job.soldOn), isNull(s.job.cancelledAt))
-
-/** Pending passes this customer started in the last hour. */
-export async function pendingPassesLastHour(db: Database, organizationId: string, customerId: string, now: Date): Promise<number> {
-  const since = new Date(now.getTime() - 3_600_000)
-  const [row] = await db
-    .select({ n: sql<number>`count(*)::int` })
-    .from(s.job)
-    .where(and(eq(s.job.organizationId, organizationId), eq(s.job.customerId, customerId), unsold, gt(s.job.createdAt, since)))
-  return row?.n ?? 0
-}
-
-/** The customer's newest pending pass from the last hour, if any: the one a reload or a return visit resumes. */
-export async function newestPendingPass(db: Database, organizationId: string, customerId: string, now: Date) {
-  const since = new Date(now.getTime() - 60 * 60 * 1000)
-  const rows = await db
-    .select({ job: s.job, zones: s.property.zones })
-    .from(s.job)
-    .innerJoin(s.property, eq(s.property.id, s.job.propertyId))
-    .where(and(eq(s.job.organizationId, organizationId), eq(s.job.customerId, customerId), unsold, gt(s.job.createdAt, since)))
-    .orderBy(desc(s.job.createdAt))
-    .limit(1)
-  return rows.map((r) => passRecordOf(r.job, r.zones))
-}
 
 /**
  * Removes the pass jobs nobody paid for within the hour (a season, no sold day, not canceled) with their lines, visits, events and

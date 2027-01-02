@@ -4,7 +4,6 @@ import { z } from "zod"
 import * as s from "@/db/schema"
 import { recordEvent, whoOf } from "@/lib/events/record"
 import { visitName } from "@/lib/events/names"
-import { assertCheckoutOpen } from "@/lib/booking/server/flag"
 import { enqueueGeocode } from "@/lib/geocode"
 import { linesForPassVisits } from "@/lib/jobs/lines"
 import { cancelVisitLines, deleteJobVisitLines, insertLines } from "@/lib/jobs/write-lines"
@@ -18,8 +17,6 @@ import { assertNoColleagueVisit } from "../visible"
 import { readAppUrl } from "@/lib/env"
 import { activatePass } from "@/lib/pass/server/activate"
 import { holdChosenDays } from "@/lib/pass/server/chosen-days"
-import { loadBookingLimits } from "@/lib/settings/server/booking-limits"
-import { emailDomainReachable, failedCheckoutStep, newestPendingPass, pendingPassesLastHour } from "@/lib/pass/server/create"
 import { cleanEmail, cleanName, cleanText, normalizePhone } from "@/lib/format/contact"
 import { queuePurchaseConfirmation } from "@/lib/pass/server/purchase"
 import { loadSeasonTiming } from "@/lib/settings/server/season-timing"
@@ -31,8 +28,6 @@ import { orderDay } from "@/lib/scheduling/server/order-day"
 import { insertPassVisits, makePassRows, windowLabel } from "@/lib/pass/server/rows"
 import { loadPassRecord, type PassRecord } from "@/lib/pass/server/record"
 import { CONSENT_SNAPSHOT, consentSnapshot } from "@/lib/pass/server/consent-snapshot"
-import { outOfAreaMessage } from "@/lib/places"
-import { loadServiceArea } from "@/lib/settings/server/service-area"
 import { queueCardUpdateLink } from "@/lib/pass/server/card-link"
 import { queueCancelledEmail } from "@/lib/pass/server/cancel"
 import { createCardUpdateSession } from "@/lib/stripe/card-update"
@@ -42,7 +37,7 @@ import { emitEvent } from "../webhooks/deliver"
 import { getStripe } from "@/lib/stripe/client"
 import type { Ctx } from "../../core/context"
 import { randomUUID } from "node:crypto"
-import { ApiError, notImplemented } from "../../core/errors"
+import { ApiError } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { afterTimeCursor, cursorPage, page, pageInput, timeCursor, WHOLE_LIST_CAP } from "../../core/pagination"
 import { addDays, Day, Id, idInput, OK, okOutput, PassStatus, Preference, Town, today } from "../shared"
@@ -141,13 +136,11 @@ export const passesCreate = defineHandler({
   method: "POST",
   path: "/passes",
   scope: "write",
-  checkout: true,
   status: 201,
   summary: "Create the checkout's pending pass: the customer, the property and one visit for each visit still on sale this season. Given the `passId` of a pending pass for the same email it updates that pass instead. The anonymous checkout is also held to the checkout's own step rules, an email whose domain has a mail server and three new passes per email per hour.",
   input: passCreateInput,
   output: PassDetail,
   async run(ctx, input) {
-    assertCheckoutOpen(ctx)
     const day = today(ctx)
     // Priced from the turn-on, inspection and blowout rows Settings edits, so the lines this sale writes are what the checkout showed.
     const timing = await loadSeasonTiming(ctx.organizationId, { database: () => ctx.db })
@@ -164,25 +157,12 @@ export const passesCreate = defineHandler({
       phone: normalizePhone(input.customer.phone) ?? input.customer.phone ?? null,
     }
     const accessNote = input.accessNote ? cleanText(input.accessNote) : null
-    const visitor = ctx.principal.kind === "public"
-    if (visitor) {
-      const area = await loadServiceArea(ctx.db, org)
-      const step = failedCheckoutStep({ property: input.property, zones: input.zones, needsCustomerHome: input.needsCustomerHome ?? false, customer: { ...input.customer, email }, today: day }, area)
-      if (step === "address") throw new ApiError("unprocessable", outOfAreaMessage({ ok: false, place: input.property.town }, area), [{ path: "reason", message: "out-of-area" }])
-      if (step) throw new ApiError("invalid", `The ${step} step is not complete`, [{ path: "reason", message: step }])
-      if (!(await emailDomainReachable(email))) throw new ApiError("unprocessable", "We can't find that email's mail server. Check the spelling.", [{ path: "reason", message: "email-unreachable" }])
-    }
     const [known] = await ctx.db.select().from(s.customer).where(and(eq(s.customer.organizationId, org), sql`lower(${s.customer.email}) = ${email}`)).orderBy(s.customer.createdAt, s.customer.id).limit(1)
     // The pass id the checkout holds may be the job's id or the old pass id a browser stored before the move.
     const held = input.passId ? await loadPassRecord(ctx.db, input.passId, org) : null
-    // A customer who reloads or comes back later picks up their own pending pass (the newest one this hour) rather than
-    // starting another: there is no cart to lose, and the hourly limit is then only ever reached by something odd.
-    const [resumed] = visitor && known && !held ? await newestPendingPass(ctx.db, org, known.id, ctx.now) : []
-    const candidate = held ?? resumed
+    const candidate = held
     // A pending pass (not sold, not canceled) of an earlier season is not picked up again: the new season gets its own pass.
     const reused = candidate && !candidate.soldOn && !candidate.cancelledAt && known && candidate.customerId === known.id && candidate.season === season ? candidate : undefined
-    if (visitor && !reused && known && (await pendingPassesLastHour(ctx.db, org, known.id, ctx.now)) >= (await loadBookingLimits(ctx.db, org)).bookingsPerEmailPerHour)
-      throw new ApiError("rate_limited", "Too many passes started for this email in the last hour. Try again later or call us.", [{ path: "reason", message: "too-many" }])
     const customerRow =
       known ??
       (await ctx.db.insert(s.customer).values({ organizationId: org, ...input.customer, ...contact, leadSource: input.customer.leadSource ?? "season-pass" }).returning())[0]!
@@ -214,11 +194,7 @@ export const passesCreate = defineHandler({
     if (reused) {
       // A customer who went back changes the answers on the pass they hold; its visits are rebuilt, none has a day yet.
       await ctx.db.update(s.job).set({ season, propertyId: property.id, updatedAt: ctx.now }).where(eq(s.job.id, reused.jobId))
-      // Only the checkout that holds the pass id (the same browser going back) may change the customer's name and phone.
-      // A resume by email alone reuses the pass but never rewrites who the customer is: anyone can type an email.
-      if (held) await ctx.db.update(s.customer).set({ firstName: contact.firstName, lastName: contact.lastName ?? customerRow.lastName, phone: contact.phone ?? customerRow.phone, updatedAt: ctx.now }).where(eq(s.customer.id, customerRow.id))
-      // Filling a last name nobody has recorded yet is not rewriting who the customer is, so a resume by email may do it.
-      else if (!customerRow.lastName && contact.lastName) await ctx.db.update(s.customer).set({ lastName: contact.lastName, updatedAt: ctx.now }).where(eq(s.customer.id, customerRow.id))
+      await ctx.db.update(s.customer).set({ firstName: contact.firstName, lastName: contact.lastName ?? customerRow.lastName, phone: contact.phone ?? customerRow.phone, updatedAt: ctx.now }).where(eq(s.customer.id, customerRow.id))
       await deleteJobVisitLines(ctx.db, [reused.jobId])
       await ctx.db.delete(s.visit).where(eq(s.visit.jobId, reused.jobId))
       pass = { ...reused, propertyId: property.id, zones: input.zones, season }
@@ -240,7 +216,7 @@ export const passesCreate = defineHandler({
       })
       await recordEvent(ctx.db, { organizationId: org, about: "job", aboutId: pass.jobId, customerId: customerRow.id, jobId: pass.jobId, kind: "consent", detail: { marketingOptIn: input.consent.marketingOptIn, marketingChannels: input.consent.marketingChannels, source: input.consent.source }, who: whoOf(ctx), at: ctx.now })
     }
-    await holdChosenDays(ctx.db, pass.jobId, input.days.map(chosenDay), input.property.town, season, day, { caller: ctx, strict: visitor })
+    await holdChosenDays(ctx.db, pass.jobId, input.days.map(chosenDay), input.property.town, season, day, { caller: ctx, strict: false })
     return passDetail(ctx, await loadPass(ctx, pass.id))
   },
 })
@@ -251,12 +227,10 @@ export const passesActivate = defineHandler({
   method: "POST",
   path: "/passes/{id}/activate",
   scope: "write",
-  checkout: "own-pass",
   summary: "Activate a pending pass once its card is saved: stores the card from the finished setup session, makes the pass active, schedules the days the customer picked (a day that filled up since goes on the next open day), records the checkout's consent and queues the onboarding task and the purchase confirmation. Safe to call twice for one session.",
   input: passActivateInput,
   output: PassDetail,
   async run(ctx, input) {
-    assertCheckoutOpen(ctx)
     const row = await loadPass(ctx, input.id)
     await activatePass(ctx.db, getStripe(), row.pass.id, input.setupSessionId, ctx.now, whoOf(ctx), ctx.organizationId)
     // The boxes in the request win; without them (the webhook activated first) the snapshot from when the card form opened stands in.
@@ -273,7 +247,6 @@ export const passesConsent = defineHandler({
   method: "POST",
   path: "/passes/{id}/consent",
   scope: "write",
-  checkout: "own-pass",
   summary: "Record the boxes ticked on the card step, on the pending pass, when the card form opens. Nothing is stored as consent yet; `passes.activate` records it when the card is saved, from its own request or, when Stripe's webhook gets there first because the tab was closed, from this snapshot.",
   input: passConsentInput,
   output: okOutput,

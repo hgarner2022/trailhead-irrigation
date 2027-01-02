@@ -31,8 +31,6 @@ export interface PublicPrincipal {
   id: "checkout"
   organizationId: string
   scopes: ["checkout"]
-  /** the pass this visitor is buying (its job id, or the old pass id a browser stored before the move: the guard resolves both); `passes.activate` is allowed only for it */
-  passId?: string
   /** the invoice this visitor is paying: set only by server code that checked the signed pay link. With it the visitor may call `own-invoice` handlers for this one invoice and nothing else */
   invoiceId?: string
   /** the quote this visitor is reading: set only by server code that checked the signed quote link. With it the visitor may call `own-quote` handlers for this one quote and nothing else */

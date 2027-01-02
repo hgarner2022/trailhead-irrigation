@@ -38,7 +38,6 @@ let db: TestDb
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
   vi.stubEnv("APP_BOOKING_FORM", "on")
-  vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
   vi.stubEnv("TWILIO_ACCOUNT_SID", "ACtest")
   vi.stubEnv("TWILIO_AUTH_TOKEN", "tok")
   vi.stubEnv("TWILIO_FROM", "+13035550000")
@@ -277,9 +276,9 @@ describe("a visit booked for tomorrow", () => {
     })
 
     const slotsForTurnOn = async () => (await callApi(office(), scheduleSlots, { service: "turn-on-8", town: "Erie", from: TOMORROW, days: 1 })).data.flatMap((d) => d.starts.map((start) => ({ kind: "turn-on" as const, day: d.day, start })))
-    it("the older checkout, once however often it is finished", async () => {
+    it("a pass made through the API, once however often it is activated", async () => {
       const [slot] = await slotsForTurnOn()
-      const pass = await callApi(at(NOW), passesCreate, { customer: { firstName: "Cleo", lastName: "Checkout", email: "cleo@example.com", phone: "(303) 555-0188" }, property: { address: "8 Checkout Ct", town: "Erie", state: "CO", zip: "80516" }, zones: 8, days: [slot!] })
+      const pass = await callApi(office(), passesCreate, { customer: { firstName: "Cleo", lastName: "Checkout", email: "cleo@example.com", phone: "(303) 555-0188" }, property: { address: "8 Checkout Ct", town: "Erie", state: "CO", zip: "80516" }, zones: 8, days: [slot!] })
       const visit = pass.visits.find((v) => v.kind === "turn-on")!
       expect(await dayBefore(visit.id)).toEqual([])
       getStripe.mockReturnValue(stubStripe({ sessions: { cs_t: completeSession("cs_t", { purpose: "pass-setup", passId: pass.id }, { customer: "cus_cleo" }) } }).stripe)

@@ -73,13 +73,13 @@ export async function ctxForJob(organizationId: string, deps: CtxDeps = {}): Pro
 
 /**
  * The context for the anonymous checkout: the `public` principal with the `checkout` scope, in Trailhead's organization (the
- * oldest, and today the only one). `passId` is the pass being bought, which is the only one `passes.activate` will accept.
+ * oldest, and today the only one).
  */
-export async function ctxForCheckout(passId?: string, deps: CtxDeps = {}): Promise<Ctx> {
+export async function ctxForCheckout(deps: CtxDeps = {}): Promise<Ctx> {
   const database = await db(deps)
   const [org] = await database.select({ id: s.organization.id }).from(s.organization).orderBy(asc(s.organization.createdAt)).limit(1)
   if (!org) throw new ApiError("unprocessable", "No organization is set up")
-  return makeCtx(database, { kind: "public", id: "checkout", organizationId: org.id, scopes: ["checkout"], ...(passId ? { passId } : {}) }, { now: deps.now?.(), clientIp: deps.clientIp })
+  return makeCtx(database, { kind: "public", id: "checkout", organizationId: org.id, scopes: ["checkout"] }, { now: deps.now?.(), clientIp: deps.clientIp })
 }
 
 /**
