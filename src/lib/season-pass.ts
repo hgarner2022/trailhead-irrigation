@@ -120,9 +120,6 @@ export function passKindsOn(today: string, inspection: boolean, timing: SeasonTi
   return monthDay >= timing.nextSeasonFrom ? keys : keys.filter((k) => monthDay <= timing.windows[k].closes)
 }
 
-/** Said under the price once the turn-on has passed for this season, in the checkout and the booking form alike. */
-export const TURN_ON_PASSED = "The spring turn-on has passed for this year. Your pass covers the visits still ahead."
-
 /** The visits a pass bought today has (`passKindsOn`), priced. */
 export function visitsOnSale(inspection: boolean, today: string, visits: readonly SeasonPassVisit[] = SEASON_PASS_VISITS, timing?: SeasonTiming): readonly SeasonPassVisit[] {
   return passKindsOn(today, inspection, timing).map((k) => visitOf(visits, k))

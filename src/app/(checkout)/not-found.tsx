@@ -5,7 +5,7 @@ import { loadSiteFacts } from "@/lib/site/facts"
 import { bookLink } from "@/lib/booking-links"
 import { closedBlowout, loadBookLinks } from "@/lib/site/book-links"
 
-// The checkout's off state (SEASON_PASS_CHECKOUT unset) calls notFound(). This
+// A page of this group that is not there (a pay, quote or unsubscribe link) calls notFound(). This
 // group has no marketing chrome of its own, so the same "Page not found" page
 // gets the marketing Header and Footer here and the 404 is branded.
 export default async function CheckoutNotFound() {

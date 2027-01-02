@@ -20,9 +20,8 @@ describe("the old Season Pass checkout's address", () => {
     await expect(open({ renew: "p1" })).rejects.toThrow(/redirect:\/booking\?service=season-pass$/)
     await expect(open({ zones: "999" })).rejects.toThrow(/redirect:\/booking\?service=season-pass$/)
   })
-  it("goes to /contact otherwise, even with the old setting still on", async () => {
+  it("goes to /contact otherwise", async () => {
     links.current = { on: false, bookable: [], quotable: [] }
-    vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
     await expect(open({ zones: "8" })).rejects.toThrow(/redirect:\/contact$/)
   })
 })

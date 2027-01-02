@@ -12,7 +12,7 @@ import { resetPublicRate } from "../../core/public-rate"
 import { adminKey, apiDb, customerPerson, ctxFor, ORG, owner, passJobOf, readKey, setPass } from "../../test-helpers"
 import { visitsAreaDays } from "../visits/handlers"
 import { bookingsPassDays } from "../bookings/handlers"
-import { scheduleHold, scheduleOfferDays, scheduleSlots } from "./handlers"
+import { scheduleHold, scheduleSlots } from "./handlers"
 import { PUBLIC_TOOLS } from "../../public/tools"
 
 /**
@@ -25,7 +25,7 @@ let db: TestDb
 let customerId: string
 beforeAll(async () => {
   vi.stubEnv("APP_URL", "https://site.test")
-  vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
+  vi.stubEnv("APP_BOOKING_FORM", "on")
   db = await apiDb()
   customerId = (await passJobOf(db, "p3")).customerId
   await setPass(db, "p3", { needsCustomerHome: true })
@@ -55,7 +55,6 @@ describe("a person's start point (Settings, People) never reaches a customer, a 
       const answers = [
         await callApi(ctxFor(db, customer(), NOW), visitsAreaDays, { id: "p3-turn-on", count: 5 }),
         await callApi(ctxFor(db, link(), NOW), visitsAreaDays, { id: "p3-turn-on", count: 5 }),
-        await callApi(asVisitor("5.5.6.1"), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8 }),
         await callApi(asVisitor("5.5.6.2"), scheduleSlots, { service: "turn-on-8", town: "Erie", from: "2027-04-21", days: 14 }),
       ]
       for (const out of answers) {
@@ -82,13 +81,7 @@ describe("the customer's view of an offer", () => {
     }
   })
 
-  it("schedule.offerDays and schedule.slots for the anonymous checkout: the same", async () => {
-    const days = await callApi(asVisitor("5.5.5.1"), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8 })
-    expect(days.offers.length).toBeGreaterThan(0)
-    expect(problemsIn(days)).toEqual([])
-    for (const d of days.days) expect(Object.keys(d).sort()).toEqual(["day", "start", "window"])
-    expect(days.offers.flatMap((o) => o.slots).filter((x) => "recommended" in x && x.recommended)).toHaveLength(1)
-
+  it("schedule.slots for the anonymous caller: the same", async () => {
     const slots = await callApi(asVisitor("5.5.5.2"), scheduleSlots, { service: "turn-on-8", town: "Erie", from: "2027-04-21", days: 14 })
     expect(slots.data.length).toBeGreaterThan(0)
     expect(problemsIn(slots)).toEqual([])
@@ -101,9 +94,9 @@ describe("the customer's view of an offer", () => {
     expect(new Set(slots.data.map((d) => d.day)).size).toBe(slots.data.length)
   })
 
-  it("schedule.hold for the anonymous checkout names no person", async () => {
+  it("schedule.hold for the anonymous caller names no person", async () => {
     const [day] = (await callApi(asVisitor("5.5.5.3"), scheduleSlots, { service: "turn-on-8", town: "Erie", from: "2027-04-21", days: 14 })).data
-    const held = await callApi(asVisitor("5.5.5.3"), scheduleHold, { bookingKey: "scope-hold-key-0123", purpose: "season-pass", slots: [{ kind: "turn-on", town: "Erie", zones: 8, season: 2027, day: day!.day, start: day!.starts[0]! }] })
+    const held = await callApi(asVisitor("5.5.5.3"), scheduleHold, { bookingKey: "scope-hold-key-0123", slots: [{ kind: "turn-on", town: "Erie", zones: 8, season: 2027, day: day!.day, start: day!.starts[0]! }] })
     expect(problemsIn(held)).toEqual([])
     expect(held.holds).toHaveLength(1)
     expect(Object.keys(held.holds[0]!).sort()).toEqual(["day", "expiresAt", "start"])

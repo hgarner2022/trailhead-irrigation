@@ -27,7 +27,7 @@ interface Inquiry {
 async function saveRequest(f: Inquiry, clientIp: string | undefined): Promise<"saved" | "limited" | "failed"> {
   try {
     const [first = "", ...rest] = f.name.trim().split(/\s+/)
-    const ctx = await ctxForCheckout(undefined, { clientIp })
+    const ctx = await ctxForCheckout({ clientIp })
     await callApi(ctx, requestsCreate, {
       firstName: first.slice(0, 80),
       ...(rest.length ? { lastName: rest.join(" ").slice(0, 80) } : {}),

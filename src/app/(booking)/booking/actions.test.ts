@@ -37,7 +37,7 @@ describe("the booking server actions", () => {
   it("run as the anonymous checkout caller with the visitor's address for the rate limit", async () => {
     m.make.mockResolvedValue({ ok: false, message: "x" })
     await createBooking({} as never, "key-12345678", null)
-    expect(m.ctxFor).toHaveBeenCalledWith(undefined, { clientIp: "203.0.113.9" })
+    expect(m.ctxFor).toHaveBeenCalledWith({ clientIp: "203.0.113.9" })
     expect(m.make).toHaveBeenCalledWith("context", {}, "key-12345678", null, false)
   })
   it("send the booking's messages after the response when it was made, and drain nothing when it was refused", async () => {

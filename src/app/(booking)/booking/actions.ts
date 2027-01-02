@@ -19,7 +19,7 @@ import type { KnownAddressAnswer, KnownEmailAnswer } from "@/lib/booking/known-a
 // While APP_BOOKING_FORM is off every action refuses first, before it makes a context or reads anything; the handlers refuse the anonymous caller too (src/lib/booking/server/flag.ts).
 const closed = () => !bookingFormEnabled()
 
-const ctx = async () => ctxForCheckout(undefined, { clientIp: clientIpFrom(await headers()) })
+const ctx = async () => ctxForCheckout({ clientIp: clientIpFrom(await headers()) })
 
 /** The open days and exact times for one service at this address; null when they could not be read (the form asks again). */
 export async function loadOffers(q: { serviceKey: string; zones?: number; town: string; street?: string; from?: string; until?: string }): Promise<DayTimeOffer[] | null> {

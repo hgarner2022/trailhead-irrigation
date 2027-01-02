@@ -183,8 +183,7 @@ describe("schedule.offerDays", () => {
     }
   })
 
-  it("is open to the checkout visitor", async () => {
-    const out = await callApi(ctxFor(db, { kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"] }), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8 })
-    expect(out.days.length).toBeGreaterThan(0)
+  it("is closed to the anonymous caller: the booking form reads schedule.slots and bookings.passDays", async () => {
+    await expect(callApi(ctxFor(db, { kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"] }), scheduleOfferDays, { town: "Erie", kind: "turn-on", season: 2027, zones: 8 })).rejects.toMatchObject({ code: "forbidden" })
   })
 })

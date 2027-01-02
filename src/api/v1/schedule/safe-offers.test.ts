@@ -11,7 +11,7 @@ import { scheduleWorldOf } from "@/lib/admin/schedule-live"
 import { settingsUpdate } from "../settings/handlers"
 import { scheduleCheck } from "./find"
 import { bookingsCreate } from "../bookings/handlers"
-import { scheduleHold, scheduleOfferDays, scheduleSlots } from "./handlers"
+import { scheduleHold, scheduleSlots } from "./handlers"
 
 // Every name resolves to a public address: tests never ask the real DNS.
 vi.mock("node:dns/promises", async (original) => ({ ...(await original<typeof import("node:dns/promises")>()), lookup: async () => [{ address: "93.184.215.14", family: 4 }] }))
@@ -122,9 +122,6 @@ describe("the notice a customer's booking needs", () => {
     expect(daysOf(await slots(stranger()))[0]).toBe("2027-05-10")
     expect(daysOf(await slots(stranger(), { from: "2027-05-04" }))[0]).toBe("2027-05-10")
     expect(daysOf(await slots())[0]).toBe("2027-05-04")
-    const offered = await callApi(stranger(), scheduleOfferDays, { kind: "turn-on", town: "Erie", season: 2027, zones: 8 } as never)
-    expect((offered.offers as { day: string }[]).every((o) => o.day >= "2027-05-10")).toBe(true)
-    expect((offered.offers as unknown[]).length).toBeGreaterThan(0)
   })
   it("refuses a notice of no days", async () => {
     await expect(save("bookingNotice", { days: 0 })).rejects.toThrow()

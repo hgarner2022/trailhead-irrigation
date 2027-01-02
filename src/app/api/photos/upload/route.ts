@@ -60,7 +60,7 @@ export async function POST(request: Request) {
         // The booking browser's photos: only with the grant its booking answered, only while online booking is open, only into the one record the grant names.
         if (grant) {
           if (!bookingFormEnabled()) throw new ApiError("not_found", BOOKING_CLOSED)
-          const ctx = await ctxForCheckout(undefined, { clientIp: clientIpFrom(request.headers) })
+          const ctx = await ctxForCheckout({ clientIp: clientIpFrom(request.headers) })
           if (!publicCallAllowed(ctx.clientIp, undefined, ctx.now, await loadBrakeLimits(() => ctx.db, ctx.organizationId))) throw new ApiError("rate_limited", "Too many requests. Wait a minute and try again.")
           const target = await grantRoom(ctx, grant)
           if (!pathname.startsWith(grantFolder(target))) throw new ApiError("invalid", "That file is not in this upload's folder")

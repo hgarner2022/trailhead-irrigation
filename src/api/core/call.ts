@@ -5,7 +5,6 @@ import * as s from "@/db/schema"
 import { currentPrincipal } from "@/lib/auth/current"
 import { hasScope, logApiCall } from "@/lib/auth/principal"
 import { CONTACT_NOBODY_REASON, isContactBlocked } from "@/lib/contact-nobody"
-import { resolvePassJob } from "@/lib/pass/server/resolve"
 import { reportError } from "@/lib/sentry/report"
 import type { Ctx } from "./context"
 import { SYSTEM_ID } from "./context"
@@ -32,7 +31,7 @@ function allowed(ctx: Ctx, handler: Handler): boolean {
     if (visitor.quoteId) return handler.checkout === "own-quote"
     if (visitor.unsubscribeCustomerId) return handler.checkout === "own-unsubscribe"
     // the anonymous checkout reaches the handlers marked for it, never the ones bound to one invoice or one quote
-    return handler.checkout === true || handler.checkout === "own-pass"
+    return handler.checkout === true
   }
   if (hasScope(ctx.principal, handler.scope)) return true
   const p = ctx.principal
@@ -109,13 +108,6 @@ export async function callApi<I extends z.ZodObject, O extends z.ZodType>(
         parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
       )
     const visitor = ctx.principal
-    if (visitor.kind === "public" && handler.checkout === "own-pass") {
-      // The pass is its job; the principal's pass id and the call's id may each be the job id or an old pass id, so the resolved jobs are compared.
-      const wanted = (parsed.data as { id?: string }).id
-      const mine = visitor.passId ? await resolvePassJob(ctx.db, ctx.organizationId, visitor.passId) : null
-      const asked = wanted ? await resolvePassJob(ctx.db, ctx.organizationId, wanted) : null
-      if (!mine || !asked || mine.id !== asked.id) throw new ApiError("forbidden", "This call is only for the pass being bought")
-    }
     if (visitor.kind === "public" && handler.checkout === "own-invoice" && (!visitor.invoiceId || (parsed.data as { id?: string }).id !== visitor.invoiceId))
       throw new ApiError("forbidden", "This call is only for the invoice being paid")
     if (visitor.kind === "public" && handler.checkout === "own-quote" && (!visitor.quoteId || (parsed.data as { id?: string }).id !== visitor.quoteId))

@@ -6,7 +6,7 @@ import { normalizeRole } from "@/lib/roles"
 import { ApiError, notFound } from "../../core/errors"
 import { defineHandler } from "../../core/handler"
 import { addDays, Day, Id, Town, today, VisitKind } from "../shared"
-import { assertHoldOpen } from "@/lib/booking/server/flag"
+import { assertBookingOpen } from "@/lib/booking/server/flag"
 import { holderOf, holdSlots } from "@/lib/scheduling/server/holds"
 import { streetPoint } from "@/lib/scheduling/server/street-point"
 import { bookingLimitRange } from "@/lib/settings/booking-limits"
@@ -183,7 +183,6 @@ export const scheduleOfferDays = defineHandler({
   method: "GET",
   path: "/schedule/offer-days",
   scope: "read",
-  checkout: true,
   summary: "The best open days for one pass visit that does not exist yet, for the checkout's \"Your days\" step, from the one offer rule (docs/plans/2026-11-18-scheduling-engine-design.md, section 4): tomorrow at the earliest, the service's bookable dates, a gap of the service's length inside someone's hours under their cap, soonest days first with nearness to the customer's city (and street, when `lat` and `lng` are given) ordering them. `days` keeps its old shape (the day, the person who would take it, the start of the best open time and the two-hour window around it) in date order; `offers` adds each day's label, the one to preselect and every open start time. Fewer open days gives fewer days; none gives an empty list.",
   input: z.object({ town: Town, kind: PassKind, season: z.coerce.number().int().min(2026).max(2100), zones: z.coerce.number().int().min(1).max(16), lat: z.coerce.number().min(-90).max(90).optional(), lng: z.coerce.number().min(-180).max(180).optional(), count: z.coerce.number().int().min(1).max(5).optional() }),
   output: z.object({
@@ -216,7 +215,6 @@ export const scheduleHold = defineHandler({
   input: z.object({
     bookingKey: z.string().min(8).max(64).describe("The booking's own name, made by the caller and kept for the whole booking; a repeat call with it renews."),
     street: StreetInput,
-    purpose: z.enum(["booking", "season-pass"]).default("booking").describe("What the hold is for. `booking` (the default) is the booking form's and is open to the anonymous caller only while that form is on; `season-pass` is the Season Pass checkout's (turn-on, inspection and blowout only) and is open to it only while the checkout is on."),
     slots: z.array(z.object({
       kind: VisitKind,
       service: z.string().min(1).optional().describe("A service key, e.g. `turn-on-8`; the kind's own service when left out."),
@@ -230,9 +228,8 @@ export const scheduleHold = defineHandler({
   }),
   output: z.object({ expiresAt: z.string().describe("When the soonest hold runs out."), holds: z.array(z.object({ day: Day, start: z.string(), personId: Id.optional(), personName: z.string().optional(), expiresAt: z.string() })) }),
   async run(ctx, input) {
-    // The anonymous caller holds only for a purpose whose own flag is on: the booking form's holds follow APP_BOOKING_FORM, the Season Pass checkout's follow SEASON_PASS_CHECKOUT.
-    assertHoldOpen(ctx, input.purpose)
-    if (input.purpose === "season-pass" && input.slots.some((x) => x.kind !== "turn-on" && x.kind !== "inspection" && x.kind !== "blowout")) throw new ApiError("invalid", "A Season Pass hold is for the pass's own visits.")
+    // The anonymous caller holds only while the booking form is on (APP_BOOKING_FORM).
+    assertBookingOpen(ctx)
     const points = await Promise.all(input.slots.map((x) => streetPoint(ctx.db, ctx.organizationId, { street: input.street, town: x.town })))
     const holds = await holdSlots(ctx, input.bookingKey, input.slots.map((x, i) => ({ point: points[i], kind: x.kind, serviceKey: x.service, town: x.town, zones: x.zones, season: x.season, day: x.day, start: x.start, personId: x.personId })))
     // who holds the slot is a schedule: a customer, a one-visit link and the public checkout read the day, the start and when it runs out, not the person

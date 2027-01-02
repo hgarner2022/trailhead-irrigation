@@ -53,7 +53,7 @@ async function gate(request: Request, deps: PublicDeps, withBody: boolean): Prom
   if (!endpointAllowed(clientIp, now, publicRequestsPerCallerPerMinute)) return { response: failure(new ApiError("rate_limited", "Too many requests. Wait a minute and try again.", [{ path: "reason", message: "slow-down" }])) }
   try {
     const text = withBody ? await boundedText(request) : ""
-    return { ctx: await ctxForCheckout(undefined, { database: deps.database, now: deps.now, clientIp }), text }
+    return { ctx: await ctxForCheckout({ database: deps.database, now: deps.now, clientIp }), text }
   } catch (error) {
     return { response: failure(error) }
   }

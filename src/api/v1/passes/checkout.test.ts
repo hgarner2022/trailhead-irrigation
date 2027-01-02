@@ -3,13 +3,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { eq, inArray, sql } from "drizzle-orm"
 import * as s from "@/db/schema"
 import type { TestDb } from "@/db/test-db"
-import type { PublicPrincipal } from "@/lib/auth/types"
 import { expirePendingPasses } from "@/lib/pass/server/create"
 import { completeSession, stubStripe } from "@/lib/stripe/test-stripe"
 import { callApi } from "../../core/call"
-import { apiDb, ctxFor, eventsOf, ORG } from "../../test-helpers"
-import { bookingsCreate } from "../bookings/handlers"
-import { scheduleSlots } from "../schedule/handlers"
+import { apiDb, ctxFor, eventsOf, ORG, writeKey } from "../../test-helpers"
 import { passesActivate, passesCreate, passesList } from "./handlers"
 
 const { getStripe, reachable } = vi.hoisted(() => ({ getStripe: vi.fn(), reachable: vi.fn() }))
@@ -19,13 +16,10 @@ vi.mock("@/lib/pass/server/create", async (original) => ({ ...(await original<ty
 let db: TestDb
 beforeAll(async () => {
   db = await apiDb()
-  // the legacy checkout is open: its handlers refuse the anonymous caller while SEASON_PASS_CHECKOUT is off
-  vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
   vi.stubEnv("APP_URL", "https://site.test")
 })
 afterAll(() => db.close())
 
-const visitor = (passId?: string): PublicPrincipal => ({ kind: "public", id: "checkout", organizationId: ORG, scopes: ["checkout"], ...(passId ? { passId } : {}) })
 const NOW = "2026-12-01T17:00:00Z"
 const fields = (over: Record<string, unknown> = {}) => ({
   customer: { firstName: "Dana", lastName: "Tester", email: "dana@example.com", phone: "(303) 555-0101" },
@@ -33,40 +27,15 @@ const fields = (over: Record<string, unknown> = {}) => ({
   zones: 8,
   ...over,
 })
-const create = (over: Record<string, unknown> = {}, principal = visitor(), now = NOW) => callApi(ctxFor(db, principal, now), passesCreate, fields(over))
+const create = (over: Record<string, unknown> = {}, principal: Parameters<typeof ctxFor>[1] = writeKey, now = NOW) => callApi(ctxFor(db, principal, now), passesCreate, fields(over))
 
-describe("the public checkout principal", () => {
-  it("is refused on every handler except the four checkout ones", async () => {
-    reachable.mockResolvedValue(true)
-    await expect(callApi(ctxFor(db, visitor(), NOW), passesList, {})).rejects.toMatchObject({ code: "forbidden" })
-    await expect(callApi(ctxFor(db, visitor(), NOW), scheduleSlots, { service: "turn-on-8", town: "Erie", from: "2027-05-05", days: 3 })).resolves.toHaveProperty("data")
-    await expect(callApi(ctxFor(db, visitor(), NOW), bookingsCreate, {})).rejects.toMatchObject({ code: "invalid" })
-    await expect(create()).resolves.toMatchObject({ status: "pending" })
-  })
-  it("activates only its own pass, and never sees the contact details or the access note", async () => {
-    reachable.mockResolvedValue(true)
-    const pass = await create({ customer: { firstName: "Own", lastName: "Tester", email: "own@example.com", phone: "3035550102" }, accessNote: "gate 12" })
-    expect(pass.customer).toBeUndefined()
-    expect(pass.accessNote).toBeUndefined()
-    const other = await create({ customer: { firstName: "Other", lastName: "Tester", email: "other@example.com", phone: "3035550103" } })
-    const input = { id: pass.id, setupSessionId: "cs_x" }
-    await expect(callApi(ctxFor(db, visitor(), NOW), passesActivate, input)).rejects.toMatchObject({ code: "forbidden" })
-    await expect(callApi(ctxFor(db, visitor(other.id), NOW), passesActivate, input)).rejects.toMatchObject({ code: "forbidden" })
-  })
-  it("is refused create and activate while SEASON_PASS_CHECKOUT is off, before anything is made; a key is never held to the switch", async () => {
-    reachable.mockResolvedValue(true)
-    const pass = await create({ customer: { firstName: "Gate", lastName: "Tester", email: "gate@example.com", phone: "3035550140" } })
-    vi.stubEnv("SEASON_PASS_CHECKOUT", "")
-    try {
-      const customers = (await db.select().from(s.customer)).length
-      await expect(create({ customer: { firstName: "Shut", lastName: "Tester", email: "shut@example.com", phone: "3035550141" } })).rejects.toMatchObject({ code: "not_found", message: "The Season Pass checkout is not open." })
-      await expect(callApi(ctxFor(db, visitor(pass.id), NOW), passesActivate, { id: pass.id, setupSessionId: "cs_gate" })).rejects.toMatchObject({ code: "not_found", message: "The Season Pass checkout is not open." })
-      expect((await db.select().from(s.customer)).length).toBe(customers)
-      const { writeKey } = await import("../../test-helpers")
-      await expect(callApi(ctxFor(db, writeKey, NOW), passesCreate, fields({ customer: { firstName: "Office", lastName: "Tester", email: "office-shut@example.com" } }))).resolves.toMatchObject({ status: "pending" })
-    } finally {
-      vi.stubEnv("SEASON_PASS_CHECKOUT", "on")
-    }
+describe("the anonymous caller", () => {
+  it("cannot create, activate or record consent on a pass: those are the API's, for a key", async () => {
+    const anonymous = { kind: "public" as const, id: "checkout" as const, organizationId: ORG, scopes: ["checkout"] as ["checkout"] }
+    const pass = await create({ customer: { firstName: "Door", lastName: "Tester", email: "door@example.com", phone: "3035550100" } })
+    await expect(callApi(ctxFor(db, anonymous, NOW), passesCreate, fields())).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(ctxFor(db, anonymous, NOW), passesActivate, { id: pass.id, setupSessionId: "cs_door" })).rejects.toMatchObject({ code: "forbidden" })
+    await expect(callApi(ctxFor(db, anonymous, NOW), passesList, {})).rejects.toMatchObject({ code: "forbidden" })
   })
 })
 
@@ -113,32 +82,6 @@ describe("passes.create for the checkout", () => {
     // the held pass is the same job, rebuilt: one job for the customer
     expect(await db.select().from(s.job).where(eq(s.job.customerId, first.customerId))).toHaveLength(1)
   })
-  it("resumes the same pending pass when the customer comes back without its id, so submit, submit, submit makes one pass", async () => {
-    reachable.mockResolvedValue(true)
-    const body = { customer: { firstName: "Many", lastName: "Tester", email: "many@example.com", phone: "3035550105" } }
-    const first = await create(body)
-    const second = await create({ ...body, zones: 10 })
-    const third = await create({ ...body, zones: 12 })
-    expect(second.id).toBe(first.id)
-    expect(third.id).toBe(first.id)
-    expect(third.zones).toBe(12)
-    // a resume by email alone never rewrites the customer's name or phone
-    await create({ ...body, customer: { firstName: "Stranger", lastName: "Tester", email: "many@example.com", phone: "3035559999" } })
-    const [who] = await db.select().from(s.customer).where(eq(s.customer.email, "many@example.com"))
-    expect(who).toMatchObject({ firstName: "Many", phone: "+13035550105" })
-    const rows = await db.select().from(s.job).where(eq(s.job.customerId, (await db.select().from(s.customer).where(eq(s.customer.email, "many@example.com")))[0]!.id))
-    expect(rows).toHaveLength(1)
-    // an hour later the old one is not resumed and a fresh pending pass starts
-    await db.update(s.job).set({ createdAt: new Date("2026-11-30T00:00:00Z") }).where(eq(s.job.id, first.id))
-    const later = await create(body)
-    expect(later.id).not.toBe(first.id)
-  })
-  it("refuses an address outside the six cities, a missing phone and an unreachable email", async () => {
-    reachable.mockResolvedValue(true)
-    await expect(create({ property: { address: "9 Elm", town: "Erie", state: "CO", zip: "80516" }, customer: { firstName: "No", lastName: "Tester", email: "nophone@example.com" } })).rejects.toMatchObject({ code: "invalid", issues: [{ message: "contact" }] })
-    reachable.mockResolvedValue(false)
-    await expect(create({ customer: { firstName: "Bad", lastName: "Tester", email: "bad@nowhere.test", phone: "3035550106" } })).rejects.toMatchObject({ issues: [{ path: "reason", message: "email-unreachable" }] })
-  })
   it("does not hold an admin key to the checkout's rules", async () => {
     const { writeKey } = await import("../../test-helpers")
     await expect(callApi(ctxFor(db, writeKey, NOW), passesCreate, fields({ customer: { firstName: "Admin", lastName: "Tester", email: "admin-made@example.com" } }))).resolves.toMatchObject({ status: "pending" })
@@ -151,10 +94,10 @@ describe("passes.activate for the checkout", () => {
     const pass = await create({ customer: { firstName: "Cora", lastName: "Tester", email: "cora@example.com", phone: "3035550107" } })
     getStripe.mockReturnValue(stubStripe({ sessions: { cs_c: completeSession("cs_c", { purpose: "pass-setup", passId: pass.id }, { customer: "cus_cora" }) } }).stripe)
     const input = { id: pass.id, setupSessionId: "cs_c", consent: { termsAccepted: true, marketingOptIn: true, marketingChannels: ["email", "sms"] } }
-    const active = await callApi(ctxFor(db, visitor(pass.id), NOW), passesActivate, input)
+    const active = await callApi(ctxFor(db, writeKey, NOW), passesActivate, input)
     expect(active).toMatchObject({ status: "active", cardLast4: "4242" })
     expect(active.consent).toMatchObject({ termsVersion: "2026-11", marketingOptIn: true, marketingChannels: ["email", "sms"], source: "checkout" })
-    await callApi(ctxFor(db, visitor(pass.id), NOW), passesActivate, input)
+    await callApi(ctxFor(db, writeKey, NOW), passesActivate, input)
     const consents = await db.select().from(s.consent).where(eq(s.consent.customerId, pass.customerId))
     expect(consents).toHaveLength(1)
     const queue = await db.select().from(s.queueItem).where(eq(s.queueItem.key, pass.id))
@@ -169,7 +112,7 @@ describe("passes.activate for the checkout", () => {
     const { writeKey } = await import("../../test-helpers")
     const pass = await callApi(ctxFor(db, writeKey, NOW), passesCreate, fields({ customer: { firstName: "Nora", lastName: "Tester", email: "nora@example.com" } }))
     getStripe.mockReturnValue(stubStripe({ sessions: { cs_n: completeSession("cs_n", { purpose: "pass-setup", passId: pass.id }) } }).stripe)
-    const active = await callApi(ctxFor(db, visitor(pass.id), NOW), passesActivate, { id: pass.id, setupSessionId: "cs_n", consent: { termsAccepted: true, marketingOptIn: true, marketingChannels: ["email", "sms"] } })
+    const active = await callApi(ctxFor(db, writeKey, NOW), passesActivate, { id: pass.id, setupSessionId: "cs_n", consent: { termsAccepted: true, marketingOptIn: true, marketingChannels: ["email", "sms"] } })
     expect(active.consent).toMatchObject({ marketingChannels: ["email"] })
   })
 })
@@ -179,7 +122,7 @@ describe("expirePendingPasses", () => {
     reachable.mockResolvedValue(true)
     const old = await create({ customer: { firstName: "Old", lastName: "Tester", email: "old@example.com", phone: "3035550108" } })
     // `create` stamps the job with the clock it is given, and the purge below runs on the real one: a fresh pass must be made now, not at the fixed NOW (which drifts further past the one-hour cutoff every day).
-    const fresh = await create({ customer: { firstName: "Fresh", lastName: "Tester", email: "fresh@example.com", phone: "3035550109" } }, visitor(), new Date().toISOString())
+    const fresh = await create({ customer: { firstName: "Fresh", lastName: "Tester", email: "fresh@example.com", phone: "3035550109" } }, writeKey, new Date().toISOString())
     const oldRow = { jobId: old.id }
     // The purge keys on the job's age and sold day.
     await db.update(s.job).set({ createdAt: new Date(Date.now() - 61 * 60_000) }).where(eq(s.job.id, oldRow.jobId))
