@@ -645,6 +645,8 @@ export interface CompanySettings {
   state: string
   zip: string
   contactName: string
+  /** the business's own website, stored whole with https (Settings, Company settings, "Website URL"); nothing a customer reads takes it yet */
+  website: string
   /** a different name for the opening of a text, only when one was saved; left out, a text says `name` (on no screen yet) */
   textsName?: string
 }

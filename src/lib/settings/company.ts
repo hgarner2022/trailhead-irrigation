@@ -37,6 +37,22 @@ const tenDigits = (e164: string) => e164.replace(/\D/g, "").slice(-10)
 export const textSafe = (name: string) =>
   name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'").replace(/[^\x20-\x7E]|[.!?`^{}[\]~|\\]/g, "").replace(/\s+/g, " ").trim()
 
+/**
+ * A web address as it is stored: https in front when none was typed, the host in lower case, no slash at the end. Null for anything that is not a web address (no dot in the host, a
+ * sign-in in it, another scheme, over 200 characters).
+ */
+export function websiteOf(raw: string): string | null {
+  const typed = raw.trim()
+  if (!typed || typed.length > 200 || /\s/.test(typed)) return null
+  try {
+    const url = new URL(/^https?:\/\//i.test(typed) ? typed : `https://${typed}`)
+    if (url.username || url.password || !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(url.hostname)) return null
+    return `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, "")}${url.search}`
+  } catch {
+    return null
+  }
+}
+
 /** Why a value cannot be saved for this field, in words already used in this repo; null when it can. */
 export function companyProblem(field: CompanyField, raw: unknown): string | null {
   if (typeof raw !== "string") return "That value is not valid"
@@ -45,6 +61,7 @@ export function companyProblem(field: CompanyField, raw: unknown): string | null
   if (field === "email") return emailProblem(value)
   if (field === "state") return /^[A-Za-z]{2}$/.test(value) ? null : "That value is not valid"
   if (field === "zip") return /^\d{5}(-\d{4})?$/.test(value) ? null : "That value is not valid"
+  if (field === "website") return websiteOf(value) ? null : "That value is not valid"
   if (field === "textsName") return value.length > 0 && value.length <= 40 && textSafe(value) === value ? null : "That value is not valid"
   return value.length > 0 && value.length <= 120 ? null : "That value is not valid"
 }
@@ -55,6 +72,7 @@ export function cleanCompanyField(field: CompanyField, raw: string): string {
   if (field === "phone") return normalizePhone(value) ?? value
   if (field === "email") return value.toLowerCase()
   if (field === "state") return value.toUpperCase()
+  if (field === "website") return websiteOf(value) ?? value
   return value
 }
 
@@ -65,7 +83,7 @@ export function companyOf(saved?: Partial<CompanySettings> | null, textPhone?: s
     return typeof v === "string" && !companyProblem(field, v) ? cleanCompanyField(field, v) : DEFAULT_COMPANY[field]
   }
   const textsName = saved?.textsName && !companyProblem("textsName", saved.textsName) ? saved.textsName.trim() : textSafe(pick("name")) || textSafe(DEFAULT_COMPANY.name)
-  const c = { name: pick("name"), phone: pick("phone"), email: pick("email"), street: pick("street"), city: pick("city"), state: pick("state"), zip: pick("zip"), contactName: pick("contactName"), textsName }
+  const c = { name: pick("name"), phone: pick("phone"), email: pick("email"), street: pick("street"), city: pick("city"), state: pick("state"), zip: pick("zip"), contactName: pick("contactName"), website: pick("website"), textsName }
   const texting = normalizePhone(textPhone) ?? c.phone
   return { ...c, phoneDisplay: formatPhone(c.phone), phoneTel: `tel:${tenDigits(c.phone)}`, textPhone: texting, textDisplay: formatPhone(texting), phoneSms: `sms:${tenDigits(texting)}`, addressLine: `${c.street}, ${c.city}, ${c.state} ${c.zip}` }
 }
@@ -74,7 +92,7 @@ export function companyOf(saved?: Partial<CompanySettings> | null, textPhone?: s
 export const DEFAULT_COMPANY_DETAILS: Company = companyOf()
 
 /** The stored shape of a company, without the printed forms. The name in texts is stored only when it is not the company's own, so a new company name reaches the texts too. */
-export const companySettingsOf = (c: Company | CompanySettings): CompanySettings => ({ name: c.name, phone: c.phone, email: c.email, street: c.street, city: c.city, state: c.state, zip: c.zip, contactName: c.contactName, ...(c.textsName && c.textsName !== textSafe(c.name) ? { textsName: c.textsName } : {}) })
+export const companySettingsOf = (c: Company | CompanySettings): CompanySettings => ({ name: c.name, phone: c.phone, email: c.email, street: c.street, city: c.city, state: c.state, zip: c.zip, contactName: c.contactName, website: c.website, ...(c.textsName && c.textsName !== textSafe(c.name) ? { textsName: c.textsName } : {}) })
 
 /** The change log's name for each field: Jobber's own labels on its Company settings page; the contact's first name is "Contact name" (the owner, Dec 18 2026). */
 export const COMPANY_WORDS: Record<CompanyField, string> = {
@@ -86,11 +104,15 @@ export const COMPANY_WORDS: Record<CompanyField, string> = {
   state: "State",
   zip: "Zip code",
   contactName: "Contact name",
+  website: "Website URL",
   textsName: "Company name in texts",
 }
 
+/** A web address as it prints: "www.trailheadirrigation.com", the https left off. */
+export const websiteWords = (website: string) => website.replace(/^https:\/\//, "")
+
 /** A field's value as the change log prints it. */
-export const companyValueWords = (field: CompanyField, value: string) => (field === "phone" ? formatPhone(value) : value)
+export const companyValueWords = (field: CompanyField, value: string) => (field === "phone" ? formatPhone(value) : field === "website" ? websiteWords(value) : value)
 
 /** A field as it reads: the name in texts is the company's own until another is saved. */
 export const companyFieldOf = (c: CompanySettings, field: CompanyField): string => c[field] ?? textSafe(c.name)

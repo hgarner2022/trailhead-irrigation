@@ -106,7 +106,7 @@ describe("settings", () => {
   })
   it("reads the business's details at the seed until anyone saves them, keeps what is saved clean, logs one row per changed field and refuses a bad value", async () => {
     const fresh = await apiDb()
-    const seed = { name: "Trailhead Lawn & Irrigation", phone: "+19706927270", email: "ryan@trailheadirrigation.com", street: "137 Morgan Circle North", city: "Erie", state: "CO", zip: "80516", contactName: "Ryan" }
+    const seed = { name: "Trailhead Lawn & Irrigation", phone: "+19706927270", email: "ryan@trailheadirrigation.com", street: "137 Morgan Circle North", city: "Erie", state: "CO", zip: "80516", contactName: "Ryan", website: "https://www.trailheadirrigation.com" }
     expect((await callApi(ctxFor(fresh, readKey), settingsGet, {})).company).toEqual(seed)
     expect(cutoffRefusal(await loadCompany(fresh, ORG))).toBe("This visit is within 24 hours, so it can't be changed online. Text or call Ryan at (970) 692-7270.")
     const out = await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...seed, phone: "303.555.0199", email: " Office@Example.com ", state: "co", contactName: "Sam" } })
@@ -121,6 +121,10 @@ describe("settings", () => {
     expect((await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...out.company, textsName: "Front Range Sprinklers" } })).company.textsName).toBe("Front Range Sprinklers")
     expect((await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: without })).company.textsName).toBe("Front Range Sprinklers")
     expect((await loadCompany(fresh, ORG)).textsName).toBe("Front Range Sprinklers")
+    // Website URL: https is added, a call that leaves it out keeps it, and what is not a web address is refused
+    expect((await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...without, website: "Example.com/" } })).company.website).toBe("https://example.com")
+    expect((await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { name: without.name, phone: without.phone, email: without.email, street: without.street, city: without.city, state: without.state, zip: without.zip, contactName: without.contactName } })).company.website).toBe("https://example.com")
+    await expect(callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...without, website: "not a site" } })).rejects.toMatchObject({ code: "invalid" })
     // the company's own name clears it, and a new company name then reaches the texts by itself
     expect((await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...without, textsName: without.name } })).company).not.toHaveProperty("textsName")
     await callApi(ctxFor(fresh, adminKey), settingsUpdate, { section: "company", value: { ...without, name: "Trailhead Sprinklers" } })
