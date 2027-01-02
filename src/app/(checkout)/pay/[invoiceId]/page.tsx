@@ -7,7 +7,7 @@ import { ApiError } from "@/api/core/errors"
 import { invoicesPayView } from "@/api/v1/invoices/handlers"
 import { ctxForInvoice } from "@/lib/admin/api-ctx"
 import { verifyToken } from "@/lib/messaging/tokens"
-import { clientIpFrom } from "../../season-pass/checkout/client-ip"
+import { clientIpFrom } from "@/lib/client-ip"
 import { payWithSavedCard, startPayment } from "./actions"
 import { PayScreen } from "./_screens/PayScreen"
 

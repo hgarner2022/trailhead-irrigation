@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react"
 import { useRef } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { DRAWN_BY_MS, useFrameDrawn } from "./StripeCard"
+import { DRAWN_BY_MS, useFrameDrawn } from "@/app/(booking)/booking/_screens/StripeCard"
 
 // Stripe's frame arrives tall and blank and takes its real height once its form is drawn: that change is the sign the loading shapes wait for.
 

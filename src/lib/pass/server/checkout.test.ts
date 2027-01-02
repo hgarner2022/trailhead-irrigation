@@ -5,7 +5,7 @@ import type { TestDb } from "@/db/test-db"
 import { makeCtx } from "@/api/core/context"
 import { ApiError } from "@/api/core/errors"
 import { apiDb, eventsOf, ORG, passViewOf } from "@/api/test-helpers"
-import type { CheckoutSubmission } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-submit"
+import type { CheckoutSubmission } from "@/lib/pass/checkout-submit"
 import { completeSession, stubStripe } from "@/lib/stripe/test-stripe"
 import { beginCheckoutWith, finishCheckoutWith, logCheckoutFailure, problemOf, recordConsentWith, type CheckoutDeps } from "./checkout"
 

@@ -3,7 +3,7 @@ import { callApi } from "@/api/core/call"
 import { consentUnsubscribe } from "@/api/v1/consent/handlers"
 import { ctxForUnsubscribe } from "@/lib/admin/api-ctx"
 import { customerOfUnsubscribeToken } from "@/lib/messaging/tokens"
-import { clientIpFrom } from "../../(checkout)/season-pass/checkout/client-ip"
+import { clientIpFrom } from "@/lib/client-ip"
 
 // The one-click unsubscribe of RFC 8058, the address in a marketing email's `List-Unsubscribe` header. A mail provider (Gmail, Yahoo, Apple) POSTs here with the body `List-Unsubscribe=One-Click`
 // when the person presses its own Unsubscribe button; the signed token in the address is the only credential and the call is the same one the page's button makes (`consent.unsubscribe`, as

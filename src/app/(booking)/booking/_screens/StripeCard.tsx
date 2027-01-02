@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js"
 import { loadStripe } from "@stripe/stripe-js/pure"
-import { CardLoading } from "./card-loading"
+import { CardLoading } from "@/app/(booking)/booking/_screens/card-loading"
 
 // Stripe's embedded card form, in setup mode: it saves a card and charges nothing. Mounted only on the card step, and only
 // once the terms are accepted, so the script loads when the customer is about to use it. `/pure` loads Stripe.js on the

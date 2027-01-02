@@ -9,7 +9,7 @@ import type { QuoteViewOutType } from "@/api/v1/quotes/schemas"
 import { ctxForQuote } from "@/lib/admin/api-ctx"
 import { callLine } from "@/lib/settings/company"
 import { loadCompany } from "@/lib/settings/server/company"
-import { clientIpFrom } from "../../season-pass/checkout/client-ip"
+import { clientIpFrom } from "@/lib/client-ip"
 import { resolveQuoteLink } from "../quote-link"
 
 type QuoteDecision = { ok: true; view: QuoteViewOutType } | { ok: false; message: string }

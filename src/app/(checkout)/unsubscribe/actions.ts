@@ -7,7 +7,7 @@ import { callApi } from "@/api/core/call"
 import { consentUnsubscribe } from "@/api/v1/consent/handlers"
 import { ctxForUnsubscribe } from "@/lib/admin/api-ctx"
 import { customerOfUnsubscribeToken } from "@/lib/messaging/tokens"
-import { clientIpFrom } from "../season-pass/checkout/client-ip"
+import { clientIpFrom } from "@/lib/client-ip"
 
 type UnsubscribeResult = { ok: true } | { ok: false; message: string }
 

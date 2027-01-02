@@ -1,4 +1,4 @@
-import { clientIpFrom } from "@/app/(checkout)/season-pass/checkout/client-ip"
+import { clientIpFrom } from "@/lib/client-ip"
 import { loadCompany } from "@/lib/settings/server/company"
 import { requestsCreate } from "@/api/v1/requests/handlers"
 import { callApi } from "@/api/core/call"

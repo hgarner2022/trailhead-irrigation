@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, within } from "storybook/test"
 import { FIXTURE_HOME } from "@/lib/places/fixture"
-import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import type { CheckoutState } from "@/lib/pass/checkout-state"
 import { SERVICE_LIST } from "@/lib/services"
 import { bookingCatalogue } from "@/lib/booking/services"
 import { BookingForm, type BookingFormProps } from "./BookingForm"

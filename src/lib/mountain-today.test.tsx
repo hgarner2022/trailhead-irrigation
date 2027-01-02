@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { SeasonLine } from "@/components/blocks/SeasonLine"
-import { initialState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import { initialState } from "@/lib/pass/checkout-state"
 import { customerChangeLine } from "@/app/(admin)/admin/_screens/visit-panel-model"
 import { jobsContext, type JobRow } from "@/app/(admin)/admin/_screens/jobs-model"
 

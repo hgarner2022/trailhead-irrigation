@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
-import { fixtureOffers, withChoice } from "./checkout-days"
-import { PICK_ADDRESS, STEPS, addressProblem, canContinue, contactProblem, initialState, reducer, toConsent, toPass, type CheckoutState } from "./checkout-state"
+import { fixtureOffers, withChoice } from "@/lib/pass/checkout-days"
+import { PICK_ADDRESS, STEPS, addressProblem, canContinue, contactProblem, initialState, reducer, toConsent, toPass, type CheckoutState } from "@/lib/pass/checkout-state"
 
 const boulder = FIXTURE_PLACES.find((p) => p.town === "Boulder")!
 

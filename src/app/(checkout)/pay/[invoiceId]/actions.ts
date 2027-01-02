@@ -13,7 +13,7 @@ import { readAppUrl } from "@/lib/env"
 import { verifyToken } from "@/lib/messaging/tokens"
 import { getStripe } from "@/lib/stripe/client"
 import { startBillPayment, type StartBillPayment } from "@/lib/stripe/invoice-checkout"
-import { clientIpFrom } from "../../season-pass/checkout/client-ip"
+import { clientIpFrom } from "@/lib/client-ip"
 import { PAY_RETRY, SAVED_CARD_DECLINED } from "./_screens/pay-model"
 
 /**

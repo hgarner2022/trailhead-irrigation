@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { catalogueOf, rowOfDef, type ServiceRowLike } from "@/lib/catalogue/rows"
 import { linesForPassVisits } from "@/lib/jobs/lines"
 import { SERVICE_LIST } from "@/lib/services"
-import { initialState, toPass } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import { initialState, toPass } from "@/lib/pass/checkout-state"
 import {
   SEASON_PASS_TABLE, SEASON_PASS_VISITS, addOnOf, passKindsOn, passSeasonOn, passVisits, passVisitsFrom, priceOnSale, seasonPassFrom, seasonPassPrice, seasonPassTable, visitPrice, visitsOnSale,
 } from "./season-pass"

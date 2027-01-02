@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { clientIpFrom } from "./client-ip"
+import { clientIpFrom } from "@/lib/client-ip"
 
 describe("clientIpFrom", () => {
   it("takes the first forwarded address, then the real-ip header, else nothing", () => {

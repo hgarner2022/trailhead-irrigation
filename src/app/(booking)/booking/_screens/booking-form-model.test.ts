@@ -4,7 +4,7 @@ import { SERVICE_LIST } from "@/lib/services"
 import { CATALOGUE, QUOTE_SERVICES, SERVICES, bookableOf, bookingCatalogue, quotableOf } from "@/lib/booking/services"
 import { typedPlace, type PlaceSuggestion } from "@/lib/places"
 import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
-import { initialState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import { initialState } from "@/lib/pass/checkout-state"
 import { NO_EXTRAS, areaState, callbackMode, canContinue, contactProblem, hasEntries, happensWords, phoneWords, priceFor, priceWords, problemList, problemsFor, receiptOf, stepsFor, stepTotal } from "./booking-form-model"
 
 // The install and water efficiency are We quote by default; flipped to Book a day they are the entries a booking reads.

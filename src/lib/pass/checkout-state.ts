@@ -10,7 +10,7 @@ import type { ServiceArea } from "@/lib/settings/service-area"
 import { instantOf } from "@/lib/admin/shape"
 import { emailProblem } from "@/lib/email-check"
 import { outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
-import { daysComplete, choicesAfterOffer, exactKindsOf, type DayChoice, type Offers } from "./checkout-days"
+import { daysComplete, choicesAfterOffer, exactKindsOf, type DayChoice, type Offers } from "@/lib/pass/checkout-days"
 import { consentForApi, givenConsent } from "@/lib/consent/given"
 import { MAX_ZONES, MIN_ZONES, visitPrice, visitsOnSale, type SeasonPassVisit } from "@/lib/season-pass"
 
@@ -33,10 +33,8 @@ export const STEPS: readonly Step[] = [
   { key: "card", question: "Save a card for after each visit.", action: "Save card and reserve" },
   { key: "done", question: "Your season is reserved" },
 ]
-export const STEP_COUNT = STEPS.length
+const STEP_COUNT = STEPS.length
 const CARD_STEP = STEPS.findIndex((s) => s.key === "card") + 1
-/** Stripe closes a card form's session after this long; the pass is kept, the form is asked for again. */
-export const SESSION_MAX_AGE_MS = 45 * 60 * 1000
 
 export interface CheckoutFields {
   /** what is in the address box */
@@ -97,7 +95,7 @@ export interface CheckoutState extends CheckoutFields {
   notice?: string
 }
 
-export type CheckoutAction =
+type CheckoutAction =
   | { type: "set"; field: keyof CheckoutFields; value: CheckoutFields[keyof CheckoutFields] }
   | { type: "typeAddress"; text: string }
   | { type: "pickPlace"; place: PlaceSuggestion }

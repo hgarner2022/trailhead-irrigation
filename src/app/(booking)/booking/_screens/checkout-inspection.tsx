@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { optionClass } from "@/components/blocks/option-styles"
 import { formatMoney } from "@/lib/admin/metrics"
 import { addOnOf, visitPrice } from "@/lib/season-pass"
-import { Helper, type StepProps } from "./checkout-steps"
+import { Helper, type StepProps } from "@/app/(booking)/booking/_screens/checkout-steps"
 
 // The add-on step: the pass is the turn-on and the blowout, and the July
 // inspection is offered here as one choice with its price for the zone

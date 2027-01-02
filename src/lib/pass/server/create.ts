@@ -5,7 +5,7 @@ import { atomically } from "@/db/atomic"
 import * as s from "@/db/schema"
 import type { Database } from "@/db/types"
 import { passRecordOf } from "./record"
-import { canContinue, initialState, STEPS, type CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import { canContinue, initialState, STEPS, type CheckoutState } from "@/lib/pass/checkout-state"
 import type { ServiceArea } from "@/lib/settings/service-area"
 
 /** An unpaid checkout lives 60 minutes (the Stripe session itself expires at 30). */

@@ -4,8 +4,6 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { HomeScreen } from "@/app/(account)/account/_screens/HomeScreen"
 import { VisitScreen } from "@/app/(account)/account/_screens/VisitScreen"
 import { andrea, passJob, passOf, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
-import { CheckoutFlow } from "@/app/(checkout)/season-pass/checkout/_screens/CheckoutFlow"
-import { fixtureOffers } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-days"
 import { AddInspectionDialog } from "@/components/blocks/AddInspectionDialog"
 import { pickDay, pickTime } from "@/components/blocks/day-calendar-kit"
 import { fixtureCalendarDays } from "@/lib/booking/day-time"
@@ -28,24 +26,6 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = () => {}
 })
 beforeEach(() => sessionStorage.clear())
-
-describe("Season Pass checkout, the visit that is open now", () => {
-  it("asks a day and a time, then says both on the done screen and never that the time comes later", async () => {
-    const answers = { address: FIXTURE_HOME.label, place: FIXTURE_HOME, town: "Erie" as const, access: "yes" as const, accessNote: "Gate code", today: "2027-04-14", zones: 8, firstName: "Andrea", lastName: "Anderson", email: "andrea@example.com", phone: "(970) 555-0123" }
-    render(<CheckoutFlow season={2027} initialStep={4} prefill={answers} onOffer={async () => fixtureOffers(2027, ["turn-on", "blowout"])} onComplete={() => {}} />)
-    const turnOn = within(await screen.findByRole("region", { name: "Your spring turn-on" }))
-    const user = userEvent.setup()
-    await pickDay(turnOn, user, "2027-05-04")
-    await pickTime(turnOn, user, "10:00")
-    // the far visit asks only a preference
-    expect(screen.queryByRole("region", { name: "Your fall blowout" })).toHaveTextContent(/Our recommended|Early season|Late season/)
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }))
-    fireEvent.click(screen.getByRole("button", { name: "Save card and reserve" }))
-    expect(screen.getByRole("region", { name: "What happens next" })).toHaveTextContent("Tuesday, May 4 at 10:00 am")
-    noLater()
-  })
-})
 
 describe("the account's Reschedule", () => {
   it("is a day and a time; the answer says both and the account never promises the time later", async () => {
