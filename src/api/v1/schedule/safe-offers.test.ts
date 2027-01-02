@@ -77,6 +77,25 @@ describe("Jobber's calendar blocks our openings", () => {
   })
   it("the Schedule draws every occurrence as the hatched band, all day", async () => {
     const data = await getLiveAdminData(ctxFor(db, adminKey, NOW))
+    const band = scheduleWorldOf(data, NOW).timeOff.filter((o) => o.personId === RYAN)
+    expect(band.find((o) => o.day === "2027-05-04")).toMatchObject({ start: null, end: null })
+    expect(band.find((o) => o.day === "2027-09-07")).toMatchObject({ start: null, end: null })
+    expect(band.some((o) => o.day === "2027-05-13" || o.day === "2027-05-08")).toBe(false)
+  })
+})
+
+describe("the company's closed days", () => {
+  it("offers nothing on a closed date or a day closed every year, and the office is told", async () => {
+    expect(daysOf(await slots())).toEqual(expect.arrayContaining(["2027-05-06", "2027-05-12"]))
+    await save("closedDates", { dates: ["2027-05-06"], yearly: ["05-12"] })
+    for (const ctx of [office(), stranger()]) {
+      const days = daysOf(await slots(ctx))
+      expect(days).not.toContain("2027-05-06")
+      expect(days).not.toContain("2027-05-12")
+      expect(days).toContain("2027-05-05")
+    }
+    const out = await callApi(office(), scheduleCheck, { serviceKey: "repair", town: "Erie", personId: TECH, day: "2027-05-06", start: "10:00" } as never)
+    expect(JSON.stringify(out)).toContain("is off")
     // the Schedule draws the day as the company's own Closed (its head and one band), not as each person's time off
     const world = scheduleWorldOf(await getLiveAdminData(ctxFor(db, adminKey, NOW)), NOW)
     expect(world.closed).toEqual(expect.arrayContaining(["2027-05-06", "2027-05-12"]))
