@@ -124,7 +124,7 @@ export const dayFinished = (rows: readonly Pick<FieldStop, "done">[]) => rows.le
 /** More than one person's stops on one list: by the minute the window opens (a route number is one person's, so it means nothing mixed), and the id after it. */
 const byTime = (a: FieldStop, b: FieldStop) => (a.opens ?? LATE) - (b.opens ?? LATE) || a.id.localeCompare(b.id)
 
-export interface MyDayOptions {
+interface MyDayOptions {
   /** the list holds more than one person's stops: ordered by time, no route numbers */
   mixed?: boolean
   /** which stop may be the next-visit card: the signed-in person's own (On my way texts for the person who is coming) */
@@ -157,7 +157,7 @@ export function myWeek(stops: readonly FieldStop[], day: string, days = 7, mixed
 /** The visits waiting for a day: marked Not complete and sent "Later" (the office's Unscheduled list, where a Not complete visit is first, with its reason). */
 export const unscheduledStops = (stops: readonly FieldStop[]): FieldStop[] => stops.filter((s) => Boolean(s.notDone) && !s.done)
 
-export interface AccessFact {
+interface AccessFact {
   label: string
   value: string
 }

@@ -12,7 +12,7 @@ function TermsLink({ href, children }: { href: string; children: string }) {
   )
 }
 
-export interface TermsLineProps {
+interface TermsLineProps {
   /** a one-off booking (its terms, and the email offers that come with it) or a Season Pass (its terms; no marketing) */
   terms?: "booking" | "season-pass"
 }

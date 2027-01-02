@@ -36,7 +36,7 @@ export function describe(root, abs) {
   return { file: relative(process.cwd(), abs), dirs, name, fixture, zone, marketing, gated }
 }
 
-export const importRe = /\bfrom\s+["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']/g
+const importRe = /\bfrom\s+["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']/g
 
 export function importSpecs(text) {
   return [...text.matchAll(importRe)].map((m) => m[1] ?? m[2])

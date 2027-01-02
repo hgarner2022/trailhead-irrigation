@@ -9,8 +9,8 @@
  */
 import type { TimingPreference } from "@/lib/admin/types"
 
-export const SEASON_START = 4
-export const SEASON_END = 11
+const SEASON_START = 4
+const SEASON_END = 11
 export const SEASON_MONTHS = [4, 5, 6, 7, 8, 9, 10, 11]
 
 const daysIn = (year: number, month: number) => new Date(Date.UTC(year, month, 0)).getUTCDate()
@@ -41,9 +41,6 @@ export function seasonPhase(iso: string, season?: number): "before" | "during" |
   if (month > SEASON_END) return "after"
   return "during"
 }
-
-/** The horizontal centre of a month's column as a fraction of the track. */
-export const monthCentre = (month: number) => (month - SEASON_START + 0.5) / SEASON_MONTHS.length
 
 /** Which way the today label hangs so it never leaves the track. */
 export function markerAlign(position: number): "start" | "center" | "end" {

@@ -27,7 +27,7 @@ import { PageContainer } from "@/components/ui/page-container"
 // one line about how it is paid, and the plan's own actions (add the July inspection, cancel); a visit is canceled from its own line with the visit page's Cancel visit. Earlier seasons sit under it. A canceled pass shows the grey card, one
 // line and the earlier seasons. Pure composition over `pass` and `today`; the route's page.tsx supplies both. Server component; the dialogs carry their own client boundaries.
 
-export interface PassPageScreenProps {
+interface PassPageScreenProps {
   /** the current season's pass */
   pass: Pass
   /** the current pass of each other home, with its own actions (one pass per home, Hannah, Dec 30 2026); one dropdown of streets then switches between them */

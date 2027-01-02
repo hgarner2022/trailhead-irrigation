@@ -7,7 +7,7 @@ import { FIELD_FOCUS } from "./field-kit"
 // One item of the visit's checklist, 72 high with a 32 px box that is easy to hit with a glove (the research, section 3: Housecall Pro puts the checklist right under the action buttons). The whole row is the switch.
 // Done is navy with a check, and the word stays in full ink: the state is the box and `aria-checked`, never the colour of the text.
 
-export interface ChecklistRowProps {
+interface ChecklistRowProps {
   label: string
   checked: boolean
   onChange: (checked: boolean) => void

@@ -20,9 +20,9 @@ export const NO_PREFERENCE = "No preference"
 /** A season that opens later than this many days after the nearest one (or after today, once a season is open) starts folded. */
 export const FOLD_AFTER_DAYS = 31
 /** A list this short is read at once: nothing in it starts folded (Dec 26 2026: eight visits, every one behind a folded heading). */
-export const FOLD_FROM = 13
+const FOLD_FROM = 13
 
-export interface FilterOption { value: string; label: string; count: number }
+interface FilterOption { value: string; label: string; count: number }
 
 const byName = (a: UnscheduledJob, b: UnscheduledJob) => a.customer.localeCompare(b.customer) || a.id.localeCompare(b.id)
 const prefKey = (j: UnscheduledJob) => j.preference?.label ?? NO_PREFERENCE

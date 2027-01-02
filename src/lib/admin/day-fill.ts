@@ -12,7 +12,7 @@ import { hoursMinutes, hoursOf, type HoursFields } from "./people"
 /** The length of the default working day in minutes: 9 to 5, what a person with no saved hours works. */
 export const DEFAULT_DAY_MINUTES = 8 * 60
 
-export interface DayFill {
+interface DayFill {
   stops: number
   /** how many people work the day */
   working: number
@@ -23,7 +23,7 @@ export interface DayFill {
 }
 
 /** One person's time off on a day, as the calendar draws it: minutes from midnight, both null for the whole day. */
-export interface DayOff {
+interface DayOff {
   personId: string
   day: string
   start: number | null

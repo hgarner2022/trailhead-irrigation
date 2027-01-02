@@ -18,7 +18,7 @@ import { SCHEDULE_NOTE } from "@/lib/booking/pass-words"
 // `onSave` is where the wiring phase writes the pass; the prototype only
 // swaps the words. Client because of the chosen state.
 
-export interface PreferenceDialogProps {
+interface PreferenceDialogProps {
   /** the season dates Settings holds, for the month beside each choice; absent (stories) reads the seed */
   timing?: SeasonTiming
   kind: "turn-on" | "blowout"

@@ -2,7 +2,7 @@ import { INVOICE_LIST_WORDS, type InvoiceListStatus } from "@/lib/money/words"
 import type { SearchHit } from "./search-hit"
 
 /** What the invoice search needs of an invoice (the `invoices.rows` row). */
-export interface InvoiceSearchRow {
+interface InvoiceSearchRow {
   id: string
   number: string
   jobId: string

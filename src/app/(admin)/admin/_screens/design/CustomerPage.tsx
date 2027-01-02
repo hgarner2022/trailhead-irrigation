@@ -99,7 +99,7 @@ const scrollTo = (id: string) => () => {
   el?.scrollIntoView({ behavior: "smooth", block: "center" })
 }
 
-export function bandOf(d: CustomerPageData, tech = false): SummaryItem[] {
+function bandOf(d: CustomerPageData, tech = false): SummaryItem[] {
   const { next, unpaid, pass, card } = d.band
   const hasUnpaid = d.unpaid !== undefined || Boolean(unpaid.invoiceId)
   const all: SummaryItem[] = [
@@ -112,7 +112,7 @@ export function bandOf(d: CustomerPageData, tech = false): SummaryItem[] {
   return tech ? all.filter((i) => i.label !== "Unpaid" && i.label !== "Card on file") : all
 }
 
-export interface CustomerPageProps {
+interface CustomerPageProps {
   customer: CustomerPageData
   /** the dialog open on first render (the stories that show one) */
   initialDialog?: CustomerDialog

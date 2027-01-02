@@ -7,11 +7,11 @@ import { cn } from "@/lib/utils"
 // or Directions, the camera on the first Add photo, Tap to Pay only when it is built. The system's own prompt follows "Allow"; "Not now" asks nothing and the feature works without (Directions opens the maps
 // app; photos use the library). One icon, one title, one line, two 56 px buttons.
 
-export type Permission = "notifications" | "location" | "camera" | "tap-to-pay"
+type Permission = "notifications" | "location" | "camera" | "tap-to-pay"
 
 const ICON: Record<Permission, LucideIcon> = { notifications: Bell, location: MapPin, camera: Camera, "tap-to-pay": CreditCard }
 
-export interface PermissionAskProps {
+interface PermissionAskProps {
   kind: Permission
   title: string
   line: string

@@ -7,7 +7,7 @@ import { bookingFormEnabled, checkoutEnabled } from "@/lib/flags"
 export const BOOKING_CLOSED = "Online booking is not open."
 
 /** True when the anonymous caller may use the booking calls: only while `APP_BOOKING_FORM=on`. Staff and keys are never held to the flag. */
-export const bookingOpenTo = (ctx: Pick<Ctx, "principal">): boolean => ctx.principal.kind !== "public" || bookingFormEnabled()
+const bookingOpenTo = (ctx: Pick<Ctx, "principal">): boolean => ctx.principal.kind !== "public" || bookingFormEnabled()
 
 /** Refuses the anonymous caller while the booking form is off, before anything is read or written. */
 export function assertBookingOpen(ctx: Pick<Ctx, "principal">): void {
@@ -15,10 +15,10 @@ export function assertBookingOpen(ctx: Pick<Ctx, "principal">): void {
 }
 
 /** What a held time is for: the booking form's, or the Season Pass checkout's. Each is opened by its own flag, so one never opens the other. */
-export type HoldPurpose = "booking" | "season-pass"
+type HoldPurpose = "booking" | "season-pass"
 
 /** The words a refused Season Pass hold answers with. Never shown: the checkout holds on a best-effort basis and says nothing when a hold is refused. */
-export const CHECKOUT_CLOSED = "The Season Pass checkout is not open."
+const CHECKOUT_CLOSED = "The Season Pass checkout is not open."
 
 /**
  * Refuses the anonymous caller's hold unless the flag of its own purpose is on: `APP_BOOKING_FORM` for a booking hold, `SEASON_PASS_CHECKOUT` for a Season Pass hold.

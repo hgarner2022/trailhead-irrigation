@@ -17,7 +17,7 @@ export type WindowKind = PassVisitKind | "inspection"
 const monthDay = (iso: string) => iso.slice(5, 10)
 
 /** The visits in season order. */
-export const PASS_KINDS: readonly PassVisitKind[] = ["turn-on", "blowout"]
+const PASS_KINDS: readonly PassVisitKind[] = ["turn-on", "blowout"]
 
 export type VisitMode = "exact" | "preference"
 

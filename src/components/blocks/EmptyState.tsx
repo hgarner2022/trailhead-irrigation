@@ -18,7 +18,7 @@ import { TrailIcon, type TrailIconName } from "./TrailIcon"
 // The admin's use (no scene) is unchanged, with one addition: size="sm" without a scene is the quiet line inside a section that has its own
 // heading ("No visits yet." under Visits): left aligned, one muted line, the phrase is always "No X yet." (docs/DESIGN.md, Empty states).
 
-export interface EmptyStateProps {
+interface EmptyStateProps {
   title: string
   /** one sentence that says what happens next or what to do; left out when the title and the action say it all */
   line?: string

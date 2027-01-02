@@ -2,14 +2,12 @@
 // (docs/plans/2026-11-18-customer-portal-design.md section 4; Hannah's words: Invoice, Unpaid, Past due, Canceled, never request or approve).
 // The money words themselves come from `src/lib/money/words.ts`; this file only adds the customer's reading of them.
 import type { SeasonTiming } from "@/lib/settings/season-windows"
-import { longDay, monthDay, monthName, monthShort, shortDay, weekdayName } from "@/lib/admin/format"
+import { longDay, monthDay, monthName, monthShort, shortDay } from "@/lib/admin/format"
 import { firstNameOf } from "@/lib/admin/people"
 import { DEFAULT_COMPANY_DETAILS, callLine, type Company } from "@/lib/settings/company"
 import type { TimingPreference } from "@/lib/admin/types"
 import { waitingDay } from "./preference-words"
 import { timeLaterLine, type ContactChannel } from "./channel-words"
-
-export { firstNameOf }
 
 /**
  * The name a customer reads beside a visit: the first name of a person who has a first and a last name ("Ryan Garner" gives "Ryan"). A one-word name or a label such as
@@ -22,14 +20,14 @@ export function customerFacingFirstName(name: string | null | undefined): string
 }
 
 /** The day words live in `src/lib/admin/format.ts`; the portal reads them from here. */
-export { weekdayName, longDay, shortDay }
+export {  longDay, shortDay }
 
 /** "Dec 1". */
 export const dueDay = (day: string) => `${monthShort(monthDay(day).month)} ${monthDay(day).day}`
 /** "November 3, 2026": a sold or paid day in a list. */
 export const fullDay = (day: string) => `${monthName(monthDay(day).month)} ${monthDay(day).day}, ${day.slice(0, 4)}`
 
-export interface VisitDayFacts {
+interface VisitDayFacts {
   status: string
   scheduledOn: string | null
   completedOn?: string | null
@@ -54,15 +52,12 @@ export const usd = (n: number): string => `$${n.toLocaleString("en-US")}`
 
 export const upcomingMoney = (price: number, hasCard: boolean): string => (price > 0 ? `${usd(price)}, ${hasCard ? "charged" : "paid"} after the visit` : "")
 
-export { CALL_LINE } from "@/lib/nav"
 /** What a handler answers a customer who tries to change a visit inside the 24 hours; the screen says the same in `TEXT_RYAN_WHY`. The company's name and phone (Settings, Company settings); the constant is the seed's. */
 export const cutoffRefusal = (c: Company = DEFAULT_COMPANY_DETAILS) => `This visit is within 24 hours, so it can't be changed online. ${callLine(c)}`
-export const CUTOFF_REFUSAL = cutoffRefusal()
 /** What a handler answers a customer who tries to pick a day for a visit whose days are set with the office: the sentence the screen shows in place of Reschedule. */
 export const dayByTextRefusal = (c: Company = DEFAULT_COMPANY_DETAILS) => `To pick another day, text ${c.contactName}.`
 /** What a handler answers a customer who tries to cancel a visit that is done or otherwise past canceling. */
 export const cancelRefused = (c: Company = DEFAULT_COMPANY_DETAILS) => `This visit can't be canceled online. ${callLine(c)}`
-export const CANCEL_REFUSED = cancelRefused()
 /** The one line under Text Ryan and Call Ryan: why it is not changed online. */
 export const TEXT_RYAN_WHY = "This visit is within 24 hours, so it can't be changed online."
 export const DAY_FAILED = "We couldn't save that day."
@@ -77,7 +72,7 @@ export function timePhrase(startTime: string | null | undefined): string | null 
 
 export type VisitPill = { status: "scheduled" | "done" | "needs-a-day" | "cancelled" | "skipped"; label: string }
 
-export interface PillFacts {
+interface PillFacts {
   status: string
   notDoneReason?: string | null
 }
@@ -94,7 +89,7 @@ export function visitPill(v: PillFacts): VisitPill {
   return { status: "needs-a-day", label: "Unscheduled" }
 }
 
-export interface MoneyFacts {
+interface MoneyFacts {
   owed: number
   /** the stored words: "Paid", "Refunded", "$115 unpaid", "2 of 3 paid, $115 unpaid", "Invoice sent" or "" */
   words: string
@@ -124,8 +119,7 @@ export function paymentLine(p: { amount: number; method: string; paidOn: string 
   return p.amount < 0 ? `Refunded${on}, ${how} ${usd(-p.amount)}` : `Paid${on}, ${how} ${usd(p.amount)}`
 }
 
-
-export interface DayLineFacts extends VisitDayFacts {
+interface DayLineFacts extends VisitDayFacts {
   canceledOn?: string | null
   windowTold: boolean
   /** the exact start, "10:30 am"; null while the visit has a day and no time we have told */
@@ -171,10 +165,7 @@ export function dayParts(v: DayLineFacts, today: string, channel?: ContactChanne
   return { heading: day, detail: note, sentence: `${day}. ${note}` }
 }
 
-/** The one sentence under a visit's title on its page. */
-export const dayLine = (v: DayLineFacts, today: string, channel?: ContactChannel | null, timing?: SeasonTiming): string => dayParts(v, today, channel, timing).sentence
-
-export interface CancelFacts {
+interface CancelFacts {
   /** the visit is on a Season Pass */
   pass: boolean
   /** other live visits on its job */

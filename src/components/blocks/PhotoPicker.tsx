@@ -17,7 +17,7 @@ export interface PickedPhoto {
   file?: File
 }
 
-export interface PhotoPickerProps {
+interface PhotoPickerProps {
   photos: readonly PickedPhoto[]
   onAdd: (photos: PickedPhoto[]) => void
   onRemove: (name: string) => void

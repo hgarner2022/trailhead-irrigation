@@ -23,7 +23,7 @@ export function seasonPreference(kind: "turn-on" | "blowout", which: TimingPrefe
   return { label: preferenceLabel(kind, which, TIMING), from: dates.from, to: dates.to, opens: run.opens }
 }
 
-export interface SeasonJob extends UnscheduledJob {
+interface SeasonJob extends UnscheduledJob {
   street: string
   minutes: number
   kind: VisitKind

@@ -1,7 +1,7 @@
 import { Droplets, Leaf, Wifi, CloudRain, Timer, Flower2, ScanSearch } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
-export type Rebate = {
+type Rebate = {
   name: string
   amount: string
   icon: LucideIcon
@@ -9,7 +9,7 @@ export type Rebate = {
   brands?: string[]
 }
 
-export type CityRebateData = {
+type CityRebateData = {
   slug: string
   name: string
   state: string

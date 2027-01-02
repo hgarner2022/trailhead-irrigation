@@ -17,7 +17,7 @@ import { easingOf, msOf, sunRays, sunRise, trailAt, trailHop, trailPath, trailPo
 /** the sun's five rays, in the summit scene's own 80 by 60 box: the sun, when up, is centred at 48, 28, to the right of the summit so whatever stands there is clear of it */
 const RAYS = sunRays(48, 28, 15, 20)
 
-export interface TrailProgressProps {
+interface TrailProgressProps {
   step: number
   total: number
   /** the accessible name of the bar */

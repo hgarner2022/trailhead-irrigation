@@ -4,7 +4,7 @@
 // so the path a walker follows and the path that is drawn are the same curve. Every number is a percent of the
 // trail's own box, which is why the strip can be any width.
 
-export interface TrailPoint {
+interface TrailPoint {
   x: number
   y: number
 }

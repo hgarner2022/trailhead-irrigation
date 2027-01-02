@@ -62,13 +62,13 @@ function messageLine(m: TimelineMessage): TimelineLine {
 }
 
 /** A run of photos added (or removed) by one person within this many minutes of each other reads as one line: "Ryan added 2 photos". */
-export const PHOTO_RUN_MINUTES = 10
+const PHOTO_RUN_MINUTES = 10
 
 /**
  * Folds each run of `visit.photo_added` (and of `visit.photo_removed`) events about one visit by one person, each within ten minutes of the one
  * before, into its newest event with `detail.count` set. Every other event passes through untouched.
  */
-export function foldPhotoRuns<T extends TimelineEvent & { visitId?: string | null }>(events: readonly T[]): T[] {
+function foldPhotoRuns<T extends TimelineEvent & { visitId?: string | null }>(events: readonly T[]): T[] {
   const photo = (e: T) => e.kind === "visit.photo_added" || e.kind === "visit.photo_removed"
   const rest = events.filter((e) => !photo(e))
   const ordered = events.filter(photo).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.id < b.id ? -1 : 1))

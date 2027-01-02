@@ -11,7 +11,7 @@ import { AccountMenu } from "./AccountMenu"
 // as a tab, the menu repeats no tab. The current tab is navy with an orange underline on the header's rule. On a laptop the tabs sit beside the logo; on a phone they are a row under it. The current place is marked with aria-current; `current` overrides the route, which is how the story and the
 // tests pin it. A signed-out visitor sees a quiet Sign in link in the same place, so the header never changes shape.
 
-export interface AccountNavProps {
+interface AccountNavProps {
   /** the customer's first name; left out for a visitor who is not signed in */
   firstName?: string
   /** the path to mark as current; defaults to the route */

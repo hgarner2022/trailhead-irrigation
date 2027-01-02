@@ -25,7 +25,7 @@ import { withoutUnbuilt } from "./record-page-model"
 // Collect payment opens "How is this paid?" in a dialog, Billing is a state (facts, Payments, Invoices) that never holds a result message,
 // and the payment reminder and a refund each confirm in their own dialog, from the header or from a table row. Pure props, nothing wired.
 
-export interface JobPageProps {
+interface JobPageProps {
   job: JobPageData
   onDo?: (label: string, variant?: string, how?: string) => void
   onMessage?: (m: { channel: "text" | "email"; body: string }) => void

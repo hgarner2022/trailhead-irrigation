@@ -15,7 +15,7 @@ import { PRICE_UNITS, PRICE_UNIT_WORDS, type PriceUnit } from "@/lib/services"
 import { canBeHourly, hasZoneRule, priceIsFixed, setServiceField, type ServiceField, type SettingsState } from "../settings-model"
 import { checklistOf, setChecklist } from "../settings-checklist"
 import { bandWords, groupServices, renameGroup, setGroupField, type ServiceGroup } from "../settings-services"
-import { NO_PRICE, OFFERED_HINTS, OFFERED_STATUS, OFFERED_WORDS, PRICE_AT_VISIT, addService, customerLength, customerView, dropNewService, isNew, listOrder, nextNewKey, offeredChoices, offeredOf, priceLine, setOffered, summaryLine, type Offered } from "../settings-offered"
+import { NO_PRICE, OFFERED_HINTS, OFFERED_STATUS, OFFERED_WORDS, PRICE_AT_VISIT, addService, customerLength, customerView, dropNewService, isNew, listOrder, nextNewKey, offeredChoices, offeredOf, setOffered, summaryLine, type Offered } from "../settings-offered"
 import { ChecklistEditor } from "./ChecklistEditor"
 import { MonthDayField } from "./MonthDayField"
 import { SeasonPassGroup } from "./SeasonPassGroup"
@@ -37,9 +37,6 @@ export interface ServicesRemove {
 }
 
 const REMOVE_WORDS = "If it has been on a job, a quote or a request, it is kept and set to Not offered, so past jobs and invoices still name it. If it has never been used, it is deleted."
-
-/** "$145 up to 8 zones, then $10 a zone", "$145 an hour", "$145", "Quoted": the one price rule (`priceRuleWords`). */
-export const priceWords = priceLine
 
 /** A group of facts inside the open service: a plain heading over its rows. */
 function Group({ title, line, children }: { title: string; line?: string; children: ReactNode }) {

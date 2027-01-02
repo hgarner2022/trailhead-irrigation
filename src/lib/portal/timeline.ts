@@ -39,7 +39,7 @@ export interface TimelineRow {
   job: PortalJobType
 }
 
-export interface PortalTimeline {
+interface PortalTimeline {
   upcoming: TimelineRow[]
   past: TimelineRow[]
   /** the customer's street lines when there are two or more (the Visits filter), else empty */

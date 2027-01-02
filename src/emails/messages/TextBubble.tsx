@@ -6,7 +6,7 @@ import { textParts } from "../editable"
 const URL_RE = /(https?:\/\/[^\s]+)/g
 
 /** "trailheadirrigation.com/p/7k2m" for the pay link, ".../v/ab12" for a visit link, ".../a/9x3k" for the account: short, and nothing of the real address on screen. */
-export function shortLink(url: string): string {
+function shortLink(url: string): string {
   if (/\/pay\//.test(url)) return "trailheadirrigation.com/p/7k2m"
   if (/\/visits\//.test(url) || /\/admin\//.test(url)) return "trailheadirrigation.com/v/ab12"
   if (/\/quote\//.test(url)) return "trailheadirrigation.com/q/4d8w"

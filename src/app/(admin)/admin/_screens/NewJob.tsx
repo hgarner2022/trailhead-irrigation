@@ -26,12 +26,10 @@ import { NewJobQuote } from "./NewJobQuote"
 // key. The customer block is shared (CustomerPicker.tsx). The services come from the screen's data (`data.services`, the
 // active ones from `services.list`); the catalog's fixtures carry none and read the site's own list.
 
-export { findCustomers } from "./CustomerPicker"
-
 /** 48-point hit areas for the field app: padding on the admin's own controls, never bigger type. */
 const FIELD_HIT = "[&_input:not([type=checkbox]):not([type=radio])]:min-h-(--control-lg) [&_select]:min-h-(--control-lg) [&_button]:min-h-(--control-lg) [&_summary]:min-h-(--control-lg) [&_label:has(input)]:min-h-(--control-lg)"
 
-export const SEASON_PASS = "season-pass"
+const SEASON_PASS = "season-pass"
 /** How long the new job's panel waits for the screen's data to hold the job before it opens anyway. */
 const PASS_LINE = "The spring turn-on and the fall blowout at standard per-zone rates, invoiced after each visit. The mid-season inspection is an add-on."
 
@@ -42,7 +40,7 @@ export interface NewJobInitial {
   pass?: NewPassInitial
 }
 
-export interface NewJobProps {
+interface NewJobProps {
   data: AdminData
   /** ISO datetime; the day starts here and decides which pass visits are on sale */
   today: string
@@ -69,7 +67,7 @@ export interface NewJobProps {
 }
 
 /** "Tuesday, Nov 24" from "2026-11-24". */
-export const sheetDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" })
+const sheetDay = (day: string) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" })
 
 /** The active services the sheet offers: the screen's own, else the site's catalogue. */
 const offered = (data: AdminData): readonly ServiceItem[] => (data.services ?? (SERVICE_LIST as readonly ServiceItem[])).filter((s) => s.active !== false)

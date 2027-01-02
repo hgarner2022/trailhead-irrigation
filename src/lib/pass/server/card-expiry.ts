@@ -10,7 +10,7 @@ import { loadTaxRule } from "@/lib/money/tax-rule"
 import { baseData, cardWords } from "@/lib/messaging/data"
 import { queueMessage } from "@/lib/messaging/queue"
 
-export const EXPIRY_LEAD_DAYS = 60
+const EXPIRY_LEAD_DAYS = 60
 
 /** The last day a card works: the end of its expiry month ("2027-07" is July 31). */
 export function lastDayOf(cardExpires: string): string {

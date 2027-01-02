@@ -41,7 +41,7 @@ import { EditPropertyDialog } from "./EditPropertyDialog"
 type Answer = { ok: true } | { ok: false; message: string }
 type Phase = "before" | "sent" | "working"
 
-export interface AtVisitScreenProps {
+interface AtVisitScreenProps {
   stop: FieldStop
   /** the signed-in person's first name: who is coming, in On my way's text */
   who?: string

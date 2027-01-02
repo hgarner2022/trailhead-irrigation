@@ -13,9 +13,9 @@ import type { ServiceKind } from "@/lib/services"
 import { lineForVisitKind, type Line } from "./lines"
 
 /** A line the writer has attached to its visit. The id is the row's default unless the writer fixes one (the seed uses the backfill's `line_<visit id>`). */
-export type VisitLine = Line & { id?: string; visitId?: string | null }
+type VisitLine = Line & { id?: string; visitId?: string | null }
 
-export interface InsertLinesOptions {
+interface InsertLinesOptions {
   organizationId: string
   jobId: string
   /** the sale's own time; the row's default otherwise */
@@ -117,7 +117,7 @@ export async function deleteJobVisitLines(db: Database, jobIds: readonly string[
 }
 
 /** What `addJobLine` takes: a line the office types or picks from the catalogue, for a job that is already sold. */
-export interface NewJobLine {
+interface NewJobLine {
   organizationId: string
   jobId: string
   name: string

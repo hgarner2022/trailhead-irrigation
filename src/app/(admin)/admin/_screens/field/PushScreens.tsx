@@ -13,7 +13,7 @@ import type { PushSample } from "./push-fixture"
 // the badge), the Needs action list they map to (the office's own block, `NeedsAttention`), and one person's settings under More: one row per kind of push, on or off, in the alert's existing name.
 
 /** The lock screen's list: one card per push, newest first as given. A silent push is drawn with a muted bell: it raises the badge and waits in Needs action. */
-export function PushList({ pushes, label = "Notifications" }: { pushes: PushSample[]; label?: string }) {
+function PushList({ pushes, label = "Notifications" }: { pushes: PushSample[]; label?: string }) {
   return (
     <ul aria-label={label} data-slot="push-list" className="flex flex-col gap-2">
       {pushes.map((p) => {
@@ -48,7 +48,7 @@ export function PushOverview({ pushes, rows, now }: { pushes: PushSample[]; rows
   )
 }
 
-export interface NotificationSettingsProps {
+interface NotificationSettingsProps {
   role: "admin" | "tech"
   /** the kinds this person turned off */
   off: PushId[]

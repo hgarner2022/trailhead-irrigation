@@ -31,7 +31,7 @@ import { DataGridTotalLine, DataGridTotalRow } from "./DataGridTotal"
 
 export type { GridColumnDef } from "./data-grid-table"
 
-export interface DataGridProps<T extends RowData> {
+interface DataGridProps<T extends RowData> {
   /** TanStack column defs; the first one is the record name and renders as the link that opens it. Must be referentially stable (a module constant or memoised), or the table rebuilds its models every render. */
   columns: GridColumnDef<T>[]
   /** Must be referentially stable, like `columns`. */
@@ -112,7 +112,6 @@ function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }) {
   const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ArrowUpDown
   return <Icon className={cn("size-3.5 shrink-0", sorted ? "text-primary-dark" : "text-muted-foreground")} aria-hidden />
 }
-
 
 export function DataGrid<T extends RowData>({
   columns,

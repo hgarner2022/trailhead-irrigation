@@ -9,7 +9,7 @@ import { FOLD_AFTER_DAYS } from "@/components/blocks/unscheduled-worklist-model"
 import type { MoneyOf } from "./schedule-admin-data"
 import { bestTimesFor, suggestionFor } from "./schedule-best-times"
 import { openingsOfOffers, suggestionOfOffers, type OffersByVisit } from "@/lib/admin/schedule-offers"
-import { metaOfJob, placementProblems, protoStateOf, visitOfJob, type Action, type ProtoState, type ProtoStateInit, type ProtoWorld, type Target } from "./schedule-prototype-model"
+import { metaOfJob, placementProblems, protoStateOf, visitOfJob, type Action, type ProtoStateInit, type ProtoWorld, type Target } from "./schedule-prototype-model"
 import { shift, type View } from "./schedule-prototype-view"
 import { createWorldStore, useWorldState, type WorldStore } from "./schedule-world-store"
 import type { ScheduleResult } from "./ScheduleDialog"
@@ -296,4 +296,4 @@ export function useScheduleProto(init: ProtoInitial & { world: ProtoWorld }) {
 }
 
 export type Proto = ReturnType<typeof useScheduleProto>
-export type { ProtoState }
+

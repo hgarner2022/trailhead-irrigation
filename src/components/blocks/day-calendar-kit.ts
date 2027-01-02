@@ -18,7 +18,7 @@ const monthOfGrid = (scope: Scope) => {
 }
 
 /** The button of a day, by its words ("Wednesday, November 25"), on the month the calendar shows; null when another month is showing. */
-export const dayButton = (scope: Scope, day: string) => scope.queryByRole("button", { name: new RegExp(`^${longDay(day)}(,|$)`) })
+const dayButton = (scope: Scope, day: string) => scope.queryByRole("button", { name: new RegExp(`^${longDay(day)}(,|$)`) })
 
 /** Press a day: walks the month arrows to it first. A day that cannot be chosen is pressed all the same, and nothing happens, as it would for a person. */
 export async function pickDay(scope: Scope, user: User, day: string) {

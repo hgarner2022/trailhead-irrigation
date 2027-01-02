@@ -16,7 +16,7 @@ import { changeLines, lineDetail, lineItemsOf, lineTotalsOf, type LineChange, ty
 // struck through. When they may not change the card is the plain list with the API's own refusal under it, so a button is never offered only to be
 // refused. A technician gets the list and no words. Each change is one `LineChange` (`onChange`); the lines follow at once here.
 
-export interface PageLinesProps {
+interface PageLinesProps {
   lines: readonly PageLine[]
   /** whole dollars already paid on the job */
   paid?: number

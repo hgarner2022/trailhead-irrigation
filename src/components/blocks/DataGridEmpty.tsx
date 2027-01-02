@@ -5,7 +5,7 @@ import { EmptyState } from "./EmptyState"
 // is empty reads the same at 1280 and at 375. Rows exist but the search and filters hide every one: the no-match title and Clear filters.
 // No rows at all: the empty title and its one line. Pure props.
 
-export interface DataGridEmptyProps {
+interface DataGridEmptyProps {
   hasData: boolean
   noMatchTitle: string
   emptyTitle: string

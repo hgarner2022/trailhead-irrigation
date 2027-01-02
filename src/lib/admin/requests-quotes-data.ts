@@ -25,7 +25,7 @@ import { approvedJobOf, jobChoicesOf, knownCustomersOf, quoteRecordOf, requestDa
 
 const NUMBER = /^Q-\d{4}-\d+$/
 
-export interface RequestsListData {
+interface RequestsListData {
   requests: RequestData[]
   known: KnownCustomer[]
 }
@@ -36,7 +36,7 @@ export async function loadRequestsList(ctx: Ctx): Promise<RequestsListData> {
   return { requests: list.data.map((r) => requestDataOf(r)), known: knownCustomersOf(data.clients) }
 }
 
-export interface RequestPageData {
+interface RequestPageData {
   request: RequestData
   known: KnownCustomer[]
   timeline: TimelineLine[]

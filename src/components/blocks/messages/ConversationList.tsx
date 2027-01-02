@@ -20,7 +20,7 @@ import { timeOf } from "./ThreadBubbles"
 // the street and number, the newest text's first line, a red dot where the customer wrote last and nobody has opened it, the office's delivery words when the newest of ours did not arrive. Search under it (name, street or number)
 // and one chip, Unread. Pure props: the caller keeps the messages and the shared red dots.
 
-export interface ConversationListProps {
+interface ConversationListProps {
   messages: readonly Message[]
   people: readonly MessagePerson[]
   viewer: ConversationViewer

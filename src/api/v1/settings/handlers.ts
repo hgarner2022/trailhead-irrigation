@@ -142,7 +142,7 @@ const JobberCalendar = z.object({
 // minutes between a kind's offered start times; an unknown kind or any other number is refused
 const Step = z.union(START_STEPS.map((n) => z.literal(n)))
 const StartEveryShape = z.strictObject(Object.fromEntries(VisitKind.options.map((kind) => [kind, Step.optional()])) as Record<(typeof VisitKind.options)[number], z.ZodOptional<typeof Step>>)
-export const SECTIONS = {
+const SECTIONS = {
   windows: z.array(Window).min(1).max(3),
   bufferPercentEarly: percent,
   bufferPercentLate: percent,
@@ -170,9 +170,9 @@ export const SECTIONS = {
   // the kinds left out keep what they are
   startEvery: StartEveryShape,
 } as const
-export type Section = keyof typeof SECTIONS
+type Section = keyof typeof SECTIONS
 
-export const SettingsOut = z.object({
+const SettingsOut = z.object({
   windows: z.array(Window),
   bufferPercentEarly: percent.describe("Percent of a truck-day held back for repairs and weather in a season's first two weeks."),
   bufferPercentLate: percent,
@@ -214,7 +214,7 @@ const clip = (text: string) => (text.length > 400 ? `${text.slice(0, 397)}...` :
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /** The changed leaves of one section, each as words for the change log: one row per leaf, never one per section. */
-export function changedLeaves(section: Section, before: unknown, after: unknown): Leaf[] {
+function changedLeaves(section: Section, before: unknown, after: unknown): Leaf[] {
   if (same(before, after)) return []
   if (section === "windows") {
     const was = new Map((before as z.infer<typeof Window>[]).map((w) => [w.kind, w]))

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 // phone and to a screen reader alike. It stays when the time is chosen, has no tooltip, and never says why: no word about Ryan, a town, a route, being nearby or another visit,
 // anywhere a customer can read. A time button draws it after its time. Pure render, server component.
 
-export interface RecommendedMarkProps {
+interface RecommendedMarkProps {
   /** the time is the chosen one (navy button), so the mark takes light ink */
   checked?: boolean
 }

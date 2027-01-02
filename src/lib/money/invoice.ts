@@ -2,7 +2,7 @@
 // No database and no React; the handlers in `src/api/v1/invoices/` write the row and the screens read the words.
 
 /** A line as a job holds it, with the fields an invoice copies. */
-export interface BillableLine {
+interface BillableLine {
   name: string
   description?: string | null
   quantity: number
@@ -35,10 +35,10 @@ export function invoiceLines(lines: readonly BillableLine[]): InvoiceLine[] {
 /** What the frozen lines come to before tax, whole dollars (`jobSubtotal`); the tax on them is `jobTax` from `src/lib/jobs/tax.ts`, the one rule the job's total reads too. */
 export const invoiceAmount = (lines: readonly Pick<InvoiceLine, "quantity" | "unitPrice">[]): number => lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
 
-export type InvoiceStatus = "sent" | "paid" | "overdue" | "cancelled"
+type InvoiceStatus = "sent" | "paid" | "overdue" | "cancelled"
 
 /** The invoice's facts a status is read from; days are Mountain calendar days (YYYY-MM-DD), so they compare as text. */
-export interface InvoiceFacts {
+interface InvoiceFacts {
   dueOn: string
   paidOn?: string | null
   cancelledAt?: Date | string | null

@@ -73,7 +73,7 @@ const digits = (s: string | undefined) => (s ?? "").replace(/\D/g, "")
 const isOurs = (v: Visit) => v.isPass || Boolean(v.jobId)
 
 /** The rows for any list of visits, in the order given: the Visits list and the Schedule's day list read the same columns. */
-export function rowsOf(data: AdminData, visits: Visit[], today: string): VisitRow[] {
+function rowsOf(data: AdminData, visits: Visit[], today: string): VisitRow[] {
   const day = dayOf(today, TIME_ZONE)
   const clients = new Map(data.clients.map((c) => [c.id, c]))
   const passes = new Map(data.passes.map((p) => [p.id, p]))
@@ -129,8 +129,8 @@ export const KIND_OPTIONS = OFFICE_KINDS.map((value) => ({ value, label: KIND_LA
  * money word is Unpaid, and only that word. Invoice sent has its own word (an invoice that is overdue is Home's "N invoices past due", linking
  * to the Invoice sent filter) and Failed its own figure, so neither is counted here. One job counts once however many of its visits are owed.
  */
-export const owedRows = (rows: VisitRow[]): VisitRow[] => rows.filter((r) => r.work === "done" && r.money === "owed")
-export const jobCount = (rows: VisitRow[]): number => new Set(rows.map((r) => r.jobId ?? r.id)).size
+const owedRows = (rows: VisitRow[]): VisitRow[] => rows.filter((r) => r.work === "done" && r.money === "owed")
+const jobCount = (rows: VisitRow[]): number => new Set(rows.map((r) => r.jobId ?? r.id)).size
 
 /** The header's line: how many visits, then (only when non-zero) how many have no day and how many done jobs are Unpaid (`owedRows`, the same count as Home's). */
 export function visitsContext(rows: VisitRow[]): string {

@@ -6,8 +6,8 @@ import { SAMPLE_TODAY, WORLD_VISITS, clientName, worldClient, worldVisit } from 
 import type { Visit } from "@/lib/admin/types"
 
 export const WEEK_TODAY = SAMPLE_TODAY
-export type WeekWho = "Ryan Garner" | "Aaron Lee"
-export interface WeekVisit {
+type WeekWho = "Ryan Garner" | "Aaron Lee"
+interface WeekVisit {
   id: string
   /** an id already in the Jobs grid keeps its row; otherwise a new row is made for `name` */
   isNew: boolean

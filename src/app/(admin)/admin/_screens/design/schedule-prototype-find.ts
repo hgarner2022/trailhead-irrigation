@@ -3,13 +3,13 @@ import { hoursOf } from "@/lib/admin/people"
 import type { Person, Town } from "@/lib/admin/types"
 import type { OfferSlot } from "@/lib/scheduling/offer"
 import type { Opening } from "@/components/blocks/scheduler-panels-types"
-import { clockToMinutes, clockWords } from "@/components/blocks/time-grid-model"
+import { clockToMinutes } from "@/components/blocks/time-grid-model"
 import { offersFor, placeProblems, slotsOn, type Calendar } from "./schedule-engine"
 
 // Find a time for the prototype (docs/plans/2026-11-25-scheduler-design.md, 2.2 and 7.7), now the product's own rule: `offerFor` (src/lib/scheduling/offer.ts) over the calendar as it stands,
 // one opening per offered day (the slot that adds the least driving), the recommended day first, plus a few places that break a rule, each with its words. Never shown to a customer.
 
-export interface FindInput {
+interface FindInput {
   state: Pick<Calendar, "visits" | "timeOff"> & Partial<Pick<Calendar, "meta">>
   people: readonly Person[]
   town: Town
@@ -53,7 +53,7 @@ export function dayOpenings(i: FindInput, day: string): { openings: Opening[]; f
 }
 
 /** The days from tomorrow that someone works. */
-export function searchDays(people: readonly Person[], from: string, count = 6): string[] {
+function searchDays(people: readonly Person[], from: string, count = 6): string[] {
   const out: string[] = []
   for (let n = 1; out.length < count && n < 30; n++) {
     const day = addDays(from, n)
@@ -85,6 +85,3 @@ function forcedFor(i: FindInput, ask: { minutes: number; kind: string; town: Tow
   return out
 }
 
-/** The minutes an opening starts at. */
-export const startOf = (o: Pick<Opening, "start">): number => clockToMinutes(o.start) ?? 540
-export const startWords = (o: Pick<Opening, "start">): string => clockWords(startOf(o))

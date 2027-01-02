@@ -1,7 +1,7 @@
 // The list the "Start here: Scheduler (Nov 26)" page draws (ScheduleStartHere.tsx): what changed since the last review, what to look at and try, and the three things Hannah is asked to confirm.
 // A story id is its group and export name (`/?path=/story/<id>`). schedule-start-here.test.ts fails when an id here no longer exists in a stories file.
 
-export interface GuideLink { id: string; label: string; look: string }
+interface GuideLink { id: string; label: string; look: string }
 
 const P = "screens-schedule-prototype-nov-25--"
 
@@ -49,7 +49,7 @@ export const CHANGED: string[] = [
   "The customer's recommended time says Recommended under it, and the map is the quiet grey style.",
 ]
 
-export interface Choice { label: string; link?: { id: string; label: string }; line: string }
+interface Choice { label: string; link?: { id: string; label: string }; line: string }
 export const CHOOSE: Choice[] = [
   { label: "Mark complete in the side panel", line: "Should a visit's panel on the Schedule have a Mark complete button? As built it is there only for a visit that is today or earlier, and it opens the job's own Mark complete." },
   { label: "Full in the week's header", line: "Should the week's day header say Full when nobody has room? As built it says Full in place of the number of visits, and nothing more." },

@@ -9,7 +9,7 @@ import type { OpenTime } from "./options"
 // The log of what Jev would have chosen beside what our own rule chose (docs/JEV.md, "The log"). It is the only thing Jev's code writes besides its money counter, it is written in
 // `shadow` and in `on`, and a failure to write it never changes an answer.
 
-export interface Suggested {
+interface Suggested {
   question: "time" | "day"
   visitId?: string
   propertyId?: string
@@ -23,7 +23,7 @@ export interface Suggested {
   jev: OpenTime | null
 }
 
-export const sameTime = (a: Pick<OpenTime, "day" | "start" | "personId">, b: Pick<OpenTime, "day" | "start" | "personId">): boolean => a.day === b.day && a.start === b.start && a.personId === b.personId
+const sameTime = (a: Pick<OpenTime, "day" | "start" | "personId">, b: Pick<OpenTime, "day" | "start" | "personId">): boolean => a.day === b.day && a.start === b.start && a.personId === b.personId
 
 /** One row per suggestion, all sharing the run. `started` is `Date.now()` from before the model was asked. */
 export async function logSuggestions(ctx: { db: Database; organizationId: string }, started: number, suggestions: Suggested[]): Promise<void> {

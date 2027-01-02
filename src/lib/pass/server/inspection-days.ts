@@ -15,7 +15,7 @@ import type { SeasonTiming } from "@/lib/settings/season-windows"
  * `timing.exactWithinDays`, else by a Preference. The days run from the later of tomorrow and the opening day to the closing day, on the one offer rule for the pass's yard (its town and zones),
  * the caller's own holds counting as free; a tech is offered only their own starts. `passes.inspectionDays` answers it and `passes.addInspection` books from it, so a time shown is a time accepted.
  */
-export interface InspectionDays {
+interface InspectionDays {
   plan: PassVisitPlan
   /** each open day with its slots (the person each belongs to), soonest first; empty for a Preference */
   open: { day: string; slots: OfferSlot[] }[]

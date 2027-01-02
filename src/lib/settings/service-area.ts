@@ -17,7 +17,7 @@ export interface ServiceArea {
   sentence: string
 }
 
-export const isZipCode = (zip: string) => /^\d{5}$/.test(zip)
+const isZipCode = (zip: string) => /^\d{5}$/.test(zip)
 const isTown = (town: unknown): town is Town => typeof town === "string" && (TOWN_NAMES as readonly string[]).includes(town)
 
 /** Why the ZIP codes cannot be saved, in words already used in this repo; null when they can. At least one ZIP, each five digits, each with one of the six towns. */

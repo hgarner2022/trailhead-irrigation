@@ -14,7 +14,7 @@ import { MAX_WORDS, countLine, countOf, placeholderOf, sentWords } from "@/lib/a
 // choice. The rules are the office dialog's (`message-compose.ts`): the fixed opening ("Hey, this is Ryan with Trailhead Lawn & Irrigation."), the count against 160, and the opt-out line on the first text a number gets. The box grows to four lines and keeps its draft
 // per customer in the app. When nothing can be sent (offline, texts paused with no email, no mobile number) the box is replaced by the office's own sentence.
 
-export interface ThreadComposerProps {
+interface ThreadComposerProps {
   first: string
   draft: string
   onDraft: (v: string) => void

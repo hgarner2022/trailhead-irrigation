@@ -24,7 +24,7 @@ const TONE: Record<NoticeTone, string> = {
   page: "border-border bg-card px-5 py-3 font-medium text-foreground shadow-sm",
 }
 
-export interface NoticeProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "title"> {
+interface NoticeProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "title"> {
   tone?: NoticeTone
   /** a mark at the start of the line, drawn at 16px and kept off the screen reader */
   icon?: LucideIcon

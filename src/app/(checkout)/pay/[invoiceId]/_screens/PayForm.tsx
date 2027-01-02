@@ -20,7 +20,7 @@ async function attempt(action?: PayAction): Promise<{ message: string } | null> 
 }
 
 /** The one-tap payment with the card on file: the button's words and what pressing it does. */
-export interface SavedCardPay {
+interface SavedCardPay {
   label: string
   action: PayAction
 }

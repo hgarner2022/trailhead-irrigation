@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 // A plain time-of-day field (Settings' day hours): the same trigger as `DayPopoverField`, with the one chip style (`TimeChips`) in a popover under it, every half hour from `from` to `to`.
 // It reads "9:00 am". Choosing a time closes it. No native time box anywhere. Pure props, client component.
 
-export interface TimeFieldProps {
+interface TimeFieldProps {
   id?: string
   /** names the button for a screen reader: "Ryan Garner day starts" */
   label: string

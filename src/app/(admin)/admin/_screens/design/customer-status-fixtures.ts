@@ -6,7 +6,7 @@ import type { CustomerPageData } from "./customer-types"
 export const AS_OF = "2026-11-14"
 
 /** The facts `customerStatusOf` reads, taken from the rows a page shows: each job's stage and the day it last happened, a visit ahead, a pass in force. */
-export function statusFactsOf(d: Pick<CustomerPageData, "jobs" | "area" | "statusFacts">): CustomerStatusFacts {
+function statusFactsOf(d: Pick<CustomerPageData, "jobs" | "area" | "statusFacts">): CustomerStatusFacts {
   return {
     archivedAt: d.statusFacts.archivedAt,
     jobs: d.jobs.map((j) => ({ stage: j.status === "cancelled" ? ("canceled" as const) : j.open ? ("open" as const) : ("done" as const), on: j.day?.iso ?? j.sortDay })),

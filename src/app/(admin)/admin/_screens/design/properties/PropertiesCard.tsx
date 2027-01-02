@@ -19,7 +19,7 @@ import { TECH_HIDDEN_FACTS } from "../record-page-model"
 // Add property under it. Two or more is "Properties": a row each (street, then town and zones), one open at a time (`TripRow`, the row a job's visits use), each with its own Edit.
 // The fields are the page's own `PropertyFields`, the address first.
 
-export interface PropertiesCardProps {
+interface PropertiesCardProps {
   properties: readonly PropertyAt[]
   /** the address box of a property, or of a new one; left out, an address is only read and none is added */
   addressOf?: (property?: PropertyAt) => AddressEdit | undefined

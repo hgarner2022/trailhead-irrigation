@@ -21,7 +21,7 @@ import { contactOf } from "./jobs-data"
 export const WALK_TODAY = VISITS_TODAY
 
 const client = (id: string, firstName: string, lastName: string, address: string, town: Client["town"], phone: string, email: string, hasPass: boolean): Client => ({ id, firstName, lastName, address, town, phone, email, jobberUrl: "", hasPass, app: true })
-export const WALK_CLIENTS: Client[] = [
+const WALK_CLIENTS: Client[] = [
   client("andrea", "Andrea", "Dalton", "480 Briggs St", "Erie", "(970) 555-0123", "andrea.dalton@example.com", false),
   client("marcus", "Marcus", "Bell", "91 Main St", "Longmont", "(970) 555-0188", "marcus.bell@example.com", false),
   client("dale", "Dale", "Whitaker", "212 Main St", "Lafayette", "(970) 555-0140", "dale.whitaker@example.com", true),

@@ -8,7 +8,7 @@ import { Notice } from "./Notice"
 // line under the customer it was picked for. Red here is the one warning the app has for a person, so it is the destructive tone of the one label chip (`Badge`, tone `bad`),
 // square-cornered where a status pill is round. Pure render, server component.
 
-export const DO_NOT_SERVICE = "Do not service"
+const DO_NOT_SERVICE = "Do not service"
 
 export function DoNotServiceTag({ reason, size = "md", className }: { reason?: string; size?: "sm" | "md"; className?: string }) {
   return (

@@ -5,7 +5,7 @@ import { textOpening } from "@/sms/opening"
 import { OPT_OUT } from "@/sms/texts"
 import type { RefundData } from "../account-messages"
 import type { ReceiptData } from "../types"
-import { quoteApprovedText, quoteDeclinedText, quoteReminderText, quoteText, type QuoteFacts } from "@/lib/portal/quote-words"
+import { quoteApprovedText, quoteReminderText, quoteText, type QuoteFacts } from "@/lib/portal/quote-words"
 
 const tail = (optOut: boolean) => (optOut ? ` ${OPT_OUT}` : "")
 
@@ -28,7 +28,6 @@ export const customerChangedText = (message: string) => `Trailhead: ${message}`
 export const quoteSms = (f: QuoteFacts, o: { optOut: boolean }) => `${quoteText(f)}${tail(o.optOut)}`
 export const quoteReminderSms = (f: QuoteFacts, o: { optOut: boolean }) => `${quoteReminderText(f)}${tail(o.optOut)}`
 export const quoteApprovedSms = (f: QuoteFacts & { depositPaid?: boolean }, o: { optOut: boolean }) => `${quoteApprovedText(f)}${tail(o.optOut)}`
-export const quoteDeclinedSms = (f: QuoteFacts, o: { optOut: boolean }) => `${quoteDeclinedText(f)}${tail(o.optOut)}`
 
 /** To the office, not the customer: the same Home-row words, `Trailhead: ` first, no link and no opt-out line. */
 export const newRequestStaffText = (d: { name: string; service: string; town: string }) => `Trailhead: New request from ${d.name}${d.service ? `, ${d.service}` : ""}${d.town ? `, ${d.town}` : ""}.`

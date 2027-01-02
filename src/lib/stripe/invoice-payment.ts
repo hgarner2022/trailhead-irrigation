@@ -12,7 +12,7 @@ import { queueMessage } from "@/lib/messaging/queue"
 import { paidDay, recordPaymentRow } from "@/lib/money/record"
 import { keepPaidCard, paidCardOf } from "./kept-card"
 
-export type InvoicePaymentResult = "recorded" | "already-recorded" | "ignored"
+type InvoicePaymentResult = "recorded" | "already-recorded" | "ignored"
 
 /** "Visa ending 4242" from a Stripe card, the way the receipts say it. */
 

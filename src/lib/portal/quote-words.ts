@@ -56,7 +56,7 @@ export const quoteDeclinedLead = (f: QuoteFacts) => `You declined your quote for
  * A price change after the customer approved (Hannah, Nov 20 2026): Ryan tells them, there is no second approval. Only the facts: the job, the street, what
  * the total was and what it is now. No reason, no apology, no promise, no link to approve anything.
  */
-export interface PriceChangeFacts {
+interface PriceChangeFacts {
   service: string
   address: string
   /** "$1,500" */

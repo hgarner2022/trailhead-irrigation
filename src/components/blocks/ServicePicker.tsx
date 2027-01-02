@@ -12,7 +12,7 @@ import { ServiceIcon } from "@/components/ui/ServiceIcon"
 // the service and the chosen card opens to show what is included; a second press removes the choice; choosing another card replaces it. The Season Pass is first. "Need a quote?" is a quiet
 // card of the same family at the end. On the request path (`mode="quote"`) the block lists what we quote as plain radio cards. The words are in service-card-model.ts. Controlled.
 
-export interface ServicePickerProps {
+interface ServicePickerProps {
   entries: readonly ServiceEntry[]
   /** the key of the service chosen */
   value: string | null

@@ -20,7 +20,7 @@ import { SITE_FACTS_TAG } from "./revalidate"
 // database (CI, Storybook, a build without DATABASE_URL), the read fails, or it takes longer than READ_TIMEOUT_MS, the page gets the typed defaults
 // (the seed), so a build never fails or hangs on it and the site says what it said before the values became settings.
 
-export interface SiteFacts {
+interface SiteFacts {
   /** the business's name, phone, email and address, as `companyOf` prints them */
   company: Company
   /** the active service rows (`catalogueOf`) */
@@ -38,7 +38,7 @@ type StoredFacts = { company: Company; catalogue: ServiceDef[]; reviewCount: num
 export const DEFAULT_SITE_FACTS: SiteFacts = { company: DEFAULT_COMPANY_DETAILS, catalogue: [...SERVICE_LIST], prices: pricesOf(SERVICE_LIST), reviewCount: DEFAULT_REVIEW_COUNT }
 
 /** How long a build or a revalidation waits for the database before it renders the defaults. */
-export const READ_TIMEOUT_MS = 4000
+const READ_TIMEOUT_MS = 4000
 
 /** A day: the cached read is refreshed at least this often even when no save revalidates it. */
 const DAY_SECONDS = 86400

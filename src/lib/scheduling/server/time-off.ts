@@ -29,7 +29,7 @@ export const spanOf = (r: TimeOffRow): TimeOffSpan => ({ personId: r.personId, f
  * Each closed day of the company (`settings.closedDates`) between two days as a whole day of time off for every person in service: what the scheduler run
  * subtracts and the Schedule draws as the hatched band.
  */
-export async function loadClosedSpans(db: Database, organizationId: string, from: string, to: string): Promise<TimeOffSpan[]> {
+async function loadClosedSpans(db: Database, organizationId: string, from: string, to: string): Promise<TimeOffSpan[]> {
   const days = closedDaysBetween((await loadSchedulingRules(db, organizationId)).closed, from, to)
   if (days.length === 0) return []
   const people = await db.select({ id: s.person.id }).from(s.person).where(and(eq(s.person.organizationId, organizationId), eq(s.person.active, true)))

@@ -58,7 +58,7 @@ import { initialRecord } from "@/lib/admin/record-url"
 // and the header holds only the job's (or the pass's) own buttons. `?visit=` opens that row; a visit of another job opens in the panel.
 // Client; the route's page.tsx supplies the data and the actions.
 
-export interface JobScreenProps {
+interface JobScreenProps {
   data: AdminData
   today: string
   jobId: string

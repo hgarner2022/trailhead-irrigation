@@ -48,7 +48,7 @@ import { money } from "@/lib/admin/format"
 const LIVE_TODAY = "2026-11-12T19:56:30Z"
 
 /** The Jobs grid of the design with New job wired: it opens the sheet, and Add job opens the flow at Schedule. */
-export function WalkJobsGrid({ rows, onOpen, onNew, tech = false }: { rows: GridJob[]; onOpen: (id: string) => void; onNew: () => void; tech?: boolean }) {
+function WalkJobsGrid({ rows, onOpen, onNew, tech = false }: { rows: GridJob[]; onOpen: (id: string) => void; onNew: () => void; tech?: boolean }) {
   const out = rows.filter((r) => r.billingState === "bill-sent" || r.billingState === "overdue").length
   return (
     <div data-slot="jobs-grid-design">
@@ -139,7 +139,6 @@ export function CustomersList({ onOpen, canSee }: { onOpen: (id: string) => void
   )
 }
 
-
 const NotFound = ({ what }: { what: string }) => (
   <Placeholder title="Not in this prototype" line={`${what} is not in the prototype's world. Jobs has every record that opens.`}>
     <TextLink href="/admin/jobs">Back to Jobs</TextLink>
@@ -155,7 +154,7 @@ export function RouteScreen({ route, ...rest }: RouteScreenProps) {
   return <RouteScreenBody route={route} {...rest} />
 }
 
-export interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; canSeeQuote?: (q: QuoteRecord) => boolean; /** the customers this person may see (a tech: their own visits'); everyone when left out */ canSeeCustomer?: (id: string) => boolean; /** the prototype's own controls (the job-state chips, the flow strip): false in the field app, which shows the job as it is */ jobStates?: boolean; /** the signed-in person is a technician: customer pages without money or Edit, and no invoice pages */ tech?: boolean; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
+interface RouteScreenProps { route: Route; rows: GridJob[]; onBack: () => void; onOpenJob: (id: string, visit?: string) => void; onOpenSettings?: () => void; onOpenCustomer: (id: string) => void; onOpenRequest: (id: string) => void; onNew: (day?: string) => void; onNewQuote: () => void; canSeeQuote?: (q: QuoteRecord) => boolean; /** the customers this person may see (a tech: their own visits'); everyone when left out */ canSeeCustomer?: (id: string) => boolean; /** the prototype's own controls (the job-state chips, the flow strip): false in the field app, which shows the job as it is */ jobStates?: boolean; /** the signed-in person is a technician: customer pages without money or Edit, and no invoice pages */ tech?: boolean; onJobCreated?: (id: string, message: string, mode: "job" | "quote") => void }
 
 function RouteScreenBody({ route, rows, onBack, onOpenJob, onOpenCustomer, onOpenRequest, onNew, onNewQuote, canSeeQuote, canSeeCustomer, jobStates = true, tech = false, onJobCreated, onOpenSettings }: RouteScreenProps) {
   switch (route.screen) {

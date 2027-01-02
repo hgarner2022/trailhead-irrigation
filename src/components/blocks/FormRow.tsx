@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 // <label> of its own. Give it one control as the child (the id and aria-describedby are put on it) or pass `htmlFor` for a control
 // that has its own id. Pure render.
 
-export interface FormRowProps {
+interface FormRowProps {
   label: string
   children: ReactNode
   /** the id of the control, when it has its own; otherwise the row gives its child one */

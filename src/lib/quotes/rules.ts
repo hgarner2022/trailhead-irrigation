@@ -3,7 +3,7 @@
 import { jobTax, type TaxRule } from "@/lib/jobs/tax"
 import { invoiceAmount } from "@/lib/money/invoice"
 
-export type QuoteState = "draft" | "sent" | "approved" | "declined" | "replaced" | "archived"
+type QuoteState = "draft" | "sent" | "approved" | "declined" | "replaced" | "archived"
 
 export interface QuoteFacts {
   sentOn: string | null
@@ -44,7 +44,7 @@ export function nextQuoteNumber(year: number, max: string | null | undefined): s
   return `Q-${year}-${String(next).padStart(4, "0")}`
 }
 
-export interface QuoteLine {
+interface QuoteLine {
   name: string
   description: string | null
   quantity: number
@@ -60,7 +60,7 @@ export function quoteMoney(lines: readonly QuoteLine[], rule: TaxRule): { amount
   return { amount, tax, total: amount + tax }
 }
 
-export interface DepositFacts {
+interface DepositFacts {
   /** whole dollars, typed as dollars or fixed at send; null when none or typed as a percent on a Draft */
   depositAmount: number | null
   /** the percent it was typed as; null when it was typed as dollars */
@@ -92,7 +92,7 @@ export function depositProblem(total: number, d: DepositFacts): string {
   return ""
 }
 
-export type RequestState = "new" | "seen" | "archived"
+type RequestState = "new" | "seen" | "archived"
 
 export interface RequestFacts {
   seenAt: Date | string | null

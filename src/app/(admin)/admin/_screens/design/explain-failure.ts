@@ -6,7 +6,7 @@ const clip = (text: string, max = 1500) => (text.length > max ? `${text.slice(0,
 const words = (el: Element) => (el.textContent ?? "").replace(/\s+/g, " ").trim()
 
 /** What a person would see on the page right now, in words. */
-export function screenReport(root: Document = document): string {
+function screenReport(root: Document = document): string {
   const dialogs = Array.from(root.querySelectorAll('[role="dialog"], [role="alertdialog"], dialog[open]')).map((d) => {
     const name = d.getAttribute("aria-label") ?? words(root.getElementById(d.getAttribute("aria-labelledby") ?? "") ?? d.querySelector("h1, h2, h3") ?? d).slice(0, 60)
     const buttons = Array.from(d.querySelectorAll("button")).map((b) => words(b) || b.getAttribute("aria-label") || "(no name)")

@@ -80,7 +80,7 @@ function Words({ message, apply, company }: { message: MessageTemplate; apply: A
 }
 
 /** Shown at the top while `TEXTS_PAUSED` is on: the words the office edits here still go, but by email. */
-export function TextsPausedBanner() {
+function TextsPausedBanner() {
   return (
     <Notice tone="warning" role="status" data-slot="texts-paused-banner" className="p-4">
       {TEXTS_PAUSED_ROW}

@@ -10,8 +10,7 @@ import type { QuoteLine } from "./quote-model"
 
 type Outcome = { ok: true } | { ok: false; message: string }
 
-
-export interface LineDialogProps {
+interface LineDialogProps {
   line?: QuoteLine
   onClose: () => void
   onSave: (line: { name: string; description: string; amount: number; quantity?: number }) => void | Outcome | Promise<void | Outcome>

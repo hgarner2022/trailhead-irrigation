@@ -21,7 +21,6 @@ import { SchedulePicker, type Pick } from "./SchedulePicker"
 // customer is to be told. A move texts no one on its own (Hannah, Nov 25 2026), so "without notifying" is open whatever time is picked; the
 // toast's Notify the customer follows a quiet move. Pure props, client state.
 
-
 export interface ScheduleResult extends Pick {
   /** the customer is texted or emailed the day and time */
   notify: boolean
@@ -33,7 +32,7 @@ const LENGTH_STEP = 15
 const LENGTH_MIN = 15
 const LENGTH_MAX = 240
 
-export interface ScheduleDialogProps {
+interface ScheduleDialogProps {
   verb: "Schedule" | "Move"
   first: string
   channel?: "text" | "email"
@@ -61,7 +60,7 @@ export interface ScheduleDialogProps {
 }
 
 /** The catalogue's length for the service a dialog names ("Repair", "Sprinkler repair", "Fall blowout", "Spring turn-on", a six zone yard), so the title and the start times it offers say the same length; 60 for a service it does not know. */
-export function minutesOfService(service: string): number {
+function minutesOfService(service: string): number {
   const kind: ServiceKind | null = /repair/i.test(service) ? "repair" : /blowout/i.test(service) ? "blowout" : /turn-on/i.test(service) ? "turn-on" : /inspection/i.test(service) ? "inspection" : null
   return (kind && serviceFor(kind, 6)?.slotMinutes) || 60
 }

@@ -107,7 +107,7 @@ export interface CustomerListRow {
   pass: string
 }
 /** The seven customers shaped by hand; `customerRows` adds everyone else in the world. */
-export const CUSTOMER_ROWS: CustomerListRow[] = [
+const CUSTOMER_ROWS: CustomerListRow[] = [
   { id: "andrea", name: "Andrea Dalton", street: "480 Briggs St, Erie", next: "None", unpaid: 0, pass: "" },
   { id: "marcus", name: "Marcus Bell", street: "91 Main St, Longmont", next: "None", unpaid: 145, pass: "" },
   { id: "dale", name: "Dale Whitaker", street: "212 Main St, Lafayette", next: "Mon, May 3", unpaid: 0, pass: "Season Pass 2027" },

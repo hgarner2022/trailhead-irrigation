@@ -87,7 +87,7 @@ function AccountDetailsLoading() {
   )
 }
 
-export type AccountLoadingPage = "home" | "visits" | "pass" | "details"
+type AccountLoadingPage = "home" | "visits" | "pass" | "details"
 
 export function AccountLoading({ page }: { page: AccountLoadingPage }) {
   return { home: <AccountHomeLoading />, visits: <AccountVisitsLoading />, pass: <AccountPassLoading />, details: <AccountDetailsLoading /> }[page]

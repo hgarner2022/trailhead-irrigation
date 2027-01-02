@@ -9,7 +9,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 // The account menu at the far right of the account header (docs/plans/2026-11-18-customer-portal-v2-design.md, section 3): the customer's first name, no "Hi,", and under it
 // "Open the admin" for staff and Sign out; Details is a tab, so the menu never repeats it. Pure props; `onSignOut` is the server action the Sign out form submits.
 
-export interface AccountMenuProps {
+interface AccountMenuProps {
   firstName: string
   /** the signed-in person also works here: the menu links to /admin */
   isStaff?: boolean

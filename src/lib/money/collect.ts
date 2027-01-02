@@ -19,8 +19,7 @@ export interface PayOption {
 }
 
 /** What a greyed Send an invoice says while other visits of the job are ahead. */
-export const INVOICE_AHEAD = "Other visits of this job are ahead. Send the invoice after the last one."
-
+const INVOICE_AHEAD = "Other visits of this job are ahead. Send the invoice after the last one."
 
 export interface CollectInput {
   /** whole dollars still unpaid; 0 for a visit nothing has priced yet */
@@ -62,7 +61,6 @@ export interface CollectPlan {
   anotherWay: PayOption[]
   initial: PayChoice
 }
-
 
 /** "Visa ending 4242", or "card ending 4242" when the brand is not known. */
 export const cardWordsOf = (card: { brand?: string | null; last4: string }) => `${card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : "card"} ending ${card.last4}`

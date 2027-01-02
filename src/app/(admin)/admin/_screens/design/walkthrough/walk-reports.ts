@@ -15,7 +15,7 @@ import { WEEK_TODAY, WEEK_VISITS } from "./week-visits"
 const LIVE = snapshot as unknown as AdminData
 
 /** The Season Passes of the walkthrough's Jobs list, as the Reports screen reads a pass: Dale Whitaker's, six zones, the turn-on and the blowout at the catalogue's price. */
-export function passesOf(): Pass[] {
+function passesOf(): Pass[] {
   const template = LIVE.passes.find((p) => p.status === "active" && p.visits.length === 2)!
   return allRows()
     .filter((r) => r.service === "Season Pass" && r.season === "2027")

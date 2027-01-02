@@ -8,7 +8,7 @@ import { insertLines } from "@/lib/jobs/write-lines"
 import { SERVICE_LIST } from "@/lib/services"
 import type { AdminData, Pass, Person, Town } from "@/lib/admin/types"
 
-export interface SeedOptions {
+interface SeedOptions {
   organizationId: string
   /** emails seeded as admins */
   admins: readonly string[]

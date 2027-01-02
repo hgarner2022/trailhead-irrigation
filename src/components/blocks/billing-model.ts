@@ -111,7 +111,7 @@ export function invoiceDetail(i: InvoiceRowData): string {
 /** The quiet line under a refund: where the money went, when, and who. */
 export const refundDetail = (p: PaymentRowData): string => `Refunded to ${p.methodLabel} on ${shortDate(p.at, TIME_ZONE)} · ${p.by}`
 
-export interface BillingFigures {
+interface BillingFigures {
   /** Total, Paid and Unpaid (or Refunded), only when they add something the line does not say */
   figures: [string, string][] | null
   /** "Visa ending 4242", only while something is unpaid */

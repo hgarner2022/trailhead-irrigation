@@ -13,7 +13,7 @@ export function PhotoGrid({ wide = false, ...props }: { wide?: boolean } & React
 
 const RATIO = { "4/3": "aspect-[4/3]", square: "aspect-square" } as const
 
-export interface PhotoFrameProps {
+interface PhotoFrameProps {
   ratio?: keyof typeof RATIO
   /** opens the picture in a new tab */
   href?: string

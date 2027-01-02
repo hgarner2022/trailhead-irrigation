@@ -19,7 +19,7 @@ import { enqueue } from "@/lib/queue"
 import { queueMessage, queueStaffMessage } from "@/lib/messaging/queue"
 import { dollars, kindName, nextVisitLine } from "./messages"
 
-export type ChargeVisitOutcome = "charged" | "already-charged" | "failed" | "waiting-for-card" | "cancelled-pass" | "not-done" | "no-card" | "nothing-owed" | "invoice-open" | "part-paid" | "blocked"
+type ChargeVisitOutcome = "charged" | "already-charged" | "failed" | "waiting-for-card" | "cancelled-pass" | "not-done" | "no-card" | "nothing-owed" | "invoice-open" | "part-paid" | "blocked"
 
 /** Drops the retries waiting for a visit (their keys start with its id), when it is undone or canceled. */
 export async function dropQueuedCharges(db: Database, visitId: string, why: string, now: Date): Promise<void> {
@@ -27,11 +27,11 @@ export async function dropQueuedCharges(db: Database, visitId: string, why: stri
 }
 
 /** A failed first attempt is tried once more this many days later, then it stops (a new card retries again on its own). */
-export const RETRY_AFTER_DAYS = 3
+const RETRY_AFTER_DAYS = 3
 /** The most attempts one visit gets without someone fixing the card: the first, the card update's, the day-3 retry. */
-export const MAX_CHARGE_ATTEMPTS = 3
+const MAX_CHARGE_ATTEMPTS = 3
 
-export interface ChargeVisitOptions {
+interface ChargeVisitOptions {
   /** the site origin, for the card-update link in the failure message */
   origin: string
   /** true for the retry a card update queued: it may charge a visit whose last attempt failed */

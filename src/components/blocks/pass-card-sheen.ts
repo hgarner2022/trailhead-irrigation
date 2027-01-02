@@ -7,12 +7,12 @@
  * card is written at most once per animation frame. Nothing here touches React.
  */
 
-export interface SheenPoint {
+interface SheenPoint {
   x: number
   y: number
 }
 
-export interface Box {
+interface Box {
   left: number
   top: number
   width: number
@@ -22,12 +22,12 @@ export interface Box {
 export const SHEEN_REST: SheenPoint = { x: 0.5, y: 0.5 }
 
 /** Side tilt (gamma) is read across plus or minus this many degrees. */
-export const TILT_SIDE = 30
+const TILT_SIDE = 30
 /** Front to back tilt (beta) is read from flat-ish (30) to upright (90). */
-export const TILT_BACK = 30
-export const TILT_UP = 90
+const TILT_BACK = 30
+const TILT_UP = 90
 
-export const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
 /** Where the pointer sits inside the card as fractions, clamped to the card. */
 export function pointerSheen(clientX: number, clientY: number, box: Box): SheenPoint {
@@ -61,7 +61,7 @@ export function reducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
-export interface SheenWriter {
+interface SheenWriter {
   /** Queues a point; the last one queued before the frame is the one written. */
   write(point: SheenPoint): void
   /** Drops any queued point and its frame. */

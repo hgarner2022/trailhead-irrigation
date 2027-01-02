@@ -10,7 +10,7 @@ import { monthlyCap } from "./limits"
 // a setting the owner may change mid-month, so the saved cap is read and compared on every call.
 
 /** The scheduler design's own words for Jev at its limit (docs/plans/2026-11-25-scheduler-design.md, 4.4). */
-export const JEV_LIMIT_ROW = "Jev is resting."
+const JEV_LIMIT_ROW = "Jev is resting."
 
 const thisMonth = (organizationId: string, month: string) => and(eq(s.providerUsage.organizationId, organizationId), eq(s.providerUsage.product, JEV_PRODUCT), eq(s.providerUsage.month, month))
 

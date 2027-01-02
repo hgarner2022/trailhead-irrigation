@@ -23,7 +23,7 @@ import { dayLabel, dayOfVisit, moveSentence } from "./visit-panel-model"
 const dayAfter = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
 const NOTE_MAX = 140
 
-export interface MoveTarget {
+interface MoveTarget {
   day?: string
   personId?: string
   /** the person's name, said in the dialog when a drop chose another person */
@@ -32,7 +32,7 @@ export interface MoveTarget {
   time?: string
 }
 
-export interface MoveDialogProps {
+interface MoveDialogProps {
   visit: Visit
   today: string
   /** the saved closed days before a visit the customer may not change it online (Settings › Services, "Changes online"); absent reads the default */

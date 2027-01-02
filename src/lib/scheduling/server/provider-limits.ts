@@ -10,7 +10,7 @@ import { readOptionalEnv } from "@/lib/env"
 export const MAPBOX_ENABLED = true
 
 /** Mapbox Matrix API free elements a month. Confirmed on mapbox.com/pricing, Dec 14 2026 ("up to 100,000 free monthly matrix elements"). */
-export const MAPBOX_MATRIX_FREE_ELEMENTS = 100_000
+const MAPBOX_MATRIX_FREE_ELEMENTS = 100_000
 
 /**
  * Where OUR counter stops the Matrix each month: 80 percent of `MAPBOX_MATRIX_FREE_ELEMENTS`, so a month never reaches a bill. The owner added a card to the
@@ -26,7 +26,7 @@ export const MAPBOX_MATRIX_STOP_ELEMENTS = 80_000
 export const GOOGLE_PLACES_STOP_CALLS = 20_000
 
 /** The month's stop for the address lookups: the deployment's number when it is a whole number from 0, else the constant. */
-export function googlePlacesStop(): number {
+function googlePlacesStop(): number {
   const raw = readOptionalEnv("GOOGLE_PLACES_STOP_CALLS")
   const typed = Number(raw)
   return raw !== undefined && Number.isInteger(typed) && typed >= 0 ? typed : GOOGLE_PLACES_STOP_CALLS

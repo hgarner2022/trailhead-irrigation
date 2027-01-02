@@ -38,7 +38,7 @@ export function NeedsCard({ rows, onOpen, onAction, title, label, readOnly = tru
   )
 }
 
-export interface ScheduleControlsProps {
+interface ScheduleControlsProps {
   /** today */
   day: string
   picked: string

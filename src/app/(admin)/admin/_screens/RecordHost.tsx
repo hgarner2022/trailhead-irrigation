@@ -38,7 +38,7 @@ export const useOpenVisit = (): ((visitId: string) => void) | null => {
   return useMemo(() => (host ? (id: string) => host.open("visit", id) : null), [host])
 }
 
-export interface RecordHostProps {
+interface RecordHostProps {
   data: AdminData
   today: string
   /** a tech reads the records and changes nothing */
@@ -124,8 +124,6 @@ export function RecordHost({ data, today, readOnly, canCollect, visitActions, jo
   )
 }
 
-const classes = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" ")
-
 /** A link to a record that opens it in the panel where there is one, and goes to the record's own page (new tab, no host) where there is not. */
 export function RecordLink({ kind, id, href, className, children }: { kind: RecordKey; id: string; href: string; className?: string; children: ReactNode }) {
   const host = useOpenRecord()
@@ -142,17 +140,3 @@ export function RecordLink({ kind, id, href, className, children }: { kind: Reco
   )
 }
 
-/** A button that opens a visit's panel, or a link to it where there is no host. It carries the 44px tap target. */
-export function OpenVisit({ id, className, children }: { id: string; className?: string; children: ReactNode }) {
-  const open = useOpenVisit()
-  const cls = classes("flex min-h-(--control-touch) w-full items-center text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", className)
-  return open ? (
-    <button type="button" className={cls} onClick={() => open(id)}>
-      {children}
-    </button>
-  ) : (
-    <Link className={cls} href={`/admin/schedule?view=list&visit=${encodeURIComponent(id)}`}>
-      {children}
-    </Link>
-  )
-}

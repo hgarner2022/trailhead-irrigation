@@ -21,7 +21,7 @@ const snap = snapshot as AdminData
 export const AREAS = snap.settings.areas
 
 // the snapshot's second person is the placeholder "Tech Two"; the one sample world gives them a real name, so a preview reads "Aaron is on the way", never "Tech is on the way"
-export const TECH = { id: AARON_ID, name: "Aaron Lee", initials: "AL" }
+const TECH = { id: AARON_ID, name: "Aaron Lee", initials: "AL" }
 /** 11:20 am Mountain on Thursday, November 12, 2026 */
 export const NOW = SAMPLE_NOW
 /** 12:30 pm the same day: the 11:30 visit is past its time and its length */
@@ -45,7 +45,7 @@ const lineJob = (v: Visit): SoldJob =>
   ({ id: v.jobId!, customerId: v.clientId, lines: [{ id: `line-${v.id}`, name: v.kind === "repair" ? "Repair" : "Fall blowout", description: v.kind === "repair" ? REPAIR : BLOWOUT, quantity: 1, unitPrice: v.price ?? 0, taxable: false, visitId: v.id }] }) as unknown as SoldJob
 
 /** The admin data the field screens read: the snapshot with Tech Two's week on it. */
-export function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits, ...LATE_VISITS]): AdminData {
+function fieldData(visits: Visit[] = [...todayVisits, ...laterVisits, ...LATE_VISITS]): AdminData {
   return { ...snap, clients, visits, jobs: visits.map(lineJob) } as AdminData
 }
 
@@ -63,17 +63,15 @@ const withLast = (stops: FieldStop[]): FieldStop[] =>
   })
 
 /** Tech Two's stops, as the screens read them. */
-export const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => withLast(fieldStopsFor(fieldData(visits), TECH.id, now))
+const stopsAt = (visits?: Visit[], now = NOW): FieldStop[] => withLast(fieldStopsFor(fieldData(visits), TECH.id, now))
 
 export const STOPS = stopsAt()
-export const RYAN = { id: RYAN_ID, name: "Ryan Garner" }
+const RYAN = { id: RYAN_ID, name: "Ryan Garner" }
 
 /** Ryan's own day and week: his own customers, streets, towns, start times and services (the one sample world, `src/lib/admin/fixtures/world.ts`). */
 const ryanVisits: Visit[] = WORLD_RYAN_VISITS
 
-/** Ryan's own visits, as his Home and Schedule read them. */
-export const RYAN_VISITS: Visit[] = ryanVisits
-export const ryanStopsAt = (visits: Visit[] = ryanVisits): FieldStop[] => withLast(fieldStopsFor(fieldData(visits), RYAN.id, NOW))
+const ryanStopsAt = (visits: Visit[] = ryanVisits): FieldStop[] => withLast(fieldStopsFor(fieldData(visits), RYAN.id, NOW))
 export const RYAN_STOPS = ryanStopsAt()
 /** Ryan's day with every visit done (two paid, one unpaid, one invoice out, one paid). */
 export const RYAN_FINISHED = ryanStopsAt(ryanVisits.map((v, i) => (v.scheduledOn !== TODAY ? v : { ...v, status: "completed" as const, completedOn: TODAY, payments: i === 2 ? [] : i === 3 ? [] : [venmo(v.id, v.price ?? 0)], ...(i === 3 ? { billSent: true } : {}) })))

@@ -30,7 +30,7 @@ export interface Paid {
  * Whose receipt it is, in the office's own world: the customer's name and street, and the payment row's service, amount and day (Dec 4 2026: every receipt named Andrea,
  * 480 Briggs St and Apr 14 2027, whichever customer's payment it was). The row is the one the receipt link sat on; a Messages row has none, so it is the newest payment (a refund's, the payment it reversed).
  */
-export function factsFor(ownerId: string | undefined, paid: Paid): ReceiptFacts | undefined {
+function factsFor(ownerId: string | undefined, paid: Paid): ReceiptFacts | undefined {
   const page = ownerId ? customerPage(ownerId) : null
   if (!page) return undefined
   const rows = page.billing.payments
@@ -53,7 +53,7 @@ export function paidFrom(text: string): Paid {
 }
 
 /** The toast's words that mean a payment (or a refund) was just made: "Charged $145 to Visa ending 4242", "Recorded a $145 check", "Refunded $145". */
-export const isPaymentToast = (text: string) => /^(Charged \$|Recorded (a )?\$|Refunded \$)/.test(text.trim())
+const isPaymentToast = (text: string) => /^(Charged \$|Recorded (a )?\$|Refunded \$)/.test(text.trim())
 
 /** The method of the newest row of the page's Payments table (the one a payment just added), when it has one. */
 export function newestPayment(root: ParentNode = document): Paid | null {

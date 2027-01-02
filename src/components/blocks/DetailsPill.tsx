@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils"
 // hidden from assistive technology, which reads the row's own expanded state. Give `open` when the parent holds the state; leave it out inside a native <details class="group"> and the pill
 // follows the element's own open state with no script. Pure props, server-safe.
 
-export const DETAILS = "Details"
-export const HIDE = "Hide"
+const DETAILS = "Details"
+const HIDE = "Hide"
 
 const PILL = "flex h-7 shrink-0 items-center gap-0.5 rounded-full pr-1.5 pl-3 type-admin-dense font-semibold transition-colors"
 

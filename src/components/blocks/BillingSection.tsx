@@ -23,7 +23,7 @@ export interface BillingRowData {
   onOpen?: () => void
 }
 
-export interface BillingSectionProps {
+interface BillingSectionProps {
   summary: readonly RecordFact[]
   rows: readonly BillingRowData[]
   /** what the section says with nothing to show */

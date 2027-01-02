@@ -8,9 +8,9 @@ import type { StopCardData } from "./field-kit"
 // "Where next?" (docs/DESIGN.md, "Field app"): the one card the field adds to the admin's Today, in the admin's card recipe (white, hairline border, 8 px radius, 16 padding). The window and its state first, the street in the page-title
 // role, the customer and the service, Directions, Call and Text. It has no button of its own: the action is the pinned bar. A window that has passed says so in gold and in words.
 
-export type NextState = "next" | "sent" | "working"
+type NextState = "next" | "sent" | "working"
 
-export interface NextStopCardProps {
+interface NextStopCardProps {
   stop: StopCardData
   state?: NextState
   pastWindow?: boolean

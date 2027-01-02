@@ -80,7 +80,7 @@ export function priceRuleWords(s: Pick<ServiceDef, "price" | "includedZones" | "
  * Settings and the booking form alike. `quoteOnly` wins (a row with both flags on reads We quote everywhere; services.create and services.update now
  * refuse that state), then a deactivated or not-bookable row is Off.
  */
-export type OnlineMode = "book" | "quote" | "off"
+type OnlineMode = "book" | "quote" | "off"
 export function onlineModeOf(row: { bookable?: boolean; quoteOnly?: boolean; active?: boolean }): OnlineMode {
   if (row.active === false) return "off"
   if (row.quoteOnly) return "quote"

@@ -9,8 +9,8 @@ import { ToastBar } from "./Toast"
 // about has Undo alone, and "Customer notified" has none. It closes itself after 10 seconds, or 4 when it has no action, and the timer waits while the pointer or focus is on it. Nothing stays on
 // screen afterwards: the move is in the visit's history. Notify and Undo each run their callback and then close. Pure props, client component.
 
-export const SCHEDULE_TOAST_SECONDS = 10
-export const PLAIN_TOAST_SECONDS = 4
+const SCHEDULE_TOAST_SECONDS = 10
+const PLAIN_TOAST_SECONDS = 4
 
 export interface ScheduleToastProps {
   /** "Moved to Thu, Nov 26, 9:00 am" */

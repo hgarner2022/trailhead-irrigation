@@ -7,7 +7,7 @@ import { techEvent } from "@/lib/events/words"
 import { timelineOf, type TimelineEvent } from "@/lib/events/timeline"
 import type { EventKind } from "@/lib/events/kinds"
 
-export interface ActivityEvent extends TimelineEvent {
+interface ActivityEvent extends TimelineEvent {
   kind: EventKind
   visitId: string
   customerId: string
@@ -18,7 +18,7 @@ const AARON = { who: "aaron@trailheadirrigation.com", whoName: "Aaron Lee" }
 const ev = (id: string, at: string, kind: EventKind, visitId: string, customerId: string, by: typeof RYAN | { who: string; whoName?: string }, detail: Record<string, unknown> = {}): ActivityEvent => ({ id, at, kind, visitId, customerId, detail, ...by })
 
 /** The sample world's events, in no order (Thursday, November 12 is today; Mountain time is seven hours behind the Z). */
-export const ACTIVITY_EVENTS: readonly ActivityEvent[] = [
+const ACTIVITY_EVENTS: readonly ActivityEvent[] = [
   ev("ev-a1", "2026-11-12T15:38:00Z", "visit.photo_added", "f1", "c1", AARON),
   ev("ev-a2", "2026-11-12T15:40:00Z", "visit.done", "f1", "c1", AARON, { name: "Fall blowout", paidBy: "venmo" }),
   ev("ev-y1", "2026-11-12T16:05:00Z", "visit.done", "r1", "c19", RYAN, { name: "Fall blowout", paidBy: "venmo" }),

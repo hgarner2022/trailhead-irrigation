@@ -74,7 +74,7 @@ export interface BookedPass {
   exact: { kind?: string; name: string; day: string; start?: string | null }[]
 }
 
-export interface BookingBookedProps {
+interface BookingBookedProps {
   service: string
   where: string
   channel: ContactChannel

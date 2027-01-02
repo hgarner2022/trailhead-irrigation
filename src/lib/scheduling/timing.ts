@@ -5,11 +5,11 @@
 // span; any other window, and any kind with no span, returns null and `preferenceRanges` splits it in thirds.
 import type { SeasonKind, SeasonTiming } from "@/lib/settings/season-windows"
 
-export type TimingRanges = Record<"earlier" | "recommended" | "later", { from: string; to: string }>
+type TimingRanges = Record<"earlier" | "recommended" | "later", { from: string; to: string }>
 
 const shift = (iso: string, days: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10)
 
-export function timingRanges(kind: string | undefined, opens: string, closes: string, timing: SeasonTiming): TimingRanges | null {
+function timingRanges(kind: string | undefined, opens: string, closes: string, timing: SeasonTiming): TimingRanges | null {
   const span = kind ? timing.recommended[kind as keyof SeasonTiming["recommended"]] : undefined
   if (!span) return null
   const year = opens.slice(0, 4)

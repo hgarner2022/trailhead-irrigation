@@ -4,7 +4,7 @@
 
 const KEY = "trailhead-walkthrough-marketing"
 
-export interface MarketingChoice {
+interface MarketingChoice {
   email?: boolean
   text?: boolean
   /** where the email choice was made: the booking form (the booking is the opt-in), the account's Details switch, or the unsubscribe link on a marketing email */

@@ -13,9 +13,9 @@ import { FIELD_COLUMN } from "./field-kit"
 // Sign in to the app: no password (the plan, section 4). Step one is the work email and one button; step two says where the link went and also takes the six-digit code from the same email, because a link
 // opened on another device does not sign this phone in. The badge, the title in the display face, nothing else: no marketing, no tour. `denied` is the admin sign-in's own sentence.
 
-export type SignInStep = "email" | "code" | "denied" | "failed"
+type SignInStep = "email" | "code" | "denied" | "failed"
 
-export interface AppSignInProps {
+interface AppSignInProps {
   step?: SignInStep
   email?: string
   onSend?: (email: string) => void

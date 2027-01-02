@@ -107,7 +107,7 @@ export function useJobTimes(a: Args) {
   return { live, best, rows, recommended: jevPick?.id, found, query, handDay, dayFound, dayNow, problems: check.status === "results" ? check.found.problems : [], pickedId, fromDay, forcedTicked, setForcedTicked, needsTick: Boolean(picked?.conflict) && !forcedTicked, /** the chosen row breaks a rule and the office ticked Book it anyway for it, with the row's own person */ forced: Boolean(picked?.conflict) && forcedTicked && picked?.personId === a.personId, pick, unpick }
 }
 
-export type JobTimesState = ReturnType<typeof useJobTimes>
+type JobTimesState = ReturnType<typeof useJobTimes>
 
 /** The lists under the Day field: that day's open starts and what it breaks (a hand-picked day), then the ranked openings (searching, the API's refusal, "Add an address to find a time", or the rows). */
 export function JobTimes({ t, day, time, ready, quoteFirst, show }: { t: JobTimesState; day: string; time: string; ready: boolean; quoteFirst: boolean; show: boolean }) {

@@ -3,7 +3,7 @@
 
 import { textOpening } from "@/sms/opening"
 
-export interface VoiceInput {
+interface VoiceInput {
   channel: "text" | "email"
   /** the words a person reads: a text's body, or an email's subject, headline and plain text */
   words: string
@@ -15,7 +15,7 @@ export interface VoiceInput {
   toStaff?: boolean
 }
 
-export interface VoiceProblem {
+interface VoiceProblem {
   rule: string
   found: string
 }
@@ -63,5 +63,3 @@ export function voiceProblems({ channel, words: raw, mayNamePass = false, mayNam
   return out
 }
 
-/** A text's words with the opt-out line left off, for a text that is not the first one a number gets. */
-export const OPT_OUT_LINE = "Reply STOP to opt out."

@@ -24,7 +24,7 @@ const PATH = "/directions-matrix/v1/mapbox/driving/"
 /** Sources and destinations per request: twelve each keeps their union under Mapbox's 25 coordinates. */
 const CHUNK = 12
 
-export interface MapboxOptions {
+interface MapboxOptions {
   db: Database
   organizationId: string
   /** the clock, for the counter's month and the minute bucket; tests hand a fixed one */
@@ -34,7 +34,7 @@ export interface MapboxOptions {
 }
 
 /** The token, by name; absent (or the switch off) means Mapbox is off. Only a SECRET server token ("sk.") works for the server; never the public map token. */
-export const mapboxToken = (): string | undefined => (MAPBOX_ENABLED ? readOptionalEnv("MAPBOX_TOKEN") : undefined)
+const mapboxToken = (): string | undefined => (MAPBOX_ENABLED ? readOptionalEnv("MAPBOX_TOKEN") : undefined)
 
 // ---- the per-minute bucket (Mapbox allows 60 requests a minute for `driving`; we spend 50) ----
 
@@ -87,7 +87,7 @@ export interface Located {
 /** A place's coordinate; undefined for a place that has no point (its pairs are answered by the estimate). */
 const locate = (l: OfferLocus): Located | undefined => (l.point ? { key: locusKey(l), lng: l.point.lng, lat: l.point.lat } : undefined)
 
-export interface Chunk {
+interface Chunk {
   /** the distinct coordinates of this request, at most 25 */
   coords: Located[]
   /** indices into `coords` */

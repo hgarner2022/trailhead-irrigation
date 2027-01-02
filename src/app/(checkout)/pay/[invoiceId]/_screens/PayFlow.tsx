@@ -11,7 +11,7 @@ import type { PayBill } from "./pay-model"
 // redirects to Stripe from its server action and Stripe returns to `/pay/<id>/paid`; nothing is entered, charged or sent here. `processingMs` is the length of the
 // processing moment (0 in tests).
 
-export interface PayFlowProps {
+interface PayFlowProps {
   bill: PayBill
   /** the email Stripe shows on its card page */
   email: string

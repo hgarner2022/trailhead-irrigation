@@ -12,7 +12,7 @@ import { money, quoteOf } from "./quote-view"
 // and never answers) and the quote is approved only when the payment went through; it answers the quote as it stands when the deposit was already paid. The actions come bound to this one quote
 // and its link by the page (`.bind`), and answer the quote as it stands, so a quote decided or changed a moment ago shows what is true. The saved-card page is not built: no "Add your card".
 
-export type QuoteAction = () => Promise<{ ok: true; view: QuoteViewOutType } | { ok: false; message: string }>
+type QuoteAction = () => Promise<{ ok: true; view: QuoteViewOutType } | { ok: false; message: string }>
 
 export function QuoteLive({ view: first, approve, decline, pay }: { view: QuoteViewOutType; approve: QuoteAction; decline: QuoteAction; /** "Approve and pay": Stripe's card page for the deposit */ pay?: QuoteAction }) {
   const [view, setView] = useState(first)

@@ -15,7 +15,7 @@ import { useOpenVisit } from "./RecordHost"
 // Cancel job). `jobBar` says which. A tech has no buttons. Open visit opens that visit's panel in place of this one; the customer is
 // a link in the facts.
 
-export interface JobFooterProps {
+interface JobFooterProps {
   facts: JobFacts
   bar: JobBar
   nextVisitId?: string

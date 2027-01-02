@@ -8,7 +8,7 @@ import { fieldTabSpec, type FieldRole, type FieldTabId } from "./field-tabs"
 // The phone app's bottom bar, drawn from `fieldTabSpec` (one spec for both roles): the navy bar, an icon over a label on every tab, ONE active style (a filled orange pill behind the icon, the label in white), and a count only on Messages.
 // It is fixed to the bottom of the phone column (never wider than the phone, whatever the viewport) and pads for the safe area.
 
-export interface FieldTabBarProps {
+interface FieldTabBarProps {
   role: FieldRole
   /** the lit tab; none while one of More's lists is the screen (one active style: a tab is lit only when it is the place) */
   active: FieldTabId | null

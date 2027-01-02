@@ -126,7 +126,7 @@ export interface ApprovedJob extends Party {
 /** The job a quote becomes, "qj-0007" for "Q-2026-0007". */
 export const jobIdOf = (quoteId: string) => `qj-${quoteId.slice(-4)}`
 
-export type JobStageKey = "open" | "canceled"
+type JobStageKey = "open" | "canceled"
 /** A job made from a quote is Unscheduled until it has a day, or Canceled. The stages Needs a quote and Quote sent are quote statuses now (Draft and Sent). */
 export const jobStageOf = (job: ApprovedJob): JobStageKey => (job.canceled ? "canceled" : "open")
 
@@ -144,7 +144,7 @@ export const QUOTE_PILL: Record<QuoteState, { status: PillStatus; label: string 
   archived: { status: "quote-archived", label: "Archived" },
 }
 
-export { depositOf, type DepositInput, type DepositMode, type DepositResult } from "./quote-deposit"
+export { depositOf, type DepositInput, type DepositMode,  } from "./quote-deposit"
 /** A quote reads whole dollars, rounded (`moneyRounded` in the format module); the screens of this folder import it as `money`. */
 export { moneyRounded as money } from "@/lib/admin/format"
 /** One line's total: its price times its quantity (one when it has none). */
@@ -154,7 +154,7 @@ export const linesTotal = (lines: readonly QuoteLine[]) => lines.reduce((sum, l)
 
 /** The quote's total: its lines while it is a Draft, the frozen figure once sent. */
 export const quoteTotal = (q: QuoteRecord) => (q.state === "draft" ? linesTotal(q.lines) : q.total)
-export const isDraft = (q: QuoteRecord) => q.state === "draft"
+const isDraft = (q: QuoteRecord) => q.state === "draft"
 
 /** What is missing before the quote can be sent, in words, or empty when it can: a line with a price, and a deposit that is valid. */
 export function sendBlock(q: QuoteRecord): string {
@@ -224,7 +224,6 @@ export function jobFromQuote(q: QuoteRecord, o: { by: "customer" | "Ryan"; at: s
     history: [{ at: o.at, actor: o.by === "customer" ? q.first : "Ryan", what: `Created from quote ${q.id}` }],
   }
 }
-
 
 /** The quote page's title, the line under it and the browser tab: the one heading the page and its metadata both read. */
 export const quotePageHeading = (q: QuoteRecord): RecordHeading =>

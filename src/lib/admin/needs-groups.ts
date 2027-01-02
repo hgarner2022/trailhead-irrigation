@@ -5,7 +5,7 @@ import type { Attention } from "./types"
 type Kind = Attention["kind"]
 
 /** The kinds of work, most urgent first, each with the words of its line. A kind that is not here and not an update is a row of its own under the lines (one cause, one row: texts paused, a task to retry). */
-export const NEED_GROUPS: readonly { id: string; label: string; kinds: readonly Kind[] }[] = [
+const NEED_GROUPS: readonly { id: string; label: string; kinds: readonly Kind[] }[] = [
   { id: "texts", label: "Customer texts", kinds: ["text-reply"] },
   { id: "late", label: "Late jobs", kinds: ["not-closed"] },
   { id: "card-failed", label: "Card failed", kinds: ["charge-failed"] },
@@ -24,15 +24,15 @@ export const NEED_GROUPS: readonly { id: string; label: string; kinds: readonly 
 ]
 
 /** News: it tells the office something happened and asks for nothing. */
-export const UPDATE_KINDS: ReadonlySet<Kind> = new Set<Kind>(["new-pass", "customer-changed", "quote-decided", "pass-cancelled"])
+const UPDATE_KINDS: ReadonlySet<Kind> = new Set<Kind>(["new-pass", "customer-changed", "quote-decided", "pass-cancelled"])
 
 /** The only work rows with a Dismiss: nothing a person does elsewhere takes them away. */
 export const DISMISS_KINDS: ReadonlySet<Kind> = new Set<Kind>(["text-undelivered", "quote-deposit"])
 
 /** How long an update stays on Home. */
-export const UPDATE_DAYS = 14
+const UPDATE_DAYS = 14
 
-export interface NeedGroup {
+interface NeedGroup {
   id: string
   label: string
   /** the kind whose icon the line shows */
@@ -43,7 +43,7 @@ export interface NeedGroup {
   total: number | null
 }
 
-export interface NeedsView {
+interface NeedsView {
   groups: NeedGroup[]
   /** rows that are one cause each, under the lines */
   single: Attention[]

@@ -10,7 +10,7 @@ import { personClass } from "./day-map-helpers"
 // colour list the Schedule and the map share), or the rail's orange in the navy rail. Staff only (Hannah, Jan 1 2027): a customer never sees it.
 // Decorative beside a written name (the default); give `labelled` where the picture stands alone.
 
-export interface PersonAvatarProps {
+interface PersonAvatarProps {
   name: string
   /** the stored initials; read from the name when left out */
   initials?: string

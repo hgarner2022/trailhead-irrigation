@@ -8,7 +8,7 @@ import { passVisitJob } from "@/lib/admin/jobs"
 import { visitMonth } from "@/lib/admin/metrics"
 
 /** A visit that needs a day: one of an active pass, or the first visit of a one-off job taken with no day. */
-export interface TrayItem {
+interface TrayItem {
   id: string
   clientId: string
   clientName: string

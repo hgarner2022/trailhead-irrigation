@@ -7,7 +7,7 @@ import { ORIGIN } from "./fixtures"
 // An email as an inbox shows it: the From and Subject lines over the real HTML in a frame at the customer's width, with a switch to its plain-text twin and to the
 // dark palette. The HTML is exactly what the renderer returns; only the image addresses are pointed at this Storybook's own /images.
 
-export interface MailFrameProps {
+interface MailFrameProps {
   subject: string
   html: string
   text: string

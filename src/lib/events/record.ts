@@ -4,7 +4,7 @@ import type { Database } from "@/db/types"
 import { SYSTEM_ID, type Ctx } from "@/api/core/context"
 import type { EventAbout, EventKind } from "./kinds"
 
-export interface NewEvent {
+interface NewEvent {
   organizationId: string
   about: EventAbout
   aboutId: string

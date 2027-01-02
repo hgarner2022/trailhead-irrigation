@@ -7,7 +7,7 @@ import { TableCell, TableFooter, TableRow } from "@/components/ui/table"
 // their columns in the same tabular figures. Below `md`, where the grid is cards, the total of the card's money column is one line under
 // the cards (`DataGridTotalLine`). DataGrid draws both; nothing else does.
 
-export interface GridTotalCell {
+interface GridTotalCell {
   id: string
   /** the column's total, already written; nothing for a column with none */
   text?: string

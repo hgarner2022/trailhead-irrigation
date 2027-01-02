@@ -15,7 +15,7 @@ import type { FooterAction } from "./RecordFooter"
 // trip's own content (`children`: When and Who, its checklist, photos, notes and actions, the same blocks as the job page) shows under it,
 // one open at a time by the caller. A trip without it keeps its action buttons under the text. It goes in a `RecordList`. Pure props.
 
-export interface TripRowProps {
+interface TripRowProps {
   title: string
   detail?: string
   /** `StatusPill`s */

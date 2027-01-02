@@ -1,7 +1,7 @@
 import { priceOf, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
 import type { ReceiptOutType } from "@/api/v1/portal/schemas"
 import { receiptEmail } from "@/emails/account-messages"
-import { BUSINESS, dollars, receiptNumber } from "@/emails/format"
+import { BUSINESS, receiptNumber } from "@/emails/format"
 import { REPORT_STEPS, reportFor } from "@/emails/fixtures"
 import { textOpening } from "@/sms/opening"
 import { refundEmail } from "@/emails/account-messages"
@@ -55,7 +55,7 @@ const cardOf = (f?: ReceiptFacts) => (f?.customerName && firstOf(f) !== "Andrea"
 
 const clean = (ref?: string) => (ref ?? "").replace(/^#/, "").trim()
 /** "check #2210", "Venmo @andrea-d", "cash", "Visa ending 4242": how the money came, as the email says it. */
-export const paidBy = (way: Way, ref?: string, facts?: ReceiptFacts) => (way === "card" || way === "refund" ? cardOf(facts) : way === "check" ? (clean(ref) ? `check #${clean(ref)}` : "check") : way === "venmo" ? (ref ? `Venmo ${ref}` : "Venmo") : "cash")
+const paidBy = (way: Way, ref?: string, facts?: ReceiptFacts) => (way === "card" || way === "refund" ? cardOf(facts) : way === "check" ? (clean(ref) ? `check #${clean(ref)}` : "check") : way === "venmo" ? (ref ? `Venmo ${ref}` : "Venmo") : "cash")
 
 /** The receipt page's data: what the account's ReceiptScreen draws. A card reads "Card, Visa ending 4242" with its card receipt link. */
 export function receiptOf(way: Exclude<Way, "refund">, ref?: string, photos = 2, facts?: ReceiptFacts): ReceiptOutType {
@@ -98,4 +98,3 @@ export function receiptEmailOf(way: Way, ref?: string, photos = 2, facts?: Recei
   return { subject: e.subject, html: e.html }
 }
 
-export const refundLine = `${dollars(AMOUNT)} refunded to your card`

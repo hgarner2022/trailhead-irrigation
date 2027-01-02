@@ -24,7 +24,7 @@ function randomBase62(length: number): string {
   return out
 }
 
-export interface CreateApiKeyInput {
+interface CreateApiKeyInput {
   name: string
   scopes: readonly string[]
   /** The creator's role. The `admin` scope is only grantable by an admin. */

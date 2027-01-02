@@ -22,11 +22,11 @@ export interface AccountState {
 // The walk's customer on Wednesday, April 14, 2027: the spring turn-on she booked for April 28 at 10:30 am, the repair Ryan did on April 8 that is waiting on its $145 invoice, and last November's repair, paid. No Season Pass yet.
 export const initialAccount = (): AccountState => ({ route: { page: "home" }, jobs: [walkTurnOnJob, invoicedJob, repairJob], times: { v1: "10:30" }, texts: [dateSet("2027-04-28", "10:30"), invoice("invoice")], stage: "home", notice: null })
 
-export type AccountAction = { type: "nav"; href: string } | { type: "reschedule"; visitId: string; day: string; start: string } | { type: "cancel"; visitId: string } | { type: "pay" } | { type: "onMyWay" } | { type: "dismiss" } | { type: "add"; job: PortalJobType; times?: Record<string, string> }
+type AccountAction = { type: "nav"; href: string } | { type: "reschedule"; visitId: string; day: string; start: string } | { type: "cancel"; visitId: string } | { type: "pay" } | { type: "onMyWay" } | { type: "dismiss" } | { type: "add"; job: PortalJobType; times?: Record<string, string> }
 
 const mapVisit = (jobs: PortalJobType[], id: string, f: (v: PortalJobType["visits"][number]) => PortalJobType["visits"][number]) => jobs.map((j) => (j.visits.some((v) => v.id === id) ? { ...j, visits: j.visits.map((v) => (v.id === id ? f(v) : v)) } : j))
 
-export function routeOf(href: string, s: AccountState): Route | null {
+function routeOf(href: string, s: AccountState): Route | null {
   const path = href.split("?")[0]!.replace(/^https?:\/\/[^/]+/, "")
   if (path === "/account") return { page: "home" }
   if (path === "/account/visits") return s.stage === "paid" ? { page: "receipt" } : { page: "visits" }
@@ -91,13 +91,3 @@ export function accountReducer(s: AccountState, a: AccountAction): AccountState 
 
 const v1Day = (s: AccountState, id: string) => s.jobs.flatMap((j) => j.visits).find((v) => v.id === id)?.scheduledOn ?? null
 
-export const ACCOUNT_STEPS = [
-  { key: "home", label: "Home" },
-  { key: "visit", label: "Visit" },
-  { key: "reschedule", label: "Pick another day" },
-  { key: "cancel", label: "Cancel" },
-  { key: "canceled", label: "Canceled" },
-  { key: "pay", label: "Pay invoice" },
-  { key: "paid", label: "Paid" },
-  { key: "receipt", label: "Receipt" },
-]

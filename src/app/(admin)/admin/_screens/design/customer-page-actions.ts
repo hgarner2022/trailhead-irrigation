@@ -12,7 +12,7 @@ export interface HeaderAct {
   dialog?: CustomerDialog
 }
 
-export interface CustomerHeaderFacts {
+interface CustomerHeaderFacts {
   id: string
   /** the `tel:` address of the customer's phone, when there is one */
   telHref?: string
@@ -35,7 +35,7 @@ export interface CustomerHeaderFacts {
   canCollect?: boolean
 }
 
-export interface CustomerHeader {
+interface CustomerHeader {
   primary: HeaderAct
   secondary: [HeaderAct] | [HeaderAct, HeaderAct]
   more: HeaderAct[]

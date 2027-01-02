@@ -54,7 +54,7 @@ export interface QuoteActions {
   archive: (reason: QuoteArchiveReason) => ActionOutcome | Promise<ActionOutcome>
 }
 
-export interface QuotePageViewProps {
+interface QuotePageViewProps {
   quote: QuoteRecord
   /** the job the quote became, when it did */
   job?: ApprovedJob

@@ -2,7 +2,7 @@ import "server-only"
 import type Stripe from "stripe"
 import { isCardError, toCents } from "./client"
 
-export interface ChargeInput {
+interface ChargeInput {
   customerId: string
   paymentMethodId: string
   /** whole dollars, as the visit holds them */
@@ -14,7 +14,7 @@ export interface ChargeInput {
   description: string
 }
 
-export type ChargeResult =
+type ChargeResult =
   | { ok: true; paymentIntentId: string; receiptUrl: string | null }
   | { ok: false; paymentIntentId: string | null; message: string }
 

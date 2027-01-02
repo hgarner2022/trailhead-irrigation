@@ -5,7 +5,7 @@ import type { Database } from "@/db/types"
 import { recordDeliveryReport } from "./delivery-report"
 import { fetchTextStatus, readTwilioEnv, type TextStatusFetcher } from "./twilio"
 
-export interface RefreshedText {
+interface RefreshedText {
   id: string
   status: string
   errorCode: string | null

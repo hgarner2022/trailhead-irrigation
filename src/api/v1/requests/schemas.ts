@@ -1,8 +1,8 @@
 import { z } from "zod"
 import { Id, Iso } from "../shared"
 
-export const REQUEST_SOURCES = ["booking-quote", "contact-form"] as const
-export const ARCHIVE_REASONS = ["spam", "question-answered", "not-a-fit", "duplicate", "no-answer"] as const
+const REQUEST_SOURCES = ["booking-quote", "contact-form"] as const
+const ARCHIVE_REASONS = ["spam", "question-answered", "not-a-fit", "duplicate", "no-answer"] as const
 export const ArchiveReason = z.enum(ARCHIVE_REASONS).describe("Why it was archived: spam, question-answered, not-a-fit, duplicate or no-answer.")
 
 /** What a request is made from. The same shape is sent by the website's contact form, the booking form's quote path and an agent. */

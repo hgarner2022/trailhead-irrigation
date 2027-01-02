@@ -45,7 +45,7 @@ export const locusKey = (l: OfferLocus): string => (l.point ? `${l.point.lat.toF
 /** The synchronous lookup the offer rule reads. */
 export type DriveLookup = (a: OfferLocus, b: OfferLocus) => number
 
-export interface BuiltDrive {
+interface BuiltDrive {
   drive: DriveLookup
   estimated: boolean
   /** road times answered the pairs asked (see `DriveMatrix.roadTimes`) */
@@ -54,9 +54,9 @@ export interface BuiltDrive {
 }
 
 /** Stops kept per candidate day when a road-time provider is asked (design 3.3: the customer plus the four nearest, a 5 by 5 square). */
-export const PRUNE_PER_DAY = 4
+const PRUNE_PER_DAY = 4
 /** Most distinct places a road-time provider is asked about at once (its request limit is 25 coordinates). */
-export const PRUNE_MAX_PLACES = 25
+const PRUNE_MAX_PLACES = 25
 
 /**
  * The places worth asking a road-time provider about (docs/plans/2026-11-25-scheduler-design.md 3.3): the people's distinct start points, the customer's place, and for each day the
@@ -83,7 +83,7 @@ export function pruneLoci(starts: readonly OfferLocus[], place: OfferLocus, stop
 }
 
 /** Default wait for a provider before the estimate answers instead (`MAPBOX_TIMEOUT_MS` in the design). */
-export const DRIVE_TIMEOUT_MS = 1500
+const DRIVE_TIMEOUT_MS = 1500
 
 /**
  * Asks `times` once for every pair among the distinct `loci` and returns the lookup. A pair it was not asked about, or a provider that throws, is

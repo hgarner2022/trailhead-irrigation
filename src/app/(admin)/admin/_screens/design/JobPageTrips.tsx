@@ -60,7 +60,7 @@ export interface PageCustomer {
   phone: { text: string; href: string }
 }
 
-export interface TripsPageProps {
+interface TripsPageProps {
   data: MultiTripData
   customer?: PageCustomer
   /** a button on one trip (its label and variant), by trip id: the clickable flow listens here */

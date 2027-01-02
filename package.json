@@ -33,7 +33,6 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
     "@dnd-kit/dom": "^0.5.3",
     "@dnd-kit/react": "^0.5.3",
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -48,7 +47,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "cn": "^0.5.2",
     "dotenv": "18.0.10",
     "drizzle-orm": "0.45.4",
     "embla-carousel-react": "^8.6.0",

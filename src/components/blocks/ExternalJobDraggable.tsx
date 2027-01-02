@@ -10,11 +10,11 @@ import { cn } from "@/lib/utils"
 // (docs/plans/2026-11-25-scheduler-design.md, 7.13). `data-unscheduled-id` lets other code find the row.
 
 /** The hook form, for a row that needs the ref itself. `minutes` sizes the ghost on the clock (60 when unknown). */
-export function useExternalJobDrag(id: string, opts: { minutes?: number; label?: string; disabled?: boolean } = {}) {
+function useExternalJobDrag(id: string, opts: { minutes?: number; label?: string; disabled?: boolean } = {}) {
   return useDraggable({ id, disabled: opts.disabled, data: { kind: "external", minutes: opts.minutes ?? 60, label: opts.label ?? "" } })
 }
 
-export interface ExternalJobDraggableProps {
+interface ExternalJobDraggableProps {
   id: string
   minutes?: number
   label?: string

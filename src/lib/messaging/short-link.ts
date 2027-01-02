@@ -9,7 +9,7 @@ import { visitLinkExpiry } from "./tokens"
 
 /** Lowercase letters and digits with the look-alikes (0, o, 1, l) left out. */
 export const CODE_ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"
-export const CODE_LENGTH = 8
+const CODE_LENGTH = 8
 const CODE = new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`)
 
 const newCode = () => Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("")

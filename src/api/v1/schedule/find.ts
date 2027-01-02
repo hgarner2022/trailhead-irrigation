@@ -17,7 +17,7 @@ import { defaultMinutes } from "@/lib/scheduling/types"
 import { loadCutoffDays } from "@/lib/settings/server/cutoff-days"
 
 /** One problem a place has, in the engine design's words (section 6). */
-export const ConflictOut = z.object({
+const ConflictOut = z.object({
   rule: z.enum(["visit-closed", "person-off-schedule", "overlap", "time-off", "drive-gap", "over-cap", "outside-hours", "not-working-day", "bookable-dates", "outside-towns", "within-24-hours", "time-passed"]),
   words: z.string().describe("\"Ryan has Briggs St at 3:00 pm.\", \"Needs 15 minutes after Briggs St; there are 5.\", \"Ryan works until 5:00 pm.\""),
 })
@@ -146,7 +146,7 @@ export const scheduleCheck = defineHandler({
   },
 })
 
-export interface CheckInput {
+interface CheckInput {
   visitId?: string
   propertyId?: string
   town?: string

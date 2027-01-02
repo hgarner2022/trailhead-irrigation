@@ -8,7 +8,7 @@ import { useCompany } from "@/components/blocks/company-context"
 
 // What /unsubscribe says when the link is wrong, old or missing: the link is the problem, the way on is Ryan. Same card as the page, no marketing chrome. Pure render; a client component for the company's details (`useCompany`).
 
-export const unsubscribeNotFoundLine = (name: string) => `This link is old or wrong. Text ${name}.`
+const unsubscribeNotFoundLine = (name: string) => `This link is old or wrong. Text ${name}.`
 export const UNSUBSCRIBE_NOT_FOUND_LINE = unsubscribeNotFoundLine("Ryan")
 
 export function UnsubscribeNotFound() {

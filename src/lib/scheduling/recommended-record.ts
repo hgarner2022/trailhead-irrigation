@@ -3,7 +3,7 @@ import { lowestScore } from "./offer"
 // What the engine recommended when a time was booked, and whether it was taken: two staff-only fields on the event that records the scheduling
 // (`visit.scheduled`, `visit.moved`), read from the offers the handler already holds. Pure.
 
-export interface RecommendedRecord {
+interface RecommendedRecord {
   recommended: { day: string; start: string } | null
   tookRecommended: boolean
 }

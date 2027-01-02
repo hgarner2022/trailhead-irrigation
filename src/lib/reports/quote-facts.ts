@@ -42,12 +42,12 @@ export interface QuoteReportFacts {
   firstDay: string | null
 }
 
-export interface QuoteRowFact extends QuoteStateFacts {
+interface QuoteRowFact extends QuoteStateFacts {
   number: string
   total: number
   decidedOn: string | null
 }
-export interface RequestRowFact extends RequestStateFacts {
+interface RequestRowFact extends RequestStateFacts {
   id: string
   receivedAt: Date
 }

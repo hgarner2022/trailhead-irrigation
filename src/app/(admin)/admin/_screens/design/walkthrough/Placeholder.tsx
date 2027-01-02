@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/blocks/PageHeader"
 // A screen the prototype does not have (docs/plans/2026-11-19-prototype-walkthrough-spec.md, section 2): never blank. It says what it is, that it
 // is not part of this prototype, where the live one is, and carries one way on so nobody reaches a dead end. Pure props.
 
-export interface PlaceholderProps {
+interface PlaceholderProps {
   title: string
   /** the live screen's address: "/admin/schedule" */
   live?: string

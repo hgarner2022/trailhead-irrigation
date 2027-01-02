@@ -14,7 +14,7 @@ import { plural, reportsCrumb } from "./report-list"
 // The Jev report (docs/JEV.md, "The log and shadow mode"): what Jev would have chosen beside what our rule chose, and what the office then booked. A prototype for the owner's
 // review: no route draws it. Pure props. On a phone each question is one card whose three times are labelled, so the hidden `…Card` columns say which is which.
 
-export interface JevReportProps {
+interface JevReportProps {
   figures: JevFigures
   /** first name by person id, to tell apart two times that differ only by the person */
   people?: Record<string, string>

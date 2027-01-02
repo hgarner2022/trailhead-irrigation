@@ -8,13 +8,13 @@ import type { QuoteViewer } from "./quote-access"
 
 export type FieldViewer = QuoteViewer
 
-export interface SearchCustomer {
+interface SearchCustomer {
   id: string
   name: string
   street: string
   phone?: string
 }
-export interface SearchJob {
+interface SearchJob {
   id: string
   /** the customer's name */
   name: string

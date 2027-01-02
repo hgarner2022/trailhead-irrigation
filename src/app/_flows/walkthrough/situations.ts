@@ -3,7 +3,7 @@ import type { StepKey } from "./routes"
 // The "Prototype only" choices under a step: the same screen in another situation the customer can be in (an empty account, an old link, a day too late to change). The first of each
 // list is the usual one the walk shows. The presentation draws the buttons and the phone draws the screen; both read this list, so they cannot disagree.
 
-export interface Situation {
+interface Situation {
   key: string
   label: string
 }

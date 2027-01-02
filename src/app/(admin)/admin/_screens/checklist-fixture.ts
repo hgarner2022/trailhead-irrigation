@@ -10,7 +10,7 @@ export const VISIT = "visit-checklist-1"
 export const rowsFor = (labels: readonly string[], done = 0, visitId = VISIT): ChecklistRow[] =>
   labels.map((label, position) => ({ id: `item-${position}`, visitId, label, position, done: position < done, doneBy: position < done ? "Ryan" : null, doneAt: position < done ? "2026-12-11T15:00:00Z" : null, note: null, photos: [] }))
 
-export interface FakeOptions {
+interface FakeOptions {
   /** the visit's items; the repair's template by default */
   rows?: ChecklistRow[]
   /** the first read fails with these words */

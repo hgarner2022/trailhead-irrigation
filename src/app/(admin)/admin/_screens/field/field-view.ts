@@ -1,7 +1,6 @@
 // The words and shapes the field blocks are handed, from the model's stops (pure). Nothing here moves money or invents a word: the money words come from `moneyWordOf`, the start from `startWords`.
 import type { StopCardData, FieldTone } from "@/components/blocks/field"
-import { accessLine, directionsUrl, type FieldStop } from "./field-model"
-import { textOpening } from "@/sms/opening"
+import { directionsUrl, type FieldStop } from "./field-model"
 import { telHref } from "@/components/blocks/CustomerCard"
 import { personStyle } from "@/components/blocks/time-grid-style"
 import { areaIndexOf } from "@/components/blocks/area-colours"
@@ -33,20 +32,6 @@ export function rowState(stop: Pick<FieldStop, "done" | "money" | "moneyWord">, 
   return past ? { tone: "warn", label: "Late" } : undefined
 }
 
-/** Controller, backflow and zones: what the yard has beyond the way in (the gate code and the access note are the callout's). */
-export function yardFacts(stop: Pick<FieldStop, "yard">): { label: string; value: string }[] {
-  const y = stop.yard
-  if (!y) return []
-  return [
-    ["Controller", y.controller],
-    ["Backflow", y.backflowLocation],
-    ["Zones", y.zones ? String(y.zones) : undefined],
-    ["Contact", y.contactName ? [y.contactName, y.contactPhone].filter(Boolean).join(", ") : undefined],
-  ].filter((f): f is [string, string] => Boolean(f[1])).map(([label, value]) => ({ label, value }))
-}
-
-export { accessLine }
-
 /** One of Today's rows as the admin's `TodayVisitRow` takes it, in the field's layout (the street first; the admin's town colour bar; the stop number). A pill only when the state is not the expected one: a done visit says its money word, nothing else says anything. */
 export function todayRowOf(stop: FieldStop & { route: number }, areas: AreaGroup[] = []) {
   return {
@@ -67,9 +52,6 @@ export function todayRowOf(stop: FieldStop & { route: number }, areas: AreaGroup
     pills: { work: false },
   }
 }
-
-/** The exact text On my way sends, in the words the job flow already shows (`design/JobFlow.tsx`): shown in the sheet before it goes (the teardown's pattern 7). */
-export const onMyWayText = (who: string, street: string) => `${textOpening(undefined, who)} I'm on the way to ${street}.`
 
 /** The stop in one line for a thread's header: "Today, 10 am, 206 Coal Creek Dr" (the day's word is Today on the app's day, else the weekday and date). */
 export const stopLine = (stop: Pick<FieldStop, "day" | "window" | "street">, today: string): string => `${stop.day === today ? "Today" : longDay(stop.day)}, ${stop.window.toLowerCase() === "any time" ? "any time" : stop.window}, ${stop.street}`

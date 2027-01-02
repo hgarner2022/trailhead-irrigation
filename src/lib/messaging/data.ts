@@ -82,13 +82,6 @@ export function cardWords(customer: { cardBrand?: string | null; cardLast4?: str
 /** "Visa ending 4242" from a brand as Stripe names it ("visa") and the last four. */
 export const brandWords = (brand: string | null | undefined, last4: string) => `${brand ? `${brand.charAt(0).toUpperCase()}${brand.slice(1)}` : "Card"} ending ${last4}`
 
-/** The street address of a property ("412 Ash St"), or "" when the row is gone or the address is still needed. */
-export async function propertyAddress(db: Database, propertyId: string | null | undefined): Promise<string> {
-  if (!propertyId) return ""
-  const [row] = await db.select({ address: s.property.address }).from(s.property).where(eq(s.property.id, propertyId))
-  return customerStreet(row?.address)
-}
-
 /** The street address of the property a job is at. */
 export async function jobAddress(db: Database, jobId: string): Promise<string> {
   const [row] = await db.select({ address: s.property.address }).from(s.job).innerJoin(s.property, eq(s.property.id, s.job.propertyId)).where(eq(s.job.id, jobId))

@@ -88,7 +88,7 @@ export function monthComparison(
   return { current, previous, deltaPct }
 }
 
-export interface UpcomingCharge {
+interface UpcomingCharge {
   passId: string
   firstName: string
   town: Pass["town"]

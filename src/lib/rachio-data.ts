@@ -90,7 +90,7 @@ export function getCityRachio(slug: string): RachioCityProgram | undefined {
   return CITY_RACHIO.find((c) => c.slug === slug)
 }
 
-export type NetCostResult = {
+type NetCostResult = {
   gross: number
   rebates: number
   net: number

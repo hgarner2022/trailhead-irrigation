@@ -1,6 +1,6 @@
 import snapshot from "@/lib/admin/fixtures/snapshot.json"
 import type { AdminData, Person, Visit } from "@/lib/admin/types"
-import type { Opening, PlanMove, UnscheduledJob } from "./scheduler-panels-types"
+import type { Opening, UnscheduledJob } from "./scheduler-panels-types"
 
 // Fixtures for the scheduler's side panels: the week of Monday, Nov 23 2026, Ryan Garner and Tech Two (the snapshot's two people), customers with
 // first names and Erie, Lafayette and Longmont streets. The points are near each town's centre, so the map has something to draw.
@@ -61,21 +61,3 @@ export const FORCED: Opening[] = [
   { id: "f-3", day: "2026-12-02", start: "17:00", end: "18:00", personId: "person_truck-2", personName: "Tech Two", addedMinutes: 8, score: 14, conflict: "Tech Two works until 5:00 pm." },
 ]
 
-export const PLAN: PlanMove[] = [
-  { id: "m-1", visit: "Dry Creek Rd", from: "Tue, Dec 1", to: "Thu, Dec 3, 9:30 am", reason: "Erie stops are together on Thursday.", kind: "move" },
-  { id: "m-2", visit: "Cheesman St", from: "Wed, Dec 2", to: "Thu, Dec 3, 11:00 am", reason: "Same street as Dry Creek Rd.", kind: "move" },
-  { id: "m-3", visit: "Ann Lee", from: "Wed, Dec 2", to: "Tue, Dec 1", reason: "Customer picked Wed. Needs your call.", kind: "customer-picked" },
-  { id: "m-4", visit: "Briggs St", from: "Fri, Dec 4", to: "Thu, Dec 3, 1:00 pm", reason: "Saves 12 minutes of driving.", kind: "move" },
-]
-
-export const STALE_MOVE: PlanMove = { id: "m-5", visit: "Ash St", from: "Mon, Nov 30", to: "Tue, Dec 1, 10:00 am", reason: "Changed since", kind: "stale" }
-
-/** Eleven moves, for the "11 visits moved" toast and the plan's full list. */
-export const PLAN_ELEVEN: PlanMove[] = Array.from({ length: 11 }, (_, i) => ({
-  id: `p-${i + 1}`,
-  visit: ["Dry Creek Rd", "Cheesman St", "Briggs St", "Ash St", "Maple Ave", "Cedar Ct", "Pine St", "Holly Ln", "Birch Dr", "Elm St", "Oak Way"][i]!,
-  from: "Tue, Dec 1",
-  to: `Thu, Dec 3, ${9 + Math.floor(i / 2)}:${i % 2 ? "30" : "00"} am`,
-  reason: i < 6 ? "Erie stops are together on Thursday." : "Longmont stops are together on Wednesday.",
-  kind: "move",
-}))

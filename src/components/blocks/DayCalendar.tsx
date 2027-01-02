@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils"
 // `current` marks the day the visit has now, "Your day"; `free` is the office's calendar, where any day in a range may be chosen and the open days from `offers` keep their dot; `anyTime` puts "Any time"
 // first among the times for the office; `density="sheet"` is the tighter spacing for a dialog or sheet, whose body scrolls under a fixed header and button.
 
-export interface DayCalendarProps {
+interface DayCalendarProps {
   offers: readonly DayTimeOffer[]
   value: DayTimePick
   onChange: (next: DayTimePick) => void

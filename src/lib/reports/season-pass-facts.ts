@@ -48,7 +48,7 @@ export interface SeasonPassFacts {
   passes: PassReportRow[]
 }
 
-export interface PassJobRow {
+interface PassJobRow {
   id: string
   customerId: string
   season: number | null
@@ -62,17 +62,17 @@ export interface PassJobRow {
   address: string
   town: string
 }
-export interface PassVisitRow {
+interface PassVisitRow {
   id: string
   jobId: string
   status: string
   completedOn: string | null
 }
-export interface PassLineRow extends PricedLine {
+interface PassLineRow extends PricedLine {
   jobId: string
   visitId: string | null
 }
-export interface PassPaymentRow extends MoneyPayment {
+interface PassPaymentRow extends MoneyPayment {
   jobId: string | null
 }
 

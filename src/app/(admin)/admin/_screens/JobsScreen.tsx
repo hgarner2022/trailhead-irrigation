@@ -19,7 +19,7 @@ import { initialRecord } from "@/lib/admin/record-url"
 // The invoices that are out come first, and "N invoices out" in the header applies the Billing filter that shows them. A row opens the job's
 // page. Client because the open record is state; the route's page.tsx supplies `data`, `today` and the actions.
 
-export interface JobsScreenProps {
+interface JobsScreenProps {
   data: AdminData
   /** ISO datetime the states and "today" are read from */
   today: string

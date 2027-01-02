@@ -17,7 +17,7 @@ export function FieldSection({ id, title, action, children, className, hideTitle
   )
 }
 
-export interface Fact {
+interface Fact {
   label: string
   value: string
 }

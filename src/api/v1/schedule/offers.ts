@@ -6,7 +6,7 @@ import { Day, Id, mountainDay } from "../shared"
 export const StreetInput = z.string().trim().max(200).optional().describe("The street address the visit is for, e.g. `480 Briggs St`, in the city given. Times are then worked out from that address. Optional; give the same street everywhere a time is offered, held or booked (`bookings.create` reads it from `property.address`).")
 
 /** One open start time on an offered day, with the person it belongs to. The office reads all of it; a customer reads `CustomerOfferOut` instead. */
-export const OfferSlotOut = z.object({
+const OfferSlotOut = z.object({
   start: z.string().describe("HH:MM, Mountain, on the kind's step (the half hour unless saved otherwise; a blowout every 15 minutes)."),
   end: z.string().describe("HH:MM: start plus the service's minutes."),
   personId: Id,
@@ -33,11 +33,11 @@ export type OfferOut = z.infer<typeof OfferOut>
  * What a customer, a signed one-visit link or the public checkout reads (scheduler design 5.2): the day and its open start times, one marked `recommended`.
  * Nothing about why: no label, tier, same or near count, added minutes, score, person, neighbour or town.
  */
-export const CustomerOfferOut = z.object({
+const CustomerOfferOut = z.object({
   day: Day,
   slots: z.array(z.object({ start: z.string().describe("HH:MM, Mountain, on the kind's step."), end: z.string().describe("HH:MM: start plus the service's minutes."), recommended: z.boolean().describe("The one time the engine suggests; the customer still taps.") })),
 })
-export type CustomerOfferOut = z.infer<typeof CustomerOfferOut>
+type CustomerOfferOut = z.infer<typeof CustomerOfferOut>
 
 /** The office's full offer, or the customer's day, times and mark: which one a caller gets follows who they are (`readsWhy`). */
 export const AnyOfferOut = z.union([OfferOut, CustomerOfferOut])

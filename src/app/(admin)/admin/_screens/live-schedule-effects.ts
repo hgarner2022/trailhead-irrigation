@@ -13,7 +13,7 @@ const pad = (n: number) => String(n).padStart(2, "0")
 /** 570 to "09:30"; null is Any time. */
 export const hhmm = (minutes: number | null): string | null => (minutes === null ? null : `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`)
 
-export interface LiveEffects {
+interface LiveEffects {
   actions: VisitActions
 }
 

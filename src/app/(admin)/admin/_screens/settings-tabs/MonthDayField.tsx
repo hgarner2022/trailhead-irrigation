@@ -6,7 +6,7 @@ import { DayPopoverField } from "@/components/blocks/DayField"
 // one leap year, no weekday names), so a date is chosen the same way here as everywhere. An end that is empty reads "Open" (the end is open, and with both ends empty the service is bookable all year);
 // "Clear the day" in the popover goes back to it. A leap year, so Feb 29 can be chosen and the span repeats yearly.
 
-export interface MonthDayFieldProps {
+interface MonthDayFieldProps {
   /** "MM-DD", or null when this end is open */
   value: string | null
   /** what the field is called to a screen reader: "Spring turn-on bookable from" */

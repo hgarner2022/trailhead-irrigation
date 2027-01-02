@@ -1,9 +1,9 @@
 // Every .ts/.tsx under blocks/, ui/ and the (admin), (checkout), (account) and (booking)
 // route groups stays at or under FILE_CAP lines; stories and tests are exempt.
-export const FILE_CAP = 300
+const FILE_CAP = 300
 
 // shadcn files that ship over the cap. Reported as a note, never failed.
-export const FILE_CAP_ALLOWLIST = new Set(["ui/sidebar.tsx", "ui/chart.tsx"])
+const FILE_CAP_ALLOWLIST = new Set(["ui/sidebar.tsx", "ui/chart.tsx"])
 
 export function checkFileSize(text, { file, dirs, name, fixture, gated }, { problems, notes }) {
   if (!gated || fixture) return

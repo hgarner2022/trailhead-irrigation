@@ -31,7 +31,7 @@ import {
  * render the record name as a real link, `csv` for the written form of a
  * column whose value is only there to sort by.
  */
-export interface GridColumnMeta {
+interface GridColumnMeta {
   align?: "right"
   href?(row: object): string
   /** the first column draws its own cell (a chip that is itself a link), so the grid wraps it in no link or button */
@@ -94,7 +94,7 @@ export function withFilterFns<T extends RowData>(columns: GridColumnDef<T>[], se
   })
 }
 
-export interface ScrollCue {
+interface ScrollCue {
   /** the table is wider than its box */
   scrollable: boolean
   /** and there is still table to the right of what is on screen */

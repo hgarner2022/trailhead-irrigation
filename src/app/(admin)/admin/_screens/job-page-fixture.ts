@@ -5,14 +5,12 @@
  */
 import type { AdminData, SoldJob, Visit, Yard } from "@/lib/admin/types"
 import type { PhotoItem } from "@/lib/photos/types"
-import { JOBS_TODAY, jobsData } from "./jobs-fixture"
+import { jobsData } from "./jobs-fixture"
 import { YARD } from "./visits-fixture"
-
-export { JOBS_TODAY }
 
 export const ANA_YARD: Yard = { zones: 8, controller: "Rachio 3 in the garage", gateCode: "5102", mustBeHome: true, accessNote: "Side gate by the garage, dog is friendly.", contactName: "Ana", contactPhone: "+13035550122" }
 export const ANA_PROPERTY = "prop-ana"
-export const DANA_PROPERTY = "prop-dana"
+const DANA_PROPERTY = "prop-dana"
 
 const photo = (id: string, over: Partial<PhotoItem>): PhotoItem => ({
   id, visitId: "office-owed", jobId: "job-d", customerId: "c-ana", url: `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="darkseagreen"/></svg>')}`,

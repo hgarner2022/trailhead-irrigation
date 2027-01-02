@@ -1,7 +1,7 @@
 // Waiting visits on the map grouped by place (docs/plans/2026-12-31-schedule-map.md): several jobs at one address are one circle with a count, not circles stacked out of sight.
 import type { HollowStop } from "./day-map-helpers"
 
-export interface Place {
+interface Place {
   /** the first job's id: the marker's key */
   id: string
   /** every job at this place */

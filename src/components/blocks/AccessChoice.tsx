@@ -16,7 +16,7 @@ const CHOICES: { value: Access; name: string; short: string; detail: string }[] 
   { value: "no", name: "No, I need to be there", short: "No, I'll be there", detail: "Pick a day you can be there" },
 ]
 
-export interface AccessChoiceProps {
+interface AccessChoiceProps {
   value: Access | null
   onChange: (value: Access) => void
   /** what is missing, in words: "Tell us whether we can get to the system without you." */

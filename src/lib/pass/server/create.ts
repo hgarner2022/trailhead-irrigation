@@ -9,9 +9,9 @@ import { canContinue, initialState, STEPS, type CheckoutState } from "@/app/(che
 import type { ServiceArea } from "@/lib/settings/service-area"
 
 /** An unpaid checkout lives 60 minutes (the Stripe session itself expires at 30). */
-export const PENDING_PASS_MINUTES = 60
+const PENDING_PASS_MINUTES = 60
 
-export interface CheckoutAnswers {
+interface CheckoutAnswers {
   property: { address: string; town: string; state?: string; zip?: string }
   zones: number
   needsCustomerHome: boolean

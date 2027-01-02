@@ -9,7 +9,7 @@ import { createContext, useContext } from "react"
 // header renders in the page instead. Outside a shell (a block's own story, a
 // test) there is no context and the header also renders in place.
 
-export interface AdminBar {
+interface AdminBar {
   /** "bar" on a laptop, "inline" on a phone */
   mode: "bar" | "inline"
   title: HTMLElement | null

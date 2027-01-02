@@ -5,7 +5,7 @@ import { priceOf } from "@/app/(account)/account/_screens/account-fixtures"
 import type { FlowText } from "./FlowFrame"
 
 // The texts and emails the flows show, each built by the real renderer over fixture facts (src/sms/texts.ts, src/emails/account-messages.ts).
-export const ORIGIN = "https://www.trailheadirrigation.com"
+const ORIGIN = "https://www.trailheadirrigation.com"
 const base = { origin: ORIGIN, firstName: "Andrea", accountUrl: `${ORIGIN}/account`, signInUrl: `${ORIGIN}/account/sign-in` }
 const visitFacts = (day: string, startTime: string | null, over: Partial<VisitData["visit"]> = {}): VisitData["visit"] => ({
   id: "v1", name: "spring turn-on", day, startTime, who: "Ryan", address: "480 Briggs St", location: "480 Briggs St, Erie", icsUrl: `${ORIGIN}/api/visits/v1/calendar.ics?token=t`, visitUrl: `${ORIGIN}/account/visits/v1?t=abc`, ...over,

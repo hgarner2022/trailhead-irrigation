@@ -87,7 +87,7 @@ interface EventLike {
   exception?: { values?: { value?: string; stacktrace?: { frames?: FrameLike[] } }[] }
   server_name?: string
 }
-export interface BreadcrumbLike {
+interface BreadcrumbLike {
   message?: string
   data?: Record<string, unknown>
   category?: string

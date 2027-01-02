@@ -14,7 +14,7 @@ import { personDay, routeOf, type Calendar } from "./schedule-engine"
 // Pure; the screen holds the view and the day, this reads them.
 
 export type View = "week" | "day" | "month" | "list"
-export const TIME_ZONE = "America/Denver"
+const TIME_ZONE = "America/Denver"
 
 /** The Monday of the week a day is in. */
 export const mondayOf = (day: string): string => addDays(day, -WEEKDAYS.indexOf(weekdayOf(day)))

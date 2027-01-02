@@ -19,8 +19,7 @@ const CHOICES: { value: ContactChannel; label: string }[] = [
 ]
 
 /** What the choice means, once: the messages it is for. */
-export const CONTACT_TIP = "The day and time, the day-before reminder and your receipt are sent this way."
-
+const CONTACT_TIP = "The day and time, the day-before reminder and your receipt are sent this way."
 
 export function ContactPreference({ value, onChange, name = "contact-preference", className }: { value: ContactChannel; onChange: (v: ContactChannel) => void; name?: string; className?: string }) {
   return (

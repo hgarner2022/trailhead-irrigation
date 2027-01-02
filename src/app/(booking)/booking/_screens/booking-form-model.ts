@@ -56,7 +56,7 @@ export const CONFIRM_PASS = "Get a Season Pass"
 export const ACTIONS: Partial<Record<FormStep, string>> = { address: "Continue", service: "Continue", "quote-service": "Continue", details: "Continue", day: "Continue", preference: "Continue", contact: "Continue", card: "Save card", confirm: CONFIRM_BOOK }
 
 // Continue is never disabled and no standing hint sits above it (Hannah, Nov 25 2026): pressing it with something missing says what, in these words, at the top of the step and beside the field.
-export const SERVICE_PROBLEM = "Pick a service."
+const SERVICE_PROBLEM = "Pick a service."
 export const DAY_PROBLEM = "Pick a time."
 
 /** What each contact field needs, written as help: the field and the fix. Null when the field can pass. */
@@ -80,7 +80,7 @@ export const ACCESS_PROBLEM = "Tell us whether we can get to the system without 
 // Agreement to the terms is pressing Continue on the contact step (Hannah, Nov 23 2026): there is no box to tick, so nothing here can block on it.
 const contactOk = (f: CheckoutFields) => CONTACT_FIELDS.every((k) => contactProblem(k, f[k]) === null)
 
-export interface FormAnswers {
+interface FormAnswers {
   service: ServiceEntry | null
   fields: CheckoutFields
   /** the typed fields are open under the address box, so a missing city is asked for by name */
@@ -141,7 +141,7 @@ export function problemsFor(step: FormStep, a: FormAnswers): string[] {
  * What the picked address says about the service area. **The ZIP decides** (Hannah, Nov 22 2026): not picked yet, in the six cities' ZIP codes, outside them, with no city we can read (no city and no ZIP
  * we serve), which asks for the city instead of turning the customer away, or a typed city that is not the town of its ZIP, which is a quiet error beside the city.
  */
-export type AreaState = "none" | "ok" | "outside" | "needs-city" | "mismatch"
+type AreaState = "none" | "ok" | "outside" | "needs-city" | "mismatch"
 export function areaState(place: PlaceSuggestion | null, area?: ServiceArea): AreaState {
   if (!place) return "none"
   if (serviceability(place, area).ok) return zipCityMismatch(place, area) ? "mismatch" : "ok"
@@ -150,9 +150,9 @@ export function areaState(place: PlaceSuggestion | null, area?: ServiceArea): Ar
 
 export const townOf = (f: CheckoutFields) => f.town ?? f.place?.town ?? null
 
-export const PICK_ADDRESS_PROBLEM = "Pick your address from the list."
+const PICK_ADDRESS_PROBLEM = "Pick your address from the list."
 
-export interface Problem {
+interface Problem {
   /** the message, the same words as beside the field */
   message: string
   /** a CSS selector for the field it is about, so the summary can send focus there */

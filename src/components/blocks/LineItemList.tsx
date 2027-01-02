@@ -15,7 +15,7 @@ export interface LineItem {
 
 export type LineTotal = readonly [label: string, value: string, emphasis?: "strong" | "alert"]
 
-export interface LineItemListProps {
+interface LineItemListProps {
   lines: readonly LineItem[]
   totals?: readonly LineTotal[]
   className?: string

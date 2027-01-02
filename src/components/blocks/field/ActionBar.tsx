@@ -16,7 +16,7 @@ export interface BarAction {
   disabled?: boolean
 }
 
-export interface ActionBarProps {
+interface ActionBarProps {
   primary: BarAction
   secondary?: BarAction
   note?: ReactNode

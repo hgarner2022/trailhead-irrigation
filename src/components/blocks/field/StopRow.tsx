@@ -7,7 +7,7 @@ import { FIELD_FOCUS, type FieldTone } from "./field-kit"
 // One stop in a list (compact, 72 high): the time at the left, the street over "Customer · service", and at the right the one state a done stop carries (Paid, Unpaid, Invoice sent) or Past its window in gold.
 // A done stop has a check where the time was. The whole row is one button; `readOnly` draws the week as plain lines. No number in a circle, no chevron: the list is the order.
 
-export interface FieldStopRowProps {
+interface FieldStopRowProps {
   time: string
   street: string
   line: string

@@ -4,11 +4,11 @@
 
 export type AdminRole = "owner" | "admin" | "manager" | "tech" // owner and manager are legacy values read as admin (`normalizeRole`)
 
-export interface AdminEntry {
+interface AdminEntry {
   email: string
   role: AdminRole
 }
-export interface CustomerEntry {
+interface CustomerEntry {
   email: string
   customerId: string
 }

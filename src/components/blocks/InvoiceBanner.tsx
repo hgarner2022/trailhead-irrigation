@@ -9,7 +9,7 @@ import { usd } from "@/lib/portal/words"
 // a link to the pay page, which is signed for this invoice and needs no sign-in. Pay now is the screen's one filled button (docs/DESIGN.md, the one primary): a screen that shows
 // the banner draws its other buttons (Book a visit, Pick another day) as outlines. Pure props, server-safe.
 
-export interface InvoiceBannerProps {
+interface InvoiceBannerProps {
   jobName: string
   /** whole dollars */
   total: number

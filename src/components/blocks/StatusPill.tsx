@@ -97,7 +97,7 @@ const TONES: Record<PillStatus, BadgeTone> = {
 /** The word shown for a status: "Past due" for overdue, "Unscheduled" for a job with no day, else the status in sentence case. */
 export const statusLabel = (status: PillStatus): string => LABELS[status]
 
-export interface StatusPillProps {
+interface StatusPillProps {
   status: PillStatus
   /** Another word for the same status, in the status's colour: the customer's pass page says "Reserved" and "Booked" where the admin says "Not scheduled" and "Scheduled". */
   label?: string
@@ -120,7 +120,7 @@ export function StatusPill({ status, label, size = "sm", className, ...rest }: S
   )
 }
 
-export interface StatusPillsProps {
+interface StatusPillsProps {
   job: Job
   /** Ryan moved the visit and asked the customer to reply YES (a property that must be home): a neutral third pill until they answer or the office clears it */
   waiting?: boolean

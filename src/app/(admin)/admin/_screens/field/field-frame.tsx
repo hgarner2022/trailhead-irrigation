@@ -6,9 +6,9 @@ import { useEffect, useState, type ReactNode } from "react"
 // field story shows it inside a centred phone-width frame with a label above it. The frame is a real iframe 430 px wide: the app inside reads a phone-sized viewport, so it is the phone layout (the bottom tab bar, never the office's
 // rail) and every phone breakpoint behaves as it does on a phone. A window of 600 px or less (a phone, the Storybook phone and tablet-less viewports, the test browser) shows the story as it was.
 
-export const FRAME_WIDTH = 430
-export const WIDE_FROM = 600
-export const FRAME_PARAM = "fieldframe"
+const FRAME_WIDTH = 430
+const WIDE_FROM = 600
+const FRAME_PARAM = "fieldframe"
 
 /** The stories of the team phone app: everything under Tech view except the blocks (a block is shown on its own) */
 export const isFieldStory = (title: string | undefined): boolean => Boolean(title?.startsWith("Admin/Tech view/")) && !title!.includes("/Blocks/")

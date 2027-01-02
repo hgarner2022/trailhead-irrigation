@@ -54,7 +54,7 @@ function PeopleLegend({ people }: { people: readonly Person[] }) {
   )
 }
 
-export interface TodayVisitsProps {
+interface TodayVisitsProps {
   view: TodayView
   /** the people on the schedule, in order: each one's place is their colour */
   people: Person[]

@@ -55,10 +55,10 @@ export async function openWorkByCustomer(ctx: Ctx, customerId?: string): Promise
   return found
 }
 
-export const openJobNames = async (ctx: Ctx, customerId: string): Promise<string[]> => (await openWorkByCustomer(ctx, customerId)).get(customerId) ?? []
+const openJobNames = async (ctx: Ctx, customerId: string): Promise<string[]> => (await openWorkByCustomer(ctx, customerId)).get(customerId) ?? []
 
 /** The refusal, in the words of the reviewed page's dialog. */
-export const openJobsRefusal = (names: readonly string[]) => `Open jobs: ${names.join(", ")}. Finish or cancel them first.`
+const openJobsRefusal = (names: readonly string[]) => `Open jobs: ${names.join(", ")}. Finish or cancel them first.`
 
 export const customersArchive = defineHandler({
   name: "customers.archive",

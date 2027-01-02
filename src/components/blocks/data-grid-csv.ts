@@ -3,7 +3,7 @@
 // without asking. `rowsToCsv` is pure; `downloadCsv` touches the DOM and is only
 // ever called from the export button's click handler.
 
-export interface CsvColumn {
+interface CsvColumn {
   id: string
   header: string
 }

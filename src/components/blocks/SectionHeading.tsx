@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 // panel, an h3, `type-admin-section` (body face, 16px, 600), with a quiet Edit or Add link at its right. `sub` is another name for `section`
 // (Payments, Invoices inside a card). Pure render, server component.
 
-export interface SectionHeadingProps {
+interface SectionHeadingProps {
   children: ReactNode
   /** an id for aria-labelledby on the section or card */
   id?: string

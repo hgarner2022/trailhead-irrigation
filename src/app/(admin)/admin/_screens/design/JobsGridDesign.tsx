@@ -44,8 +44,7 @@ export const jobGridCard: GridCardSlots = { title: "name", line: ["customer"], s
 /** columns that are there to filter by, not to read */
 export const JOB_GRID_HIDDEN = ["who", "service"]
 
-
-export interface JobsGridProps {
+interface JobsGridProps {
   rows: GridJob[]
   defaultFilters?: { column: string; values: string[] }[]
   /** opens a job from the link in the first column and from a click on the row; without it the first column is the link to the job's page */
@@ -88,7 +87,7 @@ export function JobsGrid({ rows, defaultFilters, onOpen, statusOptions = GRID_ST
   )
 }
 
-export type JobsGridDesignProps = Pick<JobsGridProps, "rows" | "defaultFilters">
+type JobsGridDesignProps = Pick<JobsGridProps, "rows" | "defaultFilters">
 
 export function JobsGridDesign({ rows, defaultFilters }: JobsGridDesignProps) {
   const out = rows.filter((r) => r.billingState === "bill-sent" || r.billingState === "overdue").length

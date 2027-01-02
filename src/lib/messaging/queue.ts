@@ -21,7 +21,7 @@ export type MessageKind = "purchase-confirmation" | "booking-confirmation" | "da
 /** The kinds that go by text: one channel each, the customer's mobile, and by email instead when there is none or texts are off. */
 const BY_TEXT = new Set<string>(Object.keys(SMS_TEMPLATES))
 
-export interface MessageRequest {
+interface MessageRequest {
   organizationId: string
   customerId: string
   visitId?: string | null
@@ -91,7 +91,7 @@ export async function queueMessage(db: Database, req: MessageRequest): Promise<b
 /** The words of the text a request would have sent. */
 const textBody = (req: MessageRequest, optOut: boolean, templates: Awaited<ReturnType<typeof savedTemplates>>, company?: Awaited<ReturnType<typeof loadCompany>>) => SMS_TEMPLATES[req.kind as SmsKind](req.data as never, { optOut, templates, company })
 
-export type StaffKind = "admin-alert" | "not-closed-crew"
+type StaffKind = "admin-alert" | "not-closed-crew"
 
 /**
  * A note to the office: one `message` queue item per active owner or admin with an email (the `person` table; a tech never

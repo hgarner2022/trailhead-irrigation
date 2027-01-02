@@ -13,7 +13,7 @@ export const RYAN: ProfilePerson = { id: "person_truck-1", name: "Ryan Garner", 
 
 const aaron = { personId: AARON.id, personName: AARON.name }
 
-export const PENDING: TimeOffRequest = {
+const PENDING: TimeOffRequest = {
   ...aaron,
   id: "req-1",
   from: "2027-04-23",

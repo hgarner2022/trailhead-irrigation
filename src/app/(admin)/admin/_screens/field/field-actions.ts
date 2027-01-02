@@ -9,7 +9,7 @@ import { notDoneTag } from "@/lib/admin/not-done-flow"
 import { startWords } from "./field-model"
 import { hoursSpan } from "@/components/blocks/time-grid-model"
 
-export interface FieldActionHooks {
+interface FieldActionHooks {
   stop: FieldStop
   update: (over: Partial<FieldStop>) => void
   /** the stop is gone (canceled) */

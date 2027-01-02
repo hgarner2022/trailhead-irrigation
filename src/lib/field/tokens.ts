@@ -19,9 +19,9 @@ export const FIELD_COLOURS = {
   "warning-ink": "#854D0E",
   destructive: "#B91C1C",
 } as const
-export type FieldColour = keyof typeof FIELD_COLOURS
+type FieldColour = keyof typeof FIELD_COLOURS
 
-export interface ColourPair {
+interface ColourPair {
   fg: FieldColour
   bg: FieldColour
   /** the lowest ratio this pair may have */

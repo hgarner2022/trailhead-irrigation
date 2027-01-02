@@ -10,7 +10,7 @@ const addOneDay = (day: string) => {
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
 }
 /** The length of a calendar entry when the visit's own minutes are not known: the office's default visit length (`windowLabel`, `DEFAULT_WINDOW_MINUTES`). */
-export const DEFAULT_VISIT_MINUTES = 120
+const DEFAULT_VISIT_MINUTES = 120
 
 /** `minutes` after `time` on `day`, as a wall-clock stamp ("20270505T100000"); an end past midnight rolls to the next day. */
 const wall = (day: string, time: string, plusMinutes = 0) => {
@@ -21,7 +21,7 @@ const wall = (day: string, time: string, plusMinutes = 0) => {
 }
 
 /** What a calendar entry needs of a visit: the screens that only know the pass build this much. */
-export type CalendarVisit = Pick<VisitFacts, "id" | "name" | "day" | "startTime" | "location" | "icsUrl" | "minutes">
+type CalendarVisit = Pick<VisitFacts, "id" | "name" | "day" | "startTime" | "location" | "icsUrl" | "minutes">
 
 const title = (v: CalendarVisit) => `Trailhead: your ${v.name}`
 /** The entry's note, with the company's name and phone (Settings, Company settings; the seed's when none is given). */

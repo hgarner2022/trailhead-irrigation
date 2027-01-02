@@ -16,7 +16,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 /** What a server action answers: `ok: false` keeps the dialog open with the message. Anything else counts as done. */
 export type ActionResult = { ok: boolean; message?: string } | void
 
-export interface CancelPassDialogProps {
+interface CancelPassDialogProps {
   onConfirm?: () => ActionResult | Promise<ActionResult>
   /** the home this pass is for, when the customer has a pass for another home too: the dialog names it */
   at?: string

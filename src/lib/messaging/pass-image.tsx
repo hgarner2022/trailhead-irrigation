@@ -10,7 +10,7 @@ export const PASS_IMAGE = { width: 1280, height: 800 }
 
 const NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Turn-on", inspection: "Inspection", blowout: "Blowout" }
 
-export interface PassImageModel {
+interface PassImageModel {
   firstName: string
   season: number
   town: string
@@ -43,7 +43,7 @@ const NAVY = "#1E293B"
 const LIGHT = "#F59E0B"
 
 /** The pass card as Satori markup (inline styles only; no Tailwind): artwork, a soft paper wash top left, name and season, the band of visits. */
-export function PassImage({ model, art }: { model: PassImageModel; art: string }) {
+function PassImage({ model, art }: { model: PassImageModel; art: string }) {
   return (
     <div style={{ display: "flex", position: "relative", width: PASS_IMAGE.width, height: PASS_IMAGE.height, background: NAVY, overflow: "hidden", ...(model.cancelled ? { filter: "grayscale(1)" } : {}) }}>
       {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}

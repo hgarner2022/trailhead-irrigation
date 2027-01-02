@@ -15,7 +15,7 @@ import { focusRingClass } from "./option-styles"
 //
 // With an `href` it is a link (next/link for a path, a plain `<a>` for tel:, mailto: and other sites; `target="_blank"` gets `rel="noopener noreferrer"`); without one it is a button that acts.
 
-export interface TextLinkLook {
+interface TextLinkLook {
   /** "lone": a 44px target on its own line or in a cell. "inline": inside a sentence, no minimum height. */
   touch?: "lone" | "inline"
   underline?: "hover" | "always"
@@ -49,7 +49,7 @@ type LinkProps = TextLinkLook &
     children?: ReactNode
   }
 type ButtonProps = TextLinkLook & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "className"> & { href?: undefined; children?: ReactNode }
-export type TextLinkProps = LinkProps | ButtonProps
+type TextLinkProps = LinkProps | ButtonProps
 
 export function TextLink(props: TextLinkProps) {
   const { touch, underline, tone, weight, icon, className, ...rest } = props

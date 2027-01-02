@@ -15,7 +15,7 @@ import { withStatus } from "./customer-status-fixtures"
 import { depositCustomer } from "./customer-deposit-fixture"
 import type { ConsentData, CustomerBillingData, CustomerPageData, CustomerState, PassArea } from "./customer-types"
 export * from "./customer-types"
-export { AS_OF, STATUS_PILL, statusFactsOf, withStatus } from "./customer-status-fixtures"
+export { AS_OF, STATUS_PILL,  withStatus } from "./customer-status-fixtures"
 export { STATE_NOTES } from "./customer-state-notes"
 const PHONE = { text: "(970) 555-0123", href: "tel:+19705550123" }
 const PROPERTY: RecordFact[] = [["Zones", "8"], ["Controller", "Rachio 3, garage"], ["Backflow", "Front yard, green box"], ["Gate code", "4417"], ["Must be home", "No"], ["Access note", "Side gate by the garage, dog is friendly."]]

@@ -20,7 +20,7 @@ import { metaLine, panelOf } from "./service-card-model"
 // until chosen, the Season Pass too (an orange tile and a thin orange rule along its top set it apart). The orange focus ring is for the KEYBOARD only (useKeyboardFocus): a tap, a click or the
 // step's own focus on load never draws a second edge round the card. The motion is in app/base.css (`.svc-*`), each piece once, in answer to a press, and off under prefers-reduced-motion.
 
-export interface ServiceCardProps {
+interface ServiceCardProps {
   entry: ServiceEntry
   /** its place in the list: staggers the icon's first drawing */
   index?: number

@@ -9,7 +9,7 @@ export const OFFERED = 3
 /** The most a screen may ask for (the portal's Reschedule asks for this many); `visits.pick` accepts any day the offer would give at this count. */
 export const MAX_OFFERED = 5
 
-export interface PickVisit {
+interface PickVisit {
   id: string
   organizationId: string
   kind: string

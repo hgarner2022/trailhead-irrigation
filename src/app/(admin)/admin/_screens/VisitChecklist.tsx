@@ -25,7 +25,7 @@ interface Local {
   problem?: string
 }
 
-export interface VisitChecklistProps {
+interface VisitChecklistProps {
   visitId: string
   actions?: ChecklistActions
   /** in a panel that is already a card: the title is a quiet heading */

@@ -18,7 +18,7 @@ import { ContactName, TextName, TextRyan } from "./TextRyan"
 // what is included, what it costs and the receipts, then Cancel visit and Add to calendar before the 24-hour cut-off with the last minute said in words, Text Ryan and Call Ryan after it. The
 // buttons that act are slots the screen fills (they carry the server actions); everything else is text from the model. Pure props, server-safe.
 
-export interface VisitPageProps {
+interface VisitPageProps {
   model: VisitPageModel
   rescheduleSlot?: ReactNode
   cancelSlot?: ReactNode

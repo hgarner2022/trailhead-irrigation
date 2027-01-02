@@ -25,7 +25,7 @@ import { moneyByMonth, type PeriodRow } from "./revenue-report-model"
 // its report reads, so the home and a report can never disagree. No goal or target (decision 3), no costs (decision 4). Pure props: the
 // prototype hands in its sample world, the live page the app's own data.
 
-export interface ReportsHomeProps {
+interface ReportsHomeProps {
   revenue: RevenueFacts
   unpaid: readonly UnpaidItem[]
   today: string
@@ -38,7 +38,7 @@ export interface ReportsHomeProps {
 }
 
 /** the line under the home chart that names Jobber's months, or nothing when every bar is the app's own */
-export function jobberLine(months: readonly PeriodRow[]): string | null {
+function jobberLine(months: readonly PeriodRow[]): string | null {
   const words = (m: PeriodRow) => `${m.short} ${m.key.slice(0, 4)}`
   const jobber = months.filter((m) => m.source === "jobber")
   const both = months.filter((m) => m.source === "both")

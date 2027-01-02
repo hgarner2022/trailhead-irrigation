@@ -20,10 +20,10 @@ import { TextLink } from "./TextLink"
 // so that the browser's own refusal of an empty or half-typed address ("Please fill out this field.") is written under the field, where a
 // screen reader and a screenshot find it, instead of in the browser's bubble.
 
-export type SignInAudience = "admin" | "customer"
+type SignInAudience = "admin" | "customer"
 export type SignInState = "form" | "sent" | "denied" | "failed" | "expired"
 
-export interface SignInCardProps {
+interface SignInCardProps {
   audience: SignInAudience
   state?: SignInState
   /** prefilled in the field, and named in the sent note */

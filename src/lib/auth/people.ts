@@ -5,7 +5,7 @@ import * as s from "@/db/schema"
 import { normalizeRole } from "@/lib/roles"
 import { classify, type Classification } from "./allow"
 
-export interface PersonMatch {
+interface PersonMatch {
   organizationId: string
   classification: Classification
 }

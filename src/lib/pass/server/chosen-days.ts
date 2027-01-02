@@ -18,7 +18,7 @@ import type { Town } from "@/lib/scheduling/types"
 import { recommendedRecord } from "@/lib/scheduling/recommended-record"
 import { openSlots, personFor, type Slot } from "./area-days"
 
-export interface ChosenDayInput {
+interface ChosenDayInput {
   kind: "turn-on" | "inspection" | "blowout"
   day: string
   /** the person offered with the day: their id, or for one season the id of the truck they were made from ("truck-1"). Left out by a customer, who is never told who is free (scheduler design 5.2): the person whose slot is open at that start */
@@ -27,7 +27,7 @@ export interface ChosenDayInput {
 }
 
 /** Where a visit ended up when its chosen day was gone: the day it was asked for and the day it got. */
-export interface ShiftedDay {
+interface ShiftedDay {
   visitId: string
   kind: string
   from: string
@@ -47,10 +47,10 @@ async function knownPersonId(db: Database, organizationId: string, id: string): 
 }
 
 /** Who is asking: the caller's holds are theirs to book over (`loadOpenDays` treats every other caller's hold as busy) and are used up once the time is booked. */
-export type ChosenDayCaller = Pick<Ctx, "principal" | "clientIp" | "now" | "organizationId">
+type ChosenDayCaller = Pick<Ctx, "principal" | "clientIp" | "now" | "organizationId">
 
 /** Where the yard is, when the caller knows: the point of its street and its zone count, so a time is checked exactly as it was offered. */
-export interface ChosenDayPlace {
+interface ChosenDayPlace {
   point?: LatLng | null
   zones?: number
 }
@@ -132,7 +132,7 @@ export async function holdOfficeDays(db: Database, jobId: string, days: Partial<
 }
 
 /** The slot a visit takes when its chosen day filled up: the next open day after it, else the earliest open one; none when nothing is open. */
-export function nextOpen(slots: Slot[], chosenDay: string): Slot | undefined {
+function nextOpen(slots: Slot[], chosenDay: string): Slot | undefined {
   const later = slots.filter((x) => x.day > chosenDay)
   const days = [...new Set((later.length ? later : slots).map((x) => x.day))].sort()
   return days[0] ? personFor(slots, days[0]) : undefined

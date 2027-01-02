@@ -1,14 +1,14 @@
 // What the build does about source maps, decided from the environment alone so it can be tested and printed in one line.
 // No "server-only" here: next.config.ts imports this file. Nothing returned or logged ever holds a secret, only whether a name is set.
 
-export interface SentryBuildEnv {
+interface SentryBuildEnv {
   SENTRY_AUTH_TOKEN?: string
   SENTRY_ORG?: string
   SENTRY_PROJECT?: string
   VERCEL_GIT_COMMIT_SHA?: string
 }
 
-export interface SentryBuildPlan {
+interface SentryBuildPlan {
   upload: boolean
   org?: string
   project?: string

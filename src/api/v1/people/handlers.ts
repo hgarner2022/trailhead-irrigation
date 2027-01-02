@@ -22,10 +22,10 @@ import { personPhotoUrl } from "@/lib/photos/rules"
 // lets them sign in. The label puts them on the schedule; the functions exported here are what the
 // other handlers and the settings screen's save read and write people through.
 
-export const Weekday = z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"])
-export const Capacity = z.object({ "turn-on": z.number().int().min(0).max(40), inspection: z.number().int().min(0).max(40), blowout: z.number().int().min(0).max(40), repair: z.number().int().min(0).max(40), other: z.number().int().min(0).max(40) })
+const Weekday = z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"])
+const Capacity = z.object({ "turn-on": z.number().int().min(0).max(40), inspection: z.number().int().min(0).max(40), blowout: z.number().int().min(0).max(40), repair: z.number().int().min(0).max(40), other: z.number().int().min(0).max(40) })
 // The API takes owner for one season and means admin; it answers admin or tech only (a stored legacy owner reads as admin).
-export const RoleIn = z.enum(["owner", "admin", "tech"]).transform((r) => normalizeRole(r))
+const RoleIn = z.enum(["owner", "admin", "tech"]).transform((r) => normalizeRole(r))
 export const Role = z.enum(["admin", "tech"])
 const WEEKDAYS_DEFAULT: z.infer<typeof Weekday>[] = ["mon", "tue", "wed", "thu", "fri"]
 const CAPACITY_DEFAULT: z.infer<typeof Capacity> = { "turn-on": 8, inspection: 8, blowout: 10, repair: 4, other: 2 }
@@ -88,8 +88,6 @@ export const personOut = (r: PersonRow, opts: { staff: boolean } = { staff: true
   ...(opts.staff ? { startAddress: r.startAddress, startPointFound: r.startLat !== null && r.startLng !== null } : {}),
 })
 
-export { initialsOf }
-
 /** The words every surface uses for the rule, the screen included (settings-save.ts, settings-people.ts). */
 export const LAST_ADMIN = "Keep at least one admin."
 
@@ -144,14 +142,14 @@ async function assertEmailFree(ctx: Ctx, email: string, exceptId?: string) {
 }
 
 /** The words for hours that end before they start (or not at all), the screen's own too. */
-export const HOURS_ORDER = "A day ends after it starts."
+const HOURS_ORDER = "A day ends after it starts."
 
 const readFeedSoon = (ctx: Ctx, personId: string) => enqueue(ctx.db, ctx.organizationId, "jobber-feed-sync", `${personId}:saved-${randomUUID()}`, { personId })
 
 /** What a person who comes back does not keep unless it is typed again: only the row itself, with its visits and history, is the old one. */
 const CLEARED = { phone: null, truck: null, jobberUserId: null, calendarFeedUrl: null, seasonStart: null, seasonEnd: null, hoursStart: null, hoursEnd: null, startAddress: null }
 
-export async function createPerson(ctx: Ctx, input: z.infer<z.ZodObject<typeof fields>>): Promise<PersonRow> {
+async function createPerson(ctx: Ctx, input: z.infer<z.ZodObject<typeof fields>>): Promise<PersonRow> {
   if (!hoursInOrder(input.hoursStart ?? hoursOf({}).start, input.hoursEnd ?? hoursOf({}).end)) throw new ApiError("unprocessable", HOURS_ORDER)
   // Someone who was removed keeps their row (their visits and history name it) and with it their email: adding them again brings that row back as it is typed now.
   const [gone] = input.email ? await ctx.db.select().from(s.person).where(and(inOrg(ctx), sql`lower(${s.person.email}) = ${input.email}`, eq(s.person.active, false))) : []
@@ -173,7 +171,7 @@ async function assertAnotherAdmin(ctx: Ctx, person: PersonRow, signsIn = false) 
   if (!other) throw new ApiError("unprocessable", LAST_ADMIN)
 }
 
-export async function updatePerson(ctx: Ctx, id: string, input: z.infer<z.ZodObject<typeof changes>>): Promise<PersonRow> {
+async function updatePerson(ctx: Ctx, id: string, input: z.infer<z.ZodObject<typeof changes>>): Promise<PersonRow> {
   const person = await loadPerson(ctx, id)
   if (input.role !== undefined && input.role !== "admin") await assertAnotherAdmin(ctx, person)
   if (input.email === null && person.email) await assertAnotherAdmin(ctx, person, true)
@@ -197,7 +195,7 @@ export async function updatePerson(ctx: Ctx, id: string, input: z.infer<z.ZodObj
 }
 
 /** Takes the person out of service; their history stays. The last active owner stays in. */
-export async function deactivatePerson(ctx: Ctx, id: string): Promise<PersonRow> {
+async function deactivatePerson(ctx: Ctx, id: string): Promise<PersonRow> {
   const person = await loadPerson(ctx, id)
   await assertAnotherAdmin(ctx, person)
   await ctx.db.update(s.person).set({ active: false }).where(eq(s.person.id, id))

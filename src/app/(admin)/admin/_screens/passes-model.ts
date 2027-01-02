@@ -14,7 +14,7 @@ import { statusLabel } from "@/components/blocks/StatusPill"
 
 const STATUS_ORDER: PassStatus[] = ["active", "pending", "cancelled", "lapsed"]
 
-export const VISIT_NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Turn-on", inspection: "Inspection", blowout: "Blowout" }
+const VISIT_NAMES: Record<PassVisit["kind"], string> = { "turn-on": "Turn-on", inspection: "Inspection", blowout: "Blowout" }
 
 /** The one-line note a pending pass carries in the panel. */
 export const PENDING_NOTE = "Checkout not finished, expires after an hour."
@@ -68,7 +68,7 @@ export function cardWords(pass: Pick<Pass, "status" | "cardLast4" | "cardExpires
 /** A visit's day and window for a table cell or a line: "Apr 26", "Apr 26, 8 to 10 am", or "Unscheduled". */
 export const visitWhen = (visit: PassVisit | undefined): string => dayWords(visit) || "Unscheduled"
 
-export interface JobRow {
+interface JobRow {
   kind: PassVisit["kind"]
   name: string
   /** "Apr 26" or "Apr 26, 8 to 10 am"; "Unscheduled" before there is one */
@@ -85,7 +85,7 @@ export function jobRows(pass: Pass, today: string): JobRow[] {
   return pass.visits.map((visit) => ({ kind: visit.kind, name: VISIT_NAMES[visit.kind], when: visitWhen(visit), job: passVisitJob(pass, visit, day, TIME_ZONE), amount: visit.amount, visitId: visit.id }))
 }
 
-export interface ChargeRow {
+interface ChargeRow {
   kind: PassVisit["kind"]
   name: string
   /** the booked day as "Apr 20", else "Unscheduled" */

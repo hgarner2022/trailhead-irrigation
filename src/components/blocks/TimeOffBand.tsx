@@ -7,7 +7,7 @@ import { personStyle, HATCH_STYLE } from "./time-grid-style"
 // covers the whole column, and its label sits at the top. Nothing is offered or booked into it. Decoration for the eye (a screen reader gets
 // the label as text); with `onOpen` the label is a button. Pure props.
 
-export interface TimeOffBandProps {
+interface TimeOffBandProps {
   label: string
   personIndex?: number
   /** the whole day: the band fills its parent and the label sits at the top */

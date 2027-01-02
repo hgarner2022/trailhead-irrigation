@@ -21,7 +21,7 @@ import { afterTimeCursor, cursorPage, ID_LIST_LIMIT, page, pageInput, timeCursor
 import { canSeeContact, Channel, Id, Iso, today } from "../shared"
 import { assertSees, inScope, isTech } from "../visible"
 
-export const MESSAGE_KINDS = ["purchase-confirmation", "date-set", "date-moved", "day-before", "on-the-way", "receipt", "card-failed", "cancelled", "note"] as const
+const MESSAGE_KINDS = ["purchase-confirmation", "date-set", "date-moved", "day-before", "on-the-way", "receipt", "card-failed", "cancelled", "note"] as const
 
 const MessageOut = z.object({
   id: Id, customerId: Id, visitId: Id.nullable(), jobId: Id.nullable().optional().describe("The job an invoice message is about (an invoice text is queued on the job, not a visit); null for any other message."), channel: Channel, kind: z.string(), subject: z.string().nullable(), body: z.string(),

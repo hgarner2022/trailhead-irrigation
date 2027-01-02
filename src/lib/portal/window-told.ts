@@ -29,7 +29,7 @@ export async function windowTold(db: Database, organizationId: string, visits: r
 }
 
 /** A visit as `timeChosen` reads it: `isPass` is whether its job is a Season Pass (left out, it is read as one: the stricter rule). */
-export interface PlacedVisit {
+interface PlacedVisit {
   id: string
   scheduledOn: string | null
   startTime: string | null

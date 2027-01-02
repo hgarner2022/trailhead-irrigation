@@ -15,7 +15,7 @@ import { textLinkClass } from "./TextLink"
 // modified click keep the plain link). With no `href` the chip is quiet: same mark, navy text, no underline, so a missing link is visible.
 // The label never wraps or ellipsises (a narrow place passes `short`; wrapping is only between one chip and the next). Sizes: `band` for a summary band value, `row` for a row, an aside card or a fact (44px tall). Never put one inside a whole-row button.
 
-export interface RecordChipProps {
+interface RecordChipProps {
   kind: RecordKind
   name: string
   /** the record's own page; leave it off for a record with no page (shown quiet) */

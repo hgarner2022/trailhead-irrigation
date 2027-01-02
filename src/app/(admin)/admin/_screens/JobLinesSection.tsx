@@ -19,16 +19,16 @@ import { money } from "@/lib/admin/format"
 // see the plain list. Every change goes through `lines.add`, `lines.update` and `lines.cancel`, which refuse what is wrong.
 
 /** What a canceled job's canceled lines were worth, whole dollars: shown struck through where the total would be, so "$0" stays the word for lines nobody has priced. */
-export const canceledAmount = (lines: readonly Pick<JobLine, "quantity" | "unitPrice" | "cancelledAt">[]): number => lines.filter((l) => l.cancelledAt).reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
+const canceledAmount = (lines: readonly Pick<JobLine, "quantity" | "unitPrice" | "cancelledAt">[]): number => lines.filter((l) => l.cancelledAt).reduce((sum, l) => sum + l.quantity * l.unitPrice, 0)
 
 /** The Total of a job: its figure, else the struck-through amount of its canceled lines, else $0 (nothing priced). */
-export function TotalWords({ total, lines }: { total: number; lines: readonly Pick<JobLine, "quantity" | "unitPrice" | "cancelledAt">[] }) {
+function TotalWords({ total, lines }: { total: number; lines: readonly Pick<JobLine, "quantity" | "unitPrice" | "cancelledAt">[] }) {
   if (total > 0) return <>{money(total)}</>
   const was = canceledAmount(lines)
   return was > 0 ? <del data-slot="total-canceled" className="text-muted-foreground">{money(was)}</del> : <>$0</>
 }
 
-export interface JobLinesSectionProps {
+interface JobLinesSectionProps {
   jobId: string
   lines: JobLine[]
   /** whole dollars, cancelled lines left out, with the sales tax */

@@ -42,7 +42,7 @@ export function WalkGuide({ who, step, onWho, onStep, device, onDevice }: { who:
 }
 
 /** Desktop or Phone: the same walk, the same steps and the same place. */
-export function DeviceSwitch({ device, onDevice }: { device: Device; onDevice: (d: Device) => void }) {
+function DeviceSwitch({ device, onDevice }: { device: Device; onDevice: (d: Device) => void }) {
   return (
     <div role="group" aria-label="Device" className="ml-auto flex gap-1">
       {(["desktop", "phone"] as const).map((d) => (

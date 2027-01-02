@@ -8,7 +8,7 @@ import { money } from "@/lib/admin/format"
 // compare against it says so in words (`empty`), and a period that is not over says that instead of a number (`pending`). Tabular figures, one line.
 // Pure render, server-safe.
 
-export interface ChangeMarkProps {
+interface ChangeMarkProps {
   /** now less then, in whole units; null when there is nothing to compare against */
   amount: number | null
   /** whole percent; null when the earlier figure was 0 */

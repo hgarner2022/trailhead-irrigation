@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 // The Messages icon in the admin's top bar, beside Search: it opens the shared inbox in the one panel, with the count of conversations that have an
 // unread reply as a red badge (Jobber's message icon). 44px on every width. Presentational; the shell owns what opening does.
 
-export interface MessagesButtonProps {
+interface MessagesButtonProps {
   unread: number
   onClick: () => void
   className?: string

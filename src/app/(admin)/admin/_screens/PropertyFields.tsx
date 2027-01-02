@@ -51,7 +51,7 @@ export function yardChanges(was: Yard, draft: Draft): YardChanges {
   return changes
 }
 
-export interface PropertyFieldsProps {
+interface PropertyFieldsProps {
   propertyId: string
   yard: Yard
   /** the property's address, first in the form; left out, the form is the yard alone */

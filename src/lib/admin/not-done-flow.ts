@@ -32,8 +32,8 @@ export const notDoneReady = (d: NotDoneDraft): boolean => d.reason !== "" && (d.
 /** What the Unscheduled list shows beside the visit: "Not complete, Could not get in" (the admin's own `workLabel`). */
 export const notDoneTag = (reason: NotDoneReason): string => `Not complete, ${NOT_DONE_LABEL[reason]}`
 
-export type NotDoneChoice = { next: "pick-day" } | { next: "later" }
-export type NotDoneEffect =
+type NotDoneChoice = { next: "pick-day" } | { next: "later" }
+type NotDoneEffect =
   | { kind: "mark"; reason: NotDoneReason; note?: string }
   | { kind: "move"; notify: boolean }
   | { kind: "unscheduled-first"; label: string }

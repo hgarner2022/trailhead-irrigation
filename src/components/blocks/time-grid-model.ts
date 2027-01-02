@@ -18,14 +18,14 @@ export const dayColumns = (days: readonly string[], counts: Record<string, numbe
 
 export const HOUR_PX = 64
 export const PHONE_HOUR_PX = 88
-export const SNAP_MIN = 15
-export const MIN_BLOCK_MIN = 15
-export const DEFAULT_RANGE: { start: number; end: number } = { start: 8, end: 17 }
+const SNAP_MIN = 15
+const MIN_BLOCK_MIN = 15
+const DEFAULT_RANGE: { start: number; end: number } = { start: 8, end: 17 }
 
 export const minutesToPx = (min: number, hourPx = HOUR_PX) => (min * hourPx) / 60
 export const pxToMinutes = (px: number, hourPx = HOUR_PX) => (px * 60) / hourPx
 export const snap = (min: number, step = SNAP_MIN) => Math.round(min / step) * step
-export const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
 /** "09:30" to 570; null for anything else. */
 export function clockToMinutes(hhmm: string | null | undefined): number | null {
@@ -124,11 +124,11 @@ export function hoursSpan(start: number, end: number): string {
   return `${f(start, same)} to ${f(end, false)}`
 }
 
-export type Detail = "line" | "two" | "full"
+type Detail = "line" | "two" | "full"
 /** What a block shows at its length: 30 minutes is one line, 45 adds the time line, 60 and up adds service and town. */
 export const detailFor = (minutes: number): Detail => (minutes < 40 ? "line" : minutes < 60 ? "two" : "full")
 
-export interface Placed { block: GridBlock; top: number; height: number; lane: number; lanes: number }
+interface Placed { block: GridBlock; top: number; height: number; lane: number; lanes: number }
 
 /** Timed blocks of ONE person on ONE day, packed side by side where they overlap; top is in px from the range start. */
 export function packLanes(blocks: readonly GridBlock[], range: HourRange, hourPx = HOUR_PX): Placed[] {

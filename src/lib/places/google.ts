@@ -5,7 +5,7 @@
  */
 import { MIN_QUERY, type PlaceProvider, type PlaceSuggestion } from "./index"
 
-export const PLACES_ROUTE = "/api/places"
+const PLACES_ROUTE = "/api/places"
 
 export const googlePlaces: PlaceProvider = async (query, signal) => {
   if (query.trim().length < MIN_QUERY) return []

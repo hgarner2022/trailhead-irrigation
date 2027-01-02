@@ -13,8 +13,8 @@ export const CALENDAR_KEYS: readonly { keys: string; does: string }[] = [
   { keys: "?", does: "Show this list" },
 ]
 
-export type CalendarView = "day" | "week" | "month"
-export interface CalendarKeyActions { onView?: (view: CalendarView) => void; onToday?: () => void; onNext?: () => void; onPrev?: () => void }
+type CalendarView = "day" | "week" | "month"
+interface CalendarKeyActions { onView?: (view: CalendarView) => void; onToday?: () => void; onNext?: () => void; onPrev?: () => void }
 
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.closest("[role=dialog],[role=menu]") !== null)
 

@@ -126,12 +126,12 @@ const methodLabel = (by: PaymentMethod, ref?: string) => (by === "card" ? "Visa 
 const asWords = (by: PaymentMethod, ref?: string) => (by === "card" ? "card, Visa ending 4242" : by === "check" ? `check ${withRef(ref)}`.trim() : by === "venmo" ? `Venmo ${withRef(ref)}`.trim() : "cash")
 
 /** The one payment of a $145 job, in the Payments table's shape: a card payment also has its Stripe link. */
-export const paymentRow = (by: PaymentMethod, ref?: string, id = "p1"): PaymentRowData => ({
+const paymentRow = (by: PaymentMethod, ref?: string, id = "p1"): PaymentRowData => ({
   id, at: "2026-11-12T17:50:00Z", method: by, methodLabel: methodLabel(by, ref), amount: "$145", by: "Ryan", receiptHref: `/account/receipts/${id}`, canRefund: true,
   ...(by === "card" ? { stripeHref: "https://dashboard.stripe.com/payments/pi_3QxK1042" } : {}),
 })
 
-export const invoiceRow = (sent: string, due: string, status: InvoiceRowData["status"], statusLabel?: string): InvoiceRowData => ({ id: "i1", number: "INV-2026-0001", amount: "$145", sent, due, status, statusLabel, href: "/admin/invoices?invoice=inv-1", canRemind: status !== "paid" })
+const invoiceRow = (sent: string, due: string, status: InvoiceRowData["status"], statusLabel?: string): InvoiceRowData => ({ id: "i1", number: "INV-2026-0001", amount: "$145", sent, due, status, statusLabel, href: "/admin/invoices?invoice=inv-1", canRemind: status !== "paid" })
 
 /** A job paid in full: the green headline, and the one payment (merged into its invoice's row when the payment settled an invoice). */
 export function paidBilling(by: PaymentMethod, ref?: string, settledInvoice = false): BillingData {
@@ -148,7 +148,7 @@ export function paidBilling(by: PaymentMethod, ref?: string, settledInvoice = fa
  * Paid with a deposit: $50 came in by check on Nov 4 with no invoice (a payment of its own), then the final invoice credited it, was $95,
  * and was paid by card on Nov 12 (one row). The three figures show, because they say what the line and the rows do not.
  */
-export function depositBilling(): BillingData {
+function depositBilling(): BillingData {
   return {
     summary: [["Total", "$145"], ["Paid", "$145"], ["Unpaid", "$0"], CARD],
     rows: [],
@@ -162,7 +162,7 @@ export function depositBilling(): BillingData {
 }
 
 /** Some of it came back: $50 of the card payment refunded, $95 stays paid, and the job reads "Paid, $50 refunded" in green. */
-export function partRefundedBilling(): BillingData {
+function partRefundedBilling(): BillingData {
   return {
     summary: [["Total", "$145"], ["Paid", "$95"], ["Refunded", "$50"], CARD],
     rows: [],

@@ -37,7 +37,7 @@ function Step({ step, n, rail }: { step: ReviewStep; n: number; rail: boolean })
 }
 
 /** One journey: its title, what the customer is doing, then its screens as a numbered vertical list. */
-export function JourneyBlock({ journey, level = "h2" }: { journey: Journey; level?: "h2" | "h3" }) {
+function JourneyBlock({ journey, level = "h2" }: { journey: Journey; level?: "h2" | "h3" }) {
   const Heading = level
   const id = `journey-${Number.parseInt(journey.title, 10)}`
   return (

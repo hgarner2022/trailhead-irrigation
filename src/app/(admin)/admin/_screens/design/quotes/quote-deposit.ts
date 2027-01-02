@@ -11,7 +11,7 @@ export interface DepositInput {
   value: string
 }
 
-export interface DepositResult {
+interface DepositResult {
   /** whole dollars, or null for no deposit */
   amount: number | null
   percent?: number

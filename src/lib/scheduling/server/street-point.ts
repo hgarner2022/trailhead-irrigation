@@ -17,15 +17,15 @@ import type { LatLng } from "../order"
 // never a latitude. The same words and town give the same answer wherever a time is offered, held or booked. Nothing is stored.
 
 /** The longest an offer waits for a lookup before the town centre answers. */
-export const STREET_LOOKUP_MS = 1500
+const STREET_LOOKUP_MS = 1500
 /** A point farther than this from the centre of the town the address names is a wrong match and is ignored. */
-export const MAX_FROM_TOWN_KM = 25
+const MAX_FROM_TOWN_KM = 25
 const HIT_MS = 30 * 60_000
 /** A miss is remembered too, long enough to cover one booking, so an offer and the booking of it read the same answer. */
 const MISS_MS = 5 * 60_000
 const MAX_CACHED = 500
 /** The most live lookups a server instance makes in a minute, whoever asks: past it the town centre answers. */
-export const LOOKUPS_A_MINUTE = 60
+const LOOKUPS_A_MINUTE = 60
 
 export type StreetGeocoder = (query: string) => Promise<LatLng | null>
 

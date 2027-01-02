@@ -2,7 +2,7 @@
 // its section; the longest waiting is first inside a section. Section words are the admin's own: Visits, Customers, Money.
 import type { Attention } from "@/lib/admin/types"
 
-export type NeedSection = "Visits" | "Customers" | "Money"
+type NeedSection = "Visits" | "Customers" | "Money"
 
 const SECTION: Partial<Record<Attention["kind"], NeedSection>> = {
   "not-closed": "Visits",
@@ -22,7 +22,7 @@ const SECTION: Partial<Record<Attention["kind"], NeedSection>> = {
   "card-expiring": "Money",
 }
 
-export const NEED_SECTIONS: readonly NeedSection[] = ["Visits", "Customers", "Money"]
+const NEED_SECTIONS: readonly NeedSection[] = ["Visits", "Customers", "Money"]
 
 /** Rows with a section (a row for information only, such as a new pass, has none and is not counted), grouped and oldest first. A tech has no Money section. */
 export function needSections(rows: readonly Attention[], role: "admin" | "tech"): { section: NeedSection; rows: Attention[] }[] {

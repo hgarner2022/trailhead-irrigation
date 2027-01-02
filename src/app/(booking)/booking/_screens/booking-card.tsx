@@ -14,7 +14,7 @@ import { CARD_SAVED, cardCharged } from "./booking-form-model"
 
 const BOX = "flex min-h-(--control-lg) items-center rounded-lg border border-border bg-background px-4 type-body text-muted-foreground"
 
-export interface BookingCardProps {
+interface BookingCardProps {
   /** the card is already kept: its words instead of the form */
   saved: boolean
   /** the live form: the card Stripe saved, read back ("Mastercard ending 4444"); the stories leave it out and show the sample Visa */

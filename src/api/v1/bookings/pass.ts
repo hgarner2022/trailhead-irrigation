@@ -51,7 +51,7 @@ const Start = z.string().regex(/^\d{2}:\d{2}$/)
 /** Why a pass cannot be made for this caller, in no words of its own: the screen shows its one generic line (with Ryan's number) for an `invalid` answer. */
 const refused = (why: string, reason: string) => new ApiError("invalid", why, [{ path: "reason", message: reason }])
 
-export const bookingPassInput = z.object({
+const bookingPassInput = z.object({
   clientKey: z.string().min(8).max(64).describe("The booking's own name, made by the caller and kept for the whole booking: the same key as the slot holds and the card step, and a repeat call with it answers the pass already made."),
   zones: z.number().int().min(1).max(MAX_ZONES).describe("The yard's zone count: each visit is priced by it."),
   inspection: z.boolean().default(false).describe("The mid-season inspection add-on."),
@@ -73,9 +73,9 @@ export const bookingPassInput = z.object({
   card: BookingCard.default({ choice: "none" }).describe("The finished setup session of `bookings.cardSession` for the same `clientKey`. A pass bought on the website needs it (the card is charged after each visit, never now); a customer who already has a card on file keeps that card."),
   consent: z.object({ termsAccepted: z.literal(true).describe("Required: the Season Pass terms were accepted. No marketing consent comes with a pass.") }),
 })
-export type BookingPassInput = z.infer<typeof bookingPassInput>
+type BookingPassInput = z.infer<typeof bookingPassInput>
 
-export const bookingPassOutput = z.object({
+const bookingPassOutput = z.object({
   id: Id.describe("The pass's job id."),
   jobId: Id,
   status: z.literal("reserved"),
@@ -88,7 +88,7 @@ export const bookingPassOutput = z.object({
   card: z.object({ brand: z.string().nullable(), last4: z.string() }).nullable().describe("The card this booking saved; null when the card on file is kept or none was given."),
   reach: z.enum(["text", "email", "both"]),
 })
-export type BookingPassOutput = z.infer<typeof bookingPassOutput>
+type BookingPassOutput = z.infer<typeof bookingPassOutput>
 
 /** The plan for a buyer today, on the season dates and timing numbers Settings holds. */
 async function planFor(ctx: Ctx, inspection: boolean): Promise<{ plan: PassPlan; timing: Awaited<ReturnType<typeof loadSeasonTiming>>; day: string }> {

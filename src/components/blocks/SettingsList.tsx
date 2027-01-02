@@ -16,7 +16,7 @@ import { SectionHeading } from "./SectionHeading"
 // (its title, its quiet line, `summary` at the right) that is a button, and only the row named by `openId` shows its facts, so one thing is
 // edited at a time. The host holds which one is open. Without `onOpenChange` every row is open, as before.
 
-export interface SettingsRow {
+interface SettingsRow {
   id: string
   title: ReactNode
   /** a quiet line under the title: an email, "Takes visits" */
@@ -33,7 +33,7 @@ export interface SettingsRow {
   quiet?: boolean
 }
 
-export interface SettingsListProps {
+interface SettingsListProps {
   /** the entry's name, the h2 under the page's h1 */
   title: string
   /** what the entry is for, one line */

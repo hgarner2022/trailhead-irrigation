@@ -20,7 +20,7 @@ import { jobStageOf } from "./quote-model"
 
 export const HOW_WORDS: Record<DepositHow, string> = { card: "card", check: "check", cash: "cash", venmo: "Venmo" }
 
-export function depositFact(q: QuoteRecord): string {
+function depositFact(q: QuoteRecord): string {
   if (!q.deposit) return "None"
   const d = q.deposit
   const base = `${money(d.amount)}${d.percent ? ` (${d.percent}%)` : ""}`
@@ -30,7 +30,7 @@ export function depositFact(q: QuoteRecord): string {
   return `${base}, due when ${q.first} approves`
 }
 
-export function decisionFact(q: QuoteRecord): string {
+function decisionFact(q: QuoteRecord): string {
   if (q.state === "sent") return `Waiting for ${q.first}`
   const on = q.decidedOn ? dayOf(q.decidedOn) : ""
   if (q.state === "approved") return q.decidedBy === "customer" ? `Approved by ${q.first} on ${on}` : `Marked approved by Ryan on ${on}`

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 // (option-styles.ts), and the service card's ring gains its dot (ServiceCard). `draw` strokes it in once (`.draw-check`, base.css) where it answers a press; it is simply there under
 // prefers-reduced-motion. Always decorative: the words beside it carry the meaning.
 
-export interface TickProps {
+interface TickProps {
   /** strokes the tick in once, in answer to something the customer just did */
   draw?: boolean
   className?: string

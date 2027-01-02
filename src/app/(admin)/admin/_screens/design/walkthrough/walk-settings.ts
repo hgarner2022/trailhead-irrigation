@@ -17,13 +17,13 @@ export function serviceMinutes(kind: VisitKind, zones = 6): number {
 interface Window { kind: string; opensOn: string; closesOn: string }
 
 /** The dates of a kind as the service's span, "MM-DD" each; empty (all year) for a kind with no window. */
-export function datesOf(kind: string): BookableWindow {
+function datesOf(kind: string): BookableWindow {
   const w = (snapshot.settings.windows as Window[]).find((x) => x.kind === kind)
   return w ? { bookableFrom: monthDayOfDate(w.opensOn), bookableTo: monthDayOfDate(w.closesOn) } : {}
 }
 
 /** "Apr 15 to May 31", the words of a kind's dates; null for a kind open all year. */
-export function datesWords(kind: string): string | null {
+function datesWords(kind: string): string | null {
   const d = datesOf(kind)
   return d.bookableFrom || d.bookableTo ? windowWords(d) : null
 }

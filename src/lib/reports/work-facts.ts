@@ -28,7 +28,7 @@ export interface WorkFacts {
   firstDay: string | null
 }
 
-export interface WorkVisitRow {
+interface WorkVisitRow {
   id: string
   kind: string
   completedOn: string | null
@@ -37,14 +37,14 @@ export interface WorkVisitRow {
   /** the job's season: set for a Season Pass */
   season: number | null
 }
-export interface WorkLineRow extends PricedLine {
+interface WorkLineRow extends PricedLine {
   visitId: string | null
   /** the catalogue name of the service the line was sold as, "Spring turn-on, up to 8 zones"; null for a line typed by hand */
   serviceName: string | null
 }
 
 /** The service a visit is counted under. */
-export const workServiceName = (kind: string, serviceName: string | null): string => (kind === "other" && serviceName ? serviceName : (LINE_NAMES[kind as ServiceKind] ?? (serviceName ? withoutBand(serviceName) : "Other")))
+const workServiceName = (kind: string, serviceName: string | null): string => (kind === "other" && serviceName ? serviceName : (LINE_NAMES[kind as ServiceKind] ?? (serviceName ? withoutBand(serviceName) : "Other")))
 
 export function workFacts(i: { visits: readonly WorkVisitRow[]; lines: readonly WorkLineRow[]; rule: TaxRule }): WorkFacts {
   const byVisit = new Map<string, WorkLineRow[]>()

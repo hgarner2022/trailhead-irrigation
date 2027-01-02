@@ -63,4 +63,3 @@ export function assertOwnsCustomer(ctx: Ctx, customerId: string) {
     throw new ApiError("forbidden", "That record belongs to another customer")
 }
 
-export const isAdminCaller = (ctx: Ctx) => hasScope(ctx.principal, "write")

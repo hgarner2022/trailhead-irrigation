@@ -45,7 +45,7 @@ export function ReadState({ status, rows = 3 }: { status?: ReadStatus; rows?: nu
 // The conversation's two shared pieces, drawn the same in the phone's Messages thread and the office's Messages drawer: the bubbles (or "No messages yet") with the record button under our newest message about a visit, job or
 // invoice, and the actions of More ("Mark as unread", "Open customer"). The containers add their own head and box (the phone's pinned bar, the drawer's footer).
 
-export interface ThreadBodyProps {
+interface ThreadBodyProps {
   /** the thread, oldest first */
   thread: readonly Message[]
   /** the sample world's today, ISO */
@@ -76,7 +76,7 @@ export function ThreadBody({ thread, today, canOpenVisit, onOpenVisit, onOpenJob
   )
 }
 
-export interface ThreadAction {
+interface ThreadAction {
   label: string
   onSelect: () => void
 }

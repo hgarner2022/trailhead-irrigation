@@ -11,7 +11,7 @@ import type { BarAction } from "./ActionBar"
 // a short title in plain words, an optional ONE-line consequence under it in smaller text (`description`), the body (radio rows or fields, scrolls), ONE primary (56) whose label is never the title's, and a quiet Cancel.
 // A light veil, not a black one: the screen under it stays readable. Radix does the focus, Escape and the overlay press.
 
-export interface FieldSheetProps {
+interface FieldSheetProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string

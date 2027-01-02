@@ -1,7 +1,7 @@
 import type { ServiceArea } from "@/lib/settings/service-area"
 import type { Town } from "@/lib/admin/types"
 
-export interface TypedAddress {
+interface TypedAddress {
   street: string
   town: Town | null
   zip: string | null

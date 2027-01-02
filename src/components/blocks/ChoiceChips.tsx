@@ -8,7 +8,7 @@ import { optionClass } from "./option-styles"
 // service-specific details use it, so every choice of this size looks and behaves the same: native inputs (arrow keys and Space work), a 44px chip, the legend above, an optional hint under
 // the chips and a problem written as help. Controlled; pure props, client component.
 
-export interface ChoiceOption {
+interface ChoiceOption {
   value: string
   label: string
 }
@@ -20,7 +20,7 @@ interface Common {
   error?: string
   className?: string
 }
-export type ChoiceChipsProps = Common & ({ mode?: "one"; value: string | null; onChange: (value: string) => void } | { mode: "many"; value: readonly string[]; onChange: (value: string[]) => void })
+type ChoiceChipsProps = Common & ({ mode?: "one"; value: string | null; onChange: (value: string) => void } | { mode: "many"; value: readonly string[]; onChange: (value: string[]) => void })
 
 export function ChoiceChips(props: ChoiceChipsProps) {
   const { legend, options, hint, error, className } = props

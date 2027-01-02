@@ -14,7 +14,7 @@ interface Options {
 }
 
 /** What the failure line says when a request never arrived (no connection): the screen's own Try again button sits beside it. */
-export const NO_CONNECTION = "Try again."
+const NO_CONNECTION = "Try again."
 
 /** The round trips of the wired checkout: leaving the contact step (pending pass, the consent snapshot and card session), and finishing the card. */
 export function useCheckoutServer({ state, dispatch, onBegin, onFinish, onComplete, moved }: Options) {

@@ -15,7 +15,7 @@ import { passRecordOf, type PassRecord } from "./record"
 /** The month a pass visit's window names ("May"), read from the season dates, never typed. */
 export const windowLabel = (kind: SeasonKind, timing: SeasonTiming) => timingMonthName(kind, timing)
 
-export interface PassRowsInput {
+interface PassRowsInput {
   organizationId: string
   customerId: string
   propertyId: string
@@ -40,7 +40,7 @@ export interface PassRowsInput {
 }
 
 /** What `insertPassVisits` needs to know about the pass its visits belong to. */
-export interface PassVisitsFor {
+interface PassVisitsFor {
   organizationId: string
   jobId: string
   customerId: string

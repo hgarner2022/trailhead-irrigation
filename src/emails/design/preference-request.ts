@@ -24,7 +24,7 @@ export interface PreferenceRequestData {
 }
 
 export const preferenceRequestSubject = (d: Pick<PreferenceRequestData, "kind">) => `Tell us when you'd like your ${TIMING_NAME[d.kind]}`
-export const preferenceRequestLead = (d: Pick<PreferenceRequestData, "kind" | "address">) => `Tell us when you'd like your ${TIMING_NAME[d.kind]} at ${d.address}.`
+const preferenceRequestLead = (d: Pick<PreferenceRequestData, "kind" | "address">) => `Tell us when you'd like your ${TIMING_NAME[d.kind]} at ${d.address}.`
 
 /** The text: the fact and the one sentence about scheduling, then the link. "Reply STOP to opt out." is added by the caller only on a number's first text (`isFirstText`). */
 export const preferenceRequestText = (d: PreferenceRequestData, o: { optOut: boolean }) =>

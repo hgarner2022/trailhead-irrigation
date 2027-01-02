@@ -36,7 +36,6 @@ export const RULES = ["corners", "text-px", "customer-raw-size", "customer-offic
 /** file (as the gate names it, from the repo root) -> { rule: how many it may still have }. Dec 26 2026, the state of main when the rules landed. */
 export const CONSISTENCY_ALLOW = {
   "src/app/_design-system/FieldMap.tsx": { "corners": 1 },
-  "src/app/_flows/FlowFrame.tsx": { "corners": 2, "raw-button": 1, "typed-size": 1 },
   "src/app/_flows/walkthrough/CustomerWalkthrough.tsx": { "corners": 2, "raw-button": 7, "typed-size": 1 },
   "src/app/_flows/walkthrough/LiveScreens.tsx": { "raw-button": 2 },
   "src/app/_flows/walkthrough/PhoneInbox.tsx": { "corners": 2, "text-px": 2, "raw-button": 5, "typed-size": 1 },
@@ -77,7 +76,6 @@ export const CONSISTENCY_ALLOW = {
   "src/components/ui/resizable.tsx": { "corners": 1 },
   "src/components/ui/tooltip.tsx": { "corners": 1 },
   "src/app/(admin)/admin/_screens/CustomerPicker.tsx": { "raw-button": 1 },
-  "src/app/(admin)/admin/_screens/RecordHost.tsx": { "raw-button": 1 },
   "src/app/(admin)/admin/_screens/VisitPanel.tsx": { "raw-button": 1, "hand-stack": 2 },
   "src/app/(admin)/admin/_screens/design/SchedulePicker.tsx": { "raw-button": 1, "hand-stack": 1 },
   "src/app/(admin)/admin/_screens/design/quotes/QuoteEditor.tsx": { "raw-button": 1 },
@@ -284,4 +282,3 @@ export function checkStaleConsistencyAllow({ problems, notes }, { allow = CONSIS
 
 /** For the tests and the allow-list's first fill: the rules over one text, as if it lived at `rel` under `dirs`. */
 export const consistencyProblems = (rel, text, dirs) => run(rel, text, dirs).map((f) => `${f.rule}: ${f.msg}`)
-export const consistencyCounts = (rel, text, dirs) => run(rel, text, dirs).reduce((acc, f) => ({ ...acc, [f.rule]: (acc[f.rule] ?? 0) + 1 }), {})

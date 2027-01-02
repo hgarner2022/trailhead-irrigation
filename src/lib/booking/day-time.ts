@@ -24,8 +24,6 @@ export interface DayTimePick {
   start: string | null
 }
 
-export const NO_PICK: DayTimePick = { day: null, start: null }
-
 export const DAYS_FULL = "These days are full. We'll call you to find one."
 
 /** Whether a pick can pass: a day and a tapped time, or (with no offers) nothing to wait for. */

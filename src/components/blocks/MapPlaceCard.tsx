@@ -8,7 +8,7 @@ import type { UnscheduledJob } from "./scheduler-panels-types"
 // What a press on a waiting circle shows (proposed, docs/plans/2026-12-31-schedule-map.md): who is there, where, and each waiting visit with the Schedule button its row in Unscheduled has.
 // It sits over the foot of the map, so it works the same on a phone. Every word is one the Unscheduled list already uses. Pure props, client component.
 
-export interface MapPlaceCardProps {
+interface MapPlaceCardProps {
   /** the jobs at the pressed place, never empty */
   jobs: readonly UnscheduledJob[]
   onSchedule: (jobId: string) => void

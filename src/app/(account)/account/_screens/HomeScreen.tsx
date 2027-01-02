@@ -34,7 +34,7 @@ import { PageContainer } from "@/components/ui/page-container"
 // With nothing coming up (Ryan, Nov 30 2026), Home advertises in place of the empty card: what Ryan offers now (`homeOffers`, season-aware, up to three whole-card links) with
 // Book a visit as the one filled button, then the Season Pass sell card for someone holding no pass, its button an outline and its one price the customer's own yard's when the account knows the zones (`passOfferFacts`). The empty card stays only when nothing is on offer. From `lg` a row of the latest visits fills the band under the top row (real rows, the Visits tab's; hidden on a phone).
 
-export interface HomeScreenProps extends VisitActions {
+interface HomeScreenProps extends VisitActions {
   customer: PortalCustomerType
   jobs: PortalJobType[]
   /** ISO day */

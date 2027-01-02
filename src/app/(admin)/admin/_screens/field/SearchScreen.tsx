@@ -11,12 +11,12 @@ import { FieldShell } from "./FieldShell"
 // The Search tab (Jobber's Search, Dec 3 2026): the box, the customers you saw most recently, and a chip for each kind of list (Customers, Requests, Quotes, Jobs, Invoices). It is the only way to the lists. Typing finds people first (with Call
 // under the person), then their open visit, then the documents: the office's own search (`searchField`). A tech's chips and results are his own only.
 
-export interface SearchChip {
+interface SearchChip {
   id: string
   label: string
 }
 
-export interface SearchScreenProps {
+interface SearchScreenProps {
   recent: { id: string; name: string; line: string }[]
   chips: SearchChip[]
   onSearch: (q: string) => Promise<SearchHit[]>

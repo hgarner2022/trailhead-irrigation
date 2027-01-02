@@ -5,9 +5,9 @@
 // the send. A message that failed or was skipped told no one and does not count. The day-before message is unchanged. Pure, so the rule is tested on its own.
 
 /** How many days before the visit the advance reminder goes, until Settings holds another number. */
-export const DEFAULT_REMINDER_DAYS = 7
+const DEFAULT_REMINDER_DAYS = 7
 
-export interface VisitReminderSettings {
+interface VisitReminderSettings {
   daysBefore: number
 }
 
@@ -18,14 +18,14 @@ export function reminderDaysOf(settings: { visitReminder?: Partial<VisitReminder
 }
 
 /** How recent a Day set or Day moved message must be for the reminder to be left out: half the reminder's lead, in whole days. */
-export const recentDayMessageDays = (reminderDays: number = DEFAULT_REMINDER_DAYS) => Math.floor(reminderDays / 2)
+const recentDayMessageDays = (reminderDays: number = DEFAULT_REMINDER_DAYS) => Math.floor(reminderDays / 2)
 
 /** The messages that tell a customer their visit's day. */
 export const DAY_MESSAGE_KINDS: readonly string[] = ["date-set", "date-moved"]
 
 const NOT_TOLD = ["failed", "skipped"]
 
-export interface DayMessage {
+interface DayMessage {
   kind: string
   status: string
   createdAt: Date

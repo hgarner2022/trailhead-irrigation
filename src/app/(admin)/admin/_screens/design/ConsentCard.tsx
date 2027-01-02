@@ -40,7 +40,7 @@ const HISTORY_COLUMNS: GridColumnDef<ConsentEventRow>[] = [
 ]
 const HISTORY_CARD: GridCardSlots = { title: "what", line: ["source", "who"], when: ["on"] }
 
-export interface ConsentCardProps {
+interface ConsentCardProps {
   consent: ConsentData
   firstName: string
   /** the dialog or history open on first render (the stories that show one) */

@@ -2,7 +2,7 @@
 // you?", or the office on the customer's page); a customer who was never asked has none and is reached as before: by text to a mobile, else by email.
 // Pure. The rule the messages themselves go by is `messageChannel` (src/lib/messaging/queue.ts); these two only say it on a screen.
 
-export type ContactBy = "text" | "email" | "both"
+type ContactBy = "text" | "email" | "both"
 
 interface Reached {
   phone?: string | null

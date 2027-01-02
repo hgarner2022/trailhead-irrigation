@@ -34,7 +34,7 @@ export const createJobFromRequest = async (requestId: string, serviceKey?: strin
   act((ctx) => callApi(ctx, requestsCreateJob, { id: requestId, ...(serviceKey ? { serviceKey } : {}) }))
 
 /** A customer typed into the New quote sheet: a name and a street, with a phone and an email when given. */
-export interface NewQuoteCustomer {
+interface NewQuoteCustomer {
   firstName: string
   lastName: string
   email?: string
@@ -52,7 +52,7 @@ export const createQuote = async (o: { customerId?: string; propertyId?: string;
 
 export const archiveRequest = async (id: string, reason: ArchiveReasonKey): Promise<ActionOutcome> => act((ctx) => nothing(callApi(ctx, requestsArchive, { id, reason })))
 
-export interface LineIn {
+interface LineIn {
   name: string
   description: string | null
   quantity: number

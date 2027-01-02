@@ -18,15 +18,15 @@ import { EARLY_COST, scoreSlot, startIndexOf } from "./score"
 /** Slots start every 30 minutes from the person's first hour, unless the service's kind has its own step (`settings.startEvery`, handed in as `service.grid`). */
 export const GRID_MINUTES = 30
 /** Days looked at for a service with no dates, and the most for one with dates. */
-export const HORIZON_DAYS = 56
+const HORIZON_DAYS = 56
 const DATED_HORIZON_DAYS = 400
 /** The soonest open days the rule ranks; `count` of them are offered. */
-export const SOON = 5
-export const SHOWN = 3
+const SOON = 5
+const SHOWN = 3
 /** Within this many minutes' drive a stop is close (tier 1); fixed in code, no setting. */
-export const NEAR_MINUTES = 10
+const NEAR_MINUTES = 10
 /** Minutes a kilometre: 1.3 road factor at 40 km/h. */
-export const MINUTES_PER_KM = 1.95
+const MINUTES_PER_KM = 1.95
 export const DEFAULT_HOURS = { start: "09:00", end: "17:00" } as const
 
 export type Tier = 0 | 1 | 2

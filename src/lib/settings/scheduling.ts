@@ -7,19 +7,19 @@ import { DEFAULT_BOOKING_NOTICE, DEFAULT_CLOSED_DATES, DEFAULT_JOBBER_CALENDAR, 
 // never saved it, or a value that breaks its rule, reads the seed in `defaults.ts`, which is how the app behaved before the key existed. Pure, no I/O: the server loader is
 // `loadSchedulingRules` (src/lib/settings/server/scheduling.ts). On no Settings screen yet.
 
-export interface ClosedDates {
+interface ClosedDates {
   /** whole days, "YYYY-MM-DD" */
   dates: string[]
   /** the same day every year, "MM-DD" */
   yearly: string[]
 }
 
-export interface BookingNotice {
+interface BookingNotice {
   /** days between today and the first day a customer may book: 1 is tomorrow */
   days: number
 }
 
-export interface JobberCalendar {
+interface JobberCalendar {
   /** an offer reads a person's Jobber calendar again when the last good read is older than this */
   refreshMinutes: number
   /** Home hears about a calendar that cannot be read once its last good read is older than this */
@@ -31,14 +31,14 @@ type Saved = Pick<OrganizationSettings, "closedDates" | "bookingNotice" | "jobbe
 const whole = (v: unknown, min: number, max: number): v is number => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max
 const realDate = (day: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(`${day}T12:00:00Z`)) && new Date(`${day}T12:00:00Z`).toISOString().slice(0, 10) === day
 
-export const MAX_NOTICE_DAYS = 60
+const MAX_NOTICE_DAYS = 60
 export const NOTICE_LIMITS = { min: 1, max: MAX_NOTICE_DAYS } as const
 export const REFRESH_LIMITS = { min: 5, max: 1440 } as const
 export const ALERT_LIMITS = { min: 1, max: 168 } as const
 /** The steps a kind's start times may be offered on, in minutes. */
 export const START_STEPS = [10, 15, 20, 30, 60] as const
-export type StartStep = (typeof START_STEPS)[number]
-export type StartEvery = Partial<Record<VisitKind, StartStep>>
+type StartStep = (typeof START_STEPS)[number]
+type StartEvery = Partial<Record<VisitKind, StartStep>>
 
 const isStartStep = (v: unknown): v is StartStep => (START_STEPS as readonly unknown[]).includes(v)
 

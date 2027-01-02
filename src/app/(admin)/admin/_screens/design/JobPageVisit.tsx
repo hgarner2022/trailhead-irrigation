@@ -28,7 +28,7 @@ export const ANDREA_LINES: PageLine[] = [{ id: "line-1", name: "Repair", descrip
 /** The visit behind the page, for the panel's own dialogs: Andrea's repair at 480 Briggs St. */
 const visitOf = (state: JobState): Visit => ({ ...oneOffs[0]!, id: "andrea-visit", clientName: "Andrea Dalton", scheduledOn: DAY[state], property: { ...YARD, gateCode: "4417", accessNote: "Side gate by the garage, dog is friendly." } })
 
-export interface JobPageVisitProps {
+interface JobPageVisitProps {
   start?: JobState
   readOnly?: boolean
 }

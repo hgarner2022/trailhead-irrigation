@@ -22,7 +22,7 @@ export interface TimeOffTarget {
   offId?: string
 }
 
-export interface ScheduleTimeOffProps {
+interface ScheduleTimeOffProps {
   target: TimeOffTarget
   people: readonly Person[]
   data: Pick<AdminData, "timeOff">

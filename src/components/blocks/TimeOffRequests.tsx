@@ -8,7 +8,7 @@ import { STATE_WORDS, requestWords, sortRequests, type RequestState, type TimeOf
 // and the ones waiting on an admin in Settings, People ("approver": Review opens the request with Approve and Decline). One line a request: the days,
 // the note under them, the state as a pill, one action at the right. Pure props: the screen says what each button does.
 
-export interface TimeOffRequestsProps {
+interface TimeOffRequestsProps {
   list: readonly TimeOffRequest[]
   audience: "mine" | "approver"
   /** mine: takes back a pending request, or gives back approved time off */

@@ -21,7 +21,7 @@ import { blockedFor, isUnknown, threadOf, type ConversationViewer, type MessageP
 type Refusal = { ok: false; message: string }
 type Answer = void | { ok: true } | Refusal
 
-export interface MessagesDrawerProps {
+interface MessagesDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   /** the conversation open in the drawer (a client id), or null for the list */

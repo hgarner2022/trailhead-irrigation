@@ -68,7 +68,7 @@ function Operation({ op }: { op: DocOperation }) {
   )
 }
 
-export interface ApiDocsProps {
+interface ApiDocsProps {
   model: ApiDocsModel
   className?: string
 }

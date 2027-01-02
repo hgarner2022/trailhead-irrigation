@@ -31,7 +31,7 @@ export interface CustomerStatusFacts {
   passInForce: boolean
 }
 
-export const ACTIVE_MONTHS = 24
+const ACTIVE_MONTHS = 24
 
 /** The day `months` before `asOf`, clamped to the end of a shorter month (Feb 29 less 24 months is Feb 28 of that year). */
 export function monthsBefore(asOf: string, months: number): string {

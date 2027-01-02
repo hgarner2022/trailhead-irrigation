@@ -26,7 +26,7 @@ export type LineDraft = {
   item?: SavedItem | null
 }
 
-export interface AddLineDialogProps {
+interface AddLineDialogProps {
   items: readonly SavedItem[]
   /** the line being edited; left out for a new one */
   line?: { name: string; description?: string; amount: number; quantity?: number }

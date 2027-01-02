@@ -2,7 +2,7 @@ import { z } from "zod"
 import { Day, Id, Iso } from "../shared"
 
 /** A line as the invoice froze it: a copy of the job's line when the invoice was sent, so a later price edit never rewrites it. */
-export const InvoiceLineOut = z.object({
+const InvoiceLineOut = z.object({
   name: z.string(),
   description: z.string().nullable(),
   quantity: z.number().int(),
@@ -55,7 +55,6 @@ export const PayViewOut = z.object({
     .optional()
     .describe("\"What we did\": the done checklist items and the photos the customer may see of the visits the invoice covers, each photo at a link bound to this invoice. Absent when the office left the report out, the invoice was voided, or there is nothing to show."),
 })
-export type PayViewOutType = z.infer<typeof PayViewOut>
 
 export const InvoiceListStatus = z.enum(["sent", "past-due", "paid", "refunded", "canceled"])
 

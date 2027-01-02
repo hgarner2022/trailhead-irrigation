@@ -21,7 +21,7 @@ const readSeen = () => {
   }
 }
 
-export interface HomeNeedsProps extends NeedsAttentionProps {
+interface HomeNeedsProps extends NeedsAttentionProps {
   requests?: readonly TimeOffRequest[]
   onAnswer?: AnswerTimeOff
   /** one line per kind with its count, and the news apart as Updates (docs/plans/2027-01-01-home-needs-action-research.md); Home's own list since Jan 1 2027 */

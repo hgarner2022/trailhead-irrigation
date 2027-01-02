@@ -3,7 +3,7 @@ import type { ApiScope } from "@/app/(admin)/admin/_screens/settings-model"
 // The Settings tab shows five scopes (the IA doc's wording); the API grants three. Writing passes, the
 // schedule and messages are all `write`; a key picks any of the three words and gets `write` once.
 
-export type ApiKeyScope = "read" | "write" | "admin"
+type ApiKeyScope = "read" | "write" | "admin"
 
 /** The API scopes behind the words a person ticked. */
 export function toApiScopes(scopes: readonly string[]): ApiKeyScope[] {

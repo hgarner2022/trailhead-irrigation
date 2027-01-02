@@ -10,7 +10,7 @@ import { ApiError } from "./core/errors"
 import { handlers } from "./v1"
 
 /** One MCP tool per handler, named by its operation id, running through `callApi` so every tool call is scoped, validated and logged like any other call. */
-export function createMcpServer(ctx: Ctx, list = handlers) {
+function createMcpServer(ctx: Ctx, list = handlers) {
   const server = new McpServer({ name: "trailhead", version: "1.0.0" }, { instructions: "Trailhead Lawn & Irrigation: customers, Season Passes, visits, the schedule, settings. Every tool is one API operation; scopes follow the API key." })
   for (const h of list) {
     server.registerTool(
@@ -38,7 +38,7 @@ export function createMcpServer(ctx: Ctx, list = handlers) {
   return server
 }
 
-export interface McpDeps {
+interface McpDeps {
   database?: () => Database
 }
 

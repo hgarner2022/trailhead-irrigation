@@ -35,7 +35,7 @@ import { listCrumb } from "@/components/blocks/admin-nav"
 const scrollTo = (id: string) => () => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
 type Dialog = "remind" | "collect" | "resend" | "cancel" | null
 
-export interface InvoicePageProps {
+interface InvoicePageProps {
   invoice: InvoicePageData
   initialDialog?: Dialog
 }

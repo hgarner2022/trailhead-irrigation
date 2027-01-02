@@ -71,7 +71,7 @@ export interface PlacementInput {
   drive?: DriveLookup
 }
 
-export interface PlacementResult {
+interface PlacementResult {
   ok: boolean
   hard: Conflict[]
   soft: Conflict[]

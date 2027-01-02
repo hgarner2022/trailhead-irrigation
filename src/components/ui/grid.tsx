@@ -108,7 +108,7 @@ function Grid({ className, cols = { base: 1 }, columns, gap, gapX, gapY, align =
   })
 }
 
-export interface GridColProps extends React.HTMLAttributes<HTMLDivElement> {
+interface GridColProps extends React.HTMLAttributes<HTMLDivElement> {
   span?: Responsive<Count | "full">
 }
 
@@ -116,7 +116,7 @@ function GridCol({ className, span = { base: "full" }, ...props }: GridColProps)
   return <div data-slot="grid-col" className={cn("min-w-0", pick(SPAN, span), className)} {...props} />
 }
 
-export interface StackProps extends React.HTMLAttributes<HTMLDivElement> {
+interface StackProps extends React.HTMLAttributes<HTMLDivElement> {
   gap?: Gap
 }
 

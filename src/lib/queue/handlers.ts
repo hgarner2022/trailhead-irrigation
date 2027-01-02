@@ -18,7 +18,7 @@ import type { QueueHandler, QueueKind } from "./index"
 /** `jobber-feed-sync`: payload `{ personId }` (an old `truckId` payload from before people existed still resolves); reads that person's calendar feed into busy blocks.
  * A feed that cannot be read keeps its last good copy and is tried again at the next run; only one that never worked, or has not worked for the saved hours (a day), fails the task, which is what
  * puts "A jobber-feed-sync task ..." on Home. */
-export const jobberFeedSync: QueueHandler = async (db, item) => {
+const jobberFeedSync: QueueHandler = async (db, item) => {
   const { personId, truckId } = item.payload as { personId?: string; truckId?: string }
   const id = personId ?? truckId
   if (!id) return
@@ -33,7 +33,7 @@ export const jobberFeedSync: QueueHandler = async (db, item) => {
 }
 
 /** `geocode`: payload `{ propertyId }` (one lookup, cached on the property) or `{ personId, address }` (a person's start point, Settings, People). */
-export const geocode: QueueHandler = async (db, item) => {
+const geocode: QueueHandler = async (db, item) => {
   const { propertyId, personId, address } = item.payload as { propertyId?: string; personId?: string; address?: string }
   const key = readOptionalEnv("GOOGLE_PLACES_KEY")
   const google = key ? { key, referer: readOptionalEnv("APP_URL") ?? "https://www.trailheadirrigation.com" } : null
@@ -51,19 +51,19 @@ export const passCharge: QueueHandler = async (db, item) => {
 }
 
 /** `pass-onboard`: key is the pass's job id (an old pass id still resolves), payload `{ passId }`; raises the Home alert for a new pass (no Jobber call; see `onboardPass`). */
-export const passOnboard: QueueHandler = async (db, item) => {
+const passOnboard: QueueHandler = async (db, item) => {
   const { passId } = item.payload as { passId: string }
   await onboardPass(db, passId, item.organizationId)
 }
 
 /** `pass-cancel`: key is the pass's job id (an old pass id still resolves), payload `{ passId }`; raises the Home alert for a canceled pass. No Jobber call: the routine removes the Jobber jobs (see `cancelPassTask`). */
-export const passCancel: QueueHandler = async (db, item) => {
+const passCancel: QueueHandler = async (db, item) => {
   const { passId } = item.payload as { passId: string }
   await cancelPassTask(db, passId, item.organizationId)
 }
 
 /** `stripe-webhook`: key is the Stripe event id, payload `{ event }`, the verified event the route stored. */
-export const stripeWebhook: QueueHandler = async (db, item) => {
+const stripeWebhook: QueueHandler = async (db, item) => {
   const { event } = item.payload as { event: Stripe.Event }
   await handleStripeEvent(db, getStripe(), item.organizationId, event, readAppUrl())
 }
@@ -73,7 +73,7 @@ export const stripeWebhook: QueueHandler = async (db, item) => {
  * payload `{ staff: true, kind, to, data }` sends a note to the office (see `queueStaffMessage`); payload `{ booker: true, ... }` sends
  * the person who booked at an address on file under another email their confirmation (see `queueBookerConfirmation`).
  */
-export const message: QueueHandler = async (db, item) => {
+const message: QueueHandler = async (db, item) => {
   const payload = item.payload as { messageId?: string; staff?: boolean; kind?: string; to?: string; data?: Record<string, unknown>; channel?: "sms"; body?: string }
   const once = { key: item.id, ...(item.attempts > 1 ? { since: item.createdAt } : {}) }
   if ((item.payload as Partial<BookerPayload>).booker) return sendBookerMessage(db, item.organizationId, item.payload as unknown as BookerPayload, undefined, { ...once, final: item.attempts >= MAX_ATTEMPTS })

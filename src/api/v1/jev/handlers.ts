@@ -24,7 +24,7 @@ import { labels, shownTimes, type OpenTime } from "@/lib/jev/options"
  */
 
 /** The most Unscheduled visits one run looks at. */
-export const MAX_JEV_VISITS = 20
+const MAX_JEV_VISITS = 20
 
 const Pick = z.object({
   day: Day,

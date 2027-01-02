@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenu
 // home's content, never two homes stacked down the page. With one home there is no switcher and the content stands alone. The Season Pass is the first to use it: one pass per home, on the
 // customer's Season Pass page, their Home and the office's customer page. The panels may be server-rendered; this only picks which one is on screen.
 
-export interface HomeSwitcherProps {
+interface HomeSwitcherProps {
   homes: readonly { id: string; /** "480 Briggs St, Erie" */ street: string; panel: ReactNode }[]
 }
 

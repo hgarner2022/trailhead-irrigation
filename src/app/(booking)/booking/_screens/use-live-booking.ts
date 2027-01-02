@@ -27,10 +27,8 @@ export function enterMovesOn(e: { key: string; defaultPrevented: boolean; target
   return !(e.key !== "Enter" || e.defaultPrevented || el.tagName !== "INPUT" || !TYPING.has(el.type) || el.getAttribute("role") === "combobox" || done)
 }
 
-export const CALL_RYAN = callAtLine()
-
 /** The answers as plain values for the host: the booking the customer chose, not the screen's state. */
-export function bookRequestOf(a: { service: ServiceEntry; fields: CheckoutFields; pick: { day: string; start: string } | null; channel: ContactChannel; extras: Extras; card: CardChoice; termsAt: string | null; when?: string }): BookRequest {
+function bookRequestOf(a: { service: ServiceEntry; fields: CheckoutFields; pick: { day: string; start: string } | null; channel: ContactChannel; extras: Extras; card: CardChoice; termsAt: string | null; when?: string }): BookRequest {
   const { service, fields, pick } = a
   return {
     serviceKey: service.serviceKeys[0] ?? service.key,
@@ -53,12 +51,12 @@ export function bookRequestOf(a: { service: ServiceEntry; fields: CheckoutFields
 }
 
 /** What the customer wrote, for a request: the Details note, and when no day was open, what they said would suit them under the calendar's own question. */
-export function requestWords(note: string, when = ""): string {
+function requestWords(note: string, when = ""): string {
   return [note.trim(), when.trim() ? `When would suit you? ${when.trim()}` : ""].filter(Boolean).join("\n\n")
 }
 
 /** A request as plain values for the host: a service we quote, or a Season Pass with no open day. */
-export function requestSendOf(a: { service: ServiceEntry; fields: CheckoutFields; channel: ContactChannel; when?: string }): RequestSend {
+function requestSendOf(a: { service: ServiceEntry; fields: CheckoutFields; channel: ContactChannel; when?: string }): RequestSend {
   const { service, fields } = a
   return {
     ...(service.kind !== "pass" ? { serviceKey: service.serviceKeys[0] ?? service.key } : {}),
@@ -76,7 +74,7 @@ export function requestSendOf(a: { service: ServiceEntry; fields: CheckoutFields
 }
 
 /** A Season Pass as plain values for the host: what the customer chose for each visit, not the screen's state. */
-export function passRequestOf(a: { fields: CheckoutFields; pass: BookedPassSummary; renewal: PassBookRequest["renewal"]; extras: Extras; card: CardChoice }): PassBookRequest {
+function passRequestOf(a: { fields: CheckoutFields; pass: BookedPassSummary; renewal: PassBookRequest["renewal"]; extras: Extras; card: CardChoice }): PassBookRequest {
   const { fields, pass } = a
   return {
     zones: fields.zones,

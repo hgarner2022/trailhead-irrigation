@@ -22,7 +22,7 @@ const clientOf = (stop?: FieldStop): Client | undefined => {
 
 // The sheets the app opens over any screen (Storybook only): "+" (Book a job, Send a quote, New customer) and Place, which gives a visit waiting on Unscheduled a day and a person. Kept out of FieldApp so it stays one readable file.
 
-export interface FieldSheetsProps {
+interface FieldSheetsProps {
   sheet: CreateKind | "menu" | null
   setSheet: (s: CreateKind | "menu" | null) => void
   closeSheet: () => void

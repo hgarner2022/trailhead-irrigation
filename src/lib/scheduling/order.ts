@@ -3,7 +3,7 @@
  * route. Distances are haversine kilometres. A stop with no coordinates goes last, in id order. The same points give the
  * same order.
  */
-export interface StopPoint {
+interface StopPoint {
   id: string
   lat: number | null
   lng: number | null

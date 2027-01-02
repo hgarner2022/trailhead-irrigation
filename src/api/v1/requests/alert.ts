@@ -5,10 +5,10 @@ import { readAppUrl } from "@/lib/env"
 import { queueStaffMessage } from "@/lib/messaging/queue"
 
 /** The alert kind on Home for a request nobody has acted on (the Home screens already name it "Quote request"). */
-export const QUOTE_REQUEST = "quote-request"
+const QUOTE_REQUEST = "quote-request"
 
 /** The Home line, in the prototype's words: "New request from Rosa Delgado, Christmas lights, Louisville." */
-export function requestMessage(r: { firstName: string; lastName: string | null; serviceName: string | null; town: string | null }): string {
+function requestMessage(r: { firstName: string; lastName: string | null; serviceName: string | null; town: string | null }): string {
   const name = [r.firstName, r.lastName].filter(Boolean).join(" ")
   return `New request from ${name}${r.serviceName ? `, ${r.serviceName}` : ""}${r.town ? `, ${r.town}` : ""}.`
 }

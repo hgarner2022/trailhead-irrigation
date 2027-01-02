@@ -10,9 +10,9 @@ import { recordEvent } from "@/lib/events/record"
 // touches the other channel or the texts: the new row copies the newest row's terms and its other channels, and the STOP state is read from the newest `reply` row, which this never writes.
 // Idempotent: a customer already in the state asked for gets no new row.
 
-export type EmailMarketingHow = "account switch" | "unsubscribe link" | "office"
+type EmailMarketingHow = "account switch" | "unsubscribe link" | "office"
 
-export interface EmailMarketingChange {
+interface EmailMarketingChange {
   organizationId: string
   customerId: string
   on: boolean

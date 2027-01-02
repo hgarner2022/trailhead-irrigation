@@ -18,8 +18,6 @@ import { addDays, today } from "../shared"
 import { emitEvent } from "../webhooks/deliver"
 import { loadInvoice, openInvoiceOf, type InvoiceRow } from "./queries"
 
-export { billName }
-
 /** The message's arguments: the frozen lines, the tax, the total, the due day and the signed pay link. */
 function billData(origin: string, customer: typeof s.customer.$inferSelect, inv: InvoiceRow, address: string, visit: { who: string | null; day: string | null }) {
   return {
@@ -41,7 +39,7 @@ async function paidVisitIds(ctx: Ctx, jobId: string): Promise<Set<string>> {
   return new Set(rows.filter(stands).flatMap((r) => r.lines.map((l) => l.visitId).filter((v): v is string => Boolean(v))))
 }
 
-export interface SendBill {
+interface SendBill {
   jobId: string
   /** the job's own invoice needs every visit done or canceled (`invoices.send`); Done with Send an invoice invoices the done visits' lines while others are still ahead */
   requireAllDone: boolean
@@ -94,11 +92,6 @@ async function planBill(ctx: Ctx, input: SendBill) {
   const day = today(ctx)
   const base = { organizationId: org, jobId: job.id, customerId: customer.id, lines: frozen, amount, tax, total: amount + tax, sentOn: day, dueOn: addDays(day, billing.dueDays) }
   return { job, customer, origin, base, year: Number(day.slice(0, 4)) }
-}
-
-/** Every refusal `sendBill` can make, with nothing written: Done with Send an invoice runs it before the visit is marked done. */
-export async function checkBill(ctx: Ctx, input: SendBill): Promise<void> {
-  await planBill(ctx, input)
 }
 
 /**

@@ -11,7 +11,7 @@ import { placementProblems, type ProtoJob, type ProtoState } from "./schedule-pr
 // dialog, each with the engine's reason line and the minutes of driving it adds, the ones that break a rule, the day's booked stops, one chosen day's own openings, and the words
 // of what a chosen place breaks. Pure.
 
-export interface BestInput { /** the live Schedule: the id the server's offers are kept under (a job with no day, or a visit being edited) */ offerId?: string; /** Edit: the visit's own place, the dialog opens on it */ current?: BestTimes["current"]; state: Pick<ProtoState, "visits" | "timeOff"> & Partial<Pick<ProtoState, "meta">>; people: readonly Person[]; today: string; town: Town; minutes: number; kind?: string; point?: { lat: number; lng: number } | null; /** the visit being moved: its own place does not count */ excludeId?: string; initialPickId?: string; currentDay?: string; dates?: { bookableFrom?: string | null; bookableTo?: string | null }
+interface BestInput { /** the live Schedule: the id the server's offers are kept under (a job with no day, or a visit being edited) */ offerId?: string; /** Edit: the visit's own place, the dialog opens on it */ current?: BestTimes["current"]; state: Pick<ProtoState, "visits" | "timeOff"> & Partial<Pick<ProtoState, "meta">>; people: readonly Person[]; today: string; town: Town; minutes: number; kind?: string; point?: { lat: number; lng: number } | null; /** the visit being moved: its own place does not count */ excludeId?: string; initialPickId?: string; currentDay?: string; dates?: { bookableFrom?: string | null; bookableTo?: string | null }
   /** a Season Pass visit's Preference: the ranked times are days inside it (every open day when it has none left), and a day outside it carries a quiet note */
   prefer?: Pick<JobPreference, "label" | "from" | "to">
   /** the note for a day outside the service's dates (the walkthrough's Settings, Services); the live page has none until the dates reach the Schedule */
@@ -46,7 +46,7 @@ export function bestTimesFor(i: BestInput): BestTimes {
 }
 
 /** What a day outside the customer's Preference says under the times, quietly; it stops nothing. */
-export const outsidePreference = () => "Outside the preference."
+const outsidePreference = () => "Outside the preference."
 /** What the dialog says under the Preference when none of its days has an open time. */
 export const PREFERENCE_FULL = "No open time in the preference."
 

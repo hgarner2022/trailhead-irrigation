@@ -26,7 +26,7 @@ export function holderOf(ctx: Pick<Ctx, "principal" | "clientIp">): string {
   return `key:${p.id}`
 }
 
-export interface HoldRequest {
+interface HoldRequest {
   kind: "turn-on" | "inspection" | "blowout" | "repair" | "install" | "water-efficiency" | string
   serviceKey?: string
   town: Town
@@ -40,7 +40,7 @@ export interface HoldRequest {
   personId?: string
 }
 
-export interface HeldSlot {
+interface HeldSlot {
   day: string
   start: string
   personId: string

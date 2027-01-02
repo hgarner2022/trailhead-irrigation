@@ -13,7 +13,7 @@ const NAMES = new Set<string>(["season-pass", "spring-turn-on", "fall-blowout", 
 /** The drawing for a service key; the plain drop when the service has none. */
 export const iconFor = (key: string): ServiceIconName => (NAMES.has(key) ? (key as ServiceIconName) : "drop")
 
-export interface ServiceIconProps {
+interface ServiceIconProps {
   name: ServiceIconName
   /** milliseconds before the drawing starts: the cards' stagger on first load */
   delay?: number

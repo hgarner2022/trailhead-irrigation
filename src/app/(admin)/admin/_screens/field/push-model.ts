@@ -6,7 +6,7 @@ import type { Attention } from "@/lib/admin/types"
 
 export type PushId = "crew-assigned" | "customer-changed" | "quote-decided" | "new-request" | "charge-failed" | "not-closed" | "text-undelivered" | "owed" | "overdue" | "card-expiring" | "new-pass"
 
-export interface PushDef {
+interface PushDef {
   id: PushId
   /** the title: the alert's existing name (NeedsAttention's `KINDS` name, or the catalog's) */
   title: string
@@ -39,7 +39,7 @@ export const pushOf = (id: PushId): PushDef => PUSHES.find((p) => p.id === id)!
 /** A crew text as a push body: the same sentence without the "Trailhead: " opener (the app's name is on the push already) and without the link (a tap opens the record). */
 export const pushBody = (text: string): string => text.replace(/^Trailhead: /, "").replace(/\s*Open the visit: \S+$/, "").trim()
 
-export interface PushPerson {
+interface PushPerson {
   id: string
   role: "admin" | "tech"
 }

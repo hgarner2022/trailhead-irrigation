@@ -11,7 +11,7 @@ export const QuoteLineIn = z.object({
   serviceKey: z.string().max(60).nullable().optional().describe("The catalogue service the line is for; copied onto the job's line at approval."),
 })
 
-export const QuoteLineOut = z.object({
+const QuoteLineOut = z.object({
   name: z.string(),
   description: z.string().nullable(),
   quantity: z.number().int(),
@@ -27,7 +27,7 @@ export const QuoteDepositIn = z.union([
 ])
 
 /** A quote's deposit as the office reads it: the dollars (a Draft typed as a percent reads the percent of its lines as they are now), and how it was paid once it was. */
-export const QuoteDepositOut = z.object({
+const QuoteDepositOut = z.object({
   amount: z.number().int().describe("Whole dollars. Fixed when the quote is sent."),
   percent: z.number().nullable().describe("The percent it was typed as; null when it was typed as dollars."),
   paymentId: Id.nullable().describe("The payment that paid it (`payments.list` of the job, `payments.refund` to refund it); null until paid."),
@@ -41,7 +41,7 @@ export const QuoteDepositOut = z.object({
     .nullable(),
 })
 
-export const QUOTE_STATES = ["draft", "sent", "approved", "declined", "replaced", "archived"] as const
+const QUOTE_STATES = ["draft", "sent", "approved", "declined", "replaced", "archived"] as const
 
 /** A quote as the office reads it: the lines, what they come to, and every date and id its state is read from. */
 export const QuoteOut = z.object({
@@ -95,4 +95,3 @@ export const QuoteViewOut = z.object({
 })
 export type QuoteViewOutType = z.infer<typeof QuoteViewOut>
 
-export { ArchiveReason }

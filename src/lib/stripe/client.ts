@@ -4,8 +4,6 @@ import { e2eEndpoint } from "@/lib/e2e-endpoints"
 import { ContactBlockedError, stripeMoneyBlocked } from "@/lib/contact-nobody"
 import { readOptionalEnv, readStripeSecretKey } from "@/lib/env"
 
-export type { Stripe }
-
 let client: Stripe | undefined
 
 /** The calls that move money or open a payment page. While practice mode is on and the key is not a test key, each one throws `ContactBlockedError` before Stripe is touched. */

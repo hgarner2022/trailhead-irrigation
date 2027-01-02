@@ -71,7 +71,7 @@ export function RecordRowEnd({ children }: { children: ReactNode }) {
   return <span className="shrink-0 text-right">{children}</span>
 }
 
-export interface RecordPanelProps {
+interface RecordPanelProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string

@@ -86,7 +86,7 @@ const LEAD_IN = /\s*(?:(?:See your visit|Here are your details|Here are the deta
 export const readableBody = (body: string): string => body.replace(LEAD_IN, "").replace(/\s*https?:\/\/\S+/g, "").trim()
 
 /** The first 120 characters of a text, as the backend words a reply's Home row. */
-export const previewOf = (body: string): string => (body.length > 120 ? `${body.slice(0, 120)}` : body)
+const previewOf = (body: string): string => (body.length > 120 ? `${body.slice(0, 120)}` : body)
 
 /** The newest thing the customer wrote. */
 const newestIn = (messages: readonly Message[], clientId: string): Message | undefined => threadOf(messages, clientId).filter((m) => m.direction === "in").at(-1)

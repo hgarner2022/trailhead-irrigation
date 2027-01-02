@@ -14,13 +14,13 @@ import type { ExternalDrop, MoveEvent } from "./time-grid-types"
 // Resize is NOT here: dnd-kit moves things between targets and has no edge-resize, so TimeGrid does it with plain pointer events.
 
 export const colKey = (day: string, personId: string) => `${day}|${personId}`
-export const ROW_STEP_PX = 16 // 15 minutes at 64 px an hour (HOUR_PX)
+const ROW_STEP_PX = 16 // 15 minutes at 64 px an hour (HOUR_PX)
 
 export interface Preview extends MoveResult { id: string; conflict: string | null; external: boolean }
 type Entity = { id: string | number; data: Record<string, unknown>; element?: Element }
 interface Ev { operation: { source?: Entity | null; position: { current: { x: number; y: number } } }; canceled?: boolean }
 
-export interface DndOptions {
+interface DndOptions {
   blocks: readonly GridBlock[]
   timeOff: readonly TimeOff[]
   range: HourRange
@@ -44,7 +44,7 @@ export function useGridSensors(stepX: number) {
 }
 
 /** What a screen reader hears while a visit is carried by the keyboard (the library's own default reads "draggable item v7"). Our live region in the grid says the rest. */
-export const KEYBOARD_HELP = "Press Space to lift this visit. The arrow keys move it 15 minutes up or down, or one column left or right. Press Enter to drop it, Escape to cancel."
+const KEYBOARD_HELP = "Press Space to lift this visit. The arrow keys move it 15 minutes up or down, or one column left or right. Press Enter to drop it, Escape to cancel."
 
 /**
  * The provider's plugins: the library's defaults without its auto-scroller (it scrolls every scrollable ancestor, the page included; the grid scrolls only itself, see `autoScroll`) and

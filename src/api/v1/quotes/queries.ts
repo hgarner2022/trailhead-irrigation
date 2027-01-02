@@ -24,7 +24,7 @@ export function quoteLinkOf(row: Pick<QuoteRow, "id" | "number">): string | unde
 }
 
 /** How a deposit was paid, read from its payment row and the refunds against it. */
-export interface DepositPaid {
+interface DepositPaid {
   how: "card" | "check" | "cash" | "venmo"
   paidOn: string | null
   reference: string | null
@@ -75,7 +75,7 @@ export function quoteOut(ctx: Ctx, r: QuoteRow, paid?: ReadonlyMap<string, Depos
 }
 
 /** A tech sees only the quotes they made (`created_by` is their email); everyone else sees every quote of the organization. */
-export function ownQuote(ctx: Ctx, row: Pick<QuoteRow, "createdBy">): boolean {
+function ownQuote(ctx: Ctx, row: Pick<QuoteRow, "createdBy">): boolean {
   if (!isTech(ctx)) return true
   return ctx.principal.kind === "person" && row.createdBy.toLowerCase() === ctx.principal.email.toLowerCase()
 }

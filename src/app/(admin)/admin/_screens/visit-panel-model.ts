@@ -19,7 +19,6 @@ import { visitLabel } from "@/lib/admin/visit-defaults"
 import { billState, type BillState } from "./bill-model"
 import type { AdminData, Client, JobLine, Message, Pass, SoldJob, Visit } from "@/lib/admin/types"
 
-
 /** "Thu, Oct 14" for a calendar day (`shortDay`; the name stays for the screens that import it). */
 export const dayLabel = shortDay
 
@@ -151,9 +150,3 @@ export function moveSentence(visit: Visit, day: string, time: string, placed = f
   return placed ? `Moves the ${kindLabel(visit).toLowerCase()} to ${when}.` : `Sets the ${kindLabel(visit).toLowerCase()} for ${when} and tells ${first}.`
 }
 
-/** The half-hour starts Move offers, 7:00 am to 5:00 pm. */
-export const TIME_CHOICES = Array.from({ length: 21 }, (_, i) => {
-  const mins = 7 * 60 + i * 30
-  const value = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${mins % 60 === 0 ? "00" : "30"}`
-  return { value, label: clockLabel(value) }
-})

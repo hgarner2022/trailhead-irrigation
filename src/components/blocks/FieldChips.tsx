@@ -6,7 +6,7 @@ import { optionClass, optionGroup } from "./option-styles"
 import { useKeyboardFocus } from "./keyboard-focus"
 
 // One row of single-choice chips with counts (docs/plans/2026-12-02-field-app-holistic-design.md, 5.7): narrows one list to a handful of known kinds. 44 px chips, wraps to a second row, one row that scrolls sideways with an edge fade (the day strip's pattern), the chosen one navy. Pure props.
-export interface FieldChipItem {
+interface FieldChipItem {
   value: string
   label: string
   count?: number

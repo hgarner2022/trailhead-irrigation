@@ -8,13 +8,13 @@ import { FIELD_FOCUS } from "./field-kit"
 // Photos as a strip (the research: ServiceTitan bulk-captures; our Photos block keeps the upload rules): 88 px thumbnails that scroll sideways and one 88 px Add photo tile first, which opens the camera.
 // Pure props: the screen passes the photos and handles the file. `error` is the upload's own words.
 
-export interface StripPhoto {
+interface StripPhoto {
   id: string
   url: string
   alt: string
 }
 
-export interface PhotoStripProps {
+interface PhotoStripProps {
   photos: StripPhoto[]
   onAdd?: (file: File) => void
   uploading?: boolean

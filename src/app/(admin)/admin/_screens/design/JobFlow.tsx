@@ -132,7 +132,7 @@ function Strip({ stage, onReset, embedded }: { stage: Stage; onReset: () => void
 type Ask = "schedule" | null
 
 /** Whose job the flow walks (the walkthrough hands in the customer of its repair; the standalone story is Andrea Dalton's). */
-export interface FlowPerson { name: string; id: string; street: string; town: string; phone: { text: string; href: string }; email: string }
+interface FlowPerson { name: string; id: string; street: string; town: string; phone: { text: string; href: string }; email: string }
 const ANDREA: FlowPerson = { name: "Andrea Dalton", id: "c-1", street: "480 Briggs St", town: "Erie", phone: { text: "(970) 555-0123", href: "tel:+19705550123" }, email: "andrea.dalton@example.com" }
 /** The page, said about another customer: their name, number, email and street wherever the fixture says Andrea's. */
 function reskin(v: JobPageData, p: FlowPerson): JobPageData {

@@ -11,14 +11,14 @@ import { money, quoteOf, type QuoteStatus, type QuoteView } from "./quote-view"
 // leaves it as it was; with no deposit it is one tap), the Approved page with its optional Add a card (Stripe's setup page), and Decline, which confirms first.
 // Prototype furniture: Stripe's pages are drawn, nothing is charged and nothing is sent. `onDone` tells the walkthrough what the customer chose.
 
-export type QuoteStep = "quote" | "card" | "approved" | "save-card" | "declined"
-export interface QuoteDone {
+type QuoteStep = "quote" | "card" | "approved" | "save-card" | "declined"
+interface QuoteDone {
   outcome: "approved" | "declined"
   depositPaid?: boolean
   cardSaved?: boolean
 }
 
-export interface QuoteFlowProps {
+interface QuoteFlowProps {
   quote: QuoteView
   /** the page it opens on; a quote that no longer works opens its own page */
   start?: QuoteStep | Exclude<QuoteStatus, "open" | "approved" | "declined">

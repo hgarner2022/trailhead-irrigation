@@ -23,4 +23,3 @@ export function db() {
   return handle
 }
 
-export { schema }

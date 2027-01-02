@@ -7,7 +7,7 @@ import type { Meta, Place, ProtoJob, ProtoWorld } from "../schedule-prototype-mo
 import type { GridJob } from "../JobsGridDesign"
 import { allRows, contactOf, jobView, rowOf } from "./jobs-data"
 import { WEEK_VISITS, weekVisitOf } from "./week-visits"
-import { AARON_ID, HANNAH_ID, RYAN_ID, SAMPLE_POINTS, SAMPLE_TODAY, STAFF } from "@/lib/admin/fixtures/world"
+import { AARON_ID, RYAN_ID, SAMPLE_POINTS, SAMPLE_TODAY, STAFF } from "@/lib/admin/fixtures/world"
 import { serviceMinutes } from "./walk-settings"
 
 // The walkthrough's calendar: every dated visit is read from the week's one source (`week-visits.ts`, the team app's own visits for today and the days after), so the Schedule, the Jobs grid and the job pages cannot disagree.
@@ -15,7 +15,7 @@ import { serviceMinutes } from "./walk-settings"
 // Andrea's and Dale's Season Pass visits come from their rows (Mon, May 3, 2027). Pure functions over the walkthrough's rows.
 
 export const WALK_SCHEDULE_TODAY = SAMPLE_TODAY
-export { RYAN_ID, HANNAH_ID }
+export { RYAN_ID,  }
 
 /** The people of the one sample world: Ryan and Aaron take visits; Hannah does the office and has no schedule label, so she is on no calendar (`routePeople`). */
 export const WALK_PEOPLE: Person[] = STAFF.map((p) => ({ ...p, capacityByKind: { ...p.capacityByKind }, workingDays: [...p.workingDays] }))
@@ -43,7 +43,7 @@ const personIdOf = (who: string) => WALK_PEOPLE.find((p) => p.name === who)?.id
 
 const MONTHS: Record<string, string> = { Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06", Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12" }
 /** "Today, Thu Nov 12", "Wed, Nov 18", "Mon, May 3" to an ISO day; the year is the caller's. Null for "None", "No day yet". */
-export function isoFromWords(text: string, year: string): string | null {
+function isoFromWords(text: string, year: string): string | null {
   const m = /([A-Z][a-z]{2}) (\d{1,2})\b/.exec(text.replace(/^[A-Za-z]+, /, ""))
   const month = m && MONTHS[m[1]!]
   return m && month ? `${year}-${month}-${m[2]!.padStart(2, "0")}` : null
@@ -125,10 +125,3 @@ export function buildWalkWorld(): ProtoWorld {
   return { today: WALK_SCHEDULE_TODAY, now: { day: WALK_SCHEDULE_TODAY, minutes: 10 * 60 + 20 }, people: walkRoutePeople(), visits, meta, unscheduled, timeOff, was: week.was }
 }
 
-/** What a job the calendar does not hold would be if it were placed (a pass, an old job): its town, its length from Services and its service, read from its row. Null for an id with no row. */
-export function heldFromRow(id: string): Pick<GridBlock, "town" | "minutes" | "kind" | "title" | "service"> | null {
-  const row = rowOf(id)
-  if (!row) return null
-  const kind = kindOf(row.service)
-  return { town: townOf(row), minutes: serviceMinutes(kind), kind, title: streetOf(row), service: SERVICE_NAME[row.service] ?? row.service }
-}

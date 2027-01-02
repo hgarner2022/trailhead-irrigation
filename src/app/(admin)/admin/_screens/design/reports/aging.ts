@@ -72,7 +72,7 @@ export function owedRows(unpaid: readonly UnpaidItem[], today: string): OwedRow[
     .sort((a, b) => b.days - a.days || b.amount - a.amount || a.customer.localeCompare(b.customer))
 }
 
-export type BandTotals = Record<AgeBand, { count: number; total: number; invoices: number }>
+type BandTotals = Record<AgeBand, { count: number; total: number; invoices: number }>
 
 export function bandTotals(rows: readonly OwedRow[]): BandTotals {
   const out: BandTotals = { "not-due": { count: 0, total: 0, invoices: 0 }, "1-30": { count: 0, total: 0, invoices: 0 }, "31-60": { count: 0, total: 0, invoices: 0 }, "over-60": { count: 0, total: 0, invoices: 0 } }

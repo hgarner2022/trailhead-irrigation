@@ -17,13 +17,13 @@ import { TIME_ZONE } from "@/lib/admin/format"
 // nothing moves, the sheen belongs to PassCard. `today` and the stored dates
 // are read as UTC date prefixes until the wiring phase converts to Mountain time.
 
-export interface SeasonBar {
+interface SeasonBar {
   month: number
   committed: number
   charged: number
 }
 
-export interface SeasonLineProps {
+interface SeasonLineProps {
   season: number
   /** ISO date; defaults to now */
   today?: string

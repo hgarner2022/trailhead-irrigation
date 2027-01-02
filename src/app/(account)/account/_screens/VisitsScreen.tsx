@@ -14,7 +14,7 @@ import { PageContainer } from "@/components/ui/page-container"
 // label, the street when there are two properties, the money word and one pill; every row opens the visit page. A customer with two properties gets a street filter
 // (links, so the filter is the URL). Pure composition over `portalTimeline`.
 
-export interface VisitsScreenProps {
+interface VisitsScreenProps {
   customer: PortalCustomerType
   jobs: PortalJobType[]
   today: string

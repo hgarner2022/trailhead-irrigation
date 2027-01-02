@@ -23,8 +23,7 @@ import { cn } from "@/lib/utils"
 // Approve). The customer reads "quote", never "job", "line" or "stage", and nothing here promises a time, a refund, a reassurance or an expiry. Pure render over
 // props: the flow around it (`QuoteFlow`) keeps the steps. Client component only because Decline opens a dialog in the flow.
 
-
-export interface QuoteScreenProps {
+interface QuoteScreenProps {
   quote: QuoteView
   status: QuoteStatus
   /** the deposit went through on Stripe's page: the Approved page says so and names the receipt */

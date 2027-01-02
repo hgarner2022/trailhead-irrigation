@@ -7,7 +7,7 @@ import type { SeasonTiming } from "@/lib/settings/season-windows"
 import { nextBookableRun } from "@/lib/services-window"
 
 /** The catalogue entry behind each visit of a pass: its name, length and minutes. */
-export const VISIT_SERVICE: Record<PlanKind, string> = { "turn-on": "spring-turn-on", inspection: "inspection", blowout: "fall-blowout" }
+const VISIT_SERVICE: Record<PlanKind, string> = { "turn-on": "spring-turn-on", inspection: "inspection", blowout: "fall-blowout" }
 const catalogueEntry = (kind: PlanKind, entries: readonly ServiceEntry[] = CATALOGUE) => entries.find((s) => s.key === VISIT_SERVICE[kind]) ?? CATALOGUE.find((s) => s.key === VISIT_SERVICE[kind])!
 
 /** How long a visit takes, from the catalogue: 60 for the turn-on, 30 for the blowout. */

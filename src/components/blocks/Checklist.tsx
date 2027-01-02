@@ -34,7 +34,7 @@ export interface ChecklistItem {
   doneBy?: string | null
 }
 
-export interface ChecklistProps {
+interface ChecklistProps {
   items: readonly ChecklistItem[]
   /** called with the new list whenever a box, a note or a photo changes; the prototype keeps its own copy */
   onChange?: (items: ChecklistItem[]) => void

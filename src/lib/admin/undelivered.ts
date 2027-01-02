@@ -10,14 +10,14 @@ import type { Attention } from "./types"
 export const NUMBER_CODES = ["30034", "30032"]
 /** The one key of the summary row; Home's button opens Settings. */
 export const NUMBER_ROW_KEY = "number-not-registered"
-export const isNumberCode = (code: string | null | undefined): boolean => NUMBER_CODES.includes((code ?? "").trim())
+const isNumberCode = (code: string | null | undefined): boolean => NUMBER_CODES.includes((code ?? "").trim())
 
 /** The time a row reads from, and who and what it is about, for a `text-undelivered` alert worked out in shape.ts. */
 export interface UndeliveredAttention extends Attention {
   undelivered: { messageId: string; customerId: string; code: string | null; sentAt: string }
 }
 
-export const isUndeliveredRow = (r: Attention): r is UndeliveredAttention => r.kind === "text-undelivered" && Boolean((r as Partial<UndeliveredAttention>).undelivered)
+const isUndeliveredRow = (r: Attention): r is UndeliveredAttention => r.kind === "text-undelivered" && Boolean((r as Partial<UndeliveredAttention>).undelivered)
 
 const strip = ({ undelivered: _u, ...row }: UndeliveredAttention): Attention => row
 
@@ -25,7 +25,7 @@ const newest = (rows: UndeliveredAttention[]) => rows.reduce((a, b) => (a.undeli
 const oldest = (rows: UndeliveredAttention[]) => rows.reduce((a, b) => (a.undelivered.sentAt <= b.undelivered.sentAt ? a : b))
 
 /** "Nov 18", the day in Mountain time. */
-export const dayWords = (iso: string): string => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })
+const dayWords = (iso: string): string => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/Denver" })
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
@@ -33,7 +33,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export const numberRowMessage = (rows: UndeliveredAttention[]) => `${plural(rows.length, "text", "texts")} not delivered since ${dayWords(oldest(rows).undelivered.sentAt)}: the number is not registered for business texting yet`
 
 /** The paused row with the number's texts folded in: it says how many earlier texts did not arrive. */
-export const pausedRowMessage = (base: string, rows: UndeliveredAttention[]) => `${base} ${plural(rows.length, "text", "texts")} sent before the pause ${rows.length === 1 ? "was" : "were"} not delivered.`
+const pausedRowMessage = (base: string, rows: UndeliveredAttention[]) => `${base} ${plural(rows.length, "text", "texts")} sent before the pause ${rows.length === 1 ? "was" : "were"} not delivered.`
 
 /** Merges the rows as described above. `rows` are already past the dismissals. Rows of every other kind pass through in place. */
 export function groupUndelivered(rows: Attention[]): Attention[] {

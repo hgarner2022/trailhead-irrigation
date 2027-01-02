@@ -39,7 +39,7 @@ const UNSCHEDULED = { status: "needs-a-day" as PillStatus, label: "Unscheduled" 
 const DRAFT = { status: "quote-draft" as PillStatus, label: "Draft" }
 const CHANNEL_WORDS = { text: "Text", email: "Email", both: "Text and email" }
 
-export interface RequestPageProps {
+interface RequestPageProps {
   request: RequestData
   /** the moment "Came in" is counted from */
   now?: string
@@ -203,7 +203,7 @@ export function RequestPage({ request, now = NOW.toISOString(), match: matchProp
 }
 
 /** The plain page a request opens to once it became a job (a stale link, or the moment after Create job): it says so and offers the job as a chip. Never a dead end. */
-export function BecameJobPage({ request, stage, now }: { request: RequestData; stage: { status: PillStatus; label: string }; now: string }) {
+function BecameJobPage({ request, stage, now }: { request: RequestData; stage: { status: PillStatus; label: string }; now: string }) {
   const job = request.becameJob!
   const service = serviceWords(request)
   return (
@@ -226,7 +226,7 @@ export function BecameJobPage({ request, stage, now }: { request: RequestData; s
 }
 
 /** The plain page a request opens to once it became a quote (a stale link, or the moment after Send a quote): it says so and offers the quote as a chip. When the quote was archived it says that, and that the request is archived with it. Never a dead end. */
-export function BecameQuotePage({ request, stage, now }: { request: RequestData; stage: { status: PillStatus; label: string }; now: string }) {
+function BecameQuotePage({ request, stage, now }: { request: RequestData; stage: { status: PillStatus; label: string }; now: string }) {
   const quote = request.becameQuote!
   const service = serviceWords(request)
   const archived = request.archived
@@ -251,7 +251,7 @@ export function BecameQuotePage({ request, stage, now }: { request: RequestData;
 }
 
 /** The Customer match card: "Matches Andrea Dalton" on the one `CustomerCard` every record page has (the page's only link to the customer, with the preview), or "No match". It is a hint to Ryan: making the job is his decision. */
-export function MatchPanel({ match, request }: { match: Match | null; request: RequestData }) {
+function MatchPanel({ match, request }: { match: Match | null; request: RequestData }) {
   if (!match) {
     return (
       <SectionCard title="Customer match" id="match-h">

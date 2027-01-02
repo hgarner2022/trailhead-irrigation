@@ -13,7 +13,7 @@ import { moreItems } from "./admin-nav"
 // the rail in the rail's order (Requests, Quotes, Invoices, Reports, Settings), each a 48px row with its icon and its count. Sign out is not
 // here, it is in the account menu. The button is lit while one of the sheet's screens is the screen.
 
-export interface MoreMenuProps {
+interface MoreMenuProps {
   current: AdminSection
   className?: string
   requests?: { count: number }

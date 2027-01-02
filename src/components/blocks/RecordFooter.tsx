@@ -26,7 +26,7 @@ export interface FooterAction {
   disabled?: boolean
 }
 
-export interface RecordFooterProps {
+interface RecordFooterProps {
   primary?: FooterAction
   secondary?: [FooterAction] | [FooterAction, FooterAction]
   /** the phone app: the first outline stays a visible button beside the primary on a phone too (Not complete beside Mark complete), not only in More */

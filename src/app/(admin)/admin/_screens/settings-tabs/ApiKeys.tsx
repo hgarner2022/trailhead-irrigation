@@ -18,7 +18,7 @@ import { ConfirmButton, TAP_TARGET, type Apply } from "./fields"
 // Revoke asks first. Keys act at once (they are not part of Save).
 
 /** Creates the key and returns its one-time secret, or null when the name or scopes were not enough. */
-export type OnCreateKey = (name: string, scopes: ApiScope[]) => string | null | Promise<string | null>
+type OnCreateKey = (name: string, scopes: ApiScope[]) => string | null | Promise<string | null>
 
 function CreateKey({ onCreate }: { onCreate: OnCreateKey }) {
   const [open, setOpen] = useState(false)

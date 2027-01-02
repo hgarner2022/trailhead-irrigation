@@ -24,7 +24,7 @@ export const YARD: Yard = {
 }
 
 /** The invoice the office sent Ben for his repair: due two weeks after it went out, with the customer's pay link. */
-export const BEN_BILL: AdminInvoice = {
+const BEN_BILL: AdminInvoice = {
   id: "inv-ben", jobId: "job-g", number: "INV-2026-0001", amount: 145, tax: 0, total: 145, sentOn: "2026-11-10", dueOn: "2026-11-24", status: "sent", visitIds: ["office-billed"],
   payUrl: "https://www.trailheadirrigation.com/pay/inv-ben?token=story",
 }
@@ -72,7 +72,7 @@ const passVisits: Visit[] = base.passes
 
 /** A pass the office sold Dana by phone, with no card: she pays at each visit, so Done asks how it was paid and the pass panel offers Send card link. */
 const officeSold = base.passes.find((p) => p.status === "active" && p.visits.length === 2)!
-export const noCardPass: Pass = {
+const noCardPass: Pass = {
   ...officeSold,
   id: "p-office",
   number: "TH-2027-0014",
@@ -89,7 +89,7 @@ export const noCardPass: Pass = {
     ...(v.kind === "turn-on" ? { scheduledOn: "2027-05-04", scheduledAt: "2027-05-04T14:00:00Z", startTime: "08:00", personName: "Ryan Garner" } : {}),
   })),
 }
-export const noCardVisits: Visit[] = noCardPass.visits.map((pv) => ({
+const noCardVisits: Visit[] = noCardPass.visits.map((pv) => ({
   id: pv.id!, clientId: "c-dana", clientName: "Dana Reed", town: "Erie", kind: pv.kind, status: pv.scheduledOn ? "scheduled" : "unscheduled", isPass: true, passId: noCardPass.id, jobId: "job_p-office", jobberUrl: "",
   ...(pv.scheduledOn ? { scheduledOn: pv.scheduledOn, startAt: pv.scheduledAt, startTime: pv.startTime, personId: "person_truck-1", personName: "Ryan Garner" } : {}), price: pv.amount, minutes: 60,
 }))

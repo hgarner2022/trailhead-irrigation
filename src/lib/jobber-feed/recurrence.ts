@@ -7,7 +7,7 @@
 /** A wall-clock reading as `Date.UTC` of its fields. */
 export type Wall = number
 
-export interface Rule {
+interface Rule {
   freq: "DAILY" | "WEEKLY" | "MONTHLY" | "YEARLY"
   interval: number
   count: number | null

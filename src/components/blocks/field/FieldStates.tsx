@@ -51,17 +51,3 @@ export function FieldLoading({ label = "Loading" }: { label?: string }) {
   )
 }
 
-/** The day's progress as one row under the date: a thin bar, navy on stone, and "1 of 5 complete" at its right, on the title's left edge. */
-export function DayBar({ done, total, className }: { done: number; total: number; className?: string }) {
-  if (total === 0) return null
-  return (
-    <div data-slot="field-day-bar" className={cn("mt-3 flex items-center gap-3", className)}>
-      <div aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone">
-        <div className="h-full rounded-full bg-navy" style={{ width: `${(done / total) * 100}%` }} />
-      </div>
-      <p className="shrink-0 type-admin-meta text-muted-foreground tabular-nums">
-        {done} of {total} done
-      </p>
-    </div>
-  )
-}

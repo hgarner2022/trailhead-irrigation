@@ -13,7 +13,7 @@ import { loadServiceArea } from "@/lib/settings/server/service-area"
 import type { ServiceArea } from "@/lib/settings/service-area"
 import type { Company } from "@/lib/settings/company"
 
-export interface ShellData {
+interface ShellData {
   /** the rail's counts: requests nobody has opened (a tech has none) and quotes waiting for an answer */
   counts: { requests: number; quotes: number }
   /** conversations with an unread reply: the Messages icon's badge */

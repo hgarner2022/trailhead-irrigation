@@ -23,9 +23,9 @@ import { useKeyboardFocus } from "./keyboard-focus"
 /** The office's "Include the visit report" box, word for word from the reviewed prototype (`design/confirm-copy.ts`, Send the invoice). */
 export const REPORT_LABEL = "Include the visit report (the checklist and photos)"
 
-export type Answer = { ok: true } | { ok: false; message: string }
+type Answer = { ok: true } | { ok: false; message: string }
 
-export interface CollectPaymentProps {
+interface CollectPaymentProps {
   plan: CollectPlan
   /** "Spring turn-on · $145 unpaid": what is being paid for */
   summary: string
@@ -96,7 +96,7 @@ function Choice({ option, checked, disabled, onPick, effect, list }: { option: P
 }
 
 /** The words of a confirmation; `reportOption` adds the visit-report checkbox (checked by default) and the two sentences it switches between. */
-export interface AskCopy {
+interface AskCopy {
   title: string
   message: string
   confirmLabel: string

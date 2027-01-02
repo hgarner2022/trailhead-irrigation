@@ -6,9 +6,9 @@ import { zonedToUtc } from "@/lib/admin/calendar"
 import { feedWindow, parseIcs, type FeedEvent } from "./ical"
 import { safeFetch, type Lookup } from "./safe-fetch"
 
-export const FEED_ZONE = "America/Denver"
+const FEED_ZONE = "America/Denver"
 /** Every mirror row this module writes has an id starting with this and the person's id. */
-export const feedPrefix = (personId: string) => `feed:${personId}:`
+const feedPrefix = (personId: string) => `feed:${personId}:`
 
 /** The key a busy row written before people existed carries in its id (`feed:truck-1:<uid>`): the person's id without the `person_` prefix migration 0010 gave it. Null for an id that has no such prefix. */
 const oldKeyOf = (personId: string): string | null => (personId.startsWith("person_") ? personId.slice("person_".length) : null)
@@ -18,10 +18,10 @@ const rowsOf = (personId: string) => {
   return or(like(s.jobberVisit.id, `${feedPrefix(personId)}%`), oldKey ? like(s.jobberVisit.id, `${feedPrefix(oldKey)}%`) : undefined)
 }
 
-export interface FeedBlock { id: string; personId: string; startAt: Date; endAt: Date; title: string }
+interface FeedBlock { id: string; personId: string; startAt: Date; endAt: Date; title: string }
 
 /** A person who reads a Jobber calendar feed: what the sync and the cron take. */
-export interface FeedPerson { id: string; organizationId: string; calendarFeedUrl: string | null }
+interface FeedPerson { id: string; organizationId: string; calendarFeedUrl: string | null }
 
 const midnight = (day: string) => zonedToUtc(Number(day.slice(0, 4)), Number(day.slice(5, 7)), Number(day.slice(8, 10)), 0, 0, 0, FEED_ZONE)
 const nextDay = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10)

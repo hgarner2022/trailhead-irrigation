@@ -14,11 +14,10 @@ import { invoicesRemind } from "@/api/v1/invoices/handlers"
 import { propertiesAtAddress, propertiesCreate, propertiesUpdate } from "@/api/v1/properties/handlers"
 import { passesAddInspection, passesCancel, passesResendConfirmation, passesSendCardUpdateLink, passesSkipVisit, passesUpdatePreference } from "@/api/v1/passes/handlers"
 import { servicesDeactivate, servicesDelete, servicesUpdate } from "@/api/v1/services/handlers"
-import { areasCreate, areasDelete, areasUpdate } from "@/api/v1/areas/handlers"
-import { peopleCreate, peopleDeactivate, peopleUpdate } from "@/api/v1/people/handlers"
+import { peopleCreate, } from "@/api/v1/people/handlers"
 import { visitsGet, visitsMove } from "@/api/v1/visits/handlers"
 import { visitsMarkClosed } from "@/api/v1/visits/money"
-import { webhooksCreate, webhooksDelete, webhooksTest } from "@/api/v1/webhooks/handlers"
+import { webhooksCreate, } from "@/api/v1/webhooks/handlers"
 import type { YardChanges } from "@/app/(admin)/admin/_screens/visit-actions-types"
 import type { Attention, OrganizationSettings, ServiceItem, TimingPreference, Town } from "@/lib/admin/types"
 import { ctxFromSession } from "@/lib/admin/api-ctx"
@@ -113,15 +112,7 @@ type PersonFields = {
   name: string; initials?: string; email?: string; phone?: string; role?: "owner" | "admin" | "tech"; truck?: string; jobberUserId?: string; calendarFeedUrl?: string | null
   workingDays?: string[]; capacityByKind?: Record<string, number>; seasonStart?: string; seasonEnd?: string; hoursStart?: string; hoursEnd?: string
 }
-type PersonChanges = { [K in keyof PersonFields]?: PersonFields[K] | null }
 export const createPerson = async (input: PersonFields) => act((ctx) => nothing(callApi(ctx, peopleCreate, input)))
-export const updatePerson = async (id: string, changes: PersonChanges) => act((ctx) => nothing(callApi(ctx, peopleUpdate, { id, ...changes })))
-export const deactivatePerson = async (id: string) => act((ctx) => nothing(callApi(ctx, peopleDeactivate, { id })))
-
-type AreaFields = { name: string; towns: string[]; springOrder?: number; fallOrder?: number }
-export const createArea = async (input: AreaFields) => act((ctx) => nothing(callApi(ctx, areasCreate, input)))
-export const updateArea = async (id: string, changes: Partial<AreaFields>) => act((ctx) => nothing(callApi(ctx, areasUpdate, { id, ...changes })))
-export const deleteArea = async (id: string) => act((ctx) => nothing(callApi(ctx, areasDelete, { id })))
 
 export const updateService = async (id: string, changes: Record<string, unknown>) => act((ctx) => nothing(callApi(ctx, servicesUpdate, { id, ...changes })))
 
@@ -140,12 +131,6 @@ export const createWebhook = async (url: string, events: string[]) =>
   act(async (ctx) => {
     const made = await callApi(ctx, webhooksCreate, { url, events })
     return { id: made.id, secret: made.secret }
-  })
-export const deleteWebhook = async (id: string) => act((ctx) => nothing(callApi(ctx, webhooksDelete, { id })))
-export const testWebhook = async (id: string) =>
-  act(async (ctx) => {
-    const { delivered, status, error } = await callApi(ctx, webhooksTest, { id })
-    return { delivered, status, error }
   })
 
 // Customers ---------------------------------------------------------------------------------------------------------

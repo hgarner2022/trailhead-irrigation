@@ -22,7 +22,7 @@ export type RequestRow =
 const TONE_WAIT = "bg-warning/10 text-warning"
 const rowKey = (r: RequestRow) => (r.kind === "new-requests" ? "new-requests" : `${r.kind}-${r.id}`)
 
-export interface RequestRowsProps {
+interface RequestRowsProps {
   rows: readonly RequestRow[]
   /** the moment ages are counted from */
   now: string

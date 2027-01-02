@@ -45,7 +45,7 @@ function Actions({ row, onRemind, onCollect }: { row: InvoiceListRow; onRemind: 
   )
 }
 
-export interface InvoicesPageProps {
+interface InvoicesPageProps {
   rows: InvoiceListRow[]
   /** filter chips set on first render (the no-match story) */
   initialFilters?: { column: string; values: string[] }[]

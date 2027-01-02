@@ -19,7 +19,7 @@ import type { Attention } from "@/lib/admin/types"
 // messages as quiet rows, a text a person wrote as a bubble) and the reply is the office's `MessageDialog`, opened by the ONE pinned button "Send a message": the same opener, count, preview and first-text opt-out line.
 // Messages are one-way in the office today, so there is no inbound reply and no unread dot here (flagged in docs/plans/2026-12-01-field-flows.md).
 
-export interface MessagesScreenProps {
+interface MessagesScreenProps {
   messages: readonly Message[]
   people: readonly MessagePerson[]
   viewer: FieldViewer
@@ -53,7 +53,7 @@ export function MessagesScreen({ messages, people, viewer, unread = new Set(), o
   )
 }
 
-export interface NeedsListScreenProps {
+interface NeedsListScreenProps {
   viewer: FieldViewer
   /** the rows waiting on this person, in fixed sections, each with its count (the office's own rows) */
   needRows: Attention[]
@@ -102,5 +102,3 @@ export function NeedsListScreen({ viewer, needRows, onOpenNeed, onNeedAction, in
   )
 }
 
-export { MessageThreadScreen } from "./MessageThreadScreen"
-export type { MessageThreadScreenProps } from "./MessageThreadScreen"

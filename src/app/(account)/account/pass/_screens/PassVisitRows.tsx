@@ -18,7 +18,7 @@ import { bookedWhen, canChange, cancelsOnline, visitLineInfo, visitRows } from "
 // Cancel visit (`CancelVisitSheet`: the consequence, the reason box, the 24-hour rule), handed the server action bound to the visit; there is no second cancel flow (journeys audit finding 20).
 // Server component; the dialogs carry their own client boundaries.
 
-export interface PassVisitRowsProps {
+interface PassVisitRowsProps {
   pass: Pass
   onChangePreference?: (kind: TimingKind, preference: TimingPreference) => void | Promise<unknown>
   /** the booked start of each visit by visit id ("10:30"), for the exact time */

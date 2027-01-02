@@ -35,10 +35,7 @@ export const plural = (n: number) => `${n} ${n === 1 ? "invoice" : "invoices"}`
 /** The line under the page's title: "3 out, $385 unpaid." */
 export const listContext = (rows: readonly InvoiceRow[], totals: InvoiceTotals): string => (rows.length ? `${totals.unpaid.count} out, ${money(totals.unpaid.total)} unpaid.` : "No invoices yet.")
 
-/** The first word of a customer's name. */
-export const firstOf = (name: string): string => name.trim().split(/\s+/)[0] ?? name
-
-export interface PageInvoice {
+interface PageInvoice {
   id: string
   number: string
   jobId: string
@@ -55,7 +52,7 @@ export interface PageInvoice {
   lines: { name: string; description: string | null; quantity: number; unitPrice: number }[]
 }
 
-export interface PagePayment {
+interface PagePayment {
   id: string
   amount: number
   method: "card_on_file" | "card_now" | "check" | "venmo" | "cash" | "bill"

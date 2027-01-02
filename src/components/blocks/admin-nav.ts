@@ -1,4 +1,4 @@
-import { Briefcase, CalendarCheck, CalendarDays, FileText, Inbox, LayoutDashboard, Receipt, Search, Settings2, TrendingUp, Users, type LucideIcon } from "lucide-react"
+import { Briefcase, CalendarCheck, CalendarDays, FileText, Inbox, LayoutDashboard, Receipt, Settings2, TrendingUp, Users, type LucideIcon } from "lucide-react"
 import type { AdminSection } from "./AdminShell"
 
 // The admin's navigation, once, in ONE order (Hannah, Nov 25 2026): Home, Schedule, Customers, Requests, Quotes, Jobs, Invoices, Reports,
@@ -30,7 +30,7 @@ export const NAV: readonly NavItem[] = [
  * Requests, Quotes and Invoices have a page in the prototype and not yet in the live app, so an item is drawn only by a shell that was given it
  * (`AdminShell`'s `requests`, `quotes` and `invoices`). The order never changes: the live rail is the same list with those three left out.
  */
-export interface NavHas {
+interface NavHas {
   requests?: boolean
   quotes?: boolean
   invoices?: boolean
@@ -40,7 +40,7 @@ export interface NavHas {
   without?: readonly AdminSection[]
 }
 /** Admin only (docs/ROLES.md): Reports and Settings (People and roles, API keys live in Settings). A tech's rail and More sheet leave them out; a direct link answers "That page is not yours." */
-export const ADMIN_ONLY: readonly AdminSection[] = ["reports", "settings"]
+const ADMIN_ONLY: readonly AdminSection[] = ["reports", "settings"]
 const OPTIONAL: readonly AdminSection[] = ["requests", "quotes", "invoices"]
 
 /** The rail's items: `NAV` in its one order, without the pages this shell does not have. */
@@ -68,12 +68,6 @@ export const mineItems = (): readonly NavItem[] => TAB_ITEMS.map((n) => (n.id ==
  * at all (`FIELD_WITHOUT`): they are the desktop admin's. This list is the ONE config of the bar: a screen never assumes its length or order.
  */
 export const FIELD_DAY = "/admin/field"
-export const FIELD_INBOX = "/admin/field/inbox"
-const FIELD_SCHEDULE: NavItem = { id: "schedule", label: "Schedule", href: FIELD_DAY, icon: CalendarDays }
-const FIELD_INBOX_TAB: NavItem = { id: "messages", label: "Inbox", href: FIELD_INBOX, icon: Inbox }
-const FIELD_SEARCH: NavItem = { id: "search", label: "Search", href: "#search", icon: Search }
-export const fieldTabs = (role: "admin" | "tech"): readonly NavItem[] => (role === "admin" ? [FIELD_SCHEDULE, FIELD_INBOX_TAB, FIELD_SEARCH] : [FIELD_SCHEDULE, FIELD_INBOX_TAB])
-export const FIELD_WITHOUT: readonly AdminSection[] = ["home", "reports", "settings"]
 
 /** The phone's More sheet: everything of the rail that is not a tab, in the rail's order. */
 export function moreItems(has: NavHas = {}, tabIds: readonly AdminSection[] = TAB_IDS): readonly NavItem[] {

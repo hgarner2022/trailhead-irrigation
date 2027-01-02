@@ -30,7 +30,7 @@ export const PortalVisit = z.object({
 })
 export type PortalVisitType = z.infer<typeof PortalVisit>
 
-export const PortalPayment = z.object({
+const PortalPayment = z.object({
   id: Id,
   visitId: Id.nullable(),
   amount: z.number().int().describe("Whole dollars; negative for a refund."),
@@ -42,7 +42,7 @@ export const PortalPayment = z.object({
 })
 
 /** An invoice the customer holds: sent, paid or past due. A voided or draft one is never carried. */
-export const PortalInvoice = z.object({
+const PortalInvoice = z.object({
   id: Id,
   number: z.string(),
   total: z.number().int(),
@@ -77,7 +77,7 @@ export const PortalJob = z.object({
 export type PortalJobType = z.infer<typeof PortalJob>
 
 /** A property as its customer sees it: every yard fact the customer knows best, the office's own property notes left out. */
-export const PortalProperty = z.object({
+const PortalProperty = z.object({
   id: Id,
   address: z.string(),
   town: z.string(),

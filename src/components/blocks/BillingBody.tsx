@@ -26,7 +26,7 @@ export interface BillingLine {
 
 const TONE: Record<BillingLine["tone"], NoticeTone> = { paid: "success", unpaid: "warning", pastdue: "error", refunded: "neutral", none: "neutral" }
 
-export function BillingHeadline({ line }: { line: BillingLine }) {
+function BillingHeadline({ line }: { line: BillingLine }) {
   const Icon = { paid: CheckCircle2, unpaid: Clock, pastdue: AlertCircle, refunded: Undo2, none: undefined }[line.tone]
   const text = line.text ?? ""
   const [before, after] = line.invoice ? text.split("{invoice}") : [text, ""]

@@ -114,10 +114,10 @@ export async function startQuoteFromRequest(ctx: Ctx, requestId: string): Promis
 }
 
 /** The words a request with no set price answers Create job with (the convert sheet's own line). */
-export const NEEDS_A_PRICE = "Needs a price. Use Send a quote."
+const NEEDS_A_PRICE = "Needs a price. Use Send a quote."
 
 /** The catalogue service a request can become a job for at once: the one it asked for, when it is offered and has a set price. A service with no price, or a request that named none, is quoted first. */
-export async function jobServiceOf(ctx: Ctx, r: Pick<RequestRow, "serviceKey">): Promise<typeof s.service.$inferSelect | null> {
+async function jobServiceOf(ctx: Ctx, r: Pick<RequestRow, "serviceKey">): Promise<typeof s.service.$inferSelect | null> {
   if (!r.serviceKey) return null
   const [service] = await ctx.db.select().from(s.service).where(and(eq(s.service.organizationId, ctx.organizationId), eq(s.service.key, r.serviceKey)))
   return service && service.active && service.price !== null ? service : null

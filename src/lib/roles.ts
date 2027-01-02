@@ -1,7 +1,7 @@
 // The two roles (Hannah, Dec 1 2026): admin and tech. Pure and shared by the screens, the API and auth; `docs/ROLES.md` is the table.
 // The database enum still holds a legacy "owner" until the real build migrates it; every reader goes through `normalizeRole`.
 
-export type Role = "admin" | "tech"
+type Role = "admin" | "tech"
 
 /** Any role value as stored or sent, including the legacy "owner" and "manager": owner and manager read as admin, anything else unknown as tech. */
 export function normalizeRole(raw: string | null | undefined): Role {

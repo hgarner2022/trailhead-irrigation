@@ -20,7 +20,7 @@ const STEPS = ["Price", "Send", "They approve"]
 const NONE: DepositInput = { mode: "none", value: "" }
 export const MISSING_ID = "quote-missing"
 
-export interface QuoteEditorProps {
+interface QuoteEditorProps {
   quote: QuoteRecord
   /** typing a price is the edit: whole dollars, empty for no price */
   onPrice: (lineId: string, amount: number) => void

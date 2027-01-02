@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 export type MoneyTone = "past-due" | "failed" | "plain"
 
-export interface MoneyCellProps {
+interface MoneyCellProps {
   /** the words, as `words.ts` makes them; null when nothing is due */
   text: string | null
   /** Past due and Failed are the only two that are coloured */

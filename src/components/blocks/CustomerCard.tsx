@@ -19,7 +19,7 @@ import { customerPreview } from "./record-preview-model"
 // On the customer's own page it is the Contact card: no `customer` (a page never links to itself), the same phone and email rows, and the card's `action` holds Edit.
 // `lead` is a word before the name ("Matches", on a request); `children` is a quiet block under the lines (what matched on a request). Pure props, server component.
 
-export interface CustomerCardProps {
+interface CustomerCardProps {
   /** the customer the card names and links to, once; leave it off on the customer's own page */
   customer?: { id: string; name: string; doNotService?: { reason?: string } | boolean; openJobs?: number; unpaid?: string }
   /** as it is shown: "(970) 555-0123" */

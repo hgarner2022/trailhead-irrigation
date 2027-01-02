@@ -4,13 +4,13 @@
  * handlers (`visits.areaDays`, `schedule.offerDays`, `schedule.slots`) and by the tests that hold them to it. The office gets the full offer.
  */
 
-export interface CustomerSlot {
+interface CustomerSlot {
   start: string
   end: string
   recommended: boolean
 }
 
-export interface CustomerOffer {
+interface CustomerOffer {
   day: string
   slots: CustomerSlot[]
 }

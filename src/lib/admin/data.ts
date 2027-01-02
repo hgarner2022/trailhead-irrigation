@@ -3,9 +3,7 @@ import type { AdminData } from "./types"
 import snapshot from "./fixtures/snapshot.json"
 import { loadLiveAdminData } from "./live"
 
-export { EMPTY_SETTINGS } from "./empty-settings"
-
-export type AdminDataSource = "fixtures" | "live"
+type AdminDataSource = "fixtures" | "live"
 
 /** `ADMIN_DATA_SOURCE`, defaulting to fixtures when unset; anything else is a configuration mistake. */
 function sourceFromEnv(): AdminDataSource {

@@ -66,7 +66,7 @@ export interface EfficiencyPersonRow {
 }
 
 /** a customer's scheduling event that recorded what was recommended, on a visit that counts */
-export interface EfficiencyEventRow {
+interface EfficiencyEventRow {
   visitId: string
   /** the visit's day now */
   day: string

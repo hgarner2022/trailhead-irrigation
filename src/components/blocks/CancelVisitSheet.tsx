@@ -18,7 +18,7 @@ import type { SheetResult } from "./RescheduleSheet"
 // server action (`visits.cancelSelf`); `{ ok: false, message }` keeps the sheet open with the handler's own words. Until our own booking is live the done step
 // says "Text Ryan to add it back" (architecture section 8, question 1), with Text Ryan opening the customer's messages; once it is, it says Book a visit.
 
-export interface CancelVisitSheetProps {
+interface CancelVisitSheetProps {
   /** "Spring turn-on" */
   service: string
   /** "Wednesday, April 28", or "No day yet" */

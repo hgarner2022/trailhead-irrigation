@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 // The ONE on/off switch (Dec 28 2026: the account's marketing switch and the admin's consent switches were two hand-made buttons of different sizes). A 44 by 24 track in a 44px
 // target, the brand's dark orange when on. It is a button with `role="switch"`: give it `aria-label`, or an `id` a `<label htmlFor>` names.
-export interface SwitchProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "role" | "type"> {
+interface SwitchProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "role" | "type"> {
   checked: boolean
   onCheckedChange: (next: boolean) => void
 }

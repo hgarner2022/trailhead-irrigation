@@ -7,20 +7,20 @@ import { customerSees } from "@/lib/photos/customer-sees"
 // `customerSees` says the customer may read it (their own upload, or a staff photo with Show to customer on a Complete visit), the same rule the API and the
 // serving route use. Only a Complete visit of the customer has a report. Nothing to show is no report at all (null), so no page or email draws an empty heading.
 
-export interface ReportVisit {
+interface ReportVisit {
   id: string
   customerId: string
   status: string
 }
 
-export interface ReportItem {
+interface ReportItem {
   visitId: string
   label: string
   position: number
   done: boolean
 }
 
-export interface ReportPhoto {
+interface ReportPhoto {
   id: string
   visitId: string
   addedBy: string

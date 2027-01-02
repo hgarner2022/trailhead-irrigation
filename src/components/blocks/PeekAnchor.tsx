@@ -9,7 +9,7 @@ import { Popover as PopoverPrimitive } from "radix-ui"
 // moves (the position is read every frame while it is open, one card), and a different visit swaps the words in place: the card stays mounted, so it does not enter again. Non-modal on purpose:
 // nothing here takes focus, traps it, closes on a click elsewhere or makes the calendar inert. Escape closes it (the host puts focus back on the block). Pure props.
 
-export interface PeekAnchorProps {
+interface PeekAnchorProps {
   /** the visit the card belongs to: a live lookup of its block, so a block that is re-drawn in another column is still found */
   anchorId: string
   /** where the block is found */
@@ -21,13 +21,13 @@ export interface PeekAnchorProps {
 }
 
 export const PEEK_GAP = 8
-export const PEEK_MAX = 360
-export const PEEK_MIN = 280
+const PEEK_MAX = 360
+const PEEK_MIN = 280
 /** how far inside the calendar's edge the `over` card's anchor strip sits: past the collision padding, so the strip is never read as clipped */
 const EDGE_INSET = PEEK_GAP + 1
 
 export interface Box { left: number; right: number; top: number; bottom: number }
-export interface PeekPlacement {
+interface PeekPlacement {
   /** the side of the anchor the card opens on */
   side: "left" | "right"
   /** the card's width in px */

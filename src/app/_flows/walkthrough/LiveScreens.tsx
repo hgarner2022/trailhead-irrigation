@@ -11,7 +11,7 @@ import { SignInCard, type SignInState } from "@/components/blocks/SignInCard"
 // route's page itself, and the marketing page is `(site)/season-pass/page.tsx`, which is the whole page except what the site layout adds around it (the
 // header, the footer, the sticky Call and Book Online bar), so a strip says so. A thin strip over each names the screen and carries the way back.
 
-export type LiveWhich = "sign-in" | "card-updated" | "season-pass-page"
+type LiveWhich = "sign-in" | "card-updated" | "season-pass-page"
 
 const STATES: { key: SignInState | "sent"; label: string }[] = [
   { key: "form", label: "Sign in" },

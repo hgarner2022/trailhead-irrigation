@@ -3,9 +3,6 @@
 import { jobTotal, type PricedLine } from "@/lib/jobs/lines"
 import type { TaxRule } from "@/lib/jobs/tax"
 
-export { jobTotal }
-export { jobSubtotal, jobTax, visitTax, type TaxRule } from "@/lib/jobs/tax"
-
 /** The words for how a payment came, as the pill's suffix and the receipt say them. */
 export const METHOD_WORDS: Record<string, string> = { card_on_file: "card", card_now: "card", check: "check", venmo: "Venmo", cash: "cash", bill: "invoice" }
 
@@ -60,7 +57,7 @@ export function isPaid(payments: readonly Pick<MoneyPayment, "amount" | "status"
 }
 
 /** A visit as the allocator needs it: whether it is done, what it costs (its live lines) and the day it was done, for the oldest-first order. */
-export interface AllocVisit {
+interface AllocVisit {
   id: string
   done: boolean
   cancelled?: boolean
@@ -133,7 +130,7 @@ export function jobOwed(lines: readonly PricedLine[], payments: readonly Pick<Mo
   return Math.max(0, jobTotal(lines, rule) - paidTotal(payments))
 }
 
-export interface JobMoney {
+interface JobMoney {
   paid: number
   total: number
   owed: number
@@ -179,7 +176,7 @@ export function jobMoney(
   return { paid, total, owed, words: live.length > 1 && paidVisits > 0 ? `${paidVisits} of ${live.length} paid, $${owed} unpaid` : `$${owed} unpaid`, billSent: false }
 }
 
-export type VisitMoneyState = "not-yet" | "paid" | "failed" | "bill-sent" | "owed" | "refunded"
+type VisitMoneyState = "not-yet" | "paid" | "failed" | "bill-sent" | "owed" | "refunded"
 
 /** An invoice as the visit's words need it: open while it is neither paid nor cancelled. */
 export interface MoneyInvoice {
