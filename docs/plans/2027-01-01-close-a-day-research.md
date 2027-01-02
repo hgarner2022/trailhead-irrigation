@@ -2,7 +2,7 @@
 
 January 1, 2027. A Storybook prototype exists (Screens / Schedule prototype / Close a day); nothing is wired to the real Schedule. For Hannah's review first.
 
-Her answer to the question at the end (Jan 1): **both choices**, a day she picks and Unscheduled. Still open: whether one press may text every customer of the day (see "What the code check added").
+Her answer to the question at the end (Jan 1): **both choices**, a day she picks and Unscheduled. Her second answer (Jan 1): **yes, one press may text them all.** Keep "Move and text the customers"; each customer gets the text for their own visit. "Move without texting" stays under the arrow.
 
 ## The problem
 
@@ -59,7 +59,7 @@ The same menu has **Move this day's visits**. It is also offered right after clo
 - **A word collision:** Settings already says "Closed days before the visit" for the customer's change cut-off. A closed day needs words that cannot be confused with it.
 - **Earlier decisions this touches:**
   - Nov 25, 2026: a move never texts on its own. This design keeps that: a text goes only from the button that says so.
-  - Dec 2, 2026 (phone app plan): Hannah dropped "bulk or mass text" and "rain-out" there. "Move and text the customers" sends one text per customer, each about their own visit, but it is many texts from one press. She should say whether that is still out. Without it, the choice is only "Move", and each customer is told one at a time with the existing Notify the customer.
+  - Dec 2, 2026 (phone app plan): Hannah dropped "bulk or mass text" and "rain-out" there. "Move and text the customers" sends one text per customer, each about their own visit, but it is many texts from one press. **Settled Jan 1, 2027: allowed here.** Hannah: "Yes, text them all. Keep Move and text the customers, each gets their own visit's text." The Dec 2 decision stands for the phone app; this is the office Schedule, and the text is the existing date-moved text, one per visit, never a typed broadcast.
 - **Phones:** the day heading differs on a phone, so the menu also needs a place in the Schedule's top bar.
 
 ## Words to approve
