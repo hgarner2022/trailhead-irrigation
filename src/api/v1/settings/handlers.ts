@@ -60,8 +60,8 @@ const ChangeOnline = z
 /** The saved closed days as the API reads them: a row that never saved them reads the default. */
 const changeOnlineOf = (settings: typeof s.organization.$inferSelect.settings) => ({ closedDays: cutoffDaysOf(settings) })
 
-const COMPANY_FIELDS: CompanyField[] = ["name", "phone", "email", "street", "city", "state", "zip", "contactName", "textsName"]
-const CompanyShape = z.object({ name: z.string(), phone: z.string(), email: z.string(), street: z.string(), city: z.string(), state: z.string(), zip: z.string(), contactName: z.string(), textsName: z.string().optional().describe("A different name for the opening of a text; absent, a text says the company name.") })
+const COMPANY_FIELDS: CompanyField[] = ["name", "phone", "email", "street", "city", "state", "zip", "contactName", "website", "textsName"]
+const CompanyShape = z.object({ name: z.string(), phone: z.string(), email: z.string(), street: z.string(), city: z.string(), state: z.string(), zip: z.string(), contactName: z.string(), website: z.string().describe("Website URL, whole, with https."), textsName: z.string().optional().describe("A different name for the opening of a text; absent, a text says the company name.") })
 /** The business's own details (Settings, Company settings), each field checked by the same rule the screen keeps (`companyProblem`) and stored clean: the phone in E.164, the email lower case, the state in capitals. */
 const Company = z
   .object({
@@ -73,6 +73,7 @@ const Company = z
     state: z.string().describe("Two letters: CO."),
     zip: z.string().describe("Zip code: five digits, or five and four."),
     contactName: z.string().describe("The first name in the customer's Text Ryan and Call Ryan, and in Text or call Ryan at (phone)."),
+    website: z.string().optional().describe("Website URL: the business's own website. https is added when none is typed. Left out, the saved one stays."),
     textsName: z.string().optional().describe("A different name for the opening of a text to a customer (Hello from Trailhead Lawn & Irrigation.). Plain letters, no full stop, up to 40 characters. Left out, the saved one stays; the company name itself clears it, and texts say the company name."),
   })
   .superRefine((v, ctx) => {

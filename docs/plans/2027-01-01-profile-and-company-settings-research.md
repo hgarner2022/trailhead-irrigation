@@ -140,6 +140,6 @@ Built on main, where Profile and time off requests were already live (Dec 29 202
 - **One person page** (`PersonPage`): who they are, Details, Start point, Time off, Role and schedule (with Advanced and Remove person). Same fields, reducers and Save as before.
 - **Profile.** An admin's Profile is that same page for their own row. A tech's Profile gained the top card with the photo.
 
-Not built: Website in Company settings, business hours, "keep address private". The Storybook-only `PeopleListScreen` and `PersonScheduleCard` of section 6 are deleted (the live components replaced them).
+Website URL in Company settings was added the same day (its own pull request). Not built: business hours, "keep address private". The Storybook-only `PeopleListScreen` and `PersonScheduleCard` of section 6 are deleted (the live components replaced them).
 
 Still her words to approve: "Role and schedule", "Details", "Add photo", "Replace", "Remove", "Uploading", "Photo added", "Photo replaced", "Photo removed".

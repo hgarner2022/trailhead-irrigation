@@ -21,6 +21,15 @@ describe("Company settings", () => {
     expect(next.changes[0]).toMatchObject({ field: "Phone number", from: "(970) 692-7270", to: "(303) 555-0199" })
     expect(companyOf(next.settings.company).phoneDisplay).toBe("(303) 555-0199")
   })
+  it("stores the website whole with https, logs it as Jobber's Website URL, and refuses what is not a web address", () => {
+    expect(companyOf(state.settings.company).website).toBe("https://www.trailheadirrigation.com")
+    const next = setCompany(state, "website", " Example.com/ ", actor)
+    expect(next.settings.company?.website).toBe("https://example.com")
+    expect(next.changes[0]).toMatchObject({ field: "Website URL", from: "www.trailheadirrigation.com", to: "example.com" })
+    expect(setCompany(state, "website", "http://shop.example.com/sprinklers/", actor).settings.company?.website).toBe("http://shop.example.com/sprinklers")
+    expect(setCompany(state, "website", "www.trailheadirrigation.com", actor)).toBe(state)
+    for (const bad of ["", "trailhead", "two words.com", "ftp://example.com", "https://me:secret@example.com", "mailto:ryan@example.com"]) expect(setCompany(state, "website", bad, actor)).toBe(state)
+  })
   it("cleans the email and the state, and changes nothing for the same value", () => {
     expect(setCompany(state, "email", " Office@Example.com ", actor).settings.company?.email).toBe("office@example.com")
     expect(setCompany(state, "state", "co", actor)).toBe(state)
