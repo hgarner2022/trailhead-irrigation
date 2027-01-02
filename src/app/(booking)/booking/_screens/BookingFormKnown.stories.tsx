@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, waitFor, within } from "storybook/test"
 import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
-import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import type { CheckoutState } from "@/lib/pass/checkout-state"
 import { BookingForm } from "./BookingForm"
 
 // A CUSTOMER WE KNOW (Hannah, Nov 25 2026: "I also don't see the experience for a customer we know"). A repeat customer is recognised by the ADDRESS alone: no sign-in, no code. The three stories

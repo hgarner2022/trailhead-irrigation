@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, waitFor, within } from "storybook/test"
 import { FIXTURE_PLACES } from "@/lib/places/fixture"
 import { addressKey, FIXTURE_KNOWN, sameEmail } from "@/lib/booking/known-address"
-import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import type { CheckoutState } from "@/lib/pass/checkout-state"
 import { BookingForm } from "./_screens/BookingForm"
 import { useKnownFromServer, type KnownAsk } from "./use-known-from-server"
 

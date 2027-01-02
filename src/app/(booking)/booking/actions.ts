@@ -9,7 +9,7 @@ import { GENERIC, addBookingPhoto, knownAddress, knownEmail, beginBookingCard as
 import type { DayTimeOffer } from "@/lib/booking/day-time"
 import { drain } from "@/lib/queue"
 import { handlers } from "@/lib/queue/handlers"
-import { clientIpFrom } from "@/app/(checkout)/season-pass/checkout/client-ip"
+import { clientIpFrom } from "@/lib/client-ip"
 import type { BookRequest, BookResult, PassBookRequest, RequestSend } from "./_screens/booking-form-types"
 import type { KnownAddressAnswer, KnownEmailAnswer } from "@/lib/booking/known-address"
 

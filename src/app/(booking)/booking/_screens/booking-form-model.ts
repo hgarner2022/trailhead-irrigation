@@ -7,10 +7,10 @@ import { askedPreferences, exactVisits, type PassPlan } from "@/lib/booking/pass
 import { emailProblem } from "@/lib/email-check"
 import { isServedZip, outOfAreaMessage, serviceability, zipCityMismatch, type PlaceSuggestion } from "@/lib/places"
 import type { ServiceArea } from "@/lib/settings/service-area"
-import { CITY_PROBLEM, STREET_PROBLEM, typedProblems, type TypedValues } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-address-typed"
+import { CITY_PROBLEM, STREET_PROBLEM, typedProblems, type TypedValues } from "@/app/(booking)/booking/_screens/checkout-address-typed"
 import { pickComplete, type DayTimeOffer, type DayTimePick } from "@/lib/booking/day-time"
 import type { ServiceEntry } from "@/lib/booking/services"
-import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import type { CheckoutFields } from "@/lib/pass/checkout-state"
 
 export type FormStep = "address" | "service" | "quote-service" | "details" | "day" | "preference" | "contact" | "card" | "confirm" | "done"
 

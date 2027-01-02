@@ -25,7 +25,7 @@ src/
     about/, contact/, book/     # Standard
     api/contact/                # Contact form POST handler
     (admin)/admin/_screens/     # Admin dashboard screens (Home, Schedule, Jobs, Customers, Reports, Settings; the visit grid is the Schedule's List view) as Storybook stories; served live by the pages in (admin)/admin/(shell)/ (page per section, layout = AdminShell, actions.ts = every manager action through callApi; a tech gets readOnly)
-    (checkout)/season-pass/checkout/_screens/  # LEGACY since Dec 1 2026 (the booking form's pass path replaced it; stories hidden, code kept): seven-step Season Pass checkout (CheckoutFlow): address type-ahead, zones, July add-on, your days (three open days per visit from `schedule.offerDays`, first selected), contact, card, done; five steps for a renewal (`?renew=<passId>`)
+    (checkout)/season-pass/checkout/           # Only a redirect since Jan 2 2027 (the screens are deleted): `page.tsx` sends old links to the booking form's Season Pass, else `/contact`
     (account)/account/pass/                    # Customer pass page: page.tsx (guarded, reads through the API), actions.ts, pass-from-api.ts; _screens/ holds PassPageScreen
   lib/nav.ts                    # ONE source of truth for navigation: SERVICE_GROUPS, CITY_LINKS, PRIMARY_LINKS, getSeasonalPromo()
   lib/season-pass.ts            # Season Pass per-zone pricing (must match /pricing + /pricing.md)

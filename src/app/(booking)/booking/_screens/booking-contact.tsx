@@ -8,9 +8,9 @@ import { FormRow } from "@/components/blocks/FormRow"
 import { Input } from "@/components/ui/input"
 import { emailSuggestion } from "@/lib/email-check"
 import { cn } from "@/lib/utils"
-import type { CheckoutFields } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import type { CheckoutFields } from "@/lib/pass/checkout-state"
 import { contactProblem } from "./booking-form-model"
-export { TermsLine } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-consent"
+export { TermsLine } from "@/app/(booking)/booking/_screens/checkout-consent"
 
 // The contact step: first and last name, email, phone (labels above, one column, a problem written as help under the field once the customer leaves it or presses Continue), then how we
 // reach them (text, email or both, asked once here and read everywhere after). Agreement to the terms is pressing Continue, said by one line above the button bar (`TermsLine`, shared

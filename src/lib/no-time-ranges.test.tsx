@@ -7,7 +7,7 @@ import { TIME_RANGE } from "@/emails/messages/voice"
 import { HomeScreen } from "@/app/(account)/account/_screens/HomeScreen"
 import { VisitsScreen } from "@/app/(account)/account/_screens/VisitsScreen"
 import { andrea, passJob, passJobInsideCutoff, passJobWindowTold, repairJob, TODAY } from "@/app/(account)/account/_screens/account-fixtures"
-import { fixtureOffers, dayWords } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-days"
+import { fixtureOffers, dayWords } from "@/lib/pass/checkout-days"
 
 // Hannah, Dec 3 2026: "We never tell a customer 2-hour windows." A visit has a day and, once it has one, an exact start ("10:30 am"). This renders what a customer reads, with a TIMED
 // visit in every fixture, and fails on any span of hours: every text, every email (live and proposed, subject, words and html), every saved-template default filled with a time,

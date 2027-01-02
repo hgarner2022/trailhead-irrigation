@@ -10,8 +10,8 @@ import { isServedZip, isTypedPlace, needsDetails, serviceability, type PlaceProv
 import { useServiceArea } from "@/components/blocks/service-area-context"
 import { fixturePlaces } from "@/lib/places/fixture"
 import { googlePlaceDetails } from "@/lib/places/google"
-import { ACCESS_PROBLEM, addressProblem, type CheckoutFields } from "./checkout-state"
-import { CANT_FIND, TypedAddress, type TypedValues } from "./checkout-address-typed"
+import { ACCESS_PROBLEM, addressProblem, type CheckoutFields } from "@/lib/pass/checkout-state"
+import { CANT_FIND, TypedAddress, type TypedValues } from "@/app/(booking)/booking/_screens/checkout-address-typed"
 
 // The first question: one box that finds the address as the customer types
 // (Hannah, 2026-11-12: a normal address with type-ahead, no city to pick;

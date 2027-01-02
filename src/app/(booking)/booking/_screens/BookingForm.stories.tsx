@@ -5,7 +5,7 @@ import { SERVICE_LIST } from "@/lib/services"
 import { bookingCatalogue, type Online } from "@/lib/booking/services"
 import { typedPlace } from "@/lib/places"
 import { FIXTURE_HOME, FIXTURE_PLACES } from "@/lib/places/fixture"
-import type { CheckoutState } from "@/app/(checkout)/season-pass/checkout/_screens/checkout-state"
+import type { CheckoutState } from "@/lib/pass/checkout-state"
 import { BookingForm, type BookingFormProps } from "./BookingForm"
 
 // The customer's booking form, one story per screen at 375 (Phone) and 1280 (Laptop), over fixtures; nothing is sent. Today is Wednesday, April 14, 2027. The order (Hannah, Nov 22 2026, third pass): the

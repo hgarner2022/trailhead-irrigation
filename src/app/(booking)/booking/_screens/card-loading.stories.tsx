@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, waitFor } from "storybook/test"
-import { CardLoading } from "./card-loading"
-import { useFrameDrawn } from "./StripeCard"
+import { CardLoading } from "@/app/(booking)/booking/_screens/card-loading"
+import { useFrameDrawn } from "@/app/(booking)/booking/_screens/StripeCard"
 
 // The card step while the card form is on its way: grey shapes where the form is about to be, so the step is never an empty box.
 

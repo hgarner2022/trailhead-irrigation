@@ -1,7 +1,7 @@
 import { asc } from "drizzle-orm"
 import { NextResponse } from "next/server"
 import { placesCallAllowed } from "@/api/core/public-rate"
-import { clientIpFrom } from "@/app/(checkout)/season-pass/checkout/client-ip"
+import { clientIpFrom } from "@/lib/client-ip"
 import { db } from "@/db"
 import * as s from "@/db/schema"
 import { readOptionalEnv } from "@/lib/env"

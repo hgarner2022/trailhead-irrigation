@@ -4,7 +4,6 @@
  * `canContinue` over it (src/lib/pass/server/create.ts), so the rule is held once.
  */
 import type { Pass, TimingPreference, Town } from "@/lib/admin/types"
-import type { CheckoutFields } from "./checkout-state"
 
 export interface CheckoutSubmission {
   address: { id: string; label: string; line1: string; town: string; state: string; zip: string }
@@ -36,35 +35,8 @@ export type CheckoutProblem = "out-of-area" | "email-unreachable" | "too-many" |
 export type BeginResult = { ok: true; passId: string; sessionId: string; clientSecret: string } | { ok: false; problem: CheckoutProblem; message: string }
 export type FinishResult = { ok: true; pass: Pass } | { ok: false; problem: CheckoutProblem; message: string }
 
-export type BeginCheckout = (submission: CheckoutSubmission, passId?: string) => Promise<BeginResult>
-export type FinishCheckout = (passId: string, sessionId: string, consent: CheckoutConsent, firstName?: string) => Promise<FinishResult>
-
-/** The answers as the server takes them; null while the address is not picked in one of the six towns. */
-export function toSubmission(f: CheckoutFields): CheckoutSubmission | null {
-  if (!f.place || !f.town) return null
-  const { id, label, line1, town, state, zip } = f.place
-  return {
-    address: { id, label, line1, town, state, zip },
-    town: f.town,
-    needsCustomerHome: f.access === "no",
-    accessNote: f.access === "yes" ? f.accessNote.trim() : "",
-    zones: f.zones,
-    inspection: f.inspection,
-    turnOnPreference: f.turnOnPreference,
-    blowoutPreference: f.blowoutPreference,
-    days: f.days.map(({ kind, day, personId, start }) => ({ kind, day, personId, start })),
-    firstName: f.firstName.trim(),
-    lastName: f.lastName.trim(),
-    email: f.email.trim(),
-    phone: f.phone.trim(),
-    consent: { termsAccepted: true },
-  }
-}
-
 /** What the days step asks the server to hold while the customer finishes: every time tapped so far (one per visit), under the checkout's own key. A repeat call with the same key renews them and lets go of the rest. */
 export type HoldQuery = { key: string; town: string; zones: number; season: number; days: { kind: "turn-on" | "inspection" | "blowout"; day: string; personId: string; start: string }[] }
-/** Best effort: a refusal is told nothing here; the pass itself refuses a time that is gone. */
-export type HoldDays = (query: HoldQuery) => Promise<boolean>
 
 /** The query the "Your days" step makes: the days to offer for this address and what the pass holds. */
 export type OfferQuery = { town: string; zones: number; inspection: boolean; season: number; today: string }
